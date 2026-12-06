@@ -1,0 +1,589 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWCompass",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWCompass",
+  "title": null,
+  "controls": [
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "Compass"
+    },
+    {
+      "name": "groupBox2",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Select device to quick-configure parameters:"
+    },
+    {
+      "name": "buttonQuickPixhawk",
+      "type": "MyButton",
+      "text": "Pixhawk/PX4",
+      "events": {
+        "click": "buttonQuickPixhawk_Click"
+      }
+    },
+    {
+      "name": "QuickAPM25",
+      "type": "MyButton",
+      "text": "APM2.5 (Internal Compass)",
+      "events": {
+        "click": "QuickAPM25_Click"
+      }
+    },
+    {
+      "name": "buttonAPMExternal",
+      "type": "MyButton",
+      "text": "APM and External Compass",
+      "events": {
+        "click": "buttonAPMExternal_Click"
+      }
+    },
+    {
+      "name": "groupBoxGeneralSettings",
+      "type": "GroupBox",
+      "text": "General Compass Settings",
+      "children": [
+        {
+          "name": "CHK_compass_learn",
+          "type": "MavlinkCheckBox",
+          "text": "Automatically learn offsets",
+          "params": [
+            "COMPASS_LEARN"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "events": {
+            "checkedChanged": "CHK_compasslearn_CheckedChanged"
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"COMPASS_LEARN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_LEARN"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "LBL_primary_compass",
+          "type": "Label",
+          "text": "Primary Compass:"
+        },
+        {
+          "name": "CMB_primary_compass",
+          "type": "MavlinkComboBox",
+          "params": [
+            "COMPASS_PRIMARY"
+          ],
+          "setup": [
+            {
+              "args": [
+                "typeof(CompassNumber)",
+                "\"COMPASS_PRIMARY\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_PRIMARY"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "CHK_autodec",
+          "type": "CheckBox",
+          "text": "Obtain declination automatically",
+          "events": {
+            "checkedChanged": "CHK_autodec_CheckedChanged"
+          }
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "Degrees"
+        },
+        {
+          "name": "TXT_declination_deg",
+          "type": "TextBox",
+          "events": {
+            "validated": "TXT_declination_Validated"
+          }
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "Minutes"
+        },
+        {
+          "name": "TXT_declination_min",
+          "type": "TextBox",
+          "events": {
+            "validated": "TXT_declination_Validated"
+          }
+        },
+        {
+          "name": "linkLabelmagdec",
+          "type": "LinkLabel",
+          "text": "Declination WebSite",
+          "events": {
+            "linkClicked": "linkLabel1_LinkClicked"
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupBoxCompass1",
+      "type": "GroupBox",
+      "text": "Compass #1",
+      "children": [
+        {
+          "name": "CHK_compass1_use",
+          "type": "MavlinkCheckBox",
+          "text": "Use this compass",
+          "params": [
+            "COMPASS_USE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "events": {
+            "checkedChanged": "CHK_compass"
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"COMPASS_USE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_USE"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CHK_compass1_external",
+          "type": "MavlinkCheckBox",
+          "text": "Externally mounted",
+          "params": [
+            "COMPASS_EXTERNAL"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "events": {
+            "checkedChanged": "CHK_compass"
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"COMPASS_EXTERNAL\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_EXTERNAL"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CMB_compass1_orient",
+          "type": "MavlinkComboBox",
+          "params": [
+            "COMPASS_ORIENT"
+          ],
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"COMPASS_ORIENT\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"COMPASS_ORIENT\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_ORIENT"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "LBL_compass1_offset",
+          "type": "Label",
+          "text": "OFFSET"
+        },
+        {
+          "name": "LBL_compass1_mot",
+          "type": "Label",
+          "text": "MOT"
+        }
+      ]
+    },
+    {
+      "name": "groupBoxCompass2",
+      "type": "GroupBox",
+      "text": "Compass #2",
+      "children": [
+        {
+          "name": "CHK_compass2_use",
+          "type": "MavlinkCheckBox",
+          "text": "Use this compass",
+          "params": [
+            "COMPASS_USE2"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "events": {
+            "checkedChanged": "CHK_compass"
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"COMPASS_USE2\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_USE2"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CHK_compass2_external",
+          "type": "MavlinkCheckBox",
+          "text": "Externally mounted",
+          "params": [
+            "COMPASS_EXTERN2"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "events": {
+            "checkedChanged": "CHK_compass"
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"COMPASS_EXTERN2\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_EXTERN2"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CMB_compass2_orient",
+          "type": "MavlinkComboBox",
+          "params": [
+            "COMPASS_ORIENT2"
+          ],
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"COMPASS_ORIENT2\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"COMPASS_ORIENT2\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_ORIENT2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "LBL_compass2_offset",
+          "type": "Label",
+          "text": "OFFSET"
+        },
+        {
+          "name": "LBL_compass2_mot",
+          "type": "Label",
+          "text": "MOT"
+        }
+      ]
+    },
+    {
+      "name": "groupBoxCompass3",
+      "type": "GroupBox",
+      "text": "Compass #3",
+      "children": [
+        {
+          "name": "CHK_compass3_use",
+          "type": "MavlinkCheckBox",
+          "text": "Use this compass",
+          "params": [
+            "COMPASS_USE3"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "events": {
+            "checkedChanged": "CHK_compass"
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"COMPASS_USE3\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_USE3"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CHK_compass3_external",
+          "type": "MavlinkCheckBox",
+          "text": "Externally mounted",
+          "params": [
+            "COMPASS_EXTERN3"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "events": {
+            "checkedChanged": "CHK_compass"
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"COMPASS_EXTERN3\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_EXTERN3"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CMB_compass3_orient",
+          "type": "MavlinkComboBox",
+          "params": [
+            "COMPASS_ORIENT3"
+          ],
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"COMPASS_ORIENT3\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"COMPASS_ORIENT3\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_ORIENT3"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "LBL_compass3_offset",
+          "type": "Label",
+          "text": "OFFSET"
+        },
+        {
+          "name": "LBL_compass3_mot",
+          "type": "Label",
+          "text": "MOT"
+        }
+      ]
+    },
+    {
+      "name": "groupBoxmpcalib",
+      "type": "GroupBox",
+      "text": "Mission Planner Mag Calibration",
+      "children": [
+        {
+          "name": "BUT_MagCalibrationLive",
+          "type": "MyButton",
+          "text": "Live Calibration",
+          "events": {
+            "click": "BUT_MagCalibration_Click"
+          }
+        },
+        {
+          "name": "linkLabel1",
+          "type": "LinkLabel",
+          "text": "Youtube Example",
+          "events": {
+            "linkClicked": "linkLabel1_LinkClicked_1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "OR"
+    },
+    {
+      "name": "groupBoxonboardcalib",
+      "type": "GroupBox",
+      "text": "Onboard Mag Calibration",
+      "children": [
+        {
+          "name": "BUT_OBmagcalstart",
+          "type": "MyButton",
+          "text": "Start",
+          "events": {
+            "click": "BUT_OBmagcalstart_Click"
+          }
+        },
+        {
+          "name": "BUT_OBmagcalaccept",
+          "type": "MyButton",
+          "text": "Accept",
+          "events": {
+            "click": "BUT_OBmagcalaccept_Click"
+          }
+        },
+        {
+          "name": "BUT_OBmagcalcancel",
+          "type": "MyButton",
+          "text": "Cancel",
+          "events": {
+            "click": "BUT_OBmagcalcancel_Click"
+          }
+        },
+        {
+          "name": "lbl_obmagresult",
+          "type": "TextBox"
+        },
+        {
+          "name": "horizontalProgressBar1",
+          "type": "HorizontalProgressBar"
+        },
+        {
+          "name": "horizontalProgressBar2",
+          "type": "HorizontalProgressBar"
+        },
+        {
+          "name": "horizontalProgressBar3",
+          "type": "HorizontalProgressBar"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "Mag 1"
+        },
+        {
+          "name": "label8",
+          "type": "Label",
+          "text": "Mag 2"
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "Mag 3"
+        },
+        {
+          "name": "mavlinkComboBoxfitness",
+          "type": "MavlinkComboBox",
+          "params": [
+            "COMPASS_CAL_FIT"
+          ],
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"COMPASS_CAL_FIT\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"COMPASS_CAL_FIT\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_CAL_FIT"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label10",
+          "type": "Label",
+          "text": "Fitness"
+        },
+        {
+          "name": "label6",
+          "type": "Label",
+          "text": "Relax fitness if calibration fails"
+        }
+      ]
+    },
+    {
+      "name": "but_largemagcal",
+      "type": "MyButton",
+      "text": "Large Vehicle MagCal",
+      "events": {
+        "click": "but_largemagcal_Click"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,742 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigFailSafe",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigFailSafe",
+  "title": null,
+  "controls": [
+    {
+      "name": "horizontalProgressBar1",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar2",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar3",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar4",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar5",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar6",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar7",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar8",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar16",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar15",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar14",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar13",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar12",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar11",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar10",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "horizontalProgressBar9",
+      "type": "HorizontalProgressBar",
+      "range": {
+        "min": 1000,
+        "max": 2000
+      }
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Radio IN"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Servo/Motor OUT"
+    },
+    {
+      "name": "lbl_currentmode",
+      "type": "Label",
+      "text": "Manual",
+      "events": {
+        "textChanged": "lbl_currentmode_TextChanged"
+      }
+    },
+    {
+      "name": "LNK_wiki",
+      "type": "LinkLabel",
+      "text": "Wiki",
+      "events": {
+        "linkClicked": "LNK_wiki_LinkClicked"
+      }
+    },
+    {
+      "name": "lbl_armed",
+      "type": "MyLabel",
+      "text": "Dissarmed",
+      "events": {
+        "paint": "lbl_armed_Paint"
+      }
+    },
+    {
+      "name": "lbl_gpslock",
+      "type": "MyLabel",
+      "text": "No Lock",
+      "events": {
+        "paint": "lbl_gpslock_Paint"
+      }
+    },
+    {
+      "name": "groupBox2",
+      "type": "GroupBox",
+      "text": "Radio",
+      "children": [
+        {
+          "name": "mavlinkCheckBoxthr_fs",
+          "type": "MavlinkCheckBox",
+          "text": "Throttle FailSafe",
+          "tooltip": "Enable Failsafe on low throttle pwm",
+          "params": [
+            "THR_FAILSAFE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "visible": false,
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"THR_FAILSAFE\"",
+                "MainV2.comPort.MAV.param",
+                "mavlinkNumericUpDownthr_fs_value"
+              ],
+              "params": [
+                "THR_FAILSAFE"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "mavlinkCheckBoxthr_fs_action",
+          "type": "MavlinkCheckBox",
+          "text": "Throttle Failsafe Action",
+          "tooltip": "Arducopter Auto: Off, no Action, On, RTL\nArducopter Other: if have gps, RTL, Otherwise Land",
+          "params": [
+            "THR_FS_ACTION"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "visible": false,
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"THR_FS_ACTION\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "THR_FS_ACTION"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "PNL_thr_fs_value",
+          "type": "Panel",
+          "children": [
+            {
+              "name": "mavlinkNumericUpDownthr_fs_value",
+              "type": "MavlinkNumericUpDown",
+              "tooltip": "Trigger Throttle Pwm",
+              "params": [
+                "THR_FS_VALUE"
+              ],
+              "range": {
+                "min": 800,
+                "max": 1200,
+                "increment": 1,
+                "scale": 1
+              },
+              "dock": "Right",
+              "visible": false,
+              "setup": [
+                {
+                  "args": [
+                    "800",
+                    "1200",
+                    "1",
+                    "1",
+                    "\"THR_FS_VALUE\"",
+                    "MainV2.comPort.MAV.param"
+                  ],
+                  "params": [
+                    "THR_FS_VALUE"
+                  ],
+                  "range": {
+                    "min": 800,
+                    "max": 1200,
+                    "increment": 1,
+                    "scale": 1
+                  }
+                }
+              ]
+            },
+            {
+              "name": "label3",
+              "type": "Label",
+              "text": "FS Pwm",
+              "dock": "Left"
+            },
+            {
+              "name": "mavlinkNumericUpDownfs_thr_value",
+              "type": "MavlinkNumericUpDown",
+              "tooltip": "Trigger Throttle Pwm",
+              "params": [
+                "FS_THR_VALUE"
+              ],
+              "range": {
+                "min": 800,
+                "max": 1200,
+                "increment": 1,
+                "scale": 1
+              },
+              "dock": "Right",
+              "visible": false,
+              "setup": [
+                {
+                  "args": [
+                    "800",
+                    "1200",
+                    "1",
+                    "1",
+                    "\"FS_THR_VALUE\"",
+                    "MainV2.comPort.MAV.param"
+                  ],
+                  "params": [
+                    "FS_THR_VALUE"
+                  ],
+                  "range": {
+                    "min": 800,
+                    "max": 1200,
+                    "increment": 1,
+                    "scale": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mavlinkComboBox_fs_thr_enable",
+          "type": "MavlinkComboBox",
+          "tooltip": "Failsafe mode on low pwm",
+          "params": [
+            "FS_THR_ENABLE"
+          ],
+          "visible": false,
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"FS_THR_ENABLE\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"FS_THR_ENABLE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FS_THR_ENABLE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox3",
+      "type": "GroupBox",
+      "text": "GCS",
+      "children": [
+        {
+          "name": "mavlinkCheckBoxgcs_fs",
+          "type": "MavlinkCheckBox",
+          "text": "GCS FailSafe",
+          "tooltip": "Enable Failsafe on GCS loss of communication",
+          "params": [
+            "FS_GCS_ENABL"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "visible": false,
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"FS_GCS_ENABL\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FS_GCS_ENABL"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "mavlinkCheckBoxshort_fs",
+          "type": "MavlinkCheckBox",
+          "text": "FailSafe Short (1 sec)",
+          "tooltip": "Off, no Action, On, RTL",
+          "params": [
+            "FS_SHORT_ACTN"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "visible": false,
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"FS_SHORT_ACTN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FS_SHORT_ACTN"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "mavlinkCheckBoxlong_fs",
+          "type": "MavlinkCheckBox",
+          "text": "FailSafe Long (20 sec)",
+          "tooltip": "Off, no Action, On, RTL",
+          "params": [
+            "FS_LONG_ACTN"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "visible": false,
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"FS_LONG_ACTN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FS_LONG_ACTN"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "mavlinkCheckBoxFS_GCS_ENABLE",
+          "type": "MavlinkCheckBox",
+          "text": "GCS FS Enable",
+          "params": [
+            "FS_GCS_ENABLE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "visible": false,
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"FS_GCS_ENABLE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FS_GCS_ENABLE"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox4",
+      "type": "GroupBox",
+      "text": "Battery",
+      "children": [
+        {
+          "name": "PNL_low_bat",
+          "type": "Panel",
+          "visible": false,
+          "children": [
+            {
+              "name": "mavlinkNumericUpDownlow_voltage",
+              "type": "MavlinkNumericUpDown",
+              "tooltip": "Low Voltage Trigger",
+              "params": [
+                "LOW_VOLT",
+                "FS_BATT_VOLTAGE",
+                "BATT_LOW_VOLT"
+              ],
+              "range": {
+                "min": 6,
+                "max": 99,
+                "increment": 0.1,
+                "scale": 1
+              },
+              "setup": [
+                {
+                  "args": [
+                    "6",
+                    "99",
+                    "1",
+                    "0.1f",
+                    "\"LOW_VOLT\"",
+                    "MainV2.comPort.MAV.param",
+                    "PNL_low_bat"
+                  ],
+                  "params": [
+                    "LOW_VOLT"
+                  ],
+                  "range": {
+                    "min": 6,
+                    "max": 99,
+                    "increment": 0.1,
+                    "scale": 1
+                  }
+                },
+                {
+                  "args": [
+                    "6",
+                    "99",
+                    "1",
+                    "0.1f",
+                    "\"FS_BATT_VOLTAGE\"",
+                    "MainV2.comPort.MAV.param",
+                    "PNL_low_bat"
+                  ],
+                  "params": [
+                    "FS_BATT_VOLTAGE"
+                  ],
+                  "range": {
+                    "min": 6,
+                    "max": 99,
+                    "increment": 0.1,
+                    "scale": 1
+                  }
+                },
+                {
+                  "args": [
+                    "6",
+                    "99",
+                    "1",
+                    "0.1f",
+                    "\"BATT_LOW_VOLT\"",
+                    "MainV2.comPort.MAV.param",
+                    "PNL_low_bat"
+                  ],
+                  "params": [
+                    "BATT_LOW_VOLT"
+                  ],
+                  "range": {
+                    "min": 6,
+                    "max": 99,
+                    "increment": 0.1,
+                    "scale": 1
+                  }
+                }
+              ]
+            },
+            {
+              "name": "label4",
+              "type": "Label",
+              "text": "Low Battery"
+            }
+          ]
+        },
+        {
+          "name": "pnlmah",
+          "type": "Panel",
+          "visible": false,
+          "children": [
+            {
+              "name": "mavlinkNumericUpDownFS_BATT_MAH",
+              "type": "MavlinkNumericUpDown",
+              "params": [
+                "FS_BATT_MAH",
+                "BATT_LOW_MAH"
+              ],
+              "range": {
+                "min": 0,
+                "max": 99999,
+                "increment": 1,
+                "scale": 1
+              },
+              "setup": [
+                {
+                  "args": [
+                    "0",
+                    "99999",
+                    "1",
+                    "1",
+                    "\"FS_BATT_MAH\"",
+                    "MainV2.comPort.MAV.param",
+                    "pnlmah"
+                  ],
+                  "params": [
+                    "FS_BATT_MAH"
+                  ],
+                  "range": {
+                    "min": 0,
+                    "max": 99999,
+                    "increment": 1,
+                    "scale": 1
+                  }
+                },
+                {
+                  "args": [
+                    "0",
+                    "99999",
+                    "1",
+                    "1",
+                    "\"BATT_LOW_MAH\"",
+                    "MainV2.comPort.MAV.param",
+                    "pnlmah"
+                  ],
+                  "params": [
+                    "BATT_LOW_MAH"
+                  ],
+                  "range": {
+                    "min": 0,
+                    "max": 99999,
+                    "increment": 1,
+                    "scale": 1
+                  }
+                }
+              ]
+            },
+            {
+              "name": "label5",
+              "type": "Label",
+              "text": "Reserved MAH"
+            }
+          ]
+        },
+        {
+          "name": "pnltimer",
+          "type": "Panel",
+          "visible": false,
+          "children": [
+            {
+              "name": "mavlinkNumericUpDownBATT_LOW_TIMER",
+              "type": "MavlinkNumericUpDown",
+              "params": [
+                "BATT_LOW_TIMER"
+              ],
+              "range": {
+                "min": 0,
+                "max": 120,
+                "increment": 1,
+                "scale": 1
+              },
+              "setup": [
+                {
+                  "args": [
+                    "0",
+                    "120",
+                    "1",
+                    "1",
+                    "\"BATT_LOW_TIMER\"",
+                    "MainV2.comPort.MAV.param",
+                    "pnltimer"
+                  ],
+                  "params": [
+                    "BATT_LOW_TIMER"
+                  ],
+                  "range": {
+                    "min": 0,
+                    "max": 120,
+                    "increment": 1,
+                    "scale": 1
+                  }
+                }
+              ]
+            },
+            {
+              "name": "label6",
+              "type": "Label",
+              "text": "Low Timer"
+            }
+          ]
+        },
+        {
+          "name": "mavlinkComboBoxfs_batt_enable",
+          "type": "MavlinkComboBox",
+          "params": [
+            "BATT_FS_LOW_ACT",
+            "FS_BATT_ENABLE"
+          ],
+          "visible": false,
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"BATT_FS_LOW_ACT\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"BATT_FS_LOW_ACT\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "BATT_FS_LOW_ACT"
+              ]
+            },
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"FS_BATT_ENABLE\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"FS_BATT_ENABLE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FS_BATT_ENABLE"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "currentStateBindingSource",
+      "type": "BindingSource"
+    },
+    {
+      "name": "toolTip1",
+      "type": "ToolTip"
+    }
+  ],
+  "warnings": []
+}

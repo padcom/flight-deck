@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigPlannerAdv",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigPlannerAdv",
+  "title": null,
+  "controls": [
+    {
+      "name": "Params",
+      "type": "MyDataGridView",
+      "children": [
+        {
+          "name": "Name1",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "Value",
+          "type": "DataGridViewTextBoxColumn"
+        }
+      ]
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "NOTE: You can break the planner using this screen"
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    }
+  ],
+  "warnings": [
+    {
+      "kind": "missing-resx",
+      "file": "ConfigPlannerAdv.resx",
+      "line": 0,
+      "message": "no neutral .resx"
+    }
+  ]
+}

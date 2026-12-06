@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigFriendlyParams",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigFriendlyParams",
+  "title": null,
+  "controls": [
+    {
+      "name": "flowLayoutPanel1",
+      "type": "FlowLayoutPanel"
+    },
+    {
+      "name": "BUT_rerequestparams",
+      "type": "MyButton",
+      "text": "Refresh Params"
+    },
+    {
+      "name": "BUT_writePIDS",
+      "type": "MyButton",
+      "text": "Write Params"
+    },
+    {
+      "name": "BUT_Find",
+      "type": "MyButton",
+      "text": "Find",
+      "events": {
+        "click": "BUT_Find_Click"
+      }
+    }
+  ],
+  "components": [],
+  "warnings": [
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigFriendlyParams.cs",
+      "line": 470,
+      "message": "bitmask.setup(...) is not on a designer control"
+    }
+  ]
+}

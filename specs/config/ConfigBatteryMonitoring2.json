@@ -1,0 +1,200 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigBatteryMonitoring2",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigBatteryMonitoring2",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox5",
+      "type": "PictureBox",
+      "image": "BR_APMPWRDEAN_2"
+    },
+    {
+      "name": "label29",
+      "type": "Label",
+      "text": "Battery Capacity"
+    },
+    {
+      "name": "label30",
+      "type": "Label",
+      "text": "Monitor"
+    },
+    {
+      "name": "TXT_battcapacity",
+      "type": "TextBox",
+      "text": "2200",
+      "events": {
+        "validated": "TXT_battcapacity_Validated"
+      }
+    },
+    {
+      "name": "label47",
+      "type": "Label",
+      "text": "Volt Pin"
+    },
+    {
+      "name": "groupBox4",
+      "type": "GroupBox",
+      "text": "Calibration",
+      "children": [
+        {
+          "name": "label32",
+          "type": "Label",
+          "text": "1. Measured battery voltage:"
+        },
+        {
+          "name": "label33",
+          "type": "Label",
+          "text": "2. Battery voltage (Calced):"
+        },
+        {
+          "name": "label34",
+          "type": "Label",
+          "text": "3. Voltage divider (Calced):"
+        },
+        {
+          "name": "label35",
+          "type": "Label",
+          "text": "6. Amperes per volt:"
+        },
+        {
+          "name": "TXT_measuredvoltage",
+          "type": "TextBox",
+          "events": {
+            "previewKeyDown": "TXT_measuredvoltage_PreviewKeyDown",
+            "validated": "TXT_measuredvoltage_Validated"
+          }
+        },
+        {
+          "name": "TXT_voltage",
+          "type": "TextBox"
+        },
+        {
+          "name": "TXT_divider",
+          "type": "TextBox",
+          "events": {
+            "previewKeyDown": "TXT_divider_PreviewKeyDown",
+            "validated": "TXT_divider_Validated"
+          }
+        },
+        {
+          "name": "TXT_ampspervolt",
+          "type": "TextBox",
+          "events": {
+            "previewKeyDown": "TXT_ampspervolt_PreviewKeyDown",
+            "validated": "TXT_ampspervolt_Validated"
+          }
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "4. Measured current:"
+        },
+        {
+          "name": "txt_meascurrent",
+          "type": "TextBox",
+          "events": {
+            "validated": "txt_meascurrent_Validated"
+          }
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "5. Current (Calced)"
+        },
+        {
+          "name": "txt_current",
+          "type": "TextBox"
+        }
+      ]
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Current Pin"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "mAh"
+    },
+    {
+      "name": "CHK_speechbattery",
+      "type": "CheckBox",
+      "text": "MP Alert on Low Battery",
+      "events": {
+        "checkedChanged": "CHK_speechbattery_CheckedChanged"
+      }
+    },
+    {
+      "name": "mavlinkComboBox1",
+      "type": "MavlinkComboBox",
+      "params": [
+        "BATT2_MONITOR"
+      ],
+      "setup": [
+        {
+          "args": [
+            "ParameterMetaDataRepository.GetParameterOptionsInt(\"BATT2_MONITOR\", MainV2.comPort.MAV.cs.firmware.ToString())",
+            "\"BATT2_MONITOR\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "BATT2_MONITOR"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mavlinkComboBox2",
+      "type": "MavlinkComboBox",
+      "params": [
+        "BATT2_VOLT_PIN"
+      ],
+      "setup": [
+        {
+          "args": [
+            "ParameterMetaDataRepository.GetParameterOptionsInt(\"BATT2_VOLT_PIN\", MainV2.comPort.MAV.cs.firmware.ToString())",
+            "\"BATT2_VOLT_PIN\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "BATT2_VOLT_PIN"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mavlinkComboBox3",
+      "type": "MavlinkComboBox",
+      "params": [
+        "BATT2_CURR_PIN"
+      ],
+      "setup": [
+        {
+          "args": [
+            "ParameterMetaDataRepository.GetParameterOptionsInt(\"BATT2_CURR_PIN\", MainV2.comPort.MAV.cs.firmware.ToString())",
+            "\"BATT2_CURR_PIN\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "BATT2_CURR_PIN"
+          ]
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": []
+}

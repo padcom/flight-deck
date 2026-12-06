@@ -241,8 +241,9 @@ all matching commands.
 
 ### Forms from data, not by hand
 
-- **A screen spec per screen**, extracted from MP's Designer files and English `.resx` by `tools/mp-extract` (Roslyn),
-  then edited by hand where the design boards differ. A spec lists groups, fields, labels, parameter names, ranges and
+- **A screen spec per screen**, extracted from MP's Designer files, English `.resx` and code-behind `setup(...)` calls by
+  `tools/mp-extract` (TypeScript, with a parser for the Designer's machine-generated subset of C#: no .NET, decided
+  2026-12-06), then edited by hand where the design boards differ. A spec lists groups, fields, labels, parameter names, ranges and
   actions. A generator turns it into a Vue SFC skeleton and i18n keys. The code-behind's logic moves to the backend or
   a command. Specs and the generated screens are GPL-3.0 (`LICENSING.md`).
 - **Parameter pages as descriptors.** The ~20 mainly-parameter panels become descriptors (sections, parameters,

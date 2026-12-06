@@ -1,0 +1,394 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWOptFlow",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWOptFlow",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox2",
+      "type": "PictureBox",
+      "image": "opticalflow"
+    },
+    {
+      "name": "CHK_enableoptflow",
+      "type": "MavlinkCheckBox",
+      "text": "Enable",
+      "params": [
+        "FLOW_ENABLE"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      },
+      "events": {
+        "checkedChanged": "CHK_enableoptflow_CheckedChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "1",
+            "0",
+            "\"FLOW_ENABLE\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_ENABLE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupBox4",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Optical Flow  "
+    },
+    {
+      "name": "DROP_optflowtype",
+      "type": "MavlinkComboBox",
+      "params": [
+        "FLOW_TYPE"
+      ],
+      "events": {
+        "selectedIndexChanged": "DROP_optflowtype_SelectedIndexChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "ParameterMetaDataRepository.GetParameterOptionsInt(\"FLOW_TYPE\", MainV2.comPort.MAV.cs.firmware.ToString())",
+            "\"FLOW_TYPE\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_TYPE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Type"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Yaw Orientation"
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "FX Scale"
+    },
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "FY Scale"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "Position X"
+    },
+    {
+      "name": "label7",
+      "type": "Label",
+      "text": "Position Y"
+    },
+    {
+      "name": "label8",
+      "type": "Label",
+      "text": "Position Z"
+    },
+    {
+      "name": "mavlinkNumericUpDown_yaw",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "FLOW_ORIENT_YAW"
+      ],
+      "range": {
+        "min": -179000,
+        "max": 180000,
+        "increment": 1,
+        "scale": 100
+      },
+      "setup": [
+        {
+          "args": [
+            "-179000",
+            "180000",
+            "100",
+            "1",
+            "\"FLOW_ORIENT_YAW\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_ORIENT_YAW"
+          ],
+          "range": {
+            "min": -179000,
+            "max": 180000,
+            "increment": 1,
+            "scale": 100
+          }
+        }
+      ]
+    },
+    {
+      "name": "label9",
+      "type": "Label",
+      "text": "degrees, relative to vehicle"
+    },
+    {
+      "name": "mavlinkNumericUpDownFX",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "FLOW_FXSCALER"
+      ],
+      "range": {
+        "min": -200,
+        "max": 200,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "-200",
+            "200",
+            "1",
+            "1",
+            "\"FLOW_FXSCALER\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_FXSCALER"
+          ],
+          "range": {
+            "min": -200,
+            "max": 200,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkNumericUpDownFY",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "FLOW_FYSCALER"
+      ],
+      "range": {
+        "min": -200,
+        "max": 200,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "-200",
+            "200",
+            "1",
+            "1",
+            "\"FLOW_FYSCALER\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_FYSCALER"
+          ],
+          "range": {
+            "min": -200,
+            "max": 200,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkNumericUpDownX",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "FLOW_POS_X"
+      ],
+      "range": {
+        "min": -5,
+        "max": 5,
+        "increment": 0.01,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "-5",
+            "5",
+            "1",
+            "0.01F",
+            "\"FLOW_POS_X\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_POS_X"
+          ],
+          "range": {
+            "min": -5,
+            "max": 5,
+            "increment": 0.01,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkNumericUpDownY",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "FLOW_POS_Y"
+      ],
+      "range": {
+        "min": -5,
+        "max": 5,
+        "increment": 0.01,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "-5",
+            "5",
+            "1",
+            "0.01F",
+            "\"FLOW_POS_Y\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_POS_Y"
+          ],
+          "range": {
+            "min": -5,
+            "max": 5,
+            "increment": 0.01,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkNumericUpDownZ",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "FLOW_POS_Z"
+      ],
+      "range": {
+        "min": -5,
+        "max": 5,
+        "increment": 0.01,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "-5",
+            "5",
+            "1",
+            "0.01F",
+            "\"FLOW_POS_Z\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_POS_Z"
+          ],
+          "range": {
+            "min": -5,
+            "max": 5,
+            "increment": 0.01,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "label10",
+      "type": "Label",
+      "text": "metres foward"
+    },
+    {
+      "name": "label11",
+      "type": "Label",
+      "text": "metres right"
+    },
+    {
+      "name": "label12",
+      "type": "Label",
+      "text": "metres down"
+    },
+    {
+      "name": "label13",
+      "type": "Label",
+      "text": "Position of Sensor, relative to IMU"
+    },
+    {
+      "name": "label14",
+      "type": "Label",
+      "text": "Scaling Factors"
+    },
+    {
+      "name": "label15",
+      "type": "Label",
+      "text": "Height Override"
+    },
+    {
+      "name": "mavlinkNumericUpDownHGTOVR",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "FLOW_HGT_OVR"
+      ],
+      "range": {
+        "min": 0,
+        "max": 2,
+        "increment": 0.01,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "0",
+            "2",
+            "1",
+            "0.01F",
+            "\"FLOW_HGT_OVR\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "FLOW_HGT_OVR"
+          ],
+          "range": {
+            "min": 0,
+            "max": 2,
+            "increment": 0.01,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "label16",
+      "type": "Label",
+      "text": "metres from ground"
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

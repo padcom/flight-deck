@@ -1,0 +1,371 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWCompass2",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWCompass2",
+  "title": null,
+  "controls": [
+    {
+      "name": "myDataGridView1",
+      "type": "MyDataGridView",
+      "events": {
+        "cellContentClick": "myDataGridView1_CellContentClick",
+        "dataError": "myDataGridView1_DataError",
+        "rowPostPaint": "myDataGridView1_RowPostPaint"
+      },
+      "children": [
+        {
+          "name": "Down",
+          "type": "DataGridViewImageColumn",
+          "image": "down"
+        },
+        {
+          "name": "External",
+          "type": "DataGridViewCheckBoxColumn"
+        },
+        {
+          "name": "Missing",
+          "type": "DataGridViewCheckBoxColumn"
+        },
+        {
+          "name": "Orientation",
+          "type": "DataGridViewComboBoxColumn"
+        },
+        {
+          "name": "Priority",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "Up",
+          "type": "DataGridViewImageColumn",
+          "image": "up"
+        },
+        {
+          "name": "addressDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "busDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "busTypeDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "devIDDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "devTypeDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        }
+      ]
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Set the Compass Priority by reordering the compasses in the table below (Highest at the top)\r\n"
+    },
+    {
+      "name": "but_largemagcal",
+      "type": "MyButton",
+      "text": "Large Vehicle MagCal",
+      "events": {
+        "click": "but_largemagcal_Click"
+      }
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "Compass Priority"
+    },
+    {
+      "name": "groupBoxonboardcalib",
+      "type": "GroupBox",
+      "text": "Onboard Mag Calibration",
+      "children": [
+        {
+          "name": "BUT_OBmagcalstart",
+          "type": "MyButton",
+          "text": "Start",
+          "events": {
+            "click": "BUT_OBmagcalstart_Click"
+          }
+        },
+        {
+          "name": "BUT_OBmagcalaccept",
+          "type": "MyButton",
+          "text": "Accept",
+          "events": {
+            "click": "BUT_OBmagcalaccept_Click"
+          }
+        },
+        {
+          "name": "BUT_OBmagcalcancel",
+          "type": "MyButton",
+          "text": "Cancel",
+          "events": {
+            "click": "BUT_OBmagcalcancel_Click"
+          }
+        },
+        {
+          "name": "lbl_obmagresult",
+          "type": "TextBox"
+        },
+        {
+          "name": "horizontalProgressBar1",
+          "type": "HorizontalProgressBar"
+        },
+        {
+          "name": "horizontalProgressBar2",
+          "type": "HorizontalProgressBar"
+        },
+        {
+          "name": "horizontalProgressBar3",
+          "type": "HorizontalProgressBar"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "Mag 1"
+        },
+        {
+          "name": "label8",
+          "type": "Label",
+          "text": "Mag 2"
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "Mag 3"
+        },
+        {
+          "name": "mavlinkComboBoxfitness",
+          "type": "MavlinkComboBox",
+          "params": [
+            "COMPASS_CAL_FIT"
+          ],
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"COMPASS_CAL_FIT\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"COMPASS_CAL_FIT\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "COMPASS_CAL_FIT"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label10",
+          "type": "Label",
+          "text": "Fitness"
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "Relax fitness if calibration fails"
+        },
+        {
+          "name": "pictureBox1",
+          "type": "PictureBox"
+        },
+        {
+          "name": "pictureBox2",
+          "type": "PictureBox"
+        },
+        {
+          "name": "pictureBox3",
+          "type": "PictureBox"
+        }
+      ]
+    },
+    {
+      "name": "mavlinkCheckBoxUseCompass1",
+      "type": "MavlinkCheckBox",
+      "text": "Use Compass 1",
+      "params": [
+        "COMPASS_USE",
+        "COMPASS1_USE"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      },
+      "setup": [
+        {
+          "args": [
+            "1",
+            "0",
+            "new[] { \"COMPASS_USE\", \"COMPASS1_USE\"}",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "COMPASS_USE",
+            "COMPASS1_USE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkCheckBoxUseCompass3",
+      "type": "MavlinkCheckBox",
+      "text": "Use Compass 3",
+      "params": [
+        "COMPASS_USE3",
+        "COMPASS3_USE"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      },
+      "setup": [
+        {
+          "args": [
+            "1",
+            "0",
+            "new[] { \"COMPASS_USE3\", \"COMPASS3_USE\"}",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "COMPASS_USE3",
+            "COMPASS3_USE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkCheckBoxUseCompass2",
+      "type": "MavlinkCheckBox",
+      "text": "Use Compass 2",
+      "params": [
+        "COMPASS_USE2",
+        "COMPASS2_USE"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      },
+      "setup": [
+        {
+          "args": [
+            "1",
+            "0",
+            "new[] { \"COMPASS_USE2\", \"COMPASS2_USE\"}",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "COMPASS_USE2",
+            "COMPASS2_USE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Do you want to disable any of the first 3 compasses?"
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "A mag calibration is required to remap the above changes."
+    },
+    {
+      "name": "CHK_compass_learn",
+      "type": "MavlinkCheckBox",
+      "text": "Automatically learn offsets",
+      "params": [
+        "COMPASS_LEARN"
+      ],
+      "values": {
+        "on": 3,
+        "off": 0
+      },
+      "setup": [
+        {
+          "args": [
+            "3",
+            "0",
+            "\"COMPASS_LEARN\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "COMPASS_LEARN"
+          ],
+          "values": {
+            "on": 3,
+            "off": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "but_reboot",
+      "type": "MyButton",
+      "text": "Reboot",
+      "events": {
+        "click": "but_reboot_Click"
+      }
+    },
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "A reboot is required to adjust the ordering.\r\n"
+    },
+    {
+      "name": "but_missing",
+      "type": "MyButton",
+      "text": "Remove Missing",
+      "events": {
+        "click": "but_missing_ClickAsync"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "compassDeviceInfoBindingSource",
+      "type": "BindingSource",
+      "events": {
+        "currentChanged": "compassDeviceInfoBindingSource_CurrentChanged"
+      }
+    },
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": []
+}

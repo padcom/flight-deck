@@ -1,0 +1,584 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigTradHeli4",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigTradHeli4",
+  "title": null,
+  "controls": [
+    {
+      "name": "flowLayoutPanel1",
+      "type": "FlowLayoutPanel",
+      "dock": "Fill",
+      "children": [
+        {
+          "name": "groupBoxservo",
+          "type": "GroupBox",
+          "text": "Servo Setup",
+          "children": [
+            {
+              "name": "tableLayoutPanel4",
+              "type": "TableLayoutPanel",
+              "dock": "Fill",
+              "children": [
+                {
+                  "name": "label1",
+                  "type": "Label",
+                  "text": "Servo",
+                  "cell": {
+                    "col": 0,
+                    "row": 0
+                  }
+                },
+                {
+                  "name": "label2",
+                  "type": "Label",
+                  "text": "Function",
+                  "cell": {
+                    "col": 1,
+                    "row": 0
+                  }
+                },
+                {
+                  "name": "label3",
+                  "type": "Label",
+                  "text": "Min",
+                  "cell": {
+                    "col": 2,
+                    "row": 0
+                  }
+                },
+                {
+                  "name": "label4",
+                  "type": "Label",
+                  "text": "Max",
+                  "cell": {
+                    "col": 3,
+                    "row": 0
+                  }
+                },
+                {
+                  "name": "label5",
+                  "type": "Label",
+                  "text": "Trim",
+                  "cell": {
+                    "col": 4,
+                    "row": 0
+                  }
+                },
+                {
+                  "name": "label6",
+                  "type": "Label",
+                  "text": "Reversed",
+                  "cell": {
+                    "col": 5,
+                    "row": 0
+                  }
+                },
+                {
+                  "name": "label7",
+                  "type": "Label",
+                  "text": "1",
+                  "cell": {
+                    "col": 0,
+                    "row": 1
+                  }
+                },
+                {
+                  "name": "mavlinkComboBoxfunc1",
+                  "type": "MavlinkComboBox",
+                  "cell": {
+                    "col": 1,
+                    "row": 1
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmin1",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 2,
+                    "row": 1
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmax1",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 3,
+                    "row": 1
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDowntrim1",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 4,
+                    "row": 1
+                  }
+                },
+                {
+                  "name": "mavlinkCheckBoxrev1",
+                  "type": "MavlinkCheckBox",
+                  "cell": {
+                    "col": 5,
+                    "row": 1
+                  }
+                },
+                {
+                  "name": "label13",
+                  "type": "Label",
+                  "text": "2",
+                  "cell": {
+                    "col": 0,
+                    "row": 2
+                  }
+                },
+                {
+                  "name": "mavlinkComboBoxfunc2",
+                  "type": "MavlinkComboBox",
+                  "cell": {
+                    "col": 1,
+                    "row": 2
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmin2",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 2,
+                    "row": 2
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmax2",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 3,
+                    "row": 2
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDowntrim2",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 4,
+                    "row": 2
+                  }
+                },
+                {
+                  "name": "mavlinkCheckBoxrev2",
+                  "type": "MavlinkCheckBox",
+                  "cell": {
+                    "col": 5,
+                    "row": 2
+                  }
+                },
+                {
+                  "name": "label8",
+                  "type": "Label",
+                  "text": "3",
+                  "cell": {
+                    "col": 0,
+                    "row": 3
+                  }
+                },
+                {
+                  "name": "mavlinkComboBoxfunc3",
+                  "type": "MavlinkComboBox",
+                  "cell": {
+                    "col": 1,
+                    "row": 3
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmin3",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 2,
+                    "row": 3
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmax3",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 3,
+                    "row": 3
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDowntrim3",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 4,
+                    "row": 3
+                  }
+                },
+                {
+                  "name": "mavlinkCheckBoxrev3",
+                  "type": "MavlinkCheckBox",
+                  "cell": {
+                    "col": 5,
+                    "row": 3
+                  }
+                },
+                {
+                  "name": "label14",
+                  "type": "Label",
+                  "text": "4",
+                  "cell": {
+                    "col": 0,
+                    "row": 4
+                  }
+                },
+                {
+                  "name": "mavlinkComboBoxfunc4",
+                  "type": "MavlinkComboBox",
+                  "cell": {
+                    "col": 1,
+                    "row": 4
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmin4",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 2,
+                    "row": 4
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmax4",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 3,
+                    "row": 4
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDowntrim4",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 4,
+                    "row": 4
+                  }
+                },
+                {
+                  "name": "mavlinkCheckBoxrev4",
+                  "type": "MavlinkCheckBox",
+                  "cell": {
+                    "col": 5,
+                    "row": 4
+                  }
+                },
+                {
+                  "name": "label9",
+                  "type": "Label",
+                  "text": "5",
+                  "cell": {
+                    "col": 0,
+                    "row": 5
+                  }
+                },
+                {
+                  "name": "mavlinkComboBoxfunc5",
+                  "type": "MavlinkComboBox",
+                  "cell": {
+                    "col": 1,
+                    "row": 5
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmin5",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 2,
+                    "row": 5
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmax5",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 3,
+                    "row": 5
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDowntrim5",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 4,
+                    "row": 5
+                  }
+                },
+                {
+                  "name": "mavlinkCheckBoxrev5",
+                  "type": "MavlinkCheckBox",
+                  "cell": {
+                    "col": 5,
+                    "row": 5
+                  }
+                },
+                {
+                  "name": "label10",
+                  "type": "Label",
+                  "text": "6",
+                  "cell": {
+                    "col": 0,
+                    "row": 6
+                  }
+                },
+                {
+                  "name": "mavlinkComboBoxfunc6",
+                  "type": "MavlinkComboBox",
+                  "cell": {
+                    "col": 1,
+                    "row": 6
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmin6",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 2,
+                    "row": 6
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmax6",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 3,
+                    "row": 6
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDowntrim6",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 4,
+                    "row": 6
+                  }
+                },
+                {
+                  "name": "mavlinkCheckBoxrev6",
+                  "type": "MavlinkCheckBox",
+                  "cell": {
+                    "col": 5,
+                    "row": 6
+                  }
+                },
+                {
+                  "name": "label11",
+                  "type": "Label",
+                  "text": "7",
+                  "cell": {
+                    "col": 0,
+                    "row": 7
+                  }
+                },
+                {
+                  "name": "mavlinkComboBoxfunc7",
+                  "type": "MavlinkComboBox",
+                  "cell": {
+                    "col": 1,
+                    "row": 7
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmin7",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 2,
+                    "row": 7
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmax7",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 3,
+                    "row": 7
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDowntrim7",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 4,
+                    "row": 7
+                  }
+                },
+                {
+                  "name": "mavlinkCheckBoxrev7",
+                  "type": "MavlinkCheckBox",
+                  "cell": {
+                    "col": 5,
+                    "row": 7
+                  }
+                },
+                {
+                  "name": "label12",
+                  "type": "Label",
+                  "text": "8",
+                  "cell": {
+                    "col": 0,
+                    "row": 8
+                  }
+                },
+                {
+                  "name": "mavlinkComboBoxfunc8",
+                  "type": "MavlinkComboBox",
+                  "cell": {
+                    "col": 1,
+                    "row": 8
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmin8",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 2,
+                    "row": 8
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDownmax8",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 3,
+                    "row": 8
+                  }
+                },
+                {
+                  "name": "mavlinkNumericUpDowntrim8",
+                  "type": "MavlinkNumericUpDown",
+                  "cell": {
+                    "col": 4,
+                    "row": 8
+                  }
+                },
+                {
+                  "name": "mavlinkCheckBoxrev8",
+                  "type": "MavlinkCheckBox",
+                  "cell": {
+                    "col": 5,
+                    "row": 8
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "groupBoxswash",
+          "type": "GroupBox",
+          "text": "Swashplate Setup",
+          "children": [
+            {
+              "name": "tableLayoutPanel5",
+              "type": "TableLayoutPanel",
+              "dock": "Fill"
+            }
+          ]
+        },
+        {
+          "name": "groupBoxthrot",
+          "type": "GroupBox",
+          "text": "Throttle Settings",
+          "children": [
+            {
+              "name": "tableLayoutPanel3",
+              "type": "TableLayoutPanel",
+              "dock": "Fill"
+            }
+          ]
+        },
+        {
+          "name": "groupBoxgover",
+          "type": "GroupBox",
+          "text": "Governor Settings",
+          "children": [
+            {
+              "name": "tableLayoutPanel2",
+              "type": "TableLayoutPanel",
+              "dock": "Fill"
+            }
+          ]
+        },
+        {
+          "name": "groupBoxmisc",
+          "type": "GroupBox",
+          "text": "Misc Settings",
+          "children": [
+            {
+              "name": "tableLayoutPanel1",
+              "type": "TableLayoutPanel",
+              "dock": "Fill"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "toolTip1",
+      "type": "ToolTip"
+    }
+  ],
+  "warnings": [
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigTradHeli4.cs",
+      "line": 71,
+      "message": "ctl.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigTradHeli4.cs",
+      "line": 78,
+      "message": "ctl.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigTradHeli4.cs",
+      "line": 179,
+      "message": "rev1.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigTradHeli4.cs",
+      "line": 180,
+      "message": "func1.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigTradHeli4.cs",
+      "line": 182,
+      "message": "min1.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigTradHeli4.cs",
+      "line": 183,
+      "message": "trim1.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigTradHeli4.cs",
+      "line": 184,
+      "message": "max1.setup(...) is not on a designer control"
+    }
+  ]
+}

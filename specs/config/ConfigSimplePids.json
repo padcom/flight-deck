@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigSimplePids",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigSimplePids",
+  "title": null,
+  "events": {
+    "load": "ConfigSimplePids_Load"
+  },
+  "controls": [
+    {
+      "name": "TXT_info",
+      "type": "TextBox",
+      "text": "NOTE: using this interface may reset some off your custom pids."
+    },
+    {
+      "name": "panel1",
+      "type": "Panel"
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigCubeID",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigCubeID",
+  "title": null,
+  "controls": [
+    {
+      "name": "but_upfw",
+      "type": "MyButton",
+      "text": "Upload Firmware",
+      "events": {
+        "click": "but_upfw_Click"
+      }
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "To use this feature\r\nPlease enable serial passthough to the port the CubeID is connected to.\r\nSet param SERIAL_PASSTIMO to 0\r\nSet param SERIAL_PASS2 to the telem port\r\n"
+    },
+    {
+      "name": "mavpasscombo",
+      "type": "MavlinkComboBox",
+      "params": [
+        "SERIAL_PASS2"
+      ],
+      "setup": [
+        {
+          "args": [
+            "new[] { \"SERIAL_PASS2\" }",
+            "MainV2.comPort.MAVlist[1, 1].param"
+          ],
+          "params": [
+            "SERIAL_PASS2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mavnumtimeout",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "SERIAL_PASSTIMO"
+      ],
+      "range": {
+        "min": 0,
+        "max": 60,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "0",
+            "60",
+            "1",
+            "1",
+            "\"SERIAL_PASSTIMO\"",
+            "MainV2.comPort.MAVlist[1, 1].param"
+          ],
+          "params": [
+            "SERIAL_PASSTIMO"
+          ],
+          "range": {
+            "min": 0,
+            "max": 60,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "SERIAL_PASS2 "
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "SERIAL_PASSTIMO"
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "Select the ODID device from the dropdown in the top right corner\r\nthen click the Update Firmware button"
+    },
+    {
+      "name": "CHK_forcebaud",
+      "type": "CheckBox",
+      "text": "Force 57600 baud"
+    },
+    {
+      "name": "but_customfw",
+      "type": "MyButton",
+      "text": "Upload Custom Firmware",
+      "events": {
+        "click": "but_customfw_Click"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    }
+  ],
+  "warnings": []
+}

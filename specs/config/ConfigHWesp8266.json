@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWesp8266",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWesp8266",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox5",
+      "type": "PictureBox",
+      "image": "BT_hc06"
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "ESP8266"
+    },
+    {
+      "name": "BUT_espsettings",
+      "type": "MyButton",
+      "text": "Save Settings",
+      "events": {
+        "click": "BUT_ESPsettings_Click"
+      }
+    },
+    {
+      "name": "cmb_baud",
+      "type": "ComboBox",
+      "text": "921600",
+      "items": [
+        "1200",
+        "2400 ",
+        "4800 ",
+        "9600",
+        "19200 ",
+        "38400 ",
+        "57600 ",
+        "115200",
+        "921600"
+      ]
+    },
+    {
+      "name": "txt_ssid",
+      "type": "TextBox",
+      "text": "Ardupilot"
+    },
+    {
+      "name": "txt_password",
+      "type": "TextBox",
+      "text": "1234"
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "SSID"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Baud"
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Password"
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "Channel"
+    },
+    {
+      "name": "cmb_channel",
+      "type": "ComboBox",
+      "text": "11",
+      "items": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ]
+    },
+    {
+      "name": "but_resetdefault",
+      "type": "MyButton",
+      "text": "Reset to Defaults",
+      "events": {
+        "click": "but_resetdefault_Click"
+      }
+    },
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "..."
+    },
+    {
+      "name": "chk_mode",
+      "type": "CheckBox",
+      "text": "Client Mode",
+      "events": {
+        "checkedChanged": "chk_mode_CheckedChanged"
+      }
+    },
+    {
+      "name": "groupBoxsta",
+      "type": "GroupBox",
+      "text": "STA Mode",
+      "children": [
+        {
+          "name": "txt_ip",
+          "type": "TextBox",
+          "text": "1234"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "IP"
+        },
+        {
+          "name": "txt_subnet",
+          "type": "TextBox",
+          "text": "1234"
+        },
+        {
+          "name": "label8",
+          "type": "Label",
+          "text": "Subnet"
+        },
+        {
+          "name": "txt_gateway",
+          "type": "TextBox",
+          "text": "1234"
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "Gateway"
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

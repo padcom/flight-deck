@@ -1,0 +1,18 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigMandatory",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigMandatory",
+  "title": null,
+  "controls": [
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "The following pages are required to be configured before your autopilot will work. Please work though them all."
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

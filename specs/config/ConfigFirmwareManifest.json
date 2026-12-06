@@ -1,0 +1,164 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigFirmwareManifest",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigFirmwareManifest",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBoxRover",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "rover_11"
+    },
+    {
+      "name": "pictureBoxPlane",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "APM_airframes_001"
+    },
+    {
+      "name": "pictureBoxQuad",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "FW_icons_2013_logos_04"
+    },
+    {
+      "name": "pictureBoxHexa",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "FW_icons_2013_logos_10"
+    },
+    {
+      "name": "pictureBoxTri",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "FW_icons_2013_logos_08"
+    },
+    {
+      "name": "pictureBoxY6",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "y6a"
+    },
+    {
+      "name": "pictureBoxHeli",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "APM_airframes_08"
+    },
+    {
+      "name": "pictureBoxOcta",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "FW_icons_2013_logos_12"
+    },
+    {
+      "name": "pictureBoxOctaQuad",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "x8"
+    },
+    {
+      "name": "pictureAntennaTracker",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "Antenna_Tracker_01"
+    },
+    {
+      "name": "pictureBoxSub",
+      "type": "ImageLabel",
+      "events": {
+        "click": "PictureBox_Click"
+      },
+      "image": "sub"
+    },
+    {
+      "name": "imageLabel1",
+      "type": "ImageLabel",
+      "image": "pixhawk2cube"
+    },
+    {
+      "name": "progress",
+      "type": "ProgressBar"
+    },
+    {
+      "name": "lbl_status",
+      "type": "Label",
+      "text": "Status"
+    },
+    {
+      "name": "lbl_devfw",
+      "type": "Label",
+      "text": "Beta firmwares",
+      "events": {
+        "click": "Lbl_devfw_Click"
+      }
+    },
+    {
+      "name": "lbl_Custom_firmware_label",
+      "type": "Label",
+      "text": "Load custom firmware",
+      "events": {
+        "click": "Lbl_Custom_firmware_label_Click"
+      }
+    },
+    {
+      "name": "lbl_px4bl",
+      "type": "Label",
+      "text": "Force Bootloader",
+      "events": {
+        "click": "Lbl_px4bl_Click"
+      }
+    },
+    {
+      "name": "lbl_bootloaderupdate",
+      "type": "Label",
+      "text": "Bootloader Update",
+      "events": {
+        "click": "Lbl_bootloaderupdate_Click"
+      }
+    },
+    {
+      "name": "lbl_alloptions",
+      "type": "Label",
+      "text": "All Options",
+      "events": {
+        "click": "lbl_alloptions_Click"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    }
+  ],
+  "warnings": []
+}

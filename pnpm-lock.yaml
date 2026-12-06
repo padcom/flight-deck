@@ -273,9 +273,15 @@ importers:
       '@flight-deck/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@flight-deck/param-metadata':
+        specifier: workspace:*
+        version: link:../../packages/param-metadata
       '@flight-deck/ui-commands':
         specifier: workspace:*
         version: link:../../packages/ui-commands
+      '@flight-deck/ui-forms':
+        specifier: workspace:*
+        version: link:../../packages/ui-forms
       '@flight-deck/ui-instruments':
         specifier: workspace:*
         version: link:../../packages/ui-instruments
@@ -442,6 +448,12 @@ importers:
         specifier: 2.3.0
         version: 2.3.0(@types/node@26.6.11)(typescript@5.9.3)
 
+  packages/param-metadata:
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../config
+
   packages/sim:
     dependencies:
       '@flight-deck/mavlink':
@@ -476,6 +488,43 @@ importers:
       '@flight-deck/design':
         specifier: workspace:*
         version: link:../design
+      vue:
+        specifier: 3.5.47
+        version: 3.5.47(typescript@5.9.3)
+      vue-i18n:
+        specifier: 11.4.25
+        version: 11.4.25(vue@3.5.47(typescript@5.9.3))
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../config
+      '@intlify/unplugin-vue-i18n':
+        specifier: 11.2.9
+        version: 11.2.9(supports-color@7.2.0)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vue-i18n@11.4.25(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
+      '@vitejs/plugin-vue':
+        specifier: 6.1.1
+        version: 6.1.1(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))(vue@3.5.47(typescript@5.9.3))
+      '@vue/test-utils':
+        specifier: 2.6.0
+        version: 2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.47)(vue@3.5.47(typescript@5.9.3))
+      jsdom:
+        specifier: 31.0.1
+        version: 31.0.1
+      vite:
+        specifier: 8.4.1
+        version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+      vue-tsc:
+        specifier: 3.3.14
+        version: 3.3.14(typescript@5.9.3)
+
+  packages/ui-forms:
+    dependencies:
+      '@flight-deck/design':
+        specifier: workspace:*
+        version: link:../design
+      '@flight-deck/param-metadata':
+        specifier: workspace:*
+        version: link:../param-metadata
       vue:
         specifier: 3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -588,6 +637,12 @@ importers:
       mavlink-mappings-gen:
         specifier: 0.0.9
         version: 0.0.9(@types/node@26.6.11)
+
+  tools/mp-extract:
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../../packages/config
 
 packages:
 

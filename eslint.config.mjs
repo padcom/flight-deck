@@ -6,7 +6,7 @@ import vue from '@padcom/eslint-config-vue'
 const NODE_FILES = ['apps/backend/**', 'apps/desktop/**', 'tools/**', 'e2e/**', '*.config.*', '**/vite.config.ts', '**/*.cjs']
 
 export default [
-  { ignores: ['packages/mavlink/src/dialects/**', '**/tsconfig.*.json', '**/dist/**', '**/out/**', '**/release/**', '**/node_modules/**', '**/*.d.ts'] },
+  { ignores: ['packages/mavlink/src/dialects/**', 'tools/mp-extract/fixtures/**', '**/tsconfig.*.json', '**/dist/**', '**/out/**', '**/release/**', '**/node_modules/**', '**/*.d.ts'] },
   ...vue['flat/browser'],
   ...javascript.globals['globals/node'].map(config => ({ ...config, files: NODE_FILES })),
   {

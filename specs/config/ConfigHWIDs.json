@@ -1,0 +1,53 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWIDs",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWIDs",
+  "title": null,
+  "controls": [
+    {
+      "name": "myDataGridView1",
+      "type": "MyDataGridView",
+      "dock": "Fill",
+      "children": [
+        {
+          "name": "addressDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "busDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "busTypeDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "devIDDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "devTypeDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "paramNameDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "deviceInfoBindingSource",
+      "type": "BindingSource"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,1928 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigTradHeli",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigTradHeli",
+  "title": null,
+  "controls": [
+    {
+      "name": "Gservoloc",
+      "type": "AGauge",
+      "image": "Gaugebg"
+    },
+    {
+      "name": "label17",
+      "type": "Label",
+      "text": "Swash-Servo position"
+    },
+    {
+      "name": "HS1_REV",
+      "type": "MavlinkCheckBox",
+      "params": [
+        "HS1_REV",
+        "H_SV1_REV",
+        "SERVO1_REVERSED"
+      ],
+      "setup": [
+        {
+          "args": [
+            "0",
+            "1",
+            "new string[] { \"HS1_REV\", \"H_SV1_REV\", \"SERVO1_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS1_REV",
+            "H_SV1_REV",
+            "SERVO1_REVERSED"
+          ],
+          "values": {
+            "on": 0,
+            "off": 1
+          }
+        },
+        {
+          "args": [
+            "-1",
+            "1",
+            "new string[] { \"HS1_REV\", \"H_SV1_REV\", \"SERVO1_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS1_REV",
+            "H_SV1_REV",
+            "SERVO1_REVERSED"
+          ],
+          "values": {
+            "on": -1,
+            "off": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "HS2_REV",
+      "type": "MavlinkCheckBox",
+      "params": [
+        "HS2_REV",
+        "H_SV2_REV",
+        "SERVO2_REVERSED"
+      ],
+      "setup": [
+        {
+          "args": [
+            "0",
+            "1",
+            "new string[] { \"HS2_REV\", \"H_SV2_REV\", \"SERVO2_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS2_REV",
+            "H_SV2_REV",
+            "SERVO2_REVERSED"
+          ],
+          "values": {
+            "on": 0,
+            "off": 1
+          }
+        },
+        {
+          "args": [
+            "-1",
+            "1",
+            "new string[] { \"HS2_REV\", \"H_SV2_REV\", \"SERVO2_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS2_REV",
+            "H_SV2_REV",
+            "SERVO2_REVERSED"
+          ],
+          "values": {
+            "on": -1,
+            "off": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "HS3_REV",
+      "type": "MavlinkCheckBox",
+      "params": [
+        "HS3_REV",
+        "H_SV3_REV",
+        "SERVO3_REVERSED"
+      ],
+      "setup": [
+        {
+          "args": [
+            "0",
+            "1",
+            "new string[] { \"HS3_REV\", \"H_SV3_REV\", \"SERVO3_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS3_REV",
+            "H_SV3_REV",
+            "SERVO3_REVERSED"
+          ],
+          "values": {
+            "on": 0,
+            "off": 1
+          }
+        },
+        {
+          "args": [
+            "-1",
+            "1",
+            "new string[] { \"HS3_REV\", \"H_SV3_REV\", \"SERVO3_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS3_REV",
+            "H_SV3_REV",
+            "SERVO3_REVERSED"
+          ],
+          "values": {
+            "on": -1,
+            "off": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "H_SV1_POS",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "H_SV1_POS"
+      ],
+      "range": {
+        "min": -180,
+        "max": 180,
+        "increment": 1,
+        "scale": 1
+      },
+      "events": {
+        "validating": "TXT_srvpos1_Validating"
+      },
+      "setup": [
+        {
+          "args": [
+            "-180",
+            "180",
+            "1",
+            "1",
+            "\"H_SV1_POS\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "H_SV1_POS"
+          ],
+          "range": {
+            "min": -180,
+            "max": 180,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "H_SV2_POS",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "H_SV2_POS"
+      ],
+      "range": {
+        "min": -180,
+        "max": 180,
+        "increment": 1,
+        "scale": 1
+      },
+      "events": {
+        "validating": "TXT_srvpos2_Validating"
+      },
+      "setup": [
+        {
+          "args": [
+            "-180",
+            "180",
+            "1",
+            "1",
+            "\"H_SV2_POS\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "H_SV2_POS"
+          ],
+          "range": {
+            "min": -180,
+            "max": 180,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "H_SV3_POS",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "H_SV3_POS"
+      ],
+      "range": {
+        "min": -180,
+        "max": 180,
+        "increment": 1,
+        "scale": 1
+      },
+      "events": {
+        "validating": "TXT_srvpos3_Validating"
+      },
+      "setup": [
+        {
+          "args": [
+            "-180",
+            "180",
+            "1",
+            "1",
+            "\"H_SV3_POS\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "H_SV3_POS"
+          ],
+          "range": {
+            "min": -180,
+            "max": 180,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "label18",
+      "type": "Label",
+      "text": "1"
+    },
+    {
+      "name": "label19",
+      "type": "Label",
+      "text": "2"
+    },
+    {
+      "name": "label20",
+      "type": "Label",
+      "text": "3"
+    },
+    {
+      "name": "label22",
+      "type": "Label",
+      "text": "Collective Travel"
+    },
+    {
+      "name": "HS3",
+      "type": "VerticalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      },
+      "events": {
+        "paint": "HS3_Paint"
+      }
+    },
+    {
+      "name": "HS4",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      },
+      "events": {
+        "paint": "HS4_Paint"
+      }
+    },
+    {
+      "name": "label23",
+      "type": "Label",
+      "text": "Rudder Travel"
+    },
+    {
+      "name": "label36",
+      "type": "Label",
+      "text": "Servo"
+    },
+    {
+      "name": "label37",
+      "type": "Label",
+      "text": "Position"
+    },
+    {
+      "name": "label38",
+      "type": "Label",
+      "text": "Rev"
+    },
+    {
+      "name": "label39",
+      "type": "Label",
+      "text": "Trim"
+    },
+    {
+      "name": "HS1_TRIM",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "HS1_TRIM",
+        "H_SV1_TRIM",
+        "SERVO1_TRIM"
+      ],
+      "range": {
+        "min": 800,
+        "max": 2200,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "800",
+            "2200",
+            "1",
+            "1",
+            "new string[] { \"HS1_TRIM\", \"H_SV1_TRIM\", \"SERVO1_TRIM\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS1_TRIM",
+            "H_SV1_TRIM",
+            "SERVO1_TRIM"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "HS2_TRIM",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "HS2_TRIM",
+        "H_SV2_TRIM",
+        "SERVO2_TRIM"
+      ],
+      "range": {
+        "min": 800,
+        "max": 2200,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "800",
+            "2200",
+            "1",
+            "1",
+            "new string[] { \"HS2_TRIM\", \"H_SV2_TRIM\", \"SERVO2_TRIM\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS2_TRIM",
+            "H_SV2_TRIM",
+            "SERVO2_TRIM"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "HS3_TRIM",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "HS3_TRIM",
+        "H_SV3_TRIM",
+        "SERVO3_TRIM"
+      ],
+      "range": {
+        "min": 800,
+        "max": 2200,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "800",
+            "2200",
+            "1",
+            "1",
+            "new string[] { \"HS3_TRIM\", \"H_SV3_TRIM\", \"SERVO3_TRIM\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "HS3_TRIM",
+            "H_SV3_TRIM",
+            "SERVO3_TRIM"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupBox1",
+      "type": "GroupBox",
+      "children": [
+        {
+          "name": "H_COL_MAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_COL_MAX"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "enter": "COL_MAX__Enter",
+            "leave": "COL_MAX__Leave",
+            "validating": "PWM_Validating"
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1",
+                "\"H_COL_MAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_COL_MAX"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "H_COL_MID",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_COL_MID"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "validating": "PWM_Validating"
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1",
+                "\"H_COL_MID\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_COL_MID"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "H_COL_MIN",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_COL_MIN"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "validating": "PWM_Validating"
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1",
+                "\"H_COL_MIN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_COL_MIN"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label21",
+          "type": "Label",
+          "text": "Top"
+        },
+        {
+          "name": "label41",
+          "type": "Label",
+          "text": "Bottom"
+        },
+        {
+          "name": "label1",
+          "type": "Label",
+          "text": "Zero"
+        }
+      ]
+    },
+    {
+      "name": "groupBox6",
+      "type": "GroupBox",
+      "children": [
+        {
+          "name": "myButtonH_SV_MAN",
+          "type": "MyButton",
+          "text": "Active",
+          "events": {
+            "click": "myButtonH_SV_MAN_Click"
+          }
+        },
+        {
+          "name": "myButtonH_SV_MANmanual",
+          "type": "MyButton",
+          "text": "Manual",
+          "events": {
+            "click": "myButtonH_SV_MANmanual_Click"
+          }
+        },
+        {
+          "name": "myButtonH_SV_MANmax",
+          "type": "MyButton",
+          "text": "Max",
+          "events": {
+            "click": "myButtonH_SV_MANmax_Click"
+          }
+        },
+        {
+          "name": "myButtonH_SV_MANzero",
+          "type": "MyButton",
+          "text": "Zero",
+          "events": {
+            "click": "myButtonH_SV_MANzero_Click"
+          }
+        },
+        {
+          "name": "myButtonH_SV_MANmin",
+          "type": "MyButton",
+          "text": "Min",
+          "events": {
+            "click": "myButtonH_SV_MANmin_Click"
+          }
+        },
+        {
+          "name": "myButtonH_SV_MANtest",
+          "type": "MyButton",
+          "text": "Test",
+          "events": {
+            "click": "myButtonH_SV_MANtest_Click"
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupBox2",
+      "type": "GroupBox",
+      "text": "Servo",
+      "children": [
+        {
+          "name": "HS4_MIN",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "HS4_MIN",
+            "SERVO4_MIN"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "validating": "PWM_Validating"
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1",
+                "new string[] { \"HS4_MIN\", \"SERVO4_MIN\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "HS4_MIN",
+                "SERVO4_MIN"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "HS4_MAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "HS4_MAX",
+            "SERVO4_MAX"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "enter": "HS4_MAX_Enter",
+            "leave": "HS4_MAX_Leave",
+            "validating": "PWM_Validating"
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1",
+                "new string[] { \"HS4_MAX\", \"SERVO4_MAX\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "HS4_MAX",
+                "SERVO4_MAX"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label40",
+          "type": "Label",
+          "text": "Min"
+        },
+        {
+          "name": "label24",
+          "type": "Label",
+          "text": "Max"
+        },
+        {
+          "name": "HS4_REV",
+          "type": "MavlinkCheckBox",
+          "params": [
+            "HS4_REV",
+            "H_SV4_REV",
+            "SERVO4_REVERSED"
+          ],
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1",
+                "new string[] { \"HS4_REV\", \"H_SV4_REV\", \"SERVO4_REVERSED\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "HS4_REV",
+                "H_SV4_REV",
+                "SERVO4_REVERSED"
+              ],
+              "values": {
+                "on": 0,
+                "off": 1
+              }
+            },
+            {
+              "args": [
+                "-1",
+                "1",
+                "new string[] { \"HS4_REV\", \"H_SV4_REV\", \"SERVO4_REVERSED\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "HS4_REV",
+                "H_SV4_REV",
+                "SERVO4_REVERSED"
+              ],
+              "values": {
+                "on": -1,
+                "off": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "HS4_TRIM",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "HS4_TRIM",
+            "H_SV4_TRIM",
+            "SERVO4_TRIM"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1",
+                "new string[] { \"HS4_TRIM\", \"H_SV4_TRIM\", \"SERVO4_TRIM\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "HS4_TRIM",
+                "H_SV4_TRIM",
+                "SERVO4_TRIM"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label43",
+          "type": "Label",
+          "text": "Rev"
+        },
+        {
+          "name": "label44",
+          "type": "Label",
+          "text": "Trim"
+        }
+      ]
+    },
+    {
+      "name": "groupBox3",
+      "type": "GroupBox",
+      "text": "Tail Type",
+      "children": [
+        {
+          "name": "H_GYR_GAIN",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_GYR_GAIN"
+          ],
+          "range": {
+            "min": 0,
+            "max": 1000,
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "validating": "GYR_GAIN__Validating"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1000",
+                "1",
+                "1",
+                "\"H_GYR_GAIN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_GYR_GAIN"
+              ],
+              "range": {
+                "min": 0,
+                "max": 1000,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label46",
+          "type": "Label",
+          "text": "Gain"
+        },
+        {
+          "name": "mavlinkComboBoxTailType",
+          "type": "MavlinkComboBox",
+          "params": [
+            "H_TAIL_TYPE"
+          ],
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"H_TAIL_TYPE\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"H_TAIL_TYPE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_TAIL_TYPE"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label6",
+          "type": "Label",
+          "text": "Tail Speed"
+        },
+        {
+          "name": "mavlinkNumericUpDowntailspeed",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_TAIL_SPEED"
+          ],
+          "range": {
+            "min": 0,
+            "max": 1000,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1000",
+                "1",
+                "1",
+                "\"H_TAIL_SPEED\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_TAIL_SPEED"
+              ],
+              "range": {
+                "min": 0,
+                "max": 1000,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox",
+      "text": "Swash Type",
+      "children": [
+        {
+          "name": "H_SWASH_TYPE",
+          "type": "RadioButton",
+          "text": "H1",
+          "events": {
+            "checkedChanged": "H_SWASH_TYPE_CheckedChanged"
+          }
+        },
+        {
+          "name": "CCPM",
+          "type": "RadioButton",
+          "text": "CCPM"
+        },
+        {
+          "name": "panel1",
+          "type": "Panel",
+          "children": [
+            {
+              "name": "fbl_modeFBL",
+              "type": "MavlinkCheckBox",
+              "text": "Flybarless",
+              "params": [
+                "H_FLYBAR_MODE"
+              ],
+              "values": {
+                "on": 0,
+                "off": 1
+              },
+              "setup": [
+                {
+                  "args": [
+                    "0",
+                    "1",
+                    "new string[] { \"H_FLYBAR_MODE\" }",
+                    "MainV2.comPort.MAV.param"
+                  ],
+                  "params": [
+                    "H_FLYBAR_MODE"
+                  ],
+                  "values": {
+                    "on": 0,
+                    "off": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox4",
+      "type": "GroupBox",
+      "text": "Collective Pre-Comp",
+      "children": [
+        {
+          "name": "H_COLYAW",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_COLYAW"
+          ],
+          "range": {
+            "min": 0,
+            "max": 5,
+            "increment": 0.01,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "5",
+                "1",
+                "0.01f",
+                "\"H_COLYAW\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_COLYAW"
+              ],
+              "range": {
+                "min": 0,
+                "max": 5,
+                "increment": 0.01,
+                "scale": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox10",
+      "type": "GroupBox",
+      "children": [
+        {
+          "name": "mavlinkNumericUpDownland_col_min",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_LAND_COL_MIN"
+          ],
+          "range": {
+            "min": 0,
+            "max": 1000,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1000",
+                "1",
+                "1",
+                "\"H_LAND_COL_MIN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_LAND_COL_MIN"
+              ],
+              "range": {
+                "min": 0,
+                "max": 1000,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "Landing Collective"
+        },
+        {
+          "name": "mavlinkNumericUpDownh_cyc_max",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_CYC_MAX"
+          ],
+          "range": {
+            "min": 0,
+            "max": 99,
+            "increment": 0.1,
+            "scale": 100
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "99",
+                "100f",
+                "0.1f",
+                "\"H_CYC_MAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_CYC_MAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 99,
+                "increment": 0.1,
+                "scale": 100
+              }
+            }
+          ]
+        },
+        {
+          "name": "mavlinkNumericUpDownatc_hovr_rol_trm",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ATC_HOVR_ROL_TRM"
+          ],
+          "range": {
+            "min": 0,
+            "max": 99,
+            "increment": 0.1,
+            "scale": 100
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "99",
+                "100",
+                "0.1f",
+                "\"ATC_HOVR_ROL_TRM\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ATC_HOVR_ROL_TRM"
+              ],
+              "range": {
+                "min": 0,
+                "max": 99,
+                "increment": 0.1,
+                "scale": 100
+              }
+            }
+          ]
+        },
+        {
+          "name": "mavlinkNumericUpDownh_sv_test",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_SV_TEST"
+          ],
+          "range": {
+            "min": 0,
+            "max": 99,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "99",
+                "1",
+                "1",
+                "\"H_SV_TEST\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_SV_TEST"
+              ],
+              "range": {
+                "min": 0,
+                "max": 99,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "mavlinkCheckBoxatc_piro_comp",
+          "type": "MavlinkCheckBox",
+          "params": [
+            "ATC_PIRO_COMP"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"ATC_PIRO_COMP\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ATC_PIRO_COMP"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "label8",
+          "type": "Label",
+          "text": "Cyclic Travel"
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "Piro Comp"
+        },
+        {
+          "name": "label10",
+          "type": "Label",
+          "text": "Hover Roll"
+        },
+        {
+          "name": "label11",
+          "type": "Label",
+          "text": "Bootup Servo Test"
+        }
+      ]
+    },
+    {
+      "name": "groupBox7",
+      "type": "GroupBox",
+      "text": "RSC Ramp Rate",
+      "children": [
+        {
+          "name": "mavlinkudH_RSC_RATE",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_RAMP_TIME"
+          ],
+          "range": {
+            "min": 0,
+            "max": 60,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "60",
+                "1",
+                "1",
+                "\"H_RSC_RAMP_TIME\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_RAMP_TIME"
+              ],
+              "range": {
+                "min": 0,
+                "max": 60,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "Rate(Sec)"
+        },
+        {
+          "name": "mavlinkNumericUpDownrunuptime",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_RUNUP_TIME"
+          ],
+          "range": {
+            "min": 0,
+            "max": 60,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "60",
+                "1",
+                "1",
+                "\"H_RSC_RUNUP_TIME\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_RUNUP_TIME"
+              ],
+              "range": {
+                "min": 0,
+                "max": 60,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "Runup(Sec)"
+        },
+        {
+          "name": "mavlinkNumericUpDownH_RSC_CRITICAL",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_CRITICAL"
+          ],
+          "range": {
+            "min": 0,
+            "max": 99,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "99",
+                "1",
+                "1f",
+                "\"H_RSC_CRITICAL\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_CRITICAL"
+              ],
+              "range": {
+                "min": 0,
+                "max": 99,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label12",
+          "type": "Label",
+          "text": "Critical"
+        }
+      ]
+    },
+    {
+      "name": "groupBox9",
+      "type": "GroupBox",
+      "text": "Rotor Speed Control",
+      "children": [
+        {
+          "name": "H_RSC_MODE",
+          "type": "MavlinkComboBox",
+          "params": [
+            "H_RSC_MODE"
+          ],
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"H_RSC_MODE\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"H_RSC_MODE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_MODE"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox8",
+      "type": "GroupBox",
+      "text": "Mode 1 Setpoint",
+      "children": [
+        {
+          "name": "mavlinkudH_RSC_SETPOINT",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_SETPOINT"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1",
+                "\"H_RSC_SETPOINT\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_SETPOINT"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox11",
+      "type": "GroupBox",
+      "text": "Throttle Output",
+      "children": [
+        {
+          "name": "mavlinkNumericUpDownh_rsc_min",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_MIN",
+            "H_RSC_PWM_MIN"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1f",
+                "new string[] { \"H_RSC_MIN\", \"H_RSC_PWM_MIN\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_MIN",
+                "H_RSC_PWM_MIN"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label15",
+          "type": "Label",
+          "text": "Min"
+        },
+        {
+          "name": "mavlinkNumericUpDownh_rsc_max",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_MAX",
+            "H_RSC_PWM_MAX"
+          ],
+          "range": {
+            "min": 800,
+            "max": 2200,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "800",
+                "2200",
+                "1",
+                "1f",
+                "new string[] { \"H_RSC_MAX\", \"H_RSC_PWM_MAX\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_MAX",
+                "H_RSC_PWM_MAX"
+              ],
+              "range": {
+                "min": 800,
+                "max": 2200,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label14",
+          "type": "Label",
+          "text": "Max"
+        },
+        {
+          "name": "label13",
+          "type": "Label",
+          "text": "Rev"
+        },
+        {
+          "name": "h_rsc_rev",
+          "type": "MavlinkCheckBox",
+          "params": [
+            "H_RSC_REV",
+            "H_RSC_PWM_REV"
+          ],
+          "values": {
+            "on": -1,
+            "off": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "-1",
+                "1",
+                "new string[] { \"H_RSC_REV\", \"H_RSC_PWM_REV\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_REV",
+                "H_RSC_PWM_REV"
+              ],
+              "values": {
+                "on": -1,
+                "off": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox12",
+      "type": "GroupBox",
+      "text": "V-Curve",
+      "children": [
+        {
+          "name": "mavlinkNumericUpDownh_rsc_idle",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_IDLE"
+          ],
+          "range": {
+            "min": 0,
+            "max": 99,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "99",
+                "1",
+                "1f",
+                "\"H_RSC_IDLE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_IDLE"
+              ],
+              "range": {
+                "min": 0,
+                "max": 99,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label26",
+          "type": "Label",
+          "text": "Idle"
+        },
+        {
+          "name": "mavlinkNumericUpDownh_rsc_power_low",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_POWER_LOW"
+          ],
+          "range": {
+            "min": 0,
+            "max": 99,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "99",
+                "1",
+                "1f",
+                "\"H_RSC_POWER_LOW\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_POWER_LOW"
+              ],
+              "range": {
+                "min": 0,
+                "max": 99,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label25",
+          "type": "Label",
+          "text": "Low Pwr"
+        },
+        {
+          "name": "mavlinkNumericUpDownh_rsc_power_high",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "H_RSC_POWER_HIGH"
+          ],
+          "range": {
+            "min": 0,
+            "max": 99,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "99",
+                "1",
+                "1f",
+                "\"H_RSC_POWER_HIGH\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "H_RSC_POWER_HIGH"
+              ],
+              "range": {
+                "min": 0,
+                "max": 99,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label16",
+          "type": "Label",
+          "text": "High Pwr"
+        }
+      ]
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Servo Mode"
+    },
+    {
+      "name": "groupBox13",
+      "type": "GroupBox",
+      "text": "Curve",
+      "children": [
+        {
+          "name": "mavlinkNumericUpDownim_stab_col_1",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "IM_STAB_COL_1",
+            "IM_STB_COL_1"
+          ],
+          "range": {
+            "min": 0,
+            "max": 1000,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1000",
+                "1",
+                "1f",
+                "new string[] {\"IM_STAB_COL_1\", \"IM_STB_COL_1\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "IM_STAB_COL_1",
+                "IM_STB_COL_1"
+              ],
+              "range": {
+                "min": 0,
+                "max": 1000,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label29",
+          "type": "Label",
+          "text": "Stab 1"
+        },
+        {
+          "name": "mavlinkNumericUpDownim_stab_col_2",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "IM_STAB_COL_2",
+            "IM_STB_COL_2"
+          ],
+          "range": {
+            "min": 0,
+            "max": 1000,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1000",
+                "1",
+                "1f",
+                "new string[] {\"IM_STAB_COL_2\", \"IM_STB_COL_2\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "IM_STAB_COL_2",
+                "IM_STB_COL_2"
+              ],
+              "range": {
+                "min": 0,
+                "max": 1000,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label28",
+          "type": "Label",
+          "text": "Stab 2"
+        },
+        {
+          "name": "label27",
+          "type": "Label",
+          "text": "Stab 3"
+        },
+        {
+          "name": "mavlinkNumericUpDownim_stab_col_4",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "IM_STAB_COL_4",
+            "IM_STB_COL_4"
+          ],
+          "range": {
+            "min": 0,
+            "max": 1000,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1000",
+                "1",
+                "1f",
+                "new string[] {\"IM_STAB_COL_4\", \"IM_STB_COL_4\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "IM_STAB_COL_4",
+                "IM_STB_COL_4"
+              ],
+              "range": {
+                "min": 0,
+                "max": 1000,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "mavlinkNumericUpDownim_stab_col_3",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "IM_STAB_COL_3",
+            "IM_STB_COL_3"
+          ],
+          "range": {
+            "min": 0,
+            "max": 1000,
+            "increment": 1,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1000",
+                "1",
+                "1f",
+                "new string[] {\"IM_STAB_COL_3\", \"IM_STB_COL_3\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "IM_STAB_COL_3",
+                "IM_STB_COL_3"
+              ],
+              "range": {
+                "min": 0,
+                "max": 1000,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label30",
+          "type": "Label",
+          "text": "Stab 4"
+        },
+        {
+          "name": "mavlinkNumericUpDownim_acro_col_exp",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "IM_ACRO_COL_EXP"
+          ],
+          "range": {
+            "min": 0,
+            "max": 1,
+            "increment": 0.01,
+            "scale": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "1",
+                "1",
+                "0.01f",
+                "\"IM_ACRO_COL_EXP\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "IM_ACRO_COL_EXP"
+              ],
+              "range": {
+                "min": 0,
+                "max": 1,
+                "increment": 0.01,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label31",
+          "type": "Label",
+          "text": "Acro Expo"
+        }
+      ]
+    },
+    {
+      "name": "mavlinkNumericUpDownH_PHANG",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "H_PHANG"
+      ],
+      "range": {
+        "min": 0,
+        "max": 99,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "0",
+            "99",
+            "1",
+            "1f",
+            "\"H_PHANG\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "H_PHANG"
+          ],
+          "range": {
+            "min": 0,
+            "max": 99,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Phase Angle"
+    },
+    {
+      "name": "zedGraphControl1",
+      "type": "ZedGraphControl"
+    }
+  ],
+  "components": [
+    {
+      "name": "currentStateBindingSource",
+      "type": "BindingSource"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigOSD",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigOSD",
+  "title": null,
+  "controls": [
+    {
+      "name": "osdUserControl",
+      "type": "OSDUserControl",
+      "dock": "Fill"
+    },
+    {
+      "name": "panel1",
+      "type": "Panel",
+      "dock": "Right",
+      "children": [
+        {
+          "name": "btnWrite",
+          "type": "Button",
+          "text": "Write customization"
+        },
+        {
+          "name": "cbAutoWriteOnLeave",
+          "type": "CheckBox",
+          "text": "Auto write on leaving"
+        },
+        {
+          "name": "btnDiscardChanges",
+          "type": "Button",
+          "text": "Discard all changes"
+        },
+        {
+          "name": "btnRefreshParameters",
+          "type": "Button",
+          "text": "Refresh"
+        },
+        {
+          "name": "btnOsd56ItemsSetup",
+          "type": "Button",
+          "text": "OSD / Telmetry Slots Config"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Padding",
+      "type": "Padding"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    }
+  ],
+  "warnings": []
+}

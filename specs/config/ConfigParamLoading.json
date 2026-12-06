@@ -1,0 +1,42 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigParamLoading",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigParamLoading",
+  "title": null,
+  "controls": [
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Paramaters are still loading. Many screens will not work untill all Parameters are loaded. "
+    },
+    {
+      "name": "but_forceparams",
+      "type": "MyButton",
+      "text": "Retry Now",
+      "events": {
+        "click": "but_forceparams_Click"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": []
+}

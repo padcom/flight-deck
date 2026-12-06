@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWAirspeed",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWAirspeed",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox4",
+      "type": "PictureBox",
+      "image": "airspeed"
+    },
+    {
+      "name": "CHK_enableairspeed",
+      "type": "MavlinkCheckBox",
+      "text": "Enable",
+      "params": [
+        "ARSPD_ENABLE"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      },
+      "events": {
+        "checkedChanged": "CHK_enableairspeed_CheckedChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "1",
+            "0",
+            "\"ARSPD_ENABLE\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "ARSPD_ENABLE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupBox3",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Airspeed"
+    },
+    {
+      "name": "CHK_airspeeduse",
+      "type": "MavlinkCheckBox",
+      "text": "Use Airspeed",
+      "params": [
+        "ARSPD_USE"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      },
+      "setup": [
+        {
+          "args": [
+            "1",
+            "0",
+            "\"ARSPD_USE\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "ARSPD_USE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkCheckBoxAirspeed_pin",
+      "type": "MavlinkComboBox",
+      "params": [
+        "ARSPD_PIN"
+      ],
+      "setup": [
+        {
+          "args": [
+            "options",
+            "\"ARSPD_PIN\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "ARSPD_PIN"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lbl_airspeed_pin",
+      "type": "Label",
+      "text": "Pin"
+    },
+    {
+      "name": "mavlinkComboBoxARSPD_TYPE",
+      "type": "MavlinkComboBox",
+      "params": [
+        "ARSPD_TYPE"
+      ],
+      "setup": [
+        {
+          "args": [
+            "ParameterMetaDataRepository.GetParameterOptionsInt(\"ARSPD_TYPE\", MainV2.comPort.MAV.cs.firmware.ToString())",
+            "\"ARSPD_TYPE\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "ARSPD_TYPE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Type"
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

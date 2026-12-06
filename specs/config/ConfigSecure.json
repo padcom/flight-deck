@@ -1,0 +1,127 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigSecure",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigSecure",
+  "title": null,
+  "controls": [
+    {
+      "name": "textBox1",
+      "type": "TextBox"
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "CubeOrange Only - DO NOT USE  UNLESS YOU UNDERSTAND THE CONSEQUENCE"
+    },
+    {
+      "name": "progressBar1",
+      "type": "ProgressBar"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "...."
+    },
+    {
+      "name": "groupBox1",
+      "type": "GroupBox",
+      "text": "Always",
+      "children": [
+        {
+          "name": "but_login",
+          "type": "MyButton",
+          "text": "Login",
+          "events": {
+            "click": "but_login_Click"
+          }
+        },
+        {
+          "name": "but_getsn",
+          "type": "MyButton",
+          "text": "Enter Bootloader Mode",
+          "events": {
+            "click": "but_getsn_Click"
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupBox2",
+      "type": "GroupBox",
+      "text": "One Time",
+      "children": [
+        {
+          "name": "but_bootloader",
+          "type": "MyButton",
+          "text": "Get Bootloader",
+          "events": {
+            "click": "but_bootloader_Click"
+          }
+        },
+        {
+          "name": "but_dfu",
+          "type": "MyButton",
+          "text": "Enter DFU Mode",
+          "events": {
+            "click": "but_dfu_Click"
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupBox3",
+      "type": "GroupBox",
+      "text": "Firmware",
+      "children": [
+        {
+          "name": "but_firmware",
+          "type": "MyButton",
+          "text": "Get Firmware",
+          "events": {
+            "click": "but_firmware_Click"
+          }
+        }
+      ]
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Device SN"
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "...."
+    },
+    {
+      "name": "txt_sha",
+      "type": "TextBox"
+    },
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "Fw SHA"
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": []
+}

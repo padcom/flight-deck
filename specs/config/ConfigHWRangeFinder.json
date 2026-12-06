@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWRangeFinder",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWRangeFinder",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox3",
+      "type": "PictureBox",
+      "image": "sonar"
+    },
+    {
+      "name": "CMB_sonartype",
+      "type": "MavlinkComboBox",
+      "params": [
+        "RNGFND1_TYPE",
+        "RNGFND_TYPE"
+      ],
+      "items": [
+        "XL-EZ0 / XL-EZ4",
+        "LV-EZ0",
+        "XL-EZL0",
+        "HRLV"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_sonartype_SelectedIndexChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "new[] { \"RNGFND1_TYPE\", \"RNGFND_TYPE\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "RNGFND1_TYPE",
+            "RNGFND_TYPE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox1",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "RangeFinder"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Distance: "
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "Voltage: "
+    },
+    {
+      "name": "LBL_dist",
+      "type": "Label",
+      "text": "0.0"
+    },
+    {
+      "name": "LBL_volt",
+      "type": "Label",
+      "text": "0.0"
+    }
+  ],
+  "components": [
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": []
+}

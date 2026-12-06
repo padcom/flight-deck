@@ -1,0 +1,363 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigFlightModes",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigFlightModes",
+  "title": null,
+  "controls": [
+    {
+      "name": "tableLayoutPanel1",
+      "type": "TableLayoutPanel",
+      "children": [
+        {
+          "name": "labelfm1",
+          "type": "Label",
+          "text": "Flight Mode 1",
+          "cell": {
+            "col": 0,
+            "row": 0
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CMB_fmode1",
+          "type": "ComboBox",
+          "events": {
+            "selectedIndexChanged": "flightmode_SelectedIndexChanged"
+          },
+          "cell": {
+            "col": 1,
+            "row": 0
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CB_simple1",
+          "type": "CheckBox",
+          "text": "Simple Mode",
+          "cell": {
+            "col": 2,
+            "row": 0
+          }
+        },
+        {
+          "name": "chk_ss1",
+          "type": "CheckBox",
+          "text": "Super Simple Mode",
+          "cell": {
+            "col": 3,
+            "row": 0
+          }
+        },
+        {
+          "name": "label12",
+          "type": "Label",
+          "text": "PWM 0 - 1230",
+          "cell": {
+            "col": 4,
+            "row": 0
+          }
+        },
+        {
+          "name": "labelfm2",
+          "type": "Label",
+          "text": "Flight Mode 2",
+          "cell": {
+            "col": 0,
+            "row": 1
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CMB_fmode2",
+          "type": "ComboBox",
+          "events": {
+            "selectedIndexChanged": "flightmode_SelectedIndexChanged"
+          },
+          "cell": {
+            "col": 1,
+            "row": 1
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CB_simple2",
+          "type": "CheckBox",
+          "text": "Simple Mode",
+          "cell": {
+            "col": 2,
+            "row": 1
+          }
+        },
+        {
+          "name": "chk_ss2",
+          "type": "CheckBox",
+          "text": "Super Simple Mode",
+          "cell": {
+            "col": 3,
+            "row": 1
+          }
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "PWM 1231 - 1360",
+          "cell": {
+            "col": 4,
+            "row": 1
+          }
+        },
+        {
+          "name": "labelfm3",
+          "type": "Label",
+          "text": "Flight Mode 3",
+          "cell": {
+            "col": 0,
+            "row": 2
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CMB_fmode3",
+          "type": "ComboBox",
+          "events": {
+            "selectedIndexChanged": "flightmode_SelectedIndexChanged"
+          },
+          "cell": {
+            "col": 1,
+            "row": 2
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CB_simple3",
+          "type": "CheckBox",
+          "text": "Simple Mode",
+          "cell": {
+            "col": 2,
+            "row": 2
+          }
+        },
+        {
+          "name": "chk_ss3",
+          "type": "CheckBox",
+          "text": "Super Simple Mode",
+          "cell": {
+            "col": 3,
+            "row": 2
+          }
+        },
+        {
+          "name": "label8",
+          "type": "Label",
+          "text": "PWM 1361 - 1490",
+          "cell": {
+            "col": 4,
+            "row": 2
+          }
+        },
+        {
+          "name": "labelfm4",
+          "type": "Label",
+          "text": "Flight Mode 4",
+          "cell": {
+            "col": 0,
+            "row": 3
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CMB_fmode4",
+          "type": "ComboBox",
+          "events": {
+            "selectedIndexChanged": "flightmode_SelectedIndexChanged"
+          },
+          "cell": {
+            "col": 1,
+            "row": 3
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CB_simple4",
+          "type": "CheckBox",
+          "text": "Simple Mode",
+          "cell": {
+            "col": 2,
+            "row": 3
+          }
+        },
+        {
+          "name": "chk_ss4",
+          "type": "CheckBox",
+          "text": "Super Simple Mode",
+          "cell": {
+            "col": 3,
+            "row": 3
+          }
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "PWM 1491 - 1620",
+          "cell": {
+            "col": 4,
+            "row": 3
+          }
+        },
+        {
+          "name": "labelfm5",
+          "type": "Label",
+          "text": "Flight Mode 5",
+          "cell": {
+            "col": 0,
+            "row": 4
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CMB_fmode5",
+          "type": "ComboBox",
+          "events": {
+            "selectedIndexChanged": "flightmode_SelectedIndexChanged"
+          },
+          "cell": {
+            "col": 1,
+            "row": 4
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CB_simple5",
+          "type": "CheckBox",
+          "text": "Simple Mode",
+          "cell": {
+            "col": 2,
+            "row": 4
+          }
+        },
+        {
+          "name": "chk_ss5",
+          "type": "CheckBox",
+          "text": "Super Simple Mode",
+          "cell": {
+            "col": 3,
+            "row": 4
+          }
+        },
+        {
+          "name": "label10",
+          "type": "Label",
+          "text": "PWM 1621 - 1749",
+          "cell": {
+            "col": 4,
+            "row": 4
+          }
+        },
+        {
+          "name": "labelfm6",
+          "type": "Label",
+          "text": "Flight Mode 6",
+          "cell": {
+            "col": 0,
+            "row": 5
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CMB_fmode6",
+          "type": "ComboBox",
+          "events": {
+            "selectedIndexChanged": "flightmode_SelectedIndexChanged"
+          },
+          "cell": {
+            "col": 1,
+            "row": 5
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "CB_simple6",
+          "type": "CheckBox",
+          "text": "Simple Mode",
+          "cell": {
+            "col": 2,
+            "row": 5
+          }
+        },
+        {
+          "name": "chk_ss6",
+          "type": "CheckBox",
+          "text": "Super Simple Mode",
+          "cell": {
+            "col": 3,
+            "row": 5
+          }
+        },
+        {
+          "name": "label11",
+          "type": "Label",
+          "text": "PWM 1750 +",
+          "cell": {
+            "col": 4,
+            "row": 5
+          }
+        },
+        {
+          "name": "BUT_SaveModes",
+          "type": "MyButton",
+          "text": "Save Modes",
+          "events": {
+            "click": "BUT_SaveModes_Click"
+          },
+          "cell": {
+            "col": 1,
+            "row": 6
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "linkLabel1_ss",
+          "type": "LinkLabel",
+          "text": "Simple and Super Simple description",
+          "events": {
+            "linkClicked": "linkLabel1_ss_LinkClicked"
+          },
+          "cell": {
+            "col": 3,
+            "row": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "lbl_currentmode",
+      "type": "Label",
+      "text": "Manual"
+    },
+    {
+      "name": "label13",
+      "type": "Label",
+      "text": "Current Mode:"
+    },
+    {
+      "name": "LBL_flightmodepwm",
+      "type": "Label",
+      "text": "0"
+    },
+    {
+      "name": "label14",
+      "type": "Label",
+      "text": "Current PWM:"
+    }
+  ],
+  "components": [
+    {
+      "name": "currentStateBindingSource",
+      "type": "BindingSource"
+    }
+  ],
+  "warnings": []
+}

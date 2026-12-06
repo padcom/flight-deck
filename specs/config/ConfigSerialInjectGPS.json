@@ -1,0 +1,528 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigSerialInjectGPS",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigSerialInjectGPS",
+  "title": null,
+  "controls": [
+    {
+      "name": "CMB_serialport",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_serialport_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "BUT_connect",
+      "type": "MyButton",
+      "text": "Connect",
+      "events": {
+        "click": "BUT_connect_Click"
+      }
+    },
+    {
+      "name": "CMB_baudrate",
+      "type": "ComboBox",
+      "items": [
+        "2400",
+        "4800",
+        "9600",
+        "14400",
+        "19200",
+        "28800",
+        "38400",
+        "57600",
+        "115200",
+        "230400",
+        "460800",
+        "500000",
+        "1000000"
+      ]
+    },
+    {
+      "name": "chk_rtcmmsg",
+      "type": "CheckBox",
+      "text": "Inject MSG Type",
+      "tooltip": "This depends on the version of Firmware that is on your autopilot, if posible leave it enabled, as the newer message handles data curruption alot better",
+      "events": {
+        "checkedChanged": "chk_rtcmmsg_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "chk_autoconfig",
+      "type": "CheckBox",
+      "text": "Automatically Configure Receiver",
+      "tooltip": "Automatically configure the receiver attached to the selected port to output correction messages.",
+      "events": {
+        "checkedChanged": "chk_autoconfig_CheckedChanged"
+      }
+    },
+    {
+      "name": "splitContainer1",
+      "type": "SplitContainer",
+      "children": [
+        {
+          "name": "groupBox_autoconfig",
+          "type": "GroupBox",
+          "text": "Automatic Config Options",
+          "slot": "Panel1",
+          "dock": "Fill",
+          "children": [
+            {
+              "name": "panel_septentrio",
+              "type": "Panel",
+              "dock": "Fill",
+              "visible": false,
+              "children": [
+                {
+                  "name": "input_septentriofixedatitude",
+                  "type": "TextBox"
+                },
+                {
+                  "name": "label20",
+                  "type": "Label",
+                  "text": "RTCM Message Interval (s)",
+                  "tooltip": "Choose how often RTCM messages are output by the receiver. Lower values result in a higher data rate."
+                },
+                {
+                  "name": "input_septentriofixedlongitude",
+                  "type": "TextBox"
+                },
+                {
+                  "name": "label17",
+                  "type": "Label",
+                  "text": "Longitude (WGS84)"
+                },
+                {
+                  "name": "input_septentriofixedaltitude",
+                  "type": "TextBox"
+                },
+                {
+                  "name": "label18",
+                  "type": "Label",
+                  "text": "Altitude (m)"
+                },
+                {
+                  "name": "button_septentriosetposition",
+                  "type": "MyButton",
+                  "text": "Set Position",
+                  "events": {
+                    "click": "button_septentriosetposition_Click"
+                  }
+                },
+                {
+                  "name": "chk_septentriofixedposition",
+                  "type": "CheckBox",
+                  "text": "Fixed Position",
+                  "tooltip": "Enter a fixed position for the base station antenna instead of letting the receiver determine it automatically. This can improve the precision of the corrections.\r\n",
+                  "events": {
+                    "click": "chk_septentriofixedposition_Click"
+                  }
+                },
+                {
+                  "name": "label14",
+                  "type": "Label",
+                  "text": "Atitude (WGS84)"
+                },
+                {
+                  "name": "cmb_septentriortcmamount",
+                  "type": "ComboBox",
+                  "items": [
+                    "Lite",
+                    "Basic",
+                    "Full"
+                  ],
+                  "events": {
+                    "selectedIndexChanged": "cmb_septentriortcmamount_SelectedIndexChanged"
+                  }
+                },
+                {
+                  "name": "label19",
+                  "type": "Label",
+                  "text": "RTCM Message Amount",
+                  "tooltip": "Choose the amount of detail in the RTCM messages. Higher values result in a higher data rate."
+                },
+                {
+                  "name": "button_septentriortcminterval",
+                  "type": "MyButton",
+                  "text": "Set Interval",
+                  "events": {
+                    "click": "button_septentriortcminterval_Click"
+                  }
+                },
+                {
+                  "name": "input_septentriortcminterval",
+                  "type": "NumericUpDown",
+                  "range": {
+                    "min": 0.1,
+                    "max": 600,
+                    "increment": 0.1
+                  }
+                },
+                {
+                  "name": "chk_septentriogps",
+                  "type": "CheckBox",
+                  "text": "GPS",
+                  "tooltip": "Toggle output of GPS RTCM messages.",
+                  "events": {
+                    "click": "chk_septentrioconstellation_Click"
+                  }
+                },
+                {
+                  "name": "chk_septentrioglonass",
+                  "type": "CheckBox",
+                  "text": "GLONASS",
+                  "tooltip": "Toggle output of GLONASS RTCM messages.",
+                  "events": {
+                    "click": "chk_septentrioconstellation_Click"
+                  }
+                },
+                {
+                  "name": "chk_septentriobeidou",
+                  "type": "CheckBox",
+                  "text": "BeiDou",
+                  "tooltip": "Toggle output of BeiDou RTCM messages.",
+                  "events": {
+                    "click": "chk_septentrioconstellation_Click"
+                  }
+                },
+                {
+                  "name": "chk_septentriogalileo",
+                  "type": "CheckBox",
+                  "text": "Galileo",
+                  "tooltip": "Toggle output of Galileo RTCM messages.",
+                  "events": {
+                    "click": "chk_septentrioconstellation_Click"
+                  }
+                },
+                {
+                  "name": "label21",
+                  "type": "Label",
+                  "text": "RTCM Constellation Usage",
+                  "tooltip": "Choose what constellations the receiver outputs corrections for. More constellations result in a higher data rate."
+                }
+              ]
+            },
+            {
+              "name": "panel_ubloxoptions",
+              "type": "Panel",
+              "dock": "Fill",
+              "children": [
+                {
+                  "name": "panel2",
+                  "type": "Panel",
+                  "dock": "Left",
+                  "children": [
+                    {
+                      "name": "txt_surveyinAcc",
+                      "type": "TextBox",
+                      "text": "2.00",
+                      "tooltip": "Survey in accuracy trigger. must get bellow this",
+                      "events": {
+                        "textChanged": "txt_surveyinAcc_TextChanged"
+                      }
+                    },
+                    {
+                      "name": "label1",
+                      "type": "Label",
+                      "text": "SurveyIn Acc(m)",
+                      "tooltip": "Both accuracy and duration must be meet in order for the survey in to complete\nie less than 2 m accuracy, and Greater than 60 seconds of observations"
+                    },
+                    {
+                      "name": "txt_surveyinDur",
+                      "type": "TextBox",
+                      "text": "60",
+                      "tooltip": "Survey in minimum time. Must be larger than this number",
+                      "events": {
+                        "textChanged": "txt_surveyinDur_TextChanged"
+                      }
+                    },
+                    {
+                      "name": "label2",
+                      "type": "Label",
+                      "text": "Time(s)"
+                    },
+                    {
+                      "name": "chk_m8p_130p",
+                      "type": "CheckBox",
+                      "text": "M8P fw 130+/F9P",
+                      "tooltip": "If you base and rover both have ublox firmware 1.30 or above, tick this box",
+                      "events": {
+                        "checkedChanged": "chk_m8p_130p_CheckedChanged"
+                      }
+                    },
+                    {
+                      "name": "but_save_basepos",
+                      "type": "MyButton",
+                      "text": "Save Current Position",
+                      "tooltip": "Used to save the current base station positon as surveyed",
+                      "events": {
+                        "click": "but_save_basepos_Click"
+                      }
+                    },
+                    {
+                      "name": "dg_basepos",
+                      "type": "MyDataGridView",
+                      "events": {
+                        "cellContentClick": "dg_basepos_CellContentClick",
+                        "cellEndEdit": "dg_basepos_CellEndEdit",
+                        "defaultValuesNeeded": "dg_basepos_DefaultValuesNeeded",
+                        "rowsRemoved": "dg_basepos_RowsRemoved"
+                      },
+                      "children": [
+                        {
+                          "name": "Alt",
+                          "type": "DataGridViewTextBoxColumn"
+                        },
+                        {
+                          "name": "BaseName1",
+                          "type": "DataGridViewTextBoxColumn"
+                        },
+                        {
+                          "name": "Delete",
+                          "type": "DataGridViewButtonColumn",
+                          "text": "Delete"
+                        },
+                        {
+                          "name": "Lat",
+                          "type": "DataGridViewTextBoxColumn"
+                        },
+                        {
+                          "name": "Long",
+                          "type": "DataGridViewTextBoxColumn"
+                        },
+                        {
+                          "name": "Use",
+                          "type": "DataGridViewButtonColumn",
+                          "text": "Use"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "but_restartsvin",
+                      "type": "MyButton",
+                      "text": "Restart",
+                      "tooltip": "Used to save the current base station positon as surveyed",
+                      "events": {
+                        "click": "but_restartsvin_Click"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "groupBox1",
+                  "type": "GroupBox",
+                  "text": "Survey In",
+                  "dock": "Right",
+                  "children": [
+                    {
+                      "name": "lbl_svin",
+                      "type": "Label",
+                      "text": "Survey In",
+                      "tooltip": "Survey in information\nValid: is the survey in valid\nInProgress: are we currently surveying in our position\nDuration: the number of seconds we have surveyed in\nObs: number of obsivation used in our survey in\nAcc: current accuracy of our survey in point\n",
+                      "visible": false
+                    },
+                    {
+                      "name": "label7",
+                      "type": "Label",
+                      "text": "Survey In",
+                      "tooltip": "Survey in information\nValid: is the survey in valid\nInProgress: are we currently surveying in our position\nDuration: the number of seconds we have surveyed in\nObs: number of obsivation used in our survey in\nAcc: current accuracy of our survey in point\n",
+                      "visible": false
+                    },
+                    {
+                      "name": "label8",
+                      "type": "Label",
+                      "text": "Survey In",
+                      "tooltip": "Survey in information\nValid: is the survey in valid\nInProgress: are we currently surveying in our position\nDuration: the number of seconds we have surveyed in\nObs: number of obsivation used in our survey in\nAcc: current accuracy of our survey in point\n",
+                      "visible": false
+                    },
+                    {
+                      "name": "label9",
+                      "type": "Label",
+                      "text": "Survey In",
+                      "tooltip": "Survey in information\nValid: is the survey in valid\nInProgress: are we currently surveying in our position\nDuration: the number of seconds we have surveyed in\nObs: number of obsivation used in our survey in\nAcc: current accuracy of our survey in point\n",
+                      "visible": false
+                    },
+                    {
+                      "name": "label10",
+                      "type": "Label",
+                      "text": "Survey In",
+                      "tooltip": "Survey in information\nValid: is the survey in valid\nInProgress: are we currently surveying in our position\nDuration: the number of seconds we have surveyed in\nObs: number of obsivation used in our survey in\nAcc: current accuracy of our survey in point\n",
+                      "visible": false
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "panel_um982",
+              "type": "Panel",
+              "dock": "Fill",
+              "visible": false,
+              "children": [
+                {
+                  "name": "label22",
+                  "type": "Label",
+                  "text": "At connect the receiver  will start a “survey-in” to determine the GPS precision location.\r\nThe survey-in is finished when the RTCM Base location is no longer changing.\r\nBased on the location and signal it could take a couple minutes\r\n\r\nOnce the survey is completed, you are ready to go.\r\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "panel1",
+          "type": "Panel",
+          "slot": "Panel2"
+        }
+      ]
+    },
+    {
+      "name": "groupBox2",
+      "type": "GroupBox",
+      "text": "RTCM",
+      "children": [
+        {
+          "name": "lbl_status3",
+          "type": "Label",
+          "text": "-00.000000000 000.000000000 0000.000000000"
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "RTCM Base "
+        },
+        {
+          "name": "label11",
+          "type": "Label",
+          "text": "Base"
+        },
+        {
+          "name": "label12",
+          "type": "Label",
+          "text": "Gps"
+        },
+        {
+          "name": "label13",
+          "type": "Label",
+          "text": "Glonass"
+        },
+        {
+          "name": "labelbase",
+          "type": "Label"
+        },
+        {
+          "name": "labelgps",
+          "type": "Label"
+        },
+        {
+          "name": "labelglonass",
+          "type": "Label"
+        },
+        {
+          "name": "label15",
+          "type": "Label",
+          "text": "Beidou"
+        },
+        {
+          "name": "label14BDS",
+          "type": "Label"
+        },
+        {
+          "name": "label16",
+          "type": "Label",
+          "text": "Galileo"
+        },
+        {
+          "name": "labelGall",
+          "type": "Label"
+        }
+      ]
+    },
+    {
+      "name": "groupBox3",
+      "type": "GroupBox",
+      "text": "Link Status",
+      "children": [
+        {
+          "name": "lbl_status1",
+          "type": "Label",
+          "text": "9999 bps"
+        },
+        {
+          "name": "lbl_status2",
+          "type": "Label",
+          "text": "2"
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "Input data rate"
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "Output data rate"
+        },
+        {
+          "name": "label6",
+          "type": "Label",
+          "text": "Messages Seen"
+        },
+        {
+          "name": "labelmsgseen",
+          "type": "Label",
+          "text": "rtcm0000\r\nrtcm0000",
+          "events": {
+            "click": "labelmsgseen_Click"
+          }
+        }
+      ]
+    },
+    {
+      "name": "myGMAP1",
+      "type": "myGMAP"
+    },
+    {
+      "name": "chk_sendgga",
+      "type": "CheckBox",
+      "text": "Send NTRIP GGA? (VRS/Smart)",
+      "tooltip": "This depends on the version of Firmware that is on your autopilot, if posible leave it enabled, as the newer message handles data curruption alot better"
+    },
+    {
+      "name": "check_sendntripv1",
+      "type": "CheckBox",
+      "text": "Send NTRIP protocol v1.0 ?",
+      "tooltip": "Some older NTRIP casters, such as RTKLIB, don't allow NTRIP protocol v2.0. Check the box to get back on Protocol v1.0"
+    },
+    {
+      "name": "comboBoxConfigType",
+      "type": "ComboBox",
+      "items": [
+        "UBlox M8P/F9P",
+        "Septentrio",
+        "Unicore UM982"
+      ],
+      "events": {
+        "selectedIndexChanged": "comboBoxConfigType_SelectedIndexChanged"
+      },
+      "visible": false
+    }
+  ],
+  "components": [
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    },
+    {
+      "name": "toolTip1",
+      "type": "ToolTip"
+    }
+  ],
+  "warnings": []
+}

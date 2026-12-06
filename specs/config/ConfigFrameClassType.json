@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigFrameClassType",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigFrameClassType",
+  "title": null,
+  "controls": [
+    {
+      "name": "groupBox2",
+      "type": "GroupBox",
+      "text": "Frame Type",
+      "children": [
+        {
+          "name": "pictureBoxX",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "radioButtonType_CheckedChanged"
+          },
+          "image": "frames_x"
+        },
+        {
+          "name": "pictureBoxPlus",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "radioButtonType_CheckedChanged"
+          },
+          "image": "frames_plus"
+        },
+        {
+          "name": "radioButton_Plus",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButtonType_CheckedChanged"
+          }
+        },
+        {
+          "name": "radioButton_X",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButtonType_CheckedChanged"
+          }
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "'Plus'"
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "'X' , 'Y6A'"
+        },
+        {
+          "name": "pictureBoxV",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "radioButtonType_CheckedChanged"
+          },
+          "image": "new_3DR_04"
+        },
+        {
+          "name": "radioButton_V",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButtonType_CheckedChanged"
+          }
+        },
+        {
+          "name": "label6",
+          "type": "Label",
+          "text": "'V'"
+        },
+        {
+          "name": "pictureBoxH",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "radioButtonType_CheckedChanged"
+          },
+          "image": "frames_h"
+        },
+        {
+          "name": "radioButton_H",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButtonType_CheckedChanged"
+          }
+        },
+        {
+          "name": "label1",
+          "type": "Label",
+          "text": "'H'"
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "NOTE: X and H are NOT interchangable the prop rotation changes"
+        },
+        {
+          "name": "pictureBoxY",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "radioButtonType_CheckedChanged"
+          },
+          "image": "y6b"
+        },
+        {
+          "name": "radioButton_Y",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButtonType_CheckedChanged"
+          }
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "'Y6B'"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "NOTE: This is the Y6B and prop rotation changes from the old Y6A"
+        },
+        {
+          "name": "pictureBoxVTail",
+          "type": "PictureBoxWithPseudoOpacity"
+        },
+        {
+          "name": "radioButton_VTail",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButtonType_CheckedChanged"
+          }
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "'V Tail'"
+        },
+        {
+          "name": "radio_type_other",
+          "type": "RadioButton",
+          "text": "Other"
+        }
+      ]
+    },
+    {
+      "name": "groupBox3",
+      "type": "GroupBox",
+      "text": "Frame Class",
+      "children": [
+        {
+          "name": "radioButtonUndef",
+          "type": "RadioButton",
+          "text": "Undefined",
+          "events": {
+            "checkedChanged": "radioButtonClass_CheckedChanged"
+          }
+        },
+        {
+          "name": "radioButtonQuad",
+          "type": "RadioButton",
+          "text": "Quad",
+          "events": {
+            "checkedChanged": "radioButtonClass_CheckedChanged"
+          },
+          "image": "FW_icons_2013_logos_03"
+        },
+        {
+          "name": "radioButtonHexa",
+          "type": "RadioButton",
+          "text": "Hexa",
+          "events": {
+            "checkedChanged": "radioButtonClass_CheckedChanged"
+          },
+          "image": "FW_icons_2013_logos_09"
+        },
+        {
+          "name": "radioButtonOcta",
+          "type": "RadioButton",
+          "text": "Octa",
+          "events": {
+            "checkedChanged": "radioButtonClass_CheckedChanged"
+          },
+          "image": "FW_icons_2013_logos_12"
+        },
+        {
+          "name": "radioButtonY6",
+          "type": "RadioButton",
+          "text": "Y6",
+          "events": {
+            "checkedChanged": "radioButtonClass_CheckedChanged"
+          },
+          "image": "FW_icons_2013_logos_07"
+        },
+        {
+          "name": "radioButtonHeli",
+          "type": "RadioButton",
+          "text": "Heli",
+          "events": {
+            "checkedChanged": "radioButtonClass_CheckedChanged"
+          },
+          "image": "FW_icons_2013_logos_13"
+        },
+        {
+          "name": "radioButtonTri",
+          "type": "RadioButton",
+          "text": "Tri",
+          "events": {
+            "checkedChanged": "radioButtonClass_CheckedChanged"
+          },
+          "image": "FW_icons_2013_logos_08"
+        },
+        {
+          "name": "radioButtonOctaQuad",
+          "type": "RadioButton",
+          "text": "OctaQuad",
+          "events": {
+            "checkedChanged": "radioButtonClass_CheckedChanged"
+          },
+          "image": "FW_icons_2013_logos_06"
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

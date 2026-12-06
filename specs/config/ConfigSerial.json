@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigSerial",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigSerial",
+  "title": null,
+  "controls": [
+    {
+      "name": "tableLayoutPanel1",
+      "type": "TableLayoutPanel",
+      "children": [
+        {
+          "name": "myLabel1",
+          "type": "MyLabel",
+          "text": "Port Name",
+          "cell": {
+            "col": 0,
+            "row": 0
+          }
+        },
+        {
+          "name": "myLabel2",
+          "type": "MyLabel",
+          "text": "Speed",
+          "cell": {
+            "col": 1,
+            "row": 0
+          }
+        },
+        {
+          "name": "myLabel3",
+          "type": "MyLabel",
+          "text": "Protcol",
+          "cell": {
+            "col": 2,
+            "row": 0
+          }
+        },
+        {
+          "name": "myLabel4",
+          "type": "MyLabel",
+          "text": "Options",
+          "cell": {
+            "col": 3,
+            "row": 0
+          }
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Margin",
+      "type": "Padding"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    }
+  ],
+  "warnings": [
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigSerial.cs",
+      "line": 341,
+      "message": "mcb.setup(...) is not on a designer control"
+    }
+  ]
+}

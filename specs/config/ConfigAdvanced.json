@@ -1,0 +1,310 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigAdvanced",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigAdvanced",
+  "title": null,
+  "controls": [
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "The following pages are for advanced configutation only. use with caution"
+    },
+    {
+      "name": "tableLayoutPanel1",
+      "type": "TableLayoutPanel",
+      "children": [
+        {
+          "name": "but_warningmanager",
+          "type": "MyButton",
+          "text": "Warning Manager",
+          "events": {
+            "click": "but_warningmanager_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 0
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "Enable custom warnings based on a set of conditions",
+          "cell": {
+            "col": 1,
+            "row": 0
+          }
+        },
+        {
+          "name": "but_mavinspector",
+          "type": "MyButton",
+          "text": "MAVLink Inspector",
+          "events": {
+            "click": "but_mavinspector_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 1
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "View decoded mavlink data being sent and received",
+          "cell": {
+            "col": 1,
+            "row": 1
+          }
+        },
+        {
+          "name": "but_proximity",
+          "type": "MyButton",
+          "text": "Proximity",
+          "events": {
+            "click": "but_proximity_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 2
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "View the data from a 360 lidar",
+          "cell": {
+            "col": 1,
+            "row": 2
+          }
+        },
+        {
+          "name": "but_signkey",
+          "type": "MyButton",
+          "text": "Mavlink Signing",
+          "events": {
+            "click": "but_signkey_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 3
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "Enable mavlink signing to secure communication with the MAV",
+          "cell": {
+            "col": 1,
+            "row": 3
+          }
+        },
+        {
+          "name": "BUT_outputMavlink",
+          "type": "MyButton",
+          "text": "Mavlink Mirror",
+          "events": {
+            "click": "BUT_outputMavlink_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 4
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label6",
+          "type": "Label",
+          "text": "Mavlink mirror to an external location. For Monitoring or control",
+          "cell": {
+            "col": 1,
+            "row": 4
+          }
+        },
+        {
+          "name": "BUT_outputnmea",
+          "type": "MyButton",
+          "text": "NMEA",
+          "events": {
+            "click": "BUT_outputnmea_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 5
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "Output the MAV location as a NMEA string",
+          "cell": {
+            "col": 1,
+            "row": 5
+          }
+        },
+        {
+          "name": "BUT_follow_me",
+          "type": "MyButton",
+          "text": "Follow Me",
+          "events": {
+            "click": "BUT_follow_me_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 6
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label8",
+          "type": "Label",
+          "text": "Use an external NMEA gps and send guided mode waypoints to the MAV based on that location",
+          "cell": {
+            "col": 1,
+            "row": 6
+          }
+        },
+        {
+          "name": "BUT_paramgen",
+          "type": "MyButton",
+          "text": "Param gen",
+          "events": {
+            "click": "BUT_paramgen_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 7
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "Regenerage the param info used inside mp",
+          "cell": {
+            "col": 1,
+            "row": 7
+          }
+        },
+        {
+          "name": "BUT_movingbase",
+          "type": "MyButton",
+          "text": "Moving Base",
+          "events": {
+            "click": "BUT_movingbase_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 8
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label10",
+          "type": "Label",
+          "text": "Show an extra icon on the map of your current location.",
+          "cell": {
+            "col": 1,
+            "row": 8
+          }
+        },
+        {
+          "name": "but_anonlog",
+          "type": "MyButton",
+          "text": "Anon Log",
+          "events": {
+            "click": "but_anonlog_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 9
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label11",
+          "type": "Label",
+          "text": "Scramble lat/lng in bin or tlog",
+          "cell": {
+            "col": 1,
+            "row": 9
+          }
+        },
+        {
+          "name": "but_fft",
+          "type": "MyButton",
+          "text": "FFT",
+          "events": {
+            "click": "but_fft_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 10
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label12",
+          "type": "Label",
+          "text": "Plot a FFT from a log",
+          "cell": {
+            "col": 1,
+            "row": 10
+          }
+        },
+        {
+          "name": "BUT_spect",
+          "type": "MyButton",
+          "text": "Spectrogram",
+          "events": {
+            "click": "BUT_spect_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 11
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label13",
+          "type": "Label",
+          "text": "Plot a FFT from a log",
+          "cell": {
+            "col": 1,
+            "row": 11
+          }
+        },
+        {
+          "name": "BUT_supportproxy",
+          "type": "MyButton",
+          "text": "Support Proxy",
+          "events": {
+            "click": "BUT_supportproxy_Click"
+          },
+          "cell": {
+            "col": 0,
+            "row": 12
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label14",
+          "type": "Label",
+          "text": "Share connection with support engineer",
+          "cell": {
+            "col": 1,
+            "row": 12
+          }
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

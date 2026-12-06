@@ -1,0 +1,71 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigGPSOrder",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigGPSOrder",
+  "title": null,
+  "controls": [
+    {
+      "name": "myDataGridView1",
+      "type": "MyDataGridView",
+      "events": {
+        "cellContentClick": "myDataGridView1_CellContentClick"
+      },
+      "children": [
+        {
+          "name": "GPS1",
+          "type": "DataGridViewButtonColumn",
+          "text": "Override 1"
+        },
+        {
+          "name": "GPS2",
+          "type": "DataGridViewButtonColumn",
+          "text": "Override 2"
+        },
+        {
+          "name": "nameDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "nodeIDDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "orderDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        }
+      ]
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Set the GPS order if required\r\n"
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "UAVCAN GPS Order"
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "bindingSource1",
+      "type": "BindingSource"
+    }
+  ],
+  "warnings": []
+}

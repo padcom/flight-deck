@@ -1,0 +1,88 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigADSB",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigADSB",
+  "title": null,
+  "controls": [
+    {
+      "name": "tableLayoutPanel1",
+      "type": "Panel"
+    },
+    {
+      "name": "BUT_rerequestparams",
+      "type": "MyButton",
+      "text": "Refresh Params",
+      "events": {
+        "click": "BUT_rerequestparams_Click"
+      }
+    },
+    {
+      "name": "BUT_writePIDS",
+      "type": "MyButton",
+      "text": "Write Params",
+      "events": {
+        "click": "BUT_writePIDS_Click"
+      }
+    },
+    {
+      "name": "BUT_Find",
+      "type": "MyButton",
+      "text": "Find",
+      "events": {
+        "click": "BUT_Find_Click"
+      }
+    },
+    {
+      "name": "panel1",
+      "type": "Panel",
+      "children": [
+        {
+          "name": "txt_acreg",
+          "type": "TextBox"
+        },
+        {
+          "name": "txt_flid",
+          "type": "TextBox"
+        },
+        {
+          "name": "label1",
+          "type": "Label",
+          "text": "Aircraft Registration"
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "Flight Identification:"
+        },
+        {
+          "name": "but_saveacreg",
+          "type": "MyButton",
+          "text": "Save",
+          "events": {
+            "click": "but_saveacreg_Click"
+          }
+        },
+        {
+          "name": "but_saveflid",
+          "type": "MyButton",
+          "text": "Save",
+          "events": {
+            "click": "but_saveflid_Click"
+          }
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": [
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigADSB.cs",
+      "line": 549,
+      "message": "bitmask.setup(...) is not on a designer control"
+    }
+  ]
+}

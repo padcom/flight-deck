@@ -1,0 +1,6 @@
+{
+  "//": "Run by Node directly (type stripping): imports name their .ts files, and only erasable syntax is used.",
+  "extends": "@flight-deck/config/tsconfig.node.json",
+  "compilerOptions": { "allowImportingTsExtensions": true, "erasableSyntaxOnly": true },
+  "include": ["src"]
+}

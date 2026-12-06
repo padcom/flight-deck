@@ -14,7 +14,8 @@
     "check:deps": "depcruise --config .dependency-cruiser.cjs apps packages tools",
     "check:licences": "node tools/check-licences.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm check:deps && pnpm check:licences && pnpm test",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "mp-extract": "pnpm --filter @flight-deck/mp-extract extract"
   },
   "devDependencies": {
     "@padcom/eslint-config-javascript": "0.20.4",

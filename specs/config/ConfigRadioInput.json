@@ -1,0 +1,404 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigRadioInput",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigRadioInput",
+  "title": null,
+  "controls": [
+    {
+      "name": "BARroll",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BARyaw",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BARthrottle",
+      "type": "VerticalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BARpitch",
+      "type": "VerticalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR5",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR6",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR7",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR8",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BUT_Calibrateradio",
+      "type": "MyButton",
+      "text": "Calibrate Radio",
+      "events": {
+        "click": "BUT_Calibrateradio_Click"
+      }
+    },
+    {
+      "name": "CHK_revroll",
+      "type": "MavlinkCheckBox",
+      "text": "Reverse",
+      "params": [
+        "RC"
+      ],
+      "events": {
+        "checkedChanged": "CHK_revch1_CheckedChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "new double[] { -1, 1 }",
+            "new double[] { 1, 0 }",
+            "new string[] { \"RC\" + chroll + \"_REV\", \"RC\" + chroll + \"_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "RC"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CHK_revpitch",
+      "type": "MavlinkCheckBox",
+      "text": "Reverse",
+      "params": [
+        "RC"
+      ],
+      "events": {
+        "checkedChanged": "CHK_revch2_CheckedChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "new double[] { -1, 1 }",
+            "new double[] { 1, 0 }",
+            "new string[] { \"RC\" + chpitch + \"_REV\", \"RC\" + chpitch + \"_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "RC"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CHK_revyaw",
+      "type": "MavlinkCheckBox",
+      "text": "Reverse",
+      "params": [
+        "RC"
+      ],
+      "events": {
+        "checkedChanged": "CHK_revch4_CheckedChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "new double[] { -1, 1 }",
+            "new double[] { 1, 0 }",
+            "new string[] { \"RC\" + chyaw + \"_REV\", \"RC\" + chyaw + \"_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "RC"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CHK_revthr",
+      "type": "MavlinkCheckBox",
+      "text": "Reverse",
+      "params": [
+        "RC"
+      ],
+      "events": {
+        "checkedChanged": "CHK_revch3_CheckedChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "new double[] { -1, 1 }",
+            "new double[] { 1, 0 }",
+            "new string[] { \"RC\" + chthro + \"_REV\", \"RC\" + chthro + \"_REVERSED\" }",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "RC"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBoxElevons",
+      "type": "GroupBox",
+      "text": "Elevon Config",
+      "children": [
+        {
+          "name": "CHK_mixmode",
+          "type": "MavlinkCheckBox",
+          "text": "Elevons",
+          "params": [
+            "ELEVON_MIXING"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"ELEVON_MIXING\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ELEVON_MIXING"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CHK_elevonrev",
+          "type": "MavlinkCheckBox",
+          "text": "Elevons Rev",
+          "params": [
+            "ELEVON_REVERSE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"ELEVON_REVERSE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ELEVON_REVERSE"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CHK_elevonch1rev",
+          "type": "MavlinkCheckBox",
+          "text": "Elevons CH1 Rev",
+          "params": [
+            "ELEVON_CH1_REV"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"ELEVON_CH1_REV\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ELEVON_CH1_REV"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "CHK_elevonch2rev",
+          "type": "MavlinkCheckBox",
+          "text": "Elevons CH2 Rev",
+          "params": [
+            "ELEVON_CH2_REV"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"ELEVON_CH2_REV\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ELEVON_CH2_REV"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "groupBox1",
+      "type": "GroupBox",
+      "text": "Spektrum Bind",
+      "children": [
+        {
+          "name": "BUT_BindDSM2",
+          "type": "MyButton",
+          "text": "Bind DSM2",
+          "events": {
+            "click": "BUT_Bindradiodsm2_Click"
+          }
+        },
+        {
+          "name": "BUT_BindDSMX",
+          "type": "MyButton",
+          "text": "Bind DSMX",
+          "events": {
+            "click": "BUT_BindradiodsmX_Click"
+          }
+        },
+        {
+          "name": "BUT_BindDSM8",
+          "type": "MyButton",
+          "text": "Bind DSM8",
+          "events": {
+            "click": "BUT_Bindradiodsm8_Click"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BAR9",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR10",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR11",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR12",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR13",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR14",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR15",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    },
+    {
+      "name": "BAR16",
+      "type": "HorizontalProgressBar2",
+      "range": {
+        "min": 800,
+        "max": 2200
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "currentStateBindingSource",
+      "type": "BindingSource"
+    }
+  ],
+  "warnings": []
+}

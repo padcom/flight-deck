@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigAccelerometerCalibration",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigAccelerometerCalibration",
+  "title": null,
+  "controls": [
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "Accelerometer Calibration"
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "Level your Autopilot to set default accelerometer Min/Max (3 axis).\nThis will ask you to place your autopilot on each edge."
+    },
+    {
+      "name": "lineSeparator2",
+      "type": "LineSeparator"
+    },
+    {
+      "name": "BUT_calib_accell",
+      "type": "MyButton",
+      "text": "Calibrate Accel",
+      "events": {
+        "click": "BUT_calib_accell_Click"
+      }
+    },
+    {
+      "name": "lbl_Accel_user",
+      "type": "Label"
+    },
+    {
+      "name": "BUT_level",
+      "type": "MyButton",
+      "text": "Calibrate Level",
+      "events": {
+        "click": "BUT_level_Click"
+      }
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Level your Autopilot to set default accelerometer offsets (1 axis/AHRS trims).\nThis requires you to place your autopilot flat and level."
+    },
+    {
+      "name": "BUT_simpleAccelCal",
+      "type": "MyButton",
+      "text": "Simple Accel Cal",
+      "events": {
+        "click": "BUT_simpleAccelCal_Click"
+      }
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Level your Autopilot to set default accelerometer scale factors for level flight (1 axis).\nThis requires you to place your autopilot flat and level."
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

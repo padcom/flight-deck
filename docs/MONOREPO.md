@@ -93,8 +93,9 @@ flight-deck/
 │  └─ testing/        Fixtures (tlogs, BIN logs, param files), SITL harness, Playwright helpers.
 │
 ├─ tools/
-│  ├─ mp-extract/     C#/Roslyn: MP's Designer files and English .resx to screen specs (JSON).
-│  │                  The only non-TypeScript project. GPL-3.0.
+│  ├─ mp-extract/     MP's Designer files, English .resx and code-behind setup() calls to screen
+│  │                  specs (JSON). TypeScript, with a parser for the Designer's machine-generated
+│  │                  subset of C# (no .NET). GPL-3.0.
 │  ├─ mavlink-gen/    Message definitions to packages/mavlink's generated code.
 │  └─ dsdl-gen/       DSDL to packages/dronecan's generated code.
 │

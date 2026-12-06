@@ -1,0 +1,14 @@
+{
+  "name": "@flight-deck/mp-extract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "description": "Extracts screen specs (specs/) from Mission Planner's Designer files, English .resx and code-behind setup calls.",
+  "flightDeck": { "environment": "node" },
+  "scripts": {
+    "extract": "node src/cli.ts",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

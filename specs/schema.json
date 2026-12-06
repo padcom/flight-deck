@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Screen spec",
+  "description": "A Mission Planner screen as tools/mp-extract reads it from the Designer file, the neutral .resx and the code-behind's setup calls. See tools/mp-extract/README.md.",
+  "type": "object",
+  "required": ["$schema", "source", "name", "title", "controls", "components", "warnings"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["path", "commit"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "description": "The screen's path in Mission Planner, without extension.", "type": "string" },
+        "commit": { "description": "Mission Planner's commit.", "type": "string" }
+      }
+    },
+    "name": { "description": "The screen's class name.", "type": "string" },
+    "title": { "description": "$this.Text, or null.", "type": ["string", "null"] },
+    "events": { "$ref": "#/$defs/events" },
+    "controls": { "type": "array", "items": { "$ref": "#/$defs/control" } },
+    "components": {
+      "description": "Non-visual components (tooltips, timers, binding sources) and controls never added to the screen, by name.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "events": { "$ref": "#/$defs/events" }
+        }
+      }
+    },
+    "warnings": {
+      "description": "What the extractor could not read, by file and line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "file", "line", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": ["unparsed", "unrecognised-statement", "missing-resource", "setup-unknown-control", "no-initialize-component", "missing-resx"]
+          },
+          "file": { "type": "string" },
+          "line": { "description": "1-based; 0 when the warning is about the whole file.", "type": "integer", "minimum": 0 },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "events": {
+      "description": "Event handlers by event, the event in lower camel case (click, valueChanged, selectedIndexChanged).",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "increment": { "type": "number" },
+        "scale": { "description": "The display scale of the setup call (shown value = parameter value × scale).", "type": "number" }
+      }
+    },
+    "values": {
+      "description": "A MavlinkCheckBox's parameter values when checked and not.",
+      "type": "object",
+      "required": ["on", "off"],
+      "additionalProperties": false,
+      "properties": { "on": { "type": "number" }, "off": { "type": "number" } }
+    },
+    "control": {
+      "type": "object",
+      "required": ["name", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "The field name in Mission Planner.", "type": "string" },
+        "type": { "description": "The type without its namespace (Label, MavlinkComboBox, TableLayoutPanel).", "type": "string" },
+        "text": { "type": "string" },
+        "tooltip": { "type": "string" },
+        "params": {
+          "description": "The parameters the control is bound to: every alternative of every setup call, then the designer's ParamName.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "range": {
+          "description": "The range every setup call agrees on (min and max left out when both are 0: Mission Planner then uses the parameter's metadata), else the designer's Minimum, Maximum and Increment.",
+          "$ref": "#/$defs/range"
+        },
+        "values": { "$ref": "#/$defs/values" },
+        "items": {
+          "description": "A list's items, as the designer adds them.",
+          "type": "array",
+          "items": { "type": ["string", "number", "boolean", "null"] }
+        },
+        "events": { "$ref": "#/$defs/events" },
+        "cell": {
+          "description": "The control's cell in its TableLayoutPanel parent; spans only when more than 1.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "col": { "type": "integer" },
+            "row": { "type": "integer" },
+            "colSpan": { "type": "integer" },
+            "rowSpan": { "type": "integer" }
+          }
+        },
+        "slot": { "description": "The part of the parent the control is in (Panel1 of a SplitContainer).", "type": "string" },
+        "dock": { "enum": ["Top", "Bottom", "Left", "Right", "Fill"] },
+        "visible": { "description": "Only present, as false, when the control starts hidden.", "const": false },
+        "image": { "description": "The Properties.Resources image the control shows.", "type": "string" },
+        "setup": {
+          "description": "Each <control>.setup(...) call of the code-behind, in source order: more than one when the code chooses between alternatives.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["args", "params"],
+            "additionalProperties": false,
+            "properties": {
+              "args": { "description": "The arguments as written.", "type": "array", "items": { "type": "string" } },
+              "params": { "type": "array", "items": { "type": "string" } },
+              "range": { "$ref": "#/$defs/range" },
+              "values": { "$ref": "#/$defs/values" }
+            }
+          }
+        },
+        "children": { "description": "The controls in it, in order.", "type": "array", "items": { "$ref": "#/$defs/control" } }
+      }
+    }
+  }
+}

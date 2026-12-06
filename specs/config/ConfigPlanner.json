@@ -1,0 +1,756 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigPlanner",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigPlanner",
+  "title": null,
+  "events": {
+    "load": "ConfigPlanner_Load"
+  },
+  "controls": [
+    {
+      "name": "CMB_videoresolutions",
+      "type": "ComboBox"
+    },
+    {
+      "name": "label108",
+      "type": "Label",
+      "text": "Connect Reset"
+    },
+    {
+      "name": "CHK_resetapmonconnect",
+      "type": "CheckBox",
+      "text": "Reset on USB Connect (toggle DTR)",
+      "events": {
+        "checkedChanged": "CHK_resetapmonconnect_CheckedChanged"
+      }
+    },
+    {
+      "name": "CHK_mavdebug",
+      "type": "CheckBox",
+      "text": "Mavlink Message Debug",
+      "events": {
+        "checkedChanged": "CHK_mavdebug_CheckedChanged"
+      }
+    },
+    {
+      "name": "label107",
+      "type": "Label",
+      "text": "RC"
+    },
+    {
+      "name": "CMB_raterc",
+      "type": "ComboBox",
+      "items": [
+        "-1",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "25",
+        "35",
+        "50"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_raterc_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label104",
+      "type": "Label",
+      "text": "Mode/Status"
+    },
+    {
+      "name": "label13",
+      "type": "Label",
+      "text": "Map Access Mode"
+    },
+    {
+      "name": "label103",
+      "type": "Label",
+      "text": "Position"
+    },
+    {
+      "name": "label102",
+      "type": "Label",
+      "text": "Attitude"
+    },
+    {
+      "name": "label101",
+      "type": "Label",
+      "text": "Telemetry Rates"
+    },
+    {
+      "name": "CMB_ratestatus",
+      "type": "ComboBox",
+      "items": [
+        "-1",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "25",
+        "35",
+        "50"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_ratestatus_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "CMB_rateposition",
+      "type": "ComboBox",
+      "items": [
+        "-1",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "20",
+        "50",
+        "100"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_rateposition_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "CMB_rateattitude",
+      "type": "ComboBox",
+      "items": [
+        "-1",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "50",
+        "100"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_rateattitude_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label99",
+      "type": "Label",
+      "text": "NOTE: The Configuration Tab will NOT display these units, as those are raw values.\r\n"
+    },
+    {
+      "name": "label98",
+      "type": "Label",
+      "text": "Speed Units"
+    },
+    {
+      "name": "label97",
+      "type": "Label",
+      "text": "Dist Units"
+    },
+    {
+      "name": "CMB_speedunits",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_speedunits_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "CMB_distunits",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_distunits_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label96",
+      "type": "Label",
+      "text": "Joystick"
+    },
+    {
+      "name": "label95",
+      "type": "Label",
+      "text": "Speech"
+    },
+    {
+      "name": "CHK_speechbattery",
+      "type": "CheckBox",
+      "text": "Battery Warning",
+      "events": {
+        "checkedChanged": "CHK_speechbattery_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "CHK_speechcustom",
+      "type": "CheckBox",
+      "text": "30s Interval",
+      "events": {
+        "checkedChanged": "CHK_speechcustom_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "CHK_speechmode",
+      "type": "CheckBox",
+      "text": "Mode ",
+      "events": {
+        "checkedChanged": "CHK_speechmode_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "CHK_speechwaypoint",
+      "type": "CheckBox",
+      "text": "Waypoint",
+      "events": {
+        "checkedChanged": "CHK_speechwaypoint_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "label94",
+      "type": "Label",
+      "text": "OSD Color"
+    },
+    {
+      "name": "CMB_osdcolor",
+      "type": "ComboBox",
+      "events": {
+        "drawItem": "CMB_osdcolor_DrawItem",
+        "selectedIndexChanged": "CMB_osdcolor_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "CMB_language",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_language_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label93",
+      "type": "Label",
+      "text": "UI Language"
+    },
+    {
+      "name": "CHK_enablespeech",
+      "type": "CheckBox",
+      "text": "Enable Speech",
+      "events": {
+        "checkedChanged": "CHK_enablespeech_CheckedChanged"
+      }
+    },
+    {
+      "name": "CHK_hudshow",
+      "type": "CheckBox",
+      "text": "Enable HUD Overlay",
+      "events": {
+        "checkedChanged": "CHK_hudshow_CheckedChanged"
+      }
+    },
+    {
+      "name": "label92",
+      "type": "Label",
+      "text": "Video Device"
+    },
+    {
+      "name": "CMB_videosources",
+      "type": "ComboBox",
+      "events": {
+        "click": "CMB_videosources_Click",
+        "selectedIndexChanged": "CMB_videosources_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "BUT_Joystick",
+      "type": "MyButton",
+      "text": "Joystick Setup",
+      "events": {
+        "click": "BUT_Joystick_Click"
+      }
+    },
+    {
+      "name": "BUT_videostop",
+      "type": "MyButton",
+      "text": "Stop",
+      "events": {
+        "click": "BUT_videostop_Click"
+      }
+    },
+    {
+      "name": "BUT_videostart",
+      "type": "MyButton",
+      "text": "Start",
+      "events": {
+        "click": "BUT_videostart_Click"
+      }
+    },
+    {
+      "name": "CHK_speechaltwarning",
+      "type": "CheckBox",
+      "text": "Alt Warning",
+      "events": {
+        "checkedChanged": "CHK_speechaltwarning_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "NUM_tracklength",
+      "type": "NumericUpDown",
+      "range": {
+        "min": 100,
+        "max": 200000,
+        "increment": 100
+      },
+      "events": {
+        "valueChanged": "NUM_tracklength_ValueChanged"
+      }
+    },
+    {
+      "name": "num_linelength",
+      "type": "NumericUpDown",
+      "range": {
+        "min": 10,
+        "max": 2000,
+        "increment": 10
+      },
+      "events": {
+        "valueChanged": "num_linelength_ValueChanged"
+      }
+    },
+    {
+      "name": "label23",
+      "type": "Label",
+      "text": "Track Length"
+    },
+    {
+      "name": "label24",
+      "type": "Label",
+      "text": "Waypoints"
+    },
+    {
+      "name": "CHK_loadwponconnect",
+      "type": "CheckBox",
+      "text": "Load Waypoints on connect?",
+      "events": {
+        "checkedChanged": "CHK_loadwponconnect_CheckedChanged"
+      }
+    },
+    {
+      "name": "label12",
+      "type": "Label",
+      "text": "HUD"
+    },
+    {
+      "name": "label11",
+      "type": "Label",
+      "text": "Line Length"
+    },
+    {
+      "name": "CHK_GDIPlus",
+      "type": "CheckBox",
+      "text": "GDI+ (old type/no HW acceleration)",
+      "events": {
+        "checkedChanged": "CHK_GDIPlus_CheckedChanged"
+      }
+    },
+    {
+      "name": "label26",
+      "type": "Label",
+      "text": "Video Format"
+    },
+    {
+      "name": "label33",
+      "type": "Label",
+      "text": "Sensor"
+    },
+    {
+      "name": "CMB_ratesensors",
+      "type": "ComboBox",
+      "items": [
+        "-1",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "25",
+        "50",
+        "100"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_ratesensors_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Map Follow"
+    },
+    {
+      "name": "CHK_maprotation",
+      "type": "CheckBox",
+      "text": "Map is rotated to follow the plane",
+      "events": {
+        "checkedChanged": "CHK_maprotation_CheckedChanged"
+      }
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Dist to Home"
+    },
+    {
+      "name": "CHK_disttohomeflightdata",
+      "type": "CheckBox",
+      "text": "Display in Flightdata",
+      "events": {
+        "checkedChanged": "CHK_disttohomeflightdata_CheckedChanged"
+      }
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Log Path"
+    },
+    {
+      "name": "txt_log_dir",
+      "type": "TextBox"
+    },
+    {
+      "name": "BUT_logdirbrowse",
+      "type": "MyButton",
+      "text": "Browse",
+      "events": {
+        "click": "BUT_logdirbrowse_Click"
+      }
+    },
+    {
+      "name": "BUT_mapCacheDir",
+      "type": "MyButton",
+      "text": "Open Map Cache",
+      "events": {
+        "click": "BUT_mapCacheDir_Click"
+      }
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "Theme"
+    },
+    {
+      "name": "CMB_theme",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_theme_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "BUT_themecustom",
+      "type": "MyButton",
+      "text": "Custom",
+      "events": {
+        "click": "BUT_themecustom_Click"
+      }
+    },
+    {
+      "name": "CHK_speecharmdisarm",
+      "type": "CheckBox",
+      "text": "Arm/Disarm",
+      "events": {
+        "checkedChanged": "CHK_speecharmdisarm_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "BUT_Vario",
+      "type": "MyButton",
+      "text": "Start/Stop Vario",
+      "events": {
+        "click": "BUT_Vario_Click"
+      }
+    },
+    {
+      "name": "chk_analytics",
+      "type": "CheckBox",
+      "text": "OptOut Anon Stats",
+      "events": {
+        "checkedChanged": "chk_analytics_CheckedChanged"
+      }
+    },
+    {
+      "name": "CHK_beta",
+      "type": "CheckBox",
+      "text": "Beta Updates",
+      "events": {
+        "checkedChanged": "CHK_beta_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_displaycog",
+      "type": "CheckBox",
+      "text": "Display COG",
+      "events": {
+        "checkedChanged": "chk_displaycog_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_displayheading",
+      "type": "CheckBox",
+      "text": "Display Heading",
+      "events": {
+        "checkedChanged": "chk_displayheading_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_displaynavbearing",
+      "type": "CheckBox",
+      "text": "Display Nav Bearing",
+      "events": {
+        "checkedChanged": "chk_displaynavbearing_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_displayradius",
+      "type": "CheckBox",
+      "text": "Display Turn Radius",
+      "events": {
+        "checkedChanged": "chk_displayradius_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_displaytarget",
+      "type": "CheckBox",
+      "text": "Display Target",
+      "events": {
+        "checkedChanged": "chk_displaytarget_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_displaytooltip",
+      "type": "CheckBox",
+      "text": "Display ToolTip",
+      "events": {
+        "checkedChanged": "chk_displaytooltip_CheckedChanged"
+      }
+    },
+    {
+      "name": "CHK_Password",
+      "type": "CheckBox",
+      "text": "Password Protect Config",
+      "events": {
+        "checkedChanged": "CHK_Password_CheckedChanged"
+      }
+    },
+    {
+      "name": "CHK_speechlowspeed",
+      "type": "CheckBox",
+      "text": "Low Speed",
+      "events": {
+        "checkedChanged": "CHK_speechlowspeed_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "CHK_showairports",
+      "type": "CheckBox",
+      "text": "Show Airports",
+      "events": {
+        "checkedChanged": "CHK_showairports_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_ADSB",
+      "type": "CheckBox",
+      "text": "ADSB",
+      "events": {
+        "checkedChanged": "chk_ADSB_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_tfr",
+      "type": "CheckBox",
+      "text": "TFR's",
+      "events": {
+        "checkedChanged": "chk_tfr_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_temp",
+      "type": "CheckBox",
+      "text": "Testing Screen",
+      "events": {
+        "checkedChanged": "chk_temp_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_norcreceiver",
+      "type": "CheckBox",
+      "text": "No RC Receiver",
+      "events": {
+        "checkedChanged": "chk_norcreceiver_CheckedChanged"
+      }
+    },
+    {
+      "name": "CMB_Layout",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_Layout_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "Layout"
+    },
+    {
+      "name": "CHK_AutoParamCommit",
+      "type": "CheckBox",
+      "text": "Auto Commit Params",
+      "events": {
+        "checkedChanged": "CHK_AutoParamCommit_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_shownofly",
+      "type": "CheckBox",
+      "text": "No Fly",
+      "events": {
+        "checkedChanged": "chk_shownofly_CheckedChanged"
+      }
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "Alt Units"
+    },
+    {
+      "name": "CMB_altunits",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_altunits_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "num_gcsid",
+      "type": "NumericUpDown",
+      "range": {
+        "min": 1,
+        "max": 255
+      },
+      "events": {
+        "valueChanged": "num_gcsid_ValueChanged"
+      }
+    },
+    {
+      "name": "label7",
+      "type": "Label",
+      "text": "GCS ID"
+    },
+    {
+      "name": "CHK_params_bg",
+      "type": "CheckBox",
+      "text": "Params Download in BackGround",
+      "events": {
+        "checkedChanged": "CHK_params_bg_CheckedChanged"
+      }
+    },
+    {
+      "name": "chk_slowMachine",
+      "type": "CheckBox",
+      "text": "Runing on a slow computer",
+      "events": {
+        "checkedChanged": "chk_slowMachine_CheckedChanged"
+      }
+    },
+    {
+      "name": "CHK_speechArmedOnly",
+      "type": "CheckBox",
+      "text": "Only when Armed",
+      "events": {
+        "checkedChanged": "CHK_speechArmedOnly_CheckedChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "CMB_severity",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_severity_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label8",
+      "type": "Label",
+      "text": "NOTE: Set the low level of SEVERITY to speak"
+    },
+    {
+      "name": "CMB_mapCache",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_mapCache_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label9",
+      "type": "Label",
+      "text": "Inactive Aircraft"
+    },
+    {
+      "name": "cmb_secondarydisplaystyle",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "cmb_secondarydisplaystyle_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label10",
+      "type": "Label",
+      "text": "Aircraft Icon"
+    },
+    {
+      "name": "CHK_rtsresetesp32",
+      "type": "CheckBox",
+      "text": "Disable RTS reset on ESP32 SerialUSB",
+      "events": {
+        "checkedChanged": "CHK_rtsresetesp32_CheckedChanged"
+      }
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

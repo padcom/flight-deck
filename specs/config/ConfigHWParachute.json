@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWParachute",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWParachute",
+  "title": null,
+  "controls": [
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Parachute"
+    },
+    {
+      "name": "groupBox1",
+      "type": "GroupBox"
+    },
+    {
+      "name": "pictureBox3",
+      "type": "PictureBox",
+      "image": "Parachute"
+    },
+    {
+      "name": "mavlinkCheckBoxEnable",
+      "type": "MavlinkCheckBox",
+      "text": "Enable (AC3.3+)",
+      "params": [
+        "CHUTE_ENABLED"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      },
+      "setup": [
+        {
+          "args": [
+            "1",
+            "0",
+            "\"CHUTE_ENABLED\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "CHUTE_ENABLED"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Type"
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Servo Num"
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "Resting PWM"
+    },
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "Deploy PWM"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "Min Alt (m)"
+    },
+    {
+      "name": "mavlinkComboBoxType",
+      "type": "MavlinkComboBox",
+      "params": [
+        "CHUTE_TYPE"
+      ],
+      "setup": [
+        {
+          "args": [
+            "options",
+            "\"CHUTE_TYPE\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "CHUTE_TYPE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mavlinkNumericUpDownResting",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "CHUTE_SERVO_OFF"
+      ],
+      "range": {
+        "min": 1000,
+        "max": 2000,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "1000",
+            "2000",
+            "1",
+            "1",
+            "\"CHUTE_SERVO_OFF\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "CHUTE_SERVO_OFF"
+          ],
+          "range": {
+            "min": 1000,
+            "max": 2000,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkNumericUpDownDeploy",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "CHUTE_SERVO_ON"
+      ],
+      "range": {
+        "min": 1000,
+        "max": 2000,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "1000",
+            "2000",
+            "1",
+            "1",
+            "\"CHUTE_SERVO_ON\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "CHUTE_SERVO_ON"
+          ],
+          "range": {
+            "min": 1000,
+            "max": 2000,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkNumericUpDownMinAlt",
+      "type": "MavlinkNumericUpDown",
+      "params": [
+        "CHUTE_ALT_MIN"
+      ],
+      "range": {
+        "min": 0,
+        "max": 32000,
+        "increment": 1,
+        "scale": 1
+      },
+      "setup": [
+        {
+          "args": [
+            "0",
+            "32000",
+            "1",
+            "1",
+            "\"CHUTE_ALT_MIN\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "CHUTE_ALT_MIN"
+          ],
+          "range": {
+            "min": 0,
+            "max": 32000,
+            "increment": 1,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "mavlinkComboBoxServoNum",
+      "type": "ComboBox",
+      "items": [
+        "RC9",
+        "RC10",
+        "RC11",
+        "RC12",
+        "RC13",
+        "RC14"
+      ],
+      "events": {
+        "selectedIndexChanged": "mavlinkComboBoxServoNum_SelectedIndexChanged"
+      }
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

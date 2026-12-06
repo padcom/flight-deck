@@ -1,0 +1,376 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigDroneCAN",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigDroneCAN",
+  "title": null,
+  "controls": [
+    {
+      "name": "myDataGridView1",
+      "type": "MyDataGridView",
+      "events": {
+        "cellClick": "myDataGridView1_CellClick",
+        "rowEnter": "myDataGridView1_RowEnter",
+        "rowsAdded": "myDataGridView1_RowsAdded"
+      },
+      "children": [
+        {
+          "name": "Menu",
+          "type": "DataGridViewButtonColumn"
+        },
+        {
+          "name": "SoftwareCRC",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "SoftwareVersion",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "hardwareVersionDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "healthDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "iDDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "modeDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "nameDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "uptimeDataGridViewTextBoxColumn",
+          "type": "DataGridViewTextBoxColumn"
+        }
+      ]
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "DroneCAN/UAVCAN"
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "After enabling SLCAN, you will no longer be able to connect via MAVLINK.\r\nYou must leave this screen and wait 2 seconds before connecting again\r\n"
+    },
+    {
+      "name": "but_uavcaninspector",
+      "type": "MyButton",
+      "text": "Inspector",
+      "events": {
+        "click": "But_uavcaninspector_Click"
+      }
+    },
+    {
+      "name": "tableLayoutPanel1",
+      "type": "TableLayoutPanel",
+      "children": [
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "Node ID / Name",
+          "cell": {
+            "col": 0,
+            "row": 0
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox1",
+          "type": "TextBox",
+          "cell": {
+            "col": 1,
+            "row": 0
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox2",
+          "type": "TextBox",
+          "cell": {
+            "col": 2,
+            "colSpan": 2,
+            "row": 0
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "Mode / Health / Uptime",
+          "cell": {
+            "col": 0,
+            "row": 1
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox4",
+          "type": "TextBox",
+          "cell": {
+            "col": 1,
+            "row": 1
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox5",
+          "type": "TextBox",
+          "cell": {
+            "col": 2,
+            "row": 1
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox6",
+          "type": "TextBox",
+          "cell": {
+            "col": 3,
+            "row": 1
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "Vendor-specific code",
+          "cell": {
+            "col": 0,
+            "row": 2
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox7",
+          "type": "TextBox",
+          "cell": {
+            "col": 1,
+            "colSpan": 2,
+            "row": 2
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox9",
+          "type": "TextBox",
+          "cell": {
+            "col": 3,
+            "row": 2
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "Software version/CRC64",
+          "cell": {
+            "col": 0,
+            "row": 3
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox10",
+          "type": "TextBox",
+          "cell": {
+            "col": 1,
+            "row": 3
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox11",
+          "type": "TextBox",
+          "cell": {
+            "col": 2,
+            "colSpan": 2,
+            "row": 3
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "Hardware version/UID",
+          "cell": {
+            "col": 0,
+            "row": 4
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox13",
+          "type": "TextBox",
+          "cell": {
+            "col": 1,
+            "row": 4
+          },
+          "dock": "Fill"
+        },
+        {
+          "name": "textBox3",
+          "type": "TextBox",
+          "cell": {
+            "col": 2,
+            "colSpan": 2,
+            "row": 4
+          },
+          "dock": "Fill"
+        }
+      ]
+    },
+    {
+      "name": "chk_log",
+      "type": "CheckBox",
+      "text": "Log"
+    },
+    {
+      "name": "DGDebug",
+      "type": "DataGridView",
+      "children": [
+        {
+          "name": "Level",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "Node",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "Source",
+          "type": "DataGridViewTextBoxColumn"
+        },
+        {
+          "name": "UAVText",
+          "type": "DataGridViewTextBoxColumn"
+        }
+      ]
+    },
+    {
+      "name": "chk_canonclose",
+      "type": "CheckBox",
+      "text": "Exit SLCAN on leave?"
+    },
+    {
+      "name": "but_filter",
+      "type": "MyButton",
+      "text": "Filter",
+      "events": {
+        "click": "but_filter_Click"
+      }
+    },
+    {
+      "name": "but_stats",
+      "type": "MyButton",
+      "text": "Stats",
+      "events": {
+        "click": "but_stats_Click"
+      }
+    },
+    {
+      "name": "cmb_interfacetype",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "cmb_interfacetype_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "cmb_networkinterface",
+      "type": "ComboBox",
+      "visible": false
+    },
+    {
+      "name": "but_connect",
+      "type": "MyButton",
+      "text": "Connect",
+      "events": {
+        "click": "but_connect_Click"
+      }
+    },
+    {
+      "name": "CHK_checkupdate",
+      "type": "CheckBox",
+      "text": "Check for Updates",
+      "events": {
+        "checkedChanged": "CHK_checkupdate_CheckedChanged"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "contextMenu1",
+      "type": "ContextMenuStrip"
+    },
+    {
+      "name": "menu_parameters",
+      "type": "ToolStripMenuItem",
+      "events": {
+        "click": "menu_parameters_Click"
+      }
+    },
+    {
+      "name": "menu_passthrough",
+      "type": "ToolStripMenuItem",
+      "events": {
+        "click": "menu_passthrough_Click"
+      }
+    },
+    {
+      "name": "menu_passthrough4",
+      "type": "ToolStripMenuItem",
+      "events": {
+        "click": "menu_passthrough4_Click"
+      }
+    },
+    {
+      "name": "menu_restart",
+      "type": "ToolStripMenuItem",
+      "events": {
+        "click": "menu_restart_Click"
+      }
+    },
+    {
+      "name": "menu_update",
+      "type": "ToolStripMenuItem",
+      "events": {
+        "click": "menu_update_Click"
+      }
+    },
+    {
+      "name": "menu_updatebeta",
+      "type": "ToolStripMenuItem",
+      "events": {
+        "click": "menu_updatebeta_Click"
+      }
+    },
+    {
+      "name": "uAVCANModelBindingSource",
+      "type": "BindingSource"
+    }
+  ],
+  "warnings": []
+}

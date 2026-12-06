@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigMotorTest",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigMotorTest",
+  "title": null,
+  "controls": [
+    {
+      "name": "groupBox1",
+      "type": "GroupBox",
+      "text": "Motor Test",
+      "children": [
+        {
+          "name": "NUM_thr_percent",
+          "type": "NumericUpDown",
+          "range": {
+            "min": -100
+          }
+        },
+        {
+          "name": "label1",
+          "type": "Label",
+          "text": "Throttle %"
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "NOTE: PLEASE HOLD DOWN YOUR UAV\nThis will test your motors are working.\nMotors are tested in a clockwise rotation \nstarting at the front right."
+        },
+        {
+          "name": "linkLabel1",
+          "type": "LinkLabel",
+          "text": "Please click here to see your motor numbers,\nscroll to the bottom of the page",
+          "events": {
+            "linkClicked": "linkLabel1_LinkClicked"
+          }
+        },
+        {
+          "name": "NUM_duration",
+          "type": "NumericUpDown",
+          "range": {
+            "max": 999
+          }
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "Duration (s)"
+        },
+        {
+          "name": "but_mot_spin_arm",
+          "type": "MyButton",
+          "text": "Set Motor Spin Arm",
+          "events": {
+            "click": "but_mot_spin_arm_Click"
+          }
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "Set the min % that will be output when armed, but still on the ground"
+        },
+        {
+          "name": "but_mot_spin_min",
+          "type": "MyButton",
+          "text": "Set Motor Spin Min",
+          "events": {
+            "click": "but_mot_spin_min_Click"
+          }
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "Set the min % that will be output when flying"
+        },
+        {
+          "name": "FrameClass",
+          "type": "Label",
+          "text": "Class: unknown"
+        },
+        {
+          "name": "FrameType",
+          "type": "Label",
+          "text": "Type: unknown"
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

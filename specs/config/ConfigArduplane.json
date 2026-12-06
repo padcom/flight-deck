@@ -1,0 +1,1916 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigArduplane",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigArduplane",
+  "title": null,
+  "controls": [
+    {
+      "name": "groupBox3",
+      "type": "GroupBox",
+      "text": "Throttle 0-100%",
+      "children": [
+        {
+          "name": "TRIM_THROTTLE",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "TRIM_THROTTLE"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"TRIM_THROTTLE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "TRIM_THROTTLE"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "THR_MIN",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "THR_MIN"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"THR_MIN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "THR_MIN"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "THR_MAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "THR_MAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"THR_MAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "THR_MAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "THR_SLEWRATE",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "THR_SLEWRATE"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"THR_SLEWRATE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "THR_SLEWRATE"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "SlewRate"
+        },
+        {
+          "name": "label6",
+          "type": "Label",
+          "text": "Max"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "Min"
+        },
+        {
+          "name": "label8",
+          "type": "Label",
+          "text": "Cruise"
+        }
+      ]
+    },
+    {
+      "name": "groupBox1",
+      "type": "GroupBox",
+      "text": "Airspeed m/s",
+      "children": [
+        {
+          "name": "ARSPD_RATIO",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ARSPD_RATIO"
+          ],
+          "range": {
+            "min": 0,
+            "max": 2.5,
+            "increment": 0.005,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "2.5f",
+                "1",
+                "0.005f",
+                "\"ARSPD_RATIO\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ARSPD_RATIO"
+              ],
+              "range": {
+                "min": 0,
+                "max": 2.5,
+                "increment": 0.005,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label1",
+          "type": "Label",
+          "text": "Ratio"
+        },
+        {
+          "name": "ARSPD_FBW_MAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "AIRSPEED_MAX",
+            "ARSPD_FBW_MAX"
+          ],
+          "range": {
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "1",
+                "new string[] { \"AIRSPEED_MAX\", \"ARSPD_FBW_MAX\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "AIRSPEED_MAX",
+                "ARSPD_FBW_MAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "Max"
+        },
+        {
+          "name": "ARSPD_FBW_MIN",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "AIRSPEED_MIN",
+            "ARSPD_FBW_MIN"
+          ],
+          "range": {
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "1",
+                "new string[] { \"AIRSPEED_MIN\", \"ARSPD_FBW_MIN\" }",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "AIRSPEED_MIN",
+                "ARSPD_FBW_MIN"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "TRIM_ARSPD_CM",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "AIRSPEED_CRUISE"
+          ],
+          "range": {
+            "min": 0,
+            "max": 50,
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "50",
+                "1",
+                "1",
+                "\"AIRSPEED_CRUISE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "AIRSPEED_CRUISE"
+              ],
+              "range": {
+                "min": 0,
+                "max": 50,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "Min"
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "Cruise"
+        }
+      ]
+    },
+    {
+      "name": "groupBox2",
+      "type": "GroupBox",
+      "text": "Navigation Angles",
+      "children": [
+        {
+          "name": "LIM_ROLL_CD",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ROLL_LIMIT_DEG"
+          ],
+          "range": {
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "1",
+                "\"ROLL_LIMIT_DEG\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ROLL_LIMIT_DEG"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "LIM_PITCH_MAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "PTCH_LIM_MAX_DEG"
+          ],
+          "range": {
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "1",
+                "\"PTCH_LIM_MAX_DEG\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "PTCH_LIM_MAX_DEG"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "LIM_PITCH_MIN",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "PTCH_LIM_MIN_DEG"
+          ],
+          "range": {
+            "increment": 1,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "1",
+                "\"PTCH_LIM_MIN_DEG\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "PTCH_LIM_MIN_DEG"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 1,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label39",
+          "type": "Label",
+          "text": "Pitch Min"
+        },
+        {
+          "name": "label38",
+          "type": "Label",
+          "text": "Pitch Max"
+        },
+        {
+          "name": "label37",
+          "type": "Label",
+          "text": "Bank Max"
+        }
+      ]
+    },
+    {
+      "name": "groupBox4",
+      "type": "GroupBox",
+      "text": "L1 Control - Turn Control",
+      "children": [
+        {
+          "name": "NAVL1_PERIOD",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "NAVL1_PERIOD"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"NAVL1_PERIOD\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "NAVL1_PERIOD"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "NAVL1_DAMPING",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "NAVL1_DAMPING"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"NAVL1_DAMPING\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "NAVL1_DAMPING"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "Damping"
+        },
+        {
+          "name": "label10",
+          "type": "Label",
+          "text": "Period"
+        }
+      ]
+    },
+    {
+      "name": "groupBox16",
+      "type": "GroupBox",
+      "text": "Other Mix's",
+      "children": [
+        {
+          "name": "KFF_RDDRMIX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "KFF_RDDRMIX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"KFF_RDDRMIX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "KFF_RDDRMIX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "KFF_PTCH2THR",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "KFF_THR2PTCH",
+            "KFF_PTCH2THR"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "new string[] { \"KFF_THR2PTCH\",\"KFF_PTCH2THR\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "KFF_THR2PTCH",
+                "KFF_PTCH2THR"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label83",
+          "type": "Label",
+          "text": "P to T"
+        },
+        {
+          "name": "label78",
+          "type": "Label",
+          "text": "Rudder Mix"
+        }
+      ]
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox",
+      "text": "TECS",
+      "children": [
+        {
+          "name": "TECS_CLMB_MAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "TECS_CLMB_MAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"TECS_CLMB_MAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "TECS_CLMB_MAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "TECS_SINK_MIN",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "TECS_SINK_MIN"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"TECS_SINK_MIN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "TECS_SINK_MIN"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label11",
+          "type": "Label",
+          "text": "Sink Min (m/s)"
+        },
+        {
+          "name": "label12",
+          "type": "Label",
+          "text": "Climb Max (m/s)"
+        },
+        {
+          "name": "TECS_PTCH_DAMP",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "TECS_PTCH_DAMP"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"TECS_PTCH_DAMP\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "TECS_PTCH_DAMP"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label13",
+          "type": "Label",
+          "text": "Pitch Dampening"
+        },
+        {
+          "name": "TECS_TIME_CONST",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "TECS_TIME_CONST"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"TECS_TIME_CONST\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "TECS_TIME_CONST"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label14",
+          "type": "Label",
+          "text": "Time Const"
+        },
+        {
+          "name": "TECS_SINK_MAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "TECS_SINK_MAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"TECS_SINK_MAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "TECS_SINK_MAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label15",
+          "type": "Label",
+          "text": "Sink Max (m/s)"
+        }
+      ]
+    },
+    {
+      "name": "groupBox14",
+      "type": "GroupBox",
+      "text": "Energy/Alt Pid",
+      "visible": false,
+      "children": [
+        {
+          "name": "ENRGY2THR_P",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ENRGY2THR_P"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ENRGY2THR_P\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ENRGY2THR_P"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "ENRGY2THR_I",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ENRGY2THR_I"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ENRGY2THR_I\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ENRGY2THR_I"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "ENRGY2THR_D",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ENRGY2THR_D"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ENRGY2THR_D\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ENRGY2THR_D"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "ENRGY2THR_IMAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ENRGY2THR_IMAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 100
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "100",
+                "0",
+                "\"ENRGY2THR_IMAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ENRGY2THR_IMAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 100
+              }
+            }
+          ]
+        },
+        {
+          "name": "label73",
+          "type": "Label",
+          "text": "INT_MAX"
+        },
+        {
+          "name": "label74",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "label75",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "label76",
+          "type": "Label",
+          "text": "P"
+        }
+      ]
+    },
+    {
+      "name": "groupBox13",
+      "type": "GroupBox",
+      "text": "Nav Pitch Alt Pid",
+      "visible": false,
+      "children": [
+        {
+          "name": "ALT2PTCH_IMAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ALT2PTCH_IMAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 100
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "100",
+                "0",
+                "\"ALT2PTCH_IMAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ALT2PTCH_IMAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 100
+              }
+            }
+          ]
+        },
+        {
+          "name": "label69",
+          "type": "Label",
+          "text": "INT_MAX"
+        },
+        {
+          "name": "ALT2PTCH_D",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ALT2PTCH_D"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ALT2PTCH_D\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ALT2PTCH_D"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label70",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "ALT2PTCH_I",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ALT2PTCH_I"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ALT2PTCH_I\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ALT2PTCH_I"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label71",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "ALT2PTCH_P",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ALT2PTCH_P"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ALT2PTCH_P\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ALT2PTCH_P"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label72",
+          "type": "Label",
+          "text": "P"
+        }
+      ]
+    },
+    {
+      "name": "groupBox12",
+      "type": "GroupBox",
+      "text": "Nav Pitch AS Pid",
+      "visible": false,
+      "children": [
+        {
+          "name": "ARSP2PTCH_IMAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ARSP2PTCH_IMAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 100
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "100",
+                "0",
+                "\"ARSP2PTCH_IMAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ARSP2PTCH_IMAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 100
+              }
+            }
+          ]
+        },
+        {
+          "name": "label65",
+          "type": "Label",
+          "text": "INT_MAX"
+        },
+        {
+          "name": "ARSP2PTCH_D",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ARSP2PTCH_D"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ARSP2PTCH_D\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ARSP2PTCH_D"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label66",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "ARSP2PTCH_I",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ARSP2PTCH_I"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ARSP2PTCH_I\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ARSP2PTCH_I"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label67",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "ARSP2PTCH_P",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "ARSP2PTCH_P"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"ARSP2PTCH_P\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "ARSP2PTCH_P"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label68",
+          "type": "Label",
+          "text": "P"
+        }
+      ]
+    },
+    {
+      "name": "groupBox10",
+      "type": "GroupBox",
+      "text": "Servo Yaw",
+      "children": [
+        {
+          "name": "YAW2SRV_RLL",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "YAW2SRV_RLL"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"YAW2SRV_RLL\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "YAW2SRV_RLL"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "YAW2SRV_INT",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "YAW2SRV_INT"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"YAW2SRV_INT\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "YAW2SRV_INT"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "YAW2SRV_DAMP",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "YAW2SRV_DAMP"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "\"YAW2SRV_DAMP\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "YAW2SRV_DAMP"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "YAW2SRV_IMAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "YAW2SRV_IMAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 100
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "100",
+                "0",
+                "\"YAW2SRV_IMAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "YAW2SRV_IMAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 100
+              }
+            }
+          ]
+        },
+        {
+          "name": "label57",
+          "type": "Label",
+          "text": "Intergrator Max"
+        },
+        {
+          "name": "label58",
+          "type": "Label",
+          "text": "Dampening"
+        },
+        {
+          "name": "label59",
+          "type": "Label",
+          "text": "Integral"
+        },
+        {
+          "name": "label60",
+          "type": "Label",
+          "text": "Yaw 2 roll"
+        }
+      ]
+    },
+    {
+      "name": "groupBox9",
+      "type": "GroupBox",
+      "text": "Servo Pitch Pid",
+      "children": [
+        {
+          "name": "PTCH2SRV_P",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "PTCH2SRV_P",
+            "PTCH_RATE_P"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "new String[] {\"PTCH2SRV_P\",\"PTCH_RATE_P\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "PTCH2SRV_P",
+                "PTCH_RATE_P"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "PTCH2SRV_I",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "PTCH2SRV_I",
+            "PTCH_RATE_I"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "new String[] {\"PTCH2SRV_I\",\"PTCH_RATE_I\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "PTCH2SRV_I",
+                "PTCH_RATE_I"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "PTCH2SRV_D",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "PTCH2SRV_D",
+            "PTCH_RATE_D"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "new String[] {\"PTCH2SRV_D\",\"PTCH_RATE_D\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "PTCH2SRV_D",
+                "PTCH_RATE_D"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "PTCH2SRV_IMAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "PTCH2SRV_IMAX",
+            "PTCH_RATE_IMAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 100
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "100",
+                "0",
+                "new String[] {\"PTCH2SRV_IMAX\",\"PTCH_RATE_IMAX\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "PTCH2SRV_IMAX",
+                "PTCH_RATE_IMAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 100
+              }
+            }
+          ]
+        },
+        {
+          "name": "label53",
+          "type": "Label",
+          "text": "INT_MAX"
+        },
+        {
+          "name": "label54",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "label55",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "label56",
+          "type": "Label",
+          "text": "P"
+        }
+      ]
+    },
+    {
+      "name": "groupBox8",
+      "type": "GroupBox",
+      "text": "Servo Roll Pid",
+      "children": [
+        {
+          "name": "RLL2SRV_P",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "RLL2SRV_P",
+            "RLL_RATE_P"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "new String[] {\"RLL2SRV_P\",\"RLL_RATE_P\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "RLL2SRV_P",
+                "RLL_RATE_P"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "RLL2SRV_I",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "RLL2SRV_I",
+            "RLL_RATE_I"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "new String[] {\"RLL2SRV_I\",\"RLL_RATE_I\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "RLL2SRV_I",
+                "RLL_RATE_I"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "RLL2SRV_D",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "RLL2SRV_D",
+            "RLL_RATE_D"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 1
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "1",
+                "0",
+                "new String[] {\"RLL2SRV_D\",\"RLL_RATE_D\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "RLL2SRV_D",
+                "RLL_RATE_D"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "RLL2SRV_IMAX",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "RLL2SRV_IMAX",
+            "RLL_RATE_IMAX"
+          ],
+          "range": {
+            "increment": 0,
+            "scale": 100
+          },
+          "events": {
+            "valueUpdated": "numeric_ValueUpdated"
+          },
+          "setup": [
+            {
+              "args": [
+                "0",
+                "0",
+                "100",
+                "0",
+                "new String[] {\"RLL2SRV_IMAX\",\"RLL_RATE_IMAX\"}",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "RLL2SRV_IMAX",
+                "RLL_RATE_IMAX"
+              ],
+              "range": {
+                "min": 0,
+                "max": 0,
+                "increment": 0,
+                "scale": 100
+              }
+            }
+          ]
+        },
+        {
+          "name": "label49",
+          "type": "Label",
+          "text": "INT_MAX"
+        },
+        {
+          "name": "label50",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "label51",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "label52",
+          "type": "Label",
+          "text": "P"
+        }
+      ]
+    },
+    {
+      "name": "BUT_writePIDS",
+      "type": "MyButton",
+      "text": "Write Params",
+      "events": {
+        "click": "BUT_writePIDS_Click"
+      }
+    },
+    {
+      "name": "BUT_rerequestparams",
+      "type": "MyButton",
+      "text": "Refresh Params",
+      "events": {
+        "click": "BUT_rerequestparams_Click"
+      },
+      "visible": false
+    },
+    {
+      "name": "BUT_refreshpart",
+      "type": "MyButton",
+      "text": "Refresh Screen",
+      "events": {
+        "click": "BUT_refreshpart_Click"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "toolTip1",
+      "type": "ToolTip"
+    }
+  ],
+  "warnings": []
+}

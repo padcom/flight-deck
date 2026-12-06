@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigCompassMot",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigCompassMot",
+  "title": null,
+  "controls": [
+    {
+      "name": "BUT_compassmot",
+      "type": "MyButton",
+      "text": "Start",
+      "events": {
+        "click": "BUT_compassmot_Click"
+      }
+    },
+    {
+      "name": "txt_status",
+      "type": "TextBox"
+    },
+    {
+      "name": "lbl_start",
+      "type": "Label",
+      "text": "Start",
+      "visible": false
+    },
+    {
+      "name": "lbl_finish",
+      "type": "Label",
+      "text": "Finish",
+      "visible": false
+    },
+    {
+      "name": "lbl_status",
+      "type": "Label",
+      "text": "Compass Motor Calibration"
+    },
+    {
+      "name": "zedGraphControl1",
+      "type": "ZedGraphControl"
+    }
+  ],
+  "components": [
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": []
+}

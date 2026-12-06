@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWOSD",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWOSD",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox5",
+      "type": "PictureBox",
+      "image": "MinimOSD"
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "OSD"
+    },
+    {
+      "name": "BUT_osdrates",
+      "type": "MyButton",
+      "text": "Enable Telemetry",
+      "events": {
+        "click": "BUT_osdrates_Click"
+      }
+    },
+    {
+      "name": "label7",
+      "type": "Label",
+      "text": "You only need to use this if you are having issue with your OSD not updating"
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

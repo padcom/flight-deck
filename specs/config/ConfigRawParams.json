@@ -1,0 +1,278 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigRawParams",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigRawParams",
+  "title": null,
+  "controls": [
+    {
+      "name": "splitContainer1",
+      "type": "SplitContainer",
+      "dock": "Fill",
+      "children": [
+        {
+          "name": "treeView1",
+          "type": "TreeView",
+          "events": {
+            "afterSelect": "treeView1_AfterSelect"
+          },
+          "slot": "Panel1",
+          "dock": "Fill"
+        },
+        {
+          "name": "tableLayoutPanel1",
+          "type": "TableLayoutPanel",
+          "slot": "Panel2",
+          "dock": "Right",
+          "children": [
+            {
+              "name": "BUT_load",
+              "type": "MyButton",
+              "text": "Load from file",
+              "events": {
+                "click": "BUT_load_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 0
+              }
+            },
+            {
+              "name": "BUT_save",
+              "type": "MyButton",
+              "text": "Save to file",
+              "events": {
+                "click": "BUT_save_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 1
+              }
+            },
+            {
+              "name": "BUT_writePIDS",
+              "type": "MyButton",
+              "text": "Write Params",
+              "events": {
+                "click": "BUT_writePIDS_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 3
+              }
+            },
+            {
+              "name": "BUT_rerequestparams",
+              "type": "MyButton",
+              "text": "Refresh Params",
+              "events": {
+                "click": "BUT_rerequestparams_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 4
+              }
+            },
+            {
+              "name": "BUT_compare",
+              "type": "MyButton",
+              "text": "Compare Params",
+              "events": {
+                "click": "BUT_compare_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 5
+              }
+            },
+            {
+              "name": "BUT_commitToFlash",
+              "type": "MyButton",
+              "text": "Commit Params",
+              "events": {
+                "click": "BUT_commitToFlash_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 6
+              }
+            },
+            {
+              "name": "label1",
+              "type": "Label",
+              "text": "All Units are in raw \r\nformat with no scaling",
+              "cell": {
+                "col": 0,
+                "row": 7
+              }
+            },
+            {
+              "name": "CMB_paramfiles",
+              "type": "ComboBox",
+              "events": {
+                "selectedIndexChanged": "CMB_paramfiles_SelectedIndexChanged"
+              },
+              "cell": {
+                "col": 0,
+                "row": 8
+              }
+            },
+            {
+              "name": "BUT_paramfileload",
+              "type": "MyButton",
+              "text": "Load Presaved",
+              "events": {
+                "click": "BUT_paramfileload_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 9
+              }
+            },
+            {
+              "name": "BUT_reset_params",
+              "type": "MyButton",
+              "text": "Reset to Default",
+              "events": {
+                "click": "BUT_reset_params_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 10
+              }
+            },
+            {
+              "name": "label2",
+              "type": "Label",
+              "text": "Search",
+              "cell": {
+                "col": 0,
+                "row": 11
+              }
+            },
+            {
+              "name": "txt_search",
+              "type": "TextBox",
+              "events": {
+                "textChanged": "txt_search_TextChanged"
+              },
+              "cell": {
+                "col": 0,
+                "row": 12
+              }
+            },
+            {
+              "name": "chk_modified",
+              "type": "CheckBox",
+              "text": "Modified",
+              "events": {
+                "checkedChanged": "chk_filter_CheckedChanged"
+              },
+              "cell": {
+                "col": 0,
+                "row": 13
+              }
+            },
+            {
+              "name": "chk_none_default",
+              "type": "CheckBox",
+              "text": "None Default",
+              "events": {
+                "checkedChanged": "chk_filter_CheckedChanged"
+              },
+              "cell": {
+                "col": 0,
+                "row": 14
+              },
+              "visible": false
+            },
+            {
+              "name": "BUT_refreshTable",
+              "type": "MyButton",
+              "text": "Refresh Table",
+              "events": {
+                "click": "BUT_refreshTable_Click"
+              },
+              "cell": {
+                "col": 0,
+                "row": 16
+              }
+            }
+          ]
+        },
+        {
+          "name": "but_collapse",
+          "type": "MyButton",
+          "text": "<",
+          "events": {
+            "click": "but_collapse_Click"
+          },
+          "slot": "Panel2",
+          "dock": "Left"
+        },
+        {
+          "name": "Params",
+          "type": "MyDataGridView",
+          "events": {
+            "cellBeginEdit": "Params_CellBeginEdit",
+            "cellContentClick": "Params_CellContentClick",
+            "cellValueChanged": "Params_CellValueChanged",
+            "columnWidthChanged": "Params_ColumnWidthChanged",
+            "rowEnter": "Params_RowEnter",
+            "rowHeightChanged": "Params_RowHeightChanged",
+            "scroll": "Params_Scroll"
+          },
+          "slot": "Panel2",
+          "dock": "Fill",
+          "children": [
+            {
+              "name": "Command",
+              "type": "DataGridViewTextBoxColumn"
+            },
+            {
+              "name": "Default_value",
+              "type": "DataGridViewTextBoxColumn",
+              "visible": false
+            },
+            {
+              "name": "Desc",
+              "type": "DataGridViewTextBoxColumn"
+            },
+            {
+              "name": "Fav",
+              "type": "DataGridViewCheckBoxColumn"
+            },
+            {
+              "name": "Options",
+              "type": "DataGridViewTextBoxColumn"
+            },
+            {
+              "name": "Units",
+              "type": "DataGridViewTextBoxColumn"
+            },
+            {
+              "name": "Value",
+              "type": "DataGridViewTextBoxColumn"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "toolTip1",
+      "type": "ToolTip"
+    }
+  ],
+  "warnings": [
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigRawParams.cs",
+      "line": 1191,
+      "message": "mcb.setup(...) is not on a designer control"
+    }
+  ]
+}

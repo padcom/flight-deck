@@ -1,0 +1,335 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigAC_Fence",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigAC_Fence",
+  "title": null,
+  "controls": [
+    {
+      "name": "lineSeparator2",
+      "type": "LineSeparator"
+    },
+    {
+      "name": "label1gftitle",
+      "type": "Label",
+      "text": "Geo Fence"
+    },
+    {
+      "name": "tableLayoutPanel1",
+      "type": "TableLayoutPanel",
+      "children": [
+        {
+          "name": "label3enable",
+          "type": "Label",
+          "text": "Enable",
+          "cell": {
+            "col": 0,
+            "row": 0
+          }
+        },
+        {
+          "name": "mavlinkCheckBox1",
+          "type": "MavlinkCheckBox",
+          "text": "Enable",
+          "params": [
+            "FENCE_ENABLE"
+          ],
+          "values": {
+            "on": 1,
+            "off": 0
+          },
+          "cell": {
+            "col": 1,
+            "row": 0
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "0",
+                "\"FENCE_ENABLE\"",
+                "MainV2.comPort.MAV.param",
+                "null",
+                "() => { if (mavlinkCheckBox1.Checked) MainV2.comPort.getParamList(); }"
+              ],
+              "params": [
+                "FENCE_ENABLE"
+              ],
+              "values": {
+                "on": 1,
+                "off": 0
+              }
+            }
+          ]
+        },
+        {
+          "name": "label4type",
+          "type": "Label",
+          "text": "Type",
+          "cell": {
+            "col": 0,
+            "row": 1
+          }
+        },
+        {
+          "name": "mavlinkComboBox1",
+          "type": "MavlinkComboBox",
+          "params": [
+            "FENCE_TYPE"
+          ],
+          "cell": {
+            "col": 1,
+            "row": 1
+          },
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"FENCE_TYPE\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"FENCE_TYPE\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FENCE_TYPE"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label5action",
+          "type": "Label",
+          "text": "Action",
+          "cell": {
+            "col": 0,
+            "row": 2
+          }
+        },
+        {
+          "name": "mavlinkComboBox2",
+          "type": "MavlinkComboBox",
+          "params": [
+            "FENCE_ACTION"
+          ],
+          "cell": {
+            "col": 1,
+            "row": 2
+          },
+          "setup": [
+            {
+              "args": [
+                "ParameterMetaDataRepository.GetParameterOptionsInt(\"FENCE_ACTION\", MainV2.comPort.MAV.cs.firmware.ToString())",
+                "\"FENCE_ACTION\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FENCE_ACTION"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "label6maxalt",
+          "type": "Label",
+          "text": "Max Alt",
+          "cell": {
+            "col": 0,
+            "row": 3
+          }
+        },
+        {
+          "name": "mavlinkNumericUpDown1",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "FENCE_ALT_MAX"
+          ],
+          "range": {
+            "min": 10,
+            "max": 1000,
+            "increment": 1
+          },
+          "cell": {
+            "col": 1,
+            "row": 3
+          },
+          "setup": [
+            {
+              "args": [
+                "10",
+                "1000",
+                "(float)CurrentState.fromDistDisplayUnit(1)",
+                "1",
+                "\"FENCE_ALT_MAX\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FENCE_ALT_MAX"
+              ],
+              "range": {
+                "min": 10,
+                "max": 1000,
+                "increment": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label8minalt",
+          "type": "Label",
+          "text": "Min Alt",
+          "cell": {
+            "col": 0,
+            "row": 4
+          }
+        },
+        {
+          "name": "mavlinkNumericUpDown4",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "FENCE_ALT_MIN"
+          ],
+          "range": {
+            "min": -100,
+            "max": 100,
+            "increment": 1
+          },
+          "cell": {
+            "col": 1,
+            "row": 4
+          },
+          "setup": [
+            {
+              "args": [
+                "-100",
+                "100",
+                "(float)CurrentState.fromDistDisplayUnit(1)",
+                "1",
+                "\"FENCE_ALT_MIN\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FENCE_ALT_MIN"
+              ],
+              "range": {
+                "min": -100,
+                "max": 100,
+                "increment": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label7maxrad",
+          "type": "Label",
+          "text": "Max Radius",
+          "cell": {
+            "col": 0,
+            "row": 5
+          }
+        },
+        {
+          "name": "mavlinkNumericUpDown2",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "FENCE_RADIUS"
+          ],
+          "range": {
+            "min": 30,
+            "max": 65536,
+            "increment": 1
+          },
+          "cell": {
+            "col": 1,
+            "row": 5
+          },
+          "setup": [
+            {
+              "args": [
+                "30",
+                "65536",
+                "(float)CurrentState.fromDistDisplayUnit(1)",
+                "1",
+                "\"FENCE_RADIUS\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "FENCE_RADIUS"
+              ],
+              "range": {
+                "min": 30,
+                "max": 65536,
+                "increment": 1
+              }
+            }
+          ]
+        },
+        {
+          "name": "label2rtlalt",
+          "type": "Label",
+          "text": "RTL Altitude",
+          "cell": {
+            "col": 0,
+            "row": 6
+          }
+        },
+        {
+          "name": "mavlinkNumericUpDown3",
+          "type": "MavlinkNumericUpDown",
+          "params": [
+            "RTL_ALT_M",
+            "RTL_ALT"
+          ],
+          "range": {
+            "min": 1,
+            "max": 500,
+            "increment": 1
+          },
+          "cell": {
+            "col": 1,
+            "row": 6
+          },
+          "setup": [
+            {
+              "args": [
+                "1",
+                "500",
+                "(float)CurrentState.fromDistDisplayUnit(1)",
+                "1",
+                "\"RTL_ALT_M\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "RTL_ALT_M"
+              ],
+              "range": {
+                "min": 1,
+                "max": 500,
+                "increment": 1
+              }
+            },
+            {
+              "args": [
+                "1",
+                "500",
+                "(float)CurrentState.fromDistDisplayUnit(100)",
+                "1",
+                "\"RTL_ALT\"",
+                "MainV2.comPort.MAV.param"
+              ],
+              "params": [
+                "RTL_ALT"
+              ],
+              "range": {
+                "min": 1,
+                "max": 500,
+                "increment": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

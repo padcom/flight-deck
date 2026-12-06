@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigREPL",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigREPL",
+  "title": null,
+  "controls": [
+    {
+      "name": "TXT_terminal",
+      "type": "RichTextBox",
+      "text": "*NOTE* Please click connect above",
+      "events": {
+        "keyDown": "TXT_terminal_KeyDown",
+        "keyPress": "TXT_terminal_KeyPress"
+      }
+    },
+    {
+      "name": "BUT_Connect",
+      "type": "MyButton",
+      "text": "Connect",
+      "events": {
+        "click": "BUT_REPLStart_Click"
+      }
+    },
+    {
+      "name": "BUT_disconnect",
+      "type": "MyButton",
+      "text": "Disconnect",
+      "events": {
+        "click": "BUT_REPLStop_Click"
+      }
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

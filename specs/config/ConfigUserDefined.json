@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigUserDefined",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigUserDefined",
+  "title": null,
+  "controls": [
+    {
+      "name": "tableLayoutPanel1",
+      "type": "TableLayoutPanel",
+      "dock": "Fill"
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    }
+  ],
+  "warnings": [
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigUserDefined.cs",
+      "line": 77,
+      "message": "num.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigUserDefined.cs",
+      "line": 81,
+      "message": "cmb.setup(...) is not on a designer control"
+    }
+  ]
+}

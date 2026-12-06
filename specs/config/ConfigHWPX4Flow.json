@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWPX4Flow",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWPX4Flow",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox2",
+      "type": "PictureBox",
+      "image": "PX4FLOW1"
+    },
+    {
+      "name": "groupBox4",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "PX4 Flow"
+    },
+    {
+      "name": "imagebox",
+      "type": "PictureBox"
+    },
+    {
+      "name": "but_focusmode",
+      "type": "MyButton",
+      "text": "Focus Mode",
+      "events": {
+        "click": "but_focusmode_Click"
+      }
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

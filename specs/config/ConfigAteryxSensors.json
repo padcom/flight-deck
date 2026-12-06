@@ -1,0 +1,51 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigAteryxSensors",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigAteryxSensors",
+  "title": null,
+  "controls": [
+    {
+      "name": "BUT_zero_att",
+      "type": "MyButton",
+      "text": "Zero Attitude",
+      "tooltip": "Do a accel calibration now.",
+      "events": {
+        "click": "BUT_levelplane_Click"
+      }
+    },
+    {
+      "name": "BUT_zero_press",
+      "type": "MyButton",
+      "text": "Zero Pressure",
+      "tooltip": "Do a accel calibration now.",
+      "events": {
+        "click": "BUT_zero_press_Click"
+      }
+    },
+    {
+      "name": "hud1",
+      "type": "HUD"
+    }
+  ],
+  "components": [
+    {
+      "name": "bindingSource1",
+      "type": "BindingSource"
+    },
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    },
+    {
+      "name": "toolTip1",
+      "type": "ToolTip"
+    }
+  ],
+  "warnings": []
+}

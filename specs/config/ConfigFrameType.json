@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigFrameType",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigFrameType",
+  "title": null,
+  "controls": [
+    {
+      "name": "groupBox1",
+      "type": "GroupBox",
+      "text": "Default Settings",
+      "children": [
+        {
+          "name": "configDefaultSettings1",
+          "type": "DefaultSettings"
+        }
+      ]
+    },
+    {
+      "name": "groupBox2",
+      "type": "GroupBox",
+      "text": "Frame Type",
+      "children": [
+        {
+          "name": "pictureBoxX",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "pictureBoxX_Click"
+          },
+          "image": "frames_x"
+        },
+        {
+          "name": "pictureBoxPlus",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "pictureBoxPlus_Click"
+          },
+          "image": "frames_plus"
+        },
+        {
+          "name": "radioButton_Plus",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButton_Plus_CheckedChanged"
+          }
+        },
+        {
+          "name": "radioButton_X",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButton_X_CheckedChanged"
+          }
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "'Plus'"
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "'X' , 'Y6A'"
+        },
+        {
+          "name": "pictureBoxV",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "pictureBoxV_Click"
+          },
+          "image": "new_3DR_04"
+        },
+        {
+          "name": "radioButton_V",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButton_V_CheckedChanged"
+          }
+        },
+        {
+          "name": "label6",
+          "type": "Label",
+          "text": "'V'"
+        },
+        {
+          "name": "pictureBoxH",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "pictureBoxH_Click"
+          },
+          "image": "frames_h"
+        },
+        {
+          "name": "radioButton_H",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButton_H_CheckedChanged"
+          }
+        },
+        {
+          "name": "label1",
+          "type": "Label",
+          "text": "'H'"
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "NOTE: X and H are NOT interchangable the prop rotation changes"
+        },
+        {
+          "name": "pictureBoxY",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "pictureBoxY_Click"
+          },
+          "image": "y6b"
+        },
+        {
+          "name": "radioButton_Y",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButton_Y_CheckedChanged"
+          }
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "'Y6B'"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "NOTE: This is the Y6B and prop rotation changes from the old Y6A"
+        },
+        {
+          "name": "pictureBoxVTail",
+          "type": "PictureBoxWithPseudoOpacity",
+          "events": {
+            "click": "pictureBoxVTail_Click"
+          }
+        },
+        {
+          "name": "radioButton_VTail",
+          "type": "RadioButton",
+          "events": {
+            "checkedChanged": "radioButton_VTail_CheckedChanged"
+          }
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "'V Tail'"
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

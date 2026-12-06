@@ -1,0 +1,95 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigTerminal",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigTerminal",
+  "title": null,
+  "events": {
+    "formClosing": "Terminal_FormClosing",
+    "load": "Terminal_Load"
+  },
+  "controls": [
+    {
+      "name": "TXT_terminal",
+      "type": "RichTextBox",
+      "text": "*NOTE* Please click connect above\nCLI Works only on first connect of power, log download only over USB\nNewer versions only support log download via mavlink, please see the flightdata > dataflahs logs\n",
+      "events": {
+        "click": "TXT_terminal_Click",
+        "keyDown": "TXT_terminal_KeyDown",
+        "keyPress": "TXT_terminal_KeyPress"
+      }
+    },
+    {
+      "name": "BUTsetupshow",
+      "type": "MyButton",
+      "text": "Show Settings",
+      "events": {
+        "click": "BUTsetupshow_Click"
+      }
+    },
+    {
+      "name": "BUTradiosetup",
+      "type": "MyButton",
+      "text": "Setup Radio",
+      "events": {
+        "click": "BUTradiosetup_Click"
+      }
+    },
+    {
+      "name": "BUTtests",
+      "type": "MyButton",
+      "text": "Tests",
+      "events": {
+        "click": "BUTtests_Click"
+      }
+    },
+    {
+      "name": "Logs",
+      "type": "MyButton",
+      "text": "Log Download",
+      "events": {
+        "click": "Logs_Click"
+      }
+    },
+    {
+      "name": "BUT_logbrowse",
+      "type": "MyButton",
+      "text": "Log Browse",
+      "events": {
+        "click": "BUT_logbrowse_Click"
+      }
+    },
+    {
+      "name": "BUT_ConnectAPM",
+      "type": "MyButton",
+      "text": "Connect",
+      "events": {
+        "click": "BUT_RebootAPM_Click"
+      }
+    },
+    {
+      "name": "BUT_disconnect",
+      "type": "MyButton",
+      "text": "Disconnect",
+      "events": {
+        "click": "BUT_disconnect_Click"
+      }
+    },
+    {
+      "name": "CMB_boardtype",
+      "type": "ComboBox",
+      "text": "APM",
+      "items": [
+        "APM",
+        "PX4/PIXHAWK",
+        "VRX/VRBRAIN",
+        "NSH",
+        "SSH"
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

@@ -1,0 +1,208 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigBatteryMonitoring",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigBatteryMonitoring",
+  "title": null,
+  "controls": [
+    {
+      "name": "CMB_batmontype",
+      "type": "MavlinkComboBox",
+      "params": [
+        "BATT_MONITOR"
+      ],
+      "items": [
+        "0: Disabled",
+        "3: Battery Volts",
+        "4: Voltage and Current"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_batmontype_SelectedIndexChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "ParameterMetaDataRepository.GetParameterOptionsInt(\"BATT_MONITOR\", MainV2.comPort.MAV.cs.firmware.ToString())",
+            "\"BATT_MONITOR\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "BATT_MONITOR"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CMB_batmonsensortype",
+      "type": "ComboBox",
+      "items": [
+        "0: Other",
+        "1: AttoPilot 45A",
+        "2: AttoPilot 90A",
+        "3: AttoPilot 180A",
+        "4: 3DR Power Module",
+        "5: 3DR 4 in 1 ESC",
+        "6: 3DR HV Power Module APM",
+        "7: Cube HV Power Module",
+        "8: CUAV HV PM",
+        "9: Holybro Power Module"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_batmonsensortype_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "CMB_HWVersion",
+      "type": "ComboBox",
+      "items": [
+        "0: CUAV V5/Pixhawk4 or APM1",
+        "1: APM2 - 2.5 non 3DR",
+        "2: APM2.5+/ZealotF427 - 3DR Power Module",
+        "3: PX4",
+        "4: The Cube or Pixhawk",
+        "5: VR Brain 4.5 - 5",
+        "6: VR Micro Brain 5",
+        "7: VR Brain 4",
+        "8: Cube Orange",
+        "9: Durandal/ZealotH743",
+        "10: Pixhawk 6C/Pix32 v6"
+      ],
+      "events": {
+        "selectedIndexChanged": "CMB_apmversion_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "pictureBox5",
+      "type": "PictureBox"
+    },
+    {
+      "name": "label29",
+      "type": "Label",
+      "text": "Battery Capacity"
+    },
+    {
+      "name": "label30",
+      "type": "Label",
+      "text": "Monitor"
+    },
+    {
+      "name": "TXT_battcapacity",
+      "type": "TextBox",
+      "text": "2200",
+      "events": {
+        "validated": "TXT_battcapacity_Validated"
+      }
+    },
+    {
+      "name": "label47",
+      "type": "Label",
+      "text": "Sensor"
+    },
+    {
+      "name": "groupBox4",
+      "type": "GroupBox",
+      "text": "Calibration",
+      "children": [
+        {
+          "name": "label32",
+          "type": "Label",
+          "text": "1. Measured battery voltage:"
+        },
+        {
+          "name": "label33",
+          "type": "Label",
+          "text": "2. Battery voltage (Calced):"
+        },
+        {
+          "name": "label34",
+          "type": "Label",
+          "text": "3. Voltage divider (Calced):"
+        },
+        {
+          "name": "label35",
+          "type": "Label",
+          "text": "6. Amperes per volt:"
+        },
+        {
+          "name": "TXT_measuredvoltage",
+          "type": "TextBox",
+          "events": {
+            "previewKeyDown": "TXT_measuredvoltage_PreviewKeyDown",
+            "validated": "TXT_measuredvoltage_Validated"
+          }
+        },
+        {
+          "name": "TXT_voltage",
+          "type": "TextBox"
+        },
+        {
+          "name": "TXT_divider_VOLT_MULT",
+          "type": "TextBox",
+          "events": {
+            "previewKeyDown": "TXT_divider_PreviewKeyDown",
+            "validated": "TXT_divider_Validated"
+          }
+        },
+        {
+          "name": "TXT_AMP_PERVLT",
+          "type": "TextBox",
+          "events": {
+            "previewKeyDown": "TXT_ampspervolt_PreviewKeyDown",
+            "validated": "TXT_ampspervolt_Validated"
+          }
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "4. Measured current:"
+        },
+        {
+          "name": "txt_meascurrent",
+          "type": "TextBox",
+          "events": {
+            "validated": "txt_meascurrent_Validated"
+          }
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "5. Current (Calced)"
+        },
+        {
+          "name": "txt_current",
+          "type": "TextBox"
+        }
+      ]
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "HW Ver"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "mAh"
+    },
+    {
+      "name": "CHK_speechbattery",
+      "type": "CheckBox",
+      "text": "MP Alert on Low Battery",
+      "events": {
+        "checkedChanged": "CHK_speechbattery_CheckedChanged"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": []
+}

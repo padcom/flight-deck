@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigInitialParams",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigInitialParams",
+  "title": null,
+  "controls": [
+    {
+      "name": "textBox1",
+      "type": "TextBox",
+      "text": "You have to set some parameters based on battery and prop size for a new copter setup.\r\nPlease make sure that before entering data here and updating parameters:\r\n\r\n  -- ALL INITIAL SETUPS ARE DONE (Calibrations, frame settings, motor tests)\r\n  -- BATTERY VOLTAGE MONITORING IS SET AND WORKING\r\n\r\nNote: INS_GYRO_FILTER with a value other than 20 is optional and probably only for small frames/props. At first, you can keep it at 20"
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Airscrew size in inch:"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Battery cellcount:"
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Battery cell fully charged voltage:"
+    },
+    {
+      "name": "label4",
+      "type": "Label",
+      "text": "Battery cell fully discharged voltage:"
+    },
+    {
+      "name": "cb_tmotor",
+      "type": "CheckBox",
+      "text": "Using T-Motor Flame ESC?"
+    },
+    {
+      "name": "t_prop",
+      "type": "TextBox",
+      "text": "12"
+    },
+    {
+      "name": "t_cellcount",
+      "type": "TextBox",
+      "text": "4"
+    },
+    {
+      "name": "t_cellmax",
+      "type": "TextBox",
+      "text": "4.2"
+    },
+    {
+      "name": "t_cellmin",
+      "type": "TextBox",
+      "text": "3.3"
+    },
+    {
+      "name": "btn_docalc",
+      "type": "MyButton",
+      "text": "Calculate Initial Parameters",
+      "events": {
+        "click": "btn_docalc_Click"
+      }
+    },
+    {
+      "name": "cmb_batterytype",
+      "type": "ComboBox",
+      "items": [
+        "LiPo",
+        "LiPoHV",
+        "LiIon"
+      ],
+      "events": {
+        "selectedIndexChanged": "cmb_batterytype_SelectedIndexChanged"
+      }
+    },
+    {
+      "name": "label5",
+      "type": "Label",
+      "text": "Battery Chemistry"
+    },
+    {
+      "name": "cb_suggested",
+      "type": "CheckBox",
+      "text": "Add suggested settings for 4.0 and up (Battery failsafe and Fence) ?"
+    },
+    {
+      "name": "linkLabel1",
+      "type": "LinkLabel",
+      "text": "https://ardupilot.org/copter/docs/tuning-process-instructions.html",
+      "events": {
+        "linkClicked": "linkLabel1_LinkClicked"
+      }
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "You can find a detailed description of initial parameter settings and tuning here."
+    },
+    {
+      "name": "label7",
+      "type": "Label",
+      "text": "PLEASE READ IT !"
+    }
+  ],
+  "components": [
+    {
+      "name": "AutoScaleDimensions",
+      "type": "SizeF"
+    },
+    {
+      "name": "Size",
+      "type": "Size"
+    }
+  ],
+  "warnings": []
+}

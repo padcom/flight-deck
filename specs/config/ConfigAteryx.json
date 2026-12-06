@@ -1,0 +1,580 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigAteryx",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigAteryx",
+  "title": null,
+  "controls": [
+    {
+      "name": "groupBox3",
+      "type": "GroupBox",
+      "text": "Throttle 0-100%",
+      "children": [
+        {
+          "name": "TRIM_THROTTLE",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "THR_MIN",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "THR_MAX",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "THR_FS_VALUE",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label5",
+          "type": "Label",
+          "text": "FS Value"
+        },
+        {
+          "name": "label6",
+          "type": "Label",
+          "text": "Max"
+        },
+        {
+          "name": "label7",
+          "type": "Label",
+          "text": "Min"
+        },
+        {
+          "name": "label8",
+          "type": "Label",
+          "text": "Cruise"
+        }
+      ]
+    },
+    {
+      "name": "groupBox12",
+      "type": "GroupBox",
+      "text": "Airspeed m/s",
+      "children": [
+        {
+          "name": "CRUISE_ARSPD",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ARSPD_L_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ARSPD_U_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label42",
+          "type": "Label",
+          "text": "Max Airspeed"
+        },
+        {
+          "name": "label43",
+          "type": "Label",
+          "text": "Min Airspeed"
+        },
+        {
+          "name": "label44",
+          "type": "Label",
+          "text": "Cruise"
+        }
+      ]
+    },
+    {
+      "name": "groupBox8",
+      "type": "GroupBox",
+      "text": "Servo Roll Pid",
+      "children": [
+        {
+          "name": "ROLL_KP",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ROLL_KI",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ROLL_RATE_KP",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ROLL_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label49",
+          "type": "Label",
+          "text": "Effort Lim"
+        },
+        {
+          "name": "label50",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "label51",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "label52",
+          "type": "Label",
+          "text": "P"
+        },
+        {
+          "name": "ROLL_INT_LIM",
+          "type": "NumericUpDown",
+          "events": {
+            "valueChanged": "numericUpDown1_ValueChanged"
+          }
+        },
+        {
+          "name": "label1",
+          "type": "Label",
+          "text": "Int Lim"
+        }
+      ]
+    },
+    {
+      "name": "groupBox1",
+      "type": "GroupBox",
+      "text": "Servo Pitch Pid",
+      "children": [
+        {
+          "name": "PITCH_KP",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "PITCH_KI",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "PITCH_RATE_KP",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "PITCH_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label3",
+          "type": "Label",
+          "text": "Effort Lim"
+        },
+        {
+          "name": "label4",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "label9",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "label10",
+          "type": "Label",
+          "text": "P"
+        },
+        {
+          "name": "PITCH_INT_LIM",
+          "type": "NumericUpDown",
+          "events": {
+            "valueChanged": "numericUpDown2_ValueChanged"
+          }
+        },
+        {
+          "name": "label2",
+          "type": "Label",
+          "text": "Int Lim"
+        }
+      ]
+    },
+    {
+      "name": "groupBox2",
+      "type": "GroupBox",
+      "text": "Energy Height",
+      "children": [
+        {
+          "name": "EH_KP",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "EH_KI",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "EH_KD",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "EH_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label12",
+          "type": "Label",
+          "text": "Effort Lim"
+        },
+        {
+          "name": "label13",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "label14",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "label15",
+          "type": "Label",
+          "text": "P"
+        },
+        {
+          "name": "EH_INT_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label11",
+          "type": "Label",
+          "text": "Int Lim"
+        },
+        {
+          "name": "EH_RANGE",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label26",
+          "type": "Label",
+          "text": "EH Range"
+        }
+      ]
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox",
+      "text": "Airspeed to Pitch",
+      "children": [
+        {
+          "name": "ARSPD_KP",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ARSPD_KI",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ARSPD_KD",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ARSPD_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label22",
+          "type": "Label",
+          "text": "Effort Lim"
+        },
+        {
+          "name": "label23",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "label24",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "label25",
+          "type": "Label",
+          "text": "P"
+        },
+        {
+          "name": "ARSPD_INT_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label21",
+          "type": "Label",
+          "text": "Int Lim"
+        }
+      ]
+    },
+    {
+      "name": "BUT_writePIDS",
+      "type": "MyButton",
+      "text": "Write Params",
+      "events": {
+        "click": "BUT_writePIDS_Click"
+      }
+    },
+    {
+      "name": "BUT_rerequestparams",
+      "type": "MyButton",
+      "text": "Refresh Params",
+      "events": {
+        "click": "BUT_rerequestparams_Click"
+      }
+    },
+    {
+      "name": "groupBox4",
+      "type": "GroupBox",
+      "text": "Heading to Roll",
+      "children": [
+        {
+          "name": "HDG_KP",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "HDG_KI",
+          "type": "NumericUpDown",
+          "events": {
+            "valueChanged": "numericUpDown15_ValueChanged"
+          }
+        },
+        {
+          "name": "HDG_KD",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "HDG_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label17",
+          "type": "Label",
+          "text": "Effort Lim"
+        },
+        {
+          "name": "label18",
+          "type": "Label",
+          "text": "D"
+        },
+        {
+          "name": "label19",
+          "type": "Label",
+          "text": "I"
+        },
+        {
+          "name": "label20",
+          "type": "Label",
+          "text": "P"
+        },
+        {
+          "name": "HDG_INT_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label16",
+          "type": "Label",
+          "text": "Int Lim"
+        }
+      ]
+    },
+    {
+      "name": "groupBox6",
+      "type": "GroupBox",
+      "text": "Servo Yaw Pid",
+      "children": [
+        {
+          "name": "YAW_RATE_KP",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "YAW_RATE_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label30",
+          "type": "Label",
+          "text": "Yaw Rate Limit"
+        },
+        {
+          "name": "label31",
+          "type": "Label",
+          "text": "P"
+        }
+      ]
+    },
+    {
+      "name": "groupBox7",
+      "type": "GroupBox",
+      "text": "Track and Orbit",
+      "events": {
+        "enter": "groupBox7_Enter"
+      },
+      "children": [
+        {
+          "name": "XTRACK_GAIN",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ENTRY_ANGLE",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ORBIT_GAIN",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "LOITER_RD",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label28",
+          "type": "Label",
+          "text": "Default Radius"
+        },
+        {
+          "name": "label29",
+          "type": "Label",
+          "text": "Orbit Gain"
+        },
+        {
+          "name": "label32",
+          "type": "Label",
+          "text": "Entry Angle"
+        },
+        {
+          "name": "label33",
+          "type": "Label",
+          "text": "Track Gain"
+        }
+      ]
+    },
+    {
+      "name": "groupBox9",
+      "type": "GroupBox",
+      "text": "Navigation Angles",
+      "children": [
+        {
+          "name": "ROLL_U_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "ROLL_L_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "PITCH_U_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "PITCH_L_LIM",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label27",
+          "type": "Label",
+          "text": "Pitch Min"
+        },
+        {
+          "name": "label34",
+          "type": "Label",
+          "text": "Pitch Max"
+        },
+        {
+          "name": "label35",
+          "type": "Label",
+          "text": "Bank Min"
+        },
+        {
+          "name": "label36",
+          "type": "Label",
+          "text": "Bank Max"
+        }
+      ]
+    },
+    {
+      "name": "groupBox10",
+      "type": "GroupBox",
+      "text": "Altimeter Settings",
+      "children": [
+        {
+          "name": "FLD_ELEV",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "FLD_ATM_PRESS",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label37",
+          "type": "Label",
+          "text": "in Hg"
+        },
+        {
+          "name": "label38",
+          "type": "Label",
+          "text": "Field Elev"
+        }
+      ]
+    },
+    {
+      "name": "groupBox11",
+      "type": "GroupBox",
+      "text": "Take Off / Landing",
+      "children": [
+        {
+          "name": "T_OFF_PITCH",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label40",
+          "type": "Label",
+          "text": "Min TO Pitch"
+        },
+        {
+          "name": "LND_APCH_SPD",
+          "type": "NumericUpDown"
+        },
+        {
+          "name": "label39",
+          "type": "Label",
+          "text": "Approach Speed"
+        }
+      ]
+    },
+    {
+      "name": "groupBox13",
+      "type": "GroupBox",
+      "text": "Roll to Elev",
+      "children": [
+        {
+          "name": "ROLL_TO_ELEV",
+          "type": "NumericUpDown"
+        }
+      ]
+    },
+    {
+      "name": "BUT_write_flash",
+      "type": "MyButton",
+      "text": "Write Flash",
+      "events": {
+        "click": "BUT_write_flash_Click"
+      }
+    },
+    {
+      "name": "BUT_read_flash",
+      "type": "MyButton",
+      "text": "Read Flash",
+      "events": {
+        "click": "BUT_read_flash_Click"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "toolTip1",
+      "type": "ToolTip"
+    }
+  ],
+  "warnings": []
+}

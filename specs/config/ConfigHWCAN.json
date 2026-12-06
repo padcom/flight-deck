@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWCAN",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWCAN",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox5",
+      "type": "PictureBox"
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "CAN"
+    },
+    {
+      "name": "mavlinkComboBox_can",
+      "type": "MavlinkComboBox",
+      "params": [
+        "BRD_CAN_ENABLE"
+      ],
+      "events": {
+        "selectedIndexChanged": "mavlinkComboBox_can_SelectedIndexChanged"
+      },
+      "setup": [
+        {
+          "args": [
+            "ParameterMetaDataRepository.GetParameterOptionsInt(\"BRD_CAN_ENABLE\", MainV2.comPort.MAV.cs.firmware.ToString())",
+            "\"BRD_CAN_ENABLE\"",
+            "MainV2.comPort.MAV.param"
+          ],
+          "params": [
+            "BRD_CAN_ENABLE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Enable CAN"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "NOTE: a restart is required after changing this option"
+    },
+    {
+      "name": "groupBox1",
+      "type": "GroupBox",
+      "children": [
+        {
+          "name": "but_startenum",
+          "type": "MyButton",
+          "text": "Start Enumeration",
+          "events": {
+            "click": "but_startenum_Click"
+          }
+        },
+        {
+          "name": "but_stopenum",
+          "type": "MyButton",
+          "text": "Stop Enumeration",
+          "events": {
+            "click": "but_stopenum_Click"
+          }
+        },
+        {
+          "name": "but_saveconfig",
+          "type": "MyButton",
+          "text": "Save All Config",
+          "events": {
+            "click": "but_saveconfig_Click"
+          }
+        },
+        {
+          "name": "but_factoryreset",
+          "type": "MyButton",
+          "text": "Reset config",
+          "events": {
+            "click": "but_factoryreset_Click"
+          }
+        },
+        {
+          "name": "checkBox1",
+          "type": "CheckBox",
+          "text": "Factory Reset",
+          "events": {
+            "checkedChanged": "checkBox1_CheckedChanged"
+          }
+        }
+      ]
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

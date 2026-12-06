@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigFirmware",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigFirmware",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBoxRover",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "rover_11"
+    },
+    {
+      "name": "pictureBoxAPM",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "APM_airframes_001"
+    },
+    {
+      "name": "pictureBoxQuad",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "FW_icons_2013_logos_04"
+    },
+    {
+      "name": "pictureBoxHexa",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "FW_icons_2013_logos_10"
+    },
+    {
+      "name": "pictureBoxTri",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "FW_icons_2013_logos_08"
+    },
+    {
+      "name": "pictureBoxY6",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "y6a"
+    },
+    {
+      "name": "progress",
+      "type": "ProgressBar"
+    },
+    {
+      "name": "lbl_status",
+      "type": "Label",
+      "text": "Status"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Images by Max Levine"
+    },
+    {
+      "name": "pictureBoxHeli",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "APM_airframes_08"
+    },
+    {
+      "name": "pictureBoxOcta",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "FW_icons_2013_logos_12"
+    },
+    {
+      "name": "pictureBoxOctaQuad",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "x8"
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Please click the images above for \"Flight versions\""
+    },
+    {
+      "name": "CMB_history",
+      "type": "ComboBox",
+      "events": {
+        "selectedIndexChanged": "CMB_history_SelectedIndexChanged"
+      },
+      "visible": false
+    },
+    {
+      "name": "CMB_history_label",
+      "type": "Label",
+      "text": "Pick previous firmware",
+      "events": {
+        "click": "CMB_history_label_Click"
+      }
+    },
+    {
+      "name": "lbl_Custom_firmware_label",
+      "type": "Label",
+      "text": "Load custom firmware",
+      "events": {
+        "click": "Custom_firmware_label_Click"
+      }
+    },
+    {
+      "name": "lbl_devfw",
+      "type": "Label",
+      "text": "Beta firmwares",
+      "events": {
+        "click": "lbl_devfw_Click"
+      }
+    },
+    {
+      "name": "lbl_dlfw",
+      "type": "Label",
+      "text": "Download firmwares",
+      "events": {
+        "click": "lbl_dlfw_Click"
+      }
+    },
+    {
+      "name": "lbl_px4bl",
+      "type": "Label",
+      "text": "Force Bootloader",
+      "events": {
+        "click": "lbl_px4bl_Click"
+      }
+    },
+    {
+      "name": "pictureAntennaTracker",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "Antenna_Tracker_01"
+    },
+    {
+      "name": "lbl_licence",
+      "type": "Label",
+      "text": "Ardupilot is free software. Click here to read the Open Source Firmware License.",
+      "events": {
+        "click": "lbl_dlfw_Click"
+      }
+    },
+    {
+      "name": "linkLabel1",
+      "type": "LinkLabel",
+      "text": "Copter motor setup",
+      "events": {
+        "linkClicked": "linkLabel1_LinkClicked"
+      }
+    },
+    {
+      "name": "pictureBoxSub",
+      "type": "ImageLabel",
+      "events": {
+        "click": "pictureBoxFW_Click"
+      },
+      "image": "sub"
+    },
+    {
+      "name": "imageLabel1",
+      "type": "ImageLabel",
+      "events": {
+        "click": "picturebox_ph2_Click"
+      },
+      "image": "pixhawk2cube"
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigHWBT",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigHWBT",
+  "title": null,
+  "controls": [
+    {
+      "name": "pictureBox5",
+      "type": "PictureBox",
+      "image": "BT_hc06"
+    },
+    {
+      "name": "groupBox5",
+      "type": "GroupBox"
+    },
+    {
+      "name": "label6",
+      "type": "Label",
+      "text": "Bluetooth"
+    },
+    {
+      "name": "BUT_btsettings",
+      "type": "MyButton",
+      "text": "Save Settings",
+      "events": {
+        "click": "BUT_btsettings_Click"
+      }
+    },
+    {
+      "name": "cmb_baud",
+      "type": "ComboBox",
+      "text": "57600",
+      "items": [
+        "1200",
+        "2400 ",
+        "4800 ",
+        "9600",
+        "19200 ",
+        "38400 ",
+        "57600 ",
+        "115200"
+      ]
+    },
+    {
+      "name": "txt_name",
+      "type": "TextBox",
+      "text": "Ardupilot"
+    },
+    {
+      "name": "txt_pin",
+      "type": "TextBox",
+      "text": "1234"
+    },
+    {
+      "name": "label1",
+      "type": "Label",
+      "text": "Name"
+    },
+    {
+      "name": "label2",
+      "type": "Label",
+      "text": "Baud"
+    },
+    {
+      "name": "label3",
+      "type": "Label",
+      "text": "Pin"
+    }
+  ],
+  "components": [],
+  "warnings": []
+}

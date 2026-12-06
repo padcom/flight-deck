@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema.json",
+  "source": {
+    "path": "GCSViews/ConfigurationView/ConfigRadioOutput",
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "name": "ConfigRadioOutput",
+  "title": null,
+  "controls": [
+    {
+      "name": "flowLayoutPanel1",
+      "type": "FlowLayoutPanel",
+      "dock": "Fill",
+      "children": [
+        {
+          "name": "tableLayoutPanel1",
+          "type": "TableLayoutPanel",
+          "children": [
+            {
+              "name": "label15",
+              "type": "Label",
+              "text": "#",
+              "cell": {
+                "col": 0,
+                "row": 0
+              }
+            },
+            {
+              "name": "label1",
+              "type": "Label",
+              "text": "Position",
+              "cell": {
+                "col": 1,
+                "row": 0
+              }
+            },
+            {
+              "name": "label2",
+              "type": "Label",
+              "text": "Reverse",
+              "cell": {
+                "col": 2,
+                "row": 0
+              }
+            },
+            {
+              "name": "label3",
+              "type": "Label",
+              "text": "Function",
+              "cell": {
+                "col": 3,
+                "row": 0
+              }
+            },
+            {
+              "name": "label4",
+              "type": "Label",
+              "text": "Min",
+              "cell": {
+                "col": 4,
+                "row": 0
+              }
+            },
+            {
+              "name": "label5",
+              "type": "Label",
+              "text": "Trim",
+              "cell": {
+                "col": 5,
+                "row": 0
+              }
+            },
+            {
+              "name": "label6",
+              "type": "Label",
+              "text": "Max",
+              "cell": {
+                "col": 6,
+                "row": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "Size",
+      "type": "Size"
+    },
+    {
+      "name": "bindingSource1",
+      "type": "BindingSource"
+    },
+    {
+      "name": "timer1",
+      "type": "Timer",
+      "events": {
+        "tick": "timer1_Tick"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigRadioOutput.cs",
+      "line": 63,
+      "message": "rev1.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigRadioOutput.cs",
+      "line": 64,
+      "message": "func1.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigRadioOutput.cs",
+      "line": 66,
+      "message": "min1.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigRadioOutput.cs",
+      "line": 67,
+      "message": "trim1.setup(...) is not on a designer control"
+    },
+    {
+      "kind": "setup-unknown-control",
+      "file": "ConfigRadioOutput.cs",
+      "line": 68,
+      "message": "max1.setup(...) is not on a designer control"
+    }
+  ]
+}
