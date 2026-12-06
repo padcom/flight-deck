@@ -18,6 +18,7 @@ import HwIdPage from './HwIdPage.vue'
 import InitialTunePage from './InitialTunePage.vue'
 import JoystickPage from './JoystickPage.vue'
 import MotorTestPage from './MotorTestPage.vue'
+import OsdPage from './OsdPage.vue'
 import ParamTablePage from './ParamTablePage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
 import RtkPage from './RtkPage.vue'
@@ -66,6 +67,7 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.script-repl': { component: ScriptingPage, always: true },
   'setup.sik-radio': { component: SikPage, always: true },
   'setup.hw-id': { component: HwIdPage },
+  'config.onboard-osd': { component: OsdPage },
   'config.full-parameter-list': { component: FullParamsPage, always: true },
   // Mission Planner's Standard and Advanced Params are its friendly views of the same list: here the list in the Standard
   // view (the parameters the metadata does not mark advanced), and in the Full view.

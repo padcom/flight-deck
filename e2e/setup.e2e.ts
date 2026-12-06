@@ -85,3 +85,35 @@ test('opens the Setup pages, writes a servo\'s limit, and sees the motor test', 
     await app.close()
   }
 })
+
+// The onboard OSD's editor: a thing is dragged, and moved with a key, and its place is written.
+test('lays out an OSD screen', async () => {
+  await mkdir(SHOTS, { recursive: true })
+  const app = await electron.launch({ args: [DESKTOP] })
+  try {
+    const window = await app.firstWindow()
+    await window.locator('[data-command-button="link.connect-sim"]').click()
+    await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+    await window.locator('[data-command-button="nav.config"]').click()
+    await window.locator('[data-command-button="params.download"]').click()
+    await window.locator('[data-nav-item="config.onboard-osd"]').click()
+    const thing = window.locator('[data-osd-item="BAT_VOLT"]')
+    await expect(thing).toHaveAccessibleName('BAT_VOLT, column 24, row 1')
+    await thing.hover({ position: { x: 5, y: 5 } })
+    const box = (await thing.boundingBox())!
+    await window.mouse.down()
+    await window.mouse.move(box.x + 5 - 100, box.y + 5 + 60, { steps: 5 })
+    await window.mouse.up()
+    await expect(thing).toHaveAccessibleName('BAT_VOLT, column 19, row 3')
+    await thing.press('ArrowLeft')
+    await expect(thing).toHaveAccessibleName('BAT_VOLT, column 18, row 3')
+    await window.locator('[data-osd-show="SATS"]').click()
+    await expect(window.locator('[data-osd-item="SATS"]')).toBeVisible()
+    await window.screenshot({ path: `${SHOTS}config-osd.png` })
+    await window.locator('[data-page] [data-command-button="params.write"]').first().click()
+    await expect(window.locator('[data-osd-item].draft')).toHaveCount(0)
+    await expect(thing).toHaveAccessibleName('BAT_VOLT, column 18, row 3')
+  } finally {
+    await app.close()
+  }
+})

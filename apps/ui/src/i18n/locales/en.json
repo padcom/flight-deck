@@ -1293,5 +1293,17 @@
       "notKept": "The node took the values, but did not say that it keeps them.",
       "noRestart": "The node refused to restart."
     }
+  },
+  "osd": {
+    "help": "What ArduPilot draws over the analog video. Drag things in the picture, or move them with the arrow keys. The letters only show about how much room each takes.",
+    "off": "The vehicle has no OSD screens yet. Choose the OSD type below (OSD_TYPE), write it, restart the vehicle and download its parameters.",
+    "screen": "Screen",
+    "video": "Video",
+    "discard": "Discard OSD changes",
+    "screenOff": "This screen is off ({name} is 0).",
+    "outside": "Below the picture in this video system: {names}",
+    "items": "Shown on this screen",
+    "place": "{name}, column {x}, row {y}",
+    "settings": "Other OSD parameters"
   }
 }

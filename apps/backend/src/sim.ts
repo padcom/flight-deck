@@ -80,12 +80,33 @@ export function calibrationSimParams(): SimParam[] {
 }
 
 /**
+ * The parameters of an OSD with one screen, for the Onboard OSD page.
+ *
+ * @returns the parameters
+ */
+function osdSimParams(): SimParam[] {
+  const things: [string, number, number, number][] = [
+    ['ALTITUDE', 1, 23, 8],
+    ['BAT_VOLT', 1, 24, 1],
+    ['FLTMODE', 1, 2, 8],
+    ['HORIZON', 1, 11, 8],
+    ['MESSAGE', 1, 2, 6],
+    ['SATS', 0, 1, 3],
+  ]
+  const named = things.flatMap(([name, en, x, y]) => [[`${name}_EN`, en], [`${name}_X`, x], [`${name}_Y`, y]] as const)
+  const all = [['OSD_TYPE', 1], ['OSD_FONT', 0], ['OSD_UNITS', 0], ['OSD1_ENABLE', 1]] as const
+
+  return [...all, ...named.map(([name, value]) => [`OSD1_${name}`, value] as const)]
+    .map(([id, value]) => ({ id, value: TypedParamValue.int(value, MavParamType.INT8) }))
+}
+
+/**
  * The simulator's parameters: its own and the calibration pages'.
  *
  * @returns the parameters
  */
 function simParams(): SimParam[] {
-  return [...defaultSimParams(), ...calibrationSimParams()]
+  return [...defaultSimParams(), ...calibrationSimParams(), ...osdSimParams()]
 }
 
 /**
