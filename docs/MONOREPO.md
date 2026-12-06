@@ -133,7 +133,8 @@ packages/design/
 │  ├─ safety/          HoldButton, SecondPress, TickUnlock, SafetyConfirm, refusal toasts
 │  └─ frame/           The app frame: Rail, TopBar slots, the no-page-scroll layout. It takes content and knows
 │                      nothing about vehicles
-├─ commands/           The command palette and rebindable keymap: generic, actions are registered by the app
+├─ commands/           The command machinery: registry, invoke, preconditions, palette, recent list, keymap
+│                      with scopes, CommandButton. Generic: the catalogue is in apps/ui/src/commands
 ├─ docking/            Dockview themed with the tokens, so floating panels look like the rest
 ├─ i18n/               The kit's own strings ("Hold to confirm", "Cancel"). Drone Configurator's languages stay
 │                      (it shares the package); Mission Planner uses English only

@@ -85,6 +85,51 @@ main process          windows, menus, native dialogs, updater; no app logic
 That split is what keeps a 4-vehicle swarm at 50 Hz cheap. Measure it in a CI budget (frame time, update cost per
 vehicle), as Drone Configurator does for its screens.
 
+### Commands: everything the user can do is a command
+
+Decided 2026-12-06. The application is **command-driven**. Every action, without exception, is a command with an id,
+and the one way to perform it is `invoke(id, args)`. That covers vehicle actions (arm, change mode, takeoff), data
+operations (read the parameter list, write the modified parameters, read and write the mission, download a log),
+navigation (switch to a screen or page, open a tab, focus the map, toggle a pane), editing (add a waypoint, delete the
+selected rows, undo), files (open, save, export) and the app itself (open settings, open the palette).
+
+**What a command is** (Drone Configurator's `Command`, extended):
+- `id` (stable, dotted: `params.write-modified`, `nav.config.extended-tuning`, `vehicle.mode.loiter`), label,
+  group, search keywords.
+- **Arguments,** typed and optional: `params.select { name }`, `vehicle.mode { mode }`, `mission.goto { seq }`. A
+  command with arguments can appear in the palette as several entries (one per mode, one per parameter) and be bound
+  to a key with fixed arguments ("Ctrl+L = vehicle.mode { mode: LOITER }").
+- **Preconditions** (`isEnabled`): connected, disarmed, something selected, a log loaded. A command that can't run
+  says why; buttons and menu items bound to it are disabled with the same reason.
+- `dangerous` (confirmation, never promoted in the recent list), a popularity weight, and a default key binding
+  (optional).
+- `run(ctx, args)`: it talks to the backend through the contract, or changes UI state. Nothing else does.
+
+**How the rest of the UI relates to commands:**
+- **Buttons, menus, toolbars, context menus, keys and the palette all call `invoke`.** A button is a view of a
+  command: `<CommandButton command="params.write-modified" />` takes its label, disabled state, reason and shortcut
+  hint from the command. There are no click handlers that do work on their own.
+- **Enforced:** an ESLint rule forbids importing `ipc`/`contract` clients in components; only `apps/ui/src/commands/`
+  may. Navigation goes through `nav.*` commands, not `router.push` in components (also linted).
+- **Reading isn't a command, acting is.** Components still read state reactively (telemetry, the parameter table's
+  rows). Refreshing it ("Read parameters") is a command.
+- **One trace.** Every `invoke` is logged with its args and result, which gives a session history, makes bug reports
+  reproducible, and lets e2e tests drive the app by command id as well as by clicks.
+- **Where they live:** the machinery (registry, `invoke`, preconditions, keymap, palette, recent list) is
+  `packages/design/commands`, generic. The catalogue is `apps/ui/src/commands/`, one file per area (`nav`,
+  `vehicle`, `params`, `mission`, `logs`, `tools`, `app`), each with tests.
+
+**Keyboard shortcuts:**
+- Any command can have a key binding, including a command with fixed arguments. Some have defaults; the user can
+  add, change or remove any of them in **Settings › Keyboard shortcuts**: a searchable list of every command with its
+  binding, "press the new keys" capture, conflict detection (shows which command already has the keys and offers to
+  move them), reset one or all to the defaults, and export/import as a file.
+- Bindings are stored in the user's settings as overrides of the defaults, so new defaults in an update still arrive.
+- **Scopes:** a binding is global or belongs to a screen or pane (Plan's table, the map), and the most specific scope
+  wins. Typing in a text field never triggers an unmodified key.
+- **Safety:** dangerous commands can be bound only to a key with a modifier, and still ask for their confirmation.
+- The palette shows each command's binding, and the shortcut list is also a command (`app.shortcuts`).
+
 ### State
 
 - **The backend owns the truth:** connections, vehicles, parameters, missions, downloads. The renderer holds
@@ -144,22 +189,25 @@ by `apps/ui`), with one change: the order of the commands that weren't used rece
   and at most a fixed number of them, so they never bury the commands.
 
 **The order, top to bottom:**
-1. **Recently used commands**, the one run last first. A persistent LRU list: at most 20 command ids, stored in the
-   user's settings (Drone Configurator's `useCommandUsage`: a command run again moves to the top, the oldest falls off,
-   a removed command is ignored). Dangerous commands (reboot, disarm, motor test, force calibration) are never
+1. **Recently used entries**, the one used last first: commands **and parameters**. A persistent LRU list of at
+   most 20 entries (a command id plus its arguments, so a parameter is `params.select { name }`), stored in the user's
+   settings (Drone Configurator's `useCommandUsage`, extended with arguments: an entry used again moves to the top,
+   the oldest falls off, one that no longer exists, such as a parameter the connected firmware doesn't have, is
+   skipped). Dangerous commands (reboot, disarm, motor test, force calibration) are never
    promoted, so Enter in an empty palette can't run one by habit.
 2. **The other commands, most widely used first.** Every command gets a fixed popularity weight in its definition, set
    by us (connect, the main screens, arm/disarm, the common modes, Write mission and Read parameters near the top;
    rare tools and chores at the end). Commands with equal weight are sorted by label. This replaces Drone
-   Configurator's purely alphabetical order. There's no telemetry: the weights are a judgement, reviewed when commands
+   Configurator's purely alphabetical order.
+   Navigation commands (every screen and page) are among them, so the palette is also the quickest way around. There's no telemetry: the weights are a judgement, reviewed when commands
    are added.
-3. **Parameters**, always last, starred ones first, then by how well they match (name, then description, then
+3. **Parameters** not used recently, always last, starred ones first, then by how well they match (name, then description, then
    everyday words, then a close match).
 
 **With a query,** how well a command matches comes first (the label starts with it, then a word starts with it, then it
 contains it, then a keyword or description matches); within the same quality, the order above applies: recent, then
-popular, then label. Parameters stay below all matching commands. Picking a parameter is not recorded in the recent
-list, which holds commands only.
+popular, then label. Recently used parameters that match rank with the recent entries; the other parameters stay below
+all matching commands.
 
 **Unavailable commands** (preconditions not met) stay in their place, dimmed, with the reason, as in Drone Configurator.
 

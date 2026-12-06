@@ -25,7 +25,8 @@ is actually in the repository" on.
 | 10 | **44 px rows and controls everywhere**, tables included. More rows come from resizable panes whose sizes are remembered | `MONOREPO.md`, `ELECTRON-UI.md` |
 | 11 | **MIT for every package**, so the rewrite is a **clean-room reimplementation**: MP is a named comparison, never a source. Code flows both ways with Drone Configurator and pikoc-mavlink | `LICENSING.md` |
 | 12 | **No testing screen.** MP's Ctrl+F "temp" form (~60 tool buttons) is replaced by commands in the command palette, available on every screen | `ELECTRON-UI.md` |
-| 13 | **Palette order:** recently used commands first (persistent LRU, 20), then the rest by a fixed popularity weight, then parameters, which open the Full parameter list on the picked one | `ELECTRON-UI.md` |
+| 13 | **Palette order:** recently used commands first (persistent LRU, 20, parameters included), then the rest by a fixed popularity weight, then parameters, which open the Full parameter list on the picked one | `ELECTRON-UI.md` |
+| 14 | **Command-driven:** everything the user can do, navigation included, is a command run through `invoke`; any command can have a key binding, configurable in Settings | `ELECTRON-UI.md` |
 
 Follows from the target and the decisions: no Android/iOS (Xamarin) build, no ResEdit (translation editor), no theme
 editor.
@@ -41,7 +42,7 @@ further down. Two things moved it:
   hand instead of extracted. It's less than the 20–30 % first guessed, because much of the work was spec-based anyway
   (MAVLink, log formats, vendor protocols), and pikoc-mavlink and Drone Configurator are clean already.
 
-**The total is ~165–270 pw.**
+**The total is ~170–275 pw** (decision 14's command layer included).
 
 **A. Platform (9–15)**
 
@@ -72,11 +73,12 @@ further down. Two things moved it:
 | Other services: ADS-B, CoT, NMEA out, HTTP/KML server, mDNS, follow-me, antenna tracker, SiK radio, Remote ID | 7–11 |
 | Settings and storage; extension model (instead of MP's C# plugins, see open decision 5) | 2–4 |
 
-**C. User interface, `dom` packages and `apps/ui` (64–101)**
+**C. User interface, `dom` packages and `apps/ui` (66–104)**
 
 | Work | pw |
 |---|---|
 | `packages/design` and `apps/gallery` from Drone Configurator: tokens, fonts, 31 components, safety patterns, frame, command palette, dockview theme; contrast test and screenshot suite | 2–4 |
+| Command layer: arguments and argument-bound bindings, the catalogue (several hundred commands with preconditions and weights), `CommandButton`, the lint rules, the invoke trace, Settings › Keyboard shortcuts with conflicts and scopes. Drone Configurator has the registry, palette and keymap | 2–3 |
 | App shell: routes in MP's order, docking, floating windows, resizable remembered panes | 3–5 |
 | `ui-map`: Drone Configurator's engine plus mission editing, fence, rally, ADS-B, survey polygons, KML overlays, offline prefetch, providers | 6–9 |
 | `ui-instruments`: HUD to MP's elements with the video underlay; gauges, HSI | 3–5 |
@@ -104,11 +106,11 @@ further down. Two things moved it:
 |---|---|
 | A. Platform | 9–15 |
 | B. Backend | 59–99 |
-| C. User interface | 64–101 |
+| C. User interface | 66–104 |
 | D. Verification and release | 12–19 |
-| Subtotal | 144–234 |
-| Stabilisation (15 %) | 22–35 |
-| **Total** | **~165–270 (about 3.3–5.2 person-years)** |
+| Subtotal | 146–237 |
+| Stabilisation (15 %) | 22–36 |
+| **Total** | **~170–275 (about 3.4–5.3 person-years)** |
 
 **Calendar:** at Drone Configurator's pace (one AI-assisted maintainer, the same frontend stack) roughly **7–10 months**
 to broad parity. That's an extrapolation from 30 days of one project, not a measurement. The tail (hardware
