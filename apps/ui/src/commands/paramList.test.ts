@@ -31,11 +31,11 @@ it('goes round the panes forwards and backwards', () => {
   expect(nextPane('groups', true)).toBe('editor')
 })
 
-it('binds Ctrl+/, F6, Shift+F6 and Ctrl+Enter in the parameter list\'s scope, not Ctrl+K', () => {
+it('binds Ctrl+/, F6, Shift+F6 and Mod+Enter in the parameter list\'s scope, not Ctrl+K', () => {
   const { registry } = testRegistry(testContext())
   const keys = defaultBindings(registry.list()).filter(b => b.scope === PARAMS_SCOPE).map(b => [b.id, b.chord, b.args])
   expect(keys).toEqual([
-    ['params.write', 'Ctrl+Enter', {}],
+    ['params.write', 'Mod+Enter', {}],
     ['params.search', 'Ctrl+/', {}],
     ['params.pane', 'F6', {}],
     ['params.pane', 'Shift+F6', { backwards: true }],

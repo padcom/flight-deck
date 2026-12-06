@@ -220,3 +220,22 @@ test('finds FENCE_RADIUS in the Full Parameter List, writes it, saves the parame
     await app.close()
   }
 })
+
+test('writes a value typed in the Full Parameter List with Mod+Enter (⌘↩ on macOS), as typed, without Enter first', async () => {
+  const app = await electron.launch({ args: [DESKTOP] })
+  try {
+    const window = await app.firstWindow()
+    const page = await openFullList(window)
+    await page.locator('.param-search-input').fill('FENCE_RADIUS')
+    await page.locator('tr[data-id="FENCE_RADIUS"]').click()
+    const radius = page.locator('.detail [data-param="FENCE_RADIUS"]')
+    await radius.locator('input').click()
+    await radius.locator('input').press('ControlOrMeta+A')
+    await radius.locator('input').pressSequentially('160')
+    await radius.locator('input').press('ControlOrMeta+Enter')
+    await expect(radius).toHaveAttribute('data-status', 'verified')
+    await expect(page.locator('tr[data-id="FENCE_RADIUS"] .num')).toHaveText('160')
+  } finally {
+    await app.close()
+  }
+})

@@ -1,4 +1,4 @@
-// The parameters' commands: download them all from the vehicle, write every draft (each read back; Ctrl+Enter in the
+// The parameters' commands: download them all from the vehicle, write every draft (each read back; Mod+Enter, ⌘↩ on macOS, in the
 // parameter list, which first settles what is typed in its value field). Through the parameter store,
 // which asks the backend; why a write was refused is said by its field.
 import { type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
@@ -54,7 +54,7 @@ export function paramCommands(): Command<FlightContext>[] {
       groupKey: GROUP,
       icon: 'save',
       weight: 70,
-      keys: [{ chord: 'Ctrl+Enter', scope: PARAMS_SCOPE }],
+      keys: [{ chord: 'Mod+Enter', scope: PARAMS_SCOPE }],
       isEnabled: ctx => allOf(ctx, [linked, drafts]),
       run: ctx => {
         // What is typed in the parameter list's value field is a draft first, as leaving the field would make it.
