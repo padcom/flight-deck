@@ -8,10 +8,11 @@
   >
     <template v-if="cell">
       <span v-if="named" class="plan-cell-name" aria-hidden="true" :title="name">{{ t(cell.labelKey) }}</span>
-      <PlanNumber
+      <NumberInput
         v-if="cell.kind === 'number'"
         class="plan-cell-input"
         :model-value="cell.value"
+        :decimals="cell.decimals"
         :invalid="wrong"
         :aria-label="name"
         :aria-describedby="wrong ? errorId : undefined"
@@ -42,11 +43,10 @@
 // words of why (a visually hidden line the field points at, and the field's tooltip) as well as the error colour. A cell the
 // item's command has nothing in is a dash, and is the grid's stop on its own when the focus comes to it. Only the cell that is
 // the grid's stop can be tabbed to.
-import { Select } from '@flight-deck/design'
+import { NumberInput, Select } from '@flight-deck/design'
 import type { CellSpec, EditColumn, PlanItem, Problem } from '@flight-deck/mission'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import PlanNumber from './PlanNumber.vue'
 import { problemWords } from './problemWords'
 
 const props = defineProps<{

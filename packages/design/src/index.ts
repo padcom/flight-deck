@@ -24,6 +24,8 @@ export { default as Select } from './components/controls/Select.vue'
 
 export { default as Tabs } from './components/controls/Tabs.vue'
 
+export { default as NumberInput } from './components/controls/NumberInput.vue'
+
 export { default as TextInput } from './components/controls/TextInput.vue'
 
 export { default as Toggle } from './components/controls/Toggle.vue'

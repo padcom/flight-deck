@@ -73,6 +73,7 @@
 // that is typed, 2.5 and -1 as well: a screen whose value is an integer (or never negative) refuses the others itself.
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { numberText } from '@flight-deck/numbers'
 import { type EnumOption, chosen, isNumber, matching, moved, nameOf, offersNumber, typedNumber } from '../../lib/enumField'
 import Icon from '../../icons/Icon.vue'
 import { rowsPerPage } from '../../lib/menuKeys'
@@ -116,8 +117,12 @@ const describedBy = computed(() => {
 
   return ids.length > 0 ? ids.join(' ') : undefined
 })
-const text = computed(() => query.value ?? name.value ?? String(model.value))
-const badge = computed(() => query.value !== null ? '' : name.value === undefined ? t('kit.enum.noName') : String(model.value))
+const text = computed(() => query.value ?? name.value ?? numberText(model.value))
+const badge = computed(() => {
+  const number = name.value === undefined ? t('kit.enum.noName') : numberText(model.value)
+
+  return query.value === null ? number : ''
+})
 const shown = computed(() => matching(props.options, query.value ?? ''))
 const custom = computed(() => !props.closed && query.value !== null && offersNumber(props.options, query.value))
 

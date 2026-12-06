@@ -8,7 +8,7 @@ import { type VehicleInfo, looksLikeJson, parseParamFile } from './paramFile'
 import { fileNotes, wantedOf } from './paramFileReview'
 import type { ListParam } from './paramList'
 import type { ParamMeta } from './paramMeta'
-import { showNumber } from './paramValue'
+import { numberText } from '@flight-deck/numbers'
 import {
   type FileNote,
   type OtherVehicle,
@@ -176,7 +176,7 @@ export function rowShows(row: CompareRow, filter: CompareFilter, describe: (id: 
  * @param value the value
  * @returns the name, or undefined
  */
-const nameOf = (meta: ParamMeta | undefined, value: number) => meta?.values?.[String(value)]
+const nameOf = (meta: ParamMeta | undefined, value: number) => meta?.values?.[numberText(value)]
 
 /**
  * The unit of a parameter in the metadata, if it has one.
@@ -198,20 +198,23 @@ function withUnits(number: string, units: string | undefined): string {
 }
 
 /**
- * A value as the comparison shows it: its name where the metadata has one (and the number after it), else the number (as
- * ArduPilot prints it: a REAL32 short, not as the double it became) with its units.
+ * A value as the comparison shows it: its name where the metadata has one (and the number after it), else the number
+ * (rounded) with its units.
  *
  * @param value the value, or null for none
  * @param meta the parameter's metadata, if loaded
+ * @param say the number as text (else rounded)
  * @returns the text ('' for no value)
  */
-export function valueText(value: number | null, meta: ParamMeta | undefined): string {
+export function valueText(
+  value: number | null, meta: ParamMeta | undefined, say: (n: number) => string = n => numberText(n),
+): string {
   if (value === null) {
     return ''
   }
   const name = nameOf(meta, value)
 
-  return name === undefined ? withUnits(showNumber(value), unitsOf(meta)) : `${name} (${showNumber(value)})`
+  return name === undefined ? withUnits(say(value), unitsOf(meta)) : `${name} (${say(value)})`
 }
 
 /**

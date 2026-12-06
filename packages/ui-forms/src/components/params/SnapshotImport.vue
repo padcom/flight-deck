@@ -50,8 +50,8 @@
                   >
                 </td>
                 <th scope="row" class="name">{{ row.change.id }}</th>
-                <td class="num old">{{ row.change.from === null ? t('forms.import.noValue') : showNumber(row.change.from) }}</td>
-                <td class="new">→ {{ showNumber(row.change.to) }}</td>
+                <td class="num old">{{ fromText(row.change) }}</td>
+                <td class="new">→ {{ textsOf(row.change.from, row.change.to)(row.change.to) }}</td>
                 <td class="result" :class="row.said.tone">{{ row.said.text }}</td>
               </tr>
             </tbody>
@@ -88,7 +88,7 @@ import {
   isReview,
   listParams,
   reviewText,
-  showNumber,
+  textsOf,
 } from '@flight-deck/param-metadata'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -114,6 +114,19 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+/**
+ * The value a change is from.
+ *
+ * @param change the change
+ * @param change.from the value now, if there is one
+ * @param change.to the value wanted
+ * @returns the text
+ */
+function fromText({ from, to }: { from: number | null, to: number }): string {
+  return from === null ? t('forms.import.noValue') : textsOf(from, to)(from)
+}
+
 const reviewed = computed(() => reviewText(props.text, {
   params: listParams(props.params),
   vehicle: props.vehicle,

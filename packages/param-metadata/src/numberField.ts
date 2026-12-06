@@ -1,7 +1,8 @@
 // What a numeric parameter field does with a number, from plain values (no DOM): the text for a stored value in the
 // unit it is shown in, what a typed text stands for (and why it is not a value), and a step of the arrow keys. Limits
 // and the step are in the stored unit (the metadata's); the text is in the shown one (lib/params/units.ts).
-import { canonical, plainNumber, showNumber } from './paramValue'
+import { rounded } from '@flight-deck/numbers'
+import { canonical, plainNumber } from './paramValue'
 import { type UnitView, shownText, toDisplay, toStored } from './units'
 
 /** What a numeric field knows about the parameter. */
@@ -42,10 +43,8 @@ export type Parsed = { ok: true, stored: number } | { ok: false, problem: Proble
  * @returns the text
  */
 export function showStored(stored: number, spec: NumberSpec): string {
-  // (a REAL32 is read as the shortest number that is the same float first: the vehicle's 14.8 comes as 14.800000190734863)
-  const plain = spec.type === 'REAL32' ? Number(showNumber(stored)) : stored
-
-  return shownText(toDisplay(plain, spec.view), spec.view)
+  // (rounded first: the vehicle's 14.8 comes as 14.800000190734863)
+  return shownText(toDisplay(rounded(stored), spec.view), spec.view)
 }
 
 /**
@@ -166,5 +165,5 @@ export function parseNumber(text: string, spec: NumberSpec): Parsed {
 export function stepped(stored: number, direction: 1 | -1, big: boolean, spec: NumberSpec): number {
   const by = (spec.step ?? 1) * (big ? 10 : 1)
 
-  return held(clamped(Number((stored + (direction * by)).toPrecision(12)), spec), spec)
+  return held(clamped(Number((rounded(stored) + (direction * by)).toPrecision(12)), spec), spec)
 }

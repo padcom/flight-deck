@@ -2,7 +2,7 @@
 // written, what the metadata finds unusual, the notes of a file, why a text is not a file, a snapshot of another vehicle. From
 // Drone Configurator's messages (MIT), under `forms.`.
 import type { ChangeProblem, FileNote, MetaWarning, OtherVehicle, SnapshotProblem } from '@flight-deck/param-metadata'
-import { showNumber } from '@flight-deck/param-metadata'
+import { numberText } from '@flight-deck/param-metadata'
 
 /** Looks up a message (vue-i18n's `t`). */
 export type Translate = (key: string, named?: Record<string, unknown>) => string
@@ -24,7 +24,7 @@ export function problemText(problem: ChangeProblem, t: Translate): string {
  * @param limit the limit, if any
  * @returns the text
  */
-const limitText = (limit: number | undefined): string => (limit === undefined ? '…' : showNumber(limit))
+const limitText = (limit: number | undefined): string => (limit === undefined ? '…' : numberText(limit))
 
 /**
  * What the metadata finds unusual about a value, in words.

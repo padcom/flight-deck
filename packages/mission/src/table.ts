@@ -22,6 +22,8 @@ export interface CellSpec {
   labelKey: string
   /** A unit shown beside it. */
   unit?: string | undefined
+  /** The decimals it is shown to (else the digits that mean something). */
+  decimals?: number
   /** What the item says now (a choice's value; a number, or null when none is given). */
   value: number | null
   /** The choices of a `choice` cell. */
@@ -59,6 +61,7 @@ function place(axis: 'lat' | 'lon'): (item: PlanItem, def: CommandDef) => CellSp
     kind: 'number',
     labelKey: `plan.table.col.${axis}`,
     value: item[axis],
+    decimals: 7,
     write: value => ({ [axis]: value }),
     keys: PLACE_KEYS,
   })

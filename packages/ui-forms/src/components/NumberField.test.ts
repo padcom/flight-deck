@@ -206,3 +206,16 @@ it('is told when the field is left, not again for what is typed after, and nothi
 it('a field that is off: cannot be typed in', () => {
   expect(field(1500, { disabled: true }).get('input').attributes('disabled')).toBeDefined()
 })
+
+it('what the field shows: is rounded, and stays the value itself when what it shows is typed again', async () => {
+  const noisy = Math.fround(0.30000004)
+  const wrapper = field(noisy, { unit: undefined, min: 0, max: 1, step: 0.1, integer: false, type: 'REAL32' })
+
+  expect((wrapper.get('input').element as HTMLInputElement).value).toBe('0.3')
+  await type(wrapper, '0.35')
+  await type(wrapper, '0.3')
+  await press(wrapper, 'Enter')
+  expect(said(wrapper)).toEqual([])
+  await press(wrapper, 'ArrowUp')
+  expect(said(wrapper)).toEqual([Math.fround(0.4)])
+})

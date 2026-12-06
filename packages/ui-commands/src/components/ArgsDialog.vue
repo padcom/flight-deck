@@ -16,13 +16,19 @@
             :options="field.options"
             :aria-describedby="field.problemId"
           />
+          <NumberInput
+            v-else-if="field.spec.type === 'number'"
+            :id="field.id"
+            v-model:text="values[field.name] as string"
+            :model-value="null"
+            :invalid="field.problem !== null"
+            :aria-describedby="field.problemId"
+          />
           <TextInput
             v-else
             :id="field.id"
             v-model="values[field.name] as string"
-            :mono="field.spec.type === 'number'"
             :invalid="field.problem !== null"
-            :inputmode="field.spec.type === 'number' ? 'decimal' : undefined"
             :aria-describedby="field.problemId"
             autocomplete="off"
           />
@@ -47,7 +53,7 @@
 // with the registry's own checks (argsForm.ts) and, when they pass, answered with the arguments. Its OK is the confirmation:
 // for a dangerous command it is held, so Enter alone never confirms. Problems are shown once OK has been tried.
 import type { ArgSpec, Args, Command } from '@flight-deck/commands'
-import { Button, Checkbox, Dialog, HOLD_MS, HoldButton, IGNORE_MS, Select, TextInput } from '@flight-deck/design'
+import { Button, Checkbox, Dialog, HOLD_MS, HoldButton, IGNORE_MS, NumberInput, Select, TextInput } from '@flight-deck/design'
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type FieldValues, argsOf, fieldProblems, initialFields } from '../argsForm'

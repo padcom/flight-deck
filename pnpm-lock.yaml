@@ -416,6 +416,9 @@ importers:
 
   packages/design:
     dependencies:
+      '@flight-deck/numbers':
+        specifier: workspace:*
+        version: link:../numbers
       '@fontsource/ibm-plex-mono':
         specifier: 5.3.0
         version: 5.3.0
@@ -476,12 +479,26 @@ importers:
         version: 2.3.0(@types/node@26.6.11)(typescript@5.9.3)
 
   packages/mission:
+    dependencies:
+      '@flight-deck/numbers':
+        specifier: workspace:*
+        version: link:../numbers
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../config
+
+  packages/numbers:
     devDependencies:
       '@flight-deck/config':
         specifier: workspace:*
         version: link:../config
 
   packages/param-metadata:
+    dependencies:
+      '@flight-deck/numbers':
+        specifier: workspace:*
+        version: link:../numbers
     devDependencies:
       '@flight-deck/config':
         specifier: workspace:*
@@ -530,6 +547,9 @@ importers:
       '@flight-deck/design':
         specifier: workspace:*
         version: link:../design
+      '@flight-deck/numbers':
+        specifier: workspace:*
+        version: link:../numbers
       vue:
         specifier: 3.5.47
         version: 3.5.47(typescript@5.9.3)

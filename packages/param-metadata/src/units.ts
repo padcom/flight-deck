@@ -2,6 +2,7 @@
 // metadata names them so ("cm", "cdeg"); a person reads metres and degrees. A unit that has a better one to show is
 // converted for display and back when a value is typed; every other unit is shown as the metadata says it. The vehicle
 // always holds, and the app always sends, the stored value: only what is on the screen is converted.
+import { numberText } from '@flight-deck/numbers'
 
 /** How a unit is shown. */
 export interface UnitView {
@@ -66,5 +67,5 @@ export function toStored(shown: number, view: UnitView): number {
  * @returns the text
  */
 export function shownText(shown: number, view: UnitView): string {
-  return String(view.decimals === undefined ? shown : Number(shown.toFixed(view.decimals)))
+  return numberText(shown, view.decimals)
 }

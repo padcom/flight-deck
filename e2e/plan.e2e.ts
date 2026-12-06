@@ -61,7 +61,7 @@ function longitudes(window: Page): Promise<number[]> {
 }
 
 /**
- * Edits the mission: drags the last pin east, and makes the first item a takeoff to 35 m.
+ * Edits the mission: drags the last pin east, and makes the first item a takeoff to 35.1 m (which the vehicle has as a float).
  *
  * @param window the window
  */
@@ -73,7 +73,7 @@ async function edit(window: Page): Promise<void> {
   await expect.poll(async () => (await longitudes(window))[2]).toBeGreaterThan(lon)
   const first = window.locator('[data-row]').first()
   await first.getByLabel('Command', { exact: true }).selectOption('Take off')
-  await first.locator('[data-col="alt"] input').fill('35')
+  await first.locator('[data-col="alt"] input').fill('35.1')
   await mkdir(SHOTS, { recursive: true })
   await window.screenshot({ path: `${SHOTS}plan.png` })
 }
@@ -114,7 +114,7 @@ test('plans a mission on the map, writes it to the vehicle, and reads it back', 
     await window.locator('[data-command-button="mission.read"]').click()
     await expect(items).toHaveText('3')
     expect(await longitudes(window)).toEqual(planned)
-    await expect(window.locator('[data-row]').first().locator('[data-col="alt"] input')).toHaveValue('35')
+    await expect(window.locator('[data-row]').first().locator('[data-col="alt"] input')).toHaveValue('35.1')
     await window.keyboard.press('ControlOrMeta+z')
     await expect(items).toHaveText('0')
   } finally {

@@ -2,6 +2,7 @@
 // argument schema, prefilled, read back into arguments, and what is wrong with them as messages of the interface. The checks
 // are the registry's own (`validateArgs`), so the dialog and `invoke` never disagree.
 import { type ArgSpec, type Args, type ArgsSchema, validateArgs } from '@flight-deck/commands'
+import { numberText } from '@flight-deck/numbers'
 
 /** What a field holds while it is edited: the text of a number or a string, the tick of a boolean, an enum option's index. */
 export type FieldValue = string | boolean
@@ -35,7 +36,7 @@ function optionIndex(spec: Extract<ArgSpec, { type: 'enum' }>, value: unknown): 
 
 /** How each type of argument is shown in its field, from a value that may be missing. */
 const SHOWN: { [K in ArgSpec['type']]: (spec: Extract<ArgSpec, { type: K }>, value: unknown) => FieldValue } = {
-  number: (_spec, value) => (typeof value === 'number' ? String(value) : ''),
+  number: (_spec, value) => (typeof value === 'number' ? numberText(value) : ''),
   string: (_spec, value) => (typeof value === 'string' ? value : ''),
   boolean: (_spec, value) => value === true,
   enum: optionIndex,

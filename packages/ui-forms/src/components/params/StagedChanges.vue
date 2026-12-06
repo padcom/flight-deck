@@ -6,9 +6,9 @@
         <!-- The name selects the parameter, so that its value can be edited again (or put back, which takes the change out). -->
         <button type="button" class="name" @click="emit('select', row.change.id)">{{ row.change.id }}</button>
         <span class="values">
-          <span class="from">{{ row.change.from === undefined ? t('forms.import.noValue') : showNumber(row.change.from) }}</span>
+          <span class="from">{{ fromText(row.change) }}</span>
           →
-          <span class="to">{{ showNumber(row.change.to) }}</span>
+          <span class="to">{{ textsOf(row.change.from, row.change.to)(row.change.to) }}</span>
         </span>
         <span v-if="row.line" class="line" :class="row.line.tone">{{ row.line.text }}</span>
         <!-- A trash can at the right of the row; its name says which parameter it takes out. -->
@@ -42,7 +42,7 @@
 // facts (a draft that is not the vehicle's value, a write under way or rejected): the caller keeps them, writes, and gives the
 // new facts back. (Drone Configurator's queue, its armed checks and its toasts are the app's here.)
 import { Button, Icon } from '@flight-deck/design'
-import { type FieldFacts, showNumber } from '@flight-deck/param-metadata'
+import { type FieldFacts, textsOf } from '@flight-deck/param-metadata'
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { changesOf, linesFor, summaryOf } from '../../lib/stagedChanges'
@@ -70,6 +70,19 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+/**
+ * The value a change is from.
+ *
+ * @param change the change
+ * @param change.from the value now, if there is one
+ * @param change.to the value wanted
+ * @returns the text
+ */
+function fromText({ from, to }: { from: number | undefined, to: number }): string {
+  return from === undefined ? t('forms.import.noValue') : textsOf(from, to)(from)
+}
+
 const changes = computed(() => changesOf(props.facts))
 const rows = computed(() => linesFor(changes.value, props.rejections, t))
 const summary = computed(() => summaryOf(changes.value, props.rejections, t))

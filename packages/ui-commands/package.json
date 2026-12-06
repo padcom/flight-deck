@@ -18,6 +18,7 @@
   "dependencies": {
     "@flight-deck/commands": "workspace:*",
     "@flight-deck/design": "workspace:*",
+    "@flight-deck/numbers": "workspace:*",
     "vue": "3.5.47",
     "vue-i18n": "11.4.25"
   },

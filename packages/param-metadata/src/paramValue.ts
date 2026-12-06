@@ -2,7 +2,8 @@
 // vehicle's integers have no decimals, and its floats (REAL32) hold about 7 digits: the number that comes over the wire for 0.1
 // is 0.10000000149011612, and a typed 0.1 is not equal to it until both are the float. So every value enters the interface as
 // the number the vehicle holds (`canonical`), values are compared as those numbers, and they are shown as the shortest text that
-// reads back as the same number (`showNumber`): 0.1, 3.3, 16777216.
+// reads back as the same number in files (`showNumber`) and rounded to a person (`numberText`): both are @flight-deck/numbers'.
+import { numberText } from '@flight-deck/numbers'
 
 /** The parameter's kind and type: what decides how its values are held. */
 export interface ValueType {
@@ -11,12 +12,6 @@ export interface ValueType {
   /** INT8, UINT16, REAL32 and so on. */
   type: string
 }
-
-/** The most digits a float (REAL32) needs to be read back as the same number. */
-const FLOAT_DIGITS = 9
-
-/** The digits of a double that are meaningful (it has 15 to 17; the 16th and the 17th are mostly noise). */
-const DOUBLE_DIGITS = 15
 
 /**
  * The number the vehicle holds for a value: a whole number for an integer parameter (the nearest one), the float nearest to it
@@ -78,43 +73,11 @@ export function typedValue(param: ValueType, text: string): number {
 }
 
 /**
- * The shortest text that is the same float.
- *
- * @param n a number that is a float
- * @returns the text, without the digits of the double that only the widening put there
- */
-function shortestFloat(n: number): string {
-  for (let digits = 1; digits <= FLOAT_DIGITS; digits += 1) {
-    const text = n.toPrecision(digits)
-    if (Math.fround(Number(text)) === n) {
-      return String(Number(text))
-    }
-  }
-
-  return String(n)
-}
-
-/**
- * A value as the text a person reads: a whole number as it is (to the last digit), a float as the shortest text that is the same
- * float (0.1, not 0.10000000149011612), and any other number to the 15 digits a double keeps.
- *
- * @param n the value
- * @returns the text
- */
-export function showNumber(n: number): string {
-  if (Number.isInteger(n) && Math.abs(n) <= Number.MAX_SAFE_INTEGER) {
-    return String(n)
-  }
-
-  return Math.fround(n) === n ? shortestFloat(n) : String(Number(n.toPrecision(DOUBLE_DIGITS)))
-}
-
-/**
- * A value for a text field: as ArduPilot would print it (see `showNumber`), and nothing for a value there is not.
+ * A value for a text field: rounded (see `numberText`), and nothing for a value there is not.
  *
  * @param n the value, if there is one
  * @returns the text, or "" for no value
  */
 export function fieldText(n: number | null | undefined): string {
-  return n === null || n === undefined ? '' : showNumber(n)
+  return n === null || n === undefined ? '' : numberText(n)
 }

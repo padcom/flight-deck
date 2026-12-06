@@ -34,7 +34,7 @@
           v-if="initialValue !== undefined"
           class="reset-one"
           :disabled="disabled"
-          :title="t('forms.params.initial.resetHelp', { initial: showNumber(initialValue) })"
+          :title="t('forms.params.initial.resetHelp', { initial: numberText(initialValue) })"
           @click="emit('draft', param.name, initialValue)"
         >
           {{ t('forms.params.initial.reset') }}
@@ -73,7 +73,7 @@ import {
   changedIds,
   initialIfChanged,
   listParams,
-  showNumber,
+  numberText,
 } from '@flight-deck/param-metadata'
 import { computed, nextTick, useId } from 'vue'
 import { useI18n } from 'vue-i18n'

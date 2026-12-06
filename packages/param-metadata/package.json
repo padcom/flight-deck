@@ -5,8 +5,19 @@
   "type": "module",
   "license": "MIT",
   "description": "ArduPilot's parameter metadata (apm.pdef.xml, apm.pdef.json) as typed values, and the rules of a parameter's value: units, ranges, steps, named values, bitmasks, natural order and search; the parameter list's groups, views, defaults and initial values; parameter files and snapshots, what loading one would change, and a comparison. From Drone Configurator.",
-  "flightDeck": { "environment": "pure" },
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc -p . && tsc -p tsconfig.test.json" },
-  "devDependencies": { "@flight-deck/config": "workspace:*" }
+  "flightDeck": {
+    "environment": "pure"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@flight-deck/numbers": "workspace:*"
+  },
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*"
+  }
 }

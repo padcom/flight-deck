@@ -1,0 +1,12 @@
+{
+  "name": "@flight-deck/numbers",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Numbers as a person reads them (rounded: 0.1, not 0.10000000149) and as a file keeps them (exact).",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . && tsc -p tsconfig.test.json" },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

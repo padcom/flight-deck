@@ -24,6 +24,7 @@
 // Nothing here says anything in words: why a file is not metadata, and why a value is not usual, are codes with their details
 // (`MetadataProblem`, `MetaWarning`); the interface puts them in words (ui-forms has the English).
 
+import { rounded } from '@flight-deck/numbers'
 import { isPdefXml, parsePdefXml } from './metadataXml'
 import { type Metadata, type ParamMeta, compact, descriptions, flagOf, numberOf, userOf, withGroup } from './paramMeta'
 
@@ -376,5 +377,8 @@ function rangeWarning(meta: ParamMeta, value: number): MetaWarning | null {
  * @returns the warning, or null
  */
 export function checkMeta(meta: ParamMeta | undefined, value: number): MetaWarning | null {
-  return meta === undefined ? null : valuesWarning(meta.values, value) ?? rangeWarning(meta, value)
+  // (rounded: the float of 0.1 is a little over a highest value of 0.1)
+  const n = rounded(value)
+
+  return meta === undefined ? null : valuesWarning(meta.values, n) ?? rangeWarning(meta, n)
 }

@@ -14,7 +14,7 @@
     </dl>
     <label class="plan-side-field">
       <span>{{ t('plan.defaultAlt') }}</span>
-      <PlanNumber
+      <NumberInput
         data-testid="plan-default-alt"
         :model-value="plan.defaults.alt"
         @update:model-value="setAltitude"
@@ -27,11 +27,11 @@
 <script setup lang="ts">
 // The side of the Flight Planner: the buttons that write and read the vehicle's mission and open and save files, how far a
 // transfer is, the mission's numbers, the altitude new items get, and what is wrong with the mission.
+import { NumberInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { MissionStore } from '../backend/mission'
-import PlanNumber from './PlanNumber.vue'
 import PlanValidity from './PlanValidity.vue'
 import { usePlan } from './state'
 

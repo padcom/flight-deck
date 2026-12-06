@@ -1,6 +1,7 @@
 // Waypoint files (`QGC WPL 110`), the text Mission Planner, QGroundControl and MAVProxy read and write: a header, then a line per
 // item, its twelve values apart by tabs: number, current, frame, command, the four parameters, latitude, longitude, altitude,
 // autocontinue. Line 0 is home, which is the vehicle's own: it is written for the programs that expect it and left out when read.
+import { showNumber } from '@flight-deck/numbers'
 import type { PlanItem } from './model'
 import { type BareItem, type Placed, placeFields, usualFrame } from './wire'
 
@@ -33,7 +34,7 @@ export class WaypointFileError extends Error {
  * @returns the text
  */
 function textOf(value: number | null): string {
-  return value === null ? 'NaN' : String(value)
+  return value === null ? 'NaN' : showNumber(value)
 }
 
 /**
@@ -52,7 +53,8 @@ function lineOf(seq: number, item: BareItem): string {
     frame,
     command,
     ...[p1, p2, p3, p4].map(textOf),
-    ...[lat, lon, alt].map(Number),
+    ...[lat, lon].map(Number),
+    showNumber(Number(alt)),
     Number(item.autocontinue),
   ].join('\t')
 }

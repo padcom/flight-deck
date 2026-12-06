@@ -76,7 +76,7 @@
             :class="{ changed: row.changedText !== undefined, draft: row.draft }"
             :title="row.changedText"
             :aria-description="row.changedText"
-          >{{ showNumber(row.value) }}</td>
+          >{{ numberText(row.value) }}</td>
           <td v-if="meaning" class="meaning" :title="row.title || undefined">
             <span v-if="row.hit?.reason === 'close'" class="why">{{ t('forms.params.closeMatch') }}</span>
             <Marked :text="row.shownMeaning" :tokens="tokens" />
@@ -159,7 +159,7 @@ import {
   modifiedIds,
   resetTargets,
   search,
-  showNumber,
+  numberText,
   splitName,
   tokensOf,
   visibleParams,
@@ -332,7 +332,7 @@ const columns = computed(() => (meaning.value ? 3 : 2) + (props.own ? 1 : 0))
 // search or the scroll), in characters; the header's own words are the least a column has.
 const widths = computed(() => ({
   name: all.value.reduce((widest, param) => Math.max(widest, param.id.length), 'NAME'.length),
-  value: all.value.reduce((widest, param) => Math.max(widest, showNumber(param.value).length), 'VALUE'.length + 1),
+  value: all.value.reduce((widest, param) => Math.max(widest, numberText(param.value).length), 'VALUE'.length + 1),
 }))
 // What an empty list says to do, by how the download stands: nothing yet (connect), on its way, or failed.
 const EMPTY_HELP: Record<string, string> = { loading: 'forms.params.empty.loading', failed: 'forms.params.empty.failed' }
@@ -368,11 +368,11 @@ function draftOf(param: ListParam): number | undefined {
  */
 function changedText(param: ListParam, draft: number | undefined): string | undefined {
   if (draft !== undefined) {
-    return t('forms.params.draftMark', { vehicle: showNumber(param.value) })
+    return t('forms.params.draftMark', { vehicle: numberText(param.value) })
   }
   const initial = initialValueOf(param.id)
 
-  return initial === undefined ? undefined : t('forms.params.initial.changedFrom', { initial: showNumber(initial) })
+  return initial === undefined ? undefined : t('forms.params.initial.changedFrom', { initial: numberText(initial) })
 }
 
 // Why each parameter is a result of the search (none without one).
@@ -468,7 +468,7 @@ function selectionOf(): string {
 
   return initial === undefined
     ? t('forms.params.selection', said)
-    : t('forms.params.selectionChanged', { ...said, initial: showNumber(initial) })
+    : t('forms.params.selectionChanged', { ...said, initial: numberText(initial) })
 }
 
 // The row that a new list selected by itself (a search typed, a group, a view): the status does not speak it.

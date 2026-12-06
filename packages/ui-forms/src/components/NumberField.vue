@@ -1,20 +1,17 @@
 <template>
   <span class="number-field">
-    <input
+    <NumberInput
       :id="inputId"
-      class="kit-input mono"
-      :class="{ invalid: bad }"
-      type="text"
-      inputmode="decimal"
-      :value="text"
+      :model-value="null"
+      :text="text"
+      :invalid="bad"
       :aria-label="inputId === undefined ? label : undefined"
-      :aria-invalid="bad ? 'true' : undefined"
       :aria-describedby="reason === '' ? describedby : reasonId"
       :disabled="disabled"
-      @input="typing"
+      @update:text="typing"
       @keydown="onKey"
       @blur="settle"
-    >
+    />
     <span v-if="spec.view.unit !== ''" class="unit">{{ spec.view.unit }}</span>
     <span v-if="reason !== ''" :id="reasonId" class="reason">{{ reason }}</span>
     <!-- Said to a screen reader once a value is tried to be settled, not at every key (a "-" on the way to -5 is no problem). -->
@@ -31,10 +28,12 @@
 // what was typed. Values and limits are in the STORED unit.
 import { computed, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { NumberInput } from '@flight-deck/design'
 import {
   type NumberProblem as Problem,
   type NumberSpec,
   type ParsedNumber as Parsed,
+  numberText,
   parseNumber,
   showStored,
   stepped,
@@ -86,9 +85,16 @@ const spec = computed<NumberSpec>(() => ({
   integer: props.integer,
   type: props.type,
 }))
-const text = computed(() => typed.value ?? showStored(props.modelValue, spec.value))
+/** The value as the field shows it: rounded, in the shown unit. */
+const valueText = computed(() => showStored(props.modelValue, spec.value))
+const text = computed(() => typed.value ?? valueText.value)
 /** What is typed, as a value or the reason it is not one (null when nothing is typed). */
-const parsed = computed<Parsed | null>(() => (typed.value === null ? null : parseNumber(typed.value, spec.value)))
+const parsed = computed<Parsed | null>(() => {
+  // (the text the field shows is the value itself, not what it is rounded to: typing it again changes nothing)
+  const same = typed.value?.trim() === valueText.value
+
+  return typed.value === null ? null : same ? { ok: true, stored: props.modelValue } : parseNumber(typed.value, spec.value)
+})
 
 /**
  * A problem in words.
@@ -99,7 +105,7 @@ const parsed = computed<Parsed | null>(() => (typed.value === null ? null : pars
 function words(found: Problem): string {
   const unit = spec.value.view.unit === '' ? '' : ` ${spec.value.view.unit}`
 
-  return t(`forms.number.${found.code}`, { limit: `${found.limit ?? ''}${unit}` })
+  return t(`forms.number.${found.code}`, { limit: `${found.limit === undefined ? '' : numberText(found.limit)}${unit}` })
 }
 
 /** Why what is typed is not a value (null when it is one, or nothing is typed). */
@@ -110,10 +116,10 @@ const reason = computed(() => (problem.value === null ? '' : words(problem.value
 /**
  * Something was typed.
  *
- * @param event the input event
+ * @param value the text
  */
-function typing(event: Event): void {
-  typed.value = (event.target as HTMLInputElement).value
+function typing(value: string): void {
+  typed.value = value
   announced.value = ''
 }
 

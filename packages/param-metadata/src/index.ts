@@ -62,7 +62,9 @@ export {
 } from './numberField'
 
 // A value as the vehicle holds it, and as text.
-export { type ValueType, canonParam, canonical, fieldText, plainNumber, showNumber, typedValue } from './paramValue'
+export { type ValueType, canonParam, canonical, fieldText, plainNumber, typedValue } from './paramValue'
+
+export { numberText, rounded, showNumber, textsOf } from '@flight-deck/numbers'
 
 // What a field bound to a parameter says of it: the vehicle's value, a draft, a write, a conflict.
 export {

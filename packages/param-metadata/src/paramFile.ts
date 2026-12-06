@@ -24,7 +24,7 @@
 // reads such a file. Writing gives the shortest text that reads back as the same number (`showNumber`: 0.1, not MAVProxy's
 // 0.100000 or the 0.10000000149011612 of the wire), LF line ends, and the names sorted.
 import type { ListParam } from './paramList'
-import { showNumber } from './paramValue'
+import { showNumber } from '@flight-deck/numbers'
 
 /** The vehicle a file is of: its ids, and its kind and autopilot as the vehicle names them (HEARTBEAT's). */
 export interface VehicleInfo {

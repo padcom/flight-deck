@@ -8,6 +8,7 @@ import {
   type MetaWarning,
   type ParamMeta,
   type ReviewSource,
+  textsOf,
   valueText,
 } from '@flight-deck/param-metadata'
 import { type Translate, problemText, warningText } from './paramWords'
@@ -113,10 +114,11 @@ export interface CompareCells {
  * @param value the value, or null
  * @param meta the parameter's metadata
  * @param translate looks up a message
+ * @param say the number as text
  * @returns the text
  */
-function shown(value: number | null, meta: ParamMeta | undefined, translate: Translate): string {
-  return value === null ? translate('forms.import.noValue') : valueText(value, meta)
+function shown(value: number | null, meta: ParamMeta | undefined, translate: Translate, say: (n: number) => string): string {
+  return value === null ? translate('forms.import.noValue') : valueText(value, meta, say)
 }
 
 /**
@@ -129,10 +131,12 @@ function shown(value: number | null, meta: ParamMeta | undefined, translate: Tra
  */
 export function cellsOf(row: CompareRow, meta: ParamMeta | undefined, translate: Translate): CompareCells {
   const status = statusOf(row, translate)
+  const mine = row.param?.value ?? null
+  const say = textsOf(mine, row.other)
 
   return {
-    vehicle: shown(row.param?.value ?? null, meta, translate),
-    other: shown(row.other, meta, translate),
+    vehicle: shown(mine, meta, translate, say),
+    other: shown(row.other, meta, translate, say),
     status: status.text,
     tone: status.tone,
   }

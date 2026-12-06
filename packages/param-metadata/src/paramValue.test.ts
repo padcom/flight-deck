@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { canonParam, canonical, fieldText, plainNumber, showNumber, typedValue } from './paramValue'
+import { showNumber } from '@flight-deck/numbers'
+import { canonParam, canonical, fieldText, plainNumber, typedValue } from './paramValue'
 
 const INT16 = { kind: 'int', type: 'INT16' }
 const UINT32 = { kind: 'int', type: 'UINT32' }

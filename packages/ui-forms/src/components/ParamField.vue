@@ -68,7 +68,7 @@ import { type FieldFacts, type FieldStatus, shownValue, statusOf } from '@flight
 import type { BitOption } from '@flight-deck/param-metadata'
 import type { EnumOption } from '@flight-deck/param-metadata'
 import { showStored } from '@flight-deck/param-metadata'
-import { showNumber } from '@flight-deck/param-metadata'
+import { numberText, rounded } from '@flight-deck/param-metadata'
 import { viewOf } from '@flight-deck/param-metadata'
 
 const props = withDefaults(defineProps<{
@@ -134,13 +134,13 @@ const statusId = useId()
 const idProps = computed(() => (props.inputId === undefined ? {} : { inputId: props.inputId }))
 const status = computed<FieldStatus>(() => statusOf(props.facts))
 /**
- * What the control shows: the draft, else the vehicle's value (0 before the vehicle has said: the field is off then). A REAL32
- * is the shortest number that is the same float, so the vehicle's 0.10000000149011612 is 0.1, and a choice finds 0.1's name.
+ * What the control shows: the draft, else the vehicle's value (0 before the vehicle has said: the field is off then). It is
+ * rounded, so the vehicle's 0.10000000149011612 is 0.1, and a choice finds 0.1's name.
  */
 const current = computed(() => {
   const value = shownValue(props.facts) ?? 0
 
-  return props.type === 'REAL32' ? Number(showNumber(value)) : value
+  return rounded(value)
 })
 const busy = computed(() => props.locked || status.value === 'writing' || status.value === 'unknown')
 const chosen = computed({
@@ -168,7 +168,7 @@ function shown(value: number): string {
  * @returns the text
  */
 function said(value: number): string {
-  return props.kind === 'number' ? shown(value) : showNumber(value)
+  return props.kind === 'number' ? shown(value) : numberText(value)
 }
 
 /**
