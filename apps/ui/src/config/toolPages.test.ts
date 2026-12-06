@@ -107,3 +107,25 @@ it('restarts the scripts only on a vehicle', async () => {
   const { wrapper } = await on('script-repl')
   expect(wrapper.find('[data-page] [data-command-button="scripting.restart"]').attributes('aria-disabled')).toBe('true')
 })
+
+it('reads a DroneCAN node\'s parameters, and follows the bus only while its page is shown', async () => {
+  const { wrapper, server, asked } = await on('dronecan', {
+    'can.params': () => ({ ok: true, params: [{ name: 'RATE', kind: 'int', value: 5 }] }),
+  })
+  const button = (id: string) => wrapper.find(`[data-page] [data-command-button="${id}"]`)
+  server.emit('link.state', { kind: 'connected', target: { kind: 'sim' }, system: 1 })
+  server.emit('vehicle.state', flying())
+  server.emit('can.state', {
+    bus: 1, nodes: [{ id: 42, name: 'org.example.gps', uptime: 9, health: 1, mode: 0, software: '1.4', hardware: '2.0' }],
+  })
+  await flushPromises()
+  expect(wrapper.find('[data-node="42"]').text()).toContain('Warning')
+  await wrapper.find('[data-node="42"] button').trigger('click')
+  await button('can.read').trigger('click')
+  await flushPromises()
+  expect(wrapper.find('[data-can-param="RATE"]').exists()).toBe(true)
+  expect(button('can.write').attributes('aria-disabled')).toBe('true')
+  await wrapper.find('[data-command-button="nav.flight"]').trigger('click')
+  await flushPromises()
+  expect(asked).toContainEqual({ method: 'can.stop' })
+})

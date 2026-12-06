@@ -4,6 +4,7 @@
 import type { Component } from 'vue'
 import AccelCalibrationPage from './AccelCalibrationPage.vue'
 import BluetoothPage from './BluetoothPage.vue'
+import CanPage from './CanPage.vue'
 import CompassMotPage from './CompassMotPage.vue'
 import CompassPage from './CompassPage.vue'
 import CubeIdPage from './CubeIdPage.vue'
@@ -59,6 +60,7 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.joystick': { component: JoystickPage, always: true },
   'setup.antenna-tracker-ui': { component: TrackerPage, always: true },
   'setup.esp8266-setup': { component: EspPage, always: true },
+  'setup.dronecan': { component: CanPage, always: true },
   'setup.cubeid-update': { component: CubeIdPage, always: true },
   'setup.px4flow': { component: FlowPage, always: true },
   'setup.script-repl': { component: ScriptingPage, always: true },

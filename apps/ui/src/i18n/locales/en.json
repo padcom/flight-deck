@@ -492,6 +492,22 @@
       "stopButton": "Stop scripts",
       "stopTitle": "Stop the scripts?",
       "stopBody": "Every Lua script on the vehicle stops, until it restarts."
+    },
+    "can": {
+      "start": "Follow the vehicle's CAN bus",
+      "startButton": "Find nodes",
+      "stop": "Stop following the CAN bus",
+      "stopButton": "Stop",
+      "read": "Read the DroneCAN node's parameters",
+      "readButton": "Read parameters",
+      "write": "Write the DroneCAN node's parameters",
+      "writeButton": "Write parameters",
+      "writeTitle": "Write the node's parameters?",
+      "writeBody": "The changed values are written to the node, which keeps them.",
+      "restart": "Restart the DroneCAN node",
+      "restartButton": "Restart node",
+      "restartTitle": "Restart the node?",
+      "restartBody": "The node is gone from the bus for a few seconds."
     }
   },
   "params": {
@@ -1231,6 +1247,51 @@
     "help": "ArduPilot 4.7 no longer has the script console (REPL) that Mission Planner opens here. The scripts themselves can be stopped and restarted.",
     "reason": {
       "armed": "Connect and disarm the motors first."
+    }
+  },
+  "can": {
+    "help": "The DroneCAN devices on the vehicle's CAN bus. The bus must be on (CAN_P1_DRIVER).",
+    "bus": "CAN bus",
+    "count": "Nodes: {n}",
+    "id": "Node",
+    "name": "Name",
+    "health": "Health",
+    "mode": "Mode",
+    "uptime": "Running for",
+    "software": "Firmware",
+    "hardware": "Hardware",
+    "choose": "Node {id}",
+    "unnamed": "…",
+    "seconds": "{n} s",
+    "chosen": "Node {id}",
+    "noParams": "The node has no parameters.",
+    "own": "The vehicle's CAN parameters",
+    "healths": {
+      "0": "Good",
+      "1": "Warning",
+      "2": "Error",
+      "3": "Critical"
+    },
+    "modes": {
+      "0": "Working",
+      "1": "Starting",
+      "2": "Maintenance",
+      "3": "Updating",
+      "4": "Unknown",
+      "5": "Unknown",
+      "6": "Unknown",
+      "7": "Offline"
+    },
+    "reason": {
+      "armed": "Connect and disarm the motors first.",
+      "busy": "The node is being talked to.",
+      "off": "No bus is followed.",
+      "node": "Choose a node.",
+      "same": "Nothing is changed.",
+      "silent": "The node did not answer.",
+      "refused": "The node did not take {name}.",
+      "notKept": "The node took the values, but did not say that it keeps them.",
+      "noRestart": "The node refused to restart."
     }
   }
 }

@@ -17,6 +17,21 @@ async function open(window: Page, page: string): Promise<void> {
   await window.screenshot({ path: `${SHOTS}setup-${page}.png` })
 }
 
+/** The pages of the tools. */
+const TOOLS = [
+  'rtk-gps-inject',
+  'compass-motor-calib',
+  'bluetooth-setup',
+  'terminal',
+  'joystick',
+  'dronecan',
+  'cubeid-update',
+  'px4flow',
+  'script-repl',
+  'antenna-tracker-ui',
+  'esp8266-setup',
+]
+
 /**
  * Looks at the pages that are made of parameters, and writes one.
  *
@@ -41,16 +56,11 @@ async function parameterPages(window: Page): Promise<void> {
   await expect(window.locator('[data-param="BATT_CAPACITY"]')).toBeVisible()
   await open(window, 'sik-radio')
   await expect(window.locator('[data-page] [data-command-button="sik.load"]')).toBeVisible()
-  await open(window, 'rtk-gps-inject')
-  await open(window, 'compass-motor-calib')
-  await open(window, 'bluetooth-setup')
-  await open(window, 'terminal')
-  await open(window, 'joystick')
-  await open(window, 'cubeid-update')
-  await open(window, 'px4flow')
-  await open(window, 'script-repl')
-  await open(window, 'antenna-tracker-ui')
-  await open(window, 'esp8266-setup')
+
+  for (const page of TOOLS) {
+    // eslint-disable-next-line no-await-in-loop -- one after the other
+    await open(window, page)
+  }
   await open(window, 'optional-hardware')
   await window.locator('[data-child="setup.motor-test"]').click()
 }

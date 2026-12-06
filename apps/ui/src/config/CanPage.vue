@@ -1,0 +1,113 @@
+<template>
+  <ToolPage :title="title" screen="ConfigDroneCAN">
+    <p class="note">{{ t('can.help') }}</p>
+    <label class="field">
+      <span>{{ t('can.bus') }}</span>
+      <Select
+        :model-value="String(can.bus.value)" :options="BUSES" :disabled="on !== null"
+        @update:model-value="bus => (can.bus.value = Number(bus))"
+      />
+    </label>
+    <div class="actions">
+      <CommandButton command="can.start" look="primary" icon-position="none" />
+      <CommandButton command="can.stop" icon-position="none" />
+      <span class="note" role="status">{{ on === null ? '' : t('can.count', { n: nodes.length }) }}</span>
+    </div>
+    <table v-if="nodes.length > 0" class="nodes">
+      <thead>
+        <tr><th v-for="name in HEADS" :key="name" scope="col">{{ t(`can.${name}`) }}</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="n in nodes" :key="n.id" :data-node="n.id">
+          <td>
+            <Button :aria-pressed="n.id === node" @click="can.choose(n.id)">{{ t('can.choose', { id: n.id }) }}</Button>
+          </td>
+          <td>{{ n.name || t('can.unnamed') }}</td>
+          <td>{{ t(`can.healths.${n.health}`) }}</td>
+          <td>{{ t(`can.modes.${n.mode}`) }}</td>
+          <td>{{ t('can.seconds', { n: n.uptime }) }}</td>
+          <td>{{ n.software }}</td>
+          <td>{{ n.hardware }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <template v-if="node !== null">
+      <h3>{{ t('can.chosen', { id: node }) }}</h3>
+      <div class="actions">
+        <CommandButton command="can.read" icon-position="none" />
+        <CommandButton command="can.write" icon-position="none" />
+        <CommandButton command="can.restart" icon-position="none" />
+        <span class="note" role="status">{{ busy ? t('can.reason.busy') : '' }}</span>
+      </div>
+      <p v-if="params?.length === 0" class="note">{{ t('can.noParams') }}</p>
+      <label v-for="p in params ?? []" :key="p.name" class="field" :data-can-param="p.name">
+        <span>{{ p.name }}</span>
+        <TextInput
+          v-if="p.kind === 'text'" :model-value="String(valueOf(p))" maxlength="128" :disabled="busy"
+          @update:model-value="value => can.type(p.name, value)"
+        />
+        <NumberInput
+          v-else :model-value="Number(valueOf(p))" :disabled="busy"
+          @update:model-value="value => can.type(p.name, value ?? p.value)"
+        />
+      </label>
+    </template>
+    <ConfigPage v-if="own.items.length > 0" :page="own" :title="t('can.own')" />
+  </ToolPage>
+</template>
+
+<script setup lang="ts">
+// Mission Planner's DroneCAN/UAVCAN: the nodes on the vehicle's CAN bus and their parameters; below, the vehicle's own for its
+// buses. Leaving the page ends the forwarding of the bus.
+import type { CanParam } from '@flight-deck/contract'
+import { Button, NumberInput, Select, TextInput } from '@flight-deck/design'
+import { CommandButton } from '@flight-deck/ui-commands'
+import { computed, onBeforeUnmount } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useParams } from '../backend/params'
+import { useTools } from '../backend/tools'
+import ConfigPage from './ConfigPage.vue'
+import ToolPage from './ToolPage.vue'
+import { groupPage } from './groups'
+
+defineProps<{
+  /** Its title. */
+  title: string
+}>()
+
+const HEADS = ['id', 'name', 'health', 'mode', 'uptime', 'software', 'hardware'] as const
+const BUSES = ['1', '2'].map(value => ({ value, label: value }))
+const { t } = useI18n()
+const vehicle = useParams()
+const { can } = useTools()
+const { on, nodes, node, params, busy } = can
+const own = computed(() => groupPage('setup.dronecan', 'ConfigDroneCAN', vehicle.values.value.keys())!)
+
+/**
+ * A parameter's value, as typed or as the node has it.
+ *
+ * @param p the parameter
+ * @returns the value
+ */
+function valueOf(p: CanParam): CanParam['value'] {
+  return can.typed.value.get(p.name) ?? p.value
+}
+
+onBeforeUnmount(() => {
+  if (on.value !== null) {
+    void can.stop()
+  }
+})
+</script>
+
+<style lang="postcss" scoped>
+.nodes {
+  border-collapse: collapse;
+  text-align: left;
+
+  & th,
+  & td {
+    padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  }
+}
+</style>

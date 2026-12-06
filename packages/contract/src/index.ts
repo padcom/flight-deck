@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 17
+export const CONTRACT_VERSION = 18
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -228,6 +228,45 @@ export interface EspSettings {
 
 /** The settings of the bridge, or why they could not be read. */
 export type EspResult = { ok: true, settings: EspSettings } | Extract<ControlOutcome, { ok: false }>
+
+/** A DroneCAN node. */
+export interface CanNode {
+  /** Its number. */
+  id: number
+  /** Its name; empty until it said. */
+  name: string
+  /** How long it runs (s). */
+  uptime: number
+  /** How well it is: 0 well, 1 a warning, 2 an error, 3 a critical one. */
+  health: number
+  /** What it does: 0 works, 1 starts, 2 maintenance, 3 takes a firmware, 7 is off. */
+  mode: number
+  /** The version of its firmware. */
+  software: string
+  /** The version of the node itself. */
+  hardware: string
+}
+
+/** The nodes of a CAN bus. */
+export interface CanState {
+  /** The bus that is followed, or null for none. */
+  bus: number | null
+  /** The nodes. */
+  nodes: readonly CanNode[]
+}
+
+/** A parameter of a DroneCAN node. */
+export interface CanParam {
+  /** Its name. */
+  name: string
+  /** What kind its value is. */
+  kind: 'none' | 'int' | 'real' | 'bool' | 'text'
+  /** The value (of a bool 0 or 1). */
+  value: number | string
+}
+
+/** A node's parameters, or why they could not be read. */
+export type CanParamsResult = { ok: true, params: CanParam[] } | Extract<ControlOutcome, { ok: false }>
 
 /** The update of a CubeID. */
 export interface CubeIdState {
@@ -621,6 +660,16 @@ export interface Requests {
   'esp.load': { params: undefined, result: EspResult }
   /** Writes them, after they were read; the bridge restarts. Refused while armed. */
   'esp.save': { params: EspSettings, result: ControlOutcome }
+  /** Follows a CAN bus of the vehicle's: its nodes come as `can.state` events. Refused while armed. */
+  'can.start': { params: { bus: number }, result: ControlOutcome }
+  /** Follows it no more. */
+  'can.stop': { params: undefined, result: ControlOutcome }
+  /** Reads a node's parameters. */
+  'can.params': { params: { node: number }, result: CanParamsResult }
+  /** Sets parameters of a node, and has it keep them. Refused while armed. */
+  'can.write': { params: { node: number, params: readonly CanParam[] }, result: ControlOutcome }
+  /** Restarts a node. Refused while armed. */
+  'can.restart': { params: { node: number }, result: ControlOutcome }
   /** Writes CubePilot's firmware to the CubeID at a serial port; how it goes comes as `cubeid.state` events. */
   'cubeid.start': { params: ToolPort, result: ControlOutcome }
   /** Stops it. */
@@ -698,6 +747,8 @@ export interface Events {
   'joystick.state': JoystickState
   /** The antenna tracker was started, stopped or turned. */
   'tracker.state': TrackerState
+  /** The nodes of the CAN bus that is followed. */
+  'can.state': CanState
   /** The update of a CubeID went on. */
   'cubeid.state': CubeIdState
   /** A PX4Flow's pictures were started or stopped. */

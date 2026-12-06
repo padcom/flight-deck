@@ -18,6 +18,7 @@ import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
+import { CanNodes } from './canNodes'
 import { CubeId } from './cubeid'
 import { Esp } from './esp'
 import { Flow } from './flow'
@@ -159,7 +160,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 }
 
 /** The tools. */
-type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp' | 'cubeid' | 'flow' | 'scripting'
+type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp' | 'cubeid' | 'flow' | 'scripting' | 'can'
 
 /** The tools' requests. */
 type ToolRequests = Extract<keyof VehicleHandlers, `${Tool}.${string}`>
@@ -221,6 +222,29 @@ function vehicleToolHandlers(
 }
 
 /**
+ * The handlers of the DroneCAN nodes.
+ *
+ * @param link the link to the vehicle
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function canHandlers(
+  link: VehicleLink,
+  events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `can.${string}` & keyof VehicleHandlers> {
+  const nodes = new CanNodes(link, state => events.server?.emit('can.state', state))
+
+  return {
+    'can.start': ({ bus }) => nodes.start(bus),
+    'can.stop': () => nodes.stop(),
+    'can.params': ({ node }) => nodes.params(node),
+    'can.write': ({ node, params }) => nodes.write(node, params),
+    'can.restart': ({ node }) => nodes.restart(node),
+  }
+}
+
+/**
  * The handlers of the devices that are connected by themselves: a CubeID and a PX4Flow.
  *
  * @param ports opens their ports
@@ -276,6 +300,7 @@ function toolHandlers(
 
   return {
     ...terminalHandlers(ports, events), ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
+    ...canHandlers(link, events),
     'scripting.stop': ({ restart }) => stopScripts(link, restart),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),

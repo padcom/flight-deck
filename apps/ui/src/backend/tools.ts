@@ -1,6 +1,7 @@
 // Setup's tools as the UI has them: the serial ports there are, and each tool's store.
 import type { SerialPortInfo } from '@flight-deck/contract'
 import { type InjectionKey, type ShallowRef, inject, shallowRef } from 'vue'
+import { type CanStore, createCanStore } from './can'
 import { type DeviceStores, createDeviceStores } from './devices'
 import { type JoystickStore, createJoystickStore } from './joystick'
 import { type SikStore, createSikStore } from './sik'
@@ -11,6 +12,8 @@ import {
 
 /** The tools. */
 export interface ToolsStore extends DeviceStores {
+  /** The DroneCAN nodes. */
+  can: CanStore
   /** The computer's serial ports, as they were listed last. */
   ports: ShallowRef<readonly SerialPortInfo[]>
   /** Lists the ports. */
@@ -59,6 +62,7 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     tracker: createTrackerStore(client, offs),
     esp: createEspStore(client),
     ...createDeviceStores(client, offs),
+    can: createCanStore(client, offs),
     dispose: () => offs.forEach(off => off()),
   }
 }

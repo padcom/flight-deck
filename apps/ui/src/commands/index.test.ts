@@ -8,6 +8,11 @@ import { testContext, testRegistry } from './testing'
 const IDS = [
   'app.palette',
   'bluetooth.setup',
+  'can.read',
+  'can.restart',
+  'can.start',
+  'can.stop',
+  'can.write',
   'cubeid.start',
   'cubeid.stop',
   'esp.load',

@@ -204,6 +204,30 @@ function deviceCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * The commands of the DroneCAN nodes.
+ *
+ * @returns the commands
+ */
+function canCommands(): Command<FlightContext>[] {
+  const following = given(ctx => ctx.tools.can.on.value !== null, 'can.reason.off')
+  const disarmed = given(ctx => !isArmed(ctx), 'can.reason.armed')
+  const chosen = [
+    linked,
+    given(ctx => ctx.tools.can.node.value !== null, 'can.reason.node'),
+    given(ctx => !ctx.tools.can.busy.value, 'can.reason.busy'),
+  ]
+  const differs = given(ctx => ctx.tools.can.changed.value.length > 0, 'can.reason.same')
+
+  return [
+    toolCommand('can.start', [linked, disarmed], ctx => ctx.tools.can.start()),
+    toolCommand('can.stop', [following], ctx => ctx.tools.can.stop()),
+    toolCommand('can.read', chosen, ctx => ctx.tools.can.read()),
+    asked(toolCommand('can.write', [...chosen, disarmed, differs], ctx => ctx.tools.can.write()), false),
+    asked(toolCommand('can.restart', [...chosen, disarmed], ctx => ctx.tools.can.restart()), false),
+  ]
+}
+
+/**
  * The commands of the tools.
  *
  * @returns the commands
@@ -216,5 +240,6 @@ export function toolCommands(): Command<FlightContext>[] {
     ...joystickCommands(),
     ...vehicleToolCommands(),
     ...deviceCommands(),
+    ...canCommands(),
   ]
 }
