@@ -208,3 +208,83 @@ loses the Drone Configurator head start.
   event-watch callback for this, but it hasn't been tried from Pikoc.
 - **Six native build matrices for cimgui/cimplot/SDL3/FFmpeg** instead of one CEF host per target. Pikoc's embedded
   clang may build the C parts. The C++ parts (ImGui itself) need a C++ toolchain per target.
+
+## Alternative: Java on the NetBeans Platform or Eclipse RCP
+
+Added 2026-12-06 after the question "what if we went with Java and the NetBeans or Eclipse platform?". This section
+is from general knowledge of the Java ecosystem. Unlike the Pikoc sections, nothing here was checked against code in
+this workspace. Confirm the library versions and their arm64 support before deciding.
+
+### Why it is cheaper
+
+- **C# to Java is close to a mechanical translation.** Same kind of classes, generics, exceptions and threads. MP's code
+  is heavily multithreaded with shared state (`MainV2.comPort`, `CurrentState` read by the UI thread), and Java's
+  threads map one to one. Pikoc's workers share nothing, so the Pikoc port has to redesign that, and the TypeScript UI
+  rewrites it again. What needs care: unsigned types (Java has none, which matters in protocol code), `ref`/`out`,
+  events/delegates (to listeners), properties, LINQ (to streams), operator overloading (`Vector3`,
+  `PointLatLngAlt`) and `async` (virtual threads, Java 21+).
+- **WinForms to Swing is also close.** Both are retained-mode component trees built in code. The ~150 `*.Designer.cs`
+  files (`InitializeComponent`) could be converted by a tool into Swing code (absolute layout or MigLayout first, tidy
+  later). That's the biggest single saving.
+- **The platform gives a lot for free.** The NetBeans Platform has docking windows, a module system (a real plugin
+  model for MP's `Plugins/`), actions and key bindings, an options dialog, property sheets (a good fit for parameters),
+  wizards (Initial Setup), an output window and an update centre. Eclipse RCP has the equivalents.
+- **No language or platform risk.** No compiler contingency and no pikoc-desktop port. The JDK, jlink and jpackage run
+  on all six targets (check that the chosen JDK distribution ships Windows arm64).
+
+### The library map
+
+| MP uses | Java replacement | Notes |
+|---|---|---|
+| MAVLink (generated) | `mavgen` Java output, or dronefleet/mavlink | Messages only: params, missions, FTP and logs are ported from MP |
+| Serial | jSerialComm | All three OSes, x64 and arm64 |
+| GMap.NET | JXMapViewer2 (2D tiles, Swing) or NASA WorldWind Java (3D globe with terrain) | |
+| ZedGraph | JFreeChart | Similar model |
+| OpenTK / SkiaSharp | Java2D for the HUD; LWJGL for 3D (JOGL is barely maintained) | |
+| ProjNet, GDAL (GeoTIFF), SharpKml, shapefiles, Clipper | GeoTools, Proj4J, JTS | One mature stack instead of five libraries |
+| netDxf | Port the subset MP uses | Java DXF libraries are old |
+| GStreamer / DirectShow video | gst1-java-core, vlcj or JavaCV (FFmpeg) | Native libraries per target; **Windows arm64 is the weak spot** |
+| Joystick | LWJGL (GLFW gamepad) or Jamepad (SDL) | LWJGL ships natives for all six targets |
+| IronPython 2.7 scripting | Jython 2.7 (the same Python dialect, so MP scripts port with API changes) or GraalPy (Python 3) | Better than any Pikoc option |
+| DroneCAN | Retarget MP's DSDL generator (`canard_dsdlc`) to emit Java | |
+| System.Speech | OS TTS through a process or a small JNI layer | |
+| BLE | No good cross-platform Java library | Drop, or JNI per OS |
+
+### NetBeans Platform or Eclipse RCP?
+
+**NetBeans Platform, with FlatLaf for a modern look.** The reasons:
+
+1. **Licence.** Apache NetBeans is Apache-2.0, which is compatible with GPL-3.0. The Eclipse Platform is EPL-2.0, which
+   the FSF considers **incompatible with the GPL** unless a project lists the GPL as a secondary licence (the Eclipse
+   Platform doesn't). Shipping a GPL-3.0 port of MP on Eclipse RCP is a licensing problem. Get legal advice before
+   choosing it.
+2. **The ecosystem is Swing/AWT.** JXMapViewer2, WorldWind, JFreeChart and vlcj are all Swing/AWT. In SWT they need the
+   SWT_AWT bridge, which is fragile, especially on macOS.
+3. **Swing has RTL (Arabic) and an accessibility bridge built in.** SWT has native widgets, but GTK on Linux is the
+   least polished of its three ports.
+
+Eclipse RCP wins only on native widget look and a larger community, and the licence outweighs both here.
+
+### Effort (person-weeks), same scope as the baseline
+
+| Area | Pikoc Desktop | Java + NetBeans | Why |
+|---|---|---|---|
+| A. Platform prerequisites | 31–48 | 12–20 | No pikoc-desktop port, no compiler contingency. Left: jlink/jpackage installers for six targets, signing and notarisation, video and gamepad natives, BLE |
+| B. Backend | 80–124 | 55–85 | C# to Java translation; GeoTools/JTS replace several libraries; the DroneCAN generator is retargeted, not written. Loses pikoc-mavlink's operations layer, which is ported from MP instead |
+| C. User interface | 78–118 | 55–85 | Designer-file converter (3–5 pw) plus the platform's docking, options, wizards and property sheets |
+| D. CI, hardware validation, packaging | 14–23 | 12–20 | |
+| Stabilisation (15 %) | 30–47 | 20–32 | |
+| **Total** | **~235–360** | **~155–240 (3–4.5 person-years)** | about a third less |
+
+C# to Java is the kind of translation AI assistance does best. At Drone Configurator's pace, I'd guess 6–10 months for
+one maintainer, against 8–14 for Pikoc. That's a rough extrapolation, not a measurement.
+
+### What it costs besides effort
+
+- **It isn't Pikoc.** pikoc-mavlink (~90 k lines), pikoc-serialport, pikoc-gamepad and Drone Configurator's backend
+  aren't used. If part of the goal is to prove Pikoc on a real application, this option drops that goal.
+- **Footprint.** A jlink'd runtime is ~60–100 MB and the JVM uses a few hundred MB of memory, about the same as
+  Chromium and much more than a native ImGui build. Startup is slower.
+- **Look.** Swing with FlatLaf looks clean but not native. Fractional HiDPI scaling on Linux is uneven.
+- **Native libraries** (video, 3D, BLE) still have to be packaged for six targets. Windows arm64 is the gap there.
+- **Smaller UI community.** Fewer people build new NetBeans Platform apps than web or Qt apps.
