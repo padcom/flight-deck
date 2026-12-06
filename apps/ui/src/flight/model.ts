@@ -157,18 +157,24 @@ export function quickValues(s: VehicleState): QuickValue[] {
   return QUICK.map(({ key, decimals, read }) => ({ key, decimals, value: read(s) ?? undefined }))
 }
 
+/** How each kind of target is named to the user. */
+const TARGET_TEXT: { [K in LinkTarget['kind']]: (target: Extract<LinkTarget, { kind: K }>) => string } = {
+  sim: () => '',
+  udp: target => `UDP ${target.host ?? ''}:${target.port}`,
+  udpout: target => `UDP → ${target.host}:${target.port}`,
+  tcp: target => `TCP ${target.host}:${target.port}`,
+  serial: target => `${target.path} @ ${target.baud}`,
+}
+
 /**
  * How a target is named to the user.
  *
  * @param target the target
- * @returns its words (`UDP 127.0.0.1:14550`); none for the simulator, whose messages are their own
+ * @returns its words (`UDP 0.0.0.0:14550`, `UDP → 192.168.4.1:14550`, `/dev/cu.usbmodem1101 @ 115200`); none for the
+ * simulator, whose messages are their own
  */
 export function targetText(target: LinkTarget): string {
-  if (target.kind === 'sim') {
-    return ''
-  }
-
-  return `${target.kind.toUpperCase()} ${target.host ?? ''}:${target.port}`
+  return (TARGET_TEXT[target.kind] as (target: LinkTarget) => string)(target)
 }
 
 /** The parameters of each kind of link's message. */

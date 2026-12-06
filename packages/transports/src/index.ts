@@ -1,7 +1,11 @@
-// Byte streams over real ports and files (Node): UDP, TCP, files, and `.tlog` files on disk.
+// Byte streams over real ports and files (Node): UDP, TCP, serial ports, files, and `.tlog` files on disk.
 export { UdpStream, bind } from './udp'
 
 export { TcpStream, connect } from './tcp'
+
+export {
+  type SerialPortClass, type SerialPortInfo, type SerialPortLike, SerialStream, listPorts, openSerial, preferredPath,
+} from './serial'
 
 export { FileSource, FileStream } from './file'
 

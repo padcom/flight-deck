@@ -1,8 +1,10 @@
 import {
-  Attitude, GlobalPositionInt, GpsRawInt, Heartbeat, HomePosition, MavModeFlag, MavType, ParamValue, SysStatus, VfrHud,
+  Attitude, GlobalPositionInt, GpsRawInt, Heartbeat, HomePosition, MavModeFlag, MavType, ParamValue, RcChannels, SysStatus,
+  VfrHud,
 } from '@flight-deck/mavlink'
 import { expect, it } from 'vitest'
-import { applyMessage, emptyState, modeName } from './state'
+import { modeName } from './modes'
+import { applyMessage, emptyState } from './state'
 
 /**
  * A message with some fields set.
@@ -53,4 +55,9 @@ it('reads the HUD, battery, GPS and home, with the unknown markers as null', () 
 it('leaves the state as it is for a message it does not use', () => {
   const state = emptyState()
   expect(applyMessage(state, new ParamValue(), 1)).toBe(state)
+})
+
+it('reads the radio\'s channels from RC_CHANNELS', () => {
+  const rc = made(new RcChannels(), { chancount: 3, chan1Raw: 1500, chan2Raw: 65535, chan3Raw: 1800, rssi: 255 })
+  expect(applyMessage(emptyState(), rc, 7).rc).toEqual({ channels: [1500, 0, 1800], rssi: -1, at: 7 })
 })

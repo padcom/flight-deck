@@ -1,26 +1,47 @@
-// Opening a byte stream to a target: UDP (listening, as Mission Planner's UDP connection: the vehicle sends first) and
-// TCP (connecting to a SITL or a telemetry bridge). The simulator's stream is made by whoever builds the link, as it
-// lives in the backend itself.
+// Opening a byte stream to a target: UDP listening (as Mission Planner's UDP connection: the vehicle sends first, to any
+// of this computer's addresses), UDP sending first (Mission Planner's UDPCl: to a vehicle that waits to hear a ground
+// station; our heartbeat goes out as soon as the link starts), TCP (a SITL or a telemetry bridge) and a serial port (a
+// flight controller on USB, or a telemetry radio). The simulator's stream is made by whoever builds the link, as it lives
+// in the backend itself.
 import type { LinkTarget } from '@flight-deck/contract'
 import type { ByteStream } from '@flight-deck/mavlink'
-import { TcpStream, UdpStream, bind, connect } from '@flight-deck/transports'
+import { type SerialPortClass, TcpStream, UdpStream, bind, connect, openSerial } from '@flight-deck/transports'
 import type { StreamOpener } from './link'
 
+/** Every interface of this computer: where a listening link waits for its vehicle. */
+export const ANY_ADDRESS = '0.0.0.0'
+
+/** What the openers are made with besides the simulator (tests give a mock serial port). */
+export interface OpenerParts {
+  /** How a serial port is made (default: `serialport`'s). */
+  serialPort?: SerialPortClass | undefined
+}
+
+/** A target of one kind. */
+type TargetOf<K extends LinkTarget['kind']> = Extract<LinkTarget, { kind: K }>
+
+/** How each kind of target is opened. */
+type Openers = { [K in LinkTarget['kind']]: (target: TargetOf<K>) => Promise<ByteStream> }
+
 /**
- * The opener of network targets, with another for the simulator.
+ * The opener of network and serial targets, with another for the simulator.
  *
  * @param sim opens the simulator's stream
+ * @param parts what else it is made with
  * @returns the opener
  */
-export function openerWith(sim: () => Promise<ByteStream>): StreamOpener {
-  return async (target: LinkTarget): Promise<ByteStream> => {
-    switch (target.kind) {
-      case 'udp':
-        return new UdpStream(await bind(target.port, target.host ?? '0.0.0.0'))
-      case 'tcp':
-        return new TcpStream(await connect(target.port, target.host))
-      default:
-        return sim()
-    }
+export function openerWith(sim: () => Promise<ByteStream>, parts: OpenerParts = {}): StreamOpener {
+  const openers: Openers = {
+    sim,
+    udp: async target => new UdpStream(await bind(target.port, target.host ?? ANY_ADDRESS)),
+    udpout: async target => {
+      const socket = await bind(0, target.host.includes(':') ? '::' : ANY_ADDRESS)
+
+      return new UdpStream(socket, target.port, target.host)
+    },
+    tcp: async target => new TcpStream(await connect(target.port, target.host)),
+    serial: target => openSerial(target.path, target.baud, parts.serialPort),
   }
+
+  return target => (openers[target.kind] as (target: LinkTarget) => Promise<ByteStream>)(target)
 }

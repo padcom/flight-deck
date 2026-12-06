@@ -24,6 +24,7 @@
     "@flight-deck/vehicle": "workspace:*"
   },
   "devDependencies": {
-    "@flight-deck/config": "workspace:*"
+    "@flight-deck/config": "workspace:*",
+    "serialport": "13.0.0"
   }
 }

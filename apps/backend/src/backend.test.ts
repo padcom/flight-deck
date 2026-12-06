@@ -18,3 +18,12 @@ describe('backend', () => {
     })
   })
 })
+
+it('lists the computer\'s serial ports', async () => {
+  const [uiPort, backendPort] = portPair()
+  const ports = [{ path: '/dev/cu.usbmodem1101', manufacturer: 'ArduPilot', vendorId: '1209', productId: '5741' }]
+  startBackend(backendPort, { version: '1.2.3', platform: 'darwin', arch: 'arm64' }, { listPorts: () => Promise.resolve(ports) })
+  const client = createClient<Requests, Events>(uiPort)
+
+  await expect(client.request('link.ports')).resolves.toEqual(ports)
+})

@@ -29,12 +29,14 @@
       "failedSim": "The simulator did not start: {error}"
     },
     "toast": {
-      "connectFailed": "Could not connect: {error}. Check the address and that the vehicle is on, then try again."
+      "connectFailed": "Could not connect: {error}. Check the address and that the vehicle is on, then try again.",
+      "ports": "Serial ports: {ports}",
+      "noPorts": "No serial ports found. Plug in the flight controller or the telemetry radio, then try again."
     },
     "reason": {
       "connecting": "Wait for the connection being made.",
       "notLinked": "There is no connection to drop.",
-      "targetIncomplete": "Give a port, and for TCP a host as well.",
+      "targetIncomplete": "Give a port, and for UDP out and TCP a host as well; for a serial port, its path and baud rate.",
       "armed": "The motors are armed already.",
       "disarmed": "The motors are not armed. Arm them first.",
       "notGuided": "Switch to GUIDED first."
@@ -104,10 +106,15 @@
       "disconnect": "Disconnect",
       "kind": "Connection",
       "kindSim": "Simulator",
-      "kindUdp": "UDP",
+      "kindSerial": "Serial port (USB, telemetry radio)",
+      "kindUdp": "UDP: listen for the vehicle",
+      "kindUdpOut": "UDP out: send to the vehicle first",
       "kindTcp": "TCP",
-      "host": "Host",
-      "port": "Port"
+      "path": "Serial port",
+      "baud": "Baud rate (115200 for USB, 57600 for SiK radios)",
+      "host": "Host (UDP: this computer's address to listen on, 0.0.0.0 for all; UDP out and TCP: the vehicle's)",
+      "port": "Port",
+      "ports": "List serial ports"
     },
     "vehicle": {
       "arm": "Arm the motors",
@@ -189,6 +196,46 @@
       "title": "No parameters of this vehicle here",
       "help": "{title} ({screen}) has parameter fields, but the vehicle has none of their parameters."
     },
-    "actionsLabel": "Not here yet:"
+    "actionsLabel": "Not here yet:",
+    "flightModes": {
+      "current": "Current mode: {mode}",
+      "noMode": "none heard",
+      "pwm": "Channel {channel}: {pwm} µs",
+      "switch": "Switch position",
+      "mode": "Mode",
+      "row": "Flight Mode {n}",
+      "simple": "Simple Mode",
+      "superSimple": "Super Simple Mode",
+      "simpleOf": "Simple Mode in Flight Mode {n}",
+      "superSimpleOf": "Super Simple Mode in Flight Mode {n}",
+      "pulses": "Pulse",
+      "band": "PWM {from} - {to}",
+      "bandFrom": "PWM {from} +"
+    },
+    "frame": {
+      "classLegend": "Frame Class",
+      "typeLegend": "Frame Type",
+      "noTypes": "This frame class has no frame type to choose.",
+      "y6bNote": "Y6B: the prop rotation changes from the old Y6A.",
+      "class": {
+        "undefined": "Undefined",
+        "quad": "Quad",
+        "hexa": "Hexa",
+        "octa": "Octa",
+        "octaQuad": "OctaQuad",
+        "y6": "Y6",
+        "heli": "Heli",
+        "tri": "Tri",
+        "other": "Class {value}"
+      },
+      "type": {
+        "plus": "Plus",
+        "x": "X",
+        "v": "V",
+        "h": "H",
+        "y6b": "Y6B",
+        "vTail": "V Tail"
+      }
+    }
   }
 }

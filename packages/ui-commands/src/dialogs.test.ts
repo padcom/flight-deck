@@ -58,3 +58,29 @@ it('cancels the open question when another comes', async () => {
   answer(dialogs, null)
   await expect(second).resolves.toBeNull()
 })
+
+it('opens an asking dialog once the app\'s choices are known, and prefills knowing them', async () => {
+  const choices = { altitude: [{ value: '20', label: '20 m' }] }
+  const dialogs = createCommandDialogs({
+    choices: () => Promise.resolve(choices),
+    prefill: (_command, last, known) => ({ altitude: Number(known.altitude?.[0]?.value), ...last }),
+  })
+  const asked = dialogs.ask(TAKEOFF, {})
+  expect(dialogs.current.value).toBeNull()
+  await Promise.resolve()
+  await Promise.resolve()
+  expect(dialogs.current.value).toMatchObject({ kind: 'ask', prefill: { altitude: 20 }, choices })
+  answer(dialogs, null)
+  await expect(asked).resolves.toBeNull()
+})
+
+it('opens an asking dialog without choices when the app fails to give them', async () => {
+  const dialogs = createCommandDialogs({ choices: () => Promise.reject(new Error('no backend')) })
+  const asked = dialogs.ask(TAKEOFF, { altitude: 5 })
+  await new Promise(resolve => {
+    setTimeout(resolve, 0)
+  })
+  expect(dialogs.current.value).toMatchObject({ kind: 'ask', prefill: { altitude: 5 }, choices: {} })
+  answer(dialogs, null)
+  await asked
+})

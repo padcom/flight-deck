@@ -17,7 +17,8 @@
   },
   "dependencies": {
     "@flight-deck/backend": "workspace:*",
-    "@flight-deck/ui": "workspace:*"
+    "@flight-deck/ui": "workspace:*",
+    "serialport": "13.0.0"
   },
   "devDependencies": {
     "@flight-deck/config": "workspace:*",

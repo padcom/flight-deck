@@ -17,6 +17,8 @@ export * from './logprotocol'
 
 export * from './mission'
 
+export * from './modes'
+
 export * from './motortest'
 
 export * from './operations'

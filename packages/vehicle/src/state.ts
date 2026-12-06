@@ -1,12 +1,13 @@
 // What is known of one vehicle, made from the messages it sends: the part of Mission Planner's CurrentState that Flight
-// Data shows first (attitude, position, speeds, battery, GPS, mode, home). Every group is null until its message has
-// arrived, and carries when it arrived (`at`, ms on the caller's clock), so a reader can tell a live value from the last
-// one heard. Values are in SI units and degrees, never MAVLink's scaled integers. The state is plain data: it crosses the
-// contract as it is.
+// Data shows first (attitude, position, speeds, battery, GPS, mode, home), and the radio's channels (RC_CHANNELS, for the
+// Setup pages that show a channel live: Flight Modes). Every group is null until its message has arrived, and carries
+// when it arrived (`at`, ms on the caller's clock), so a reader can tell a live value from the last one heard. Values are
+// in SI units and degrees, never MAVLink's scaled integers. The state is plain data: it crosses the contract as it is.
 import {
-  Attitude, CopterMode, GlobalPositionInt, GpsRawInt, Heartbeat, HomePosition, type MavLinkData, MavModeFlag, MavType,
-  PlaneMode, RoverMode, SubMode, SysStatus, VfrHud,
+  Attitude, GlobalPositionInt, GpsRawInt, Heartbeat, HomePosition, type MavLinkData, MavModeFlag, RcChannels, SysStatus, VfrHud,
 } from '@flight-deck/mavlink'
+import { modeName } from './modes'
+import { rcReadingOf } from './rcchannels'
 
 /** The heartbeat: what the vehicle is and what it is doing. */
 export interface HeartbeatState {
@@ -122,6 +123,16 @@ export interface HomeState {
   at: number
 }
 
+/** The radio's channels as the vehicle reads them (RC_CHANNELS). */
+export interface RcState {
+  /** The pulse of each channel the receiver has, in µs (channel 1 first); 0 for a channel with no pulse. */
+  channels: number[]
+  /** The signal strength, 0 to 254 as the receiver says it, or -1 when unknown. */
+  rssi: number
+  /** When it arrived. */
+  at: number
+}
+
 /** Everything known of a vehicle. */
 export interface VehicleState {
   /**
@@ -152,6 +163,8 @@ export interface VehicleState {
    *
    */
   home: HomeState | null
+  /** The radio's channels. */
+  rc: RcState | null
 }
 
 /**
@@ -160,42 +173,11 @@ export interface VehicleState {
  * @returns it
  */
 export function emptyState(): VehicleState {
-  return { heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null }
+  return { heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null, rc: null }
 }
 
 const DEG = 180 / Math.PI
 const E7 = 1e7
-const PLANES = new Set([MavType.FIXED_WING, ...[19, 20, 21, 22, 23, 24, 25]])
-const ROVERS = new Set([MavType.GROUND_ROVER, MavType.SURFACE_BOAT])
-
-/**
- * The mode names of a vehicle type.
- *
- * @param type MAV_TYPE
- * @returns its modes' `nameOf`
- */
-function modesOf(type: number): (mode: number) => string | null {
-  if (PLANES.has(type)) {
-    return m => PlaneMode.nameOf(m)
-  }
-  if (ROVERS.has(type)) {
-    return m => RoverMode.nameOf(m)
-  }
-
-  return type === MavType.SUBMARINE ? m => SubMode.nameOf(m) : m => CopterMode.nameOf(m)
-}
-
-/**
- * The name of an ArduPilot mode.
- *
- * @param type the vehicle's MAV_TYPE
- * @param mode the custom mode number
- * @returns its name, or `MODE n`
- */
-export function modeName(type: number, mode: number): string {
-  return modesOf(type)(mode) ?? `MODE ${mode}`
-}
-
 /**
  * Degrees from 0 to 360.
  *
@@ -255,6 +237,11 @@ const UPDATES = new Map<number, Update>([
   [HomePosition.MSG_ID, (m: HomePosition, at: number) => ({
     home: { lat: m.latitude / E7, lon: m.longitude / E7, alt: m.altitude / 1000, at },
   })],
+  [RcChannels.MSG_ID, (m: RcChannels, at: number) => {
+    const { pulses, rssi } = rcReadingOf(m)
+
+    return { rc: { channels: pulses, rssi, at } }
+  }],
 ] as [number, Update][])
 
 /**

@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Byte streams over real ports and files: UDP, TCP, files and tlog files.",
+  "description": "Byte streams over real ports and files: UDP, TCP, serial ports, files and tlog files.",
   "flightDeck": { "environment": "node" },
   "exports": { ".": "./src/index.ts" },
   "scripts": { "typecheck": "tsc -p ." },
-  "dependencies": { "@flight-deck/mavlink": "workspace:*" },
+  "dependencies": { "@flight-deck/mavlink": "workspace:*", "serialport": "13.0.0" },
   "devDependencies": { "@flight-deck/config": "workspace:*" }
 }

@@ -18,7 +18,10 @@ export async function buildBundles(options = {}) {
     platform: 'node',
     format: 'cjs',
     target: 'node22',
-    external: ['electron'],
+    // serialport loads its native binding (@serialport/bindings-cpp's N-API prebuild, which needs no rebuild for
+    // Electron) from its own folder at run time, so it can't be bundled: the backend requires it from node_modules,
+    // where it is a dependency of this package. A packaged app must keep it outside the asar (asarUnpack).
+    external: ['electron', 'serialport'],
     logLevel: 'warning',
     ...options,
   }

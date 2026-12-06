@@ -1,7 +1,7 @@
 // A context for the catalogue's tests: a vehicle store with refs the test sets and requests that are noted and answered with
 // an outcome the test chooses, toasts that are kept, and words that are their keys with their parameters.
 import type {
-  ControlOutcome, LinkState, LinkTarget, ParamEntry, ParamsState, VehicleMessage, VehicleState,
+  ControlOutcome, LinkState, LinkTarget, ParamEntry, ParamsState, SerialPortInfo, VehicleMessage, VehicleState,
 } from '@flight-deck/contract'
 import { CommandRegistry, type Confirmation } from '@flight-deck/commands'
 import type { ToastInput } from '@flight-deck/design'
@@ -22,6 +22,8 @@ export interface TestContext extends FlightContext {
   outcome: { value: ControlOutcome }
   /** What a connect answers. */
   linkAfter: { value: LinkState }
+  /** The serial ports the backend lists. */
+  serialPorts: { value: SerialPortInfo[] }
   /** The parameters with a draft. */
   drafts: string[]
 }
@@ -75,6 +77,34 @@ export function heard(armed: boolean, mode = 0): VehicleState {
   return { ...unknownVehicle(), heartbeat }
 }
 
+/** Notes a request and answers it. */
+type Requester = <T>(name: string, answer: () => T) => (param?: unknown) => Promise<T>
+
+/**
+ * A vehicle store, disconnected, whose requests are noted and answered as the test chooses.
+ *
+ * @param request notes a request and answers it
+ * @param answers what the requests answer
+ * @returns the store
+ */
+function testVehicle(request: Requester, answers: Pick<TestContext, 'outcome' | 'linkAfter' | 'serialPorts'>): VehicleStore {
+  const { outcome, linkAfter, serialPorts } = answers
+
+  return {
+    link: ref<LinkState>({ kind: 'disconnected' }),
+    state: shallowRef(unknownVehicle()),
+    messages: shallowRef<readonly VehicleMessage[]>([]),
+    connect: request('connect', () => linkAfter.value) as (target: LinkTarget) => Promise<LinkState>,
+    disconnect: request('disconnect', (): LinkState => ({ kind: 'disconnected' })),
+    ports: request('ports', () => serialPorts.value),
+    arm: request('arm', () => outcome.value),
+    disarm: request('disarm', () => outcome.value),
+    setMode: request('setMode', () => outcome.value),
+    takeoff: request('takeoff', () => outcome.value),
+    dispose: () => undefined,
+  }
+}
+
 /**
  * The test context: disconnected, nothing known.
  *
@@ -84,23 +114,13 @@ export function testContext(): TestContext {
   const calls: TestContext['calls'] = []
   const outcome = { value: { ok: true } as ControlOutcome }
   const linkAfter = { value: { kind: 'connected', target: { kind: 'sim' }, system: 1 } as LinkState }
-  const request = <T>(name: string, answer: () => T) => (param?: unknown): Promise<T> => {
+  const serialPorts = { value: [] as SerialPortInfo[] }
+  const request: Requester = <T>(name: string, answer: () => T) => (param?: unknown): Promise<T> => {
     calls.push(param === undefined ? { name } : { name, param })
 
     return Promise.resolve(answer())
   }
-  const vehicle: VehicleStore = {
-    link: ref<LinkState>({ kind: 'disconnected' }),
-    state: shallowRef(unknownVehicle()),
-    messages: shallowRef<readonly VehicleMessage[]>([]),
-    connect: request('connect', () => linkAfter.value) as (target: LinkTarget) => Promise<LinkState>,
-    disconnect: request('disconnect', (): LinkState => ({ kind: 'disconnected' })),
-    arm: request('arm', () => outcome.value),
-    disarm: request('disarm', () => outcome.value),
-    setMode: request('setMode', () => outcome.value),
-    takeoff: request('takeoff', () => outcome.value),
-    dispose: () => undefined,
-  }
+  const vehicle = testVehicle(request, { outcome, linkAfter, serialPorts })
   const pushed: ToastInput[] = []
   const drafts: string[] = []
   const params = testParams(calls, drafts)
@@ -110,6 +130,7 @@ export function testContext(): TestContext {
 
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
+    serialPorts,
   }
 }
 

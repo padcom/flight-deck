@@ -1,8 +1,9 @@
 import {
-  CONTRACT_VERSION, type AppInfo, type Events, type MetadataResult, type ParamsState, type Requests,
+  CONTRACT_VERSION, type AppInfo, type Events, type MetadataResult, type ParamsState, type Requests, type SerialPortInfo,
 } from '@flight-deck/contract'
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
+import { type SerialPortClass, listPorts } from '@flight-deck/transports'
 import { type LinkOptions, VehicleLink } from './link'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { openerWith } from './openers'
@@ -22,6 +23,10 @@ export interface BackendEnvironment {
 export interface BackendParts {
   /** Opens a stream to the simulator (default: a simulated Copter in the backend). */
   openSim?: () => Promise<ByteStream>
+  /** Makes serial ports (default: `serialport`'s; tests give its mock). */
+  serialPort?: SerialPortClass
+  /** Lists the computer's serial ports (default: `serialport`'s binding). */
+  listPorts?: () => Promise<SerialPortInfo[]>
   /** How the link works. */
   link?: LinkOptions
   /** The folder of the user's cache, where ArduPilot's parameter definitions are kept (none: nothing is kept). */
@@ -62,11 +67,13 @@ async function vehicleMetadata(link: VehicleLink, source: MetadataSource): Promi
  *
  * @param link the link
  * @param source where the parameter definitions come from
+ * @param ports lists the serial ports (default: `serialport`'s binding)
  * @returns the handlers
  */
-function vehicleHandlers(link: VehicleLink, source: MetadataSource): VehicleHandlers {
+function vehicleHandlers(link: VehicleLink, source: MetadataSource, ports?: () => Promise<SerialPortInfo[]>): VehicleHandlers {
   return {
     'link.connect': target => link.connect(target),
+    'link.ports': () => (ports ?? listPorts)(),
     'link.disconnect': () => link.disconnect(),
     'link.state': () => link.state(),
     'vehicle.state': () => link.vehicle(),
@@ -95,7 +102,7 @@ function vehicleHandlers(link: VehicleLink, source: MetadataSource): VehicleHand
 export function startBackend(port: Port, environment: BackendEnvironment, parts: BackendParts = {}): Server<Requests, Events> {
   const info: AppInfo = { name: 'Flight Deck', contract: CONTRACT_VERSION, ...environment }
   const events: { server: Server<Requests, Events> | null } = { server: null }
-  const link = new VehicleLink(openerWith(parts.openSim ?? simOpener()), {
+  const link = new VehicleLink(openerWith(parts.openSim ?? simOpener(), { serialPort: parts.serialPort }), {
     state: state => events.server?.emit('link.state', state),
     vehicle: state => events.server?.emit('vehicle.state', state),
     message: message => events.server?.emit('vehicle.message', message),
@@ -109,7 +116,8 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     userAgent: `FlightDeck/${environment.version} (+https://github.com/padcom/flight-deck)`,
     ...parts.metadata,
   })
-  events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...vehicleHandlers(link, source) })
+  const handlers = vehicleHandlers(link, source, parts.listPorts)
+  events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 
   return events.server
 }

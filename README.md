@@ -18,6 +18,30 @@ pnpm check        # lint, types, dependency and licence rules, unit tests
 pnpm build && pnpm e2e
 ```
 
+## Connecting to a vehicle
+
+**Connect…** in the top bar (or the palette, Ctrl+K: "Connect to a vehicle") asks how to connect. The fields that
+don't apply to the chosen connection are ignored.
+
+| Connection | Use it for | Fields |
+|---|---|---|
+| Serial port | A flight controller on USB, or a telemetry radio (SiK, RFD900) on its USB adapter | **Serial port**: the ports the computer has now, USB devices first (on macOS the `/dev/cu.*` device). **Baud rate**: 115200 for USB (the speed is ignored over USB, any works), 57600 for SiK radios, or the `SERIALn_BAUD` of the port the radio is wired to (921600 is common for fast UARTs) |
+| UDP: listen for the vehicle | A vehicle or bridge that sends to this computer: SITL, MAVProxy, mavlink-router, an ESP8266/ESP32 WiFi bridge in client mode | **Host**: this computer's address to listen on, `0.0.0.0` (the default) for every interface. **Port**: 14550. Flight Deck answers whoever sends first |
+| UDP out: send to the vehicle first | A vehicle that waits for a ground station before it talks, at a known address (a WiFi bridge as an access point, often `192.168.4.1`, port 14550 or 14555) | **Host**: the vehicle's address. **Port**: its port |
+| TCP | SITL (port 5760), a MAVLink router or a serial-to-TCP bridge | **Host** and **Port** of the vehicle's end |
+
+The dialog lists the serial ports as it opens; plug the vehicle in first. "List serial ports" in the palette shows them
+too. The link is up once the vehicle's heartbeat is heard (within 5 s); then the top bar reads "Connected to …, vehicle
+N". If it isn't heard, check the cable or radio, the baud rate, and for UDP that no other program (Mission Planner,
+QGroundControl, MAVProxy) holds port 14550 and that the firewall lets UDP in.
+
+**Parameters.** Setup and Config need the vehicle's parameters: **Download parameters** gets them. Flight Deck asks the
+vehicle for its parameter file over MAVLink FTP first (`@PARAM/param.pck`, a few seconds even over a radio); a vehicle
+without FTP, or one where it fails, sends them one by one as the parameter list (about 1000 parameters for a Copter:
+seconds on USB, up to a minute or more over a 57600 radio), with the count shown as they arrive. Parameters the list
+misses are asked for again. Then the parameter descriptions for the vehicle's firmware are read from ArduPilot's server
+(or the copy kept from last time).
+
 How it's built: [`docs/`](docs). Start with [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md); the structure is in
 [`docs/MONOREPO.md`](docs/MONOREPO.md), the UI architecture in [`docs/ELECTRON-UI.md`](docs/ELECTRON-UI.md).
 

@@ -1,7 +1,7 @@
 // The vehicle as the UI sees it: the link, the vehicle's state and its messages, kept up to date by the backend's events
 // (the reactive path), and the requests that act on it. Screens read these refs; commands call the actions.
 import type {
-  ControlOutcome, LinkState, LinkTarget, VehicleMessage, VehicleState,
+  ControlOutcome, LinkState, LinkTarget, SerialPortInfo, VehicleMessage, VehicleState,
 } from '@flight-deck/contract'
 import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef } from 'vue'
 import type { BackendClient } from './client'
@@ -21,6 +21,8 @@ export interface VehicleStore {
   connect(target: LinkTarget): Promise<LinkState>
   /** Drops the link. */
   disconnect(): Promise<LinkState>
+  /** The serial ports of the computer the backend runs on. */
+  ports(): Promise<SerialPortInfo[]>
   /** Arms the motors. */
   arm(): Promise<ControlOutcome>
   /** Disarms the motors. */
@@ -39,7 +41,7 @@ export interface VehicleStore {
  * @returns it
  */
 export function unknownVehicle(): VehicleState {
-  return { heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null }
+  return { heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null, rc: null }
 }
 
 /**
@@ -87,6 +89,7 @@ export function createVehicleStore(client: BackendClient): VehicleStore {
     link, state, messages,
     connect: target => client.request('link.connect', target),
     disconnect: () => client.request('link.disconnect'),
+    ports: () => client.request('link.ports'),
     arm: () => client.request('vehicle.arm'),
     disarm: () => client.request('vehicle.disarm'),
     setMode: mode => client.request('vehicle.setMode', { mode }),

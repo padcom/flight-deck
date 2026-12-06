@@ -1,5 +1,5 @@
 // RC_CHANNELS, the monitor of the vehicle's, and the extremes of the channels.
-import { MavLinkConnection, MemoryStream, RcChannels, delay } from '@flight-deck/mavlink'
+import { MavDataStream, MavLinkConnection, MemoryStream, RcChannels, RequestDataStream, delay } from '@flight-deck/mavlink'
 import { RcExtremes, RcMonitor, type RcReading, rcReadingOf } from '@flight-deck/vehicle'
 import { expect, it } from 'vitest'
 import { SimulatedAutopilot } from './simulator'
@@ -120,6 +120,24 @@ it('does not come from a simulator that is not asked to send it', async () => {
   gcs.close()
   expect(monitor.count).toBe(0)
   expect(monitor.latest === null).toBe(true)
+})
+
+it('comes when the RC_CHANNELS stream (or every stream) is asked for, and stops when it is stopped', async () => {
+  const { sim, gcs } = connect()
+  const monitor = new RcMonitor(gcs, { system: 1, component: 1 })
+  sim.start(10)
+  const ask = (startStop: number): RequestDataStream => Object.assign(new RequestDataStream(), {
+    targetSystem: 1, targetComponent: 1, reqStreamId: MavDataStream.RC_CHANNELS, reqMessageRate: 4, startStop,
+  })
+  await gcs.send(ask(1))
+  await delay(50)
+  const on = sim.rcStream && monitor.count > 0
+  await gcs.send(ask(0))
+  await delay(20)
+  sim.stop()
+  gcs.close()
+  monitor.stop()
+  expect(`${on} ${sim.rcStream}`).toBe('true false')
 })
 
 it('are the least and the greatest pulse of each channel, and how far it moved', () => {

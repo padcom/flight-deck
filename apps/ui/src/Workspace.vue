@@ -26,7 +26,7 @@ import { useI18n } from 'vue-i18n'
 import type { BackendClient } from './backend/client'
 import { PARAMS, createParamStore } from './backend/params'
 import { VEHICLE, createVehicleStore } from './backend/vehicle'
-import { type FlightContext, type Screen, prefillOf, registerCatalogue } from './commands'
+import { type FlightContext, type Screen, choicesOf, prefillOf, registerCatalogue } from './commands'
 import ConfigView from './config/ConfigView.vue'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import FlightData from './flight/FlightData.vue'
@@ -59,7 +59,7 @@ provide(PARAMS, params)
 const screen = ref<Screen>('flight')
 const page = ref<string | null>(null)
 const context: FlightContext = { vehicle, params, screen, page, toasts: useToasts(), say }
-const dialogs = createCommandDialogs<FlightContext>({ prefill: prefillOf })
+const dialogs = createCommandDialogs<FlightContext>({ prefill: prefillOf, choices: command => choicesOf(command, context) })
 const registry = new CommandRegistry<FlightContext>({ context: () => context, confirm: dialogs.confirm, ask: dialogs.ask })
 const palette = createPaletteState()
 registerCatalogue(registry, palette)

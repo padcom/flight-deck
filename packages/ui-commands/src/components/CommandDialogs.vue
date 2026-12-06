@@ -5,6 +5,7 @@
     :key="key"
     :command="request.command"
     :prefill="request.prefill"
+    :choices="request.choices"
     @answer="request.answer"
   />
 </template>

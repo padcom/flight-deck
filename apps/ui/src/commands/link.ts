@@ -1,49 +1,69 @@
 // The link's commands: connect to the simulator in the backend, connect to a target the user gives (a pair: `link.connect`
-// takes the target, `link.connect.ask` asks for it), and disconnect.
-import type { LinkState, LinkTarget } from '@flight-deck/contract'
+// takes the target, `link.connect.ask` asks for it, offering the serial ports there are and the usual baud rates), list the
+// serial ports, and disconnect.
+import type { LinkState, LinkTarget, SerialPortInfo } from '@flight-deck/contract'
 import { type Args, type ArgsSchema, type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
+import type { ArgChoices } from '@flight-deck/ui-commands'
 import { type FlightContext, allOf } from './context'
 
 /** The group of the link's commands. */
 const GROUP = 'cmd.group.link'
 
-/** The arguments of `link.connect`: how, and where (UDP needs a port; TCP a host and a port; the simulator neither). */
+/**
+ * The arguments of `link.connect`: how, and where. UDP listens on a port, on the local address `host` (every interface by
+ * default); UDP out and TCP need the vehicle's host and port; a serial port its path and baud rate; the simulator nothing.
+ */
 export const CONNECT_ARGS: ArgsSchema = {
   kind: {
     type: 'enum',
     labelKey: 'cmd.link.kind',
     options: [
       { value: 'sim', labelKey: 'cmd.link.kindSim' },
+      { value: 'serial', labelKey: 'cmd.link.kindSerial' },
       { value: 'udp', labelKey: 'cmd.link.kindUdp' },
+      { value: 'udpout', labelKey: 'cmd.link.kindUdpOut' },
       { value: 'tcp', labelKey: 'cmd.link.kindTcp' },
     ],
   },
+  path: { type: 'string', labelKey: 'cmd.link.path', optional: true },
+  baud: { type: 'number', labelKey: 'cmd.link.baud', integer: true, min: 1, optional: true },
   host: { type: 'string', labelKey: 'cmd.link.host', optional: true },
   port: { type: 'number', labelKey: 'cmd.link.port', integer: true, min: 1, max: 65_535, optional: true },
 }
 
-/** The values the connect dialog starts from the first time: MAVLink's usual UDP port on this computer. */
-export const CONNECT_DEFAULTS: Args = { kind: 'udp', host: '127.0.0.1', port: 14_550 }
+/** Every interface of this computer: where a UDP link listens unless told otherwise (Mission Planner's UDP does too). */
+export const ANY_ADDRESS = '0.0.0.0'
+
+/** The baud rate of a flight controller on USB (ArduPilot's SERIAL0_BAUD default). */
+export const USB_BAUD = 115_200
+
+/** The baud rates offered (Mission Planner's): 57600 for SiK telemetry radios, 115200 for USB, 921600 for fast UARTs. */
+export const BAUD_RATES: readonly number[] = [
+  4800, 9600, 14_400, 19_200, 28_800, 38_400, 57_600, 115_200, 230_400, 460_800, 921_600, 1_500_000, 2_000_000,
+]
+
+/** The values the connect dialog starts from the first time: MAVLink's usual UDP port, on every interface. */
+export const CONNECT_DEFAULTS: Args = { kind: 'udp', host: ANY_ADDRESS, port: 14_550, baud: USB_BAUD }
 
 /**
- * A host given: text that is not blank, trimmed.
+ * A text given (a host, a serial port's path): not blank, trimmed.
  *
  * @param value the argument
- * @returns the host, or undefined
+ * @returns the text, or undefined
  */
-function hostOf(value: Args[string] | undefined): string | undefined {
+function textOf(value: Args[string] | undefined): string | undefined {
   const host = typeof value === 'string' ? value.trim() : ''
 
   return host === '' ? undefined : host
 }
 
 /**
- * A port given.
+ * A number given (a port, a baud rate).
  *
  * @param value the argument
- * @returns the port, or undefined
+ * @returns the number, or undefined
  */
-function portOf(value: Args[string] | undefined): number | undefined {
+function numberOf(value: Args[string] | undefined): number | undefined {
   return typeof value === 'number' ? value : undefined
 }
 
@@ -51,17 +71,27 @@ function portOf(value: Args[string] | undefined): number | undefined {
 const TARGETS: Readonly<Record<string, (args: Args) => LinkTarget | null>> = {
   sim: () => ({ kind: 'sim' }),
   udp: args => {
-    const [host, port] = [hostOf(args.host), portOf(args.port)]
+    const [host, port] = [textOf(args.host), numberOf(args.port)]
     if (port === undefined) {
       return null
     }
 
     return host === undefined ? { kind: 'udp', port } : { kind: 'udp', port, host }
   },
+  udpout: args => {
+    const [host, port] = [textOf(args.host), numberOf(args.port)]
+
+    return host === undefined || port === undefined ? null : { kind: 'udpout', host, port }
+  },
   tcp: args => {
-    const [host, port] = [hostOf(args.host), portOf(args.port)]
+    const [host, port] = [textOf(args.host), numberOf(args.port)]
 
     return host === undefined || port === undefined ? null : { kind: 'tcp', host, port }
+  },
+  serial: args => {
+    const [path, baud] = [textOf(args.path), numberOf(args.baud)]
+
+    return path === undefined || baud === undefined ? null : { kind: 'serial', path, baud }
   },
 }
 
@@ -112,6 +142,47 @@ function complete(args: Args): Availability {
 }
 
 /**
+ * How a serial port is named in the connect dialog: its path, and who made it when it says.
+ *
+ * @param port the port
+ * @returns its words
+ */
+export function portLabel(port: SerialPortInfo): string {
+  return port.manufacturer === undefined ? port.path : `${port.path} (${port.manufacturer})`
+}
+
+/**
+ * What the connect dialog offers: the serial ports there are now (none: the path is typed) and the usual baud rates.
+ *
+ * @param ctx the context
+ * @returns the choices by argument
+ */
+export async function connectChoices(ctx: FlightContext): Promise<ArgChoices> {
+  const ports = await ctx.vehicle.ports().catch((): SerialPortInfo[] => [])
+
+  return {
+    path: ports.map(port => ({ value: port.path, label: portLabel(port) })),
+    baud: BAUD_RATES.map(baud => ({ value: String(baud), label: String(baud) })),
+  }
+}
+
+/**
+ * Lists the serial ports in a toast, for the user to see what the computer has (a flight controller on USB, a radio).
+ *
+ * @param ctx the context
+ * @returns the ports
+ */
+async function showPorts(ctx: FlightContext): Promise<SerialPortInfo[]> {
+  const ports = await ctx.vehicle.ports()
+  const text = ports.length === 0
+    ? ctx.say('flight.toast.noPorts')
+    : ctx.say('flight.toast.ports', { ports: ports.map(portLabel).join(', ') })
+  ctx.toasts.push({ id: 'link-ports', severity: 'info', text })
+
+  return ports
+}
+
+/**
  * The link's commands.
  *
  * @returns the commands (`link.connect` is to be registered as a pair)
@@ -126,6 +197,10 @@ export function linkCommands(): { commands: Command<FlightContext>[], pairs: Com
     isEnabled: ctx => (ctx.vehicle.link.value.kind === 'disconnected' ? disabled('flight.reason.notLinked') : ENABLED),
     run: ctx => ctx.vehicle.disconnect(),
   }
+  const ports: Command<FlightContext> = {
+    id: 'link.ports', labelKey: 'cmd.link.ports', groupKey: GROUP, weight: 50, isEnabled: () => ENABLED,
+    run: showPorts,
+  }
   const to: Command<FlightContext> = {
     id: 'link.connect', labelKey: 'cmd.link.connect', buttonLabelKey: 'cmd.link.connectButton', groupKey: GROUP,
     icon: 'connect', weight: 90, args: CONNECT_ARGS,
@@ -133,5 +208,5 @@ export function linkCommands(): { commands: Command<FlightContext>[], pairs: Com
     run: (ctx, args) => connect(ctx, targetOf(args)!),
   }
 
-  return { commands: [sim, disconnect], pairs: [to] }
+  return { commands: [sim, disconnect, ports], pairs: [to] }
 }

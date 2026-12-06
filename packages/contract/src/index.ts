@@ -4,11 +4,14 @@
 import type { VehicleState } from '@flight-deck/vehicle'
 
 export type {
-  AttitudeState, BatteryState, GpsState, HeartbeatState, HomeState, HudState, PositionState, VehicleState,
+  AttitudeState, BatteryState, GpsState, HeartbeatState, HomeState, HudState, PositionState, RcState, VehicleState,
 } from '@flight-deck/vehicle'
 
+// ArduPilot's flight modes by vehicle: plain data (`@flight-deck/vehicle/modes` imports nothing), which the UI may have.
+export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
+
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 4
+export const CONTRACT_VERSION = 5
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -34,11 +37,32 @@ export interface LogEntry {
   text: string
 }
 
-/** Where the vehicle is reached: the simulator in the backend, or a MAVLink stream over the network. */
+/**
+ * Where the vehicle is reached: the simulator in the backend, or a MAVLink stream. `udp` listens on a local port (`host`
+ * is the local address, default every interface) and answers whoever sends first, as Mission Planner's UDP; `udpout` sends
+ * first, to a vehicle at `host`:`port` that waits for a ground station (Mission Planner's UDPCl); `tcp` connects to `host`
+ * :`port`; `serial` opens a serial port at a baud rate.
+ */
 export type LinkTarget
   = | { kind: 'sim' }
     | { kind: 'udp', port: number, host?: string }
+    | { kind: 'udpout', host: string, port: number }
     | { kind: 'tcp', host: string, port: number }
+    | { kind: 'serial', path: string, baud: number }
+
+/** A serial port of the computer the backend runs on. */
+export interface SerialPortInfo {
+  /** Where it is opened (`/dev/cu.usbmodem1101`, `/dev/ttyACM0`, `COM3`). */
+  path: string
+  /** Who made the device, as it says. */
+  manufacturer?: string
+  /** The USB vendor id (hexadecimal). */
+  vendorId?: string
+  /** The USB product id (hexadecimal). */
+  productId?: string
+  /** The device's serial number. */
+  serialNumber?: string
+}
 
 /** The link to the vehicle. */
 export type LinkState
@@ -100,6 +124,8 @@ export interface Requests {
   'app.info': { params: undefined, result: AppInfo }
   /** Connects to a vehicle (one at a time for now), dropping the link there was. Resolves once it is heard from. */
   'link.connect': { params: LinkTarget, result: LinkState }
+  /** The computer's serial ports, USB devices first. */
+  'link.ports': { params: undefined, result: SerialPortInfo[] }
   /** Drops the link. */
   'link.disconnect': { params: undefined, result: LinkState }
   /** The link as it is now. */

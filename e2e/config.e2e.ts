@@ -63,3 +63,39 @@ test('opens Setup with the Copter\'s pages, finds one by searching, and shows th
     await app.close()
   }
 })
+
+// Flight Modes is a page Mission Planner builds in code: the six modes of the switch, its channel's pulse live from RC_CHANNELS
+// (the simulator's channel 5 at 1000 µs: the first row), and a mode changed, written and read back. Frame Type shows the class
+// and type as MP's pictures.
+test('opens Flight Modes, sees the switch\'s row lit, changes Flight Mode 1 and writes it, then sees Frame Type', async () => {
+  const app = await electron.launch({ args: [DESKTOP] })
+  try {
+    const window = await app.firstWindow()
+    await window.locator('[data-command-button="link.connect-sim"]').click()
+    await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+    await window.locator('[data-command-button="nav.setup"]').click()
+    await window.locator('[data-command-button="params.download"]').click()
+    await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters\./u)
+    await window.locator('[data-nav-item="setup.flight-modes"]').click()
+    const page = window.locator('[data-page="setup.flight-modes"]')
+    await expect(page.getByTestId('current-mode')).toHaveText(/^Current mode: [A-Z_]+$/u)
+    await expect(page.getByTestId('mode-pwm')).toHaveText('Channel 5: 1000 µs')
+    await expect(page.locator('[data-row="1"]')).toHaveAttribute('data-active', 'true')
+    const mode1 = page.locator('[data-param="FLTMODE1"]')
+    await mode1.locator('input').click()
+    await mode1.getByRole('option', { name: /LOITER/u }).click()
+    await expect(mode1).toHaveAttribute('data-status', 'draft')
+    await page.locator('[data-command-button="params.write"]').click()
+    await expect(mode1).toHaveAttribute('data-status', 'verified')
+    await expect(page.locator('[data-param="SIMPLE"]')).toHaveAttribute('data-status', 'vehicle')
+    await mkdir(SHOTS, { recursive: true })
+    await window.screenshot({ path: `${SHOTS}setup-flight-modes.png` })
+    await window.locator('[data-nav-item="setup.frame-type"]').click()
+    const frame = window.locator('[data-page="setup.frame-type"]')
+    await expect(frame.locator('[data-param="FRAME_CLASS"] [data-value="1"]')).toHaveAttribute('aria-checked', 'true')
+    await expect(frame.locator('[data-param="FRAME_TYPE"] [data-value="1"] img')).toBeVisible()
+    await window.screenshot({ path: `${SHOTS}setup-frame-type.png` })
+  } finally {
+    await app.close()
+  }
+})

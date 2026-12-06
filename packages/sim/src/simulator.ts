@@ -309,7 +309,27 @@ function written(p: SimParam, value: TypedParamValue): SimParam {
 }
 
 /**
- * ArduPilot Copter-like parameters: the Drone Configurator's fixtures' twelve first, in the order the tests rely on, then more.
+ * A Copter's parameters of the Flight Modes page (the six modes of the switch on channel 5, Simple and Super Simple off) and of
+ * the Frame Type page (a quad in X), after the others so that the indexes the tests rely on hold.
+ *
+ * @returns the parameters
+ */
+function modeAndFrameParams(): SimParam[] {
+  const i8 = (id: string, value: number): SimParam => ({ id, value: TypedParamValue.int(value, MavParamType.INT8) })
+
+  return [
+    ...[0, 2, 5, 6, 16, 3].map((mode, i) => i8(`FLTMODE${i + 1}`, mode)),
+    i8('FLTMODE_CH', 5),
+    i8('SIMPLE', 0),
+    i8('SUPER_SIMPLE', 0),
+    i8('FRAME_CLASS', 1),
+    i8('FRAME_TYPE', 1),
+  ]
+}
+
+/**
+ * ArduPilot Copter-like parameters: the Drone Configurator's fixtures' twelve first, in the order the tests rely on, then more
+ * of a Copter's, for the Setup pages (the fence, the failsafes, the battery monitor, the roll rate, the flight modes, the frame).
  *
  * @returns the parameters
  */
@@ -330,7 +350,6 @@ export function defaultSimParams(): SimParam[] {
     { id: 'SERIAL0_BAUD', value: TypedParamValue.int(115, i32) },
     { id: 'SYSID_THISMAV', value: TypedParamValue.int(1, MavParamType.INT16) },
     { id: 'WPNAV_SPEED', value: TypedParamValue.real(1000.0, r32) },
-    // More of a Copter's, for the Setup pages (the fence, the failsafes, the battery monitor, the roll rate).
     { id: 'ATC_ANG_RLL_P', value: TypedParamValue.real(4.5, r32) },
     { id: 'ATC_RAT_RLL_D', value: TypedParamValue.real(0.0036, r32) },
     { id: 'ATC_RAT_RLL_I', value: TypedParamValue.real(0.135, r32) },
@@ -343,6 +362,7 @@ export function defaultSimParams(): SimParam[] {
     { id: 'FENCE_TYPE', value: TypedParamValue.int(7, MavParamType.INT8) },
     { id: 'FS_GCS_ENABLE', value: TypedParamValue.int(0, MavParamType.INT8) },
     { id: 'FS_THR_VALUE', value: TypedParamValue.int(975, MavParamType.INT16) },
+    ...modeAndFrameParams(),
   ]
 }
 
@@ -595,7 +615,7 @@ export class SimulatedAutopilot {
    * (off: nothing).
    */
   rc: number[] = [1500, 1500, 1000, 1500, 1000, 1000, 1000, 1000]
-  /** Whether RC_CHANNELS is sent at each tick. */
+  /** Whether RC_CHANNELS is sent at each tick: a REQUEST_DATA_STREAM for RC_CHANNELS or ALL turns it on (and off). */
   rcStream = false
   /**
    * RC_CHANNELS_OVERRIDE as ArduPilot takes it (the sender's system id, RC_OVERRIDE_TIME, release): see simrc.ts. With an
@@ -1150,7 +1170,8 @@ export class SimulatedAutopilot {
   }
 
   /**
-   * Starts or stops the position and flight streams, for a request of POSITION, EXTRA2 or ALL.
+   * Starts or stops the position and flight streams, for a request of POSITION, EXTRA2 or ALL, and RC_CHANNELS for one of
+   * RC_CHANNELS or ALL.
    *
    * @param stream the stream asked for
    * @param start whether to start it
@@ -1159,6 +1180,9 @@ export class SimulatedAutopilot {
     if ([MavDataStream.ALL, MavDataStream.POSITION, MavDataStream.EXTRA2].includes(stream)) {
       this.positionStream = start
       this.flightStream = start
+    }
+    if ([MavDataStream.ALL, MavDataStream.RC_CHANNELS].includes(stream)) {
+      this.rcStream = start
     }
   }
 

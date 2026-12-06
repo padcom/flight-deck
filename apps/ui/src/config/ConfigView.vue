@@ -17,7 +17,8 @@
       </div>
     </SearchNav>
     <div v-if="shown !== undefined" class="shown" :data-page="shown.id">
-      <ConfigPage v-if="described !== undefined" :page="described" :title="titleOf(shown)" />
+      <component :is="screen.component" v-if="screen !== undefined && ready" v-bind="screen.props" :title="titleOf(shown)" />
+      <ConfigPage v-else-if="screen === undefined && described !== undefined" :page="described" :title="titleOf(shown)" />
       <EmptyState
         v-else
         class="empty"
@@ -32,7 +33,8 @@
 // Setup or Config (Mission Planner's Initial Setup and Config/Tuning): the tree of its pages on the left (specs/pages.json, the
 // pages the connected vehicle is shown, under a search), with the state of the parameter list over them and the command that
 // downloads it; the page chosen on the right. Choosing a page is the `nav.page` command. A page whose screen has parameter fields
-// (its spec, specs/config) is a ConfigPage; any other says it is not here yet, naming MP's screen, so the tree is complete.
+// (its spec, specs/config) is a ConfigPage, one that MP builds in code has a screen of its own (screens.ts); any other says it
+// is not here yet, naming MP's screen, so the tree is complete.
 import type { ParamsState } from '@flight-deck/contract'
 import { EmptyState, ProgressBar, SearchNav } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
@@ -43,6 +45,7 @@ import { useVehicle } from '../backend/vehicle'
 import ConfigPage from './ConfigPage.vue'
 import { describePage, paramsOf } from './descriptor'
 import { type PageEntry, type View, navTree, shownPages, titleKey } from './pages'
+import { screenOf } from './screens'
 import { paramSpecOf } from './specs'
 
 const props = defineProps<{
@@ -72,6 +75,7 @@ const pages = computed(() => shownPages(props.view, {
 }))
 const shown = computed(() => pages.value.find(page => page.id === props.page) ?? pages.value[0])
 const tree = computed(() => navTree(pages.value, page => titleOf(page)))
+const screen = computed(() => (shown.value === undefined ? undefined : screenOf(shown.value.id)))
 const spec = computed(() => (shown.value === undefined ? undefined : paramSpecOf(shown.value.screen)))
 const described = computed(() => {
   const page = spec.value === undefined ? undefined : describePage(spec.value, name => params.has(name))
@@ -79,13 +83,15 @@ const described = computed(() => {
   return page !== undefined && paramsOf(page).length > 0 ? page : undefined
 })
 
+const ready = computed(() => params.state.value.kind === 'ready')
+
 /** What a page without a form says: not here yet, or (a parameter page) no parameters of this vehicle, or not downloaded. */
 const emptyWords = computed(() => {
-  if (spec.value === undefined) {
+  if (spec.value === undefined && screen.value === undefined) {
     return { title: 'setup.notHere.title', help: 'setup.notHere.help' }
   }
 
-  return params.state.value.kind === 'ready'
+  return ready.value
     ? { title: 'setup.noParams.title', help: 'setup.noParams.help' }
     : { title: 'setup.empty.title', help: 'setup.empty.help' }
 })

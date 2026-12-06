@@ -1,6 +1,6 @@
 // The catalogue: every command registered once, and what the asking dialogs start from.
 import { expect, it } from 'vitest'
-import { prefillOf } from './index'
+import { choicesOf, prefillOf } from './index'
 import { testContext, testRegistry } from './testing'
 
 it('registers every user action of Flight Data, Setup and Config', () => {
@@ -11,6 +11,7 @@ it('registers every user action of Flight Data, Setup and Config', () => {
     'link.connect-sim',
     'link.connect.ask',
     'link.disconnect',
+    'link.ports',
     'nav.config',
     'nav.flight',
     'nav.page',
@@ -30,6 +31,22 @@ it('starts the dialogs from the values used last time, over the defaults', () =>
   const takeoff = registry.get('vehicle.takeoff')!
   expect(prefillOf(takeoff, {})).toEqual({ altitude: 10 })
   expect(prefillOf(takeoff, { altitude: 30 })).toEqual({ altitude: 30 })
-  expect(prefillOf(registry.get('link.connect')!, {})).toEqual({ kind: 'udp', host: '127.0.0.1', port: 14_550 })
+  expect(prefillOf(registry.get('link.connect')!, {})).toEqual({ kind: 'udp', host: '0.0.0.0', port: 14_550, baud: 115_200 })
   expect(prefillOf(registry.get('link.disconnect')!, {})).toEqual({})
+})
+
+it('starts a serial port that is gone from the first one there is, and keeps one that is there', () => {
+  const connect = testRegistry(testContext()).registry.get('link.connect')!
+  const choices = { path: [{ value: '/dev/cu.usbmodem1', label: '' }, { value: '/dev/cu.usbmodem2', label: '' }] }
+  expect(prefillOf(connect, { kind: 'serial', path: '/dev/cu.gone' }, choices)).toMatchObject({ path: '/dev/cu.usbmodem1' })
+  expect(prefillOf(connect, { kind: 'serial', path: '/dev/cu.usbmodem2' }, choices)).toMatchObject({ path: '/dev/cu.usbmodem2' })
+  expect(prefillOf(connect, { kind: 'serial', path: '/dev/ttyS9' }, { path: [] })).toMatchObject({ path: '/dev/ttyS9' })
+})
+
+it('offers choices only to the dialogs that have them', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  expect(choicesOf(registry.get('vehicle.takeoff')!, ctx)).toEqual({})
+  ctx.serialPorts.value = [{ path: '/dev/cu.usbmodem1' }]
+  await expect(choicesOf(registry.get('link.connect')!, ctx)).resolves.toMatchObject({ path: [{ value: '/dev/cu.usbmodem1' }] })
 })

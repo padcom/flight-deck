@@ -10,7 +10,7 @@
         <template v-else>
           <label class="command-arg-label" :for="field.id">{{ field.label }}</label>
           <Select
-            v-if="field.spec.type === 'enum'"
+            v-if="field.spec.type === 'enum' || field.options.length > 0"
             :id="field.id"
             v-model="values[field.name] as string"
             :options="field.options"
@@ -42,7 +42,8 @@
 
 <script setup lang="ts">
 // The dialog of an asking command (the registry's `ask`, docs/ELECTRON-UI.md "a pair"): a form made from the real command's
-// argument schema (a number or a string in a text field, a boolean as a tick box, an enumeration as a list), prefilled, checked
+// argument schema (a number or a string in a text field, or a list when the app gives its choices as the dialog opens; a boolean
+// as a tick box, an enumeration as a list), prefilled, checked
 // with the registry's own checks (argsForm.ts) and, when they pass, answered with the arguments. Its OK is the confirmation:
 // for a dangerous command it is held, so Enter alone never confirms. Problems are shown once OK has been tried.
 import type { ArgSpec, Args, Command } from '@flight-deck/commands'
@@ -50,14 +51,17 @@ import { Button, Checkbox, Dialog, HOLD_MS, HoldButton, IGNORE_MS, Select, TextI
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type FieldValues, argsOf, fieldProblems, initialFields } from '../argsForm'
+import type { ArgChoices } from '../dialogs'
 import { useCommands } from '../host'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   /** The real command, whose arguments are asked for. */
   command: Command<unknown>
   /** The values the form starts from. */
   prefill: Args
-}>()
+  /** What arguments may be chosen from (none: they are typed). */
+  choices?: ArgChoices
+}>(), { choices: () => ({}) })
 
 const emit = defineEmits<{
   /** The arguments, or null when the user cancelled. */
@@ -96,13 +100,30 @@ function labelOf(spec: ArgSpec): string {
 }
 
 /**
- * The choices of an argument: an enumeration's options by index, in the app's words.
+ * The choices the app gave for an argument, with the value it starts from when that isn't one of them (it stays choosable).
  *
+ * @param name the argument's name
+ * @returns the choices (none: the argument is typed)
+ */
+function givenOf(name: string): { value: string, label: string }[] {
+  const given = Object.hasOwn(props.choices, name) ? props.choices[name]! : []
+  const start = String(initial()[name])
+  const kept = given.length === 0 || given.some(choice => choice.value === start)
+
+  return kept ? [...given] : [{ value: start, label: start }, ...given]
+}
+
+/**
+ * The choices of an argument: an enumeration's options by index, in the app's words; else those the app gave.
+ *
+ * @param name the argument's name
  * @param spec the argument
  * @returns the choices (none for an argument that has none)
  */
-function optionsOf(spec: ArgSpec): { value: string, label: string }[] {
-  return spec.type === 'enum' ? spec.options.map((option, at) => ({ value: String(at), label: host.say(option.labelKey) })) : []
+function optionsOf(name: string, spec: ArgSpec): { value: string, label: string }[] {
+  return spec.type === 'enum'
+    ? spec.options.map((option, at) => ({ value: String(at), label: host.say(option.labelKey) }))
+    : givenOf(name)
 }
 
 const fields = computed(() => Object.entries(schema.value).map(([name, spec]) => {
@@ -113,7 +134,7 @@ const fields = computed(() => Object.entries(schema.value).map(([name, spec]) =>
     spec,
     id: `${uid}-${name}`,
     label: labelOf(spec),
-    options: optionsOf(spec),
+    options: optionsOf(name, spec),
     problem: problem === undefined ? null : host.say(problem.key, problem.params),
     problemId: problem === undefined ? undefined : `${uid}-${name}-problem`,
   }

@@ -14,6 +14,7 @@ const FLYING: VehicleState = {
   battery: { voltage: 12.4, current: 10, remaining: 80, at: 1000 },
   gps: { fix: 3, satellites: 14, hdop: 0.8, at: 1000 },
   home: { lat: 52.2297, lon: 21.0112, alt: 110, at: 100 },
+  rc: null,
 }
 
 it('makes the HUD\'s input with the age of each group', () => {
@@ -71,6 +72,8 @@ it('names the link and its target', () => {
   expect(linkKey({ kind: 'failed', target: { kind: 'tcp', host: 'h', port: 1 }, error: 'x' })).toBe('flight.link.failed')
   expect(targetText({ kind: 'udp', port: 14_550 })).toBe('UDP :14550')
   expect(targetText({ kind: 'tcp', host: 'sitl', port: 5760 })).toBe('TCP sitl:5760')
+  expect(targetText({ kind: 'udpout', host: '192.168.4.1', port: 14_550 })).toBe('UDP → 192.168.4.1:14550')
+  expect(targetText({ kind: 'serial', path: '/dev/cu.usbmodem1101', baud: 115_200 })).toBe('/dev/cu.usbmodem1101 @ 115200')
   expect(linkParams({ kind: 'disconnected' })).toEqual({})
   expect(linkParams({ kind: 'connected', target: { kind: 'sim' }, system: 1 })).toEqual({ target: '', system: 1 })
   expect(linkParams({ kind: 'failed', target: { kind: 'udp', port: 1, host: 'a' }, error: 'gone' }))

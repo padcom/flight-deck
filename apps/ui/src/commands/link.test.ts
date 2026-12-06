@@ -1,6 +1,6 @@
 // The link's commands: connect to the simulator, connect to a target given (a pair), disconnect.
 import { expect, it } from 'vitest'
-import { targetOf } from './link'
+import { connectChoices, targetOf } from './link'
 import { testContext, testRegistry } from './testing'
 
 it('connects to the simulator', async () => {
@@ -36,6 +36,54 @@ it('makes the target from the arguments', () => {
   expect(targetOf({ kind: 'udp', host: 'x' })).toBeNull()
 })
 
+it('makes UDP out and serial targets from the arguments', () => {
+  expect(targetOf({ kind: 'udpout', host: '192.168.4.1', port: 14_550 }))
+    .toEqual({ kind: 'udpout', host: '192.168.4.1', port: 14_550 })
+  expect(targetOf({ kind: 'udpout', port: 14_550 })).toBeNull()
+  expect(targetOf({ kind: 'serial', path: ' /dev/cu.usbmodem1101 ', baud: 115_200, host: '0.0.0.0', port: 14_550 }))
+    .toEqual({ kind: 'serial', path: '/dev/cu.usbmodem1101', baud: 115_200 })
+  expect(targetOf({ kind: 'serial', path: '/dev/ttyUSB0' })).toBeNull()
+  expect(targetOf({ kind: 'serial', baud: 57_600 })).toBeNull()
+})
+
+it('connects to a serial port given', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  await registry.invoke('link.connect', { kind: 'serial', path: 'COM3', baud: 57_600 })
+  expect(ctx.calls).toEqual([{ name: 'connect', param: { kind: 'serial', path: 'COM3', baud: 57_600 } }])
+  await expect(registry.invoke('link.connect', { kind: 'serial', path: 'COM3' }))
+    .resolves.toEqual({ status: 'disabled', reasonKey: 'flight.reason.targetIncomplete' })
+})
+
+it('offers the serial ports there are and the usual baud rates', async () => {
+  const ctx = testContext()
+  ctx.serialPorts.value = [{ path: '/dev/cu.usbmodem1101', manufacturer: 'ArduPilot' }, { path: '/dev/cu.usbserial-1' }]
+  const choices = await connectChoices(ctx)
+  expect(choices.path).toEqual([
+    { value: '/dev/cu.usbmodem1101', label: '/dev/cu.usbmodem1101 (ArduPilot)' },
+    { value: '/dev/cu.usbserial-1', label: '/dev/cu.usbserial-1' },
+  ])
+  expect(choices.baud?.map(choice => choice.value)).toEqual(expect.arrayContaining(['57600', '115200', '921600']))
+})
+
+it('offers no serial ports when the backend can\'t list them', async () => {
+  const ctx = testContext()
+  ctx.vehicle.ports = () => Promise.reject(new Error('no binding'))
+  await expect(connectChoices(ctx)).resolves.toMatchObject({ path: [] })
+})
+
+it('lists the serial ports in a toast, or says there are none', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  await registry.invoke('link.ports')
+  ctx.serialPorts.value = [{ path: 'COM3', manufacturer: 'Holybro' }, { path: 'COM4' }]
+  await expect(registry.invoke('link.ports')).resolves.toMatchObject({ status: 'done', value: ctx.serialPorts.value })
+  expect(ctx.pushed).toEqual([
+    { id: 'link-ports', severity: 'info', text: 'flight.toast.noPorts' },
+    { id: 'link-ports', severity: 'info', text: 'flight.toast.ports {"ports":"COM3 (Holybro), COM4"}' },
+  ])
+})
+
 it('connects to a target given, and refuses one that is incomplete', async () => {
   const ctx = testContext()
   const { registry } = testRegistry(ctx)
@@ -43,7 +91,7 @@ it('connects to a target given, and refuses one that is incomplete', async () =>
   expect(ctx.calls).toEqual([{ name: 'connect', param: { kind: 'tcp', host: 'sitl', port: 5760 } }])
   await expect(registry.invoke('link.connect', { kind: 'tcp', port: 5760 }))
     .resolves.toEqual({ status: 'disabled', reasonKey: 'flight.reason.targetIncomplete' })
-  await expect(registry.invoke('link.connect', { kind: 'serial' })).resolves.toMatchObject({ status: 'invalid' })
+  await expect(registry.invoke('link.connect', { kind: 'pigeon' })).resolves.toMatchObject({ status: 'invalid' })
 })
 
 it('lists the asking connect command, not the real one', () => {

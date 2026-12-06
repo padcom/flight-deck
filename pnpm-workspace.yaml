@@ -4,10 +4,12 @@ packages:
   - tools/*
 
 # Install scripts of dependencies are denied unless listed here: Electron downloads its binary in one,
-# esbuild checks its own.
+# esbuild checks its own. @serialport/bindings-cpp's would compile its native binding when no prebuilt one fits: it ships
+# N-API prebuilds for macOS, Linux and Windows (x64 and arm64), loaded at run time by node-gyp-build, so it needn't run.
 allowBuilds:
   electron: true
   esbuild: true
+  '@serialport/bindings-cpp': false
 
 # @padcom/eslint-config-typescript imports @padcom/eslint-config-javascript without declaring it.
 packageExtensions:

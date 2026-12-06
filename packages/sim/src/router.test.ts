@@ -353,7 +353,7 @@ it('serves two vehicles on one connection, each reached by its own link', async 
   expect(t.tapA.writes).toBe(toA)
 
   const listA = await new ParamList(t.gcs, vehicle(1), ParamEncoding.CCast, FAST).run()
-  expect(`${listA.count} ${listA.complete} ${listA.params[0]!.id}`).toBe('24 true ARMING_CHECK')
+  expect(`${listA.count} ${listA.complete} ${listA.params[0]!.id}`).toBe('35 true ARMING_CHECK')
 
   // A write to one vehicle changes that vehicle and no other.
   const written = await new ParamWrite(t.gcs, vehicle(2), ParamEncoding.CCast, FAST)
@@ -414,7 +414,7 @@ it('serves one vehicle on two links, delivering once, and goes on when one is dr
   expect(t.seqs.length > before).toBe(true)
   expect(unique(t.seqs)).toBe(true)
   const list = await new ParamList(t.gcs, vehicle(1), ParamEncoding.CCast, FAST).run()
-  expect(`${list.count} ${list.complete}`).toBe('24 true')
+  expect(`${list.count} ${list.complete}`).toBe('35 true')
   t.sim.stop()
   t.gcs.close()
 })

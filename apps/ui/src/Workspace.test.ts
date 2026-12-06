@@ -20,10 +20,11 @@ afterEach(() => {
 
 /** The requests of a backend that has nothing to say: no link, no state, no messages, no parameters. */
 const IDLE: Pick<Handlers<Requests>,
-  'link.disconnect' | 'link.state' | 'vehicle.state' | 'vehicle.messages'
+  'link.disconnect' | 'link.state' | 'link.ports' | 'vehicle.state' | 'vehicle.messages'
   | 'params.download' | 'params.state' | 'params.list' | 'params.set' | 'params.metadata'> = {
   'link.disconnect': () => ({ kind: 'disconnected' }),
   'link.state': () => ({ kind: 'disconnected' }),
+  'link.ports': () => [],
   'vehicle.state': () => unknownVehicle(),
   'vehicle.messages': () => [],
   'params.download': () => ({ kind: 'none' }),
@@ -134,7 +135,20 @@ it('asks for the target when connecting to a vehicle, prefilled, and connects to
   expect(wrapper.find<HTMLInputElement>('[data-arg="port"] input').element.value).toBe('14550')
   await wrapper.find('form').trigger('submit')
   await flushPromises()
-  expect(asked).toEqual([{ method: 'link.connect', params: { kind: 'udp', port: 14_550, host: '127.0.0.1' } }])
+  expect(asked).toEqual([{ method: 'link.connect', params: { kind: 'udp', port: 14_550, host: '0.0.0.0' } }])
+})
+
+it('offers the serial ports the backend lists when connecting, and connects to the one chosen at its baud rate', async () => {
+  const { wrapper, asked } = setup({ 'link.ports': () => [{ path: '/dev/cu.usbmodem1101', manufacturer: 'ArduPilot' }] })
+  await flushPromises()
+  await wrapper.find('[data-command-button="link.connect.ask"]').trigger('click')
+  await flushPromises()
+  expect(wrapper.findAll('[data-arg="path"] option').map(o => o.text())).toEqual(['/dev/cu.usbmodem1101 (ArduPilot)'])
+  await wrapper.find('[data-arg="kind"] select').setValue('1')
+  await wrapper.find('[data-arg="baud"] select').setValue('57600')
+  await wrapper.find('form').trigger('submit')
+  await flushPromises()
+  expect(asked).toEqual([{ method: 'link.connect', params: { kind: 'serial', path: '/dev/cu.usbmodem1101', baud: 57_600 } }])
 })
 
 /**

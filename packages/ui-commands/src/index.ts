@@ -13,7 +13,9 @@ export { type RunCommand, type RunFrom, useCommandRunner } from './useCommandRun
 export { useCommandKeys } from './useCommandKeys'
 
 // The registry's questions: a confirmation and an asking command's dialog.
-export { type CommandDialogState, type CommandDialogsOptions, type DialogRequest, createCommandDialogs } from './dialogs'
+export {
+  type ArgChoices, type CommandDialogState, type CommandDialogsOptions, type DialogRequest, createCommandDialogs,
+} from './dialogs'
 
 export { type FieldProblem, type FieldValue, type FieldValues, argsOf, fieldProblems, initialFields } from './argsForm'
 

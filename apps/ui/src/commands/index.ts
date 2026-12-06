@@ -1,10 +1,10 @@
 // The catalogue of the app's commands (docs/ELECTRON-UI.md, "Commands"): every user action, one file per area, registered in
 // one registry. The real command of a pair is registered with its asking command (`<id>.ask`), which opens its dialog.
 import type { Args, Command, CommandRegistry } from '@flight-deck/commands'
-import type { PaletteToggle } from '@flight-deck/ui-commands'
+import type { ArgChoices, PaletteToggle } from '@flight-deck/ui-commands'
 import { appCommands } from './app'
 import type { FlightContext } from './context'
-import { CONNECT_DEFAULTS, linkCommands } from './link'
+import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
 import { navCommands } from './nav'
 import { paramCommands } from './params'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
@@ -36,13 +36,52 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
 }
 
+/** What an asking dialog's arguments may be chosen from, by command: known as it opens (the serial ports there are now). */
+const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoices>>> = {
+  'link.connect': connectChoices,
+}
+
 /**
- * The values an asking dialog starts from: the ones used last time, over the defaults.
+ * What an asking dialog's arguments may be chosen from.
+ *
+ * @param command the real command
+ * @param ctx the context
+ * @returns the choices by argument (none for most commands)
+ */
+export function choicesOf(command: Command<FlightContext>, ctx: FlightContext): ArgChoices | Promise<ArgChoices> {
+  return CHOICES[command.id]?.(ctx) ?? {}
+}
+
+/**
+ * The text arguments whose value is not among their choices (a serial port used last time, unplugged since): they start
+ * from the first choice instead.
+ *
+ * @param command the real command
+ * @param values the values so far
+ * @param choices what the arguments may be chosen from
+ * @returns the values that change
+ */
+function chosen(command: Command<FlightContext>, values: Args, choices: ArgChoices): Args {
+  const texts = Object.entries(choices).filter(([name]) => command.args?.[name]?.type === 'string')
+
+  return Object.fromEntries(texts.flatMap(([name, options]) => {
+    const among = options.length === 0 || options.some(option => option.value === values[name])
+
+    return among ? [] : [[name, options[0]!.value]]
+  }))
+}
+
+/**
+ * The values an asking dialog starts from: the ones used last time, over the defaults; a text argument not among its
+ * choices starts from the first one.
  *
  * @param command the real command
  * @param last the values used last time
+ * @param choices what the arguments may be chosen from
  * @returns the values
  */
-export function prefillOf(command: Command<FlightContext>, last: Args): Args {
-  return { ...DEFAULTS[command.id], ...last }
+export function prefillOf(command: Command<FlightContext>, last: Args, choices: ArgChoices = {}): Args {
+  const values = { ...DEFAULTS[command.id], ...last }
+
+  return { ...values, ...chosen(command, values, choices) }
 }

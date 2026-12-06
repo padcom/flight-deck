@@ -141,3 +141,24 @@ it('asks for a hold when the question says so, and says it must be held when it 
   expect(wrapper.find('[role="status"]').text()).toBe('Press and hold the button until it fills.')
   expect(dialogs.current.value?.kind).toBe('confirm')
 })
+
+it('offers the app\'s choices as a list, keeps the value it starts from, and runs the command with the one chosen', async () => {
+  ran.length = 0
+  const base = fixture()
+  const dialogs = createCommandDialogs<Ctx>({
+    prefill: () => ({ altitude: 15 }),
+    choices: () => Promise.resolve({ altitude: [{ value: '30', label: '30 m' }, { value: '60', label: '60 m' }] }),
+  })
+  const registry = new CommandRegistry<Ctx>({ context: () => base.ctx, confirm: dialogs.confirm, ask: dialogs.ask })
+  registry.registerPair(takeoff('takeoff', false))
+  const wrapper = mountWith(CommandDialogs, { ...base, host: { ...base.host, registry } }, { props: { dialogs } })
+  mounted.push(wrapper)
+  const result = registry.invoke('takeoff.ask')
+  await flushPromises()
+  expect(wrapper.findAll('[data-arg="altitude"] option').map(o => o.text())).toEqual(['15', '30 m', '60 m'])
+  expect(wrapper.find<HTMLSelectElement>('[data-arg="altitude"] select').element.value).toBe('15')
+  await wrapper.find('[data-arg="altitude"] select').setValue('60')
+  await wrapper.find('form').trigger('submit')
+  await expect(result).resolves.toMatchObject({ status: 'done' })
+  expect(ran).toEqual([{ altitude: 60, north: false, kind: 'a' }])
+})
