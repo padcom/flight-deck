@@ -1,8 +1,9 @@
 <template>
   <div class="workspace">
     <ConnectionBar :info="info" />
-    <FlightData v-if="screen === 'flight'" />
-    <ConfigView v-else :key="screen" :view="screen" :page="page" />
+    <!-- Kept while another screen is shown: its panels may be in windows of their own. -->
+    <FlightData v-show="screen === 'flight'" />
+    <ConfigView v-if="screen !== 'flight'" :key="screen" :view="screen" :page="page" />
   </div>
   <CommandPalette />
   <CommandKeys :scopes="scopes" />
@@ -37,6 +38,7 @@ import { PARAM_LIST, createParamListState } from './config/paramList'
 import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import FlightData from './flight/FlightData.vue'
+import { DOCK, createDockState } from './flight/dock'
 
 const props = defineProps<{
   /** The backend client. */
@@ -86,8 +88,10 @@ const screen = ref<Screen>('flight')
 const page = ref<string | null>(null)
 const paramList = createParamListState(localStorage)
 provide(PARAM_LIST, paramList)
+const dock = createDockState(localStorage)
+provide(DOCK, dock)
 const context: FlightContext = {
-  vehicle, params, calibration, paramList, files: browserFiles(document), screen, page, toasts: useToasts(), say,
+  vehicle, params, calibration, paramList, dock, files: browserFiles(document), screen, page, toasts: useToasts(), say,
 }
 // The keys of the parameter list work while it is shown.
 const scopes = computed(() => (paramList.panes.value === null ? [] : [PARAMS_SCOPE]))

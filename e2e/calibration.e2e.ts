@@ -19,11 +19,14 @@ async function runHeld(window: Page, words: string): Promise<void> {
   await expect(hold).toBeVisible()
   // The hold ignores a press in its first moments (a press meant for what was under it).
   await window.waitForTimeout(600)
-  await hold.hover()
-  await window.mouse.down()
-  await window.waitForTimeout(1600)
-  await window.mouse.up()
-  await expect(window.locator('.command-confirm')).toHaveCount(0)
+  // Another test's window opening over this one ends the hold, as it should: then it is held again.
+  await expect(async () => {
+    await hold.hover({ timeout: 1000 })
+    await window.mouse.down()
+    await window.waitForTimeout(1600)
+    await window.mouse.up()
+    await expect(window.locator('.command-confirm')).toHaveCount(0, { timeout: 1000 })
+  }).toPass({ timeout: 12_000 })
 }
 
 /**

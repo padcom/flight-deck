@@ -10,6 +10,7 @@ import type { ParamStore } from '../backend/params'
 import type { VehicleStore } from '../backend/vehicle'
 import type { ParamListState } from '../config/paramList'
 import type { FileAccess } from '../files'
+import type { DockState } from '../flight/dock'
 
 /** The screens of the workspace, in Mission Planner's order: Flight Data, Setup (MP's Initial Setup), Config (Config/Tuning). */
 export type Screen = 'flight' | 'setup' | 'config'
@@ -26,6 +27,8 @@ export interface FlightContext {
   readonly paramList: ParamListState
   /** The files the user saves and opens. */
   readonly files: FileAccess
+  /** Flight Data's docking layout. */
+  readonly dock: DockState
   /** The screen shown. */
   readonly screen: Ref<Screen>
   /** The Setup or Config page chosen last (config/pages.ts), or null for none yet. */

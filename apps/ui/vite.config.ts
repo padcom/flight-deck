@@ -58,7 +58,13 @@ export default defineConfig({
     __INTLIFY_PROD_DEVTOOLS__: 'false',
     __VUE_OPTIONS_API__: 'false',
   },
-  build: { cssCodeSplit: false },
+  build: {
+    cssCodeSplit: false,
+    // The app's page, and the empty one a panel's own window opens (docking).
+    rolldownOptions: {
+      input: ['index.html', 'popout.html'].map(page => fileURLToPath(new URL(page, import.meta.url))),
+    },
+  },
   test: {
     name: 'ui',
     environment: 'jsdom',

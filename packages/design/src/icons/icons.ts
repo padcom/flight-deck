@@ -26,6 +26,9 @@ export const ICONS = {
   // A closed lock (a signed link) and an open one.
   'lock': 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2',
   'unlock': 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 6.8-1.2M12 15v2',
+  // A panel put in a window of its own, and put back.
+  'pop-out': 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  'dock-back': 'M20 4l-9 9M11 6v7h7M18 16v4H4V6h3',
   'trash': 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6',
   // The rail's icons, as the design draws them.
   'grid': 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',

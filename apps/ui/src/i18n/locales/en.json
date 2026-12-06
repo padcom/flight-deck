@@ -17,8 +17,6 @@
     "unavailable": "The parameter descriptions could not be downloaded, and none are kept on this computer. Check the internet connection, then try again."
   },
   "flight": {
-    "resizeMap": "Resize the map",
-    "resizeHud": "Resize the HUD",
     "map": "Map",
     "link": {
       "disconnected": "Not connected",
@@ -36,7 +34,8 @@
     "toast": {
       "connectFailed": "Could not connect: {error}. Check the address and that the vehicle is on, then try again.",
       "ports": "Serial ports: {ports}",
-      "noPorts": "No serial ports found. Plug in the flight controller or the telemetry radio, then try again."
+      "noPorts": "No serial ports found. Plug in the flight controller or the telemetry radio, then try again.",
+      "popOutFailed": "The window did not open. The panel stays where it is."
     },
     "reason": {
       "connecting": "Wait for the connection being made.",
@@ -45,7 +44,10 @@
       "armed": "The motors are armed already.",
       "disarmed": "The motors are not armed. Arm them first.",
       "notGuided": "Switch to GUIDED first.",
-      "unknownVehicle": "No vehicle {system} is heard on this link."
+      "unknownVehicle": "No vehicle {system} is heard on this link.",
+      "notShown": "Go to Flight Data first.",
+      "isOut": "The panel is in a window of its own.",
+      "notOut": "The panel is not in a window of its own."
     },
     "hud": {
       "label": "HUD",
@@ -95,6 +97,11 @@
       "label": "Vehicle",
       "option": "Vehicle {system}",
       "lost": "Vehicle {system} (not heard)"
+    },
+    "panel": {
+      "map": "Map",
+      "hud": "HUD",
+      "tabs": "Flight information"
     }
   },
   "cmd": {
@@ -104,7 +111,8 @@
       "vehicle": "Vehicle",
       "nav": "Screens",
       "params": "Parameters",
-      "calibration": "Calibration"
+      "calibration": "Calibration",
+      "view": "Layout"
     },
     "app": {
       "palette": "Show the command palette",
@@ -216,6 +224,23 @@
         "cancel": "Cancel the radio calibration",
         "cancelButton": "Cancel"
       }
+    },
+    "view": {
+      "panelArg": "Panel",
+      "changeArg": "Change",
+      "change": {
+        "wider": "wider",
+        "narrower": "narrower",
+        "taller": "taller",
+        "shorter": "shorter"
+      },
+      "popOut": "Open in its own window",
+      "popOutOf": "Open in its own window: {panel}",
+      "dock": "Put back in the main window",
+      "dockOf": "Put back in the main window: {panel}",
+      "resize": "Resize a panel",
+      "resizeOf": "Resize: {panel} {change}",
+      "reset": "Reset Flight Data's layout"
     }
   },
   "params": {

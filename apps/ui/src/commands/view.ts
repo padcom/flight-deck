@@ -1,0 +1,131 @@
+// The commands of Flight Data's docking layout: put a panel in a window of its own and back, make one larger or smaller (the
+// keyboard's way to do what dragging the bars does), and put every panel back where Mission Planner has it.
+import { type ArgsSchema, type Availability, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
+import { DOCK_RESIZES, type DockResize } from '@flight-deck/design'
+import { type DockHandle, FLIGHT_PANELS } from '../flight/dock'
+import { type Check, type FlightContext, allOf } from './context'
+
+/** The group of the layout's commands. */
+const GROUP = 'cmd.group.view'
+
+/** The argument that names a panel. */
+const PANEL_ARGS = {
+  panel: {
+    type: 'enum',
+    labelKey: 'cmd.view.panelArg',
+    options: FLIGHT_PANELS.map(panel => ({ value: panel, labelKey: `flight.panel.${panel}` })),
+  },
+} as const satisfies ArgsSchema
+
+/** The arguments of `view.resize`. */
+const RESIZE_ARGS: ArgsSchema = {
+  ...PANEL_ARGS,
+  change: {
+    type: 'enum',
+    labelKey: 'cmd.view.changeArg',
+    options: DOCK_RESIZES.map(change => ({ value: change, labelKey: `cmd.view.change.${change}` })),
+  },
+}
+
+/**
+ * The layout is on the screen.
+ *
+ * @param ctx the context
+ * @returns the availability
+ */
+const shown: Check = ctx => (ctx.dock.handle.value !== null && ctx.screen.value === 'flight'
+  ? ENABLED
+  : disabled('flight.reason.notShown'))
+
+/**
+ * Whether a panel is in a window of its own.
+ *
+ * @param ctx the context
+ * @param panel the panel
+ * @returns true when it is
+ */
+const isOut = (ctx: FlightContext, panel: unknown): boolean => ctx.dock.handle.value?.poppedOut.includes(String(panel)) === true
+
+/**
+ * Whether a panel can be put in a window of its own, or resized: the layout is shown, and it is in it.
+ *
+ * @param ctx the context
+ * @param panel the panel
+ * @returns the availability
+ */
+function docked(ctx: FlightContext, panel: unknown): Availability {
+  return allOf(ctx, [shown, () => (isOut(ctx, panel) ? disabled('flight.reason.isOut') : ENABLED)])
+}
+
+/**
+ * The palette's rows of a command of a panel: one per panel.
+ *
+ * @param id the command
+ * @returns the rows, of a context
+ */
+function panelEntries(id: string): (ctx: FlightContext) => Entry[] {
+  return ctx => FLIGHT_PANELS.map(panel => ({
+    id, args: { panel }, label: ctx.say(`cmd.${id}Of`, { panel: ctx.say(`flight.panel.${panel}`) }),
+  }))
+}
+
+/**
+ * The palette's rows of `view.resize`: one per panel and change.
+ *
+ * @param ctx the context
+ * @returns the rows
+ */
+function resizeEntries(ctx: FlightContext): Entry[] {
+  const label = (panel: string, change: string): string => ctx.say('cmd.view.resizeOf', {
+    panel: ctx.say(`flight.panel.${panel}`), change: ctx.say(`cmd.view.change.${change}`),
+  })
+
+  return FLIGHT_PANELS.flatMap(panel => DOCK_RESIZES.map(change => ({
+    id: 'view.resize', args: { panel, change }, label: label(panel, change),
+  })))
+}
+
+/**
+ * Puts a panel in a window of its own, and tells the user when it could not be.
+ *
+ * @param ctx the context
+ * @param panel the panel
+ */
+async function popOut(ctx: FlightContext, panel: string): Promise<void> {
+  const opened = await ctx.dock.handle.value?.popOut(panel)
+  if (opened !== true) {
+    ctx.toasts.push({ id: 'view.popOutFailed', severity: 'error', text: ctx.say('flight.toast.popOutFailed') })
+  }
+}
+
+/**
+ * The layout's commands.
+ *
+ * @returns the commands
+ */
+export function viewCommands(): Command<FlightContext>[] {
+  const handle = (ctx: FlightContext): DockHandle | null => ctx.dock.handle.value
+
+  return [
+    {
+      id: 'view.popOut', labelKey: 'cmd.view.popOut', groupKey: GROUP, icon: 'pop-out', weight: 30, args: PANEL_ARGS,
+      entries: panelEntries('view.popOut'), isEnabled: (ctx, args) => docked(ctx, args.panel),
+      run: (ctx, args) => popOut(ctx, String(args.panel)),
+    },
+    {
+      id: 'view.dock', labelKey: 'cmd.view.dock', groupKey: GROUP, icon: 'dock-back', weight: 30, args: PANEL_ARGS,
+      entries: panelEntries('view.dock'),
+      isEnabled: (ctx, args) => (isOut(ctx, args.panel) ? ENABLED : disabled('flight.reason.notOut')),
+      run: (ctx, args) => handle(ctx)?.dockBack(String(args.panel)),
+    },
+    {
+      id: 'view.resize', labelKey: 'cmd.view.resize', groupKey: GROUP, weight: 20, args: RESIZE_ARGS, entries: resizeEntries,
+      isEnabled: (ctx, args) => docked(ctx, args.panel),
+      run: (ctx, args) => handle(ctx)?.resize(String(args.panel), args.change as DockResize),
+    },
+    {
+      id: 'view.reset', labelKey: 'cmd.view.reset', groupKey: GROUP, icon: 'refresh', weight: 30,
+      isEnabled: ctx => shown(ctx), run: ctx => handle(ctx)?.reset(),
+    },
+  ]
+}

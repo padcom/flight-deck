@@ -57,6 +57,11 @@ export { default as SplitPane } from './components/surfaces/SplitPane.vue'
 
 export { default as StatCell } from './components/surfaces/StatCell.vue'
 
+// Docking.
+export { default as DockLayout } from './components/docking/DockLayout.vue'
+
+export { DOCK_RESIZES, type DockPanel, type DockResize } from './lib/dockLayout'
+
 // Overlays.
 export { default as ContextMenu } from './components/overlays/ContextMenu.vue'
 

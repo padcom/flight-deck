@@ -416,6 +416,9 @@ importers:
       '@fontsource/ibm-plex-sans':
         specifier: 5.3.0
         version: 5.3.0
+      dockview-vue:
+        specifier: 8.11.1
+        version: 8.11.1(vue@3.5.47(typescript@5.9.3))
       vue:
         specifier: 3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -1677,6 +1680,17 @@ packages:
   diff@4.0.4:
     resolution: {integrity: sha512-X07nttJQkwkfKfvTPG/KSnE2OMdcUCao6+eXF3wmnIQRn2aPAHH3VxDbDOdegkd6JbPsXqShpvEOHfAT+nCNwQ==}
     engines: {node: '>=0.3.1'}
+
+  dockview-core@8.11.1:
+    resolution: {integrity: sha512-i/SeMMke/i08MdFO9DvQNR06dZNGBIzP/V3oKw8lhxaZDltjUkv97ch6RKSmMbIb54X4Dr3Edotcc+p+nUwfZw==}
+
+  dockview-vue@8.11.1:
+    resolution: {integrity: sha512-Ds32NeVJEQS/q5jvCWL/KUCzd3mt2wVFRvmKY8gKdufRFqcpemtDdG+7+uUaO4V3rT240/ohqDSLwfrjrJhmWw==}
+    peerDependencies:
+      vue: ^3.4.0
+
+  dockview@8.11.1:
+    resolution: {integrity: sha512-a5taS1AWXiyuqMzrzwouwW3nn6GIxUjnfNGKm2YLhQ+t+3k6Zb0S1lnEngwfWYX2wwctI5z0FT77/YxyuCArGA==}
 
   editorconfig@3.0.2:
     resolution: {integrity: sha512-T0ix8GhtxyKVfUFEcvdNDt3YGqlwkFHbD4/5bgFUDgFmxhI/cSRAeJ87/Sz//Cq8Eam6JX/e23RkoFO71P7aAA==}
@@ -3742,6 +3756,17 @@ snapshots:
   detect-libc@2.1.2: {}
 
   diff@4.0.4: {}
+
+  dockview-core@8.11.1: {}
+
+  dockview-vue@8.11.1(vue@3.5.47(typescript@5.9.3)):
+    dependencies:
+      dockview: 8.11.1
+      vue: 3.5.47(typescript@5.9.3)
+
+  dockview@8.11.1:
+    dependencies:
+      dockview-core: 8.11.1
 
   editorconfig@3.0.2:
     dependencies:

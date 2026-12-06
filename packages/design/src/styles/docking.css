@@ -1,0 +1,72 @@
+/*
+ * Docking panels: dockview's styles, with the kit's colours and sizes in place of its dark theme's. The theme's class is
+ * also on a panel's own window, so it looks the same there.
+ */
+@import 'dockview-vue/dist/styles/dockview.css';
+
+.kit-dock {
+  width: 100%;
+  height: 100%;
+}
+
+.dv-dockview.dockview-theme-dark,
+.dockview-theme-dark {
+  --dv-group-view-background-color: var(--color-bg);
+  --dv-tabs-and-actions-container-background-color: var(--color-surface);
+  --dv-tabs-and-actions-container-height: var(--control-height);
+  --dv-tabs-and-actions-container-font-size: var(--font-size-md);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--color-surface-raised);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--color-surface);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--color-surface-raised);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--color-surface);
+  --dv-activegroup-visiblepanel-tab-color: var(--color-text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--color-text-muted);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--color-text);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--color-text-muted);
+  --dv-tab-divider-color: var(--color-border);
+  --dv-separator-border: var(--color-border);
+  --dv-active-sash-color: var(--color-accent);
+  --dv-active-sash-transition-delay: 0s;
+  --dv-drag-over-background-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  --dv-drag-over-border: 1px solid var(--color-accent);
+  --dv-floating-border: 1px solid var(--color-border-strong);
+}
+
+.kit-dock-tab {
+  padding: 0 var(--space-3);
+  font-weight: 500;
+  line-height: var(--control-height);
+  cursor: grab;
+}
+
+.kit-dock-actions {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.kit-dock-actions button {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.kit-dock-actions button:hover {
+  color: var(--color-text);
+}
+
+.kit-dock-actions button[aria-disabled='true'] {
+  color: var(--color-border-strong);
+  cursor: default;
+}
+
+.kit-dock-panel {
+  height: 100%;
+  overflow: auto;
+}

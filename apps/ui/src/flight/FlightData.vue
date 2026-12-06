@@ -1,21 +1,15 @@
 <template>
   <div class="flight-data">
-    <SplitPane v-model="across" class="flight-split" :label="t('flight.resizeMap')" :min="25" :max="60">
-      <template #first>
-        <SplitPane v-model="down" class="flight-split" direction="column" :label="t('flight.resizeHud')" :min="25" :max="75">
-          <template #first>
-            <HudPane :now="now" />
-          </template>
-          <template #second>
-            <Tabs v-model="tab" class="flight-tabs" :label="t('flight.tabs.label')" :tabs="tabs">
-              <template #quick><QuickTab /></template>
-              <template #actions><ActionsTab /></template>
-              <template #messages><MessagesTab /></template>
-            </Tabs>
-          </template>
-        </SplitPane>
+    <DockLayout ref="layout" v-model:layout="dock.layout.value" :panels="panels" :popout-url="POPOUT_URL">
+      <template #hud><HudPane :now="now" /></template>
+      <template #tabs>
+        <Tabs v-model="tab" class="flight-tabs" :label="t('flight.tabs.label')" :tabs="tabs">
+          <template #quick><QuickTab /></template>
+          <template #actions><ActionsTab /></template>
+          <template #messages><MessagesTab /></template>
+        </Tabs>
       </template>
-      <template #second>
+      <template #map>
         <section class="map-pane" :aria-label="t('flight.map')">
           <FlightMap :tiles="tiles" :source="source">
             <template #default="{ place, size }">
@@ -24,17 +18,27 @@
           </FlightMap>
         </section>
       </template>
-    </SplitPane>
+      <template #actions="{ panel, out }">
+        <CommandButton
+          :command="out ? 'view.dock' : 'view.popOut'"
+          :args="{ panel }"
+          look="plain"
+          icon-only
+          icon-position="left"
+        />
+      </template>
+    </DockLayout>
   </div>
 </template>
 
 <script setup lang="ts">
 // Flight Data, Mission Planner's arrangement: the HUD at the top left, the tabs (Quick, Actions, Messages) under it, the map on
-// the right (the connection bar is the workspace's, over every screen). It fills its place and never scrolls as a page; the panes
-// are resizable (the kit's SplitPane, by pointer or keys) and scroll on their own.
-import { SplitPane, Tabs } from '@flight-deck/design'
+// the right (the connection bar is the workspace's, over every screen). It fills its place and never scrolls as a page; the
+// panels dock (the kit's DockLayout): they are dragged, resized, and put in windows of their own, and the layout is kept.
+import { DockLayout, Tabs } from '@flight-deck/design'
+import { CommandButton } from '@flight-deck/ui-commands'
 import { FlightMap, MapOverlay, httpTiles } from '@flight-deck/ui-map'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
@@ -43,15 +47,20 @@ import HudPane from './HudPane.vue'
 import MessagesTab from './MessagesTab.vue'
 import QuickTab from './QuickTab.vue'
 import { useNow } from './clock'
+import { flightPanels, useDock } from './dock'
 import { liveMapSource } from './mapSource'
 
+/** The empty page a panel's own window opens, next to this one. */
+const POPOUT_URL = new URL('popout.html', window.location.href).href
+
 const { t } = useI18n()
+const dock = useDock()
+const layout = useTemplateRef<InstanceType<typeof DockLayout>>('layout')
+const panels = computed(() => flightPanels(panel => t(`flight.panel.${panel}`)))
 const vehicle = useVehicle()
 const now = useNow(1000)
 const source = liveMapSource(vehicle, now, useFrames())
 const tiles = httpTiles()
-const across = ref(40)
-const down = ref(50)
 const tab = ref('quick')
 const tabs = computed(() => [
   { id: 'quick', label: t('flight.tabs.quick') },
@@ -59,17 +68,20 @@ const tabs = computed(() => [
   { id: 'messages', label: t('flight.tabs.messages') },
 ])
 
-onBeforeUnmount(() => source.stop())
+onMounted(() => {
+  dock.handle.value = layout.value
+})
+
+onBeforeUnmount(() => {
+  dock.handle.value = null
+  source.stop()
+})
 </script>
 
 <style lang="postcss" scoped>
 .flight-data {
   height: 100%;
   overflow: hidden;
-}
-
-.flight-split {
-  height: 100%;
 }
 
 .flight-tabs {

@@ -61,8 +61,8 @@ main process          windows, menus, native dialogs, updater; no app logic
   │
   ├─ backend (utilityProcess)   vehicle sessions, MAVLink, logs, tiles, files, SITL
   │      │  MessagePort per renderer (a direct channel, main isn't in the path)
-  ├─ renderer: main window      the screens
-  └─ renderer: undocked window  HUD or map on a second monitor, same backend, same ports
+  └─ renderer: main window      the screens
+       └─ undocked windows      HUD or map on a second monitor, drawn by the main window's page
 ```
 
 - Renderers run with `contextIsolation`, `sandbox` and no Node integration, under a strict CSP. Only the backend touches
@@ -212,13 +212,23 @@ As in the NetBeans plan: keep MP's **information architecture**, not its pixels.
 | MP | Vue/Electron |
 |---|---|
 | Data, Plan, Setup, Config, Simulation, Help | Top-level routes, the same order and names |
-| Flight Data's HUD, tabs and map | A dockview layout with three panels, MP's arrangement as the default, saved per user; any panel can float into its own window (a new `BrowserWindow`, same backend ports) |
+| Flight Data's HUD, tabs and map | A dockview layout with three panels, MP's arrangement as the default, saved per user; any panel can float into its own window (built 2026-12-06: the kit's `DockLayout`; see below) |
 | Flight Planner's map, waypoint grid and side panel | Map panel, virtualised grid panel (the kit's `DataTable`, one column set per `MAV_CMD`), side panel |
 | Setup/Config navigation | Two routes, Setup and Config, each a navigation with search (the kit's `SearchNav`) over MP's page tree (`specs/pages.json`: titles, parents, and conditions on the vehicle's type and parameters); a page is `nav.page { page }` |
 | Messages | A panel with filter and copy. Safety alerts stay on the HUD |
 | Calibrations, initial setup, firmware | Step-by-step flows with the kit's safety confirmations |
 | Planner settings, key bindings | A Settings route; Drone Configurator's rebindable keymap and command palette |
 | The hidden "temp" testing screen (Ctrl+F, or "Testing Screen" in Config > Planner): about 60 unrelated tool buttons on one form | **No screen.** Each kept tool is a command in the command palette, reachable from anywhere (decided 2026-12-06). See below |
+
+**How docking is built** (2026-12-06): a panel's own window is dockview's pop-out, a `window.open` of an empty page
+(`popout.html`) that the main window's page draws into, not a second renderer with ports of its own. The panel keeps its
+state, needs no second copy of the stores, and goes back to its place when its window is closed. It asks three things:
+- **The built UI is at `flight-deck://app/`,** not `file:`, which has no origin (dockview refuses to pop out of it). The main
+  process serves it, and lets the page open `popout.html` only; a web link opens in the browser.
+- **Flight Data stays mounted** while Setup or Config is shown, or its windows would close.
+- **The main window isn't throttled** when it is covered, since it draws the others.
+
+Confirmations, toasts and the keys are the main window's, also for a button pressed in a panel's own window.
 
 ### The testing screen becomes commands
 

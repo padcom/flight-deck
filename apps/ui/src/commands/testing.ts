@@ -14,6 +14,7 @@ import { type VehicleStore, unknownVehicle } from '../backend/vehicle'
 import { createParamListState } from '../config/paramList'
 import { RADIO_IDLE } from '../config/radioCal'
 import type { FileAccess } from '../files'
+import { createDockState } from '../flight/dock'
 import type { FlightContext, Screen } from './context'
 import { registerCatalogue } from './index'
 
@@ -200,16 +201,18 @@ export function testContext(): TestContext {
   const page = ref<string | null>(null)
   const say = (key: string, words?: Record<string, unknown>) => (words === undefined ? key : `${key} ${JSON.stringify(words)}`)
   const stored: Record<string, string> = {}
-  const paramList = createParamListState({
-    getItem: key => stored[key] ?? null,
-    setItem: (key, value) => {
+  const storage = {
+    getItem: (key: string) => stored[key] ?? null,
+    setItem: (key: string, value: string) => {
       stored[key] = value
     },
-  })
+  }
+  const paramList = createParamListState(storage)
 
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
-    calibration: testCalibration(request, outcome), serialPorts, paramList, stored, ...fileParts(),
+    calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
+    ...fileParts(),
   }
 }
 

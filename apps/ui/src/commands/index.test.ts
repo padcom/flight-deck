@@ -4,37 +4,44 @@ import { choicesOf, prefillOf } from './index'
 import { testContext, testRegistry } from './testing'
 
 // The calibrations' commands are listed in calibration.test.ts.
+/** Every command of the app. */
+const IDS = [
+  'app.palette',
+  'link.connect',
+  'link.connect-sim',
+  'link.connect.ask',
+  'link.disconnect',
+  'link.ports',
+  'nav.config',
+  'nav.flight',
+  'nav.page',
+  'nav.setup',
+  'params.compare',
+  'params.compareDefaults',
+  'params.discard',
+  'params.download',
+  'params.focus',
+  'params.load',
+  'params.pane',
+  'params.save',
+  'params.search',
+  'params.write',
+  'vehicle.arm',
+  'vehicle.disarm',
+  'vehicle.mode',
+  'vehicle.reboot',
+  'vehicle.select',
+  'vehicle.takeoff',
+  'vehicle.takeoff.ask',
+  'view.dock',
+  'view.popOut',
+  'view.reset',
+  'view.resize',
+]
+
 it('registers every user action of Flight Data, Setup and Config', () => {
   const ids = testRegistry(testContext()).registry.list().map(c => c.id).filter(id => !id.startsWith('cal.'))
-  expect(ids.toSorted()).toEqual([
-    'app.palette',
-    'link.connect',
-    'link.connect-sim',
-    'link.connect.ask',
-    'link.disconnect',
-    'link.ports',
-    'nav.config',
-    'nav.flight',
-    'nav.page',
-    'nav.setup',
-    'params.compare',
-    'params.compareDefaults',
-    'params.discard',
-    'params.download',
-    'params.focus',
-    'params.load',
-    'params.pane',
-    'params.save',
-    'params.search',
-    'params.write',
-    'vehicle.arm',
-    'vehicle.disarm',
-    'vehicle.mode',
-    'vehicle.reboot',
-    'vehicle.select',
-    'vehicle.takeoff',
-    'vehicle.takeoff.ask',
-  ])
+  expect(ids.toSorted()).toEqual(IDS)
 })
 
 it('starts the dialogs from the values used last time, over the defaults', () => {

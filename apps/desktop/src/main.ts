@@ -2,11 +2,32 @@
 // contract's, and the frame path's (docs/ELECTRON-UI.md, "Telemetry: two paths"). The main process only connects them; it
 // carries none of their traffic.
 import path from 'node:path'
-import { app, BrowserWindow, MessageChannelMain, utilityProcess, type UtilityProcess } from 'electron'
+import { pathToFileURL } from 'node:url'
+import { app, BrowserWindow, MessageChannelMain, net, protocol, shell, utilityProcess, type UtilityProcess } from 'electron'
 import { PORT_MESSAGE } from './channel'
+import { UI_ORIGIN, UI_SCHEME, uiFile } from './ui'
 
 /** Where the UI is: Vite's dev server during development, the built files otherwise. */
 const devServerUrl = process.env.FLIGHT_DECK_UI_URL
+
+/** The UI's page, and the empty page a docking panel's own window opens. */
+const UI_URL = devServerUrl ?? `${UI_ORIGIN}/index.html`
+const POPOUT_URL = new URL('popout.html', UI_URL).href
+
+const BACKGROUND = '#0a0f14'
+
+// The built UI has an address of its own rather than file:, which has no origin: a panel's own window must be of the page's.
+protocol.registerSchemesAsPrivileged([{ scheme: UI_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } }])
+
+/** Serves the built UI at its address. */
+function serveUi(): void {
+  const root = path.join(__dirname, 'ui')
+  protocol.handle(UI_SCHEME, request => {
+    const file = uiFile(root, request.url)
+
+    return file === null ? new Response(null, { status: 404 }) : net.fetch(pathToFileURL(file).href)
+  })
+}
 
 /**
  * Starts the backend in a utility process.
@@ -36,7 +57,7 @@ function createWindow(): BrowserWindow {
     height: 900,
     minWidth: 1000,
     minHeight: 640,
-    backgroundColor: '#0a0f14',
+    backgroundColor: BACKGROUND,
     title: 'Flight Deck',
     show: false,
     webPreferences: {
@@ -44,7 +65,28 @@ function createWindow(): BrowserWindow {
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
+      // A panel in a window of its own is drawn by this page, also while this window is covered.
+      backgroundThrottling: false,
     },
+  })
+}
+
+/**
+ * Lets the page open only its panels' own windows; a web link opens in the browser.
+ *
+ * @param window the window
+ */
+function limitWindows(window: BrowserWindow): void {
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    if (url === POPOUT_URL) {
+      return { action: 'allow', overrideBrowserWindowOptions: { backgroundColor: BACKGROUND, autoHideMenuBar: true } }
+    }
+
+    if (url.startsWith('https://')) {
+      void shell.openExternal(url)
+    }
+
+    return { action: 'deny' }
   })
 }
 
@@ -72,6 +114,7 @@ function open(): void {
   const backend = startBackend()
   const window = createWindow()
   identifyTileRequests(window)
+  limitWindows(window)
   const contract = new MessageChannelMain()
   const frames = new MessageChannelMain()
   backend.postMessage(null, [contract.port1, frames.port1])
@@ -79,15 +122,17 @@ function open(): void {
     window.webContents.postMessage(PORT_MESSAGE, null, [contract.port2, frames.port2])
   })
   window.once('ready-to-show', () => window.show())
-  window.on('closed', () => backend.kill())
+  window.on('closed', () => {
+    backend.kill()
+    BrowserWindow.getAllWindows().forEach(other => other.close())
+  })
 
-  if (devServerUrl === undefined) {
-    void window.loadFile(path.join(__dirname, 'ui', 'index.html'))
-  } else {
-    void window.loadURL(devServerUrl)
-  }
+  void window.loadURL(UI_URL)
 }
 
 app.on('window-all-closed', () => app.quit())
 
-void app.whenReady().then(open)
+void app.whenReady().then(() => {
+  serveUi()
+  open()
+})

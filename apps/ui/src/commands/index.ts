@@ -11,6 +11,7 @@ import { paramFileCommands } from './paramFiles'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
+import { viewCommands } from './view'
 
 export type { FlightContext, Screen } from './context'
 
@@ -34,7 +35,8 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...paramCommands(),
       ...paramListCommands(),
       ...paramFileCommands(),
-      ...calibrationCommands()]
+      ...calibrationCommands(),
+      ...viewCommands()]
       .map(command => registry.register(command)),
     ...[...link.pairs, ...vehicle.pairs].map(command => registry.registerPair(command)),
   ]
