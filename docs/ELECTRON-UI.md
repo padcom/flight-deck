@@ -192,8 +192,7 @@ button) shows only the commands whose preconditions hold, and says why the other
 need input open a small dialog or a docked panel; destructive or vehicle-affecting ones use the kit's safety
 confirmations.
 
-Triage (accepted 2026-12-06; under the clean-room rule this is our own list of capabilities, written from ArduPilot's documentation,
-not MP's captions):
+Triage (accepted 2026-12-06):
 - **Keep as commands:** force accel/compass calibration, reboot, safety-switch toggle, bootloader update, message
   intervals, signing setup, QNH/baro height, parameter restore, GPS passthrough, NMEA/MAVLink forwarding, follow-me,
   log sorting, splitting and anonymising, map-cache clearing.
@@ -241,9 +240,10 @@ all matching commands.
 
 ### Forms from data, not by hand
 
-- **A screen spec per screen**, written by hand from ArduPilot's documentation and the design boards (MIT clean room,
-  `LICENSING.md`: nothing is extracted from MP's screens). A spec lists groups, fields, labels, parameter names and
-  actions. A generator turns it into a Vue SFC skeleton and i18n keys.
+- **A screen spec per screen**, extracted from MP's Designer files and English `.resx` by `tools/mp-extract` (Roslyn),
+  then edited by hand where the design boards differ. A spec lists groups, fields, labels, parameter names, ranges and
+  actions. A generator turns it into a Vue SFC skeleton and i18n keys. The code-behind's logic moves to the backend or
+  a command. Specs and the generated screens are GPL-3.0 (`LICENSING.md`).
 - **Parameter pages as descriptors.** The ~20 mainly-parameter panels become descriptors (sections, parameters,
   overrides) rendered by one `ParamForm` component. It gets ranges, units, enumerations and bitmasks from ArduPilot's
   metadata, which Drone Configurator already downloads and caches.
@@ -268,8 +268,9 @@ Drone Configurator has rules that suit a configurator. Some don't suit a full gr
 2. **One control height, no density option.** Decided 2026-12-06: kept, tables included (44 px rows). The Plan screen's
    map/grid split and the other table panes are resizable, with the sizes remembered, so a user who needs more rows
    drags the split. The parameter list fills its screen.
-3. **The clean-room rule.** Decided 2026-12-06: everything here is MIT, so this repository follows Drone Configurator's
-   clean-room rule too (`LICENSING.md`). Code flows both ways between the two projects.
+3. **Licences.** Decided 2026-12-06: MP may be used as a source; packages that use it are GPL-3.0, the rest MIT
+   (`LICENSING.md`). Drone Configurator's code may come here; only MIT packages (above all `packages/design`, which
+   stays free of anything from MP) may go back.
 
 ## Order of work
 

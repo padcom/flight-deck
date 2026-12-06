@@ -19,9 +19,9 @@ Date: 2026-12-06. Builds on `ELECTRON-UI.md`.
    (`ELECTRON-UI.md`).
 4. **A package exists for a reason:** a different runtime environment, a different set of dependencies, or a part worth
    testing on its own. Not one package per folder.
-5. **MIT everywhere.** Every package, and the repository, is MIT (decided 2026-12-06). That makes this a clean-room
-   reimplementation: Mission Planner is a named comparison, never a source. The rules are in `LICENSING.md`. Code flows
-   freely between this repository, Drone Configurator and pikoc-mavlink, which are MIT and clean too.
+5. **Licence by package.** Every package starts MIT; one that uses Mission Planner as a source becomes GPL-3.0 and
+   stays so; an MIT package never depends on a GPL one (checked in CI); the apps are GPL-3.0 (decided 2026-12-06).
+   The rules and the expected split are in `LICENSING.md`.
 
 ## The tree
 
@@ -88,10 +88,12 @@ mission-planner/
 │  └─ testing/        Fixtures (tlogs, BIN logs, param files), SITL harness, Playwright helpers.
 │
 ├─ tools/
+│  ├─ mp-extract/     C#/Roslyn: MP's Designer files and English .resx to screen specs (JSON).
+│  │                  The only non-TypeScript project. GPL-3.0.
 │  ├─ mavlink-gen/    Message definitions to packages/mavlink's generated code.
 │  └─ dsdl-gen/       DSDL to packages/dronecan's generated code.
 │
-├─ specs/             Screen specs (JSON), written by hand from ArduPilot's documentation and the design boards.
+├─ specs/             Screen specs (JSON) extracted from MP, then edited; checked in, so a changed MP screen shows as a diff.
 ├─ e2e/               Playwright on Electron: simulator suite (every PR), SITL suite.
 └─ docs/
 ```
@@ -114,7 +116,7 @@ clear places, so the library is mostly a move, not a rewrite.
 
 ```
 packages/design/
-├─ LICENSE             MIT
+├─ LICENSE             GPL-3.0 for the repository as a whole; each package has its own (MIT or GPL-3.0)
 ├─ README.md           The design rules (from Drone Configurator's CLAUDE.md), the only place they're written
 ├─ tokens/
 │  ├─ tokens.json      The single source of truth: colours, space, type, radii, control height
@@ -145,9 +147,9 @@ Rules for the package:
 - **Domain-free.** It depends on Vue and nothing else in the repository (`config` for tooling only). No contract, no
   `mav-commands`, no parameter metadata. `EnumField` takes a list of named values; it doesn't know where they come
   from.
-- **Shared with Drone Configurator.** Changes come from the design boards and Drone Configurator's rules. Both
-  projects are MIT and clean-room (`LICENSING.md`), so Drone Configurator can use this package directly. CODEOWNERS
-  on `packages/design` keeps the design rules in one set of hands.
+- **MIT, and nothing from MP.** Changes come from the design boards and Drone Configurator's rules, never from MP's
+  screens, so the package stays MIT and Drone Configurator can use it directly (`LICENSING.md`). CODEOWNERS on
+  `packages/design` and a PR checklist item keep that visible.
 - **Screen-specific styles stay with the screens.** `plan.css`, `params.css`, `setup.css`, `fly.css`, `logs.css` and
   the like go to `apps/ui`, rewritten with the tokens. The kit gets only what two or more screens share.
 - **A missing control is added to the kit**, not to a screen (Drone Configurator's rule, kept).
@@ -217,13 +219,13 @@ Rules that keep the separation real:
 | Drone Configurator `src/backend` (client), contracts | `ipc`, `contract` |
 | pikoc-mavlink (translated from Pikoc) | `mavlink`, `vehicle`, `sim` |
 | Drone Configurator Pikoc backend (translated) | `vehicle`, `transports`, `tiles`, `storage` |
-| MAVLink specification, ArduPilot docs and source, SITL | `vehicle`, `transports`, `logs`, `geo` (reimplemented, never ported from MP) |
-| u-blox, Septentrio, RTCM documentation | `gps-inject` |
-| DroneCAN specification and DSDL; PX4 bootloader protocol (BSD-3) | `dronecan`, `firmware` |
-| ArduPilot docs and the design boards | `specs/`, `apps/ui` screens |
+| MP `ExtLibs/ArduPilot`, `Comms` | `vehicle`, `transports` (ported, GPL-3.0) |
+| MP `ExtLibs/Utilities` | `geo`, `logs`, `gps-inject`, … by topic (ported, GPL-3.0) |
+| MP `ExtLibs/DroneCAN`, `px4uploader` | `dronecan`, `firmware` (ported, GPL-3.0) |
+| MP `GCSViews`, `Controls` | `apps/ui` screens and `ui-*` packages, via `specs/` (GPL-3.0) |
 
-Nothing comes from Mission Planner's code, layouts or wording (`LICENSING.md`). The translated pikoc-mavlink packages
-may also be published on their own, so others can use them.
+The MIT packages (`LICENSING.md`) may also be published on their own, so others, Drone Configurator included, can use
+them.
 
 ## Tooling
 
@@ -248,7 +250,8 @@ may also be published on their own, so others can use them.
 | e2e against the simulator (Playwright on Electron) | Linux, macOS, Windows, every PR |
 | e2e against SITL | Linux every PR; macOS and Windows nightly |
 | Packages for six targets | On tags and nightly. Each package is started once and smoke-tested |
-| Dependency licences against the allow-list (`LICENSING.md`) | Linux, every PR |
+| Dependency licences against the allow-lists; no MIT package depends on a GPL one (`LICENSING.md`) | Linux, every PR |
+| `mp-extract` re-run against MP upstream | Weekly. A spec diff means an upstream screen changed |
 
 ## First steps
 
@@ -259,4 +262,4 @@ may also be published on their own, so others can use them.
 3. `packages/design` and `apps/gallery` from Drone Configurator's kit, tokens and Gallery, with the contrast test and
    the screenshot suite. Then Drone Configurator's map and HUD into `ui-map` and `ui-instruments`, drawing with
    `tokens.ts`. Get the Flight Data screen running against `sim` end to end.
-4. `specs/` from ArduPilot's documentation, then `ui-forms`, then the Setup/Config pages in bulk.
+4. `tools/mp-extract` and `specs/`, then `ui-forms`, then the Setup/Config pages in bulk.

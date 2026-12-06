@@ -1,82 +1,55 @@
-# Licensing: MIT everywhere, so a clean room
+# Licensing: MIT by default, GPL-3.0 where Mission Planner is a source
 
-Decided 2026-12-06: **every package in this repository is MIT**, the most liberal licence available. This page says
-what that requires. It is an engineering plan, not legal advice: have a lawyer review the rules below before the
-first release.
+Decided 2026-12-06 (replacing the clean-room decision made earlier the same day): **Mission Planner may be used as a
+source** for how features work: its code, its behaviour, its screens' organisation and wording. Code derived from it is
+licensed as Mission Planner is, **GPL-3.0**. Everything else stays **MIT**. This is an engineering plan, not legal
+advice: have a lawyer review it before the first release.
 
-## What MIT everywhere means
+## The rule, per package
 
-Mission Planner is GPL-3.0. Code that is ported, translated or paraphrased from it is a derived work and has to stay
-GPL. **So no package here can be a port of Mission Planner.** The project becomes a clean-room reimplementation: Mission
-Planner is a **named comparison, never a source**. These are the rules Drone Configurator already follows
-(`drone-configurator/docs/parity/README.md`), applied to this repository.
+- **Every package starts MIT.** Its `package.json` says `"license": "MIT"`, with an MIT `LICENSE` file.
+- **A package becomes GPL-3.0 the first time Mission Planner is used as a source for it** (code read, translated or
+  paraphrased; data or wording copied). The same change switches its `license` field and `LICENSE` file and adds a line
+  to its README naming what was used. It never goes back to MIT.
+- **An MIT package must not depend on a GPL package.** dependency-cruiser enforces it from the `license` fields, in CI.
+- **The applications are GPL-3.0** (`apps/desktop`, `apps/backend`, `apps/ui`, `apps/cli`): they combine GPL packages,
+  so the distributed Flight Deck is GPL-3.0 as a whole, with its source published, as GPL-3.0 requires.
+- **Attribution:** GPL packages credit Mission Planner (Michael Oborne and contributors) in their README and in the
+  app's About box; files translated from a specific Mission Planner file name it in a header comment.
 
-### What may be used as a source
+## What we expect to be MIT and GPL
 
-- **The MAVLink specification:** messages, enums, commands, units and their meaning. The XML definitions and mavgen's
-  generated output are MIT (mavlink/mavlink's exception).
-- **ArduPilot's documentation:** the wiki and parameter descriptions; ArduPilot's own source, where behaviour has to be
-  checked (what a mode does, when a command is accepted).
-- **ArduPilot's parameter metadata, at run time only:** downloaded and cached, never bundled (it's GPL data).
-- **Vendor documentation:** u-blox and Septentrio protocol manuals, the RTCM standard, the DroneCAN specification and
-  DSDL (MIT), the PX4 bootloader protocol (BSD-3).
-- **The vehicle itself:** ArduPilot SITL and the simulated autopilot, where behaviour is observed.
-- **This project's own design:** Drone Configurator's design boards and kit.
+A forecast, not a rule: the package's first change that uses Mission Planner decides.
 
-### What may not
-
-- Mission Planner's **code**, in any language, whole or in part, translated or paraphrased.
-- Its **screen layouts, wording, icons, images, sounds, translations and sample files**.
-- Reading its source "to see how it does it" and then writing the same thing. If a question can't be answered from the
-  sources above, it stays open.
-- GPL code from elsewhere. **UAVLogViewer and ArduPilot's WebTools are GPL-3.0**; pymavlink (including `mavextra`)
-  and node-mavlink/mavlink-mappings are LGPL. They may be used as black-box test oracles (comparing outputs, as
-  pikoc-mavlink does with node-mavlink), never as code to copy or translate.
-
-### "Mission Planner's organisation" under these rules
-
-Decision 6 (screens keep MP's organisation) narrows to what a user expects to *find*: the capabilities and where they
-belong (fly, plan, set up, configure, simulate). Those are ideas and functions, not expression. The words come from
-ArduPilot's documentation, which uses many of the same terms ("Accel calibration", "Full Parameter List", "Extended
-Tuning"), and the layouts come from this project's design boards. The design canvas follows that: its layouts are
-Drone Configurator's, not Mission Planner's.
-
-## What changes in the plan
-
-| Before (GPL port) | Now (MIT clean room) |
+| Expected MIT | Expected GPL-3.0 |
 |---|---|
-| `tools/mp-extract` reads MP's Designer files and `.resx` into screen specs | **Removed.** Screen specs are written by hand from ArduPilot's documentation and the design boards, in the same JSON shape, so `ui-forms` and the generators stay |
-| `specs/` follows MP upstream; a weekly CI job diffs it | `specs/` holds our own specs. No MP job |
-| Backend packages "ported" from `ExtLibs/ArduPilot`, `Comms`, `Utilities`, `DroneCAN`, `px4uploader` | Reimplemented from the sources above. pikoc-mavlink (MIT, already clean) supplies the vehicle operations |
-| DroneCAN code generated by MP's `canard_dsdlc` | Our own DSDL generator (`tools/dsdl-gen`), from the DroneCAN DSDL specification |
-| Log graph expressions with `mavextra` helpers | Our own expression language and helpers, written from the log format documentation |
-| UAVLogViewer/WebTools reused for log analysis | Not used as code. Log parsing from ArduPilot's log-format documentation |
-| node-mavlink as a fallback MAVLink library | Not a dependency. pikoc-mavlink translated to TypeScript (MIT) |
-| Drone Configurator code may come in, nothing may go back | **Code flows both ways.** Both projects are MIT and clean-room |
+| `design` (must stay MIT, see below), `mavlink` (pikoc-mavlink and mavgen output), `contract`, `ipc`, `telemetry`, `param-metadata`, `config`, `testing`, `apps/gallery`, `tools/mavlink-gen` | `vehicle` (state model and quirks), `logs`, `geo` (survey/grid), `gps-inject`, `dronecan` and `tools/dsdl-gen` (if MP's generator is reused), `firmware`, `transports`, `ui-forms`, `ui-map` editing, `tools/mp-extract`, `specs/`, the apps |
 
-## How the rule is kept
+## Drone Configurator and the other MIT projects
 
-- **People and sessions.** Whoever implements a package doesn't read Mission Planner's source. The analysis in
-  `ESTIMATE.md` and the other documents here was done by reading MP's repository: it records **facts** (sizes, which
-  features exist, which libraries are used), not code. Keep it as background. Implementation work, human or AI, starts
-  from the sources above, not from MP's files.
-- **Provenance in every PR.** The template asks: "What did you use as the source? (spec, ArduPilot docs/source, SITL
-  observation, vendor manual, design board)". A PR that names Mission Planner as a source is rejected.
-- **A licence file per package.** Each `package.json` says `"license": "MIT"`. The root `LICENSE` is MIT.
-- **Dependency licences checked in CI.** Allowed: MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, BlueOak, Boost (Clipper2),
-  CC0, Unlicense. LGPL only for native libraries loaded dynamically at run time (GStreamer, an LGPL build of FFmpeg),
-  never bundled into JavaScript. GPL fails the build.
-- **Third-party notices** generated into the app's About box and the installers (Apache-2.0 needs its NOTICE files).
+- **Drone Configurator → here:** always allowed (MIT into MIT or GPL).
+- **Here → Drone Configurator:** only from MIT packages. `packages/design` must stay MIT and free of anything taken
+  from Mission Planner, so Drone Configurator can use it: changes come from the design boards and Drone Configurator's
+  rules only. CODEOWNERS on `packages/design` and a PR checklist item keep that visible.
+- **Drone Configurator's own clean-room rule** is unchanged: whoever works on Drone Configurator doesn't use Mission
+  Planner as a source there. Work on this repository's GPL packages doesn't flow into Drone Configurator.
 
-## The effect on the estimate
+## What still can't be used
 
-See "The current plan" in `ESTIMATE.md`. A clean room costs more than a port: behaviour that could have been read from
-MP's code is worked out from documentation and SITL instead. It's partly offset because much of the work was already
-spec-based (MAVLink, log formats, vendor protocols), and the head starts (pikoc-mavlink, Drone Configurator) are
-clean already.
+- **Mission Planner's trademarks:** the name "Mission Planner", its logo and icons. The product is **Flight Deck**
+  (decided 2026-12-06).
+- **Map imagery against its provider's terms** (see the tile provider decision).
+- Code under licences incompatible with GPL-3.0 (for example GPL-2.0-only, proprietary).
+
+## Dependencies
+
+- Checked in CI. MIT packages: MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, BlueOak, Boost, CC0, Unlicense. GPL packages
+  and the apps may also use LGPL and GPL-3.0-compatible code (for example UAVLogViewer or WebTools, GPL-3.0, and
+  pymavlink's helpers, LGPL).
+- Third-party notices are generated into the About box and the installers.
 
 ## Before the first release
 
-- A lawyer reviews this page, the PR template and the dependency allow-list.
-- Check pikoc-mavlink's provenance: it was "modelled on" node-mavlink and mavlink-mappings (both LGPL) and tested
-  against them as an oracle. Confirm that it reimplements their behaviour and doesn't translate their code.
+- A lawyer reviews this page and the per-package licence check.
+- If `mavlink` is to stay MIT: confirm that pikoc-mavlink reimplements node-mavlink and mavlink-mappings (both LGPL)
+  rather than translating them. If it translates them, `mavlink` has to be LGPL or GPL-3.0 instead.

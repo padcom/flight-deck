@@ -1,7 +1,7 @@
 # Requirements
 
-The requirements for the Mission Planner rewrite, as decided so far (2026-12-06). Each one is short and checkable; the
-reasoning and the details are in the document named after it. The decision numbers (D1–D22) are those in
+The requirements for **Flight Deck**, the Mission Planner rewrite, as decided so far (2026-12-06). Each one is short and checkable; the
+reasoning and the details are in the document named after it. The decision numbers (D1–D23) are those in
 `ESTIMATE.md`, "Decisions so far". When a decision changes, change it here and there.
 
 ## Product and platforms
@@ -19,17 +19,18 @@ reasoning and the details are in the document named after it. The decision numbe
   Tracker (D20). After parity: video under the HUD (D16), several vehicles at once with swarm tools (D21), and Lua
   scripting of the application (D22). The UI handles one vehicle until then; the backend's session model is per
   vehicle from the start.
-- **R5. Organisation:** a Mission Planner user finds each capability where they expect it (fly, plan, set up,
-  configure, simulate). Layouts, look and wording are this project's own, not Mission Planner's (D6, D11).
+- **R5. Organisation:** a Mission Planner user finds each capability where they expect it, under the names they know
+  (screens, tabs, groups, fields, actions). The look is Drone Configurator's, not Mission Planner's (D6).
 
 ## Licence
 
-- **R6. MIT** for every package and the repository (D11). `LICENSING.md`
-- **R7. Clean room:** nothing derived from Mission Planner's code, layouts, wording, icons, images, sounds or sample
-  files; no GPL code from elsewhere. Sources are the MAVLink specification, ArduPilot's documentation and source,
-  vendor manuals, SITL and our own design. Every PR states its sources.
-- **R8. Dependencies:** licences checked in CI against an allow-list; GPL fails the build; LGPL only for native
-  libraries loaded at run time. Third-party notices ship with the app.
+- **R6. Licence by package:** Mission Planner may be used as a source. A package that uses it is GPL-3.0; every other
+  package is MIT. The applications, and so the distributed Flight Deck, are GPL-3.0 (D11). `LICENSING.md`
+- **R7. Separation:** an MIT package never depends on a GPL one (checked in CI). `packages/design` stays MIT and takes
+  nothing from Mission Planner, so Drone Configurator can use it. GPL packages credit Mission Planner.
+- **R8. Dependencies:** licences checked in CI against an allow-list per licence; third-party notices ship with the
+  app.
+- **R8a. Name:** the product is **Flight Deck**; Mission Planner's name, logo and icons aren't used (D23).
 
 ## Look and feel
 
