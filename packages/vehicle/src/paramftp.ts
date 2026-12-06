@@ -361,7 +361,11 @@ export class ParamDownload {
    * @returns the parameters
    */
   private async list(fallback: string, started: number, progress: DownloadProgress): Promise<ParamDownloadResult> {
-    const listOptions: ParamOptions = given(this.options, ['quietMs', 'timeoutMs', 'retries', 'signal'])
+    // ArduPilot holds back both the file transfer and the list, on every link, while any radio it has says its buffer is nearly
+    // full (GCS_MAVLINK::last_txbuf_is_greater); a list asked for then also slows the telemetry until it is sent. Parameters
+    // read by index are not held back, so a file transfer that was silent is followed by those.
+    const byIndex = fallback === 'timeout'
+    const listOptions: ParamOptions = { ...given(this.options, ['quietMs', 'timeoutMs', 'retries', 'signal']), byIndex }
     const op = new ParamList(this.conn, this.target, this.encoding, listOptions)
     op.progress = (received, count) => progress(received, count, 'parameters')
     const r = await op.run()

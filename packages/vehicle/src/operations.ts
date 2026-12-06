@@ -187,9 +187,17 @@ export interface ParamOptions {
   timeoutMs?: number
   /** How many times to ask again (default 3). */
   retries?: number
+  /** For the parameter list: read it by index rather than asking for the list (default false). */
+  byIndex?: boolean
   /** Cancels the operation: it fails with an `ABORTED` MavLinkError (a disconnect, a closed window). */
   signal?: AbortSignal | null
 }
+
+/** The interval between the replies to reads by index (µs). */
+const FAST_REPLIES_US = 10_000
+
+/** How many parameters are asked for by index at once. */
+const READS_AT_ONCE = 10
 
 /** The options with their defaults. */
 type Settled = Required<ParamOptions>
@@ -201,7 +209,7 @@ type Settled = Required<ParamOptions>
  * @returns every option
  */
 export function settle(options: ParamOptions): Settled {
-  return { quietMs: 1000, timeoutMs: 1000, retries: 3, signal: null, ...options }
+  return { quietMs: 1000, timeoutMs: 1000, retries: 3, byIndex: false, signal: null, ...options }
 }
 
 /**
@@ -271,10 +279,12 @@ export class ParamList {
   async run(): Promise<ParamListResult> {
     const listener = this.conn.on(r => this.arrived(r))
     try {
+      await this.pace(FAST_REPLIES_US)
       await this.ask()
     } finally {
       // Whatever ends the download (a cancel, a callback that threw): the listener goes with it.
       this.conn.off(listener)
+      await this.pace(0)
     }
     const count = Math.max(this.count, 0)
     const params = Array.from({ length: count }, (_, i) => this.received.get(i)).filter(p => p !== undefined)
@@ -283,14 +293,9 @@ export class ParamList {
     return { params, count, missing, complete: this.count >= 0 && missing.length === 0 }
   }
 
-  /** The request for the list, and the requests for what did not arrive, a few rounds. */
+  /** The request for the list (unless it goes by index), and the requests for what did not arrive, a few rounds. */
   private async ask(): Promise<void> {
-    const request = new ParamRequestList()
-    request.targetSystem = this.target.system
-    request.targetComponent = this.target.component
-    this.lastArrival = Date.now()
-    await this.conn.send(request)
-    await this.quiet()
+    await this.begin()
 
     for (let round = 0; round < this.options.retries && this.missing().length > 0; round++) {
       checkAborted(this.options.signal, 'the parameter list')
@@ -300,21 +305,95 @@ export class ParamList {
   }
 
   /**
-   * Asks for each missing parameter by index, then waits for a quiet link.
+   * For a list read by index: asks for the replies to come at an interval (ArduPilot sends those waiting a few at a time, by
+   * default ten times a second or less). It lasts until the autopilot restarts at most; nobody waits for the answer.
+   *
+   * @param intervalUs the interval (µs; 0: the default)
+   */
+  private async pace(intervalUs: number): Promise<void> {
+    if (this.options.byIndex) {
+      const { system: targetSystem, component: targetComponent } = this.target
+      await sendQuietly(this.conn, Object.assign(new CommandLong(), {
+        targetSystem, targetComponent, command: MavCmd.SET_MESSAGE_INTERVAL, param1: ParamValue.MSG_ID, param2: intervalUs,
+      }))
+    }
+  }
+
+  /** Learns how many there are, by index when asked to, else (or when that is not answered) with the list. */
+  private async begin(): Promise<void> {
+    if (this.options.byIndex) {
+      await this.learnCount()
+    }
+
+    if (this.count < 0) {
+      await this.askList()
+      await this.learnCount()
+    }
+  }
+
+  /** Asks for the list, then waits for a quiet link. */
+  private async askList(): Promise<void> {
+    const request = new ParamRequestList()
+    request.targetSystem = this.target.system
+    request.targetComponent = this.target.component
+    this.lastArrival = Date.now()
+    await this.conn.send(request)
+    await this.quiet()
+  }
+
+  /** Asks for the first parameter, whose answer says how many there are, until that is known or the tries are over. */
+  private async learnCount(): Promise<void> {
+    for (let attempt = 0; attempt <= this.options.retries && this.count < 0; attempt++) {
+      // eslint-disable-next-line no-await-in-loop -- one try after the other
+      await this.askFew([0])
+    }
+  }
+
+  /**
+   * Asks for each missing parameter by index, a few at a time (ArduPilot's queue holds 20 and drops the rest), until none of a
+   * few is answered.
    *
    * @param missing the indexes
    */
   private async askAgain(missing: number[]): Promise<void> {
-    for (const i of missing) {
-      const read = new ParamRequestRead()
-      read.targetSystem = this.target.system
-      read.targetComponent = this.target.component
-      read.paramIndex = i
+    let answered = true
+    for (let at = 0; at < missing.length && answered; at += READS_AT_ONCE) {
+      const few = missing.slice(at, at + READS_AT_ONCE)
+      // eslint-disable-next-line no-await-in-loop -- a few after the other
+      await this.askFew(few)
+      answered = this.arrivedOf(few) > 0
+    }
+  }
+
+  /**
+   * Asks for a few parameters by index, then waits until they are there or nothing arrived for `quietMs`.
+   *
+   * @param few the indexes
+   */
+  private async askFew(few: number[]): Promise<void> {
+    for (const paramIndex of few) {
+      const { system: targetSystem, component: targetComponent } = this.target
       // eslint-disable-next-line no-await-in-loop -- one request after the other
-      await this.conn.send(read)
+      await this.conn.send(Object.assign(new ParamRequestRead(), { targetSystem, targetComponent, paramIndex }))
     }
     this.lastArrival = Date.now()
-    await this.quiet()
+
+    while (this.spokeLately() && this.arrivedOf(few) < few.length) {
+      checkAborted(this.options.signal, 'the parameter list')
+      // eslint-disable-next-line no-await-in-loop -- one look after the other
+      await delay(5)
+    }
+    this.checkEnded()
+  }
+
+  /**
+   * How many of some parameters have arrived.
+   *
+   * @param indexes the indexes
+   * @returns how many
+   */
+  private arrivedOf(indexes: number[]): number {
+    return indexes.filter(i => this.received.has(i)).length
   }
 
   /** Tells the callback that a parameter has arrived; what it throws is kept for `quiet` to throw. */
@@ -372,9 +451,25 @@ export class ParamList {
    * @returns true to wait on
    */
   private waiting(): boolean {
-    const recent = Date.now() - this.lastArrival < this.options.quietMs
+    return this.spokeLately() && (this.count < 0 || this.missing().length > 0)
+  }
 
-    return recent && (this.count < 0 || this.missing().length > 0) && this.callbackError === null
+  /**
+   * Whether a parameter arrived lately, and the callback hasn't failed.
+   *
+   * @returns true when it did
+   */
+  private spokeLately(): boolean {
+    return Date.now() - this.lastArrival < this.options.quietMs && this.callbackError === null
+  }
+
+  /** Throws when the download was cancelled, or the callback threw. */
+  private checkEnded(): void {
+    checkAborted(this.options.signal, 'the parameter list')
+
+    if (this.callbackError !== null) {
+      throw this.callbackError
+    }
   }
 
   /** Until nothing arrived for `quietMs`, or everything has. */
@@ -385,11 +480,7 @@ export class ParamList {
       // eslint-disable-next-line no-await-in-loop -- one look after the other
       await delay(step)
     }
-    checkAborted(this.options.signal, 'the parameter list')
-
-    if (this.callbackError !== null) {
-      throw this.callbackError
-    }
+    this.checkEnded()
   }
 }
 

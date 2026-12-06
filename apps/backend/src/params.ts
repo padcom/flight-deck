@@ -132,6 +132,9 @@ export class VehicleParams {
         this.change({ kind: 'downloading', received, total, method: unit === 'bytes' ? 'ftp' : 'list' })
       }
       const result = await new ParamDownload(this.conn, this.target, encoding, { withDefaults: true }).run(progress)
+      if (result.params.length === 0) {
+        throw new Error('The vehicle sent none')
+      }
       result.params.forEach(p => this.values.set(p.id, entryOf(p)))
       this.firmwareDefaults = defaultsOf(result)
       this.heard.changed(this.list())

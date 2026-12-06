@@ -24,11 +24,14 @@ class Autopilot {
 
   /** Indexes the first list download leaves out (a lossy link). */
   drop: number[] = [1, 3]
+  /** Holds the list back, answering only reads (ArduPilot with a radio whose buffer is full). */
+  held = false
   /** Answers nothing. */
   silent = false
   /** Rounds REAL32 writes to whole numbers (an autopilot that changes what it's given). */
   rounding = false
-  private lists = 0
+  /** How many times the list was asked for. */
+  lists = 0
 
   /**
    * An autopilot.
@@ -78,7 +81,8 @@ class Autopilot {
   /** Sends the list (without the dropped ones the first time). */
   private list(): void {
     this.lists += 1
-    this.names.forEach((_, i) => {
+    const sent = this.held ? [] : this.names
+    sent.forEach((_, i) => {
       if (this.lists > 1 || !this.drop.includes(i)) {
         this.send(i)
       }
@@ -199,6 +203,17 @@ it('report an incomplete list as incomplete', async () => {
   const r = await pending
   gcs.close()
   expect(`${r.count} ${r.complete} missing ${r.missing.join(',')} got ${r.params.length}`).toBe('5 false missing 1,3 got 3')
+})
+
+it('read by index a list the autopilot holds back', async () => {
+  const { gcs, ap } = link()
+  ap.held = true
+  const r = await new ParamList(gcs, VEHICLE, ParamEncoding.CCast, FAST).run()
+  expect(`${r.count} ${r.complete} got ${r.params.length} lists ${ap.lists}`).toBe('5 true got 5 lists 1')
+  // Asked to go by index, it does not ask for the list at all.
+  const byIndex = await new ParamList(gcs, VEHICLE, ParamEncoding.CCast, { ...FAST, byIndex: true }).run()
+  gcs.close()
+  expect(`${byIndex.complete} got ${byIndex.params.length} lists ${ap.lists}`).toBe('true got 5 lists 1')
 })
 
 it('read a parameter by name', async () => {

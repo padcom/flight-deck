@@ -1,5 +1,6 @@
 import type { ParamEntry, ParamsState } from '@flight-deck/contract'
-import { expect, it } from 'vitest'
+import { ParamDownload } from '@flight-deck/vehicle'
+import { expect, it, vi } from 'vitest'
 import { VehicleLink } from './link'
 import { defaultsOf } from './params'
 import { simOpener } from './sim'
@@ -52,4 +53,16 @@ it('gives the firmware defaults the simulator sends with its parameter file: a v
 it('knows no defaults from a download that did not carry them', () => {
   const result = { params: [], count: 0, missing: [], complete: true, source: 'list', elapsedMs: 0, defaults: [] }
   expect(defaultsOf({ ...result, defaultsKnown: false })).toBeNull()
+})
+
+it('says a download that brought nothing has failed, so that it can be tried again', async () => {
+  const nothing = {
+    params: [], count: 0, missing: [], complete: false, source: 'list', elapsedMs: 0, defaults: [], defaultsKnown: false,
+  }
+  const run = vi.spyOn(ParamDownload.prototype, 'run').mockResolvedValue(nothing)
+  const link = new VehicleLink(simOpener(20), { state: () => undefined, vehicle: () => undefined, message: () => undefined })
+  await link.connect({ kind: 'sim' })
+  expect(await link.params()!.download()).toEqual({ kind: 'failed', error: 'The vehicle sent none' })
+  run.mockRestore()
+  await link.disconnect()
 })
