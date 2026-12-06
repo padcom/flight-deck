@@ -9,6 +9,7 @@ import type { CalibrationStore } from '../backend/calibration'
 import type { FirmwareStore } from '../backend/firmware'
 import type { MissionStore } from '../backend/mission'
 import type { ParamStore } from '../backend/params'
+import type { ToolsStore } from '../backend/tools'
 import type { VehicleStore } from '../backend/vehicle'
 import type { ParamListState } from '../config/paramList'
 import type { FileAccess } from '../files'
@@ -29,6 +30,8 @@ export interface FlightContext {
   readonly calibration: CalibrationStore
   /** The firmware: what there is, what is chosen, and its writing. */
   readonly firmware: FirmwareStore
+  /** The tools with a serial port of their own. */
+  readonly tools: ToolsStore
   /** The parameter list's own state (selection, filters, kept favourites; the file under review; its panes). */
   readonly paramList: ParamListState
   /** The files the user saves and opens. */

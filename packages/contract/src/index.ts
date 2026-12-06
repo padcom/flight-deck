@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 13
+export const CONTRACT_VERSION = 14
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -87,6 +87,38 @@ export type LinkState
     | { kind: 'connected', target: LinkTarget, system: number }
     | { kind: 'lost', target: LinkTarget, system: number, since: number }
     | { kind: 'failed', target: LinkTarget, error: string, ended?: boolean }
+
+/** A serial port a tool opens, and its baud rate. */
+export interface ToolPort {
+  /** Where it is. */
+  path: string
+  /** Its baud rate. */
+  baud: number
+}
+
+/** A SiK radio's settings to be written, by number. */
+export type SikSettings = Record<string, number>
+
+/** What a SiK radio says of itself. */
+export interface SikSide {
+  /** Its firmware and board. */
+  version: string
+  /** Its settings, as it lists them. */
+  settings: { id: number, name: string, value: number }[]
+}
+
+/** The two radios: the one on the port, and the one it talks to (null out of reach); or why they could not be read. */
+export type SikResult
+  = | { ok: true, local: SikSide, remote: SikSide | null, signal: string }
+    | Extract<ControlOutcome, { ok: false }>
+
+/** Settings for the radio on a port, and for the one it talks to. */
+export interface SikSave extends ToolPort {
+  /** For the one on the port. */
+  local: SikSettings
+  /** For the one it talks to. */
+  remote: SikSettings
+}
 
 /** A message from the vehicle (STATUSTEXT), whole. */
 export interface VehicleMessage {
@@ -410,6 +442,12 @@ export interface Requests {
   'firmware.cancel': { params: undefined, result: ControlOutcome }
   /** Where the writing of a firmware is. */
   'firmware.state': { params: undefined, result: FirmwareState }
+  /** Reads the settings of the SiK radio on a port and of the one it talks to. Takes several seconds. */
+  'sik.load': { params: ToolPort, result: SikResult }
+  /** Writes settings to them, which restart; nothing is kept unless every one is taken. Refused while armed. */
+  'sik.save': { params: SikSave, result: ControlOutcome }
+  /** Gives the radio on a port (and the one it talks to) its factory settings. Refused while armed. */
+  'sik.reset': { params: ToolPort & { remote: boolean }, result: ControlOutcome }
   /** Reads the vehicle's mission. Its progress comes as `mission.progress` events. */
   'mission.read': { params: VehicleTarget | undefined, result: MissionReadOutcome }
   /**

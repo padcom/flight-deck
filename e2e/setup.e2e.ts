@@ -39,6 +39,8 @@ async function parameterPages(window: Page): Promise<void> {
   await expect(window.locator('[data-param="INS_GYRO_FILTER"]')).toHaveAttribute('data-status', 'draft')
   await open(window, 'battery-monitor')
   await expect(window.locator('[data-param="BATT_CAPACITY"]')).toBeVisible()
+  await open(window, 'sik-radio')
+  await expect(window.locator('[data-page] [data-command-button="sik.load"]')).toBeVisible()
   await open(window, 'optional-hardware')
   await window.locator('[data-child="setup.motor-test"]').click()
 }

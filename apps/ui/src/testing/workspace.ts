@@ -41,7 +41,7 @@ const IDLE: Pick<Handlers<Requests>,
 
 /** The calibrations' requests. */
 type CalibrationRequests = 'vehicle.reboot' | 'motor.test' | 'motor.stop' | Extract<keyof Requests,
-  `cal.${string}` | `mission.${string}` | `firmware.${string}`>
+  `cal.${string}` | `mission.${string}` | `firmware.${string}` | `sik.${string}`>
 
 /**
  * The calibrations of a backend where none runs, and whose commands are noted and done.
@@ -69,6 +69,9 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
     'firmware.flash': ok('firmware.flash'),
     'firmware.cancel': ok('firmware.cancel'),
     'firmware.state': () => ({ phase: 'idle', progress: 0, erased: false }),
+    'sik.load': () => ({ ok: false, reasonKey: 'sik.reason.noRadio' }),
+    'sik.save': ok('sik.save'),
+    'sik.reset': ok('sik.reset'),
     'mission.read': () => ({ ok: true, items: [] }),
     'mission.write': ok('mission.write'),
   }

@@ -35,6 +35,7 @@ import { FIRMWARE, type FirmwareStore, createFirmwareStore } from './backend/fir
 import { FRAMES, type FrameStore, createFrameStore } from './backend/frames'
 import { type MissionStore, createMissionStore } from './backend/mission'
 import { PARAMS, type ParamStore, createParamStore } from './backend/params'
+import { TOOLS, createToolsStore } from './backend/tools'
 import { VEHICLE, type VehicleStore, createVehicleStore } from './backend/vehicle'
 import {
   type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, type Screen, choicesOf, currentOf, prefillOf, registerCatalogue,
@@ -91,6 +92,15 @@ provide(CALIBRATION, calibration)
 provide(FIRMWARE, firmware)
 
 /**
+ * The tools, made once over the client this window was given.
+ *
+ * @returns the tools
+ */
+const toolsOf = (): ReturnType<typeof createToolsStore> => createToolsStore(props.client)
+const tools = toolsOf()
+provide(TOOLS, tools)
+
+/**
  * The frame store, made once over the frame port this window was given.
  *
  * @returns the store
@@ -114,8 +124,8 @@ provide(PROPS_OFF, propsOff)
 const plan = createPlanState()
 provide(PLAN, plan)
 const context: FlightContext = {
-  vehicle, params, calibration, mission, firmware, plan, paramList, dock, quick, files: browserFiles(document), screen, page,
-  propsOff, toasts: useToasts(), say,
+  vehicle, params, calibration, mission, firmware, tools, plan, paramList, dock, quick, files: browserFiles(document), screen,
+  page, propsOff, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [

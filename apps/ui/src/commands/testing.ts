@@ -11,6 +11,7 @@ import { type PaletteToggle, createPaletteState } from '@flight-deck/ui-commands
 import { ref, shallowRef } from 'vue'
 import { ACCEL_IDLE, COMPASS_IDLE, type CalibrationStore } from '../backend/calibration'
 import type { Edit, MetadataState, ParamStore } from '../backend/params'
+import { type ToolsStore, createToolsStore } from '../backend/tools'
 import { type VehicleStore, unknownVehicle } from '../backend/vehicle'
 import { createParamListState } from '../config/paramList'
 import { FIRMWARE_IDLE, type FirmwareStore } from '../backend/firmware'
@@ -200,6 +201,19 @@ function testFirmware(request: Requester, outcome: TestContext['outcome']): Firm
 }
 
 /**
+ * The tools over a backend whose requests are noted and answered with the test's outcome.
+ *
+ * @param request notes a request and answers it
+ * @param outcome what the requests answer
+ * @returns the tools
+ */
+function testTools(request: Requester, outcome: TestContext['outcome']): ToolsStore {
+  const ask = (method: string, params?: unknown): Promise<unknown> => request(method, () => outcome.value)(params)
+
+  return createToolsStore({ request: ask as Parameters<typeof createToolsStore>[0]['request'] })
+}
+
+/**
  * A mission store whose requests are noted: the vehicle has one waypoint, and the outcome is the test's.
  *
  * @param request notes a request and answers it
@@ -263,7 +277,7 @@ export function testContext(): TestContext {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
     quick: createQuickState(storage), propsOff: ref(false), ...fileParts(), plan: createPlanState(),
-    mission: testMission(request, outcome), firmware: testFirmware(request, outcome),
+    mission: testMission(request, outcome), firmware: testFirmware(request, outcome), tools: testTools(request, outcome),
   }
 }
 

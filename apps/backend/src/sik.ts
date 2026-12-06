@@ -1,0 +1,225 @@
+// Setting up SiK telemetry radios (Mission Planner's Sik Radio): the radio on a serial port, and the one it talks to, through it.
+// New settings are all tried first, the far radio's before this one's, and kept (written to the radios' memory) only once both
+// took every one: a setting that is refused leaves both radios as they were.
+import type { ControlOutcome, SikResult, SikSave, SikSettings, SikSide, VehicleState } from '@flight-deck/contract'
+import { DONE, refusal } from './outcomes'
+import type { PortChoice, ToolPorts } from './ports'
+import { SIK_WAITS, SikTalk, type SikWaits } from './sikTalk'
+
+/** A refusal. */
+type Refused = Extract<ControlOutcome, { ok: false }>
+
+/** A radio: this one (its commands begin with AT), or the far one (RT). */
+type End = 'AT' | 'RT'
+
+/** The setting's number, name and value in a line of ATI5. */
+const SETTING = /^(?:\[\d+\]\s*)?S(?<id>\d+):\s*(?<name>[A-Z0-9_/&]+)\s*=\s*(?<value>-?\d+)$/u
+
+/**
+ * The settings a radio listed.
+ *
+ * @param text the answer of ATI5
+ * @returns the settings
+ */
+export function settingsOf(text: string): SikSide['settings'] {
+  return text.split('\n').flatMap(line => {
+    const found = SETTING.exec(line.trim())
+    const { id, name, value } = found?.groups ?? {}
+
+    return name === undefined ? [] : [{ id: Number(id), name, value: Number(value) }]
+  })
+}
+
+/**
+ * A radio's settings.
+ *
+ * @param talk the conversation
+ * @param end which radio
+ * @returns its version and settings, or null when it did not answer
+ */
+async function sideOf(talk: SikTalk, end: End): Promise<SikSide | null> {
+  const version = await talk.ask(`${end}I`)
+  if (version === '' || version.includes('ERROR')) {
+    return null
+  }
+  const settings = settingsOf(await talk.ask(`${end}I5`))
+
+  return settings.length === 0 ? null : { version, settings }
+}
+
+/**
+ * Says commands, each of which must be answered OK.
+ *
+ * @param talk the conversation
+ * @param commands the commands
+ * @returns the first that was not, or null when all were
+ */
+async function firstRefused(talk: SikTalk, commands: readonly string[]): Promise<string | null> {
+  for (const command of commands) {
+    // eslint-disable-next-line no-await-in-loop -- one command at a time
+    if (!await talk.ok(command)) {
+      return command
+    }
+  }
+
+  return null
+}
+
+/**
+ * Whether a setting's number and value are ones a command can say.
+ *
+ * @param setting the setting
+ * @param setting."0" its number
+ * @param setting."1" its value
+ * @returns true when they are
+ */
+function plain([id, value]: [string, number]): boolean {
+  return /^\d{1,2}$/u.test(id) && id !== '0' && Number.isInteger(value)
+}
+
+/**
+ * The commands that set a radio's settings.
+ *
+ * @param end which radio
+ * @param settings the settings, by number
+ * @returns the commands
+ */
+function settersOf(end: End, settings: SikSettings): string[] {
+  return Object.entries(settings).filter(entry => plain(entry)).map(([id, value]) => `${end}S${id}=${value}`)
+}
+
+/**
+ * Why a radio did not keep its settings.
+ *
+ * @param end the radio
+ * @param ends the radios that were to
+ * @returns the refusal
+ */
+function notKept(end: End, ends: readonly End[]): ControlOutcome {
+  return refusal(end !== ends[0] ? 'sik.reason.half' : 'sik.reason.notKept')
+}
+
+/**
+ * Keeps what the radios were told, the far one first, which is out of reach once this one restarts. Both restart.
+ *
+ * @param talk the conversation
+ * @param ends the radios
+ * @returns how it went
+ */
+async function keep(talk: SikTalk, ends: readonly End[]): Promise<ControlOutcome> {
+  for (const end of ends) {
+    // eslint-disable-next-line no-await-in-loop -- one radio after the other
+    if (!await talk.ok(`${end}&W`)) {
+      return notKept(end, ends)
+    }
+    // eslint-disable-next-line no-await-in-loop -- one radio after the other
+    await talk.tell(`${end}Z`)
+  }
+
+  return DONE
+}
+
+/** The radios' setup. */
+export class Sik {
+  /**
+   * The setup.
+   *
+   * @param ports opens the radio's port
+   * @param vehicle what is known of the vehicle
+   * @param waits how long the radio is waited for
+   */
+  constructor(
+    private readonly ports: Pick<ToolPorts, 'open'>,
+    private readonly vehicle: () => VehicleState,
+    private readonly waits: SikWaits = SIK_WAITS,
+  ) {}
+
+  /**
+   * Opens the port, enters the radio's command mode, does something there and closes the port.
+   *
+   * @param port the port
+   * @param work what is done
+   * @returns what it gave, or why it could not be
+   */
+  private async during<T>(port: PortChoice, work: (talk: SikTalk) => Promise<T>): Promise<T | Refused> {
+    const opened = await this.ports.open(port)
+    if (!opened.ok) {
+      return opened
+    }
+    try {
+      const talk = new SikTalk(opened.stream, this.waits)
+      const version = await talk.enter()
+
+      return version === null ? refusal('sik.reason.noRadio') as Refused : await work(talk)
+    } catch (error) {
+      return refusal('ports.reason.failed', { why: String(error) }) as Refused
+    } finally {
+      opened.release()
+    }
+  }
+
+  /**
+   * Reads both radios' settings.
+   *
+   * @param port the port
+   * @returns them, or why not
+   */
+  load(port: PortChoice): Promise<SikResult> {
+    return this.during(port, async (talk): Promise<SikResult> => {
+      const local = await sideOf(talk, 'AT')
+      const remote = local === null ? null : await sideOf(talk, 'RT')
+      const signal = await talk.ask('ATI7')
+      await talk.tell('ATO')
+
+      return local === null ? refusal('sik.reason.noRadio') as Refused : { ok: true, local, remote, signal }
+    })
+  }
+
+  /**
+   * Tries commands on the radios, and keeps what they did once all were taken.
+   *
+   * @param port the port
+   * @param commands the commands, by radio
+   * @returns how it went
+   */
+  private change(port: PortChoice, commands: { end: End, commands: string[] }[]): Promise<ControlOutcome> {
+    if (this.vehicle().heartbeat?.armed === true) {
+      return Promise.resolve(refusal('sik.reason.armed'))
+    }
+    const used = commands.filter(c => c.commands.length > 0)
+
+    return this.during<ControlOutcome>(port, async talk => {
+      const refused = await firstRefused(talk, used.flatMap(c => c.commands))
+      if (refused === null) {
+        return keep(talk, used.map(c => c.end))
+      }
+      // Forgotten: a radio that restarts has the settings it kept.
+      await talk.tell('RTZ')
+      await talk.tell('ATZ')
+
+      return refusal('sik.reason.refused', { command: refused })
+    })
+  }
+
+  /**
+   * Writes settings to the radios; they restart.
+   *
+   * @param save the port, and the settings of each
+   * @returns how it went
+   */
+  save(save: SikSave): Promise<ControlOutcome> {
+    return this.change(save, [
+      { end: 'RT', commands: settersOf('RT', save.remote) }, { end: 'AT', commands: settersOf('AT', save.local) },
+    ])
+  }
+
+  /**
+   * Gives the radios their factory settings; they restart.
+   *
+   * @param what the port, and whether the far radio is reset too
+   * @returns how it went
+   */
+  reset(what: PortChoice & { remote: boolean }): Promise<ControlOutcome> {
+    return this.change(what, [{ end: 'RT', commands: what.remote ? ['RT&F'] : [] }, { end: 'AT', commands: ['AT&F'] }])
+  }
+}

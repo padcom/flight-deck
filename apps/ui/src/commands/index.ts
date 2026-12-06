@@ -14,6 +14,7 @@ import { paramFileCommands } from './paramFiles'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
 import { quickCommands } from './quick'
+import { sikCommands } from './sik'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 import { viewCommands } from './view'
 
@@ -45,6 +46,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...calibrationCommands(),
       ...firmwareCommands(),
       ...motorCommands(),
+      ...sikCommands(),
       ...viewCommands(),
       ...quick.commands,
       ...missionCommands()]

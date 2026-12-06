@@ -225,7 +225,8 @@
       "calibration": "Calibration",
       "view": "Layout",
       "mission": "Mission",
-      "firmware": "Firmware"
+      "firmware": "Firmware",
+      "radio": "Telemetry radio"
     },
     "app": {
       "palette": "Show the command palette",
@@ -404,6 +405,20 @@
       "testBody": "The motor turns for a moment. Take the propellers off and keep clear.",
       "stop": "Stop the motor test",
       "stopButton": "Stop"
+    },
+    "sik": {
+      "load": "Read the telemetry radios' settings",
+      "loadButton": "Load settings",
+      "copy": "Copy the settings that must be alike to the far radio",
+      "copyButton": "Copy to the far radio",
+      "save": "Write the telemetry radios' settings",
+      "saveButton": "Save settings",
+      "saveTitle": "Write the radios' settings?",
+      "saveBody": "The radios restart. If they end up with settings that differ, they no longer hear each other, and the far one has to be connected by cable.",
+      "reset": "Give the telemetry radios their factory settings",
+      "resetButton": "Factory settings",
+      "resetTitle": "Reset the radios?",
+      "resetBody": "Every setting of this radio, and of the far one if it was read, goes back to the factory's. If only one is reset, they may no longer hear each other."
     }
   },
   "params": {
@@ -913,6 +928,37 @@
       "armed": "Disarm the motors first.",
       "limits": "At most 20 % of the throttle, for at most 2 seconds.",
       "busy": "Another motor is being tested: wait until it stops."
+    }
+  },
+  "sik": {
+    "help": "Choose the port of the telemetry radio on this computer, and the speed it is set to (57600 unless it was changed). Disconnect from the vehicle first if it is connected through this radio. Frequencies and power must be ones that are allowed where you fly.",
+    "busy": "Talking to the radios…",
+    "alone": "The far radio was not heard: only this one is shown.",
+    "unlike": "These differ, but must be the same on both radios: {names}",
+    "setting": "Setting",
+    "local": "This radio {version}",
+    "remote": "Far radio {version}",
+    "reason": {
+      "busy": "The radios are being talked to.",
+      "armed": "Disarm the motors first.",
+      "notRead": "Load the settings first.",
+      "noRemote": "The far radio was not heard.",
+      "unchanged": "Nothing was changed.",
+      "noRadio": "No SiK radio answered. Check the port and the speed, then try again.",
+      "refused": "The radio refused {command}. Nothing was changed.",
+      "notKept": "The radio did not keep the settings.",
+      "half": "The far radio has the new settings, this one does not: load and save again, or connect the far one by cable."
+    }
+  },
+  "ports": {
+    "port": "Port",
+    "baud": "Speed (baud)",
+    "choose": "Choose a port",
+    "refresh": "Look for ports",
+    "reason": {
+      "none": "Choose a port first.",
+      "inUse": "The port is in use.",
+      "failed": "The port could not be used: {why}"
     }
   }
 }

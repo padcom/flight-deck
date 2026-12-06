@@ -13,6 +13,7 @@ import InitialTunePage from './InitialTunePage.vue'
 import MotorTestPage from './MotorTestPage.vue'
 import ParamTablePage from './ParamTablePage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
+import SikPage from './SikPage.vue'
 
 /** A page's own screen: the component, and the props it takes besides its title. */
 export interface PageScreen {
@@ -41,6 +42,7 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.serial-ports': { component: ParamTablePage, props: { table: 'serial' } },
   'setup.initial-tune-parameters': { component: InitialTunePage },
   'setup.motor-test': { component: MotorTestPage },
+  'setup.sik-radio': { component: SikPage, always: true },
   'setup.hw-id': { component: HwIdPage },
   'config.full-parameter-list': { component: FullParamsPage, always: true },
   // Mission Planner's Standard and Advanced Params are its friendly views of the same list: here the list in the Standard

@@ -129,13 +129,13 @@ it('opens Setup with MP\'s tree, finds a page by searching, and says a page with
   expect(items().slice(0, 4)).toEqual([
     'setup.install-firmware', 'setup.install-firmware-legacy', 'setup.secure', 'setup.mandatory-hardware',
   ])
-  await wrapper.find('[data-testid="setup-pages"] input').setValue('sik')
-  expect(items()).toEqual(['setup.optional-hardware', 'setup.sik-radio'])
-  await wrapper.find('[data-nav-item="setup.sik-radio"]').trigger('click')
+  await wrapper.find('[data-testid="setup-pages"] input').setValue('repl')
+  expect(items()).toEqual(['setup.advanced', 'setup.script-repl'])
+  await wrapper.find('[data-nav-item="setup.script-repl"]').trigger('click')
   await flushPromises()
-  const shown = wrapper.find('[data-page="setup.sik-radio"]')
+  const shown = wrapper.find('[data-page="setup.script-repl"]')
   expect(shown.text()).toContain('Not here yet')
-  expect(shown.text()).toContain('Sik Radio (Sikradio)')
+  expect(shown.text()).toContain('Script REPL (ConfigREPL)')
 })
 
 it('offers to download the parameters before the first download and after a failed one, not while one runs', async () => {

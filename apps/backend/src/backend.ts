@@ -15,6 +15,9 @@ import { Missions } from './missions'
 import { Motors } from './motors'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { type SimTarget, openerWith } from './openers'
+import { ToolPorts } from './ports'
+import { Sik } from './sik'
+import type { SikWaits } from './sikTalk'
 import { simOpener } from './sim'
 
 /** What the backend knows of where it runs, given by whoever starts it. */
@@ -49,6 +52,8 @@ export interface BackendParts {
   flasher?: { wait?: FirmwareWaits, open?: FirmwareParts['open'] }
   /** How the missions' transfers wait and retry. */
   mission?: MissionOptions
+  /** How long a SiK radio is waited for (tests make it short). */
+  sik?: SikWaits
   /** How long the calibrations wait for the vehicle. */
   calibration?: CalibrationOptions
 }
@@ -140,6 +145,31 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
   })
 }
 
+/**
+ * The handlers of the tools that open a serial port of their own.
+ *
+ * @param link the link
+ * @param firmware the flasher, which holds the ports off
+ * @param parts what the backend is built with
+ * @returns the handlers
+ */
+function toolHandlers(
+  link: VehicleLink,
+  firmware: Firmware,
+  parts: BackendParts,
+): Pick<VehicleHandlers, `sik.${string}` & keyof VehicleHandlers> {
+  const ports = new ToolPorts({
+    link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openSerial(path, baud, parts.serialPort),
+  })
+  const sik = new Sik(ports, () => link.vehicle(), parts.sik)
+
+  return {
+    'sik.load': port => sik.load(port),
+    'sik.save': save => sik.save(save),
+    'sik.reset': what => sik.reset(what),
+  }
+}
+
 /** The parameter list without a vehicle. */
 const NOT_CONNECTED: ParamsState = { kind: 'failed', error: 'Not connected' }
 
@@ -177,7 +207,8 @@ function vehicleHandlers(
   link: VehicleLink,
   source: MetadataSource,
   ports?: () => Promise<SerialPortInfo[]>,
-): Omit<VehicleHandlers, keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}`> {
+): Omit<VehicleHandlers,
+  keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}` | `sik.${string}`> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
     'link.disconnect': () => link.disconnect(),
@@ -262,6 +293,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     ...vehicleHandlers(link, source, parts.listPorts),
     ...calibrationHandlers(cal.calibrations, new Motors(link)),
     ...missionHandlers(missions),
+    ...toolHandlers(link, firmware, parts),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 
