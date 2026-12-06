@@ -16,6 +16,7 @@ const XML = '<?xml version="1.0"?>\n<paramfile><vehicles></vehicles><libraries><
 const JSON_TEXT = '{"json": {"version": 0}, "ArduCopter": {}}\n'
 const COPTER_XML = `${SERVER}versioned/Copter/stable-4.6.2/apm.pdef.xml`
 const COPTER_JSON = `${SERVER}ArduCopter/apm.pdef.json`
+const SIM_XML = `${SERVER}versioned/Copter/stable-4.5.7/apm.pdef.xml`
 
 const folders: string[] = []
 
@@ -166,7 +167,7 @@ it('answers params.metadata for the connected vehicle, and without one says so',
   const fetch = (input: string | URL | Request): Promise<Response> => {
     asked.push(String(input))
 
-    return Promise.resolve(String(input).endsWith('.json') ? new Response(JSON_TEXT) : new Response('', { status: 404 }))
+    return Promise.resolve(String(input) === SIM_XML ? new Response(XML) : new Response('', { status: 404 }))
   }
   const [uiPort, backendPort] = portPair()
   startBackend(backendPort, { version: '1.2.3', platform: 'linux', arch: 'arm64' }, {
@@ -175,7 +176,10 @@ it('answers params.metadata for the connected vehicle, and without one says so',
   const client = createClient<Requests, Events>(uiPort)
   expect(await client.request('params.metadata')).toEqual({ kind: 'none', reasonKey: 'vehicle.notConnected' })
   await client.request('link.connect', { kind: 'sim' })
-  expect(await client.request('params.metadata')).toMatchObject({ kind: 'ready', format: 'json', text: JSON_TEXT })
-  expect(asked.at(-1)).toBe(COPTER_JSON)
+  // The simulator says it runs 4.5.7, an official build: its own version's definitions.
+  expect(await client.request('params.metadata')).toEqual({
+    kind: 'ready', source: 'versioned', version: '4.5.7', text: XML, format: 'xml',
+  })
+  expect(asked).toEqual([SIM_XML])
   await client.request('link.disconnect')
 })

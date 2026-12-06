@@ -334,9 +334,15 @@ importers:
       '@flight-deck/ipc':
         specifier: workspace:*
         version: link:../../packages/ipc
+      '@flight-deck/param-metadata':
+        specifier: workspace:*
+        version: link:../../packages/param-metadata
       '@flight-deck/ui-commands':
         specifier: workspace:*
         version: link:../../packages/ui-commands
+      '@flight-deck/ui-forms':
+        specifier: workspace:*
+        version: link:../../packages/ui-forms
       '@flight-deck/ui-instruments':
         specifier: workspace:*
         version: link:../../packages/ui-instruments

@@ -36,9 +36,10 @@ const IDLE: Pick<Handlers<Requests>,
 /**
  * The app over an in-memory backend that connects at once and notes what it was asked.
  *
+ * @param overrides handlers in place of the idle ones
  * @returns the page, the backend and what it was asked
  */
-function setup() {
+function setup(overrides: Partial<Handlers<Requests>> = {}) {
   const [ui, backend] = portPair()
   const asked: { method: string, params?: unknown }[] = []
   const connected = (target: LinkTarget): LinkState => ({ kind: 'connected', target, system: 1 })
@@ -59,6 +60,7 @@ function setup() {
     'vehicle.setMode': ok('vehicle.setMode'),
     'vehicle.takeoff': ok('vehicle.takeoff'),
     ...IDLE,
+    ...overrides,
   })
   const wrapper = mount(Workspace, {
     props: { client: createBackendClient(ui), info: INFO }, global: { plugins: [i18n] }, attachTo: document.body,
@@ -133,4 +135,54 @@ it('asks for the target when connecting to a vehicle, prefilled, and connects to
   await wrapper.find('form').trigger('submit')
   await flushPromises()
   expect(asked).toEqual([{ method: 'link.connect', params: { kind: 'udp', port: 14_550, host: '127.0.0.1' } }])
+})
+
+/**
+ * The app over a backend whose vehicle has two fence parameters, connected, with Setup open and the parameters downloaded.
+ *
+ * @returns the page and what the backend was asked
+ */
+async function setupWithParams() {
+  const list = [{ name: 'FENCE_RADIUS', value: 150, type: 9 }, { name: 'FENCE_ENABLE', value: 0, type: 2 }]
+  const backend: { emit?: (entries: typeof list) => void } = {}
+  const { wrapper, server, asked } = setup({
+    'params.download': () => {
+      backend.emit?.(list)
+
+      return { kind: 'ready', count: 2, complete: true, source: 'list' }
+    },
+    'params.set': ({ name, value }) => {
+      asked.push({ method: 'params.set', params: { name, value } })
+
+      return { ok: true, value }
+    },
+  })
+  backend.emit = entries => server.emit('params.changed', entries)
+  await flushPromises()
+  server.emit('link.state', { kind: 'connected', target: { kind: 'sim' }, system: 1 })
+  server.emit('vehicle.state', flying())
+  await wrapper.find('[data-command-button="nav.config"]').trigger('click')
+  await flushPromises()
+  expect(wrapper.find('[data-testid="params-state"]').text()).toContain('The parameters are not downloaded.')
+  await wrapper.find('[data-command-button="params.download"]').trigger('click')
+  await flushPromises()
+
+  return { wrapper, asked }
+}
+
+it('opens Setup, downloads the parameters, and writes the fence radius from the fence page', async () => {
+  const { wrapper, asked } = await setupWithParams()
+  expect(wrapper.find('[data-page="ConfigAC_Fence"]').text()).toBe('Geo Fence')
+  await wrapper.find('[data-page="ConfigAC_Fence"]').trigger('click')
+  // Without definitions (this backend has none) the radius is a plain number, held to the page's range.
+  expect(wrapper.find('[data-testid="metadata-state"]').text()).toContain('plain numbers')
+  const radius = wrapper.find<HTMLInputElement>('[data-param="FENCE_RADIUS"] input')
+  expect(radius.element.value).toBe('150')
+  await radius.setValue('200')
+  await radius.trigger('blur')
+  expect(wrapper.find('[data-param="FENCE_RADIUS"]').attributes('data-status')).toBe('draft')
+  await wrapper.find('[data-command-button="params.write"]').trigger('click')
+  await flushPromises()
+  expect(asked).toEqual([{ method: 'params.set', params: { name: 'FENCE_RADIUS', value: 200 } }])
+  expect(wrapper.find('[data-param="FENCE_RADIUS"]').attributes('data-status')).toBe('verified')
 })

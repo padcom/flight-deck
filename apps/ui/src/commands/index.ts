@@ -5,9 +5,11 @@ import type { PaletteToggle } from '@flight-deck/ui-commands'
 import { appCommands } from './app'
 import type { FlightContext } from './context'
 import { CONNECT_DEFAULTS, linkCommands } from './link'
+import { navCommands } from './nav'
+import { paramCommands } from './params'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 
-export type { FlightContext } from './context'
+export type { FlightContext, Screen } from './context'
 
 /**
  * Registers every command of the app.
@@ -20,7 +22,8 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
   const link = linkCommands()
   const vehicle = vehicleCommands()
   const off = [
-    ...[...appCommands(palette), ...link.commands, ...vehicle.commands].map(command => registry.register(command)),
+    ...[...appCommands(palette), ...navCommands(), ...link.commands, ...vehicle.commands, ...paramCommands()]
+      .map(command => registry.register(command)),
     ...[...link.pairs, ...vehicle.pairs].map(command => registry.registerPair(command)),
   ]
 

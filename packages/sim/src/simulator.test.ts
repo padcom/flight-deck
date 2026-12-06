@@ -90,7 +90,7 @@ it('sends heartbeats and telemetry and answers parameter requests', async () => 
   const v = seen.vehicles()
   expect(v.map(x => `${x.sysid}/${x.compid} ${MavType.nameOf(x.type) ?? '?'}`).join(',')).toBe('1/1 QUADROTOR')
   expect(counts.status >= 3 && counts.attitude >= 3).toBe(true)
-  expect(`${list.count} ${list.complete}`).toBe('12 true')
+  expect(`${list.count} ${list.complete}`).toBe('24 true')
   expect(`${showParam(w.param.value)} ${w.verified}`).toBe('1001 false')
 })
 

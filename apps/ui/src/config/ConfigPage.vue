@@ -1,0 +1,128 @@
+<template>
+  <section class="config-page" :aria-label="title" :data-screen="page.screen">
+    <header class="head">
+      <h2 class="title">{{ title }}</h2>
+      <CommandButton command="params.write" look="primary" icon-position="left" />
+    </header>
+    <p class="metadata" data-testid="metadata-state" role="status">{{ metadataWords }}</p>
+    <PanelForm
+      class="form"
+      :rows="rows"
+      @change="(id, value) => params.draft(id, Number(value))"
+      @keep="id => params.settle(id, 'keep')"
+      @take="id => params.settle(id, 'take')"
+    />
+    <p v-if="page.actions.length > 0" class="actions" data-testid="page-actions">
+      {{ t('setup.notYet', { actions: page.actions.map(a => t(a.label.key)).join(', ') }) }}
+    </p>
+  </section>
+</template>
+
+<script setup lang="ts">
+// One Setup page: its parameters as a PanelForm (config/rows.ts), each field showing the vehicle's value, the draft, the write
+// and how it went; a change is a draft, and the Write command writes every draft (each read back from the vehicle). Over the
+// form, what the parameters' descriptions are (without them the fields are plain numbers, with the page's ranges); under it,
+// the page's buttons in Mission Planner, which are not here yet.
+import { PanelForm } from '@flight-deck/ui-forms'
+import { CommandButton } from '@flight-deck/ui-commands'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { type MetadataState, type Rejection, useParams } from '../backend/params'
+import { useVehicle } from '../backend/vehicle'
+import type { PageDescriptor } from './descriptor'
+import { formRows } from './rows'
+
+const props = defineProps<{
+  /** The page. */
+  page: PageDescriptor
+  /** Its title. */
+  title: string
+}>()
+
+const { t } = useI18n()
+const params = useParams()
+const vehicle = useVehicle()
+
+/**
+ * Why a write was rejected, in words.
+ *
+ * @param rejection the reason
+ * @returns the words, or undefined
+ */
+function rejected(rejection: Rejection | undefined): string | undefined {
+  return rejection === undefined ? undefined : t(rejection.key, rejection.params)
+}
+
+/**
+ * Why there are no descriptions, in words, and what the fields are without them.
+ *
+ * @param reasonKey why not
+ * @param problem what is wrong with the file, if that is why
+ * @returns the words
+ */
+function missingText(reasonKey: string, problem: string | undefined): string {
+  const said = problem === undefined ? '' : t(`forms.metadata.${problem}`)
+
+  return `${t(reasonKey, { problem: said })} ${t('setup.metadata.without')}`
+}
+
+/**
+ * What the descriptions are, in words.
+ *
+ * @param state the descriptions' state
+ * @returns the words
+ */
+function metadataText(state: MetadataState): string {
+  if (state.kind === 'ready') {
+    return state.version === null ? t('setup.metadata.latest') : t('setup.metadata.version', { version: state.version })
+  }
+
+  return state.kind === 'missing' ? missingText(state.reasonKey, state.problem) : t(`setup.metadata.${state.kind}`)
+}
+
+const metadataWords = computed(() => metadataText(params.metadata.value))
+
+const rows = computed(() => formRows(props.page, {
+  facts: name => params.facts(name),
+  meta: name => params.meta(name),
+  typeOf: name => params.typeOf(name),
+  rejection: name => rejected(params.rejection(name)),
+  say: key => t(key),
+  disabled: vehicle.link.value.kind !== 'connected',
+}))
+</script>
+
+<style lang="postcss" scoped>
+.config-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-4) var(--space-6);
+  overflow: auto;
+}
+
+.head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.metadata,
+.actions {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.form {
+  max-width: 640px;
+}
+</style>

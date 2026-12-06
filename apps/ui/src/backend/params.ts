@@ -1,0 +1,379 @@
+// The vehicle's parameters as the UI sees them: the values by name (from `params.list`, then the backend's `params.changed`),
+// the state of the list (`params.state`), ArduPilot's definitions for the vehicle (`params.metadata`, read with param-metadata's
+// parseMetadata once per connection, after the download), and what the person does to them: drafts, and their writes through
+// `params.set`, which reads back what the vehicle took. A field gets its FieldFacts from here (the vehicle's value, the draft,
+// the value the draft was begun on, where its write is), so param-metadata's statusOf tells a conflict, a write under way, a
+// verified or a rejected one.
+import type { LinkState, MetadataResult, ParamEntry, ParamSetOutcome, ParamsState } from '@flight-deck/contract'
+import {
+  type FieldFacts, type KeepOrTake, type Metadata, type ParamMeta, type WriteState, parseMetadata, settled,
+} from '@flight-deck/param-metadata'
+import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef } from 'vue'
+import type { BackendClient } from './client'
+
+/** Why the vehicle did not take a value: a message key of the UI and its parameters. */
+export interface Rejection {
+  /** The message's key. */
+  key: string
+  /** Its parameters. */
+  params: Record<string, string | number>
+}
+
+/** What the person did to one parameter: a draft, and where its write is. */
+export interface Edit {
+  /** The draft (null: none). */
+  draft: number | null
+  /** The vehicle's value when the draft was begun. */
+  basis: number | undefined
+  /** Where the write is. */
+  write: WriteState
+  /** Why the last write was rejected. */
+  rejection?: Rejection
+}
+
+/** The definitions of the parameters: not asked for yet, coming, read, or why there are none (a message key of the UI). */
+export type MetadataState
+  = | { kind: 'none' }
+    | { kind: 'loading' }
+    | { kind: 'ready', metadata: Metadata, source: string, version: string | null }
+    | { kind: 'missing', reasonKey: string, problem?: string }
+
+/** The parameters, for the screens and the commands. */
+export interface ParamStore {
+  /** The state of the list. */
+  state: Ref<ParamsState>
+  /** The values known, by name (replaced whole on each change). */
+  values: ShallowRef<ReadonlyMap<string, ParamEntry>>
+  /** The parameters' definitions. */
+  metadata: ShallowRef<MetadataState>
+  /** The drafts and writes, by name (replaced whole on each change). */
+  edits: ShallowRef<ReadonlyMap<string, Edit>>
+  /** Whether the vehicle has a parameter. */
+  has(name: string): boolean
+  /** What a field of the parameter knows. */
+  facts(name: string): FieldFacts
+  /** Why its last write was rejected. */
+  rejection(name: string): Rejection | undefined
+  /** Its type on the vehicle (INT8 … REAL32), if known. */
+  typeOf(name: string): string | undefined
+  /** Its definition, if the definitions are read and have it. */
+  meta(name: string): ParamMeta | undefined
+  /** The names of the parameters with a draft, in name order. */
+  drafted(): string[]
+  /** Downloads every parameter, then reads their definitions. */
+  download(): Promise<ParamsState>
+  /** Makes (or replaces) the draft of a parameter. */
+  draft(name: string, value: number): void
+  /** Settles a conflict: keeps the draft over the vehicle's new value, or takes the vehicle's value. */
+  settle(name: string, choice: KeepOrTake): void
+  /** Writes a parameter's draft, and reads back what the vehicle took (null: there was no draft). */
+  write(name: string): Promise<ParamSetOutcome | null>
+  /** Writes every draft, one after the other. */
+  writeAll(): Promise<void>
+  /** Stops following the backend. */
+  dispose(): void
+}
+
+/** MAV_PARAM_TYPE's names, by number (as param-metadata names the types). */
+const TYPE_NAMES = ['', 'UINT8', 'INT8', 'UINT16', 'INT16', 'UINT32', 'INT32', 'UINT64', 'INT64', 'REAL32', 'REAL64']
+
+/** No draft, no write. */
+const UNTOUCHED: Edit = { draft: null, basis: undefined, write: 'idle' }
+
+/**
+ * The name of a MAV_PARAM_TYPE.
+ *
+ * @param type the number
+ * @returns the name, or undefined for a number that is none
+ */
+export function typeName(type: number): string | undefined {
+  const name = TYPE_NAMES[type]
+
+  return name === '' ? undefined : name
+}
+
+/**
+ * What the definitions the backend gave come to.
+ *
+ * @param result the backend's answer
+ * @returns the definitions, or why there are none
+ */
+export function metadataOf(result: MetadataResult): MetadataState {
+  if (result.kind === 'none') {
+    return { kind: 'missing', reasonKey: result.reasonKey }
+  }
+  const parsed = parseMetadata(result.text)
+
+  return parsed instanceof Map
+    ? { kind: 'ready', metadata: parsed, source: result.source, version: result.version }
+    : { kind: 'missing', reasonKey: 'setup.metadata.unreadable', problem: parsed.code }
+}
+
+/**
+ * A map with entries changed.
+ *
+ * @param map the map
+ * @param entries the new entries
+ * @returns a new map
+ */
+function withEntries<V>(map: ReadonlyMap<string, V>, entries: readonly (readonly [string, V])[]): ReadonlyMap<string, V> {
+  const next = new Map(map)
+  entries.forEach(([key, value]) => next.set(key, value))
+
+  return next
+}
+
+/** The refs of the store, which the parts below share. */
+interface Refs {
+  state: Ref<ParamsState>
+  values: ShallowRef<ReadonlyMap<string, ParamEntry>>
+  metadata: ShallowRef<MetadataState>
+  edits: ShallowRef<ReadonlyMap<string, Edit>>
+}
+
+/**
+ * Changes the edit of a parameter.
+ *
+ * @param refs the refs
+ * @param name the parameter
+ * @param change what becomes of its edit
+ */
+function editOf(refs: Refs, name: string, change: (old: Edit) => Edit): void {
+  refs.edits.value = withEntries(refs.edits.value, [[name, change(refs.edits.value.get(name) ?? UNTOUCHED)]])
+}
+
+/**
+ * A draft, over the vehicle's value it was begun on (the basis it had, if it is a draft already). A write said before is over.
+ *
+ * @param old the edit
+ * @param value the draft
+ * @param vehicle the vehicle's value now
+ * @returns the edit
+ */
+function drafted(old: Edit, value: number, vehicle: number | undefined): Edit {
+  return { draft: value, basis: old.basis ?? vehicle, write: 'idle' }
+}
+
+/**
+ * A conflict settled (param-metadata's `settled`).
+ *
+ * @param old the edit
+ * @param choice keep the draft, or take the vehicle's value
+ * @param vehicle the vehicle's value now
+ * @returns the edit
+ */
+function settledEdit(old: Edit, choice: KeepOrTake, vehicle: number | undefined): Edit {
+  return { ...settled(choice, { ...old, vehicle }), write: 'idle' }
+}
+
+/**
+ * Takes values the backend says changed.
+ *
+ * @param refs the refs
+ * @param entries the parameters
+ */
+function takeValues(refs: Refs, entries: readonly ParamEntry[]): void {
+  refs.values.value = withEntries(refs.values.value, entries.map(e => [e.name, e] as const))
+}
+
+/**
+ * Forgets everything: the link is gone, or another vehicle is there.
+ *
+ * @param refs the refs
+ */
+function forget(refs: Refs): void {
+  refs.state.value = { kind: 'none' }
+  refs.values.value = new Map()
+  refs.edits.value = new Map()
+  refs.metadata.value = { kind: 'none' }
+}
+
+/**
+ * Keeps the definitions read.
+ *
+ * @param refs the refs
+ * @param state what they are
+ */
+function setMetadata(refs: Refs, state: MetadataState): void {
+  refs.metadata.value = state
+}
+
+/**
+ * Reads the definitions, once per connection: when the list is ready and they have not been asked for.
+ *
+ * @param client the backend client
+ * @param refs the refs
+ */
+async function readMetadata(client: BackendClient, refs: Refs): Promise<void> {
+  if (refs.state.value.kind !== 'ready' || refs.metadata.value.kind !== 'none') {
+    return
+  }
+  refs.metadata.value = { kind: 'loading' }
+  const result = await client.request('params.metadata')
+  setMetadata(refs, metadataOf(result))
+}
+
+/**
+ * The end of a write: what the vehicle took, or why not.
+ *
+ * @param refs the refs
+ * @param name the parameter
+ * @param outcome how the write ended
+ */
+function written(refs: Refs, name: string, outcome: ParamSetOutcome): void {
+  if (outcome.ok) {
+    const known = refs.values.value.get(name)
+    takeValues(refs, known === undefined ? [] : [{ ...known, value: outcome.value }])
+    editOf(refs, name, () => ({ draft: null, basis: undefined, write: 'verified' }))
+
+    return
+  }
+  const rejection = { key: outcome.reasonKey, params: outcome.reasonParams ?? {} }
+  editOf(refs, name, old => ({ ...old, write: 'rejected', rejection }))
+}
+
+/**
+ * Writes the draft of a parameter.
+ *
+ * @param client the backend client
+ * @param refs the refs
+ * @param name the parameter
+ * @returns how it ended, or null when there was no draft
+ */
+async function writeOne(client: BackendClient, refs: Refs, name: string): Promise<ParamSetOutcome | null> {
+  const draft = refs.edits.value.get(name)?.draft ?? null
+  if (draft === null) {
+    return null
+  }
+  editOf(refs, name, old => ({ draft: old.draft, basis: old.basis, write: 'writing' }))
+  const outcome = await client.request('params.set', { name, value: draft })
+  written(refs, name, outcome)
+
+  return outcome
+}
+
+/**
+ * Writes drafts one after the other (the vehicle answers one PARAM_SET at a time).
+ *
+ * @param client the backend client
+ * @param refs the refs
+ * @param names the parameters
+ */
+async function writeEach(client: BackendClient, refs: Refs, names: readonly string[]): Promise<void> {
+  const [first, ...rest] = names
+  if (first === undefined) {
+    return
+  }
+  await writeOne(client, refs, first)
+  await writeEach(client, refs, rest)
+}
+
+/**
+ * Fills the refs with what the backend knows now, and reads the definitions when the list is there already.
+ *
+ * @param client the backend client
+ * @param refs the refs
+ */
+async function catchUp(client: BackendClient, refs: Refs): Promise<void> {
+  const [state, list] = await Promise.all([client.request('params.state'), client.request('params.list')])
+  refs.state.value = state
+  takeValues(refs, list)
+  await readMetadata(client, refs)
+}
+
+/**
+ * Follows the backend's events.
+ *
+ * @param client the backend client
+ * @param refs the refs
+ * @returns the functions that stop following
+ */
+function follow(client: BackendClient, refs: Refs): (() => void)[] {
+  return [
+    client.on('link.state', (link: LinkState) => {
+      if (link.kind !== 'connected') {
+        forget(refs)
+      }
+    }),
+    client.on('params.state', state => {
+      refs.state.value = state
+      void readMetadata(client, refs)
+    }),
+    client.on('params.changed', entries => takeValues(refs, entries)),
+  ]
+}
+
+/**
+ * The questions a field asks of the store.
+ *
+ * @param refs the refs
+ * @returns them
+ */
+function readers(refs: Refs): Pick<ParamStore, 'has' | 'facts' | 'rejection' | 'typeOf' | 'meta' | 'drafted'> {
+  const edit = (name: string): Edit => refs.edits.value.get(name) ?? UNTOUCHED
+  const metadata = (): Metadata | undefined => (refs.metadata.value.kind === 'ready' ? refs.metadata.value.metadata : undefined)
+
+  return {
+    has: name => refs.values.value.has(name),
+    facts: name => {
+      const { draft, basis, write } = edit(name)
+
+      return { vehicle: refs.values.value.get(name)?.value, draft, basis, write }
+    },
+    rejection: name => edit(name).rejection,
+    typeOf: name => typeName(refs.values.value.get(name)?.type ?? 0),
+    meta: name => metadata()?.get(name),
+    drafted: () => [...refs.edits.value].filter(([, e]) => e.draft !== null).map(([name]) => name).sort(),
+  }
+}
+
+/**
+ * The store over a backend client: it asks for what is known now, then follows the events.
+ *
+ * @param client the backend client
+ * @returns the store
+ */
+export function createParamStore(client: BackendClient): ParamStore {
+  const refs: Refs = {
+    state: ref<ParamsState>({ kind: 'none' }),
+    values: shallowRef<ReadonlyMap<string, ParamEntry>>(new Map()),
+    metadata: shallowRef<MetadataState>({ kind: 'none' }),
+    edits: shallowRef<ReadonlyMap<string, Edit>>(new Map()),
+  }
+  const off = follow(client, refs)
+  void catchUp(client, refs)
+  const write = (name: string) => writeOne(client, refs, name)
+
+  return {
+    ...refs,
+    ...readers(refs),
+    download: async () => {
+      refs.state.value = await client.request('params.download')
+      await readMetadata(client, refs)
+
+      return refs.state.value
+    },
+    draft: (name, value) => editOf(refs, name, old => drafted(old, value, refs.values.value.get(name)?.value)),
+    settle: (name, choice) => editOf(refs, name, old => settledEdit(old, choice, refs.values.value.get(name)?.value)),
+    write,
+    writeAll: () => writeEach(client, refs, readers(refs).drafted()),
+    dispose: () => off.forEach(f => f()),
+  }
+}
+
+/** Where the store is provided. */
+export const PARAMS: InjectionKey<ParamStore> = Symbol('params')
+
+/**
+ * The parameter store the app provided.
+ *
+ * @returns the store
+ */
+export function useParams(): ParamStore {
+  const store = inject(PARAMS)
+  if (store === undefined) {
+    throw new Error('No parameter store was provided')
+  }
+
+  return store
+}

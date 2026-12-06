@@ -1,5 +1,9 @@
 <template>
   <header class="connection-bar">
+    <nav class="screens" :aria-label="t('app.screens')">
+      <CommandButton command="nav.flight" look="plain" icon-position="left" />
+      <CommandButton command="nav.config" look="plain" icon-position="left" />
+    </nav>
     <span class="link" :class="link.kind" data-testid="link-state" role="status">{{ t(linkKey(link), linkParams(link)) }}</span>
     <div class="actions">
       <CommandButton command="link.connect-sim" look="primary" icon-position="left" />
@@ -14,8 +18,8 @@
 </template>
 
 <script setup lang="ts">
-// The bar above Flight Data: how the link is, the buttons that connect and disconnect (commands), the palette's button, and
-// which backend this window talks to.
+// The bar above every screen: the screens (commands), how the link is, the buttons that connect and disconnect (commands), the
+// palette's button, and which backend this window talks to.
 import type { AppInfo } from '@flight-deck/contract'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
@@ -52,6 +56,11 @@ const { link } = useVehicle()
 
 .link.failed {
   color: var(--color-error);
+}
+
+.screens {
+  display: flex;
+  gap: var(--space-1);
 }
 
 .actions {

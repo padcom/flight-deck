@@ -1,12 +1,15 @@
 // A context for the catalogue's tests: a vehicle store with refs the test sets and requests that are noted and answered with
 // an outcome the test chooses, toasts that are kept, and words that are their keys with their parameters.
-import type { ControlOutcome, LinkState, LinkTarget, VehicleMessage, VehicleState } from '@flight-deck/contract'
+import type {
+  ControlOutcome, LinkState, LinkTarget, ParamEntry, ParamsState, VehicleMessage, VehicleState,
+} from '@flight-deck/contract'
 import { CommandRegistry, type Confirmation } from '@flight-deck/commands'
 import type { ToastInput } from '@flight-deck/design'
 import { type PaletteToggle, createPaletteState } from '@flight-deck/ui-commands'
 import { ref, shallowRef } from 'vue'
+import type { Edit, MetadataState, ParamStore } from '../backend/params'
 import { type VehicleStore, unknownVehicle } from '../backend/vehicle'
-import type { FlightContext } from './context'
+import type { FlightContext, Screen } from './context'
 import { registerCatalogue } from './index'
 
 /** What the test context gives the test besides the context. */
@@ -19,6 +22,44 @@ export interface TestContext extends FlightContext {
   outcome: { value: ControlOutcome }
   /** What a connect answers. */
   linkAfter: { value: LinkState }
+  /** The parameters with a draft. */
+  drafts: string[]
+}
+
+/**
+ * A parameter store whose requests are noted: nothing known, the drafts the test lists.
+ *
+ * @param calls where the requests are noted
+ * @param drafts the parameters with a draft
+ * @returns the store
+ */
+function testParams(calls: TestContext['calls'], drafts: string[]): ParamStore {
+  const note = (name: string) => () => {
+    calls.push({ name })
+  }
+
+  return {
+    state: ref<ParamsState>({ kind: 'none' }),
+    values: shallowRef<ReadonlyMap<string, ParamEntry>>(new Map()),
+    metadata: shallowRef<MetadataState>({ kind: 'none' }),
+    edits: shallowRef<ReadonlyMap<string, Edit>>(new Map()),
+    has: () => false,
+    facts: () => ({ vehicle: undefined, draft: null, basis: undefined, write: 'idle' }),
+    rejection: () => undefined,
+    typeOf: () => undefined,
+    meta: () => undefined,
+    drafted: () => [...drafts],
+    download: () => {
+      note('download')()
+
+      return Promise.resolve({ kind: 'ready', count: 0, complete: true, source: 'list' })
+    },
+    draft: note('draft'),
+    settle: note('settle'),
+    write: () => Promise.resolve(null),
+    writeAll: () => Promise.resolve(note('writeAll')()),
+    dispose: () => undefined,
+  }
 }
 
 /**
@@ -61,9 +102,14 @@ export function testContext(): TestContext {
     dispose: () => undefined,
   }
   const pushed: ToastInput[] = []
-  const say = (key: string, params?: Record<string, unknown>) => (params === undefined ? key : `${key} ${JSON.stringify(params)}`)
+  const drafts: string[] = []
+  const params = testParams(calls, drafts)
+  const screen = ref<Screen>('flight')
+  const say = (key: string, words?: Record<string, unknown>) => (words === undefined ? key : `${key} ${JSON.stringify(words)}`)
 
-  return { vehicle, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter }
+  return {
+    vehicle, params, screen, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
+  }
 }
 
 /**

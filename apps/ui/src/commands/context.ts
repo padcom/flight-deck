@@ -1,15 +1,24 @@
-// What the app's commands run in (the registry's context): the vehicle store, through which they reach the backend, the toasts
-// they tell the user with, and the interface's words. Helpers the catalogue's areas share: the preconditions and how a request's
-// outcome is told.
+// What the app's commands run in (the registry's context): the vehicle and parameter stores, through which they reach the
+// backend, the screen shown, the toasts they tell the user with, and the interface's words. Helpers the catalogue's areas share:
+// the preconditions and how a request's outcome is told.
 import type { ControlOutcome } from '@flight-deck/contract'
 import { type Availability, ENABLED, disabled } from '@flight-deck/commands'
 import type { Toasts } from '@flight-deck/design'
+import type { Ref } from 'vue'
+import type { ParamStore } from '../backend/params'
 import type { VehicleStore } from '../backend/vehicle'
+
+/** The screens of the workspace. */
+export type Screen = 'flight' | 'config'
 
 /** The context of the app's commands. */
 export interface FlightContext {
   /** The vehicle: its link, its state and the requests that act on it. */
   readonly vehicle: VehicleStore
+  /** The vehicle's parameters: their values, definitions, drafts and writes. */
+  readonly params: ParamStore
+  /** The screen shown. */
+  readonly screen: Ref<Screen>
   /** The toasts (the kit's queue). */
   readonly toasts: Pick<Toasts, 'push'>
   /** A message of the interface, with its parameters. */

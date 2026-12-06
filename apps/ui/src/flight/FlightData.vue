@@ -1,6 +1,5 @@
 <template>
   <div class="flight-data">
-    <ConnectionBar :info="info" />
     <SplitPane v-model="across" class="flight-split" :label="t('flight.resizeMap')" :min="25" :max="60">
       <template #first>
         <SplitPane v-model="down" class="flight-split" direction="column" :label="t('flight.resizeHud')" :min="25" :max="75">
@@ -31,26 +30,19 @@
 
 <script setup lang="ts">
 // Flight Data, Mission Planner's arrangement: the HUD at the top left, the tabs (Quick, Actions, Messages) under it, the map on
-// the right, the connection bar across the top. It fills the window and never scrolls as a page; the panes are resizable
-// (the kit's SplitPane, by pointer or keys) and scroll on their own.
-import type { AppInfo } from '@flight-deck/contract'
+// the right (the connection bar is the workspace's, over every screen). It fills its place and never scrolls as a page; the panes
+// are resizable (the kit's SplitPane, by pointer or keys) and scroll on their own.
 import { SplitPane, Tabs } from '@flight-deck/design'
 import { FlightMap, MapOverlay, httpTiles } from '@flight-deck/ui-map'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
 import ActionsTab from './ActionsTab.vue'
-import ConnectionBar from './ConnectionBar.vue'
 import HudPane from './HudPane.vue'
 import MessagesTab from './MessagesTab.vue'
 import QuickTab from './QuickTab.vue'
 import { useNow } from './clock'
 import { liveMapSource } from './mapSource'
-
-defineProps<{
-  /** The backend's own words about itself. */
-  info: AppInfo
-}>()
 
 const { t } = useI18n()
 const vehicle = useVehicle()
@@ -71,9 +63,7 @@ onBeforeUnmount(() => source.stop())
 
 <style lang="postcss" scoped>
 .flight-data {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
 }
 

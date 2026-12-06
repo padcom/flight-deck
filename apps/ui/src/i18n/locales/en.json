@@ -4,7 +4,8 @@
     "connecting": "Starting the backend…",
     "noBackend": "No backend. Flight Deck runs in its desktop app; in a plain browser there is no backend yet.",
     "wrongContract": "The backend speaks contract {backend}, this window expects {ui}. Restart Flight Deck.",
-    "backend": "Backend {version} on {platform} {arch}"
+    "backend": "Backend {version} on {platform} {arch}",
+    "screens": "Screens"
   },
   "vehicle": {
     "refused": "The vehicle refused the command ({result}).",
@@ -87,7 +88,9 @@
     "group": {
       "app": "Application",
       "link": "Connection",
-      "vehicle": "Vehicle"
+      "vehicle": "Vehicle",
+      "nav": "Screens",
+      "params": "Parameters"
     },
     "app": {
       "palette": "Show the command palette",
@@ -128,6 +131,70 @@
       "auto": "Auto",
       "rtl": "Return to launch",
       "land": "Land"
+    },
+    "nav": {
+      "flight": "Flight Data",
+      "config": "Setup"
+    },
+    "params": {
+      "download": "Download the parameters",
+      "downloadButton": "Download parameters",
+      "write": "Write the changed parameters",
+      "writeButton": "Write"
+    }
+  },
+  "params": {
+    "unknown": "The vehicle has no parameter {name}.",
+    "notSet": "The vehicle did not take {name}: {error}"
+  },
+  "setup": {
+    "pagesLabel": "Setup pages",
+    "downloadingLabel": "Downloading the parameters",
+    "on": "On",
+    "off": "Off",
+    "state": {
+      "none": "The parameters are not downloaded.",
+      "downloading": "Downloading the parameters: {received} of {total}…",
+      "ready": "{count} parameters.",
+      "failed": "The parameters could not be downloaded: {error}"
+    },
+    "empty": {
+      "title": "No pages yet",
+      "help": "Connect to a vehicle and download its parameters: the pages show the parameters it has."
+    },
+    "metadata": {
+      "none": "The parameter descriptions are read once the parameters are downloaded.",
+      "loading": "Reading the parameter descriptions…",
+      "latest": "Descriptions: ArduPilot's latest for this vehicle.",
+      "version": "Descriptions: ArduPilot {version}.",
+      "unreadable": "The parameter descriptions could not be read: {problem}.",
+      "without": "The fields are plain numbers, held to the page's ranges."
+    },
+    "notYet": "Not here yet: {actions}.",
+    "reason": {
+      "downloading": "Wait for the parameters being downloaded.",
+      "noDrafts": "Nothing is changed: there is nothing to write."
+    },
+    "pages": {
+      "ConfigAC_Fence": "Geo Fence",
+      "ConfigAntennaTracker": "Antenna Tracker",
+      "ConfigArducopter": "Extended Tuning",
+      "ConfigArduplane": "Plane Tuning",
+      "ConfigArdurover": "Rover Tuning",
+      "ConfigBatteryMonitoring": "Battery Monitor",
+      "ConfigBatteryMonitoring2": "Battery Monitor 2",
+      "ConfigCubeID": "CubeID",
+      "ConfigESCCalibration": "ESC Calibration",
+      "ConfigFailSafe": "Failsafe",
+      "ConfigHWAirspeed": "Airspeed",
+      "ConfigHWCAN": "UAVCAN",
+      "ConfigHWCompass": "Compass",
+      "ConfigHWCompass2": "Compass Priority",
+      "ConfigHWOptFlow": "Optical Flow",
+      "ConfigHWParachute": "Parachute",
+      "ConfigHWRangeFinder": "Range Finder",
+      "ConfigRadioInput": "Radio Calibration",
+      "ConfigTradHeli": "Heli Setup"
     }
   }
 }

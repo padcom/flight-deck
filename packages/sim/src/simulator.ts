@@ -309,7 +309,7 @@ function written(p: SimParam, value: TypedParamValue): SimParam {
 }
 
 /**
- * ArduPilot Copter-like parameters (the Drone Configurator's fixtures use the same).
+ * ArduPilot Copter-like parameters: the Drone Configurator's fixtures' twelve first, in the order the tests rely on, then more.
  *
  * @returns the parameters
  */
@@ -330,6 +330,19 @@ export function defaultSimParams(): SimParam[] {
     { id: 'SERIAL0_BAUD', value: TypedParamValue.int(115, i32) },
     { id: 'SYSID_THISMAV', value: TypedParamValue.int(1, MavParamType.INT16) },
     { id: 'WPNAV_SPEED', value: TypedParamValue.real(1000.0, r32) },
+    // More of a Copter's, for the Setup pages (the fence, the failsafes, the battery monitor, the roll rate).
+    { id: 'ATC_ANG_RLL_P', value: TypedParamValue.real(4.5, r32) },
+    { id: 'ATC_RAT_RLL_D', value: TypedParamValue.real(0.0036, r32) },
+    { id: 'ATC_RAT_RLL_I', value: TypedParamValue.real(0.135, r32) },
+    { id: 'ATC_RAT_RLL_P', value: TypedParamValue.real(0.135, r32) },
+    { id: 'BATT_MONITOR', value: TypedParamValue.int(4, MavParamType.INT8) },
+    { id: 'FENCE_ACTION', value: TypedParamValue.int(1, MavParamType.INT8) },
+    { id: 'FENCE_ALT_MAX', value: TypedParamValue.real(100.0, r32) },
+    { id: 'FENCE_ALT_MIN', value: TypedParamValue.real(-10.0, r32) },
+    { id: 'FENCE_MARGIN', value: TypedParamValue.real(2.0, r32) },
+    { id: 'FENCE_TYPE', value: TypedParamValue.int(7, MavParamType.INT8) },
+    { id: 'FS_GCS_ENABLE', value: TypedParamValue.int(0, MavParamType.INT8) },
+    { id: 'FS_THR_VALUE', value: TypedParamValue.int(975, MavParamType.INT16) },
   ]
 }
 
@@ -1112,7 +1125,7 @@ export class SimulatedAutopilot {
     v.capabilities = BigInt(MavProtocolCapability.PARAM_ENCODE_C_CAST | MavProtocolCapability.MAVLINK2
       | MavProtocolCapability.MISSION_INT | MavProtocolCapability.COMMAND_INT
       | (this.ftp ? MavProtocolCapability.FTP : 0))
-    v.flightSwVersion = 0x04050700 // 4.5.7 official
+    v.flightSwVersion = 0x040507FF // 4.5.7 official (FIRMWARE_VERSION_TYPE_OFFICIAL in the last byte)
     this.say(v)
   }
 

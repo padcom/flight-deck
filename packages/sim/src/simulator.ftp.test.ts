@@ -341,7 +341,7 @@ it('serves the packed parameter file: every parameter, in order, with its type a
   const file = await readAll(new FtpClient(r.gcs, VEHICLE, FAST), PATH)
   r.gcs.close()
   const pack = decodeParamPack(file)
-  expect(pack.total).toBe(12)
+  expect(pack.total).toBe(24)
   expect(pack.params.map(shown).join(',')).toBe(r.sim.params.map(p => `${p.id}=${showParam(p.value)}`).join(','))
   // The session is closed again, and every read asked for the same explicit size.
   expect(r.sim.openFtpSessions()).toBe(0)
@@ -354,7 +354,7 @@ it('answers an open with an estimate of the size (12 bytes a parameter)', async 
   await client.reset()
   const estimate = await client.open(PATH)
   r.gcs.close()
-  expect(estimate).toBe(12 * 12)
+  expect(estimate).toBe(24 * 12)
 })
 
 it('serves a slice (?start&count) and the firmware defaults (?withdefaults=1)', async () => {
@@ -363,7 +363,7 @@ it('serves a slice (?start&count) and the firmware defaults (?withdefaults=1)', 
   params[3] = { id: third.id, value: third.value, firmwareDefault: TypedParamValue.int(1, MavParamType.INT8) }
   const r = rig(params)
   const slice = decodeParamPack(await readAll(new FtpClient(r.gcs, VEHICLE, FAST), `${PATH}?start=2&count=3`))
-  expect(slice.total).toBe(12)
+  expect(slice.total).toBe(24)
   expect(slice.params.map(p => p.name).join(',')).toBe('BATT_LOW_VOLT,FENCE_ENABLE,FENCE_RADIUS')
   const defaults = decodeParamPack(await readAll(new FtpClient(r.gcs, VEHICLE, FAST), `${PATH}?start=2&count=3&withdefaults=1`))
   r.gcs.close()
@@ -548,7 +548,7 @@ it('serves a file with a wrong magic (corrupt) and one that says there are more 
   const pack = decodeParamPack(await readAll(new FtpClient(short.gcs, VEHICLE, FAST), PATH))
   short.gcs.close()
   // The header says the vehicle has more than the file holds.
-  expect(`${pack.total} ${pack.params.length}`).toBe('15 12')
+  expect(`${pack.total} ${pack.params.length}`).toBe('27 24')
 })
 
 /**
