@@ -35,13 +35,16 @@ import { FRAMES, type FrameStore, createFrameStore } from './backend/frames'
 import { type MissionStore, createMissionStore } from './backend/mission'
 import { PARAMS, type ParamStore, createParamStore } from './backend/params'
 import { VEHICLE, type VehicleStore, createVehicleStore } from './backend/vehicle'
-import { type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, type Screen, choicesOf, prefillOf, registerCatalogue } from './commands'
+import {
+  type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, type Screen, choicesOf, currentOf, prefillOf, registerCatalogue,
+} from './commands'
 import ConfigView from './config/ConfigView.vue'
 import { PARAM_LIST, createParamListState } from './config/paramList'
 import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import FlightData from './flight/FlightData.vue'
 import { DOCK, createDockState } from './flight/dock'
+import { QUICK, createQuickState } from './flight/quick'
 import FlightPlanner from './plan/FlightPlanner.vue'
 import { PLAN, createPlanState } from './plan/state'
 
@@ -95,17 +98,22 @@ const paramList = createParamListState(localStorage)
 provide(PARAM_LIST, paramList)
 const dock = createDockState(localStorage)
 provide(DOCK, dock)
+const quick = createQuickState(localStorage)
+provide(QUICK, quick)
 const plan = createPlanState()
 provide(PLAN, plan)
 const context: FlightContext = {
-  vehicle, params, calibration, mission, plan, paramList, dock, files: browserFiles(document), screen, page,
+  vehicle, params, calibration, mission, plan, paramList, dock, quick, files: browserFiles(document), screen, page,
   toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [
   ...paramList.panes.value === null ? [] : [PARAMS_SCOPE], ...screen.value === 'plan' ? [PLAN_SCOPE] : [],
 ])
-const dialogs = createCommandDialogs<FlightContext>({ prefill: prefillOf, choices: command => choicesOf(command, context) })
+const dialogs = createCommandDialogs<FlightContext>({
+  prefill: (command, last, choices) => prefillOf(command, { ...last, ...currentOf(command, context) }, choices),
+  choices: command => choicesOf(command, context),
+})
 const registry = new CommandRegistry<FlightContext>({ context: () => context, confirm: dialogs.confirm, ask: dialogs.ask })
 const palette = createPaletteState()
 registerCatalogue(registry, palette)

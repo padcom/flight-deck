@@ -1,5 +1,5 @@
 // What Flight Data shows, made from the vehicle's state (the contract's VehicleState): the HUD's input, the marker on the
-// map, the Quick view's values. Pure functions of the state and the time, so the screens stay thin and this is tested
+// map. Pure functions of the state and the time, so the screens stay thin and this is tested
 // alone. Ages are worked out from `at` (the backend's clock; it runs on the same machine). The frame path's values (a vehicle's
 // slot of the telemetry frame) are made into what the HUD and the map draw at every animation frame here too.
 import type { LinkState, LinkTarget, VehicleInfo, VehicleState } from '@flight-deck/contract'
@@ -166,66 +166,6 @@ export function metresBetween(a: LatLon, b: LatLon): number {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2
 
   return 2 * 6_371_000 * Math.asin(Math.sqrt(h))
-}
-
-/** One value of the Quick view: its label's message key, the value as shown, and its unit's message key. */
-export interface QuickValue {
-  /** The message key of its label. */
-  key: string
-  /** The number, or undefined when unknown. */
-  value: number | undefined
-  /** How many decimals are shown. */
-  decimals: number
-}
-
-/**
- * The distance from home.
- *
- * @param s the vehicle's state
- * @returns metres, or undefined when the position or home is unknown
- */
-function toHome(s: VehicleState): number | undefined {
-  const home = homeOf(s)
-
-  return home === null || s.position === null ? undefined : metresBetween(s.position, home)
-}
-
-/** How a value of the Quick view is read from the state. */
-type QuickRead = (s: VehicleState) => number | null | undefined
-
-/**
- * One row of the Quick view's table.
- *
- * @param key the message key of its label
- * @param decimals how many decimals are shown
- * @param read how it is read from the state
- * @returns the row
- */
-function quick(key: string, decimals: number, read: QuickRead): { key: string, decimals: number, read: QuickRead } {
-  return { key, decimals, read }
-}
-
-const QUICK = [
-  quick('flight.quick.latitude', 6, s => s.position?.lat),
-  quick('flight.quick.longitude', 6, s => s.position?.lon),
-  quick('flight.quick.altitude', 1, s => s.position?.altRel),
-  quick('flight.quick.groundspeed', 1, s => s.hud?.groundspeed),
-  quick('flight.quick.climb', 1, s => s.hud?.climb),
-  quick('flight.quick.toHome', 0, toHome),
-  quick('flight.quick.heading', 0, s => s.hud?.heading),
-  quick('flight.quick.voltage', 2, s => s.battery?.voltage),
-  quick('flight.quick.battery', 0, s => s.battery?.remaining),
-  quick('flight.quick.satellites', 0, s => s.gps?.satellites),
-]
-
-/**
- * The Quick view's values.
- *
- * @param s the vehicle's state
- * @returns the values, in order
- */
-export function quickValues(s: VehicleState): QuickValue[] {
-  return QUICK.map(({ key, decimals, read }) => ({ key, decimals, value: read(s) ?? undefined }))
 }
 
 /** How each kind of target is named to the user. */

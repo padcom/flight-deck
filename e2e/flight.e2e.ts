@@ -11,8 +11,9 @@ test('connects to the simulator by its command, and Flight Data shows the mode a
     await window.locator('[data-command-button="link.connect-sim"]').click()
     await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
     await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
-    await expect(window.locator('[data-quick="flight.quick.latitude"] .value')).toHaveText(/^-?\d+\.\d{6}$/u)
-    await expect(window.locator('[data-quick="flight.quick.longitude"] .value')).toHaveText(/^-?\d+\.\d{6}$/u)
+    // (the map has gone to where the vehicle says it is)
+    await expect(window.locator('.flight-data .map')).toHaveAttribute('data-lat', /^52\.\d{5}$/u)
+    await expect(window.locator('.flight-data .map')).toHaveAttribute('data-lon', /^21\.\d{5}$/u)
   } finally {
     await app.close()
   }

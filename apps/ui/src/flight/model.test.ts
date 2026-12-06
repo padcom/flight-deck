@@ -1,10 +1,10 @@
-// What Flight Data shows, from the vehicle's state and the time: the HUD's input, the map's marker and home, the Quick view and
-// the link's words.
+// What Flight Data shows, from the vehicle's state and the time: the HUD's input, the map's marker and home, and the link's
+// words.
 import type { VehicleState } from '@flight-deck/contract'
 import { expect, it } from 'vitest'
 import { unknownVehicle } from '../backend/vehicle'
 import {
-  homeOf, hudFrameOf, hudInputOf, linkKey, linkParams, mapFrameOf, metresBetween, positionOf, quickValues, severityOf, targetText,
+  homeOf, hudFrameOf, hudInputOf, linkKey, linkParams, mapFrameOf, metresBetween, positionOf, severityOf, targetText,
   vehicleChoice,
 } from './model'
 
@@ -18,6 +18,7 @@ const FLYING: VehicleState = {
   gps: { fix: 3, satellites: 14, hdop: 0.8, at: 1000 },
   home: { lat: 52.2297, lon: 21.0112, alt: 110, at: 100 },
   rc: null,
+  values: {},
 }
 
 it('makes the HUD\'s input with the age of each group', () => {
@@ -48,25 +49,6 @@ it('gives the map the position, with the heading from the attitude when the posi
 it('measures the distance between two places', () => {
   expect(metresBetween({ lat: 0, lon: 0 }, { lat: 1, lon: 0 })).toBeCloseTo(111_195, -1)
   expect(metresBetween(FLYING.position!, FLYING.home!)).toBeCloseTo(68, 0)
-})
-
-it('lists the Quick view\'s values in order, unknown ones undefined', () => {
-  const values = quickValues(FLYING)
-  expect(values.map(v => v.key)).toEqual([
-    'flight.quick.latitude',
-    'flight.quick.longitude',
-    'flight.quick.altitude',
-    'flight.quick.groundspeed',
-    'flight.quick.climb',
-    'flight.quick.toHome',
-    'flight.quick.heading',
-    'flight.quick.voltage',
-    'flight.quick.battery',
-    'flight.quick.satellites',
-  ])
-  expect(values.map(v => v.value).slice(0, 5)).toEqual([52.2297, 21.0122, 20, 3.5, 0.2])
-  expect(values[0]?.decimals).toBe(6)
-  expect(quickValues(unknownVehicle()).every(v => v.value === undefined)).toBe(true)
 })
 
 it('names the link and its target', () => {

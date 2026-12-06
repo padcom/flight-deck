@@ -38,7 +38,7 @@
 import { DockLayout, Tabs } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { FlightMap, MapOverlay, httpTiles } from '@flight-deck/ui-map'
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
@@ -49,6 +49,7 @@ import QuickTab from './QuickTab.vue'
 import { useNow } from './clock'
 import { flightPanels, useDock } from './dock'
 import { liveMapSource } from './mapSource'
+import { useQuick } from './quick'
 
 /** The empty page a panel's own window opens, next to this one. */
 const POPOUT_URL = new URL('popout.html', window.location.href).href
@@ -61,7 +62,7 @@ const vehicle = useVehicle()
 const now = useNow(1000)
 const source = liveMapSource(vehicle, now, useFrames())
 const tiles = httpTiles()
-const tab = ref('quick')
+const { tab } = useQuick()
 const tabs = computed(() => [
   { id: 'quick', label: t('flight.tabs.quick') },
   { id: 'actions', label: t('flight.tabs.actions') },

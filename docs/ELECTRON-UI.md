@@ -235,6 +235,10 @@ written to it and read back to check; waypoint files (QGC WPL 110). `packages/mi
 command it doesn't name is kept and edited as plain numbers. A write while armed is held to confirm. Still to come: fence and
 rally points, terrain and the elevation profile, polygons and surveys, the mission on Flight Data's map.
 
+**What the Quick view has** (2026-12-06): Mission Planner's grid (two columns of three at first), each cell's value chosen with a
+double click from `apps/ui/src/flight/fields.ts`, rows and columns from the right button's menu, kept in the window's storage.
+Values nothing else in the app uses come as `VehicleState.values`, by name (`packages/vehicle/src/values.ts`).
+
 ### The testing screen becomes commands
 
 MP's Ctrl+F screen is a grab-bag: calibration shortcuts, swarm and follow-me, GPS and NMEA outputs, log sorting and

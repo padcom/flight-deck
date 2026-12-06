@@ -8,6 +8,7 @@ import {
 } from '@flight-deck/mavlink'
 import { modeName } from './modes'
 import { rcReadingOf } from './rcchannels'
+import { type Values, valuesOf } from './values'
 
 /** The heartbeat: what the vehicle is and what it is doing. */
 export interface HeartbeatState {
@@ -174,6 +175,8 @@ export interface VehicleState {
   home: HomeState | null
   /** The radio's channels. */
   rc: RcState | null
+  /** The other values it says, by name (values.ts), and `timeInAir`: the seconds it has flown since it was connected. */
+  values: Values
 }
 
 /**
@@ -182,7 +185,9 @@ export interface VehicleState {
  * @returns it
  */
 export function emptyState(): VehicleState {
-  return { heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null, rc: null }
+  return {
+    heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null, rc: null, values: {},
+  }
 }
 
 const DEG = 180 / Math.PI
@@ -256,8 +261,67 @@ const UPDATES = new Map<number, Update>([
   }],
 ] as [number, Update][])
 
+/** The throttle (percent) and the speed (m/s) over which an armed vehicle is taken to fly, as Mission Planner does. */
+const FLYING_THROTTLE = 12
+const FLYING_SPEED = 3
+
+/** The longest time between two heartbeats that is counted as flown (ms): a vehicle that was lost was not seen flying. */
+const LONGEST_BEAT = 5000
+
 /**
- * The state after a message: the group the message sets, replaced; the same object when the message changes nothing.
+ * Whether a vehicle that is armed seems to fly.
+ *
+ * @param hud its speed and throttle
+ * @returns true when its throttle is up or it moves
+ */
+function moves(hud: HudState | null): boolean {
+  return hud !== null && (hud.throttle > FLYING_THROTTLE || hud.groundspeed > FLYING_SPEED)
+}
+
+/**
+ * Whether a vehicle seems to fly.
+ *
+ * @param heartbeat its heartbeat
+ * @param hud its speed and throttle
+ * @returns true when it is armed and its throttle is up or it moves
+ */
+function flies(heartbeat: HeartbeatState, hud: HudState | null): boolean {
+  return heartbeat.armed && moves(hud)
+}
+
+/**
+ * The seconds flown between two heartbeats.
+ *
+ * @param state the state at the first
+ * @param at when the second arrived
+ * @returns the seconds: 0 when it did not fly, or was lost meanwhile
+ */
+function flownSince(state: VehicleState, at: number): number {
+  if (state.heartbeat === null) {
+    return 0
+  }
+  const since = at - state.heartbeat.at
+
+  return since <= LONGEST_BEAT && flies(state.heartbeat, state.hud) ? since / 1000 : 0
+}
+
+/**
+ * The values a message gives: the time flown, at a heartbeat, else what values.ts reads.
+ *
+ * @param state the state before
+ * @param message the message
+ * @param at when it arrived
+ * @returns the values, or undefined when it gives none
+ */
+function valuesFrom(state: VehicleState, message: MavLinkData, at: number): Values | undefined {
+  return message.info().id === Heartbeat.MSG_ID
+    ? { timeInAir: (state.values.timeInAir ?? 0) + flownSince(state, at) }
+    : valuesOf(message)
+}
+
+/**
+ * The state after a message: the group the message sets, replaced, and the values it gives; the same object when the message
+ * changes nothing.
  *
  * @param state the state before
  * @param message the message
@@ -265,7 +329,11 @@ const UPDATES = new Map<number, Update>([
  * @returns the state after
  */
 export function applyMessage(state: VehicleState, message: MavLinkData, at: number): VehicleState {
-  const update = UPDATES.get(message.info().id)
+  const changes = UPDATES.get(message.info().id)?.(message as never, at)
+  const values = valuesFrom(state, message, at)
+  if (values === undefined) {
+    return changes === undefined ? state : { ...state, ...changes }
+  }
 
-  return update === undefined ? state : { ...state, ...update(message as never, at) }
+  return { ...state, ...changes, values: { ...state.values, ...values } }
 }

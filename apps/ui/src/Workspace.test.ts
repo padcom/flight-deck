@@ -18,7 +18,7 @@ it('shows Flight Data, connects to the simulator by its button, and shows what t
   await flushPromises()
   expect(wrapper.find('[data-testid="link-state"]').text()).toBe('Connected to the simulator, vehicle 1')
   expect(wrapper.find('[data-testid="hud-mode"]').text()).toBe('LOITER')
-  expect(wrapper.find('[data-quick="flight.quick.latitude"]').text()).toContain('52.229700')
+  expect(wrapper.find('[data-quick="altitude"]').text()).toContain('0.00')
   expect(wrapper.find('[data-testid="messages"]').text()).toContain('PreArm: test')
   expect(wrapper.find('[data-testid="messages"]').text()).toContain('Warning')
 })

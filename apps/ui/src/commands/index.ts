@@ -11,6 +11,7 @@ import { navCommands } from './nav'
 import { paramFileCommands } from './paramFiles'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
+import { quickCommands } from './quick'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 import { viewCommands } from './view'
 
@@ -30,6 +31,7 @@ export { PARAMS_SCOPE } from './paramList'
 export function registerCatalogue(registry: CommandRegistry<FlightContext>, palette: PaletteToggle): () => void {
   const link = linkCommands()
   const vehicle = vehicleCommands()
+  const quick = quickCommands()
   const off = [
     ...[...appCommands(palette),
       ...navCommands(),
@@ -40,9 +42,10 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...paramFileCommands(),
       ...calibrationCommands(),
       ...viewCommands(),
+      ...quick.commands,
       ...missionCommands()]
       .map(command => registry.register(command)),
-    ...[...link.pairs, ...vehicle.pairs].map(command => registry.registerPair(command)),
+    ...[...link.pairs, ...vehicle.pairs, ...quick.pairs].map(command => registry.registerPair(command)),
   ]
 
   return () => off.forEach(f => f())
@@ -57,6 +60,22 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
 /** What an asking dialog's arguments may be chosen from, by command: known as it opens (the serial ports there are now). */
 const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoices>>> = {
   'link.connect': connectChoices,
+}
+
+/** The values an asking dialog starts from when it changes something that is there, by command: what it is now. */
+const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
+  'quick.size': ({ quick }) => ({ columns: quick.layout.value.columns, rows: quick.layout.value.rows }),
+}
+
+/**
+ * The values an asking dialog starts from because they are so now.
+ *
+ * @param command the real command
+ * @param ctx the context
+ * @returns the values (none for most commands)
+ */
+export function currentOf(command: Command<FlightContext>, ctx: FlightContext): Args {
+  return CURRENT[command.id]?.(ctx) ?? {}
 }
 
 /**

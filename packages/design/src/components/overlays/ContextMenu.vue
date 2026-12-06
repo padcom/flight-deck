@@ -100,6 +100,29 @@ function sizeOfList(): { width: number, height: number } {
 }
 
 /**
+ * How big the window is that the menu is in (a docking panel's own, it may be).
+ *
+ * @returns its size
+ */
+function sizeOfWindow(): { width: number, height: number } {
+  const { innerWidth: width, innerHeight: height } = root.value?.ownerDocument.defaultView ?? window
+
+  return { width, height }
+}
+
+/**
+ * Puts the list over everything in the window (jsdom can't).
+ *
+ * @param element the list
+ */
+function raise(element: HTMLElement | null): void {
+  if (element && 'showPopover' in element) {
+    element.popover = 'manual'
+    element.showPopover()
+  }
+}
+
+/**
  * Draws the menu where it was asked for, moved into the window by its size (known once it is drawn).
  *
  * @param at the point it was asked for
@@ -107,7 +130,9 @@ function sizeOfList(): { width: number, height: number } {
 async function placeAt(at: Point): Promise<void> {
   corner.value = { left: at.x, top: at.y }
   await nextTick()
-  corner.value = placed(at, sizeOfList(), { width: window.innerWidth, height: window.innerHeight })
+  // (over everything, and placed in the window whatever the menu is in: a docking panel would else be what it is placed in)
+  raise(list.value)
+  corner.value = placed(at, sizeOfList(), sizeOfWindow())
 }
 
 /**

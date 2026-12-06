@@ -175,9 +175,8 @@
 
 .kit-context .list {
   position: fixed;
-  top: auto;
-  left: auto;
-  margin-top: 0;
+  inset: auto;
+  margin: 0;
 }
 
 .kit-menu .item,

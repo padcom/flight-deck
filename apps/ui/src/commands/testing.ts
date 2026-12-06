@@ -16,6 +16,7 @@ import { createParamListState } from '../config/paramList'
 import { RADIO_IDLE } from '../config/radioCal'
 import type { FileAccess } from '../files'
 import { createDockState } from '../flight/dock'
+import { createQuickState } from '../flight/quick'
 import { createPlanState } from '../plan/state'
 import type { MissionStore } from '../backend/mission'
 import type { FlightContext, Screen } from './context'
@@ -233,7 +234,7 @@ export function testContext(): TestContext {
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
-    ...fileParts(), plan: createPlanState(), mission: testMission(request, outcome),
+    quick: createQuickState(storage), ...fileParts(), plan: createPlanState(), mission: testMission(request, outcome),
   }
 }
 

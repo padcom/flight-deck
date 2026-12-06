@@ -49,7 +49,9 @@ export interface VehicleStore {
  * @returns it
  */
 export function unknownVehicle(): VehicleState {
-  return { heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null, rc: null }
+  return {
+    heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null, rc: null, values: {},
+  }
 }
 
 /** The store's refs, and how many events of the selected vehicle's state and messages were taken. */
