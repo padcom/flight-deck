@@ -61,6 +61,12 @@ export interface Command<C> {
   readonly labelKey: string
   /** The message that names its group (Navigate, Vehicle, Parameters). */
   readonly groupKey: string
+  /** The message of a shorter name for buttons, when the label is too long for one. */
+  readonly buttonLabelKey?: string
+  /** The name of its icon in the design kit's set, if it has one. */
+  readonly icon?: string
+  /** Where it leads, for a command that goes to a screen: a button bound to it is a real link. */
+  readonly href?: string
   /** Messages with more words to find it by. */
   readonly keywordKeys?: readonly string[]
   /** Its arguments; none when it takes none. */
@@ -75,6 +81,8 @@ export interface Command<C> {
   readonly keys?: readonly KeyDefault[]
   /** Palette entries with fixed arguments (one per flight mode): each is listed as its own row. */
   entries?(ctx: C): readonly Entry[]
+  /** Whether it is the current one (the screen being shown): a button bound to it is marked so. */
+  isActive?(ctx: C): boolean
   /** Whether it may run now with these arguments, and if not, why. */
   isEnabled(ctx: C, args: Args): Availability
   /** What to ask before it runs; null (or no method) when nothing needs asking. Dangerous commands should have one. */

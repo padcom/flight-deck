@@ -204,3 +204,24 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* The command samples: the plain look takes its look from the caller's class. */
+.gallery .command-demo-plain {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-accent);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.gallery .command-demo h4 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-section);
+  color: var(--color-text-muted);
+}
+
+.gallery .command-demo-said {
+  min-height: 1.5em;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,5 @@
+/*
+ * The instruments' styles: tokens only (the tokens come from '@flight-deck/design/styles.css', imported before this). An app
+ * imports this once (`import '@flight-deck/ui-instruments/styles.css'`).
+ */
+@import './components/hud.css';

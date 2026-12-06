@@ -5,8 +5,19 @@
   "type": "module",
   "license": "MIT",
   "description": "What the UI and the backend say to each other: requests, results and events, as types.",
-  "flightDeck": { "environment": "pure" },
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc -p ." },
-  "devDependencies": { "@flight-deck/config": "workspace:*" }
+  "flightDeck": {
+    "environment": "pure"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*"
+  },
+  "dependencies": {
+    "@flight-deck/vehicle": "workspace:*"
+  }
 }

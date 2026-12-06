@@ -14,13 +14,19 @@ function messagesIn(folder: string): string {
 }
 
 // The same build as apps/ui (a strict CSP: runtime-only Vue and vue-i18n, templates and messages compiled at build time, CSS
-// in a file), so the gallery shows the kit exactly as the app draws it. The kit's messages are precompiled with the gallery's.
+// in a file), so the gallery shows the kit exactly as the app draws it. The packages' words are precompiled with the gallery's.
 export default defineConfig({
   base: './',
   plugins: [
     vue(),
     vueI18n({
-      include: [messagesIn('src/i18n/locales'), messagesIn('../../packages/design/src/i18n/locales')],
+      include: [
+        messagesIn('src/i18n/locales'),
+        messagesIn('../../packages/design/src/i18n/locales'),
+        messagesIn('../../packages/ui-map/src/i18n/locales'),
+        messagesIn('../../packages/ui-instruments/src/i18n/locales'),
+        messagesIn('../../packages/ui-commands/src/i18n/locales'),
+      ],
       runtimeOnly: true,
       compositionOnly: true,
       fullInstall: false,

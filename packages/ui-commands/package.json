@@ -1,0 +1,33 @@
+{
+  "name": "@flight-deck/ui-commands",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "The command layer's Vue parts, from Drone Configurator: CommandButton, the command palette, the keys and the host they share (provideCommands). The machinery is @flight-deck/commands; the catalogue is the app's.",
+  "flightDeck": {
+    "environment": "dom"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@flight-deck/commands": "workspace:*",
+    "@flight-deck/design": "workspace:*",
+    "vue": "3.5.47",
+    "vue-i18n": "11.4.25"
+  },
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*",
+    "@intlify/unplugin-vue-i18n": "11.2.9",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/test-utils": "2.6.0",
+    "jsdom": "31.0.1",
+    "vite": "8.4.1",
+    "vue-tsc": "3.3.14"
+  }
+}

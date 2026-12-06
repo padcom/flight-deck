@@ -1,0 +1,38 @@
+{
+  "map": {
+    "label": "Map",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "help": "Drag to move the map. The arrow keys move it, the plus and minus keys or the wheel zoom it.",
+    "vehicle": {
+      "group": "Vehicle on the map",
+      "follow": "Follow the vehicle",
+      "centre": "Centre on the vehicle",
+      "at": "Vehicle at {lat}, {lon}",
+      "heading": "heading {heading} degrees",
+      "above": "{height} m above home",
+      "lastHeard": "last heard {seconds} s ago"
+    },
+    "home": {
+      "label": "Home at {lat}, {lon}"
+    },
+    "chip": {
+      "disabled": "Map tiles are switched off in Settings.",
+      "backingOff": "Map tiles are paused after trouble with the tile server: {reason}",
+      "offline": "Offline: only the tiles that were kept are shown.",
+      "offlineMiss": "Offline: no kept tiles for this area.",
+      "unavailable": "Map tiles are not available: {reason}",
+      "backingOffPlain": "Map tiles are paused for a while after trouble with the tile server.",
+      "generic": "Map tiles are not available.",
+      "someFailed": "Some map tiles did not load; they are asked for again shortly.",
+      "code": {
+        "BAD_REQUEST": "The address of the tile source cannot be used.",
+        "TOO_BIG": "The tile server sent a tile that is too big.",
+        "BAD_TYPE": "The tile server sent something that is not an image.",
+        "RATE_LIMITED": "The tile server asked for fewer requests.",
+        "UNAVAILABLE": "The tile server cannot be reached."
+      }
+    }
+  }
+}

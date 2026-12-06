@@ -14,7 +14,11 @@
     "typecheck": "vue-tsc --noEmit -p ."
   },
   "dependencies": {
+    "@flight-deck/commands": "workspace:*",
     "@flight-deck/design": "workspace:*",
+    "@flight-deck/ui-commands": "workspace:*",
+    "@flight-deck/ui-instruments": "workspace:*",
+    "@flight-deck/ui-map": "workspace:*",
     "vue": "3.5.47",
     "vue-i18n": "11.4.25",
     "vue-router": "5.6.1"

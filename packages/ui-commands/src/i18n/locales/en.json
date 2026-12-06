@@ -1,0 +1,13 @@
+{
+  "commands": {
+    "failed": "The command failed.",
+    "palette": {
+      "label": "Command palette",
+      "placeholder": "Search or run a command",
+      "list": "Commands",
+      "empty": "Nothing matches “{query}”.",
+      "count": "{count} result | {count} results",
+      "starred": "Favourite"
+    }
+  }
+}

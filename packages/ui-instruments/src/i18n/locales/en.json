@@ -1,0 +1,27 @@
+{
+  "hud": {
+    "label": "Attitude and speed: roll {roll}, pitch {pitch}, speed {speed}, altitude {altitude}.",
+    "say": {
+      "degrees": "{value} degrees",
+      "speed": "{value} metres a second",
+      "altitude": "{value} metres"
+    },
+    "stale": "stale",
+    "attitudeStale": "attitude stale",
+    "staleValues": "Out of date: {names}.",
+    "name": {
+      "attitude": "attitude",
+      "speed": "speed",
+      "altitude": "altitude",
+      "heading": "heading"
+    },
+    "unit": {
+      "speed": "m/s",
+      "altitude": "m"
+    },
+    "lastHeard": "last heard",
+    "lastHeardReconnecting": "last heard, reconnecting",
+    "missing": "—",
+    "notReported": "not reported"
+  }
+}

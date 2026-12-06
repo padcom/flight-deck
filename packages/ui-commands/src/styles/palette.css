@@ -1,0 +1,141 @@
+/*
+ * The command palette (CommandPalette.vue): tokens only. The palette is a modal of 720 by 520 px at most, a search row of 64 px,
+ * and rows of the control height at least: the label, the group (small, muted) and the key (mono, muted, at the right); the
+ * row that Enter would run is on the soft accent; a row that may not run is dimmed and says why under its label.
+ */
+
+.palette-key {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-section);
+  color: var(--color-text-muted);
+}
+
+.kit-dialog.palette {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100vw - 2rem));
+  max-height: min(520px, calc(100vh - 2rem));
+  padding: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.kit-dialog.palette:not([open]) {
+  display: none;
+}
+
+.kit-dialog.palette .kit-dialog-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+}
+
+.palette-search {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 64px;
+  gap: var(--space-3);
+  align-items: center;
+  padding: 0 var(--space-5);
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.palette-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: var(--font-size-lg);
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+}
+
+.palette-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.palette-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.palette-row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 20px 1fr auto auto;
+  column-gap: var(--space-3);
+  align-items: center;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-5);
+  cursor: pointer;
+}
+
+/* The selected row: the tint, and a bar at its left edge (as the parameter list marks its selected row), so that it is not told
+   by colour alone; aria-selected says it to a screen reader. */
+.palette-row.active {
+  background: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.palette-row.disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.palette-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.palette-label {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* The mark of a starred entry (a parameter): it says why the row is before the others. */
+.palette-star {
+  width: 14px;
+  height: 14px;
+  margin-left: var(--space-2);
+  vertical-align: -2px;
+  color: var(--color-warn);
+  fill: currentcolor;
+}
+
+.palette-detail {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.palette-group {
+  font-size: var(--font-size-section);
+  color: var(--color-text-muted);
+}
+
+.palette-key {
+  text-align: right;
+}
+
+.palette-reason {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-sm);
+  color: var(--color-warn);
+}
+
+.palette-empty {
+  padding: var(--space-6) var(--space-5);
+  margin: 0;
+  color: var(--color-text-muted);
+}

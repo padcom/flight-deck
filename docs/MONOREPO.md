@@ -59,7 +59,7 @@ flight-deck/
 │  ├─ sim/            Simulated autopilot (demo mode, tests): the far end of any byte stream.
 │  ├─ commands/       The command machinery without a UI: registry and `invoke` (argument checks,
 │  │                  preconditions, confirmation, trace), `.ask` pairs, palette ranking, the recent
-│  │                  list, the keymap (chords, scopes, overrides, conflicts). Its Vue parts are in design.
+│  │                  list, the keymap (chords, scopes, overrides, conflicts). Its Vue parts are ui-commands.
 │  │
 │  │  ── node: the backend's world ──
 │  ├─ transports/     Byte streams: serial, UDP, TCP, NTRIP, WebSocket, BLE; port listing,
@@ -85,6 +85,8 @@ flight-deck/
 │  │                  trails, mission, fence, rally, ADS-B, survey polygons; editing tools.
 │  ├─ ui-charts/      uPlot wrappers: live graphs and the log browser.
 │  ├─ ui-forms/       ParamForm, field types bound to param-metadata, page descriptors.
+│  ├─ ui-commands/    The Vue side of commands: the palette, CommandButton, the key handler,
+│  │                  the shortcut settings. Generic: the catalogue is in apps/ui/src/commands.
 │  │
 │  │  ── shared configuration and testing ──
 │  ├─ config/         tsconfig bases (pure/node/dom), ESLint (@padcom configs), Vitest presets.
@@ -138,8 +140,6 @@ packages/design/
 │  ├─ safety/          HoldButton, SecondPress, TickUnlock, SafetyConfirm, refusal toasts
 │  └─ frame/           The app frame: Rail, TopBar slots, the no-page-scroll layout. It takes content and knows
 │                      nothing about vehicles
-├─ commands/           The Vue side of packages/commands: the palette, CommandButton, the shortcut settings.
-│                      Generic: the catalogue is in apps/ui/src/commands
 ├─ docking/            Dockview themed with the tokens, so floating panels look like the rest
 ├─ i18n/               The kit's own strings ("Hold to confirm", "Cancel"). Drone Configurator's languages stay
 │                      (it shares the package); Mission Planner uses English only
@@ -212,7 +212,7 @@ Rules that keep the separation real:
 |---|---|
 | Drone Configurator `components/ui`, `lib/ui`, tokens, fonts, generic styles, Gallery | `design` (MIT), `apps/gallery` |
 | Drone Configurator `components/shell` | Frame layout to `design/components/frame`; the vehicle and link content to `apps/ui` |
-| Drone Configurator command palette and keymap (`useCommandPalette`, `useCommandKeys`) | `packages/commands` (the machinery, pure) and `design/commands` (its Vue parts); the commands themselves to `apps/ui` |
+| Drone Configurator command palette and keymap (`useCommandPalette`, `useCommandKeys`) | `packages/commands` (the machinery, pure) and `ui-commands` (its Vue parts); the commands themselves to `apps/ui` |
 | Drone Configurator `components/map`, `lib/map` | `ui-map` |
 | Drone Configurator `components/fly/hud` and cards | `ui-instruments` |
 | Drone Configurator `components/charts`, `lib/charts` | `ui-charts` |

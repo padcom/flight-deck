@@ -16,7 +16,8 @@
       "panels": "Panels, panes and sections",
       "contextMenu": "Context menu",
       "icons": "Icons",
-      "table": "Data table"
+      "table": "Data table",
+      "commands": "Commands"
     },
     "table": {
       "label": "Sample items (2000 rows: only the rows in view are drawn)",
@@ -137,6 +138,36 @@
       "sections": "Sample sections",
       "sectionOne": "First section",
       "sectionTwo": "Second section"
+    },
+    "commands": {
+      "intro": "Buttons that are commands: their words, icon, keys and whether they may be pressed come from the command. Ctrl+P (⌘P on a Mac) opens the palette.",
+      "looks": "Looks",
+      "positions": "Icon positions",
+      "states": "Disabled with a reason, links, the palette",
+      "disabledNote": "Reboot may not run until the demo vehicle is connected: it stays focusable and says why.",
+      "ran": "Ran {what} {args}",
+      "notConnected": "Connect the demo vehicle first.",
+      "connect": "Connect or disconnect the demo vehicle",
+      "reboot": "Reboot the demo vehicle",
+      "save": "Save",
+      "mode": "Flight mode",
+      "modeOf": "Flight mode: {mode}",
+      "param": "Show a parameter",
+      "paramDetail": "A demo parameter",
+      "palette": "Show the command palette",
+      "go": {
+        "first": "Go to the first page",
+        "firstButton": "First page",
+        "second": "Go to the second page",
+        "secondButton": "Second page"
+      },
+      "group": {
+        "navigate": "Navigate",
+        "vehicle": "Vehicle",
+        "file": "File",
+        "param": "Parameter",
+        "app": "Application"
+      }
     }
   }
 }

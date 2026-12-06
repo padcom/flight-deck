@@ -108,6 +108,8 @@
       </div>
     </section>
 
+    <CommandSample />
+
     <section>
       <h3>{{ t('gallery.section.fields') }}</h3>
       <div class="row">
@@ -206,6 +208,10 @@
         {{ contextChosen === null ? t('gallery.context.none') : t('gallery.context.chosen', { item: contextLabel }) }}
       </p>
     </section>
+
+    <HudSample />
+
+    <MapSample />
   </main>
 </template>
 
@@ -253,6 +259,9 @@ import {
 } from '@flight-deck/design'
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import CommandSample from './samples/CommandSample.vue'
+import HudSample from './samples/HudSample.vue'
+import MapSample from './samples/MapSample.vue'
 
 const { t } = useI18n()
 const uid = useId()

@@ -1,0 +1,179 @@
+/*
+ * The map (FlightMap.vue) and what is drawn over it (MapOverlay.vue): tokens only. From Drone Configurator's fly.css.
+ */
+
+/* The map fills its area; what is over it (the zoom buttons, the line about the tiles, the credit) is placed on it. */
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: var(--color-map);
+  user-select: none;
+}
+
+.map:active {
+  cursor: grabbing;
+}
+
+.map:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.map-zoom {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.map-button {
+  box-sizing: border-box;
+  width: var(--control-height);
+  height: var(--control-height);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--color-text);
+  cursor: pointer;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.map-button:disabled {
+  color: var(--color-text-dim);
+  cursor: default;
+}
+
+.map-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.map-follow {
+  position: absolute;
+  top: var(--space-4);
+  left: calc(var(--space-4) + var(--control-height) + var(--space-2));
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.map-button[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.map-svg {
+  position: absolute;
+  inset: 0;
+}
+
+.map-trail {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+/* The path still to fly in a replay: dashed (the dash, not the colour, tells it from the path flown). */
+.map-ahead {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.map-vehicle path,
+.map-vehicle circle {
+  fill: var(--color-accent);
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+
+.map-vehicle.stale path,
+.map-vehicle.stale circle {
+  stroke: var(--color-warn);
+  stroke-width: 2;
+}
+
+.map-hatch-ground {
+  fill: var(--color-surface);
+}
+
+.map-hatch-line {
+  stroke: var(--color-warn);
+  stroke-width: 3;
+}
+
+.map-stale-label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  fill: var(--color-warn);
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 3;
+}
+
+.map-home circle {
+  fill: var(--color-ok);
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+
+.map-home text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--color-surface);
+}
+
+.map-chip,
+.map-attribution {
+  position: absolute;
+  padding: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+}
+
+/* (the line is in the page when it has nothing to say, so that a screen reader hears it when it has; it shows nothing then) */
+.map-chip:empty {
+  padding: 0;
+  background: none;
+}
+
+.map-chip {
+  bottom: var(--space-4);
+  left: var(--space-4);
+  max-width: calc(100% - 2 * var(--space-4));
+}
+
+.map-attribution {
+  right: 0;
+  bottom: 0;
+  border-radius: var(--radius-sm) 0 0 0;
+}
+
+.map-attribution a {
+  color: var(--color-accent);
+}
+

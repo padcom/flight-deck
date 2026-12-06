@@ -1,0 +1,5 @@
+/*
+ * The map's styles: tokens only (the tokens come from '@flight-deck/design/styles.css', imported before this). An app imports
+ * this once (`import '@flight-deck/ui-map/styles.css'`).
+ */
+@import './components/map.css';

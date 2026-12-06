@@ -1,0 +1,7 @@
+/*
+ * The command parts' styles: CommandButton and the palette. An app imports this once
+ * (`import '@flight-deck/ui-commands/styles.css'`), after the kit's (`@flight-deck/design/styles.css`), whose tokens and
+ * button classes it builds on.
+ */
+@import './styles/commandButton.css';
+@import './styles/palette.css';

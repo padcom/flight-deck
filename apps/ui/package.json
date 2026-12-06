@@ -5,7 +5,9 @@
   "type": "module",
   "license": "GPL-3.0-only",
   "description": "The user interface: Vue screens in Electron's renderer. Talks to the backend only through the contract.",
-  "flightDeck": { "environment": "dom" },
+  "flightDeck": {
+    "environment": "dom"
+  },
   "scripts": {
     "build": "vite build",
     "ui": "vite",
@@ -13,7 +15,10 @@
   },
   "dependencies": {
     "@flight-deck/contract": "workspace:*",
+    "@flight-deck/design": "workspace:*",
     "@flight-deck/ipc": "workspace:*",
+    "@flight-deck/ui-instruments": "workspace:*",
+    "@flight-deck/ui-map": "workspace:*",
     "vue": "3.5.47",
     "vue-i18n": "11.4.25"
   },

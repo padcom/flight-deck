@@ -5,12 +5,25 @@
   "type": "module",
   "license": "GPL-3.0-only",
   "description": "The backend: connections, vehicles, files. Runs in Electron's utility process and answers the UI over the contract.",
-  "flightDeck": { "environment": "node" },
-  "exports": { ".": "./src/backend.ts", "./main": "./src/main.ts" },
-  "scripts": { "typecheck": "tsc -p ." },
+  "flightDeck": {
+    "environment": "node"
+  },
+  "exports": {
+    ".": "./src/backend.ts",
+    "./main": "./src/main.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
   "dependencies": {
     "@flight-deck/contract": "workspace:*",
-    "@flight-deck/ipc": "workspace:*"
+    "@flight-deck/ipc": "workspace:*",
+    "@flight-deck/mavlink": "workspace:*",
+    "@flight-deck/sim": "workspace:*",
+    "@flight-deck/transports": "workspace:*",
+    "@flight-deck/vehicle": "workspace:*"
   },
-  "devDependencies": { "@flight-deck/config": "workspace:*" }
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*"
+  }
 }

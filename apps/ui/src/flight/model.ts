@@ -1,0 +1,166 @@
+// What Flight Data shows, made from the vehicle's state (the contract's VehicleState): the HUD's input, the marker on the
+// map, the Quick view's values. Pure functions of the state and the time, so the screens stay thin and this is tested
+// alone. Ages are worked out from `at` (the backend's clock; it runs on the same machine).
+import type { LinkState, VehicleState } from '@flight-deck/contract'
+import type { HudInput } from '@flight-deck/ui-instruments'
+import type { LatLon, PositionLike } from '@flight-deck/ui-map'
+
+/**
+ * How long ago something arrived.
+ *
+ * @param group a group of the state, if it has arrived
+ * @param group.at when it arrived
+ * @param now the time now (ms)
+ * @returns its age (ms), or undefined
+ */
+function ageOf(group: { at: number } | null, now: number): number | undefined {
+  return group === null ? undefined : Math.max(0, now - group.at)
+}
+
+/**
+ * A group of the state with its age, made into what the HUD takes.
+ *
+ * @param group the group, if it has arrived
+ * @param now the time now (ms)
+ * @param pick what the HUD takes from it
+ * @returns the HUD's group with its age, or undefined
+ */
+function aged<G extends { at: number }, T extends object>(
+  group: G | null,
+  now: number,
+  pick: (g: G) => T,
+): (T & { ageMs: number | undefined }) | undefined {
+  return group === null ? undefined : { ...pick(group), ageMs: ageOf(group, now) }
+}
+
+/**
+ * The HUD's input.
+ *
+ * @param s the vehicle's state
+ * @param now the time now (ms)
+ * @returns the input
+ */
+export function hudInputOf(s: VehicleState, now: number): HudInput {
+  const hb = s.heartbeat
+
+  return {
+    heartbeatAgeMs: ageOf(hb, now) ?? Infinity,
+    mode: hb === null ? '' : hb.modeName,
+    armed: hb !== null && hb.armed,
+    attitude: aged(s.attitude, now, a => ({ roll: a.roll, pitch: a.pitch })),
+    speed: aged(s.hud, now, h => ({ groundspeed: h.groundspeed, climb: h.climb, heading: h.heading })),
+    position: aged(s.position, now, p => ({ relativeAltitude: p.altRel, heading: p.heading ?? undefined })),
+    battery: aged(s.battery, now, b => ({ remaining: b.remaining ?? undefined })),
+  }
+}
+
+/**
+ * The vehicle's position as the map marks it.
+ *
+ * @param s the vehicle's state
+ * @param now the time now (ms)
+ * @returns the position, or null
+ */
+export function positionOf(s: VehicleState, now: number): PositionLike | null {
+  const p = s.position
+  if (p === null) {
+    return null
+  }
+  const heading = p.heading ?? s.attitude?.yaw
+
+  return { lat: p.lat, lon: p.lon, heading, relativeAltitude: p.altRel, ageMs: now - p.at }
+}
+
+/**
+ * Home, as the map marks it.
+ *
+ * @param s the vehicle's state
+ * @returns home, or null
+ */
+export function homeOf(s: VehicleState): LatLon | null {
+  return s.home === null ? null : { lat: s.home.lat, lon: s.home.lon }
+}
+
+/**
+ * The distance between two places on the Earth.
+ *
+ * @param a a place
+ * @param b another
+ * @returns metres
+ */
+export function metresBetween(a: LatLon, b: LatLon): number {
+  const rad = Math.PI / 180
+  const dLat = (b.lat - a.lat) * rad
+  const dLon = (b.lon - a.lon) * rad
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2
+
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(h))
+}
+
+/** One value of the Quick view: its label's message key, the value as shown, and its unit's message key. */
+export interface QuickValue {
+  /** The message key of its label. */
+  key: string
+  /** The number, or undefined when unknown. */
+  value: number | undefined
+  /** How many decimals are shown. */
+  decimals: number
+}
+
+/**
+ * The distance from home.
+ *
+ * @param s the vehicle's state
+ * @returns metres, or undefined when the position or home is unknown
+ */
+function toHome(s: VehicleState): number | undefined {
+  const home = homeOf(s)
+
+  return home === null || s.position === null ? undefined : metresBetween(s.position, home)
+}
+
+/** How a value of the Quick view is read from the state. */
+type QuickRead = (s: VehicleState) => number | null | undefined
+
+/**
+ * One row of the Quick view's table.
+ *
+ * @param key the message key of its label
+ * @param decimals how many decimals are shown
+ * @param read how it is read from the state
+ * @returns the row
+ */
+function quick(key: string, decimals: number, read: QuickRead): { key: string, decimals: number, read: QuickRead } {
+  return { key, decimals, read }
+}
+
+const QUICK = [
+  quick('flight.quick.altitude', 1, s => s.position?.altRel),
+  quick('flight.quick.groundspeed', 1, s => s.hud?.groundspeed),
+  quick('flight.quick.climb', 1, s => s.hud?.climb),
+  quick('flight.quick.toHome', 0, toHome),
+  quick('flight.quick.heading', 0, s => s.hud?.heading),
+  quick('flight.quick.voltage', 2, s => s.battery?.voltage),
+  quick('flight.quick.battery', 0, s => s.battery?.remaining),
+  quick('flight.quick.satellites', 0, s => s.gps?.satellites),
+]
+
+/**
+ * The Quick view's values.
+ *
+ * @param s the vehicle's state
+ * @returns the values, in order
+ */
+export function quickValues(s: VehicleState): QuickValue[] {
+  return QUICK.map(({ key, decimals, read }) => ({ key, decimals, value: read(s) ?? undefined }))
+}
+
+/**
+ * The message key that says how the link is.
+ *
+ * @param link the link
+ * @returns the key
+ */
+export function linkKey(link: LinkState): string {
+  return `flight.link.${link.kind}`
+}

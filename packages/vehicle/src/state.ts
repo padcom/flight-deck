@@ -1,0 +1,272 @@
+// What is known of one vehicle, made from the messages it sends: the part of Mission Planner's CurrentState that Flight
+// Data shows first (attitude, position, speeds, battery, GPS, mode, home). Every group is null until its message has
+// arrived, and carries when it arrived (`at`, ms on the caller's clock), so a reader can tell a live value from the last
+// one heard. Values are in SI units and degrees, never MAVLink's scaled integers. The state is plain data: it crosses the
+// contract as it is.
+import {
+  Attitude, CopterMode, GlobalPositionInt, GpsRawInt, Heartbeat, HomePosition, type MavLinkData, MavModeFlag, MavType,
+  PlaneMode, RoverMode, SubMode, SysStatus, VfrHud,
+} from '@flight-deck/mavlink'
+
+/** The heartbeat: what the vehicle is and what it is doing. */
+export interface HeartbeatState {
+  /** MAV_TYPE. */
+  type: number
+  /** MAV_AUTOPILOT. */
+  autopilot: number
+  /** The custom (ArduPilot) mode number. */
+  mode: number
+  /** The mode's name (`LOITER`), or `MODE 42` for one this vehicle type doesn't define. */
+  modeName: string
+  /** Whether the motors are armed. */
+  armed: boolean
+  /** MAV_STATE. */
+  systemStatus: number
+  /** When it arrived. */
+  at: number
+}
+
+/** Roll, pitch and yaw, in degrees (roll positive right wing down, pitch positive nose up, yaw 0 … 360). */
+export interface AttitudeState {
+  /**
+   *
+   */
+  roll: number
+  /**
+   *
+   */
+  pitch: number
+  /**
+   *
+   */
+  yaw: number
+  /** When it arrived. */
+  at: number
+}
+
+/** Where the vehicle is (GLOBAL_POSITION_INT). */
+export interface PositionState {
+  /** Latitude, degrees. */
+  lat: number
+  /** Longitude, degrees. */
+  lon: number
+  /** Altitude above mean sea level, metres. */
+  altMsl: number
+  /** Altitude above home, metres. */
+  altRel: number
+  /** Velocity north, east and down, metres per second. */
+  vn: number
+  /**
+   *
+   */
+  ve: number
+  /**
+   *
+   */
+  vd: number
+  /** Heading, degrees, or null when unknown. */
+  heading: number | null
+  /** When it arrived. */
+  at: number
+}
+
+/** What a HUD shows (VFR_HUD). */
+export interface HudState {
+  /** Airspeed, metres per second. */
+  airspeed: number
+  /** Ground speed, metres per second. */
+  groundspeed: number
+  /** Heading, degrees. */
+  heading: number
+  /** Throttle, percent. */
+  throttle: number
+  /** Climb rate, metres per second, positive up. */
+  climb: number
+  /** When it arrived. */
+  at: number
+}
+
+/** The main battery (SYS_STATUS). */
+export interface BatteryState {
+  /** Volts. */
+  voltage: number
+  /** Amps, or null when the vehicle doesn't measure it. */
+  current: number | null
+  /** Charge left, percent, or null when unknown. */
+  remaining: number | null
+  /** When it arrived. */
+  at: number
+}
+
+/** The GPS (GPS_RAW_INT). */
+export interface GpsState {
+  /** GPS_FIX_TYPE. */
+  fix: number
+  /** Satellites seen, or null when unknown. */
+  satellites: number | null
+  /** Horizontal dilution of precision, or null when unknown. */
+  hdop: number | null
+  /** When it arrived. */
+  at: number
+}
+
+/** Home (HOME_POSITION). */
+export interface HomeState {
+  /** Latitude, degrees. */
+  lat: number
+  /** Longitude, degrees. */
+  lon: number
+  /** Altitude above mean sea level, metres. */
+  alt: number
+  /** When it arrived. */
+  at: number
+}
+
+/** Everything known of a vehicle. */
+export interface VehicleState {
+  /**
+   *
+   */
+  heartbeat: HeartbeatState | null
+  /**
+   *
+   */
+  attitude: AttitudeState | null
+  /**
+   *
+   */
+  position: PositionState | null
+  /**
+   *
+   */
+  hud: HudState | null
+  /**
+   *
+   */
+  battery: BatteryState | null
+  /**
+   *
+   */
+  gps: GpsState | null
+  /**
+   *
+   */
+  home: HomeState | null
+}
+
+/**
+ * The state before anything has arrived.
+ *
+ * @returns it
+ */
+export function emptyState(): VehicleState {
+  return { heartbeat: null, attitude: null, position: null, hud: null, battery: null, gps: null, home: null }
+}
+
+const DEG = 180 / Math.PI
+const E7 = 1e7
+const PLANES = new Set([MavType.FIXED_WING, ...[19, 20, 21, 22, 23, 24, 25]])
+const ROVERS = new Set([MavType.GROUND_ROVER, MavType.SURFACE_BOAT])
+
+/**
+ * The mode names of a vehicle type.
+ *
+ * @param type MAV_TYPE
+ * @returns its modes' `nameOf`
+ */
+function modesOf(type: number): (mode: number) => string | null {
+  if (PLANES.has(type)) {
+    return m => PlaneMode.nameOf(m)
+  }
+  if (ROVERS.has(type)) {
+    return m => RoverMode.nameOf(m)
+  }
+
+  return type === MavType.SUBMARINE ? m => SubMode.nameOf(m) : m => CopterMode.nameOf(m)
+}
+
+/**
+ * The name of an ArduPilot mode.
+ *
+ * @param type the vehicle's MAV_TYPE
+ * @param mode the custom mode number
+ * @returns its name, or `MODE n`
+ */
+export function modeName(type: number, mode: number): string {
+  return modesOf(type)(mode) ?? `MODE ${mode}`
+}
+
+/**
+ * Degrees from 0 to 360.
+ *
+ * @param radians an angle
+ * @returns the same in degrees, 0 … 360
+ */
+function heading(radians: number): number {
+  return ((radians * DEG) % 360 + 360) % 360
+}
+
+/**
+ * A value, or null when the vehicle sends its "unknown" marker.
+ *
+ * @param value the value
+ * @param unknown the marker
+ * @param scale what to multiply a known value by
+ * @returns the value, or null
+ */
+function known(value: number, unknown: number, scale = 1): number | null {
+  return value === unknown ? null : value * scale
+}
+
+/** How each message changes the state: the group it sets. */
+type Update = (message: never, at: number) => Partial<VehicleState>
+
+const UPDATES = new Map<number, Update>([
+  [Heartbeat.MSG_ID, (m: Heartbeat, at: number) => ({
+    heartbeat: {
+      type: m.type, autopilot: m.autopilot, mode: m.customMode, modeName: modeName(m.type, m.customMode),
+      armed: (m.baseMode & MavModeFlag.SAFETY_ARMED) !== 0, systemStatus: m.systemStatus, at,
+    },
+  })],
+  [Attitude.MSG_ID, (m: Attitude, at: number) => ({
+    attitude: { roll: m.roll * DEG, pitch: m.pitch * DEG, yaw: heading(m.yaw), at },
+  })],
+  [GlobalPositionInt.MSG_ID, (m: GlobalPositionInt, at: number) => ({
+    position: {
+      lat: m.lat / E7, lon: m.lon / E7, altMsl: m.alt / 1000, altRel: m.relativeAlt / 1000,
+      vn: m.vx / 100, ve: m.vy / 100, vd: m.vz / 100, heading: known(m.hdg, 65_535, 0.01), at,
+    },
+  })],
+  [VfrHud.MSG_ID, (m: VfrHud, at: number) => ({
+    hud: {
+      airspeed: m.airspeed, groundspeed: m.groundspeed, heading: m.heading, throttle: m.throttle, climb: m.climb, at,
+    },
+  })],
+  [SysStatus.MSG_ID, (m: SysStatus, at: number) => ({
+    battery: {
+      voltage: m.voltageBattery / 1000, current: known(m.currentBattery, -1, 0.01), remaining: known(m.batteryRemaining, -1), at,
+    },
+  })],
+  [GpsRawInt.MSG_ID, (m: GpsRawInt, at: number) => ({
+    gps: {
+      fix: m.fixType, satellites: known(m.satellitesVisible, 255), hdop: known(m.eph, 65_535, 0.01), at,
+    },
+  })],
+  [HomePosition.MSG_ID, (m: HomePosition, at: number) => ({
+    home: { lat: m.latitude / E7, lon: m.longitude / E7, alt: m.altitude / 1000, at },
+  })],
+] as [number, Update][])
+
+/**
+ * The state after a message: the group the message sets, replaced; the same object when the message changes nothing.
+ *
+ * @param state the state before
+ * @param message the message
+ * @param at when it arrived
+ * @returns the state after
+ */
+export function applyMessage(state: VehicleState, message: MavLinkData, at: number): VehicleState {
+  const update = UPDATES.get(message.info().id)
+
+  return update === undefined ? state : { ...state, ...update(message as never, at) }
+}

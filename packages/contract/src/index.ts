@@ -1,9 +1,14 @@
 // The contract between the UI and the backend: every request the UI may make, with its parameters and result, and every
 // event the backend may send. Types only, so both sides agree at compile time. Bump CONTRACT_VERSION on any change that
 // isn't backward compatible.
+import type { VehicleState } from '@flight-deck/vehicle'
+
+export type {
+  AttitudeState, BatteryState, GpsState, HeartbeatState, HomeState, HudState, PositionState, VehicleState,
+} from '@flight-deck/vehicle'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 1
+export const CONTRACT_VERSION = 2
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -29,14 +34,69 @@ export interface LogEntry {
   text: string
 }
 
+/** Where the vehicle is reached: the simulator in the backend, or a MAVLink stream over the network. */
+export type LinkTarget
+  = | { kind: 'sim' }
+    | { kind: 'udp', port: number, host?: string }
+    | { kind: 'tcp', host: string, port: number }
+
+/** The link to the vehicle. */
+export type LinkState
+  = | { kind: 'disconnected' }
+    | { kind: 'connecting', target: LinkTarget }
+    | { kind: 'connected', target: LinkTarget, system: number }
+    | { kind: 'failed', target: LinkTarget, error: string }
+
+/** A message from the vehicle (STATUSTEXT), whole. */
+export interface VehicleMessage {
+  /** When it arrived, in milliseconds since the epoch. */
+  at: number
+  /** MAV_SEVERITY: 0 emergency … 7 debug. */
+  severity: number
+  /** The text. */
+  text: string
+}
+
+/** How a request to the vehicle ended: done, or why not (a message key of the UI, with its parameters). */
+export type ControlOutcome
+  = | { ok: true }
+    | { ok: false, reasonKey: string, reasonParams?: Record<string, string | number> }
+
 /** Every request: its name, what it takes and what it gives back. */
 export interface Requests {
   /** Who the backend is. */
   'app.info': { params: undefined, result: AppInfo }
+  /** Connects to a vehicle (one at a time for now), dropping the link there was. Resolves once it is heard from. */
+  'link.connect': { params: LinkTarget, result: LinkState }
+  /** Drops the link. */
+  'link.disconnect': { params: undefined, result: LinkState }
+  /** The link as it is now. */
+  'link.state': { params: undefined, result: LinkState }
+  /** What is known of the vehicle now. */
+  'vehicle.state': { params: undefined, result: VehicleState }
+  /** The messages received so far on this link, oldest first. */
+  'vehicle.messages': { params: undefined, result: VehicleMessage[] }
+  /** Arms the motors (refused by the vehicle's pre-arm checks unless they pass). */
+  'vehicle.arm': { params: undefined, result: ControlOutcome }
+  /** Disarms the motors. */
+  'vehicle.disarm': { params: undefined, result: ControlOutcome }
+  /** Changes the flight mode (the ArduPilot custom mode number). */
+  'vehicle.setMode': { params: { mode: number }, result: ControlOutcome }
+  /** Takes off to an altitude above home, in metres (GUIDED, armed). */
+  'vehicle.takeoff': { params: { altitude: number }, result: ControlOutcome }
 }
 
 /** Every event the backend sends without being asked. */
 export interface Events {
   /** A log line. */
   'app.log': LogEntry
+  /** The link changed. */
+  'link.state': LinkState
+  /** The vehicle's state changed: sent at most `STATE_HZ` times a second, the whole state each time. */
+  'vehicle.state': VehicleState
+  /** A message from the vehicle. */
+  'vehicle.message': VehicleMessage
 }
+
+/** How often the backend sends the vehicle's state at most (the reactive path; docs/ELECTRON-UI.md, "Telemetry"). */
+export const STATE_HZ = 10

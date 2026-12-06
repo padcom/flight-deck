@@ -145,7 +145,7 @@ Rules for the pair:
   reproducible, and lets e2e tests drive the app by command id as well as by clicks.
 - **Where they live:** the machinery (registry, `invoke`, preconditions, keymap, palette ranking, recent list) is
   `packages/commands`, pure and generic; its Vue parts (the palette, CommandButton, the shortcut settings) are
-  `packages/design/commands`. The catalogue is `apps/ui/src/commands/`, one file per area (`nav`,
+  `packages/ui-commands` (`design` depends on nothing in the repository). The catalogue is `apps/ui/src/commands/`, one file per area (`nav`,
   `vehicle`, `params`, `mission`, `logs`, `tools`, `app`), each with tests.
 
 **Keyboard shortcuts:**
@@ -205,7 +205,7 @@ Triage (accepted 2026-12-06):
 
 ### What the palette lists, and in what order
 
-Decided 2026-12-06. The palette is Drone Configurator's (`packages/commands` for the machinery, `design/commands` for its Vue parts, the commands registered
+Decided 2026-12-06. The palette is Drone Configurator's (`packages/commands` for the machinery, `ui-commands` for its Vue parts, the commands registered
 by `apps/ui`), with one change: the order of the commands that weren't used recently.
 
 **What's in it:**

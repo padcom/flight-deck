@@ -1,0 +1,22 @@
+{
+  "samples": {
+    "hud": {
+      "title": "HUD (ui-instruments)",
+      "state": {
+        "flying": "In flight",
+        "stale": "Speed and heading stale",
+        "silent": "Vehicle not heard from",
+        "reconnecting": "Reconnecting",
+        "nothing": "Nothing reported yet"
+      }
+    },
+    "map": {
+      "title": "Map (ui-map)",
+      "tiles": "Tiles",
+      "drawn": "Drawn in the page",
+      "osm": "OpenStreetMap",
+      "enabled": "Map tiles on",
+      "note": "A vehicle flies a circle round home. Drag, use the arrow keys, the wheel or the buttons; follow and centre bring the vehicle back."
+    }
+  }
+}
