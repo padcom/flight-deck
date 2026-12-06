@@ -1,6 +1,7 @@
 // Setup's tools as the UI has them: the serial ports there are, and each tool's store.
 import type { SerialPortInfo } from '@flight-deck/contract'
 import { type InjectionKey, type ShallowRef, inject, shallowRef } from 'vue'
+import { type DeviceStores, createDeviceStores } from './devices'
 import { type JoystickStore, createJoystickStore } from './joystick'
 import { type SikStore, createSikStore } from './sik'
 import {
@@ -9,7 +10,7 @@ import {
 } from './toolStores'
 
 /** The tools. */
-export interface ToolsStore {
+export interface ToolsStore extends DeviceStores {
   /** The computer's serial ports, as they were listed last. */
   ports: ShallowRef<readonly SerialPortInfo[]>
   /** Lists the ports. */
@@ -57,6 +58,7 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     joystick: createJoystickStore(client, offs),
     tracker: createTrackerStore(client, offs),
     esp: createEspStore(client),
+    ...createDeviceStores(client, offs),
     dispose: () => offs.forEach(off => off()),
   }
 }

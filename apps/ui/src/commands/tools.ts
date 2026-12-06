@@ -177,11 +177,44 @@ function vehicleToolCommands(): Command<FlightContext>[] {
   ]
 }
 
+/** The phases in which a CubeID is updated. */
+const UPDATING = new Set(['download', 'wait', 'write'])
+
+/**
+ * The commands of the devices and the scripts.
+ *
+ * @returns the commands
+ */
+function deviceCommands(): Command<FlightContext>[] {
+  const updating = (ctx: FlightContext): boolean => UPDATING.has(ctx.tools.cubeid.state.value.phase)
+  const showing = (ctx: FlightContext): boolean => ctx.tools.flow.on.value
+  const ported = (tool: 'cubeid' | 'flow'): Check => given(ctx => ctx.tools[tool].port.value.path !== '', 'ports.reason.none')
+  const disarmed = given(ctx => !isArmed(ctx), 'scripting.reason.armed')
+  const idle = given(ctx => !showing(ctx), 'flow.reason.running')
+  const free = given(ctx => !updating(ctx), 'cubeid.reason.running')
+
+  return [
+    asked(toolCommand('cubeid.start', [free, ported('cubeid')], ctx => ctx.tools.cubeid.start()), true),
+    toolCommand('cubeid.stop', [given(updating, 'cubeid.reason.off')], ctx => ctx.tools.cubeid.stop()),
+    toolCommand('flow.start', [idle, ported('flow')], ctx => ctx.tools.flow.start()),
+    toolCommand('flow.stop', [given(showing, 'flow.reason.off')], ctx => ctx.tools.flow.stop()),
+    asked(toolCommand('scripting.restart', [linked, disarmed], ctx => ctx.tools.stopScripts(true)), false),
+    asked(toolCommand('scripting.stop', [linked, disarmed], ctx => ctx.tools.stopScripts(false)), false),
+  ]
+}
+
 /**
  * The commands of the tools.
  *
  * @returns the commands
  */
 export function toolCommands(): Command<FlightContext>[] {
-  return [...rtkCommands(), ...compassMotCommands(), ...portCommands(), ...joystickCommands(), ...vehicleToolCommands()]
+  return [
+    ...rtkCommands(),
+    ...compassMotCommands(),
+    ...portCommands(),
+    ...joystickCommands(),
+    ...vehicleToolCommands(),
+    ...deviceCommands(),
+  ]
 }

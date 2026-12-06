@@ -18,7 +18,10 @@ import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
+import { CubeId } from './cubeid'
 import { Esp } from './esp'
+import { Flow } from './flow'
+import { stopScripts } from './scripting'
 import { Joystick } from './joystick'
 import { Rtk } from './rtk'
 import { Tracker } from './tracker'
@@ -156,7 +159,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 }
 
 /** The tools. */
-type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp' | 'cubeid' | 'flow' | 'scripting'
 
 /** The tools' requests. */
 type ToolRequests = Extract<keyof VehicleHandlers, `${Tool}.${string}`>
@@ -218,6 +221,31 @@ function vehicleToolHandlers(
 }
 
 /**
+ * The handlers of the devices that are connected by themselves: a CubeID and a PX4Flow.
+ *
+ * @param ports opens their ports
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function deviceHandlers(
+  ports: ToolPorts,
+  events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `${'cubeid' | 'flow'}.${string}` & keyof VehicleHandlers> {
+  const cubeid = new CubeId({ ports, tell: state => events.server?.emit('cubeid.state', state) })
+  const flow = new Flow(ports, {
+    state: state => events.server?.emit('flow.state', state), image: image => events.server?.emit('flow.image', image),
+  })
+
+  return {
+    'cubeid.start': port => cubeid.start(port),
+    'cubeid.stop': () => cubeid.stop(),
+    'flow.start': port => flow.start(port),
+    'flow.stop': () => flow.stop(),
+  }
+}
+
+/**
  * The handlers of the tools that open a serial port of their own.
  *
  * @param link the link
@@ -247,8 +275,8 @@ function toolHandlers(
   })
 
   return {
-    ...terminalHandlers(ports, events),
-    ...vehicleToolHandlers(link, ports, events),
+    ...terminalHandlers(ports, events), ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
+    'scripting.stop': ({ restart }) => stopScripts(link, restart),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),
     'rtk.state': () => rtk.state(),

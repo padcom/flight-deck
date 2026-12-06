@@ -86,3 +86,24 @@ it('shows the joystick\'s channels', async () => {
   expect(wrapper.findAll('[data-channel]')).toHaveLength(8)
   expect(wrapper.find('[data-testid="joystick-pad"]').text()).toContain('No joystick')
 })
+
+it('says how the CubeID\'s update goes', async () => {
+  const { wrapper, server } = await on('cubeid-update')
+  server.emit('cubeid.state', { phase: 'failed', progress: 0, reasonKey: 'cubeid.reason.none' })
+  await flushPromises()
+  expect(wrapper.find('[data-testid="cubeid-state"]').text()).toContain('No CubeID was found')
+})
+
+it('lets the PX4Flow measure again when its page is left', async () => {
+  const { wrapper, server, asked } = await on('px4flow')
+  server.emit('flow.state', { on: true })
+  await flushPromises()
+  await wrapper.find('[data-command-button="nav.flight"]').trigger('click')
+  await flushPromises()
+  expect(asked).toContainEqual({ method: 'flow.stop' })
+})
+
+it('restarts the scripts only on a vehicle', async () => {
+  const { wrapper } = await on('script-repl')
+  expect(wrapper.find('[data-page] [data-command-button="scripting.restart"]').attributes('aria-disabled')).toBe('true')
+})

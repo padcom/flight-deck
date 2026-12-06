@@ -6,8 +6,10 @@ import AccelCalibrationPage from './AccelCalibrationPage.vue'
 import BluetoothPage from './BluetoothPage.vue'
 import CompassMotPage from './CompassMotPage.vue'
 import CompassPage from './CompassPage.vue'
+import CubeIdPage from './CubeIdPage.vue'
 import EspPage from './EspPage.vue'
 import FirmwarePage from './FirmwarePage.vue'
+import FlowPage from './FlowPage.vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
 import FullParamsPage from './FullParamsPage.vue'
@@ -18,6 +20,7 @@ import MotorTestPage from './MotorTestPage.vue'
 import ParamTablePage from './ParamTablePage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
 import RtkPage from './RtkPage.vue'
+import ScriptingPage from './ScriptingPage.vue'
 import SikPage from './SikPage.vue'
 import TerminalPage from './TerminalPage.vue'
 import TrackerPage from './TrackerPage.vue'
@@ -56,6 +59,9 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.joystick': { component: JoystickPage, always: true },
   'setup.antenna-tracker-ui': { component: TrackerPage, always: true },
   'setup.esp8266-setup': { component: EspPage, always: true },
+  'setup.cubeid-update': { component: CubeIdPage, always: true },
+  'setup.px4flow': { component: FlowPage, always: true },
+  'setup.script-repl': { component: ScriptingPage, always: true },
   'setup.sik-radio': { component: SikPage, always: true },
   'setup.hw-id': { component: HwIdPage },
   'config.full-parameter-list': { component: FullParamsPage, always: true },

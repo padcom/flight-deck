@@ -468,6 +468,30 @@
       "saveButton": "Save settings",
       "saveTitle": "Write the WiFi bridge's settings?",
       "saveBody": "The bridge restarts. If you are connected through it, you have to join its network again, with the new name and password."
+    },
+    "cubeid": {
+      "start": "Update the CubeID's firmware",
+      "startButton": "Update firmware…",
+      "startTitle": "Update the CubeID?",
+      "startBody": "CubePilot's firmware is downloaded and replaces the one on the Remote ID module. Do not unplug it until it is done.",
+      "stop": "Stop updating the CubeID",
+      "stopButton": "Stop"
+    },
+    "flow": {
+      "start": "Show the PX4Flow's picture",
+      "startButton": "Show picture",
+      "stop": "Stop the PX4Flow's picture",
+      "stopButton": "Stop"
+    },
+    "scripting": {
+      "restart": "Restart the vehicle's scripts",
+      "restartButton": "Restart scripts",
+      "restartTitle": "Restart the scripts?",
+      "restartBody": "Every Lua script on the vehicle stops and starts again.",
+      "stop": "Stop the vehicle's scripts",
+      "stopButton": "Stop scripts",
+      "stopTitle": "Stop the scripts?",
+      "stopBody": "Every Lua script on the vehicle stops, until it restarts."
     }
   },
   "params": {
@@ -1169,6 +1193,44 @@
       "armed": "Disarm the motors first.",
       "settings": "Check the settings: names and passwords have up to 16 plain letters, the password at least 8, and the channel is 1 to 13.",
       "refused": "The bridge did not take {name}."
+    }
+  },
+  "cubeid": {
+    "help": "Updates a CubeID Remote ID module on a serial port. To reach one through the flight controller, set SERIAL_PASS2 to the module's serial port here, write it, then disconnect and choose the flight controller's port below.",
+    "passthrough": "Serial passthrough",
+    "phase": {
+      "idle": "",
+      "download": "Downloading from CubePilot…",
+      "wait": "Looking for the CubeID…",
+      "write": "Writing the firmware…",
+      "done": "The CubeID has all of the firmware. It checks it and restarts by itself.",
+      "failed": "It failed."
+    },
+    "reason": {
+      "running": "The CubeID is being updated.",
+      "off": "No update runs.",
+      "server": "CubePilot's server did not send a firmware.",
+      "none": "No CubeID was found at this port.",
+      "port": "The port could not be opened.",
+      "silent": "The CubeID stopped answering: try again.",
+      "stopped": "It was stopped."
+    }
+  },
+  "flow": {
+    "help": "The picture of a PX4Flow sensor connected by USB, to focus its lens. It does not measure while the picture is shown.",
+    "on": "Showing the picture.",
+    "off": "Not showing.",
+    "picture": "What the sensor sees",
+    "reason": {
+      "running": "The picture is shown already.",
+      "off": "No picture is shown.",
+      "none": "No PX4Flow answered at this port."
+    }
+  },
+  "scripting": {
+    "help": "ArduPilot 4.7 no longer has the script console (REPL) that Mission Planner opens here. The scripts themselves can be stopped and restarted.",
+    "reason": {
+      "armed": "Connect and disarm the motors first."
     }
   }
 }

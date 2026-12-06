@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 16
+export const CONTRACT_VERSION = 17
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -228,6 +228,32 @@ export interface EspSettings {
 
 /** The settings of the bridge, or why they could not be read. */
 export type EspResult = { ok: true, settings: EspSettings } | Extract<ControlOutcome, { ok: false }>
+
+/** The update of a CubeID. */
+export interface CubeIdState {
+  /** Where it is. */
+  phase: 'idle' | 'download' | 'wait' | 'write' | 'done' | 'failed'
+  /** How much of the firmware is written (0 to 1). */
+  progress: number
+  /** Why it failed, as a message key. */
+  reasonKey?: string
+}
+
+/** Whether a PX4Flow sends pictures. */
+export interface FlowState {
+  /** Whether it does. */
+  on: boolean
+}
+
+/** A picture of a PX4Flow: grey, a byte a point. */
+export interface FlowImage {
+  /** Its width. */
+  width: number
+  /** Its height. */
+  height: number
+  /** Its points, row by row (base64). */
+  pixels: string
+}
 
 /** A Bluetooth module's settings. */
 export interface BluetoothSetup {
@@ -595,6 +621,16 @@ export interface Requests {
   'esp.load': { params: undefined, result: EspResult }
   /** Writes them, after they were read; the bridge restarts. Refused while armed. */
   'esp.save': { params: EspSettings, result: ControlOutcome }
+  /** Writes CubePilot's firmware to the CubeID at a serial port; how it goes comes as `cubeid.state` events. */
+  'cubeid.start': { params: ToolPort, result: ControlOutcome }
+  /** Stops it. */
+  'cubeid.stop': { params: undefined, result: ControlOutcome }
+  /** Has the PX4Flow at a serial port send its pictures, as `flow.image` events. */
+  'flow.start': { params: ToolPort, result: ControlOutcome }
+  /** Stops them. */
+  'flow.stop': { params: undefined, result: ControlOutcome }
+  /** Stops the vehicle's Lua scripts, and starts them again when asked. Refused while armed. */
+  'scripting.stop': { params: { restart: boolean }, result: ControlOutcome }
   /** Opens a serial port as a terminal; what the device says comes as `terminal.data` events. */
   'terminal.open': { params: ToolPort, result: ControlOutcome }
   /** Closes it. */
@@ -662,6 +698,12 @@ export interface Events {
   'joystick.state': JoystickState
   /** The antenna tracker was started, stopped or turned. */
   'tracker.state': TrackerState
+  /** The update of a CubeID went on. */
+  'cubeid.state': CubeIdState
+  /** A PX4Flow's pictures were started or stopped. */
+  'flow.state': FlowState
+  /** A picture of a PX4Flow came. */
+  'flow.image': FlowImage
   /** The terminal was opened or closed. */
   'terminal.state': TerminalState
   /** The device at the terminal said something. */

@@ -78,7 +78,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 }
 
 /** Setup's tools. */
-type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp' | 'cubeid' | 'flow' | 'scripting'
 
 /** Their requests. */
 type ToolRequests = Extract<keyof Requests, `${Tool}.${string}`>
@@ -105,6 +105,11 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'tracker.stop': ok('tracker.stop'),
     'esp.load': () => ({ ok: false, reasonKey: 'esp.reason.none' }),
     'esp.save': ok('esp.save'),
+    'cubeid.start': ok('cubeid.start'),
+    'cubeid.stop': ok('cubeid.stop'),
+    'flow.start': ok('flow.start'),
+    'flow.stop': ok('flow.stop'),
+    'scripting.stop': ok('scripting.stop'),
     'bluetooth.setup': ok('bluetooth.setup'),
     'sik.load': () => ({ ok: false, reasonKey: 'sik.reason.noRadio' }),
     'sik.save': ok('sik.save'),
