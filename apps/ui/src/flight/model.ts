@@ -177,11 +177,22 @@ export function targetText(target: LinkTarget): string {
   return (TARGET_TEXT[target.kind] as (target: LinkTarget) => string)(target)
 }
 
+/**
+ * A moment as the clock on the wall says it.
+ *
+ * @param at ms since the epoch
+ * @returns `14:03:27`
+ */
+function clockTime(at: number): string {
+  return new Date(at).toLocaleTimeString('en-GB')
+}
+
 /** The parameters of each kind of link's message. */
 const LINK_PARAMS: { [K in LinkState['kind']]: (link: Extract<LinkState, { kind: K }>) => Record<string, string | number> } = {
   disconnected: () => ({}),
   connecting: link => ({ target: targetText(link.target) }),
   connected: link => ({ target: targetText(link.target), system: link.system }),
+  lost: link => ({ target: targetText(link.target), system: link.system, since: clockTime(link.since) }),
   failed: link => ({ target: targetText(link.target), error: link.error }),
 }
 

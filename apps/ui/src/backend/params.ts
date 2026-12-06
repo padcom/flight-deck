@@ -359,7 +359,8 @@ async function catchUp(client: BackendClient, refs: Refs): Promise<void> {
 function follow(client: BackendClient, refs: Refs): (() => void)[] {
   return [
     client.on('link.state', (link: LinkState) => {
-      if (link.kind !== 'connected') {
+      // A lost link is still this vehicle's: the list and the drafts stay for when it is heard again.
+      if (link.kind !== 'connected' && link.kind !== 'lost') {
         forget(refs)
       }
     }),

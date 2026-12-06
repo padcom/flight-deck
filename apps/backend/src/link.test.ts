@@ -5,13 +5,25 @@ import {
 } from '@flight-deck/mavlink'
 import type { VehicleState } from '@flight-deck/vehicle'
 import { expect, it } from 'vitest'
-import { VehicleLink } from './link'
+import { type LinkOptions, VehicleLink } from './link'
 
 /** What the link said. */
 interface Heard {
   states: LinkState[]
   vehicle: VehicleState[]
   messages: VehicleMessage[]
+}
+
+/** A scripted vehicle: the link's end of its stream, and what a test does to it. */
+interface FakeVehicle {
+  /** The link's end. */
+  stream: MemoryStream
+  /** Stops its heartbeats and attitude (the stream stays open). */
+  stop: () => void
+  /** Ends the stream, as a cable pulled out. */
+  pull: () => void
+  /** Sends one heartbeat. */
+  beat: () => void
 }
 
 /**
@@ -37,7 +49,7 @@ function answer(conn: MavLinkConnection, command: number, refuse: boolean): void
  * @param refuse whether to refuse commands
  * @returns the link's end of the stream, and a stop
  */
-function fakeVehicle(refuse = false): { stream: MemoryStream, stop: () => void } {
+function fakeVehicle(refuse = false): FakeVehicle {
   const [ours, theirs] = MemoryStream.pair()
   const conn = new MavLinkConnection(theirs, { protocol: new MavLinkProtocolV2(1, 1) })
   conn.on(r => {
@@ -53,22 +65,23 @@ function fakeVehicle(refuse = false): { stream: MemoryStream, stop: () => void }
   }, 20)
   setTimeout(() => void conn.send(Object.assign(new StatusText(), { severity: 4, text: 'PreArm: hello' })), 50)
 
-  return { stream: ours, stop: () => clearInterval(timer) }
+  return { stream: ours, stop: () => clearInterval(timer), pull: () => theirs.close(), beat: () => void conn.send(beat) }
 }
 
 /**
  * A link and what it said.
  *
  * @param stream the stream it opens
+ * @param options how it works, besides hearing within 500 ms
  * @returns both
  */
-function linkTo(stream: MemoryStream): { link: VehicleLink, heard: Heard } {
+function linkTo(stream: MemoryStream, options: LinkOptions = {}): { link: VehicleLink, heard: Heard } {
   const heard: Heard = { states: [], vehicle: [], messages: [] }
   const link = new VehicleLink(() => Promise.resolve(stream), {
     state: s => heard.states.push(s),
     vehicle: v => heard.vehicle.push(v),
     message: m => heard.messages.push(m),
-  }, { heardWithinMs: 500 })
+  }, { heardWithinMs: 500, ...options })
 
   return { link, heard }
 }
@@ -129,4 +142,32 @@ it('asks the vehicle for its banner on connecting, so the firmware it said at bo
   expect(heard.messages.map(m => m.text)).toContain('ArduCopter V4.6.0 (abcdef01)')
   await link.disconnect()
   vehicle.stop()
+})
+
+it('fails, and lets the vehicle go, when the stream ends by itself (a cable pulled out)', async () => {
+  const vehicle = fakeVehicle()
+  const { link, heard } = linkTo(vehicle.stream)
+  await link.connect({ kind: 'sim' })
+  vehicle.pull()
+  await pause(50)
+  expect(heard.states.at(-1)).toEqual({ kind: 'failed', target: { kind: 'sim' }, error: 'The connection closed' })
+  expect(link.params()).toBeNull()
+  expect(link.vehicle().heartbeat).toBeNull()
+  vehicle.stop()
+})
+
+it('says the link is lost when the heartbeats stop, and connected again at the next one, keeping the vehicle', async () => {
+  const vehicle = fakeVehicle()
+  const { link, heard } = linkTo(vehicle.stream, { lostAfterMs: 100, watchEveryMs: 20 })
+  await link.connect({ kind: 'sim' })
+  const params = link.params()
+  vehicle.stop()
+  await pause(200)
+  expect(heard.states.at(-1)).toMatchObject({ kind: 'lost', target: { kind: 'sim' }, system: 1 })
+  vehicle.beat()
+  await pause(50)
+  expect(heard.states.at(-1)).toEqual({ kind: 'connected', target: { kind: 'sim' }, system: 1 })
+  expect(link.params()).toBe(params)
+  await link.disconnect()
+  expect(heard.states.at(-1)).toEqual({ kind: 'disconnected' })
 })

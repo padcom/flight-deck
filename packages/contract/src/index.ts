@@ -11,7 +11,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 6
+export const CONTRACT_VERSION = 7
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -64,11 +64,15 @@ export interface SerialPortInfo {
   serialNumber?: string
 }
 
-/** The link to the vehicle. */
+/**
+ * The link to the vehicle. `lost`: still open, but the vehicle hasn't been heard for a while (`since`, ms since the epoch);
+ * it is `connected` again at its next heartbeat. `failed` after a connection that ended (a cable pulled) says why.
+ */
 export type LinkState
   = | { kind: 'disconnected' }
     | { kind: 'connecting', target: LinkTarget }
     | { kind: 'connected', target: LinkTarget, system: number }
+    | { kind: 'lost', target: LinkTarget, system: number, since: number }
     | { kind: 'failed', target: LinkTarget, error: string }
 
 /** A message from the vehicle (STATUSTEXT), whole. */

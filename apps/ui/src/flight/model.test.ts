@@ -89,3 +89,11 @@ it('shows a message\'s severity by name, errors red and warnings amber', () => {
   expect(severityOf(7)).toEqual({ key: 'flight.severity.debug', tone: 'neutral' })
   expect(severityOf(42)).toEqual({ key: 'flight.severity.debug', tone: 'neutral' })
 })
+
+it('says a lost link with the vehicle, the target and the time it was last heard', () => {
+  const since = new Date(2026, 11, 6, 14, 3, 27).getTime()
+  const target = { kind: 'serial', path: '/dev/cu.usbmodem1101', baud: 115_200 } as const
+  const lost = { kind: 'lost', target, system: 1, since } as const
+  expect(linkKey(lost)).toBe('flight.link.lost')
+  expect(linkParams(lost)).toEqual({ target: '/dev/cu.usbmodem1101 @ 115200', system: 1, since: '14:03:27' })
+})

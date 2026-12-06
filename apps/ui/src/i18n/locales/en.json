@@ -25,6 +25,8 @@
       "connectingSim": "Starting the simulator…",
       "connected": "Connected to {target}, vehicle {system}",
       "connectedSim": "Connected to the simulator, vehicle {system}",
+      "lost": "Link lost: vehicle {system} on {target} not heard since {since}",
+      "lostSim": "Link lost: the simulator's vehicle {system} not heard since {since}",
       "failed": "Could not connect to {target}: {error}",
       "failedSim": "The simulator did not start: {error}"
     },

@@ -12,6 +12,7 @@ import {
   type ControlResult, HeartbeatSender, StatusTextReader, VehicleControl, type VehicleState, applyMessage, emptyState,
 } from '@flight-deck/vehicle'
 import { type ParamsListener, VehicleParams } from './params'
+import { HeartbeatWatchdog } from './watchdog'
 
 /** Opens a byte stream to a target. */
 export type StreamOpener = (target: LinkTarget) => Promise<ByteStream>
@@ -34,6 +35,10 @@ export interface LinkOptions {
   heardWithinMs?: number
   /** The clock (ms since 1970). */
   clock?: () => number
+  /** How long without the vehicle's heartbeat means the link is lost (ms). */
+  lostAfterMs?: number
+  /** How often to look for that (ms). */
+  watchEveryMs?: number
 }
 
 /** A parameters listener that hears nothing. */
@@ -126,7 +131,7 @@ export class VehicleLink {
    * @param options how it works
    */
   constructor(private readonly open: StreamOpener, private readonly listener: LinkListener, options: LinkOptions = {}) {
-    this.options = { heardWithinMs: 5000, clock: Date.now, ...options }
+    this.options = { heardWithinMs: 5000, clock: Date.now, lostAfterMs: 5000, watchEveryMs: 500, ...options }
   }
 
   /**
@@ -225,7 +230,7 @@ export class VehicleLink {
    * @returns the link
    */
   private async listen(conn: MavLinkConnection, target: LinkTarget): Promise<LinkState> {
-    void conn.run()
+    const running = conn.run()
     const beats = new HeartbeatSender(conn)
     beats.start()
     const first = await conn.waitFor(vehicleHeartbeat, this.options.heardWithinMs)
@@ -238,11 +243,53 @@ export class VehicleLink {
     const system = first.packet.header.sysid
     // The first heartbeat is known at once (what the vehicle is: the parameter definitions depend on it).
     this.known = applyMessage(this.known, first.message!, this.options.clock())
-    this.session = this.follow({ conn, target, system, beats })
+    const session = this.follow({ conn, target, system, beats })
+    this.session = session
+    void this.endWith(session, running)
     await requestStreams(conn, system)
     await requestBanner(conn, system)
 
     return this.change({ kind: 'connected', target, system })
+  }
+
+  /**
+   * Says when the vehicle stops being heard (`lost`), and when it is heard again (`connected`).
+   *
+   * @param conn the connection
+   * @param target where it goes
+   * @param system the vehicle's system id
+   * @returns the watchdog
+   */
+  private watch(conn: MavLinkConnection, target: LinkTarget, system: number): HeartbeatWatchdog {
+    const { lostAfterMs, watchEveryMs: everyMs, clock } = this.options
+
+    return new HeartbeatWatchdog(conn, system, {
+      lost: () => this.change({ kind: 'lost', target, system, since: clock() - lostAfterMs }),
+      back: () => this.change({ kind: 'connected', target, system }),
+    }, { lostAfterMs, everyMs, clock })
+  }
+
+  /**
+   * Ends a session when its connection ends by itself (the port closed or failed: a cable pulled): the link `failed`,
+   * with why. A connection ended by `disconnect` or `connect` isn't this session's any more, and is left alone.
+   *
+   * @param session the session
+   * @param running the connection's run
+   */
+  private async endWith(session: Session, running: Promise<void>): Promise<void> {
+    let error = 'The connection closed'
+    try {
+      await running
+    } catch (thrown) {
+      error = errorText(thrown)
+    }
+
+    if (this.session === session) {
+      this.session = null
+      session.stop()
+      this.known = emptyState()
+      this.change({ kind: 'failed', target: session.target, error })
+    }
   }
 
   /**
@@ -274,7 +321,9 @@ export class VehicleLink {
     texts.onMessage(m => this.heard({ at: this.options.clock(), severity: m.severity, text: m.text }))
 
     const params = new VehicleParams(conn, { system, component: 1 }, this.listener.params ?? QUIET_PARAMS)
+    const watchdog = this.watch(conn, target, system)
     const stop = (): void => {
+      watchdog.stop()
       params.stop()
       clearInterval(timer)
       conn.off(listener)

@@ -59,6 +59,10 @@ const { link } = useVehicle()
   color: var(--color-error);
 }
 
+.link.lost {
+  color: var(--color-warn);
+}
+
 .screens {
   display: flex;
   gap: var(--space-1);

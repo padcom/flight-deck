@@ -31,7 +31,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const { link, state } = useVehicle()
 const dash = '—'
-const reconnecting = computed(() => link.value.kind === 'connecting')
+const reconnecting = computed(() => link.value.kind === 'connecting' || link.value.kind === 'lost')
 const heard = computed(() => state.value.heartbeat !== null)
 const model = computed(() => hudModel(heard.value ? hudInputOf(state.value, props.now) : undefined, reconnecting.value))
 const battery = computed(() => {
