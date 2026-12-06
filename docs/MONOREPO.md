@@ -19,10 +19,9 @@ Date: 2026-12-06. Builds on `ELECTRON-UI.md`.
    (`ELECTRON-UI.md`).
 4. **A package exists for a reason:** a different runtime environment, a different set of dependencies, or a part worth
    testing on its own. Not one package per folder.
-5. **Licence by package.** The repository is GPL-3.0 (it's a port of MP). The exception is the design system,
-   `packages/design`: it stays **MIT** with its own `LICENSE`, contains nothing derived from MP, and may flow back to
-   Drone Configurator. Everything else that comes from Drone Configurator or pikoc-mavlink is GPL from the moment it's
-   edited here.
+5. **MIT everywhere.** Every package, and the repository, is MIT (decided 2026-12-06). That makes this a clean-room
+   reimplementation: Mission Planner is a named comparison, never a source. The rules are in `LICENSING.md`. Code flows
+   freely between this repository, Drone Configurator and pikoc-mavlink, which are MIT and clean too.
 
 ## The tree
 
@@ -74,7 +73,7 @@ mission-planner/
 │  │                  timeouts, cancellation, backpressure and transferables.
 │  │
 │  │  ── dom: the renderer's world ──
-│  ├─ design/         MIT. Drone Configurator's look and feel as a library: tokens, fonts, icons,
+│  ├─ design/         Drone Configurator's look and feel as a library: tokens, fonts, icons,
 │  │                  the kit's components, the safety-confirmation patterns, the app frame.
 │  │                  Domain-free: no MAVLink, no vehicle, nothing from MP. Detailed below.
 │  ├─ ui-instruments/ HUD, gauges, HSI, attitude: canvas components that read the frame buffer
@@ -89,12 +88,10 @@ mission-planner/
 │  └─ testing/        Fixtures (tlogs, BIN logs, param files), SITL harness, Playwright helpers.
 │
 ├─ tools/
-│  ├─ mp-extract/     C#/Roslyn: MP's Designer files and neutral (English) .resx to screen specs (JSON).
-│  │                  The only non-TypeScript project.
 │  ├─ mavlink-gen/    Message definitions to packages/mavlink's generated code.
 │  └─ dsdl-gen/       DSDL to packages/dronecan's generated code.
 │
-├─ specs/             Generated screen specs, checked in, so a changed MP screen shows as a diff.
+├─ specs/             Screen specs (JSON), written by hand from ArduPilot's documentation and the design boards.
 ├─ e2e/               Playwright on Electron: simulator suite (every PR), SITL suite.
 └─ docs/
 ```
@@ -147,10 +144,9 @@ Rules for the package:
 - **Domain-free.** It depends on Vue and nothing else in the repository (`config` for tooling only). No contract, no
   `mav-commands`, no parameter metadata. `EnumField` takes a list of named values; it doesn't know where they come
   from.
-- **Nothing derived from MP.** Changes come from the design boards and Drone Configurator's rules, never from MP's
-  screens. That's what keeps it MIT and lets improvements go back to Drone Configurator. CODEOWNERS on
-  `packages/design` and a PR checklist item make the rule visible. Changes are synced back to Drone Configurator by
-  hand, or Drone Configurator later uses this package directly.
+- **Shared with Drone Configurator.** Changes come from the design boards and Drone Configurator's rules. Both
+  projects are MIT and clean-room (`LICENSING.md`), so Drone Configurator can use this package directly. CODEOWNERS
+  on `packages/design` keeps the design rules in one set of hands.
 - **Screen-specific styles stay with the screens.** `plan.css`, `params.css`, `setup.css`, `fly.css`, `logs.css` and
   the like go to `apps/ui`, rewritten with the tokens. The kit gets only what two or more screens share.
 - **A missing control is added to the kit**, not to a screen (Drone Configurator's rule, kept).
@@ -220,14 +216,13 @@ Rules that keep the separation real:
 | Drone Configurator `src/backend` (client), contracts | `ipc`, `contract` |
 | pikoc-mavlink (translated from Pikoc) | `mavlink`, `vehicle`, `sim` |
 | Drone Configurator Pikoc backend (translated) | `vehicle`, `transports`, `tiles`, `storage` |
-| MP `ExtLibs/ArduPilot`, `Comms` | `vehicle`, `transports` (ported) |
-| MP `ExtLibs/Utilities` | `geo`, `logs`, `gps-inject`, … by topic |
-| MP `ExtLibs/DroneCAN`, `px4uploader` | `dronecan`, `firmware` |
-| MP `GCSViews`, `Controls` | `apps/ui` screens + `ui-*` packages, via `specs/` |
+| MAVLink specification, ArduPilot docs and source, SITL | `vehicle`, `transports`, `logs`, `geo` (reimplemented, never ported from MP) |
+| u-blox, Septentrio, RTCM documentation | `gps-inject` |
+| DroneCAN specification and DSDL; PX4 bootloader protocol (BSD-3) | `dronecan`, `firmware` |
+| ArduPilot docs and the design boards | `specs/`, `apps/ui` screens |
 
-Whatever is translated from pikoc-mavlink **without reading MP** may also live as its own MIT package outside this
-repository, so others (and Drone Configurator) can use it. Once a package here has been touched with MP's source as a
-reference, it's GPL and stays here.
+Nothing comes from Mission Planner's code, layouts or wording (`LICENSING.md`). The translated pikoc-mavlink packages
+may also be published on their own, so others can use them.
 
 ## Tooling
 
@@ -252,7 +247,7 @@ reference, it's GPL and stays here.
 | e2e against the simulator (Playwright on Electron) | Linux, macOS, Windows, every PR |
 | e2e against SITL | Linux every PR; macOS and Windows nightly |
 | Packages for six targets | On tags and nightly. Each package is started once and smoke-tested |
-| `mp-extract` re-run against MP upstream | Weekly. A spec diff means an upstream screen changed |
+| Dependency licences against the allow-list (`LICENSING.md`) | Linux, every PR |
 
 ## First steps
 
@@ -263,4 +258,4 @@ reference, it's GPL and stays here.
 3. `packages/design` and `apps/gallery` from Drone Configurator's kit, tokens and Gallery, with the contrast test and
    the screenshot suite. Then Drone Configurator's map and HUD into `ui-map` and `ui-instruments`, drawing with
    `tokens.ts`. Get the Flight Data screen running against `sim` end to end.
-4. `tools/mp-extract` and `specs/`, then `ui-forms`, then the Setup/Config pages in bulk.
+4. `specs/` from ArduPilot's documentation, then `ui-forms`, then the Setup/Config pages in bulk.

@@ -107,13 +107,34 @@ As in the NetBeans plan: keep MP's **information architecture**, not its pixels.
 | Messages | A panel with filter and copy. Safety alerts stay on the HUD |
 | Calibrations, initial setup, firmware | Step-by-step flows with the kit's safety confirmations |
 | Planner settings, key bindings | A Settings route; Drone Configurator's rebindable keymap and command palette |
+| The hidden "temp" testing screen (Ctrl+F, or "Testing Screen" in Config > Planner): about 60 unrelated tool buttons on one form | **No screen.** Each kept tool is a command in the command palette, reachable from anywhere (decided 2026-12-06). See below |
+
+### The testing screen becomes commands
+
+MP's Ctrl+F screen is a grab-bag: calibration shortcuts, swarm and follow-me, GPS and NMEA outputs, log sorting and
+conversion, map-cache chores, signing, bootloader update, and developer tests. In the rewrite there's no such screen.
+Every tool that survives is a **command** registered with `design/commands`: it has a name, a group, search keywords,
+an optional key binding, and a precondition (connected, disarmed, a log loaded). The palette (Ctrl+K and a header
+button) shows only the commands whose preconditions hold, and says why the others are unavailable. Commands that
+need input open a small dialog or a docked panel; destructive or vehicle-affecting ones use the kit's safety
+confirmations.
+
+Triage (open; under the clean-room rule this is our own list of capabilities, written from ArduPilot's documentation,
+not MP's captions):
+- **Keep as commands:** force accel/compass calibration, reboot, safety-switch toggle, bootloader update, message
+  intervals, signing setup, QNH/baro height, parameter restore, GPS passthrough, NMEA/MAVLink forwarding, follow-me,
+  log sorting, splitting and anonymising, map-cache clearing.
+- **Commands that open a real screen** where one exists anyway: MAVLink inspector and FFT (Tools), swarm
+  (multi-vehicle), log tools (Logs), custom imagery and offline maps (map layers).
+- **Drop:** developer tests and diagnostics (struct speed test, thread dump, lock-up simulation, packet-byte parser,
+  parameter-metadata generation, firmware ripping, driver cleanup), and anything tied to dropped scope (Python,
+  translations and their editor, legacy flashing).
 
 ### Forms from data, not by hand
 
-- **A screen spec from MP.** The same structure extractor as in the Java plan reads each Designer file and `.resx` and
-  writes a spec: groups, fields, labels, parameter names, ranges, handlers. A generator turns the spec into a Vue SFC
-  skeleton and i18n keys. The code-behind's logic moves to the backend (TypeScript), or to a composable when it's purely
-  about the UI.
+- **A screen spec per screen**, written by hand from ArduPilot's documentation and the design boards (MIT clean room,
+  `LICENSING.md`: nothing is extracted from MP's screens). A spec lists groups, fields, labels, parameter names and
+  actions. A generator turns it into a Vue SFC skeleton and i18n keys.
 - **Parameter pages as descriptors.** The ~20 mainly-parameter panels become descriptors (sections, parameters,
   overrides) rendered by one `ParamForm` component. It gets ranges, units, enumerations and bitmasks from ArduPilot's
   metadata, which Drone Configurator already downloads and caches.
@@ -138,9 +159,8 @@ Drone Configurator has rules that suit a configurator. Some don't suit a full gr
 2. **One control height, no density option.** Decided 2026-12-06: kept, tables included (44 px rows). The Plan screen's
    map/grid split and the other table panes are resizable, with the sizes remembered, so a user who needs more rows
    drags the split. The parameter list fills its screen.
-3. **The clean-room rule.** Drone Configurator's code may come here (MIT into GPL-3.0). Nothing written here, after
-   reading MP's source, may go back. Keep the two repositories, and ideally the people or sessions working in them,
-   apart, or move the shared kit into its own MIT package that only receives changes written without reference to MP.
+3. **The clean-room rule.** Decided 2026-12-06: everything here is MIT, so this repository follows Drone Configurator's
+   clean-room rule too (`LICENSING.md`). Code flows both ways between the two projects.
 
 ## Order of work
 
