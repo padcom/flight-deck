@@ -229,11 +229,12 @@ export class MavLinkPacketSplitter {
   }
 
   /**
-   * Drops everything before `to`.
+   * Drops everything before `to`, zeroing it: a SETUP_SIGNING frame carries a key, which must not stay in memory.
    *
    * @param to the first byte kept
    */
   private consume(to: number): void {
+    this.buffer.fill(0, this.start, to)
     this.start = to
     this.scan = to
   }

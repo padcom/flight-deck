@@ -159,8 +159,17 @@ export class TlogRecorder {
   async flush(): Promise<void> {
     clearTimeout(this.timer)
     this.timer = undefined
-    await this.writesDone()
 
+    // Only waits when a write is under way: otherwise the batch is taken now, as in Pikoc, not a microtask later (when
+    // frames written in the meantime would have joined it).
+    if (this.current !== null && this.writing !== 0) {
+      await this.writesDone()
+    }
+    await this.writeBatch()
+  }
+
+  /** Takes what is waiting and gives it to the sink (the batch is taken before the first `await`). */
+  private async writeBatch(): Promise<void> {
     if (this.pendingRecords === 0) {
       return
     }
