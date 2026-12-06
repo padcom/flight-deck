@@ -1,9 +1,123 @@
-# Estimate: rewriting Mission Planner in Pikoc
+# Estimate: rewriting Mission Planner
 
 Date: 2026-12-06. Source analysed: `ardupilot/MissionPlanner` at `adbcb309d` (2026-12-03).
 Target: Windows, Linux and macOS, each on x64 and arm64 (six targets).
 
-## Summary
+This document started as an estimate for a Pikoc rewrite and grew into a comparison of options. **The current plan and
+estimate come first.** The analysis behind them, option by option and in the order it was written, follows from "What
+is actually in the repository" on.
+
+## The current plan (2026-12-06)
+
+### Decisions so far
+
+| # | Decision | Where it's worked out |
+|---|---|---|
+| 1 | The rewrite lives in this repository, `mission-planner` | |
+| 2 | **Electron + TypeScript** end to end. The direction is chosen ("leaning"); the alternatives are kept below for reference | "Alternative: Electron" |
+| 3 | **Vue 3 + Vite**, starting from Drone Configurator's frontend | `ELECTRON-UI.md` |
+| 4 | A **pnpm monorepo**: thin apps, packages with a declared environment (`pure`/`node`/`dom`), the UI never talks MAVLink | `MONOREPO.md` |
+| 5 | **Drone Configurator's look and feel**, as its own MIT package in the monorepo (`packages/design`), with `apps/gallery` as the style guide | `MONOREPO.md` |
+| 6 | Screens keep **MP's organisation** (screens, tabs, groups, fields, actions), not its pixels or look | `ELECTRON-UI.md` |
+| 7 | **No Python scripting** (the Scripts tab and its API aren't ported) | "Scope decision: Python scripting" |
+| 8 | **One theme:** Drone Configurator's dark theme. No light or high-contrast theme | `MONOREPO.md` |
+| 9 | **English only:** no translations, no RTL. Strings still go through one `en` vue-i18n catalog | `MONOREPO.md` |
+| 10 | **44 px rows and controls everywhere**, tables included. More rows come from resizable panes whose sizes are remembered | `MONOREPO.md`, `ELECTRON-UI.md` |
+
+Follows from the target and the decisions: no Android/iOS (Xamarin) build, no ResEdit (translation editor), no theme
+editor.
+
+### The estimate (person-weeks, senior developer, tests included)
+
+This is itemised again for the Electron route with the decisions applied, rather than derived from the coarse figures
+further down. Itemising shows more UI work than the coarse figure did: much of what Drone Configurator has is partial
+(its parity matrix), so it's a head start rather than finished screens. **The total is ~150–240 pw, against ~140–226
+from the coarse calculation.**
+
+**A. Platform (9–15)**
+
+| Work | pw |
+|---|---|
+| electron-builder installers, signing and notarisation, auto-update, six targets | 2–3 |
+| Native modules (`serialport`, `better-sqlite3`) prebuilt per target and Electron version | 2–3 |
+| Video: GStreamer/FFmpeg in the backend, WebCodecs in the HUD, recording | 4–7 |
+| BLE, spoken alerts | 1–2 |
+
+**B. Backend, `node` and `pure` packages (52–85)**
+
+| Work | pw |
+|---|---|
+| Translate pikoc-mavlink and Drone Configurator's backend to TypeScript (`mavlink`, `vehicle` operations, `sim`, tiles, storage) | 3–6 |
+| Transports: serial, UDP, TCP, NTRIP, WebSocket, BLE; auto-connect and baud probing | 2–3 |
+| Vehicle session gaps: several vehicles and links, routing and forwarding, fence/rally, camera/gimbal | 4–7 |
+| State model (MP's `CurrentState`, ~600 fields, derived values) | 3–5 |
+| Telemetry: coalescing for the reactive path, the frame buffer for the frame path | 1–2 |
+| Logs: DataFlash/BIN, tlog, ULog; KML and MATLAB export; log analysis | 5–7 |
+| Graph expressions for the log browser (replaces IronPython; see open decision 2) | 1–3 |
+| Geo: projections, geoid, terrain, polygons and clipping, splines | 5–7 |
+| Survey/grid tools; DXF/KML/SHP import | 4–7 |
+| GPS injection: RTCM3, u-blox, Septentrio, NTRIP, moving base | 3–5 |
+| DroneCAN: generator, nodes, params, firmware update, file server, SLCAN | 6–9 |
+| Firmware: manifest, download, bootloader upload, CubeID/secure boot | 4–6 |
+| SITL download and launch per OS; swarm | 3–5 |
+| Other services: ADS-B, CoT, NMEA out, HTTP/KML server, mDNS, follow-me, antenna tracker, SiK radio, Remote ID | 6–9 |
+| Settings and storage; extension model (instead of MP's C# plugins, see open decision 6) | 2–4 |
+
+**C. User interface, `dom` packages and `apps/ui` (58–92)**
+
+| Work | pw |
+|---|---|
+| `packages/design` and `apps/gallery` from Drone Configurator: tokens, fonts, 31 components, safety patterns, frame, command palette, dockview theme; contrast test and screenshot suite | 2–4 |
+| App shell: routes in MP's order, docking, floating windows, resizable remembered panes | 3–5 |
+| `ui-map`: Drone Configurator's engine plus mission editing, fence, rally, ADS-B, survey polygons, KML overlays, offline prefetch, providers | 6–9 |
+| `ui-instruments`: HUD to MP's elements with the video underlay; gauges, HSI | 3–5 |
+| `ui-charts`: live graphs and the log browser | 4–6 |
+| `tools/mp-extract` (screen specs) and `ui-forms` (`ParamForm`) | 3–5 |
+| Flight Data: Quick, Actions, Gauges, Status, Servo, Messages, tlog playback, DataFlash logs, payload | 5–8 |
+| Flight Planner: waypoint grid per `MAV_CMD`, map editing, fence/rally, terrain frames, elevation profile, import/export, polygon and survey tools | 7–11 |
+| Setup/Config, ~20 parameter pages as descriptors | 2–3 |
+| Setup/Config, the other ~45 pages, calibration flows included | 15–24 |
+| Tools: MAVLink inspector, FTP browser, DroneCAN UI, raw sensors, FFT, 3D view, preflight checklist, connection stats, EKF/vibration, gimbal control, log download | 7–10 |
+| Accessibility pass: keyboard reach, focus, labels | 1–2 |
+
+**D. Verification and release (10–16)**
+
+| Work | pw |
+|---|---|
+| CI on three OSes: Playwright on Electron against the simulator, SITL harness and suites, the dependency rules | 4–6 |
+| Hardware validation: flight controllers, radios, CAN, RTK, gimbals | 5–8 |
+| Release process: six packages smoke-tested, update channel | 1–2 |
+
+**Total**
+
+| | pw |
+|---|---|
+| A. Platform | 9–15 |
+| B. Backend | 52–85 |
+| C. User interface | 58–92 |
+| D. Verification and release | 10–16 |
+| Subtotal | 129–208 |
+| Stabilisation (15 %) | 19–31 |
+| **Total** | **~150–240 (about 3–4.5 person-years)** |
+
+**Calendar:** at Drone Configurator's pace (one AI-assisted maintainer, the same frontend stack) roughly **6–9 months**
+to broad parity. That's an extrapolation from 30 days of one project, not a measurement. The tail (hardware
+validation, the last setup pages) is where it slips.
+
+### Open decisions that change the number
+
+| # | Decision | Effect |
+|---|---|---|
+| 1 | **Licence and clean room.** The documents assume a GPL-3.0 port that reads MP's source, with `packages/design` kept MIT and free of MP-derived code. The alternative is a clean-room reimplementation under Drone Configurator's rules | Clean room: slower, roughly +20–30 %, because behaviour must be worked out from the MAVLink spec, ArduPilot's docs and SITL instead of MP's code |
+| 2 | **Custom graph expressions** in the log browser: build a small evaluator, or keep only predefined graphs | −1 to −3 pw if dropped |
+| 3 | **Further scope cuts** (each pending): video in the HUD (Drone Configurator left it out), spoken alerts, X-Plane/RealFlight HIL, legacy APM2/Arduino flashing, MinimOSD configurator, Dowding/Dronelogbook clients, MAVFTP as a drive (Dokan), tlog thumbnails | Up to about −10 to −16 pw if all go (video alone 4–7 plus its HUD work) |
+| 4 | **Vehicle types for the first release.** All (Copter, Plane, Rover, Sub, Heli, Tracker) or Copter first, as Drone Configurator did | Doesn't change the total. Copter first brings the first usable release forward by roughly a third |
+| 5 | **Multi-vehicle** (MP's swarm, several links at once) in the first release or later | Moves 4–7 pw (session work, swarm UI) to a later release |
+| 6 | **Extensions:** none at first, or a defined extension API (MP's C# plugins can't load either way) | 1–2 pw for a minimal API; more if third-party UI panels are wanted |
+
+## The original Pikoc estimate
+
+The first estimate, for Pikoc + pikoc-desktop. Kept for comparison; the decisions above replace it.
 
 | | Person-weeks (senior dev, tests included) |
 |---|---|
@@ -15,11 +129,8 @@ Target: Windows, Linux and macOS, each on x64 and arm64 (six targets).
 | **Total, full parity** | **~235–360 (4.5–7 person-years)** |
 | Total with the suggested scope cuts (below) | ~200–310 |
 
-With AI-assisted throughput like Drone Configurator's (one maintainer, 1,134 commits in 30 days), the calendar time is
-roughly **8–14 months** to broad parity. Most of that is the long tail: hardware validation, the five platforms that aren't
-Linux arm64, and the many small setup screens. Writing new code is the smaller part.
-
-Four decisions change the number more than any line in the tables. They are listed at the end.
+At Drone Configurator's pace that was roughly 8–14 months, most of it in the long tail: hardware validation, the five
+platforms that aren't Linux arm64, and the many small setup screens.
 
 ## What is actually in the repository
 
