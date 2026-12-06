@@ -433,3 +433,92 @@ extrapolation, not a measurement.
 - **Against Java:** Java is still cheaper, mainly because WinForms converts to Swing and the NetBeans Platform gives
   docking, options, wizards and property sheets that Go has to build.
 - **Licences:** the Go libraries above are MIT, BSD or Apache-2.0, all GPL-compatible.
+
+## Alternative: .NET with Avalonia
+
+Added 2026-12-06 after the question "how about a .NET rewrite with Avalonia?". The facts about MP's code below were
+checked in the repository. The Avalonia and .NET library notes are from general knowledge.
+
+### This is a port of the UI, not a rewrite
+
+What the repository already gives this option:
+
+- **The backend is already cross-platform .NET.**
+  - 47 of MP's projects target `netstandard2.0`, and 11 more target it alongside something else.
+  - `MissionPlannerLib.csproj` already rebuilds the shared sources as a `netstandard2.0` library (the Android/macOS
+    build, `LIB` define).
+  - The backend libraries use no WinForms at all: `ArduPilot` (MAVLinkInterface, CurrentState, MAVFtp), `Comms`,
+    `Mavlink` and `DroneCAN` have none, and `Utilities` has one file.
+  - So the ~130 k lines of backend aren't rewritten. They're retargeted to .NET 8/10 and cleaned up.
+- **The bundled libraries carry over:**
+  - alglib, ProjNet, SharpKml, netDxf, Clipper, SharpZipLib, SQLite and GMap.NET.Core are all .NET Standard.
+  - IronPython 3.4 runs on modern .NET on all three OSes. MP's scripting survives, moved to Python 3.
+- **Upstream stays merge-able.** MP is actively developed (last commit 2026-12-03). A .NET port can keep taking
+  upstream backend fixes, new MAVLink messages and a decade of device quirks for years. Every other option loses that,
+  and with it the biggest risk in the whole estimate: the long tail of hardware behaviour.
+
+### What still has to be done
+
+- **Every screen (~150) moves from WinForms to Avalonia.** WinForms on .NET is Windows-only, and Mono's WinForms (how MP
+  runs on Linux/macOS today) is unmaintained.
+  - A `*.Designer.cs` → AXAML converter (3–5 pw) does most of the layout. The code-behind logic largely carries over.
+  - The real work is untangling logic from `MainV2`, `FlightData` (6.9 k lines) and `FlightPlanner` (8.9 k), where UI
+    and behaviour are mixed.
+- **Windows-only pieces need replacing.** 25 files P/Invoke Windows DLLs (user32, kernel32, setupapi, …), and the rest:
+
+| Windows-only piece | Replacement |
+|---|---|
+| DirectShow capture | GStreamer, which MP already wraps (`GStreamer.cs`) |
+| System.Speech | OS TTS per platform |
+| SharpDX/DirectInput joystick | SDL through SDL2-CS or Silk.NET |
+| WinUSB, Dokan, registry access | Per-OS code, or drop |
+| System.Drawing (Windows-only on .NET 6+) | MP's own SkiaSharp-based `MissionPlanner.Drawing` shim |
+| `BinaryFormatter` (removed in .NET 9; 2 files use it) | Another serializer |
+
+- **The UI libraries:**
+
+| WinForms | Avalonia |
+|---|---|
+| GMap.NET.WindowsForms (3.7 k lines) | Port the control onto GMap.NET.Core, or use Mapsui (Avalonia support) |
+| ZedGraph | ScottPlot, LiveCharts2 or OxyPlot (all with Avalonia support) |
+| HUD (3.9 k lines, mostly OpenTK) | Skia drawing, or Avalonia's OpenGL control |
+| ObjectListView, BSE panels | Avalonia DataGrid/TreeDataGrid, Dock.Avalonia |
+
+- Avalonia brings HarfBuzz text shaping (RTL, so Arabic works), accessibility on Windows and macOS, and support for all
+  six targets. .NET 8/10 also runs on all six (`win-arm64`, `osx-arm64`, `linux-arm64`, and their x64 versions).
+  Publish self-contained: MP's reflection and `dynamic` make Native AOT and trimming a project of their own.
+
+### Effort (person-weeks), same scope as the baseline
+
+| Area | Java + NetBeans | Rust + egui | Go + Gio | Pikoc Desktop | **.NET + Avalonia** |
+|---|---|---|---|---|---|
+| A. Platform prerequisites | 12–20 | 10–16 | 10–16 | 31–48 | **6–10** |
+| B. Backend | 55–85 | 70–105 | 60–95 | 80–124 | **20–35** |
+| C. User interface | 55–85 | 70–105 | 80–120 | 78–118 | **45–70** |
+| D. CI, hardware validation, packaging | 12–20 | 12–20 | 12–20 | 14–23 | **10–16** |
+| Stabilisation (15 %) | 20–32 | 24–37 | 24–38 | 30–47 | **12–20** |
+| **Total** | **~155–240** | **~185–285** | **~185–290** | **~235–360** | **~95–150 (2–3 person-years)** |
+
+How the .NET row was reasoned:
+- **A:** self-contained publishing per runtime identifier, installers for six targets, SDL joystick, OS TTS, GDAL
+  natives, and the System.Drawing and `BinaryFormatter` cleanup.
+- **B is reuse, not a rewrite:** retarget, separate logic from WinForms code-behind, and replace the Windows-only P/Invokes.
+- **C:** Designer converter, a GMap.NET port or Mapsui, HUD on Skia, FlightData 5–8, Planner 6–9, the 65 setup panels
+  14–24, tools 10–15.
+- **D is smaller** because upstream's device handling is kept, not rediscovered.
+
+At Drone Configurator's pace, I'd guess **4–7 months** for one AI-assisted maintainer. That's a rough extrapolation,
+not a measurement.
+
+### What it costs besides effort
+
+- **It keeps MP's architecture.** Global static state (`MainV2.comPort`), thread-unsafe sharing and huge code-behind
+  files come along unless the port pays to fix them. Each fix makes upstream merges harder. Decide early how far to
+  diverge.
+- **It isn't Pikoc, and it isn't a clean slate.** It's GPL-3.0 by inheritance. The code is MP's code, so attribution and
+  the history should be kept (start from a fork, not a copy). Drone Configurator's clean-room rule still separates the
+  two projects.
+- **Plugins:** C# plugins that only use the backend API keep working. Plugins with WinForms UI don't.
+- **Footprint** is like Java's: a self-contained .NET plus Avalonia app is roughly 70–100 MB and a few hundred MB of memory.
+- **The upstream route.** This option is also the one ArduPilot itself could take. Offering the port upstream, or at
+  least keeping it merge-compatible, is worth considering before forking for good.
