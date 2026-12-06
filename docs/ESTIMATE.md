@@ -26,7 +26,7 @@ is actually in the repository" on.
 | 11 | **MIT for every package**, so the rewrite is a **clean-room reimplementation**: MP is a named comparison, never a source. Code flows both ways with Drone Configurator and pikoc-mavlink | `LICENSING.md` |
 | 12 | **No testing screen.** MP's Ctrl+F "temp" form (~60 tool buttons) is replaced by commands in the command palette, available on every screen | `ELECTRON-UI.md` |
 | 13 | **Palette order:** recently used commands first (persistent LRU, 20, parameters included), then the rest by a fixed popularity weight, then parameters, which open the Full parameter list on the picked one | `ELECTRON-UI.md` |
-| 14 | **Command-driven:** everything the user can do, navigation included, is a command run through `invoke`; any command can have a key binding, configurable in Settings | `ELECTRON-UI.md` |
+| 14 | **Command-driven:** everything the user can do, navigation included, is a command run through `invoke`; any command can have a key binding, configurable in Settings. Commands that need user input come in pairs: the command with arguments, and an `.ask` command whose dialog (generated from the argument schema) runs it | `ELECTRON-UI.md` |
 
 Follows from the target and the decisions: no Android/iOS (Xamarin) build, no ResEdit (translation editor), no theme
 editor.
@@ -73,12 +73,12 @@ further down. Two things moved it:
 | Other services: ADS-B, CoT, NMEA out, HTTP/KML server, mDNS, follow-me, antenna tracker, SiK radio, Remote ID | 7–11 |
 | Settings and storage; extension model (instead of MP's C# plugins, see open decision 5) | 2–4 |
 
-**C. User interface, `dom` packages and `apps/ui` (66–104)**
+**C. User interface, `dom` packages and `apps/ui` (66–105)**
 
 | Work | pw |
 |---|---|
 | `packages/design` and `apps/gallery` from Drone Configurator: tokens, fonts, 31 components, safety patterns, frame, command palette, dockview theme; contrast test and screenshot suite | 2–4 |
-| Command layer: arguments and argument-bound bindings, the catalogue (several hundred commands with preconditions and weights), `CommandButton`, the lint rules, the invoke trace, Settings › Keyboard shortcuts with conflicts and scopes. Drone Configurator has the registry, palette and keymap | 2–3 |
+| Command layer: arguments and argument-bound bindings, the catalogue (several hundred commands with preconditions and weights), `CommandButton`, the lint rules, the invoke trace, `.ask` dialogs generated from argument schemas, Settings › Keyboard shortcuts with conflicts and scopes. Drone Configurator has the registry, palette and keymap | 2–4 |
 | App shell: routes in MP's order, docking, floating windows, resizable remembered panes | 3–5 |
 | `ui-map`: Drone Configurator's engine plus mission editing, fence, rally, ADS-B, survey polygons, KML overlays, offline prefetch, providers | 6–9 |
 | `ui-instruments`: HUD to MP's elements with the video underlay; gauges, HSI | 3–5 |
@@ -106,9 +106,9 @@ further down. Two things moved it:
 |---|---|
 | A. Platform | 9–15 |
 | B. Backend | 59–99 |
-| C. User interface | 66–104 |
+| C. User interface | 66–105 |
 | D. Verification and release | 12–19 |
-| Subtotal | 146–237 |
+| Subtotal | 146–238 |
 | Stabilisation (15 %) | 22–36 |
 | **Total** | **~170–275 (about 3.4–5.3 person-years)** |
 

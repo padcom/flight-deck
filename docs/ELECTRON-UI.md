@@ -105,6 +105,34 @@ selected rows, undo), files (open, save, export) and the app itself (open settin
   (optional).
 - `run(ctx, args)`: it talks to the backend through the contract, or changes UI state. Nothing else does.
 
+**Commands that need input the user has to give: a pair.** Decided 2026-12-06. When a command needs arguments that
+can't be taken from the context (an altitude, a waypoint number, a radius, a file name), there are two commands:
+- **The command itself takes the arguments:** `vehicle.change-altitude { alt }`, `mission.goto { seq }`,
+  `params.set { name, value }`. It never asks. It's what key bindings with fixed arguments, the trace, tests and other
+  commands use.
+- **An asking command** with the same id plus `.ask` (`vehicle.change-altitude.ask`) takes no arguments. It opens a
+  dialog, and the dialog's OK runs `invoke('vehicle.change-altitude', { alt })`. That's what buttons and menus bind to,
+  and what the palette lists.
+
+Arguments that *are* obvious from the context don't need a dialog: the selected rows, the current vehicle, the
+parameter that's open. "Go here" on the map has its position from the click.
+
+Rules for the pair:
+- **The dialog comes from the argument schema** (types, units, ranges, defaults, enumerations), rendered by the same
+  `ui-forms` fields as the parameter pages. A command can supply its own dialog where a form isn't enough (a position
+  picked on the map, a file chooser).
+- **Prefilled** from the current state (the current altitude) or the values used last time for that command.
+- **Validated** in the dialog against the schema, and again by the command, which never trusts its caller.
+- **Preconditions are checked twice:** the asking command can't open when the real one couldn't run, and OK runs the
+  real one through `invoke`, which checks again (the vehicle may have armed while the dialog was open).
+- **Confirmation once.** For a dangerous command, the dialog's OK button is its confirmation (it says what will happen,
+  with the kit's hold-to-confirm where the kit uses it), and the dialog passes that on so `invoke` doesn't ask a
+  second time. A key bound directly to the real command still gets the confirmation.
+- **In the palette,** the asking command is listed; the real one isn't (unless it has fixed arguments, like one entry
+  per flight mode). The recent list records the asking command, and the dialog remembers the values.
+- **A shortcut** can be bound to either: to the asking command (Ctrl+Alt+A opens "Change altitude") or to the real
+  one with fixed arguments (Ctrl+Alt+5 = change altitude to 50 m).
+
 **How the rest of the UI relates to commands:**
 - **Buttons, menus, toolbars, context menus, keys and the palette all call `invoke`.** A button is a view of a
   command: `<CommandButton command="params.write-modified" />` takes its label, disabled state, reason and shortcut
