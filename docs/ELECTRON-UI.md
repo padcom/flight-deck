@@ -269,8 +269,8 @@ Drone Configurator has rules that suit a configurator. Some don't suit a full gr
    map/grid split and the other table panes are resizable, with the sizes remembered, so a user who needs more rows
    drags the split. The parameter list fills its screen.
 3. **Licences.** Decided 2026-12-06: MP may be used as a source; packages that use it are GPL-3.0, the rest MIT
-   (`LICENSING.md`). Drone Configurator's code may come here; only MIT packages (above all `packages/design`, which
-   stays free of anything from MP) may go back.
+   (`LICENSING.md`). Drone Configurator's code is copied in once as a starting point; Flight Deck is a separate
+   application and nothing is shared with Drone Configurator afterwards.
 
 ## Order of work
 

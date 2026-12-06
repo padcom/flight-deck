@@ -23,16 +23,14 @@ A forecast, not a rule: the package's first change that uses Mission Planner dec
 
 | Expected MIT | Expected GPL-3.0 |
 |---|---|
-| `design` (must stay MIT, see below), `mavlink` (pikoc-mavlink and mavgen output), `contract`, `ipc`, `telemetry`, `param-metadata`, `config`, `testing`, `apps/gallery`, `tools/mavlink-gen` | `vehicle` (state model and quirks), `logs`, `geo` (survey/grid), `gps-inject`, `dronecan` and `tools/dsdl-gen` (if MP's generator is reused), `firmware`, `transports`, `ui-forms`, `ui-map` editing, `tools/mp-extract`, `specs/`, the apps |
+| `design`, `mavlink` (pikoc-mavlink and mavgen output), `contract`, `ipc`, `telemetry`, `param-metadata`, `config`, `testing`, `apps/gallery`, `tools/mavlink-gen` | `vehicle` (state model and quirks), `logs`, `geo` (survey/grid), `gps-inject`, `dronecan` and `tools/dsdl-gen` (if MP's generator is reused), `firmware`, `transports`, `ui-forms`, `ui-map` editing, `tools/mp-extract`, `specs/`, the apps |
 
-## Drone Configurator and the other MIT projects
+## Drone Configurator
 
-- **Drone Configurator → here:** always allowed (MIT into MIT or GPL).
-- **Here → Drone Configurator:** only from MIT packages. `packages/design` must stay MIT and free of anything taken
-  from Mission Planner, so Drone Configurator can use it: changes come from the design boards and Drone Configurator's
-  rules only. CODEOWNERS on `packages/design` and a PR checklist item keep that visible.
-- **Drone Configurator's own clean-room rule** is unchanged: whoever works on Drone Configurator doesn't use Mission
-  Planner as a source there. Work on this repository's GPL packages doesn't flow into Drone Configurator.
+Flight Deck is a separate application (decided 2026-12-06). Drone Configurator's code (MIT) is copied in once, as the
+starting point for the look and feel, the map engine, the HUD and the command machinery, keeping its MIT notice in
+the packages that take it. After that the two projects are independent: nothing is shared, published or synced
+between them, and nothing goes back.
 
 ## What still can't be used
 

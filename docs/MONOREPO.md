@@ -147,9 +147,9 @@ Rules for the package:
 - **Domain-free.** It depends on Vue and nothing else in the repository (`config` for tooling only). No contract, no
   `mav-commands`, no parameter metadata. `EnumField` takes a list of named values; it doesn't know where they come
   from.
-- **MIT, and nothing from MP.** Changes come from the design boards and Drone Configurator's rules, never from MP's
-  screens, so the package stays MIT and Drone Configurator can use it directly (`LICENSING.md`). CODEOWNERS on
-  `packages/design` and a PR checklist item keep that visible.
+- **Internal only.** Apps and packages use it as a `workspace:` dependency; it's never published, and Drone
+  Configurator doesn't use it. Drone Configurator's kit is copied in once as the starting point; from then on the
+  package is Flight Deck's own and develops independently.
 - **Screen-specific styles stay with the screens.** `plan.css`, `params.css`, `setup.css`, `fly.css`, `logs.css` and
   the like go to `apps/ui`, rewritten with the tokens. The kit gets only what two or more screens share.
 - **A missing control is added to the kit**, not to a screen (Drone Configurator's rule, kept).
@@ -224,8 +224,8 @@ Rules that keep the separation real:
 | MP `ExtLibs/DroneCAN`, `px4uploader` | `dronecan`, `firmware` (ported, GPL-3.0) |
 | MP `GCSViews`, `Controls` | `apps/ui` screens and `ui-*` packages, via `specs/` (GPL-3.0) |
 
-The MIT packages (`LICENSING.md`) may also be published on their own, so others, Drone Configurator included, can use
-them.
+Everything from Drone Configurator and pikoc-mavlink is copied in once; after that the projects are independent. No
+package is published: they're all `workspace:` dependencies of the apps.
 
 ## Tooling
 

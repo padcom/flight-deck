@@ -1,7 +1,7 @@
 # Requirements
 
 The requirements for **Flight Deck**, the Mission Planner rewrite, as decided so far (2026-12-06). Each one is short and checkable; the
-reasoning and the details are in the document named after it. The decision numbers (D1–D23) are those in
+reasoning and the details are in the document named after it. The decision numbers (D1–D24) are those in
 `ESTIMATE.md`, "Decisions so far". When a decision changes, change it here and there.
 
 ## Product and platforms
@@ -26,16 +26,20 @@ reasoning and the details are in the document named after it. The decision numbe
 
 - **R6. Licence by package:** Mission Planner may be used as a source. A package that uses it is GPL-3.0; every other
   package is MIT. The applications, and so the distributed Flight Deck, are GPL-3.0 (D11). `LICENSING.md`
-- **R7. Separation:** an MIT package never depends on a GPL one (checked in CI). `packages/design` stays MIT and takes
-  nothing from Mission Planner, so Drone Configurator can use it. GPL packages credit Mission Planner.
+- **R7. Separation:** an MIT package never depends on a GPL one (checked in CI). GPL packages credit Mission
+  Planner.
 - **R8. Dependencies:** licences checked in CI against an allow-list per licence; third-party notices ship with the
   app.
+- **R8b. Hosting:** a public GitHub repository, so the source of every build is available as GPL-3.0 requires; CI
+  on GitHub Actions for all six targets; releases and auto-update through GitHub Releases (D24).
 - **R8a. Name:** the product is **Flight Deck**; Mission Planner's name, logo and icons aren't used (D23).
 
 ## Look and feel
 
-- **R9. Drone Configurator's look and feel,** as its own package (`packages/design`) with a style guide app
-  (`apps/gallery`), shared with Drone Configurator (D5). `MONOREPO.md`
+- **R9. Drone Configurator's look and feel,** copied in once as a starting point, as its own package
+  (`packages/design`) with a style guide app (`apps/gallery`). It's used only inside this monorepo (a `workspace:`
+  dependency), never published or shared; Flight Deck is a separate application from Drone Configurator (D5).
+  `MONOREPO.md`
 - **R10. One theme:** Drone Configurator's dark theme. No light or high-contrast theme (D8).
 - **R11. English only,** no RTL. Strings still go through one `en` catalog (D9).
 - **R12. 44 px** controls and table rows everywhere. Panes that hold tables are resizable and remember their size, so

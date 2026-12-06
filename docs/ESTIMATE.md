@@ -17,7 +17,7 @@ is actually in the repository" on.
 | 2 | **Electron + TypeScript** end to end. The direction is chosen ("leaning"); the alternatives are kept below for reference | "Alternative: Electron" |
 | 3 | **Vue 3 + Vite**, starting from Drone Configurator's frontend | `ELECTRON-UI.md` |
 | 4 | A **pnpm monorepo**: thin apps, packages with a declared environment (`pure`/`node`/`dom`), the UI never talks MAVLink | `MONOREPO.md` |
-| 5 | **Drone Configurator's look and feel**, as its own package in the monorepo (`packages/design`), with `apps/gallery` as the style guide | `MONOREPO.md` |
+| 5 | **Drone Configurator's look and feel**, copied in once, as its own package in the monorepo (`packages/design`, used only as a `workspace:` dependency, never published), with `apps/gallery` as the style guide. Flight Deck is a separate application; nothing is shared with Drone Configurator afterwards | `MONOREPO.md` |
 | 6 | Screens keep **MP's organisation** (screens, tabs, groups, fields, actions, wording), not its pixels or look | `ELECTRON-UI.md` |
 | 7 | **No Python scripting** (the Scripts tab and its API aren't ported) | "Scope decision: Python scripting" |
 | 8 | **One theme:** Drone Configurator's dark theme. No light or high-contrast theme | `MONOREPO.md` |
@@ -29,6 +29,7 @@ is actually in the repository" on.
 | 14 | **Command-driven:** everything the user can do, navigation included, is a command run through `invoke`; any command can have a key binding, configurable in Settings. Commands that need user input come in pairs: the command with arguments, and an `.ask` command whose dialog (generated from the argument schema) runs it | `ELECTRON-UI.md` |
 | 15–22 | Scope: graph expressions built; video and multi-vehicle later; spoken alerts, HIL, legacy flashing, thumbnails, Dowding/Dronelogbook, MAVFTP drive and the extension API dropped; an AT7456E OSD editor; Copter first; testing-screen triage accepted; Lua scripting later | "Scope decisions (formerly open)" below |
 | 23 | The product is called **Flight Deck** (not Mission Planner, whose name and logo aren't used) | `LICENSING.md` |
+| 24 | **Hosting:** a public GitHub repository; CI on GitHub Actions; releases and auto-update through GitHub Releases | |
 
 Follows from the target and the decisions: no Android/iOS (Xamarin) build, no ResEdit (translation editor), no theme
 editor.
