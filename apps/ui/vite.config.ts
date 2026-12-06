@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import vueI18n from '@intlify/unplugin-vue-i18n/vite'
 import vue from '@vitejs/plugin-vue'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
 /**
@@ -13,6 +14,20 @@ function messagesIn(folder: string): string {
   return fileURLToPath(new URL(`${folder}/**`, import.meta.url)).replaceAll('\\', '/')
 }
 
+/**
+ * Lets the dev server's inline styles through the page's CSP (Vite injects the CSS as <style> elements while it serves); the
+ * build keeps the strict CSP.
+ *
+ * @returns the plugin
+ */
+function devStyles(): Plugin {
+  return {
+    name: 'flight-deck:dev-styles',
+    apply: (_, { command, isPreview }) => command === 'serve' && isPreview !== true,
+    transformIndexHtml: html => html.replace("style-src 'self'", "style-src 'self' 'unsafe-inline'"),
+  }
+}
+
 // The build satisfies a strict CSP (`script-src 'self'; style-src 'self'`): the runtime-only Vue and vue-i18n builds,
 // templates and messages compiled at build time, CSS in a file. Components use <script setup>: the Options API is off.
 export default defineConfig({
@@ -20,6 +35,7 @@ export default defineConfig({
   base: './',
   resolve: { alias: { '@': fileURLToPath(new URL('src', import.meta.url)) } },
   plugins: [
+    devStyles(),
     vue(),
     vueI18n({
       include: [
