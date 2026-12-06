@@ -524,3 +524,99 @@ not a measurement.
   least keeping it merge-compatible, is worth considering before forking for good.
 
 How the WinForms screens would get to Swing is worked out in `JAVA-WINFORMS-GAP.md`, including a recommended variant that keeps the organisation of the screens but not their look (Java total ~145–228 pw).
+
+## Alternative: Electron (TypeScript end to end)
+
+Added 2026-12-06 after the question "what if we went all Electron?". Library notes are from general knowledge, except
+where marked as checked in the workspace.
+
+### The shape
+
+- **Main process:** a thin shell (windows, menus, dialogs, updater).
+- **Backend:** in a `utilityProcess` or worker threads, so MAVLink I/O never blocks windows.
+- **Renderer:** the UI, with `contextIsolation` on and no Node in the renderer. A typed IPC bridge connects it to the
+  backend.
+
+This is Pikoc Desktop's architecture with Electron instead of the custom CEF host, and TypeScript instead of Pikoc.
+
+### What already exists
+
+**In the workspace (checked):**
+- **Drone Configurator's frontend:** ~65 k lines of Vue/TypeScript source (UI kit, raster map engine and tile cache,
+  HUD, connect, parameters, part of plan/setup/tune/logs). It runs in Electron as it is. Reuse is legal (MIT into
+  GPL-3.0); the clean-room separation note from the decisions section still applies.
+- **pikoc-mavlink and Drone Configurator's backend** (~28 k lines without tests) are in Pikoc, which has TypeScript
+  syntax. Translating them to TypeScript is close to mechanical: the operations layer (params list/FTP, missions, FTP,
+  log download, calibrations, RC override, signing, tlog) and the simulated autopilot come with it. pikoc-mavlink was
+  built against node-mavlink 2.3.0 as its interop oracle.
+
+**In the Node/web ecosystem:**
+
+| MP uses | Electron | Notes |
+|---|---|---|
+| MAVLink | `node-mavlink` (ArduPilot's, the oracle above) | Or the TS translation of pikoc-mavlink |
+| Serial | `serialport` | Native module: rebuilt per Electron version and per target |
+| Joystick | **The Gamepad API in Chromium** | Free on all three OSes |
+| Video | FFmpeg or GStreamer in the backend, decoded with **WebCodecs** (hardware H.264/H.265) or relayed as WebRTC | Chromium can't open RTSP itself |
+| BLE | Web Bluetooth (Electron needs a device-picker handler) or `noble` | |
+| Speech | `speechSynthesis` | Works on Windows and macOS; Linux needs speech-dispatcher |
+| IronPython scripting | **Pyodide** (CPython 3 in WebAssembly, in-process) or a CPython child process | |
+| Maps | MapLibre GL, OpenLayers, CesiumJS (3D terrain) | Or Drone Configurator's own engine |
+| Charts | uPlot (millions of points, for logs), ECharts | |
+| Geo | proj4js, turf, geotiff.js, shpjs, togeojson (KML), dxf-parser, Clipper2 as WebAssembly | |
+| Logs and analysis | ArduPilot's own JavaScript tools: UAVLogViewer (DataFlash/tlog/ULog parsing) and WebTools (filter review, PID review, MAGFit, …) | GPL-3.0 like MP. Check each tool's licence |
+| SQLite tile cache | `better-sqlite3` | Native module |
+| DroneCAN | Retarget MP's DSDL generator to emit TypeScript | |
+
+### What is hard
+
+- **Threads.** MP's shared-state threading becomes an event loop plus workers, the same redesign as for Pikoc. JavaScript
+  numbers also need care in protocol code (64-bit values as `BigInt`, 32-bit bitwise operators). Translated code from
+  pikoc-mavlink has already solved both.
+- **Native modules** (`serialport`, `better-sqlite3`, FFmpeg) need prebuilt binaries for six targets × each Electron
+  version. Windows arm64 prebuilds sometimes lag.
+- **The upgrade treadmill.** Electron releases every 8 weeks and supports only the latest three majors, so plan a
+  standing upgrade task.
+- **Weight.** ~150–250 MB installed, a few hundred MB of memory. Weak on low-end ARM field laptops. About the same as
+  Pikoc Desktop and Java, far above a native build.
+
+### Effort (person-weeks), same scope as the baseline
+
+| Area | Pikoc Desktop | Java + NetBeans (native screens) | .NET + Avalonia | **Electron** |
+|---|---|---|---|---|
+| A. Platform prerequisites | 31–48 | 12–20 | 6–10 | **9–15** |
+| B. Backend | 80–124 | 55–85 | 20–35 | **55–85** |
+| C. User interface | 78–118 | 48–75 | 45–70 | **50–85** |
+| D. CI, hardware validation, packaging | 14–23 | 12–20 | 10–16 | **12–18** |
+| Stabilisation (15 %) | 30–47 | 19–30 | 12–20 | **19–30** |
+| **Total** | **~235–360** | **~145–228** | **~95–150** | **~145–235** |
+
+How the Electron row was reasoned:
+- **A:** electron-builder gives installers (NSIS/MSI, dmg with notarisation, AppImage/deb) and auto-update for all six
+  targets. What's left is native-module prebuilds (4–6), the video pipeline (4–7) and small items; the Gamepad API
+  removes the joystick work.
+- **B:** the operations layer and the vehicle session come from translating pikoc-mavlink and Drone Configurator's
+  backend (3–6 pw instead of writing them); the rest is ported from MP with a threading redesign, helped by the
+  geo/log libraries and ArduPilot's own JavaScript tools.
+- **C:** Drone Configurator's frontend is reused in full, and the web ecosystem has the map, chart and 3D libraries.
+  The 65 setup panels are still the bulk.
+- **D:** Playwright drives Electron directly, so end-to-end tests come cheap.
+
+Drone Configurator's own pace applies directly here (same frontend stack), so the extrapolation is better grounded
+than for the other options: roughly **6–9 months** for one AI-assisted maintainer.
+
+### A hybrid worth knowing about: Electron as Pikoc Desktop's host
+
+Keep the Pikoc backend (pikoc-mavlink, Drone Configurator's backend) as a child process speaking Pikoc Desktop's CBOR
+protocol, and let Electron replace the custom CEF host. Electron already runs and packages on all six targets, which
+removes most of section A's pikoc-desktop porting. The Pikoc backend gaps (video, DroneCAN, compiler contingency) stay.
+Estimate: **~170–270 pw**. That's the cheapest way to ship with Pikoc inside.
+
+### Electron compared with the others
+
+- **Against Java + NetBeans:** about the same cost. Electron wins on maps, video (WebCodecs), charts, end-to-end
+  testing, reuse of Drone Configurator and ArduPilot's JavaScript tools, and the size of the hiring pool. Java wins on
+  translating C# (threads map directly) and on a ready desktop framework (docking, options, wizards).
+- **Against .NET + Avalonia:** .NET is still clearly cheapest, because it keeps MP's backend and can keep merging
+  upstream.
+- **Against Pikoc Desktop:** the same architecture, ~90 pw cheaper and without the compiler and host risk, but not Pikoc.
