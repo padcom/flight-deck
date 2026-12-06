@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 11
+export const CONTRACT_VERSION = 12
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -276,6 +276,62 @@ export type MissionReadOutcome
   = | { ok: true, items: WireItem[] }
     | { ok: false, reasonKey: string, reasonParams?: Record<string, string | number> }
 
+/** A kind of vehicle there is firmware for. */
+export type FirmwareVehicle = 'Copter' | 'Heli' | 'Plane' | 'Rover' | 'Sub' | 'AntennaTracker' | 'Blimp'
+
+/** A board there is firmware for. */
+export interface FirmwareBoard {
+  /** Its name (`CubeOrange`). */
+  platform: string
+  /** The kinds of vehicle there is firmware for it. */
+  vehicles: FirmwareVehicle[]
+}
+
+/** What there is firmware for, or why that is not known. */
+export type FirmwareCatalog
+  = | {
+    ok: true
+    /** The boards, by name. */
+    boards: FirmwareBoard[]
+    /** The boards that fit the one that is connected or plugged in; none when it is not known. */
+    likely: string[]
+    /** The board it is for certain (the only one that fits, or the one the vehicle names), or null. */
+    sure: string | null
+  }
+  | { ok: false, reasonKey: string, reasonParams?: Record<string, string | number> }
+
+/** A version of the firmware for a board. */
+export interface FirmwareRelease {
+  /** How finished it is. */
+  channel: 'stable' | 'beta' | 'dev'
+  /** The version (`4.6.3`). */
+  version: string
+  /** Whether it is the current official one. */
+  official: boolean
+  /** Where it is: what `firmware.flash` takes. */
+  url: string
+}
+
+/** A firmware to write: one the server has (its `url`), or the text of an .apj file. */
+export type FirmwareChoice = { url: string } | { file: string }
+
+/** Where the writing of a firmware is. */
+export interface FirmwareState {
+  /**
+   * `idle`: none runs; `download`: the firmware is fetched; `reboot`: the vehicle is sent to its bootloader; `wait`: the board's
+   * bootloader is waited for (plug it in); `erase`, `write`, `verify`; `done` and `failed`: the end.
+   */
+  phase: 'idle' | 'download' | 'reboot' | 'wait' | 'erase' | 'write' | 'verify' | 'done' | 'failed'
+  /** How much is written (0 to 1). */
+  progress: number
+  /** Whether the board's firmware was erased and is not whole again: it needs one written. */
+  erased: boolean
+  /** Why it failed: a message key of the UI. */
+  reasonKey?: string
+  /** The parameters of that message. */
+  reasonParams?: Record<string, string | number>
+}
+
 /** Every request: its name, what it takes and what it gives back. */
 export interface Requests {
   /** Who the backend is. */
@@ -332,6 +388,21 @@ export interface Requests {
   'cal.compass.cancel': { params: undefined, result: ControlOutcome }
   /** The compass calibration as it is now. */
   'cal.compass.state': { params: undefined, result: CompassCalState }
+  /** What there is firmware for (asks ArduPilot's server, the first time). */
+  'firmware.catalog': { params: undefined, result: FirmwareCatalog }
+  /** The versions for a board and a kind of vehicle, as they are offered. */
+  'firmware.releases': { params: { platform: string, vehicle: FirmwareVehicle }, result: FirmwareRelease[] }
+  /**
+   * Starts writing a firmware to a flight controller on USB; resolves once started, its course comes as `firmware.state` events.
+   * A connected vehicle (disarmed, on USB) is sent to its bootloader and the link is dropped; without a link, the board is
+   * waited for: on `port` when one is given, or on any port that appears. Nothing is erased unless the bootloader says it is
+   * the board the firmware is for. No link can be made meanwhile.
+   */
+  'firmware.flash': { params: { firmware: FirmwareChoice, port: string | null }, result: ControlOutcome }
+  /** Stops before anything is erased; refused after. */
+  'firmware.cancel': { params: undefined, result: ControlOutcome }
+  /** Where the writing of a firmware is. */
+  'firmware.state': { params: undefined, result: FirmwareState }
   /** Reads the vehicle's mission. Its progress comes as `mission.progress` events. */
   'mission.read': { params: VehicleTarget | undefined, result: MissionReadOutcome }
   /**
@@ -373,6 +444,8 @@ export interface Events {
   'cal.accel': AccelCalState
   /** The compass calibration changed (progress included). */
   'cal.compass': CompassCalState
+  /** The writing of a firmware went on. */
+  'firmware.state': FirmwareState
   /** A mission's read or write went on. */
   'mission.progress': MissionProgress
   /** The selected vehicle's parameter list changed state (progress included); another selected says nothing here. */

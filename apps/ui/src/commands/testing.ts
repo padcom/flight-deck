@@ -13,6 +13,7 @@ import { ACCEL_IDLE, COMPASS_IDLE, type CalibrationStore } from '../backend/cali
 import type { Edit, MetadataState, ParamStore } from '../backend/params'
 import { type VehicleStore, unknownVehicle } from '../backend/vehicle'
 import { createParamListState } from '../config/paramList'
+import { FIRMWARE_IDLE, type FirmwareStore } from '../backend/firmware'
 import { RADIO_IDLE } from '../config/radioCal'
 import type { FileAccess } from '../files'
 import { createDockState } from '../flight/dock'
@@ -171,6 +172,32 @@ function testCalibration(request: Requester, outcome: TestContext['outcome']): C
 }
 
 /**
+ * A firmware store whose requests are noted: nothing chosen, nothing written.
+ *
+ * @param request notes a request and answers it
+ * @param outcome what the requests answer
+ * @returns the store
+ */
+function testFirmware(request: Requester, outcome: TestContext['outcome']): FirmwareStore {
+  const state = shallowRef(FIRMWARE_IDLE)
+  const chosen: FirmwareStore['chosen'] = shallowRef({ vehicle: 'Copter', platform: '', url: '', file: null })
+
+  return {
+    state, chosen, catalog: shallowRef(null), loading: shallowRef(false), releases: shallowRef([]),
+    load: request('firmwareLoad', () => undefined),
+    choose: what => {
+      chosen.value = { ...chosen.value, ...what }
+
+      return Promise.resolve()
+    },
+    busy: () => !['idle', 'done', 'failed'].includes(state.value.phase),
+    flash: request('firmwareFlash', () => outcome.value),
+    cancel: request('firmwareCancel', () => outcome.value),
+    dispose: () => undefined,
+  }
+}
+
+/**
  * A mission store whose requests are noted: the vehicle has one waypoint, and the outcome is the test's.
  *
  * @param request notes a request and answers it
@@ -216,8 +243,7 @@ export function testContext(): TestContext {
     return Promise.resolve(answer())
   }
   const vehicle = testVehicle(request, { outcome, linkAfter, serialPorts })
-  const pushed: ToastInput[] = []
-  const drafts: string[] = []
+  const [pushed, drafts]: [ToastInput[], string[]] = [[], []]
   const params = testParams(calls, drafts)
   const screen = ref<Screen>('flight')
   const page = ref<string | null>(null)
@@ -235,6 +261,7 @@ export function testContext(): TestContext {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
     quick: createQuickState(storage), ...fileParts(), plan: createPlanState(), mission: testMission(request, outcome),
+    firmware: testFirmware(request, outcome),
   }
 }
 

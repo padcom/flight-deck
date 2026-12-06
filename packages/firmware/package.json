@@ -1,0 +1,23 @@
+{
+  "name": "@flight-deck/firmware",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "ArduPilot firmware: its server's manifest, .apj files, the bootloader's upload protocol over a byte stream, and a simulated bootloader.",
+  "flightDeck": {
+    "environment": "pure"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@flight-deck/mavlink": "workspace:*"
+  },
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*"
+  }
+}

@@ -223,6 +223,9 @@ importers:
       '@flight-deck/contract':
         specifier: workspace:*
         version: link:../../packages/contract
+      '@flight-deck/firmware':
+        specifier: workspace:*
+        version: link:../../packages/firmware
       '@flight-deck/ipc':
         specifier: workspace:*
         version: link:../../packages/ipc
@@ -459,6 +462,16 @@ importers:
       vue-tsc:
         specifier: 3.3.14
         version: 3.3.14(typescript@5.9.3)
+
+  packages/firmware:
+    dependencies:
+      '@flight-deck/mavlink':
+        specifier: workspace:*
+        version: link:../mavlink
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../config
 
   packages/ipc:
     devDependencies:

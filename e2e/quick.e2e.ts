@@ -38,6 +38,8 @@ async function configure(window: Page): Promise<void> {
   await expect(cells.nth(0)).toHaveAttribute('data-quick', 'voltage')
   await cells.nth(1).focus()
   await window.keyboard.press('Enter')
+  // The search takes the keys once the list is open.
+  await expect(window.locator('.quick-picker input')).toBeFocused()
   await window.keyboard.type('time in')
   await window.keyboard.press('Enter')
   await expect(cells.nth(1)).toHaveAttribute('data-quick', 'timeInAir')

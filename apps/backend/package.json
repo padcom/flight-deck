@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@flight-deck/contract": "workspace:*",
+    "@flight-deck/firmware": "workspace:*",
     "@flight-deck/ipc": "workspace:*",
     "@flight-deck/mavlink": "workspace:*",
     "@flight-deck/sim": "workspace:*",

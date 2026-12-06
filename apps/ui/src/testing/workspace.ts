@@ -40,7 +40,8 @@ const IDLE: Pick<Handlers<Requests>,
 }
 
 /** The calibrations' requests. */
-type CalibrationRequests = 'vehicle.reboot' | Extract<keyof Requests, `cal.${string}` | `mission.${string}`>
+type CalibrationRequests = 'vehicle.reboot' | Extract<keyof Requests,
+  `cal.${string}` | `mission.${string}` | `firmware.${string}`>
 
 /**
  * The calibrations of a backend where none runs, and whose commands are noted and done.
@@ -61,6 +62,11 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
     'cal.compass.accept': ok('cal.compass.accept'),
     'cal.compass.cancel': ok('cal.compass.cancel'),
     'cal.compass.state': () => ({ phase: 'idle', compasses: [] }),
+    'firmware.catalog': () => ({ ok: true, boards: [], likely: [], sure: null }),
+    'firmware.releases': () => [],
+    'firmware.flash': ok('firmware.flash'),
+    'firmware.cancel': ok('firmware.cancel'),
+    'firmware.state': () => ({ phase: 'idle', progress: 0, erased: false }),
     'mission.read': () => ({ ok: true, items: [] }),
     'mission.write': ok('mission.write'),
   }

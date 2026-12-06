@@ -224,7 +224,8 @@
       "params": "Parameters",
       "calibration": "Calibration",
       "view": "Layout",
-      "mission": "Mission"
+      "mission": "Mission",
+      "firmware": "Firmware"
     },
     "app": {
       "palette": "Show the command palette",
@@ -381,6 +382,18 @@
       "fieldArg": "Value",
       "columnsArg": "Columns",
       "rowsArg": "Rows"
+    },
+    "firmware": {
+      "find": "Find the firmware for the flight controller",
+      "findButton": "Find firmware",
+      "file": "Choose a firmware file (.apj)…",
+      "fileButton": "Choose a file…",
+      "install": "Install the firmware chosen",
+      "installButton": "Install firmware",
+      "installTitle": "Install the firmware?",
+      "installBody": "The firmware on the flight controller is erased and replaced. Take the propellers off, and do not unplug it until it is done.",
+      "cancel": "Stop installing the firmware",
+      "cancelButton": "Stop"
     }
   },
   "params": {
@@ -766,6 +779,72 @@
       "read": "Reading: {done} of {total}",
       "write": "Writing: {done} of {total}",
       "verify": "Checking: {done} of {total}"
+    }
+  },
+  "firmware": {
+    "help": "Writes ArduPilot to a flight controller on USB. Connect to it first, or leave it unplugged, press Install firmware and then plug it in.",
+    "backup": "Save the parameters to a file first (Config, Full Parameter List): another kind of vehicle, or an older version, may reset them.",
+    "loading": "Asking ArduPilot's server…",
+    "board": "Flight controller",
+    "everyBoard": "Show every board",
+    "boardUnknown": "Flight Deck cannot tell which board this is: choose it, or connect to it first and press Find firmware.",
+    "chooseBoard": "Choose a board",
+    "vehicle": "Vehicle",
+    "version": "Version",
+    "boardFirst": "Choose the board first",
+    "noVersion": "No version for this board and vehicle",
+    "kind": {
+      "Copter": "Copter",
+      "Heli": "Helicopter",
+      "Plane": "Plane",
+      "Rover": "Rover or boat",
+      "Sub": "Submarine",
+      "AntennaTracker": "Antenna tracker",
+      "Blimp": "Blimp"
+    },
+    "channel": {
+      "official": "{version} (current)",
+      "stable": "{version}",
+      "beta": "{version} beta",
+      "dev": "{version} in development"
+    },
+    "fileChosen": "A file is chosen: {summary}",
+    "noFile": "Use the list instead",
+    "progress": "Firmware written",
+    "erased": "The flight controller has no working firmware now. Unplug it, press Install firmware again and plug it back in.",
+    "phase": {
+      "idle": "",
+      "download": "Getting the firmware…",
+      "reboot": "Restarting the flight controller in its bootloader…",
+      "wait": "Waiting for the flight controller: if it is not plugged in, plug it in now; if it is, unplug it and plug it back in.",
+      "erase": "Erasing the old firmware (up to a minute)… Do not unplug.",
+      "write": "Writing: {pct}%. Do not unplug.",
+      "verify": "Checking what was written… Do not unplug.",
+      "done": "The firmware is installed. The flight controller is starting: connect to it in a few seconds.",
+      "failed": "The firmware was not installed. {why}"
+    },
+    "reason": {
+      "armed": "Disarm the motors first.",
+      "busy": "A firmware is being installed.",
+      "tooLate": "It cannot be stopped any more.",
+      "notRunning": "No firmware is being installed.",
+      "notChosen": "Choose a firmware first.",
+      "notUsb": "Connect over USB, or disconnect first.",
+      "adapter": "That port is a telemetry radio or a USB adapter: firmware is only installed over the flight controller's own USB.",
+      "server": "ArduPilot's server cannot be reached ({why}).",
+      "wrongBoard": "It is for board {firmware}, and this is board {board}. Nothing was changed.",
+      "oldBootloader": "The bootloader is too old. Nothing was changed.",
+      "tooBig": "It does not fit this flight controller. Nothing was changed.",
+      "noBoard": "No flight controller was found in its bootloader.",
+      "notFirmware": "The file is not ArduPilot firmware (.apj).",
+      "damaged": "The firmware file is damaged.",
+      "externalFlash": "It needs external flash memory, which Flight Deck cannot write yet.",
+      "silent": "The bootloader stopped answering.",
+      "closed": "The flight controller was disconnected.",
+      "refused": "The bootloader refused.",
+      "garbled": "The bootloader's answer was not understood.",
+      "mismatch": "What was written is not what was sent.",
+      "other": "{why}"
     }
   }
 }

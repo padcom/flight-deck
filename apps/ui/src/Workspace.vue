@@ -31,6 +31,7 @@ import { computed, onBeforeUnmount, provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CALIBRATION, type CalibrationStore, createCalibrationStore } from './backend/calibration'
 import type { BackendClient } from './backend/client'
+import { FIRMWARE, type FirmwareStore, createFirmwareStore } from './backend/firmware'
 import { FRAMES, type FrameStore, createFrameStore } from './backend/frames'
 import { type MissionStore, createMissionStore } from './backend/mission'
 import { PARAMS, type ParamStore, createParamStore } from './backend/params'
@@ -68,18 +69,25 @@ const say = (key: string, params?: Record<string, unknown>): string => t(key, pa
  *
  * @returns the stores
  */
-function storesOf(): [VehicleStore, ParamStore, CalibrationStore, MissionStore] {
+function storesOf(): [VehicleStore, ParamStore, CalibrationStore, MissionStore, FirmwareStore] {
   const vehicleStore = createVehicleStore(props.client)
 
   const paramStore = createParamStore(props.client, vehicleStore.selected)
 
-  return [vehicleStore, paramStore, createCalibrationStore(props.client, vehicleStore.state), createMissionStore(props.client)]
+  return [
+    vehicleStore,
+    paramStore,
+    createCalibrationStore(props.client, vehicleStore.state),
+    createMissionStore(props.client),
+    createFirmwareStore(props.client),
+  ]
 }
 
-const [vehicle, params, calibration, mission] = storesOf()
+const [vehicle, params, calibration, mission, firmware] = storesOf()
 provide(VEHICLE, vehicle)
 provide(PARAMS, params)
 provide(CALIBRATION, calibration)
+provide(FIRMWARE, firmware)
 
 /**
  * The frame store, made once over the frame port this window was given.
@@ -103,7 +111,7 @@ provide(QUICK, quick)
 const plan = createPlanState()
 provide(PLAN, plan)
 const context: FlightContext = {
-  vehicle, params, calibration, mission, plan, paramList, dock, quick, files: browserFiles(document), screen, page,
+  vehicle, params, calibration, mission, firmware, plan, paramList, dock, quick, files: browserFiles(document), screen, page,
   toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
@@ -128,6 +136,7 @@ onBeforeUnmount(() => {
   params.dispose()
   calibration.dispose()
   mission.dispose()
+  firmware.dispose()
   frames.dispose()
 })
 </script>

@@ -185,6 +185,17 @@ export class VehicleParams {
     return version === null || version.flightSwVersion === 0 ? null : version.flightSwVersion
   }
 
+  /**
+   * The board's id, from AUTOPILOT_VERSION's board_version (ArduPilot: the id of its firmware files, in the upper half).
+   *
+   * @returns the id, or null when the vehicle doesn't say
+   */
+  async boardId(): Promise<number | null> {
+    const version = await this.autopilotVersion()
+
+    return version === null || version.boardVersion < 65536 ? null : Math.floor(version.boardVersion / 65536)
+  }
+
   /** Stops following the vehicle. */
   stop(): void {
     this.conn.off(this.listener)

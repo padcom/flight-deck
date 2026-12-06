@@ -7,6 +7,10 @@ import { testContext, testRegistry } from './testing'
 /** Every command of the app. */
 const IDS = [
   'app.palette',
+  'firmware.cancel',
+  'firmware.file',
+  'firmware.find',
+  'firmware.install',
   'link.connect',
   'link.connect-sim',
   'link.connect.ask',

@@ -4,9 +4,12 @@ import {
 } from '@flight-deck/contract'
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
-import { type SerialPortClass, listPorts } from '@flight-deck/transports'
+import { type SerialPortClass, listPorts, openSerial } from '@flight-deck/transports'
 import { AccelCalKind, type MissionOptions } from '@flight-deck/vehicle'
 import { type CalibrationOptions, Calibrations } from './calibration'
+import { Firmware, type FirmwareParts } from './firmware'
+import type { FirmwareWaits } from './firmwareBoard'
+import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
 import { type LinkListener, type LinkOptions, VehicleLink } from './link'
 import { Missions } from './missions'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
@@ -39,6 +42,10 @@ export interface BackendParts {
   cacheDir?: string | undefined
   /** How the parameter definitions are fetched (tests give a fake fetch and clock). */
   metadata?: Omit<MetadataOptions, 'cacheDir' | 'userAgent'>
+  /** How the firmware is fetched (tests give a fake fetch). */
+  firmware?: FirmwareSourceOptions
+  /** How the flasher waits and opens the board's port (tests give a simulated bootloader). */
+  flasher?: { wait?: FirmwareWaits, open?: FirmwareParts['open'] }
   /** How the missions' transfers wait and retry. */
   mission?: MissionOptions
   /** How long the calibrations wait for the vehicle. */
@@ -86,6 +93,48 @@ function missionHandlers(missions: Missions): Pick<VehicleHandlers, 'mission.rea
   }
 }
 
+/**
+ * The handlers of the firmware's requests, and of the connect, which a writing holds off (the port is taken).
+ *
+ * @param firmware the flasher
+ * @param link the link
+ * @returns the handlers
+ */
+function firmwareHandlers(
+  firmware: Firmware,
+  link: VehicleLink,
+): Pick<VehicleHandlers, 'link.connect' | `firmware.${string}` & keyof VehicleHandlers> {
+  return {
+    'link.connect': target => (firmware.busy()
+      ? { kind: 'failed', target, error: 'A firmware is being written' }
+      : link.connect(target)),
+    'firmware.catalog': () => firmware.catalog(),
+    'firmware.releases': ({ platform, vehicle }) => firmware.releases(platform, vehicle),
+    'firmware.flash': ({ firmware: choice, port }) => firmware.flash(choice, port),
+    'firmware.cancel': () => firmware.cancel(),
+    'firmware.state': () => firmware.state(),
+  }
+}
+
+/**
+ * The flasher over a link.
+ *
+ * @param link the link
+ * @param parts what the backend is built with
+ * @param tell hears where the writing is
+ * @returns the flasher
+ */
+function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts['tell']): Firmware {
+  return new Firmware({
+    link,
+    tell,
+    source: new FirmwareSource(parts.firmware),
+    ports: parts.listPorts ?? listPorts,
+    open: path => openSerial(path, 115_200, parts.serialPort),
+    ...parts.flasher,
+  })
+}
+
 /** The parameter list without a vehicle. */
 const NOT_CONNECTED: ParamsState = { kind: 'failed', error: 'Not connected' }
 
@@ -123,9 +172,8 @@ function vehicleHandlers(
   link: VehicleLink,
   source: MetadataSource,
   ports?: () => Promise<SerialPortInfo[]>,
-): Omit<VehicleHandlers, keyof CalibrationHandlers | `mission.${string}`> {
+): Omit<VehicleHandlers, keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}`> {
   return {
-    'link.connect': target => link.connect(target),
     'link.ports': () => (ports ?? listPorts)(),
     'link.disconnect': () => link.disconnect(),
     'link.state': () => link.state(),
@@ -203,7 +251,9 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     compass: state => events.server?.emit('cal.compass', state),
   }, parts.calibration)
   const missions = new Missions(link, progress => events.server?.emit('mission.progress', progress), parts.mission)
+  const firmware = firmwareOf(link, parts, state => events.server?.emit('firmware.state', state))
   const handlers = {
+    ...firmwareHandlers(firmware, link),
     ...vehicleHandlers(link, source, parts.listPorts), ...calibrationHandlers(cal.calibrations), ...missionHandlers(missions),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })

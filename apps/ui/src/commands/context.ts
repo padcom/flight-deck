@@ -6,6 +6,7 @@ import { type Availability, ENABLED, disabled } from '@flight-deck/commands'
 import type { Toasts } from '@flight-deck/design'
 import type { Ref } from 'vue'
 import type { CalibrationStore } from '../backend/calibration'
+import type { FirmwareStore } from '../backend/firmware'
 import type { MissionStore } from '../backend/mission'
 import type { ParamStore } from '../backend/params'
 import type { VehicleStore } from '../backend/vehicle'
@@ -26,6 +27,8 @@ export interface FlightContext {
   readonly params: ParamStore
   /** The calibrations: the accelerometer's and the compass's on the vehicle, the radio's here. */
   readonly calibration: CalibrationStore
+  /** The firmware: what there is, what is chosen, and its writing. */
+  readonly firmware: FirmwareStore
   /** The parameter list's own state (selection, filters, kept favourites; the file under review; its panes). */
   readonly paramList: ParamListState
   /** The files the user saves and opens. */

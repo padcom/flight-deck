@@ -4,6 +4,7 @@
 import type { Component } from 'vue'
 import AccelCalibrationPage from './AccelCalibrationPage.vue'
 import CompassPage from './CompassPage.vue'
+import FirmwarePage from './FirmwarePage.vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
 import FullParamsPage from './FullParamsPage.vue'
@@ -21,6 +22,8 @@ export interface PageScreen {
 
 /** The pages with a screen of their own, by page id. */
 const SCREENS: Readonly<Record<string, PageScreen>> = {
+  'setup.install-firmware': { component: FirmwarePage, always: true },
+  'setup.install-firmware-legacy': { component: FirmwarePage, always: true },
   'setup.flight-modes': { component: FlightModesPage },
   'setup.frame-type': { component: FrameTypePage },
   'setup.frame-type-legacy': { component: FrameTypePage, props: { legacy: true } },
