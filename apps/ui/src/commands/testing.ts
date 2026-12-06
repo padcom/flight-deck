@@ -105,10 +105,11 @@ export function testContext(): TestContext {
   const drafts: string[] = []
   const params = testParams(calls, drafts)
   const screen = ref<Screen>('flight')
+  const page = ref<string | null>(null)
   const say = (key: string, words?: Record<string, unknown>) => (words === undefined ? key : `${key} ${JSON.stringify(words)}`)
 
   return {
-    vehicle, params, screen, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
+    vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
   }
 }
 

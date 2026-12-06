@@ -178,6 +178,11 @@
     },
     "ConfigESCCalibration": {
       "label3": "ESC Type:",
+      "label4": "Output PWM Min",
+      "label5": "Output PWM Max",
+      "label6": "Spin when Armed",
+      "label7": "Spin minimum",
+      "label8": "Spin Maximum",
       "buttonStart": "Calibrate ESCs"
     },
     "ConfigFailSafe": {
@@ -190,7 +195,11 @@
       "mavlinkCheckBoxshort_fs": "FailSafe Short (1 sec)",
       "mavlinkCheckBoxlong_fs": "FailSafe Long (20 sec)",
       "mavlinkCheckBoxFS_GCS_ENABLE": "GCS FS Enable",
-      "groupBox4": "Battery"
+      "groupBox4": "Battery",
+      "label4": "Low Battery",
+      "label5": "Reserved MAH",
+      "label6": "Low Timer",
+      "mavlinkComboBoxfs_batt_enable": "Battery FailSafe"
     },
     "ConfigHWAirspeed": {
       "CHK_enableairspeed": "Enable",

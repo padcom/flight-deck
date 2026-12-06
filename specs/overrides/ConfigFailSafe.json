@@ -1,0 +1,13 @@
+{
+  "$schema": "../overrides.schema.json",
+  "screen": "ConfigFailSafe",
+  "why": "MP's designer puts the Labels after the fields in each panel (PNL_thr_fs_value, PNL_low_bat, pnlmah, pnltimer: Label at x 0-4, field at x 96-114), and the two combo boxes have no Label: the throttle one is Copter's throttle failsafe (Plane's is the Throttle FailSafe check box, THR_FAILSAFE), the battery one the action at low battery under the Battery group.",
+  "controls": {
+    "mavlinkComboBox_fs_thr_enable": { "labelFrom": "mavlinkCheckBoxthr_fs" },
+    "mavlinkNumericUpDownthr_fs_value": { "labelFrom": "label3" },
+    "mavlinkNumericUpDownlow_voltage": { "labelFrom": "label4" },
+    "mavlinkNumericUpDownFS_BATT_MAH": { "labelFrom": "label5" },
+    "mavlinkNumericUpDownBATT_LOW_TIMER": { "labelFrom": "label6" },
+    "mavlinkComboBoxfs_batt_enable": { "label": "Battery FailSafe" }
+  }
+}

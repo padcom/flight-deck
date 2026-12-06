@@ -1,0 +1,510 @@
+{
+  "$schema": "./pages.schema.json",
+  "source": {
+    "paths": [
+      "GCSViews/InitialSetup.cs",
+      "GCSViews/SoftwareConfig.cs"
+    ],
+    "commit": "adbcb309d049e414687c1c1748abe9a8ca305220"
+  },
+  "license": "GPL-3.0-only",
+  "views": [
+    {
+      "id": "setup",
+      "title": "Initial Setup",
+      "class": "InitialSetup",
+      "pages": [
+        {
+          "id": "setup.install-firmware",
+          "title": "Install Firmware",
+          "screen": "ConfigFirmwareManifest",
+          "mp": "displayInstallFirmware && isDisConnected",
+          "note": "Connected, MP shows ConfigFirmwareDisabled under the same title (disconnect to install firmware): one page here."
+        },
+        {
+          "id": "setup.install-firmware-legacy",
+          "title": "Install Firmware Legacy",
+          "screen": "ConfigFirmware",
+          "mp": "displayInstallFirmware && isDisConnected"
+        },
+        {
+          "id": "setup.secure",
+          "title": "Secure",
+          "screen": "ConfigSecureAP",
+          "mp": "isDisConnected"
+        },
+        {
+          "id": "setup.mandatory-hardware",
+          "title": "Mandatory Hardware",
+          "screen": "ConfigMandatory",
+          "mp": "isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.heli-setup",
+          "title": "Heli Setup",
+          "screen": "ConfigTradHeli4",
+          "parent": "setup.mandatory-hardware",
+          "when": {
+            "firmware": [
+              "heli"
+            ]
+          },
+          "mp": "displayFrameType && isHeli && gotAllParams",
+          "note": "ConfigTradHeli is commented out in MP."
+        },
+        {
+          "id": "setup.frame-type-legacy",
+          "title": "Frame Type",
+          "screen": "ConfigFrameType",
+          "parent": "setup.mandatory-hardware",
+          "when": {
+            "firmware": [
+              "copter"
+            ],
+            "lacksParam": "FRAME_CLASS"
+          },
+          "mp": "displayFrameType && isCopter && gotAllParams && !isCopter35plus",
+          "note": "Copter before 3.5: no FRAME_CLASS."
+        },
+        {
+          "id": "setup.frame-type",
+          "title": "Frame Type",
+          "screen": "ConfigFrameClassType",
+          "parent": "setup.mandatory-hardware",
+          "when": {
+            "hasParam": "FRAME_CLASS"
+          },
+          "mp": "displayFrameType && (param.ContainsKey(\"FRAME_CLASS\") || isCopter && gotAllParams && isCopter35plus)",
+          "note": "Copter 3.5 and later has FRAME_CLASS."
+        },
+        {
+          "id": "setup.accel-calibration",
+          "title": "Accel Calibration",
+          "screen": "ConfigAccelerometerCalibration",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displayAccelCalibration && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.compass",
+          "title": "Compass",
+          "screen": "ConfigHWCompass2",
+          "parent": "setup.mandatory-hardware",
+          "when": {
+            "hasParam": "COMPASS_PRIO1_ID"
+          },
+          "mp": "displayCompassConfiguration && param.ContainsKey(\"COMPASS_PRIO1_ID\") && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.compass-legacy",
+          "title": "Compass",
+          "screen": "ConfigHWCompass",
+          "parent": "setup.mandatory-hardware",
+          "when": {
+            "lacksParam": "COMPASS_PRIO1_ID"
+          },
+          "mp": "displayCompassConfiguration && !param.ContainsKey(\"COMPASS_PRIO1_ID\") && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.radio-calibration",
+          "title": "Radio Calibration",
+          "screen": "ConfigRadioInput",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displayRadioCalibration && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.servo-output",
+          "title": "Servo Output",
+          "screen": "ConfigRadioOutput",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displayServoOutput && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.serial-ports",
+          "title": "Serial Ports",
+          "screen": "ConfigSerial",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displaySerialPorts && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.esc-calibration",
+          "title": "ESC Calibration",
+          "screen": "ConfigESCCalibration",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displayEscCalibration && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.flight-modes",
+          "title": "Flight Modes",
+          "screen": "ConfigFlightModes",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displayFlightModes && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.failsafe",
+          "title": "FailSafe",
+          "screen": "ConfigFailSafe",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displayFailSafe && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.initial-tune-parameters",
+          "title": "Initial Tune Parameter",
+          "screen": "ConfigInitialParams",
+          "parent": "setup.mandatory-hardware",
+          "when": [
+            {
+              "firmware": [
+                "copter"
+              ]
+            },
+            {
+              "firmware": [
+                "plane"
+              ],
+              "hasParam": "Q_FRAME_CLASS"
+            }
+          ],
+          "mp": "(isCopter || isQuadPlane) && displayInitialParams && isConnected && gotAllParams",
+          "note": "isQuadPlane is Q_ENABLE == 1: Q_FRAME_CLASS is there only then."
+        },
+        {
+          "id": "setup.hw-id",
+          "title": "HW ID",
+          "screen": "ConfigHWIDs",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displayHWIDs && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.adsb",
+          "title": "ADSB",
+          "screen": "ConfigADSB",
+          "parent": "setup.mandatory-hardware",
+          "mp": "displayADSB && isConnected && gotAllParams",
+          "note": "Added after the optional pages in MP, under Mandatory Hardware: last of its group."
+        },
+        {
+          "id": "setup.optional-hardware",
+          "title": "Optional Hardware",
+          "screen": "ConfigOptional",
+          "mp": "true"
+        },
+        {
+          "id": "setup.rtk-gps-inject",
+          "title": "RTK/GPS Inject",
+          "screen": "ConfigSerialInjectGPS",
+          "parent": "setup.optional-hardware",
+          "mp": "displayRTKInject",
+          "note": "The resource backstageViewPageSerialInjectGPS.Text is missing: MP falls back to this title."
+        },
+        {
+          "id": "setup.cubeid-update",
+          "title": "CubeID Update",
+          "screen": "ConfigCubeID",
+          "parent": "setup.optional-hardware",
+          "mp": "isConnected"
+        },
+        {
+          "id": "setup.sik-radio",
+          "title": "Sik Radio",
+          "screen": "Sikradio",
+          "parent": "setup.optional-hardware",
+          "mp": "displaySikRadio"
+        },
+        {
+          "id": "setup.can-gps-order",
+          "title": "CAN GPS Order",
+          "screen": "ConfigGPSOrder",
+          "parent": "setup.optional-hardware",
+          "mp": "displayGPSOrder && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.battery-monitor",
+          "title": "Battery Monitor",
+          "screen": "ConfigBatteryMonitoring",
+          "parent": "setup.optional-hardware",
+          "mp": "displayBattMonitor && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.battery-monitor-2",
+          "title": "Battery Monitor 2",
+          "screen": "ConfigBatteryMonitoring2",
+          "parent": "setup.optional-hardware",
+          "mp": "displayBattMonitor && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.dronecan",
+          "title": "DroneCAN/UAVCAN",
+          "screen": "ConfigDroneCAN",
+          "parent": "setup.optional-hardware",
+          "mp": "displayCAN",
+          "note": "ConfigHWCAN (\"CAN\") is commented out in MP."
+        },
+        {
+          "id": "setup.joystick",
+          "title": "Joystick",
+          "screen": "JoystickSetup",
+          "parent": "setup.optional-hardware",
+          "mp": "displayJoystick"
+        },
+        {
+          "id": "setup.compass-motor-calib",
+          "title": "Compass/Motor Calib",
+          "screen": "ConfigCompassMot",
+          "parent": "setup.optional-hardware",
+          "mp": "displayCompassMotorCalib && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.range-finder",
+          "title": "Range Finder",
+          "screen": "ConfigHWRangeFinder",
+          "parent": "setup.optional-hardware",
+          "mp": "displayRangeFinder && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.airspeed",
+          "title": "Airspeed",
+          "screen": "ConfigHWAirspeed",
+          "parent": "setup.optional-hardware",
+          "mp": "displayAirSpeed && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.px4flow",
+          "title": "PX4Flow",
+          "screen": "ConfigHWPX4Flow",
+          "parent": "setup.optional-hardware",
+          "mp": "displayPx4Flow"
+        },
+        {
+          "id": "setup.optical-flow",
+          "title": "Optical Flow",
+          "screen": "ConfigHWOptFlow",
+          "parent": "setup.optional-hardware",
+          "mp": "displayOpticalFlow && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.osd",
+          "title": "OSD",
+          "screen": "ConfigHWOSD",
+          "parent": "setup.optional-hardware",
+          "mp": "displayOsd && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.camera-gimbal",
+          "title": "Camera Gimbal",
+          "screen": "ConfigMount",
+          "parent": "setup.optional-hardware",
+          "mp": "displayCameraGimbal && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.antenna-tracker",
+          "title": "Antenna tracker",
+          "screen": "ConfigAntennaTracker",
+          "parent": "setup.optional-hardware",
+          "when": {
+            "firmware": [
+              "tracker"
+            ]
+          },
+          "mp": "displayAntennaTracker && isTracker"
+        },
+        {
+          "id": "setup.motor-test",
+          "title": "Motor Test",
+          "screen": "ConfigMotorTest",
+          "parent": "setup.optional-hardware",
+          "mp": "displayMotorTest && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.bluetooth-setup",
+          "title": "Bluetooth Setup",
+          "screen": "ConfigHWBT",
+          "parent": "setup.optional-hardware",
+          "mp": "displayBluetooth"
+        },
+        {
+          "id": "setup.parachute",
+          "title": "Parachute",
+          "screen": "ConfigHWParachute",
+          "parent": "setup.optional-hardware",
+          "mp": "displayParachute && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.esp8266-setup",
+          "title": "ESP8266 Setup",
+          "screen": "ConfigHWESP8266",
+          "parent": "setup.optional-hardware",
+          "mp": "displayEsp && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.antenna-tracker-ui",
+          "title": "Antenna Tracker",
+          "screen": "TrackerUI",
+          "parent": "setup.optional-hardware",
+          "mp": "displayAntennaTracker"
+        },
+        {
+          "id": "setup.fft-setup",
+          "title": "FFT Setup",
+          "screen": "ConfigFFT",
+          "parent": "setup.optional-hardware",
+          "mp": "displayFFTSetup && isConnected && gotAllParams"
+        },
+        {
+          "id": "setup.advanced",
+          "title": "Advanced",
+          "screen": "ConfigAdvanced",
+          "advanced": true,
+          "mp": "isAdvancedMode"
+        },
+        {
+          "id": "setup.terminal",
+          "title": "Terminal",
+          "screen": "ConfigTerminal",
+          "parent": "setup.advanced",
+          "advanced": true,
+          "mp": "isAdvancedMode && displayTerminal"
+        },
+        {
+          "id": "setup.script-repl",
+          "title": "Script REPL",
+          "screen": "ConfigREPL",
+          "parent": "setup.advanced",
+          "advanced": true,
+          "mp": "isAdvancedMode && displayREPL && isConnected"
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "title": "Config/Tuning",
+      "class": "SoftwareConfig",
+      "pages": [
+        {
+          "id": "config.geofence",
+          "title": "GeoFence",
+          "screen": "ConfigAC_Fence",
+          "when": {
+            "firmware": [
+              "copter"
+            ]
+          },
+          "mp": "gotAllParams && isConnected && firmware == ArduCopter2 && displayGeoFence"
+        },
+        {
+          "id": "config.basic-tuning-copter",
+          "title": "Basic Tuning",
+          "screen": "ConfigSimplePids",
+          "when": {
+            "firmware": [
+              "copter"
+            ]
+          },
+          "mp": "gotAllParams && isConnected && firmware == ArduCopter2 && displayBasicTuning"
+        },
+        {
+          "id": "config.extended-tuning",
+          "title": "Extended Tuning",
+          "screen": "ConfigArducopter",
+          "when": {
+            "firmware": [
+              "copter"
+            ]
+          },
+          "mp": "gotAllParams && isConnected && firmware == ArduCopter2 && displayExtendedTuning"
+        },
+        {
+          "id": "config.basic-tuning-plane",
+          "title": "Basic Tuning",
+          "screen": "ConfigArduplane",
+          "when": {
+            "firmware": [
+              "plane"
+            ]
+          },
+          "mp": "gotAllParams && isConnected && firmware == ArduPlane && displayBasicTuning"
+        },
+        {
+          "id": "config.qp-extended-tuning",
+          "title": "QP Extended Tuning",
+          "screen": "ConfigArducopter",
+          "when": {
+            "firmware": [
+              "plane"
+            ]
+          },
+          "mp": "gotAllParams && isConnected && firmware == ArduPlane && displayExtendedTuning"
+        },
+        {
+          "id": "config.basic-tuning-rover",
+          "title": "Basic Tuning",
+          "screen": "ConfigArdurover",
+          "when": {
+            "firmware": [
+              "rover"
+            ]
+          },
+          "mp": "gotAllParams && isConnected && firmware == ArduRover"
+        },
+        {
+          "id": "config.extended-tuning-tracker",
+          "title": "Extended Tuning",
+          "screen": "ConfigAntennaTracker",
+          "when": {
+            "firmware": [
+              "tracker"
+            ]
+          },
+          "mp": "gotAllParams && isConnected && firmware == ArduTracker"
+        },
+        {
+          "id": "config.standard-params",
+          "title": "Standard Params",
+          "screen": "ConfigFriendlyParams",
+          "mp": "gotAllParams && isConnected && displayStandardParams"
+        },
+        {
+          "id": "config.advanced-params",
+          "title": "Advanced Params",
+          "screen": "ConfigFriendlyParamsAdv",
+          "advanced": true,
+          "mp": "gotAllParams && isConnected && displayAdvancedParams"
+        },
+        {
+          "id": "config.onboard-osd",
+          "title": "Onboard OSD",
+          "screen": "ConfigOSD",
+          "when": {
+            "hasParam": "OSD_TYPE"
+          },
+          "mp": "gotAllParams && isConnected && !Program.MONO && ConfigOSD.IsApplicable() && displayOSD",
+          "note": "IsApplicable: the vehicle has a parameter OSD*; OSD_TYPE is the one every OSD has."
+        },
+        {
+          "id": "config.mavftp",
+          "title": "MAVFtp",
+          "screen": "MavFTPUI",
+          "mp": "gotAllParams && isConnected && displayMavFTP && capabilities & MAV_PROTOCOL_CAPABILITY.FTP",
+          "note": "The FTP capability is not a condition here yet."
+        },
+        {
+          "id": "config.user-params",
+          "title": "User Params",
+          "screen": "ConfigUserDefined",
+          "mp": "gotAllParams && isConnected && displayUserParam"
+        },
+        {
+          "id": "config.full-parameter-list",
+          "title": "Full Parameter List",
+          "screen": "ConfigRawParams",
+          "mp": "displayFullParamList && (!isConnected || gotAllParams)"
+        },
+        {
+          "id": "config.planner",
+          "title": "Planner",
+          "screen": "ConfigPlanner",
+          "mp": "displayPlannerSettings"
+        }
+      ]
+    }
+  ]
+}

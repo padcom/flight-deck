@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Setup and Config page tree",
+  "description": "Mission Planner's Initial Setup (GCSViews/InitialSetup.cs) and Config/Tuning (GCSViews/SoftwareConfig.cs) pages: their BackstageView pages in the order MP adds them, with titles, screens, parents and conditions. Written by hand from those two files; see specs/README.md.",
+  "type": "object",
+  "required": ["$schema", "source", "license", "views"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["paths", "commit"],
+      "additionalProperties": false,
+      "properties": {
+        "paths": { "description": "The files the tree was read from, in Mission Planner.", "type": "array", "items": { "type": "string" } },
+        "commit": { "description": "Mission Planner's commit.", "type": "string" }
+      }
+    },
+    "license": { "const": "GPL-3.0-only" },
+    "views": { "type": "array", "items": { "$ref": "#/$defs/view" } }
+  },
+  "$defs": {
+    "firmware": { "enum": ["copter", "plane", "rover", "sub", "heli", "tracker"] },
+    "condition": {
+      "description": "When a page is shown: every field given must hold. firmware: the vehicle's MAV_TYPE is one of these kinds (copter is every multirotor and helicopter, as MP's ArduCopter2 firmware; heli only MAV_TYPE_HELICOPTER; plane fixed wing and VTOL; rover ground rover and boat). hasParam: the vehicle has the parameter. hasAnyParam: it has one of them. lacksParam: it does not have it.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "firmware": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/firmware" } },
+        "hasParam": { "type": "string" },
+        "hasAnyParam": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "lacksParam": { "type": "string" }
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": ["id", "title", "screen", "mp"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "description": "Unique and stable: `<view>.<words>`; the argument of the nav.page command.", "type": "string", "pattern": "^(setup|config)\\.[a-z0-9-]+$" },
+        "title": { "description": "MP's title of the page, in English (from the code, InitialSetup.resx or Strings.resx).", "type": "string" },
+        "screen": { "description": "The screen's class in MP; its spec is specs/config/<screen>.json, case ignored.", "type": "string" },
+        "parent": { "description": "The id of the page it is listed under (Mandatory Hardware, Optional Hardware, Advanced).", "type": "string" },
+        "when": {
+          "description": "When it is shown: a condition, or a list of them of which one must hold. None: always.",
+          "oneOf": [{ "$ref": "#/$defs/condition" }, { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/condition" } }]
+        },
+        "advanced": { "description": "MP shows it only in its advanced mode.", "const": true },
+        "mp": { "description": "MP's condition as written (display flags and connection states included), for provenance.", "type": "string" },
+        "note": { "description": "How `when` was made from `mp`, where that is not plain.", "type": "string" }
+      }
+    },
+    "view": {
+      "type": "object",
+      "required": ["id", "title", "class", "pages"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "enum": ["setup", "config"] },
+        "title": { "type": "string" },
+        "class": { "description": "MP's class of the view.", "type": "string" },
+        "pages": { "description": "In MP's order: a parent before the pages under it.", "type": "array", "items": { "$ref": "#/$defs/page" } }
+      }
+    }
+  }
+}

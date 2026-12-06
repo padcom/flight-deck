@@ -1,46 +1,94 @@
 <template>
-  <div class="config-view">
-    <nav class="pages" :aria-label="t('setup.pagesLabel')" data-testid="setup-pages">
+  <div class="config-view" :data-view="view">
+    <SearchNav
+      class="pages"
+      :label="t('setup.pagesLabel', { screen: t(`cmd.nav.${view}`) })"
+      :search-label="t('setup.search')"
+      :empty-text="t('setup.noMatch')"
+      :items="tree"
+      :current="shown?.id ?? null"
+      data-testid="setup-pages"
+      @select="id => run('nav.page', { page: id })"
+    >
       <div class="list-state" data-testid="params-state" role="status">
         <span>{{ t(stateKey, stateParams) }}</span>
         <ProgressBar v-if="params.state.value.kind === 'downloading'" :value="progress" :label="t('setup.downloadingLabel')" />
         <CommandButton v-if="params.state.value.kind !== 'ready'" command="params.download" icon-position="left" />
       </div>
-      <button
-        v-for="page in pages"
-        :key="page.screen"
-        type="button"
-        class="page"
-        :data-page="page.screen"
-        :aria-current="page.screen === shown?.screen ? 'page' : undefined"
-        @click="chosen = page.screen"
-      >
-        {{ titleOf(page.screen) }}
-      </button>
-    </nav>
-    <ConfigPage v-if="shown !== undefined" :page="shown" :title="titleOf(shown.screen)" />
-    <EmptyState v-else class="empty" :title="t('setup.empty.title')" :help="t('setup.empty.help')" />
+    </SearchNav>
+    <div v-if="shown !== undefined" class="shown" :data-page="shown.id">
+      <ConfigPage v-if="described !== undefined" :page="described" :title="titleOf(shown)" />
+      <EmptyState
+        v-else
+        class="empty"
+        :title="t(emptyWords.title)"
+        :help="t(emptyWords.help, { title: titleOf(shown), screen: shown.screen })"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// Setup (Mission Planner's Config/Setup pages): the pages on the left, those of the specs that give the connected vehicle at
-// least one parameter (all of them, whatever kind of vehicle: the specs do not say which page MP shows for which), with the
-// state of the parameter list over them and the command that downloads it; the page chosen on the right (ConfigPage).
+// Setup or Config (Mission Planner's Initial Setup and Config/Tuning): the tree of its pages on the left (specs/pages.json, the
+// pages the connected vehicle is shown, under a search), with the state of the parameter list over them and the command that
+// downloads it; the page chosen on the right. Choosing a page is the `nav.page` command. A page whose screen has parameter fields
+// (its spec, specs/config) is a ConfigPage; any other says it is not here yet, naming MP's screen, so the tree is complete.
 import type { ParamsState } from '@flight-deck/contract'
-import { EmptyState, ProgressBar } from '@flight-deck/design'
-import { CommandButton } from '@flight-deck/ui-commands'
-import { computed, ref } from 'vue'
+import { EmptyState, ProgressBar, SearchNav } from '@flight-deck/design'
+import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
+import { useVehicle } from '../backend/vehicle'
 import ConfigPage from './ConfigPage.vue'
-import { pagesFor } from './specs'
+import { describePage, paramsOf } from './descriptor'
+import { type PageEntry, type View, navTree, shownPages, titleKey } from './pages'
+import { paramSpecOf } from './specs'
 
-const { t, te } = useI18n()
+const props = defineProps<{
+  /** Setup or Config. */
+  view: View
+  /** The page chosen last, in either tree. */
+  page: string | null
+}>()
+
+const { t } = useI18n()
+const run = useCommandRunner()
 const params = useParams()
-const chosen = ref<string | null>(null)
-const pages = computed(() => pagesFor(name => params.has(name)))
-const shown = computed(() => pages.value.find(page => page.screen === chosen.value) ?? pages.value[0])
+const vehicle = useVehicle()
+
+/**
+ * A page's title, as Mission Planner names it.
+ *
+ * @param page the page
+ * @returns the words
+ */
+function titleOf(page: PageEntry): string {
+  return t(titleKey(page.id))
+}
+
+const pages = computed(() => shownPages(props.view, {
+  type: vehicle.state.value.heartbeat?.type ?? null, has: name => params.has(name),
+}))
+const shown = computed(() => pages.value.find(page => page.id === props.page) ?? pages.value[0])
+const tree = computed(() => navTree(pages.value, page => titleOf(page)))
+const spec = computed(() => (shown.value === undefined ? undefined : paramSpecOf(shown.value.screen)))
+const described = computed(() => {
+  const page = spec.value === undefined ? undefined : describePage(spec.value, name => params.has(name))
+
+  return page !== undefined && paramsOf(page).length > 0 ? page : undefined
+})
+
+/** What a page without a form says: not here yet, or (a parameter page) no parameters of this vehicle, or not downloaded. */
+const emptyWords = computed(() => {
+  if (spec.value === undefined) {
+    return { title: 'setup.notHere.title', help: 'setup.notHere.help' }
+  }
+
+  return params.state.value.kind === 'ready'
+    ? { title: 'setup.noParams.title', help: 'setup.noParams.help' }
+    : { title: 'setup.empty.title', help: 'setup.empty.help' }
+})
 
 /** The words of each state of the list. */
 const STATE_KEYS: Record<ParamsState['kind'], string> = {
@@ -58,31 +106,17 @@ const progress = computed(() => {
   return state.kind === 'downloading' && state.total > 0 ? state.received / state.total : 0
 })
 
-/**
- * A page's title: Mission Planner's name of it, else the screen's name.
- *
- * @param screen the screen
- * @returns the words
- */
-function titleOf(screen: string): string {
-  const key = `setup.pages.${screen}`
-
-  return te(key) ? t(key) : screen
-}
 </script>
 
 <style lang="postcss" scoped>
 .config-view {
   display: grid;
-  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
   height: 100%;
   min-height: 0;
 }
 
 .pages {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   padding: var(--space-3);
   overflow: auto;
   background: var(--color-surface);
@@ -94,30 +128,16 @@ function titleOf(screen: string): string {
   flex-direction: column;
   gap: var(--space-2);
   padding-bottom: var(--space-3);
-  margin-bottom: var(--space-2);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   border-bottom: 1px solid var(--color-border);
 }
 
-.page {
-  padding: var(--space-2) var(--space-3);
-  font: inherit;
-  color: var(--color-text);
-  text-align: left;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: var(--radius-sm);
-}
-
-.page:hover {
-  background: var(--color-surface-raised);
-}
-
-.page[aria-current="page"] {
-  font-weight: 600;
-  color: var(--color-accent);
+.shown {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
 }
 
 .empty {

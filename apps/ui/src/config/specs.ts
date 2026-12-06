@@ -1,20 +1,46 @@
-// The screen specs of Mission Planner's Setup and Config pages (specs/config, made by tools/mp-extract), built into the app, and
-// the pages they give for a vehicle: those with at least one parameter it has.
-import { type PageDescriptor, type ScreenSpec, describePage, paramsOf } from './descriptor'
+// The screen specs of Mission Planner's Setup and Config pages (specs/config, made by tools/mp-extract), built into the app with
+// their hand edits (specs/overrides, overrides.ts) applied, and the spec of a page's screen.
+import { type ScreenSpec, describePage, paramsOf } from './descriptor'
+import { type SpecOverrides, withOverrides } from './overrides'
 
 /** Every spec, by file. */
 const FILES = import.meta.glob<ScreenSpec>('../../../../specs/config/*.json', { eager: true, import: 'default' })
 
-/** Every spec, by screen name. */
-export const SPECS: readonly ScreenSpec[] = Object.values(FILES).sort((a, b) => a.name.localeCompare(b.name, 'en'))
+/** Every overrides file, by file. */
+const OVERRIDES = import.meta.glob<SpecOverrides>('../../../../specs/overrides/*.json', { eager: true, import: 'default' })
+
+/** The overrides by screen. */
+const OVERRIDES_BY_SCREEN = new Map(Object.values(OVERRIDES).map(o => [o.screen, o]))
+
+/** Every spec, overrides applied, by screen name. */
+export const SPECS: readonly ScreenSpec[] = Object.values(FILES)
+  .map(spec => withOverrides(spec, OVERRIDES_BY_SCREEN.get(spec.name)))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+
+/** The screens the overrides are for. */
+export const OVERRIDDEN: readonly string[] = [...OVERRIDES_BY_SCREEN.keys()]
 
 /**
- * The pages for a vehicle: the specs that give it at least one parameter, in name order.
+ * The spec of a screen (case ignored: MP's ConfigHWESP8266 is in ConfigHWesp8266.Designer.cs).
  *
- * @param has whether the vehicle has a parameter
+ * @param screen the screen's class
  * @param specs the specs
- * @returns the pages
+ * @returns the spec, if there is one
  */
-export function pagesFor(has: (name: string) => boolean, specs: readonly ScreenSpec[] = SPECS): PageDescriptor[] {
-  return specs.map(spec => describePage(spec, has)).filter(page => paramsOf(page).length > 0)
+export function specOf(screen: string, specs: readonly ScreenSpec[] = SPECS): ScreenSpec | undefined {
+  const name = screen.toLowerCase()
+
+  return specs.find(spec => spec.name.toLowerCase() === name)
+}
+
+/**
+ * The spec of a screen when it is a parameter page: one that gives parameter rows to a vehicle that has every parameter.
+ *
+ * @param screen the screen's class
+ * @returns the spec, or undefined for a screen that has none or whose spec has no parameter rows
+ */
+export function paramSpecOf(screen: string): ScreenSpec | undefined {
+  const spec = specOf(screen)
+
+  return spec !== undefined && paramsOf(describePage(spec, () => true)).length > 0 ? spec : undefined
 }

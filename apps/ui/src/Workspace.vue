@@ -2,7 +2,7 @@
   <div class="workspace">
     <ConnectionBar :info="info" />
     <FlightData v-if="screen === 'flight'" />
-    <ConfigView v-else />
+    <ConfigView v-else :key="screen" :view="screen" :page="page" />
   </div>
   <CommandPalette />
   <CommandKeys />
@@ -11,10 +11,10 @@
 </template>
 
 <script setup lang="ts">
-// The app once the backend has answered: the vehicle and parameter stores over the backend client, the screen shown (Flight Data
-// or Setup, switched by the `nav.*` commands from the connection bar), the registry with the catalogue, the host
-// the command parts share (the recent list kept in this window's storage, the default key bindings), the questions the
-// registry asks (a confirmation, an asking command's dialog), the toasts, and the screen.
+// The app once the backend has answered: the vehicle and parameter stores over the backend client, the screen shown (Flight Data,
+// Setup or Config, and the page of the last two, switched by the `nav.*` commands from the connection bar and the page trees),
+// the registry with the catalogue, the host the command parts share (the recent list kept in this window's storage, the default
+// key bindings), the questions the registry asks (a confirmation, an asking command's dialog), the toasts, and the screen.
 import type { AppInfo } from '@flight-deck/contract'
 import { type Command, CommandRegistry, defaultBindings, effectiveBindings } from '@flight-deck/commands'
 import { ToastHost, useToasts } from '@flight-deck/design'
@@ -57,7 +57,8 @@ const [vehicle, params] = storesOf()
 provide(VEHICLE, vehicle)
 provide(PARAMS, params)
 const screen = ref<Screen>('flight')
-const context: FlightContext = { vehicle, params, screen, toasts: useToasts(), say }
+const page = ref<string | null>(null)
+const context: FlightContext = { vehicle, params, screen, page, toasts: useToasts(), say }
 const dialogs = createCommandDialogs<FlightContext>({ prefill: prefillOf })
 const registry = new CommandRegistry<FlightContext>({ context: () => context, confirm: dialogs.confirm, ask: dialogs.ask })
 const palette = createPaletteState()

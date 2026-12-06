@@ -2,6 +2,7 @@
   <header class="connection-bar">
     <nav class="screens" :aria-label="t('app.screens')">
       <CommandButton command="nav.flight" look="plain" icon-position="left" />
+      <CommandButton command="nav.setup" look="plain" icon-position="left" />
       <CommandButton command="nav.config" look="plain" icon-position="left" />
     </nav>
     <span class="link" :class="link.kind" data-testid="link-state" role="status">{{ t(linkKey(link), linkParams(link)) }}</span>

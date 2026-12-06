@@ -177,7 +177,7 @@ As in the NetBeans plan: keep MP's **information architecture**, not its pixels.
 | Data, Plan, Setup, Config, Simulation, Help | Top-level routes, the same order and names |
 | Flight Data's HUD, tabs and map | A dockview layout with three panels, MP's arrangement as the default, saved per user; any panel can float into its own window (a new `BrowserWindow`, same backend ports) |
 | Flight Planner's map, waypoint grid and side panel | Map panel, virtualised grid panel (the kit's `DataTable`, one column set per `MAV_CMD`), side panel |
-| Setup/Config navigation | Drone Configurator's `SectionNav` with search, MP's page tree as its content |
+| Setup/Config navigation | Two routes, Setup and Config, each a navigation with search (the kit's `SearchNav`) over MP's page tree (`specs/pages.json`: titles, parents, and conditions on the vehicle's type and parameters); a page is `nav.page { page }` |
 | Messages | A panel with filter and copy. Safety alerts stay on the HUD |
 | Calibrations, initial setup, firmware | Step-by-step flows with the kit's safety confirmations |
 | Planner settings, key bindings | A Settings route; Drone Configurator's rebindable keymap and command palette |
@@ -257,7 +257,7 @@ all matching commands.
 - **Vitest** for composables, the kit and the generated forms.
 - **Playwright with Electron** for end-to-end tests: against the simulated autopilot on every PR, and against SITL on
   Linux, macOS and Windows.
-- Per screen, the **organisation checklist** generated from its spec (every group, field and action present, in order).
+- Per screen, the **organisation checklist** generated from its spec (every group, field and action present, in order): `apps/ui/src/config/checklist.test.ts`, one case per page with parameter fields.
 - **Performance budgets** in CI: cold start, screen switch, parameter filter keystroke, 1,000-row table scroll,
   700-item mission, HUD frame time with 4 vehicles at 50 Hz.
 

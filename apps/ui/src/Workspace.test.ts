@@ -138,7 +138,7 @@ it('asks for the target when connecting to a vehicle, prefilled, and connects to
 })
 
 /**
- * The app over a backend whose vehicle has two fence parameters, connected, with Setup open and the parameters downloaded.
+ * The app over a backend whose vehicle has two fence parameters, connected, with Config open and the parameters downloaded.
  *
  * @returns the page and what the backend was asked
  */
@@ -170,10 +170,12 @@ async function setupWithParams() {
   return { wrapper, asked }
 }
 
-it('opens Setup, downloads the parameters, and writes the fence radius from the fence page', async () => {
+it('opens Config, downloads the parameters, and writes the fence radius from the GeoFence page', async () => {
   const { wrapper, asked } = await setupWithParams()
-  expect(wrapper.find('[data-page="ConfigAC_Fence"]').text()).toBe('Geo Fence')
-  await wrapper.find('[data-page="ConfigAC_Fence"]').trigger('click')
+  expect(wrapper.find('[data-nav-item="config.geofence"]').text()).toBe('GeoFence')
+  await wrapper.find('[data-nav-item="config.geofence"]').trigger('click')
+  await flushPromises()
+  expect(wrapper.find('[data-page="config.geofence"]').exists()).toBe(true)
   // Without definitions (this backend has none) the radius is a plain number, held to the page's range.
   expect(wrapper.find('[data-testid="metadata-state"]').text()).toContain('plain numbers')
   const radius = wrapper.find<HTMLInputElement>('[data-param="FENCE_RADIUS"] input')
@@ -185,4 +187,21 @@ it('opens Setup, downloads the parameters, and writes the fence radius from the 
   await flushPromises()
   expect(asked).toEqual([{ method: 'params.set', params: { name: 'FENCE_RADIUS', value: 200 } }])
   expect(wrapper.find('[data-param="FENCE_RADIUS"]').attributes('data-status')).toBe('verified')
+})
+
+it('opens Setup with MP\'s tree, finds a page by searching, and says a page without parameter fields is not here', async () => {
+  const { wrapper } = await setupWithParams()
+  await wrapper.find('[data-command-button="nav.setup"]').trigger('click')
+  await flushPromises()
+  const items = () => wrapper.findAll('[data-nav-item]').map(item => item.attributes('data-nav-item'))
+  expect(items().slice(0, 4)).toEqual([
+    'setup.install-firmware', 'setup.install-firmware-legacy', 'setup.secure', 'setup.mandatory-hardware',
+  ])
+  await wrapper.find('[data-testid="setup-pages"] input').setValue('accel')
+  expect(items()).toEqual(['setup.mandatory-hardware', 'setup.accel-calibration'])
+  await wrapper.find('[data-nav-item="setup.accel-calibration"]').trigger('click')
+  await flushPromises()
+  const shown = wrapper.find('[data-page="setup.accel-calibration"]')
+  expect(shown.text()).toContain('Not here yet')
+  expect(shown.text()).toContain('Accel Calibration (ConfigAccelerometerCalibration)')
 })

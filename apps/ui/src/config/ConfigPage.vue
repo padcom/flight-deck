@@ -12,9 +12,12 @@
       @keep="id => params.settle(id, 'keep')"
       @take="id => params.settle(id, 'take')"
     />
-    <p v-if="page.actions.length > 0" class="actions" data-testid="page-actions">
-      {{ t('setup.notYet', { actions: page.actions.map(a => t(a.label.key)).join(', ') }) }}
-    </p>
+    <div v-if="page.actions.length > 0" class="actions" data-testid="page-actions">
+      <span>{{ t('setup.actionsLabel') }}</span>
+      <ul class="action-list">
+        <li v-for="action in page.actions" :key="action.id" :data-action="action.id">{{ t(action.label.key) }}</li>
+      </ul>
+    </div>
   </section>
 </template>
 
@@ -113,6 +116,15 @@ const rows = computed(() => formRows(props.page, {
   margin: 0;
   font-size: var(--font-size-lg);
   font-weight: 600;
+}
+
+.action-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: 0;
+  margin: var(--space-1) 0 0;
+  list-style: none;
 }
 
 .metadata,

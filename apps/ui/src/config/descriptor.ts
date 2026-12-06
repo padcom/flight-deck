@@ -6,9 +6,9 @@
 // - Controls are walked in order. A Mavlink* control with parameters (MavlinkNumericUpDown, MavlinkComboBox, MavlinkCheckBox: the
 //   only Mavlink* types the specs bind) is a parameter: the first of its `params` that the vehicle has (RTL_ALT_M, else RTL_ALT);
 //   none, and the control is left out. A parameter is shown once per page.
-// - Its label: in a TableLayoutPanel the Label in column 0 of its row; else the Labels just before a run of parameter controls,
-//   in order (Label, Label, field, field: the first field takes the first Label); else a check box's own text; else none, and
-//   the form says the metadata's description.
+// - Its label: an override's (overrides.ts: `label`, or `labelFrom` another control); else in a TableLayoutPanel the Label in
+//   column 0 of its row; else the Labels just before a run of parameter controls, in order (Label, Label, field, field: the first
+//   field takes the first Label); else a check box's own text; else none, and the form says the metadata's description.
 // - A GroupBox (or Panel) is a section: its text is the heading, given only when the section has a parameter. Other containers
 //   (TableLayoutPanel, FlowLayoutPanel, SplitContainer) only hold their children.
 // - Its range: that of the setup call for the chosen parameter, in the unit shown (stored = shown × scale), where it says one
@@ -78,6 +78,10 @@ export interface SpecControl {
   setup?: SpecSetup[]
   /** The controls in it. */
   children?: SpecControl[]
+  /** Words in place of its own (a spec override, overrides.ts): a field's label, a group's heading, a button's text. */
+  label?: string
+  /** The control whose text is a field's label (a spec override). */
+  labelFrom?: string
 }
 
 /** A screen spec. */
@@ -147,6 +151,7 @@ interface Walk {
   screen: string
   has: (name: string) => boolean
   seen: Set<string>
+  byName: ReadonlyMap<string, SpecControl>
 }
 
 /** The containers that are sections. */
@@ -159,12 +164,20 @@ const BUTTONS = new Set(['MyButton', 'Button'])
 const UNIT_SCALE = /^\(float\)CurrentState\.from(?:Dist|Speed)DisplayUnit\((?<scale>\d+(?:\.\d+)?)\)$/u
 
 /**
- * A control's text, trimmed.
+ * A control's words: an override's, else its text.
  *
  * @param control the control
- * @returns the text ('' for none)
+ * @returns the words ('' for none)
  */
-const textOf = (control: SpecControl | undefined): string => control?.text?.trim() ?? ''
+const ownWords = (control: SpecControl): string => control.label ?? control.text ?? ''
+
+/**
+ * A control's words, trimmed.
+ *
+ * @param control the control
+ * @returns the words ('' for none)
+ */
+const textOf = (control: SpecControl | undefined): string => (control === undefined ? '' : ownWords(control).trim())
 
 /**
  * The words of a control.
@@ -355,6 +368,14 @@ function scaledRange(call: SpecSetup): ParamItem['range'] {
 }
 
 /**
+ * A control's own range (the designer's, or an override's), stored.
+ *
+ * @param control the control
+ * @returns the range, if any
+ */
+const designerRange = (control: SpecControl): ParamItem['range'] => storedRange(control.range, control.range?.scale ?? 1)
+
+/**
  * The range of a parameter, from the setup call that names it (or the control's own, without one).
  *
  * @param control the control
@@ -364,7 +385,7 @@ function scaledRange(call: SpecSetup): ParamItem['range'] {
 function rangeOf(control: SpecControl, name: string): ParamItem['range'] {
   const call = callOf(control, name)
   if (call === undefined) {
-    return control.setup === undefined ? storedRange(control.range, 1) : undefined
+    return control.setup === undefined ? designerRange(control) : undefined
   }
 
   return scaledRange(call)
@@ -403,6 +424,35 @@ function chosenParam(walk: Walk, control: SpecControl): string | undefined {
 }
 
 /**
+ * A field's label as an override gives it: its own words, or another control's.
+ *
+ * @param walk the walk
+ * @param control the control
+ * @returns the words, or undefined without an override
+ */
+function overriddenLabel(walk: Walk, control: SpecControl): Words | undefined {
+  if (control.label !== undefined) {
+    return wordsOf(walk, control)
+  }
+
+  return control.labelFrom === undefined ? undefined : wordsOf(walk, walk.byName.get(control.labelFrom))
+}
+
+/**
+ * A field's label: an override's, else the Label that names it, else a check box's own words.
+ *
+ * @param walk the walk
+ * @param control the control
+ * @param label the Label that names it, if any
+ * @returns the words, if any
+ */
+function fieldLabel(walk: Walk, control: SpecControl, label: SpecControl | undefined): Words | undefined {
+  const own = isCheckBox(control) ? wordsOf(walk, control) : undefined
+
+  return overriddenLabel(walk, control) ?? wordsOf(walk, label) ?? own
+}
+
+/**
  * A parameter control as an item.
  *
  * @param walk the walk
@@ -415,9 +465,8 @@ function paramItem(walk: Walk, control: SpecControl, label: SpecControl | undefi
   if (name === undefined) {
     return []
   }
-  const own = isCheckBox(control) ? wordsOf(walk, control) : undefined
   const optional = compact<Pick<ParamItem, 'label' | 'range' | 'values'>>({
-    label: wordsOf(walk, label) ?? own, range: rangeOf(control, name), values: checkValuesOf(control, name),
+    label: fieldLabel(walk, control, label), range: rangeOf(control, name), values: checkValuesOf(control, name),
   })
 
   return [{ kind: 'param', id: name, control: control.name, ...optional }]
@@ -490,6 +539,18 @@ function actionsOf(walk: Walk, controls: readonly SpecControl[]): PageAction[] {
 }
 
 /**
+ * Every control of a spec, at any depth, by name.
+ *
+ * @param controls the controls at the top
+ * @returns them by name
+ */
+export function controlsByName(controls: readonly SpecControl[]): Map<string, SpecControl> {
+  const all = (list: readonly SpecControl[]): SpecControl[] => list.flatMap(c => [c, ...all(c.children ?? [])])
+
+  return new Map(all(controls).map(c => [c.name, c]))
+}
+
+/**
  * A screen spec as a page for a vehicle.
  *
  * @param spec the spec
@@ -497,7 +558,7 @@ function actionsOf(walk: Walk, controls: readonly SpecControl[]): PageAction[] {
  * @returns the page
  */
 export function describePage(spec: ScreenSpec, has: (name: string) => boolean): PageDescriptor {
-  const walk: Walk = { screen: spec.name, has, seen: new Set() }
+  const walk: Walk = { screen: spec.name, has, seen: new Set(), byName: controlsByName(spec.controls) }
 
   return { screen: spec.name, items: itemsOf(walk, spec.controls), actions: actionsOf(walk, spec.controls) }
 }

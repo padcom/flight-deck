@@ -1,8 +1,10 @@
-// The generator of the specs' words: every text a page can use, as `config.<Screen>.<control>` in i18n/locales/config.en.json.
-// The file is this test's snapshot: after a spec changes, `pnpm vitest run -u apps/ui/src/config/messages.test.ts` writes it
-// again.
+// The generator of the specs' words: every text a page can use, as `config.<Screen>.<control>` in i18n/locales/config.en.json,
+// and the pages' titles (specs/pages.json) as `page.<view>.<words>` in i18n/locales/pages.en.json. The files are this test's
+// snapshots: after a spec, an override or the page tree changes, `pnpm vitest run -u apps/ui/src/config/messages.test.ts` writes
+// them again.
 import { expect, it } from 'vitest'
 import { messagesOf } from './descriptor'
+import { PAGES } from './pages'
 import { SPECS } from './specs'
 
 /** The characters vue-i18n's message syntax gives a meaning (and the markup a strict catalogue refuses). */
@@ -37,6 +39,15 @@ function nested(flat: Record<string, string>): Record<string, Record<string, Rec
 it('keeps the specs\' words in the en catalogue, under config.<Screen>.<control>', async () => {
   const flat = Object.assign({}, ...SPECS.map(spec => messagesOf(spec))) as Record<string, string>
   await expect(`${JSON.stringify(nested(flat), null, 2)}\n`).toMatchFileSnapshot('../i18n/locales/config.en.json')
+})
+
+it('keeps the pages\' titles in the en catalogue, under page.<view>.<words>', async () => {
+  const views: Record<string, Record<string, string>> = {}
+  for (const page of PAGES) {
+    const [view = '', words = ''] = page.id.split('.')
+    views[view] = { ...views[view], [words]: literal(page.title) }
+  }
+  await expect(`${JSON.stringify({ page: views }, null, 2)}\n`).toMatchFileSnapshot('../i18n/locales/pages.en.json')
 })
 
 it('makes a literal of the characters vue-i18n gives a meaning', () => {

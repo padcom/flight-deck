@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { prefillOf } from './index'
 import { testContext, testRegistry } from './testing'
 
-it('registers every user action of Flight Data and Setup', () => {
+it('registers every user action of Flight Data, Setup and Config', () => {
   const ids = testRegistry(testContext()).registry.list().map(c => c.id)
   expect(ids.toSorted()).toEqual([
     'app.palette',
@@ -13,6 +13,8 @@ it('registers every user action of Flight Data and Setup', () => {
     'link.disconnect',
     'nav.config',
     'nav.flight',
+    'nav.page',
+    'nav.setup',
     'params.download',
     'params.write',
     'vehicle.arm',

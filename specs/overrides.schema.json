@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Screen spec overrides",
+  "description": "Hand edits of a screen spec (specs/config/<screen>.json) that survive re-extraction: kept apart from the spec, applied by the UI when it reads the specs (apps/ui/src/config/overrides.ts). See specs/README.md.",
+  "type": "object",
+  "required": ["$schema", "screen", "controls"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "screen": { "description": "The spec's name; the file is specs/overrides/<screen>.json.", "type": "string" },
+    "why": { "description": "What the overrides fix, and where in MP the words come from.", "type": "string" },
+    "controls": {
+      "description": "Patches by control name. A name the spec does not have is an error.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/patch" }
+    }
+  },
+  "$defs": {
+    "patch": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "label": { "description": "The words shown for it: a field's label, a group's heading, a button's text (a new message config.<screen>.<control>).", "type": "string" },
+        "labelFrom": { "description": "A field's label is the text of this other control of the screen (a Label MP draws beside it), with that control's message.", "type": "string" },
+        "params": { "description": "Replaces its parameters (every alternative, first wins). Its setup calls' ranges no longer apply: the range is `range`'s, else the metadata's.", "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "range": {
+          "description": "Replaces its range (shown = stored / scale); the setup calls' ranges no longer apply.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "increment": { "type": "number" },
+            "scale": { "type": "number" }
+          }
+        },
+        "hidden": { "description": "Left out of the page, with everything in it.", "const": true }
+      }
+    }
+  }
+}

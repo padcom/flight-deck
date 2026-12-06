@@ -47,6 +47,10 @@ export { default as ProgressBar } from './components/surfaces/ProgressBar.vue'
 
 export { default as SectionLabel } from './components/surfaces/SectionLabel.vue'
 
+export { default as SearchNav } from './components/surfaces/SearchNav.vue'
+
+export { type NavNode, type NavRow, navRows } from './lib/navTree'
+
 export { default as SectionNav } from './components/surfaces/SectionNav.vue'
 
 export { default as SplitPane } from './components/surfaces/SplitPane.vue'
@@ -118,7 +122,7 @@ export { type EnumOption, moved, nameOf } from './lib/enumField'
 
 export { isPlainKey } from './lib/keys'
 
-export { type MenuItem, rowsPerPage } from './lib/menuKeys'
+export { type MenuItem, edge, rowsPerPage, step } from './lib/menuKeys'
 
 export { type Point, belowLeftOf, placed } from './lib/contextPlace'
 
