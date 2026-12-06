@@ -1,0 +1,133 @@
+// RTCM 3 corrections of a GPS base station: finding the messages in a byte stream (0xD3, ten bits of length, the message, a CRC),
+// and cutting them into GPS_RTCM_DATA messages (at most four of 180 bytes each).
+import { GpsRtcmData } from '@flight-deck/mavlink'
+
+/** The first byte of a message. */
+const PREAMBLE = 0xD3
+/** The bytes before a message's own (the preamble and its length), and the CRC's after. */
+const HEAD = 3
+const TAIL = 3
+/** The bytes a GPS_RTCM_DATA takes. */
+const PART = 180
+/** The most of them for one message. */
+const MOST_PARTS = 4
+
+/**
+ * The CRC of RTCM 3 (CRC-24Q).
+ *
+ * @param bytes the bytes
+ * @returns the CRC
+ */
+export function crc24q(bytes: Uint8Array): number {
+  let crc = 0
+
+  for (const byte of bytes) {
+    crc ^= byte << 16
+
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc << 1) ^ ((crc & 0x80_00_00) === 0 ? 0 : 0x1_86_4C_FB)
+    }
+  }
+
+  return crc & 0xFF_FF_FF
+}
+
+/**
+ * The number of a whole message's kind (1005, 1077, …).
+ *
+ * @param frame the message, whole
+ * @returns its number
+ */
+export function rtcmKind(frame: Uint8Array): number {
+  return (frame[3]! << 4) | (frame[4]! >> 4)
+}
+
+/**
+ * Whether a frame's CRC is right.
+ *
+ * @param frame the frame, whole
+ * @returns true when it is
+ */
+function sound(frame: Uint8Array): boolean {
+  const at = frame.length - TAIL
+
+  return crc24q(frame.subarray(0, at)) === ((frame[at]! << 16) | (frame[at + 1]! << 8) | frame[at + 2]!)
+}
+
+/** Finds the messages in a stream. */
+export class RtcmSplitter {
+  private bytes = new Uint8Array(0)
+
+  /**
+   * Takes bytes.
+   *
+   * @param chunk the bytes
+   * @returns the whole messages they end, CRC checked
+   */
+  push(chunk: Uint8Array): Uint8Array[] {
+    this.bytes = Uint8Array.from([...this.bytes, ...chunk])
+    const found: Uint8Array[] = []
+
+    for (let length = this.next(); length > 0; length = this.next()) {
+      found.push(...this.take(length))
+    }
+
+    return found
+  }
+
+  /**
+   * The length of the frame the bytes begin with, after dropping those before it.
+   *
+   * @returns the length, or 0 when it is not all there
+   */
+  private next(): number {
+    // The six bits before the length are zero: another byte after the preamble means it is none.
+    const start = this.bytes.findIndex((byte, i) => byte === PREAMBLE && ((this.bytes[i + 1] ?? 0) & 0xFC) === 0)
+    this.bytes = start === -1 ? new Uint8Array(0) : this.bytes.slice(start)
+
+    if (this.bytes.length < HEAD) {
+      return 0
+    }
+    const length = HEAD + (((this.bytes[1]! & 3) << 8) | this.bytes[2]!) + TAIL
+
+    return this.bytes.length < length ? 0 : length
+  }
+
+  /**
+   * Takes a frame off, or only its first byte when it is none.
+   *
+   * @param length its length
+   * @returns the frame, or none
+   */
+  private take(length: number): Uint8Array[] {
+    const frame = this.bytes.slice(0, length)
+    const good = sound(frame) && length >= HEAD + 2 + TAIL
+    this.bytes = this.bytes.slice(good ? length : 1)
+
+    return good ? [frame] : []
+  }
+}
+
+/**
+ * A message as GPS_RTCM_DATA. One whose last part would be full gets an empty one after, or the vehicle would wait for the rest.
+ *
+ * @param frame the message
+ * @param sequence the number of the message (0 to 31)
+ * @returns the parts; none for a message that is too long
+ */
+export function rtcmParts(frame: Uint8Array, sequence: number): GpsRtcmData[] {
+  const split = frame.length > PART
+  const count = split ? Math.min(Math.floor(frame.length / PART) + 1, MOST_PARTS) : 1
+  if (frame.length > PART * MOST_PARTS) {
+    return []
+  }
+
+  return Array.from({ length: count }, (_, i) => {
+    const data = frame.subarray(i * PART, (i + 1) * PART)
+    const flags = (split ? 1 : 0) | (i << 1) | ((sequence & 31) << 3)
+
+    return Object.assign(new GpsRtcmData(), {
+      flags, len: data.length, data: [...data, ...Array.from({ length: PART - data.length }, () => 0)],
+    })
+  })
+}

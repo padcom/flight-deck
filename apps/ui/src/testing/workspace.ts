@@ -41,7 +41,7 @@ const IDLE: Pick<Handlers<Requests>,
 
 /** The calibrations' requests. */
 type CalibrationRequests = 'vehicle.reboot' | 'motor.test' | 'motor.stop' | Extract<keyof Requests,
-  `cal.${string}` | `mission.${string}` | `firmware.${string}` | `sik.${string}`>
+  `cal.${string}` | `mission.${string}` | `firmware.${string}`>
 
 /**
  * The calibrations of a backend where none runs, and whose commands are noted and done.
@@ -69,11 +69,36 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
     'firmware.flash': ok('firmware.flash'),
     'firmware.cancel': ok('firmware.cancel'),
     'firmware.state': () => ({ phase: 'idle', progress: 0, erased: false }),
+    'cal.compassmot.start': ok('cal.compassmot.start'),
+    'cal.compassmot.stop': ok('cal.compassmot.stop'),
+    'cal.compassmot.state': () => ({ phase: 'idle', samples: [], compensation: null }),
+    'mission.read': () => ({ ok: true, items: [] }),
+    'mission.write': ok('mission.write'),
+  }
+}
+
+/** The requests of Setup's tools. */
+type ToolRequests = Extract<keyof Requests, `${'sik' | 'rtk' | 'terminal' | 'bluetooth'}.${string}`>
+
+/**
+ * The tools of a backend where none runs, and whose commands are noted and done.
+ *
+ * @param ok what notes a command and answers it done
+ * @returns the handlers
+ */
+function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers<Requests>, ToolRequests> {
+  return {
+    'rtk.start': ok('rtk.start'),
+    'rtk.stop': ok('rtk.stop'),
+    'rtk.state': () => ({ phase: 'off', bytes: 0, dropped: 0, messages: {} }),
+    'terminal.open': ok('terminal.open'),
+    'terminal.close': ok('terminal.close'),
+    'terminal.write': ok('terminal.write'),
+    'terminal.state': () => ({ path: null }),
+    'bluetooth.setup': ok('bluetooth.setup'),
     'sik.load': () => ({ ok: false, reasonKey: 'sik.reason.noRadio' }),
     'sik.save': ok('sik.save'),
     'sik.reset': ok('sik.reset'),
-    'mission.read': () => ({ ok: true, items: [] }),
-    'mission.write': ok('mission.write'),
   }
 }
 
@@ -104,6 +129,7 @@ export function setup(overrides: Partial<Handlers<Requests>> = {}) {
     'vehicle.setMode': ok('vehicle.setMode'),
     'vehicle.takeoff': ok('vehicle.takeoff'),
     ...calibrationHandlers(ok),
+    ...toolHandlers(ok),
     ...IDLE,
     ...overrides,
   })

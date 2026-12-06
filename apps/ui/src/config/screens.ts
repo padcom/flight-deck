@@ -3,6 +3,8 @@
 // (specs/config), or says it is not here yet.
 import type { Component } from 'vue'
 import AccelCalibrationPage from './AccelCalibrationPage.vue'
+import BluetoothPage from './BluetoothPage.vue'
+import CompassMotPage from './CompassMotPage.vue'
 import CompassPage from './CompassPage.vue'
 import FirmwarePage from './FirmwarePage.vue'
 import FlightModesPage from './FlightModesPage.vue'
@@ -13,7 +15,9 @@ import InitialTunePage from './InitialTunePage.vue'
 import MotorTestPage from './MotorTestPage.vue'
 import ParamTablePage from './ParamTablePage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
+import RtkPage from './RtkPage.vue'
 import SikPage from './SikPage.vue'
+import TerminalPage from './TerminalPage.vue'
 
 /** A page's own screen: the component, and the props it takes besides its title. */
 export interface PageScreen {
@@ -42,6 +46,10 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.serial-ports': { component: ParamTablePage, props: { table: 'serial' } },
   'setup.initial-tune-parameters': { component: InitialTunePage },
   'setup.motor-test': { component: MotorTestPage },
+  'setup.rtk-gps-inject': { component: RtkPage, always: true },
+  'setup.compass-motor-calib': { component: CompassMotPage, always: true },
+  'setup.bluetooth-setup': { component: BluetoothPage, always: true },
+  'setup.terminal': { component: TerminalPage, always: true },
   'setup.sik-radio': { component: SikPage, always: true },
   'setup.hw-id': { component: HwIdPage },
   'config.full-parameter-list': { component: FullParamsPage, always: true },

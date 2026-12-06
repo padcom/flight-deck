@@ -7,6 +7,7 @@ import { testContext, testRegistry } from './testing'
 /** Every command of the app. */
 const IDS = [
   'app.palette',
+  'bluetooth.setup',
   'firmware.cancel',
   'firmware.file',
   'firmware.find',
@@ -52,10 +53,15 @@ const IDS = [
   'quick.set',
   'quick.size',
   'quick.size.ask',
+  'rtk.start',
+  'rtk.stop',
   'sik.copy',
   'sik.load',
   'sik.reset',
   'sik.save',
+  'terminal.close',
+  'terminal.open',
+  'terminal.send',
   'vehicle.arm',
   'vehicle.disarm',
   'vehicle.mode',

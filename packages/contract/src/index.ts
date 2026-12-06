@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 14
+export const CONTRACT_VERSION = 15
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -118,6 +118,56 @@ export interface SikSave extends ToolPort {
   local: SikSettings
   /** For the one it talks to. */
   remote: SikSettings
+}
+
+/** Where RTK corrections come from. `sendPosition`: the caster is told where the vehicle is (some need it). */
+export type RtkSource
+  = | ({ kind: 'serial' } & ToolPort)
+    | { kind: 'tcp', host: string, port: number }
+    | { kind: 'ntrip', host: string, port: number, mount: string, user: string, password: string, sendPosition: boolean }
+
+/** How the RTK corrections go: `opening` also while a source that ended is waited for (why it ended is the reason). */
+export interface RtkState {
+  /** Where it is. */
+  phase: 'off' | 'opening' | 'on' | 'failed'
+  /** The bytes received. */
+  bytes: number
+  /** The messages too long to be sent. */
+  dropped: number
+  /** How many messages came, by RTCM kind. */
+  messages: Record<string, number>
+  /** Why it failed or ended, as a message key. */
+  reasonKey?: string | undefined
+  /** The reason's parameters. */
+  reasonParams?: Record<string, string | number>
+}
+
+/** The compass/motor calibration: what was measured, and the compensation it comes to. */
+export interface CompassMotState {
+  /** Where it is. */
+  phase: 'idle' | 'starting' | 'running' | 'stopping' | 'done'
+  /** The measurements: the throttle (%), the current (A) and the interference (% of the Earth's field). */
+  samples: { throttle: number, current: number, interference: number }[]
+  /** The compensation (x, y, z). */
+  compensation: [number, number, number] | null
+}
+
+/** The terminal: the port it has open, or null. */
+export interface TerminalState {
+  /** The port. */
+  path: string | null
+}
+
+/** A Bluetooth module's settings. */
+export interface BluetoothSetup {
+  /** The port it is on. */
+  path: string
+  /** Its new name. */
+  name: string
+  /** Its new PIN. */
+  pin: string
+  /** Its new baud rate. */
+  moduleBaud: number
 }
 
 /** A message from the vehicle (STATUSTEXT), whole. */
@@ -442,6 +492,31 @@ export interface Requests {
   'firmware.cancel': { params: undefined, result: ControlOutcome }
   /** Where the writing of a firmware is. */
   'firmware.state': { params: undefined, result: FirmwareState }
+  /** Sends a base station's corrections to the vehicle until `rtk.stop`; how it goes comes as `rtk.state` events. */
+  'rtk.start': { params: RtkSource, result: ControlOutcome }
+  /** Stops sending them. */
+  'rtk.stop': { params: undefined, result: ControlOutcome }
+  /** How they go. */
+  'rtk.state': { params: undefined, result: RtkState }
+  /**
+   * Starts the compass/motor calibration. The vehicle arms its motors, and the throttle stick drives them, until it is stopped;
+   * it is stopped by itself after three minutes, and when the link is closed.
+   */
+  'cal.compassmot.start': { params: undefined, result: ControlOutcome }
+  /** Stops it: the vehicle keeps the result and disarms. */
+  'cal.compassmot.stop': { params: undefined, result: ControlOutcome }
+  /** The compass/motor calibration as it is now. */
+  'cal.compassmot.state': { params: undefined, result: CompassMotState }
+  /** Opens a serial port as a terminal; what the device says comes as `terminal.data` events. */
+  'terminal.open': { params: ToolPort, result: ControlOutcome }
+  /** Closes it. */
+  'terminal.close': { params: undefined, result: ControlOutcome }
+  /** Writes text to the device. */
+  'terminal.write': { params: { text: string }, result: ControlOutcome }
+  /** The terminal as it is now. */
+  'terminal.state': { params: undefined, result: TerminalState }
+  /** Sets up a Bluetooth module (HC-05 or HC-06) on a serial port. Takes up to half a minute. */
+  'bluetooth.setup': { params: BluetoothSetup, result: ControlOutcome }
   /** Reads the settings of the SiK radio on a port and of the one it talks to. Takes several seconds. */
   'sik.load': { params: ToolPort, result: SikResult }
   /** Writes settings to them, which restart; nothing is kept unless every one is taken. Refused while armed. */
@@ -489,8 +564,16 @@ export interface Events {
   'cal.accel': AccelCalState
   /** The compass calibration changed (progress included). */
   'cal.compass': CompassCalState
+  /** The compass/motor calibration changed. */
+  'cal.compassmot': CompassMotState
   /** The writing of a firmware went on. */
   'firmware.state': FirmwareState
+  /** The RTK corrections went on. */
+  'rtk.state': RtkState
+  /** The terminal was opened or closed. */
+  'terminal.state': TerminalState
+  /** The device at the terminal said something. */
+  'terminal.data': { text: string }
   /** A mission's read or write went on. */
   'mission.progress': MissionProgress
   /** The selected vehicle's parameter list changed state (progress included); another selected says nothing here. */

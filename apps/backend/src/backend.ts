@@ -4,7 +4,7 @@ import {
 } from '@flight-deck/contract'
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
-import { type SerialPortClass, listPorts, openSerial } from '@flight-deck/transports'
+import { type SerialPortClass, TcpStream, connect, listPorts, openSerial } from '@flight-deck/transports'
 import { AccelCalKind, type MissionOptions } from '@flight-deck/vehicle'
 import { type CalibrationOptions, Calibrations } from './calibration'
 import { Firmware, type FirmwareParts } from './firmware'
@@ -13,9 +13,12 @@ import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
 import { type LinkListener, type LinkOptions, VehicleLink } from './link'
 import { Missions } from './missions'
 import { Motors } from './motors'
+import { CompassMot } from './compassMot'
+import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
+import { Rtk } from './rtk'
 import { Sik } from './sik'
 import type { SikWaits } from './sikTalk'
 import { simOpener } from './sim'
@@ -70,10 +73,14 @@ type CalibrationHandlers = Pick<VehicleHandlers,
  *
  * @param cal the calibrations
  * @param motors the motor tests
+ * @param mot the compass/motor calibration
  * @returns the handlers
  */
-function calibrationHandlers(cal: Calibrations, motors: Motors): CalibrationHandlers {
+function calibrationHandlers(cal: Calibrations, motors: Motors, mot: CompassMot): CalibrationHandlers {
   return {
+    'cal.compassmot.start': () => mot.start(),
+    'cal.compassmot.stop': () => mot.stop(),
+    'cal.compassmot.state': () => mot.state(),
     'vehicle.reboot': () => cal.reboot(),
     'motor.test': spin => motors.test(spin),
     'motor.stop': () => motors.stop(),
@@ -145,25 +152,71 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
   })
 }
 
+/** The requests of the tools that open a serial port of their own. */
+type ToolRequests = Extract<keyof VehicleHandlers, `${'sik' | 'rtk' | 'terminal' | 'bluetooth'}.${string}`>
+
+/** Their handlers. */
+type ToolHandlers = Pick<VehicleHandlers, ToolRequests>
+
+/**
+ * The handlers of the terminal.
+ *
+ * @param ports opens its port
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function terminalHandlers(
+  ports: ToolPorts,
+  events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `terminal.${string}` & keyof VehicleHandlers> {
+  const terminal = new Terminal(ports, {
+    state: state => events.server?.emit('terminal.state', state), data: text => events.server?.emit('terminal.data', { text }),
+  })
+
+  return {
+    'terminal.open': port => terminal.open(port),
+    'terminal.close': () => terminal.close(),
+    'terminal.write': ({ text }) => terminal.write(text),
+    'terminal.state': () => terminal.state(),
+  }
+}
+
 /**
  * The handlers of the tools that open a serial port of their own.
  *
  * @param link the link
  * @param firmware the flasher, which holds the ports off
  * @param parts what the backend is built with
+ * @param events where the server will be
+ * @param events.server the server, once made
  * @returns the handlers
  */
 function toolHandlers(
   link: VehicleLink,
   firmware: Firmware,
   parts: BackendParts,
-): Pick<VehicleHandlers, `sik.${string}` & keyof VehicleHandlers> {
+  events: { server: Server<Requests, Events> | null },
+): ToolHandlers {
   const ports = new ToolPorts({
     link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openSerial(path, baud, parts.serialPort),
   })
   const sik = new Sik(ports, () => link.vehicle(), parts.sik)
+  const bluetooth = new Bluetooth(ports)
+  const rtk = new Rtk({
+    ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('rtk.state', state),
+    connect: async (host, port) => new TcpStream(await connect(port, host)),
+    send: async message => {
+      await link.connection()?.conn.send(message)
+    },
+  })
 
   return {
+    ...terminalHandlers(ports, events),
+    'rtk.start': source => rtk.start(source),
+    'rtk.stop': () => rtk.stop(),
+    'rtk.state': () => rtk.state(),
+    'bluetooth.setup': setup => bluetooth.setUp(setup),
     'sik.load': port => sik.load(port),
     'sik.save': save => sik.save(save),
     'sik.reset': what => sik.reset(what),
@@ -208,7 +261,7 @@ function vehicleHandlers(
   source: MetadataSource,
   ports?: () => Promise<SerialPortInfo[]>,
 ): Omit<VehicleHandlers,
-  keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}` | `sik.${string}`> {
+  keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}` | ToolRequests> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
     'link.disconnect': () => link.disconnect(),
@@ -291,9 +344,11 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const handlers = {
     ...firmwareHandlers(firmware, link),
     ...vehicleHandlers(link, source, parts.listPorts),
-    ...calibrationHandlers(cal.calibrations, new Motors(link)),
+    ...calibrationHandlers(
+      cal.calibrations, new Motors(link), new CompassMot(link, state => events.server?.emit('cal.compassmot', state)),
+    ),
     ...missionHandlers(missions),
-    ...toolHandlers(link, firmware, parts),
+    ...toolHandlers(link, firmware, parts, events),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 

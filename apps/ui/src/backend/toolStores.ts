@@ -1,0 +1,214 @@
+// The stores of Setup's smaller tools: the RTK corrections, the compass/motor calibration, the terminal and the Bluetooth module.
+import type {
+  BluetoothSetup, CompassMotState, ControlOutcome, RtkSource, RtkState, TerminalState, ToolPort,
+} from '@flight-deck/contract'
+import { type ShallowRef, shallowRef } from 'vue'
+import type { BackendClient } from './client'
+
+/** What the stores need of the backend client. */
+export type ToolClient = Pick<BackendClient, 'request' | 'on'>
+
+/** Where the corrections come from, as it is typed: the fields of every kind. */
+export interface RtkForm {
+  /** The kind of source. */
+  kind: RtkSource['kind']
+  /** The serial port. */
+  serial: ToolPort
+  /** The computer or caster. */
+  host: string
+  /** Its port. */
+  port: number
+  /** The caster's stream. */
+  mount: string
+  /** The user's name there. */
+  user: string
+  /** The password: kept only while the app runs. */
+  password: string
+  /** Whether the caster is told where the vehicle is. */
+  sendPosition: boolean
+}
+
+/** The RTK corrections. */
+export interface RtkStore {
+  /** Where they come from. */
+  form: ShallowRef<RtkForm>
+  /** How they go. */
+  state: ShallowRef<RtkState>
+  /** Starts them. */
+  start(): Promise<ControlOutcome>
+  /** Stops them. */
+  stop(): Promise<ControlOutcome>
+}
+
+/** The compass/motor calibration. */
+export interface CompassMotStore {
+  /** How it goes. */
+  state: ShallowRef<CompassMotState>
+  /** Starts it. */
+  start(): Promise<ControlOutcome>
+  /** Stops it. */
+  stop(): Promise<ControlOutcome>
+}
+
+/** The terminal. */
+export interface TerminalStore {
+  /** Its port. */
+  port: ShallowRef<ToolPort>
+  /** Whether it is open. */
+  state: ShallowRef<TerminalState>
+  /** What the device said. */
+  text: ShallowRef<string>
+  /** Opens it. */
+  open(): Promise<ControlOutcome>
+  /** Closes it. */
+  close(): Promise<ControlOutcome>
+  /** Sends a line. */
+  send(line: string): Promise<ControlOutcome>
+}
+
+/** The Bluetooth module's setup. */
+export interface BluetoothStore {
+  /** What it is to be. */
+  setup: ShallowRef<BluetoothSetup>
+  /** Whether it is being set up. */
+  busy: ShallowRef<boolean>
+  /** Sets it up. */
+  save(): Promise<ControlOutcome>
+}
+
+/** The most of the terminal's text that is kept. */
+const MOST_TEXT = 100_000
+
+/**
+ * The source over the network.
+ *
+ * @param form what was typed
+ * @returns the source; null when something is missing
+ */
+function networkSource(form: RtkForm): RtkSource | null {
+  const { port, user, password, sendPosition } = form
+  const [host, mount] = [form.host.trim(), form.mount.trim()]
+  if (host === '') {
+    return null
+  }
+  if (form.kind === 'tcp') {
+    return { kind: 'tcp', host, port }
+  }
+
+  return mount === '' ? null : { kind: 'ntrip', host, port, mount, user, password, sendPosition }
+}
+
+/**
+ * Where the corrections come from.
+ *
+ * @param form what was typed
+ * @returns the source; null when something is missing
+ */
+export function rtkSource(form: RtkForm): RtkSource | null {
+  if (form.kind !== 'serial') {
+    return networkSource(form)
+  }
+
+  return form.serial.path === '' ? null : { kind: 'serial', ...form.serial }
+}
+
+/**
+ * The RTK corrections over a backend client.
+ *
+ * @param client the client
+ * @param offs takes what stops following it
+ * @returns the store
+ */
+export function createRtkStore(client: ToolClient, offs: (() => void)[]): RtkStore {
+  const form = shallowRef<RtkForm>({
+    kind: 'serial', serial: { path: '', baud: 115_200 }, host: '', port: 2101, mount: '', user: '', password: '',
+    sendPosition: false,
+  })
+  const state = shallowRef<RtkState>({ phase: 'off', bytes: 0, dropped: 0, messages: {} })
+  offs.push(client.on('rtk.state', now => {
+    state.value = now
+  }))
+
+  return {
+    form,
+    state,
+    start: () => {
+      const source = rtkSource(form.value)
+
+      return source === null
+        ? Promise.resolve({ ok: false, reasonKey: 'rtk.reason.missing' })
+        : client.request('rtk.start', source)
+    },
+    stop: () => client.request('rtk.stop'),
+  }
+}
+
+/**
+ * The compass/motor calibration over a backend client.
+ *
+ * @param client the client
+ * @param offs takes what stops following it
+ * @returns the store
+ */
+export function createCompassMotStore(client: ToolClient, offs: (() => void)[]): CompassMotStore {
+  const state = shallowRef<CompassMotState>({ phase: 'idle', samples: [], compensation: null })
+  offs.push(client.on('cal.compassmot', now => {
+    state.value = now
+  }))
+
+  return {
+    state, start: () => client.request('cal.compassmot.start'), stop: () => client.request('cal.compassmot.stop'),
+  }
+}
+
+/**
+ * The terminal over a backend client.
+ *
+ * @param client the client
+ * @param offs takes what stops following it
+ * @returns the store
+ */
+export function createTerminalStore(client: ToolClient, offs: (() => void)[]): TerminalStore {
+  const port = shallowRef<ToolPort>({ path: '', baud: 115_200 })
+  const state = shallowRef<TerminalState>({ path: null })
+  const text = shallowRef('')
+  offs.push(client.on('terminal.state', now => {
+    state.value = now
+  }), client.on('terminal.data', said => {
+    text.value = (text.value + said.text).slice(-MOST_TEXT)
+  }))
+
+  return {
+    port,
+    state,
+    text,
+    open: () => client.request('terminal.open', port.value),
+    close: () => client.request('terminal.close'),
+    send: line => client.request('terminal.write', { text: `${line}\r\n` }),
+  }
+}
+
+/**
+ * The Bluetooth module's setup over a backend client.
+ *
+ * @param client the client
+ * @returns the store
+ */
+export function createBluetoothStore(client: ToolClient): BluetoothStore {
+  const setup = shallowRef<BluetoothSetup>({ path: '', name: 'ArduPilot', pin: '1234', moduleBaud: 57_600 })
+  const busy = shallowRef(false)
+
+  return {
+    setup,
+    busy,
+    save: async () => {
+      busy.value = true
+
+      try {
+        return await client.request('bluetooth.setup', setup.value)
+      } finally {
+        busy.value = false
+      }
+    },
+  }
+}

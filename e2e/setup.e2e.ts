@@ -41,6 +41,10 @@ async function parameterPages(window: Page): Promise<void> {
   await expect(window.locator('[data-param="BATT_CAPACITY"]')).toBeVisible()
   await open(window, 'sik-radio')
   await expect(window.locator('[data-page] [data-command-button="sik.load"]')).toBeVisible()
+  await open(window, 'rtk-gps-inject')
+  await open(window, 'compass-motor-calib')
+  await open(window, 'bluetooth-setup')
+  await open(window, 'terminal')
   await open(window, 'optional-hardware')
   await window.locator('[data-child="setup.motor-test"]').click()
 }

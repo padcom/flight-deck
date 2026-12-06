@@ -150,6 +150,7 @@ onBeforeUnmount(() => {
   calibration.dispose()
   mission.dispose()
   firmware.dispose()
+  tools.dispose()
   frames.dispose()
 })
 </script>

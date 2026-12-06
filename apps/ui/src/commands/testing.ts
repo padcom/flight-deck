@@ -210,7 +210,7 @@ function testFirmware(request: Requester, outcome: TestContext['outcome']): Firm
 function testTools(request: Requester, outcome: TestContext['outcome']): ToolsStore {
   const ask = (method: string, params?: unknown): Promise<unknown> => request(method, () => outcome.value)(params)
 
-  return createToolsStore({ request: ask as Parameters<typeof createToolsStore>[0]['request'] })
+  return createToolsStore({ request: ask as Parameters<typeof createToolsStore>[0]['request'], on: () => () => undefined })
 }
 
 /**

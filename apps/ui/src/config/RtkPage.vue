@@ -1,0 +1,92 @@
+<template>
+  <ToolPage :title="title" screen="ConfigSerialInjectGPS">
+    <p class="note">{{ t('rtk.help') }}</p>
+    <label class="field">
+      <span>{{ t('rtk.source') }}</span>
+      <Select
+        :model-value="form.kind" :options="kinds" :disabled="running" data-testid="rtk-kind"
+        @update:model-value="kind => edit({ kind: kind as RtkForm['kind'] })"
+      />
+    </label>
+    <PortFields v-if="form.kind === 'serial'" :port="form.serial" :disabled="running" @update:port="serial => edit({ serial })" />
+    <template v-else>
+      <label v-for="name in names" :key="name" class="field">
+        <span>{{ t(`rtk.${name}`) }}</span>
+        <TextInput
+          :model-value="form[name]" :type="name === 'password' ? 'password' : 'text'" :disabled="running" :data-rtk="name"
+          @update:model-value="value => edit({ [name]: value })"
+        />
+      </label>
+      <label class="field">
+        <span>{{ t('rtk.port') }}</span>
+        <NumberInput
+          :model-value="form.port" :disabled="running" data-rtk="port"
+          @update:model-value="port => edit({ port: port ?? 0 })"
+        />
+      </label>
+      <template v-if="form.kind === 'ntrip'">
+        <Checkbox
+          :model-value="form.sendPosition" :disabled="running"
+          @update:model-value="sendPosition => edit({ sendPosition })"
+        >
+          {{ t('rtk.sendPosition') }}
+        </Checkbox>
+        <p class="note">{{ t('rtk.plain') }}</p>
+      </template>
+    </template>
+    <div class="actions">
+      <CommandButton command="rtk.start" look="primary" icon-position="none" />
+      <CommandButton command="rtk.stop" icon-position="none" />
+    </div>
+    <p role="status" class="note" data-testid="rtk-status">{{ status }}</p>
+    <p v-if="state.bytes > 0" class="note" data-testid="rtk-counts">
+      {{ t('rtk.counts', { bytes: state.bytes, messages: messages }) }}
+    </p>
+    <p v-if="running && !connected" class="note">{{ t('rtk.noVehicle') }}</p>
+  </ToolPage>
+</template>
+
+<script setup lang="ts">
+// Mission Planner's RTK/GPS Inject: a base station's corrections, sent on to the vehicle's GPS.
+import { Checkbox, NumberInput, Select, TextInput } from '@flight-deck/design'
+import { CommandButton } from '@flight-deck/ui-commands'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { RtkForm } from '../backend/toolStores'
+import { useTools } from '../backend/tools'
+import { useVehicle } from '../backend/vehicle'
+import PortFields from './PortFields.vue'
+import ToolPage from './ToolPage.vue'
+
+defineProps<{
+  /** Its title. */
+  title: string
+}>()
+
+const { t } = useI18n()
+const { form, state } = useTools().rtk
+const vehicle = useVehicle()
+const kinds = (['serial', 'tcp', 'ntrip'] as const).map(value => ({ value, label: t(`rtk.kind.${value}`) }))
+const running = computed(() => ['opening', 'on'].includes(state.value.phase))
+const connected = computed(() => vehicle.link.value.kind === 'connected')
+/** The texts of the source that is chosen. */
+const names = computed<('host' | 'mount' | 'user' | 'password')[]>(() => (
+  form.value.kind === 'tcp' ? ['host'] : ['host', 'mount', 'user', 'password']
+))
+const messages = computed(() => Object.entries(state.value.messages).map(([kind, count]) => `${kind} × ${count}`).join(', '))
+const status = computed(() => {
+  const { phase, reasonKey, reasonParams } = state.value
+  const why = reasonKey === undefined ? '' : t(reasonKey, reasonParams ?? {})
+
+  return `${t(`rtk.phase.${phase}`)} ${why}`
+})
+
+/**
+ * Changes what is typed.
+ *
+ * @param change what changes
+ */
+function edit(change: Partial<RtkForm>): void {
+  form.value = { ...form.value, ...change }
+}
+</script>

@@ -226,7 +226,8 @@
       "view": "Layout",
       "mission": "Mission",
       "firmware": "Firmware",
-      "radio": "Telemetry radio"
+      "radio": "Telemetry radio",
+      "tools": "Setup tools"
     },
     "app": {
       "palette": "Show the command palette",
@@ -340,6 +341,14 @@
         "saveButton": "Save",
         "cancel": "Cancel the radio calibration",
         "cancelButton": "Cancel"
+      },
+      "compassmot": {
+        "start": "Start the compass/motor calibration",
+        "startButton": "Start…",
+        "startTitle": "Arm the motors?",
+        "startBody": "The motors are armed and follow the throttle stick until you press Stop. The propellers must be turned so that they push the vehicle down, and it must be strapped down. The radio failsafe does not work meanwhile. Keep people away.",
+        "stop": "Stop the compass/motor calibration",
+        "stopButton": "Stop"
       }
     },
     "view": {
@@ -419,6 +428,24 @@
       "resetButton": "Factory settings",
       "resetTitle": "Reset the radios?",
       "resetBody": "Every setting of this radio, and of the far one if it was read, goes back to the factory's. If only one is reset, they may no longer hear each other."
+    },
+    "rtk": {
+      "start": "Send RTK corrections to the vehicle",
+      "startButton": "Start",
+      "stop": "Stop sending RTK corrections",
+      "stopButton": "Stop"
+    },
+    "terminal": {
+      "open": "Open the terminal",
+      "openButton": "Open",
+      "close": "Close the terminal",
+      "closeButton": "Close",
+      "send": "Send a line to the terminal",
+      "sendButton": "Send"
+    },
+    "bluetooth": {
+      "setup": "Set up the Bluetooth module",
+      "setupButton": "Set up the module"
     }
   },
   "params": {
@@ -959,6 +986,86 @@
       "none": "Choose a port first.",
       "inUse": "The port is in use.",
       "failed": "The port could not be used: {why}"
+    }
+  },
+  "rtk": {
+    "help": "Sends the corrections (RTCM 3) of a GPS base station on to the vehicle, so that its RTK receiver knows where it is to the centimetre. The base station has to be set up to send RTCM already: Flight Deck does not configure it.",
+    "source": "Source",
+    "kind": {
+      "serial": "Base station on a serial port",
+      "tcp": "Network (TCP)",
+      "ntrip": "NTRIP caster"
+    },
+    "host": "Address",
+    "port": "Port",
+    "mount": "Mount point",
+    "user": "User name",
+    "password": "Password",
+    "sendPosition": "Tell the caster where the vehicle is (network casters need it)",
+    "plain": "NTRIP is not encrypted: the password and the position can be read on the way. The password is forgotten when Flight Deck closes.",
+    "counts": "{bytes} bytes received. Messages: {messages}",
+    "noVehicle": "No vehicle is connected: the corrections go nowhere.",
+    "phase": {
+      "off": "Not sending.",
+      "opening": "Connecting to the source…",
+      "on": "Sending corrections.",
+      "failed": "It stopped."
+    },
+    "reason": {
+      "running": "Corrections are being sent already.",
+      "notRunning": "No corrections are being sent.",
+      "missing": "Say where the corrections come from first.",
+      "ended": "The source ended the connection.",
+      "failed": "{why}",
+      "password": "The caster refused the user name or the password.",
+      "mount": "The caster has no such mount point.",
+      "caster": "The caster's answer was not understood."
+    }
+  },
+  "compassmot": {
+    "warning": "Dangerous: the motors run with the propellers on. The throttle stick drives them directly and the radio failsafe is off until you press Stop.",
+    "step1": "Connect over a telemetry radio or WiFi, with the battery in. The radio must be calibrated.",
+    "step2": "Turn every propeller over and move it one motor round, so that they push the vehicle down, and strap it down.",
+    "step3": "With the throttle at zero, press Start and hold to confirm.",
+    "step4": "Raise the throttle slowly to between 50 and 75 % over five to ten seconds, then bring it back to zero.",
+    "step5": "Press Stop. Leaving this page, disconnecting, or three minutes stop it too. If the connection is lost, lower the throttle and unplug the battery.",
+    "now": "Throttle {throttle} %, current {current} A, interference {interference} %",
+    "plot": "Interference (0 to 100 %, upwards) by throttle (0 to 100 %, to the right)",
+    "phase": {
+      "idle": "Not running.",
+      "starting": "Starting: the motors may turn.",
+      "running": "Running: the motors are armed.",
+      "stopping": "Stopping…",
+      "done": "Stopped."
+    },
+    "verdict": {
+      "good": "The most interference was {most} %: good (under 30 %).",
+      "grey": "The most interference was {most} %: it may be a problem (30 to 60 %). Move the compass away from the wires.",
+      "bad": "The most interference was {most} %: too much (over 60 %). Use a compass away from the power wires."
+    },
+    "reason": {
+      "notStopped": "The vehicle did not stop. Lower the throttle and unplug the battery."
+    }
+  },
+  "terminal": {
+    "help": "The plain text of a device on a serial port. ArduPilot no longer has a command line: use this for radios, GPS receivers and other devices.",
+    "text": "What the device said",
+    "line": "Line to send",
+    "send": "Send",
+    "reason": {
+      "closed": "Open a port first."
+    }
+  },
+  "bluetooth": {
+    "help": "Sets up an HC-05 or HC-06 Bluetooth module on a USB serial adapter. It must not be paired. An HC-05 has to be started in its command mode.",
+    "name": "Name",
+    "pin": "PIN (4 digits)",
+    "busy": "Setting the module up: this can take half a minute…",
+    "done": "The module is set up.",
+    "reason": {
+      "settings": "The name may have up to 20 letters, digits, spaces, - and _; the PIN has 4 digits.",
+      "silent": "No module answered at any speed. Check the wires and the port.",
+      "refused": "The module refused the settings."
     }
   }
 }

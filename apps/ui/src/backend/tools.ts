@@ -1,8 +1,11 @@
-// The tools of Setup that open a serial port of their own, as the UI has them: the ports there are, and each tool's store.
+// Setup's tools as the UI has them: the serial ports there are, and each tool's store.
 import type { SerialPortInfo } from '@flight-deck/contract'
 import { type InjectionKey, type ShallowRef, inject, shallowRef } from 'vue'
-import type { BackendClient } from './client'
 import { type SikStore, createSikStore } from './sik'
+import {
+  type BluetoothStore, type CompassMotStore, type RtkStore, type TerminalStore, type ToolClient, createBluetoothStore,
+  createCompassMotStore, createRtkStore, createTerminalStore,
+} from './toolStores'
 
 /** The tools. */
 export interface ToolsStore {
@@ -12,6 +15,16 @@ export interface ToolsStore {
   list(): Promise<void>
   /** The SiK radios. */
   sik: SikStore
+  /** The RTK corrections. */
+  rtk: RtkStore
+  /** The compass/motor calibration. */
+  mot: CompassMotStore
+  /** The terminal. */
+  terminal: TerminalStore
+  /** The Bluetooth module. */
+  bluetooth: BluetoothStore
+  /** Stops following the backend. */
+  dispose(): void
 }
 
 /**
@@ -20,8 +33,9 @@ export interface ToolsStore {
  * @param client the backend client
  * @returns the store
  */
-export function createToolsStore(client: Pick<BackendClient, 'request'>): ToolsStore {
+export function createToolsStore(client: ToolClient): ToolsStore {
   const ports = shallowRef<readonly SerialPortInfo[]>([])
+  const offs: (() => void)[] = []
 
   return {
     ports,
@@ -29,6 +43,11 @@ export function createToolsStore(client: Pick<BackendClient, 'request'>): ToolsS
       ports.value = await client.request('link.ports')
     },
     sik: createSikStore(client, shallowRef({ path: '', baud: 57_600 })),
+    rtk: createRtkStore(client, offs),
+    mot: createCompassMotStore(client, offs),
+    terminal: createTerminalStore(client, offs),
+    bluetooth: createBluetoothStore(client),
+    dispose: () => offs.forEach(off => off()),
   }
 }
 

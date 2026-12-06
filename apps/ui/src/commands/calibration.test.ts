@@ -14,6 +14,8 @@ it('registers a command for every step of every calibration', () => {
     'cal.compass.accept',
     'cal.compass.cancel',
     'cal.compass.start',
+    'cal.compassmot.start',
+    'cal.compassmot.stop',
     'cal.radio.cancel',
     'cal.radio.next',
     'cal.radio.save',

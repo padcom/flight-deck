@@ -52,7 +52,7 @@ test('opens Setup with the Copter\'s pages, finds one by searching, and shows th
     await expect(pages.locator('[data-nav-item="setup.heli-setup"]')).toHaveCount(0)
     await pages.locator('input').fill('sik')
     await pages.locator('[data-nav-item="setup.sik-radio"]').click()
-    await expect(window.locator('[data-page="setup.sik-radio"]')).toContainText('Sikradio')
+    await expect(window.locator('[data-page="setup.sik-radio"]')).toContainText('telemetry radio')
     await window.locator('[data-command-button="app.palette"]').click()
     await window.keyboard.type('failsafe')
     await window.keyboard.press('Enter')
