@@ -1,0 +1,64 @@
+// The main process: one window for the UI, one utility process for the backend, and a MessageChannel between them. The
+// main process only connects them; it carries none of their traffic.
+import path from 'node:path'
+import { app, BrowserWindow, MessageChannelMain, utilityProcess, type UtilityProcess } from 'electron'
+import { PORT_MESSAGE } from './channel'
+
+/** Where the UI is: Vite's dev server during development, the built files otherwise. */
+const devServerUrl = process.env.FLIGHT_DECK_UI_URL
+
+/**
+ * Starts the backend in a utility process.
+ *
+ * @returns the process
+ */
+function startBackend(): UtilityProcess {
+  return utilityProcess.fork(path.join(__dirname, 'backend.cjs'), [], {
+    serviceName: 'Flight Deck backend',
+    env: { ...process.env, FLIGHT_DECK_VERSION: app.getVersion() },
+  })
+}
+
+/**
+ * Creates the main window, hidden until it has something to show.
+ *
+ * @returns the window
+ */
+function createWindow(): BrowserWindow {
+  return new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 1000,
+    minHeight: 640,
+    backgroundColor: '#0a0f14',
+    title: 'Flight Deck',
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+    },
+  })
+}
+
+/** Starts the backend and opens the window, joined by a fresh channel. */
+function open(): void {
+  const backend = startBackend()
+  const window = createWindow()
+  const { port1, port2 } = new MessageChannelMain()
+  backend.postMessage(null, [port1])
+  window.webContents.once('did-finish-load', () => window.webContents.postMessage(PORT_MESSAGE, null, [port2]))
+  window.once('ready-to-show', () => window.show())
+  window.on('closed', () => backend.kill())
+
+  if (devServerUrl === undefined) {
+    void window.loadFile(path.join(__dirname, 'ui', 'index.html'))
+  } else {
+    void window.loadURL(devServerUrl)
+  }
+}
+
+app.on('window-all-closed', () => app.quit())
+
+void app.whenReady().then(open)

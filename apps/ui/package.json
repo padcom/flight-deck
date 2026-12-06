@@ -1,0 +1,29 @@
+{
+  "name": "@flight-deck/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "description": "The user interface: Vue screens in Electron's renderer. Talks to the backend only through the contract.",
+  "flightDeck": { "environment": "dom" },
+  "scripts": {
+    "build": "vite build",
+    "ui": "vite",
+    "typecheck": "vue-tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@flight-deck/contract": "workspace:*",
+    "@flight-deck/ipc": "workspace:*",
+    "vue": "3.5.47",
+    "vue-i18n": "11.4.25"
+  },
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*",
+    "@intlify/unplugin-vue-i18n": "11.2.9",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/test-utils": "2.6.0",
+    "jsdom": "31.0.1",
+    "vite": "8.4.1",
+    "vue-tsc": "3.3.14"
+  }
+}

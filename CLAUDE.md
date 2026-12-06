@@ -1,0 +1,29 @@
+# Flight Deck
+
+A rewrite of Mission Planner as an Electron + TypeScript + Vue app, in a pnpm monorepo. The decisions are in
+`docs/REQUIREMENTS.md` (numbered R…, with the decisions D… they come from in `docs/ESTIMATE.md`); read it before
+changing behaviour.
+
+## Commands
+
+- `pnpm dev`: the app with the UI hot-reloading. `pnpm build`, then `pnpm e2e` (Playwright on Electron).
+- `pnpm check`: lint, typecheck, dependency rules (`.dependency-cruiser.cjs`), licence rules
+  (`tools/check-licences.mjs`), unit tests (Vitest, one run for the whole repository).
+- Pin exact dependency versions. Commit to main and push.
+
+## Structure (docs/MONOREPO.md)
+
+- `apps/desktop` Electron main and preload; `apps/backend` the utility process; `apps/ui` the renderer (Vue).
+- `packages/*` are TypeScript sources consumed as `workspace:` dependencies, never published.
+- Every package declares `"license"` (MIT, or GPL-3.0-only once Mission Planner is used as a source for it, see
+  `docs/LICENSING.md`) and `"flightDeck": { "environment": "pure" | "node" | "dom" }`, with the matching `LICENSE`
+  file and tsconfig base from `packages/config`. An MIT package never depends on a GPL one.
+- The UI talks to the backend only through `packages/contract` over `packages/ipc`. It never imports Node, Electron or
+  the MAVLink packages (ESLint enforces it).
+- Everything the user can do is a command run through `invoke` (docs/ELECTRON-UI.md, "Commands").
+
+## Code style
+
+The padcom ESLint rules apply unweakened: JSDoc on every exported item and member, functions of at most 32 lines and
+complexity 4. Tests are top-level `it` blocks (a long `describe` breaks the function length rule). English only; every
+user-visible string goes through `apps/ui/src/i18n/locales/en.json`.

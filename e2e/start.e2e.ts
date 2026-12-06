@@ -1,0 +1,15 @@
+import { fileURLToPath } from 'node:url'
+import { _electron as electron, expect, test } from '@playwright/test'
+
+const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
+
+test('starts, and the window reaches the backend', async () => {
+  const app = await electron.launch({ args: [DESKTOP] })
+  try {
+    const window = await app.firstWindow()
+    await expect(window).toHaveTitle('Flight Deck')
+    await expect(window.getByTestId('backend-info')).toContainText(`on ${process.platform} ${process.arch}`)
+  } finally {
+    await app.close()
+  }
+})

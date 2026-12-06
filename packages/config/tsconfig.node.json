@@ -1,0 +1,5 @@
+{
+  "//": "node: the backend and the Electron main process. Node APIs, no DOM.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": ["node"] }
+}

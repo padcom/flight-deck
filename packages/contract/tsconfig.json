@@ -1,0 +1,4 @@
+{
+  "extends": "@flight-deck/config/tsconfig.pure.json",
+  "include": ["src", "../config/pure-globals.d.ts"]
+}

@@ -1,0 +1,5 @@
+{
+  "//": "Only for dependency-cruiser: resolves the `@/` alias of the UI.",
+  "extends": "./packages/config/tsconfig.base.json",
+  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["apps/ui/src/*"] } }
+}

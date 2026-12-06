@@ -1,0 +1,17 @@
+{
+  "name": "@flight-deck/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "flightDeck": {
+    "environment": "pure"
+  },
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./tsconfig.pure.json": "./tsconfig.pure.json",
+    "./tsconfig.node.json": "./tsconfig.node.json",
+    "./tsconfig.dom.json": "./tsconfig.dom.json",
+    "./pure-globals.d.ts": "./pure-globals.d.ts"
+  }
+}

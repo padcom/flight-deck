@@ -1,0 +1,5 @@
+{
+  "//": "pure: runs anywhere (Node, worker, renderer). No DOM, no Node APIs: the compiler refuses both.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023"], "types": [] }
+}

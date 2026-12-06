@@ -1,0 +1,28 @@
+{
+  "name": "@flight-deck/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "description": "The Electron shell: windows, the backend's process, the channel between them, packaging.",
+  "flightDeck": {
+    "environment": "node"
+  },
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "start": "electron .",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@flight-deck/backend": "workspace:*",
+    "@flight-deck/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*",
+    "electron": "45.6.1",
+    "esbuild": "0.28.2",
+    "vite": "8.4.1"
+  }
+}

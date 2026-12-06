@@ -1,0 +1,9 @@
+{
+  "app": {
+    "name": "Flight Deck",
+    "connecting": "Starting the backend…",
+    "noBackend": "No backend. Flight Deck runs in its desktop app; in a plain browser there is no backend yet.",
+    "wrongContract": "The backend speaks contract {backend}, this window expects {ui}. Restart Flight Deck.",
+    "backend": "Backend {version} on {platform} {arch}"
+  }
+}

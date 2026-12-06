@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+
+# Install scripts of dependencies are denied unless listed here: Electron downloads its binary in one,
+# esbuild checks its own.
+allowBuilds:
+  electron: true
+  esbuild: true
+
+# @padcom/eslint-config-typescript imports @padcom/eslint-config-javascript without declaring it.
+packageExtensions:
+  '@padcom/eslint-config-typescript@0.20.2':
+    dependencies:
+      '@padcom/eslint-config-javascript': 0.20.4
