@@ -522,3 +522,5 @@ not a measurement.
 - **Footprint** is like Java's: a self-contained .NET plus Avalonia app is roughly 70–100 MB and a few hundred MB of memory.
 - **The upstream route.** This option is also the one ArduPilot itself could take. Offering the port upstream, or at
   least keeping it merge-compatible, is worth considering before forking for good.
+
+How the WinForms screens would get to Swing is worked out in `JAVA-WINFORMS-GAP.md`.
