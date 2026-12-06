@@ -104,6 +104,9 @@ export {
   useToasts,
 } from './composables/toasts'
 
+// A requestAnimationFrame loop for a component (the frame path's drawing).
+export { useFrameLoop } from './composables/frameLoop'
+
 // The helpers the components are made of, for screens that build on them.
 export {
   type AriaSort,

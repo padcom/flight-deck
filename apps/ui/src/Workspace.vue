@@ -16,7 +16,9 @@
 // the registry with the catalogue, the host the command parts share (the recent list kept in this window's storage, the default
 // key bindings, those of the parameter list in its scope while it is shown), the parameter list's own state (kept in this
 // window's storage), the questions the registry asks (a confirmation, an asking command's dialog), the toasts, and the screen.
+// The frames of the frame path (attitude, position, HUD) are taken off their own port for the HUD and the map to draw from.
 import type { AppInfo } from '@flight-deck/contract'
+import type { Port } from '@flight-deck/ipc'
 import { type Command, CommandRegistry, defaultBindings, effectiveBindings } from '@flight-deck/commands'
 import { ToastHost, useToasts } from '@flight-deck/design'
 import {
@@ -24,9 +26,11 @@ import {
 } from '@flight-deck/ui-commands'
 import { computed, onBeforeUnmount, provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { CALIBRATION, type CalibrationStore, createCalibrationStore } from './backend/calibration'
 import type { BackendClient } from './backend/client'
-import { PARAMS, createParamStore } from './backend/params'
-import { VEHICLE, createVehicleStore } from './backend/vehicle'
+import { FRAMES, type FrameStore, createFrameStore } from './backend/frames'
+import { PARAMS, type ParamStore, createParamStore } from './backend/params'
+import { VEHICLE, type VehicleStore, createVehicleStore } from './backend/vehicle'
 import { type FlightContext, PARAMS_SCOPE, type Screen, choicesOf, prefillOf, registerCatalogue } from './commands'
 import ConfigView from './config/ConfigView.vue'
 import { PARAM_LIST, createParamListState } from './config/paramList'
@@ -39,6 +43,8 @@ const props = defineProps<{
   client: BackendClient
   /** The backend's own words about itself. */
   info: AppInfo
+  /** The frame path's port (none: the HUD and the map draw from the reactive state). */
+  frames?: Port | null
 }>()
 
 /** Where the recent list is kept. */
@@ -48,23 +54,40 @@ const { t } = useI18n()
 const say = (key: string, params?: Record<string, unknown>): string => t(key, params ?? {})
 
 /**
- * The vehicle and parameter stores, made once over the client this window was given.
+ * The vehicle, parameter and calibration stores, made once over the client this window was given.
  *
  * @returns the stores
  */
-function storesOf(): [ReturnType<typeof createVehicleStore>, ReturnType<typeof createParamStore>] {
-  return [createVehicleStore(props.client), createParamStore(props.client)]
+function storesOf(): [VehicleStore, ParamStore, CalibrationStore] {
+  const vehicleStore = createVehicleStore(props.client)
+
+  const paramStore = createParamStore(props.client, vehicleStore.selected)
+
+  return [vehicleStore, paramStore, createCalibrationStore(props.client, vehicleStore.state)]
 }
 
-const [vehicle, params] = storesOf()
+const [vehicle, params, calibration] = storesOf()
 provide(VEHICLE, vehicle)
 provide(PARAMS, params)
+provide(CALIBRATION, calibration)
+
+/**
+ * The frame store, made once over the frame port this window was given.
+ *
+ * @returns the store
+ */
+function framesOf(): FrameStore {
+  return createFrameStore(props.frames ?? null)
+}
+
+const frames = framesOf()
+provide(FRAMES, frames)
 const screen = ref<Screen>('flight')
 const page = ref<string | null>(null)
 const paramList = createParamListState(localStorage)
 provide(PARAM_LIST, paramList)
 const context: FlightContext = {
-  vehicle, params, paramList, files: browserFiles(document), screen, page, toasts: useToasts(), say,
+  vehicle, params, calibration, paramList, files: browserFiles(document), screen, page, toasts: useToasts(), say,
 }
 // The keys of the parameter list work while it is shown.
 const scopes = computed(() => (paramList.panes.value === null ? [] : [PARAMS_SCOPE]))
@@ -81,6 +104,8 @@ provideCommands<FlightContext>({
 onBeforeUnmount(() => {
   vehicle.dispose()
   params.dispose()
+  calibration.dispose()
+  frames.dispose()
 })
 </script>
 

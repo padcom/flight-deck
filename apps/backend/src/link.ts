@@ -1,18 +1,22 @@
-// The link to one vehicle: opens a byte stream to it (the simulator, UDP or TCP), runs a MAVLink connection over it,
-// waits to hear a vehicle, then keeps what is known of it (packages/vehicle's state model) and its messages, and tells
-// the UI: the link's state when it changes, the vehicle's state at most `STATE_HZ` times a second (the reactive path),
-// every message as it arrives. One vehicle at a time for now; several come with the multi-vehicle store.
-import type { ControlOutcome, LinkState, LinkTarget, VehicleMessage } from '@flight-deck/contract'
+// The link: opens a byte stream (the simulator, UDP, TCP or a serial port), runs a MAVLink connection over it, waits to hear a
+// vehicle, then follows every vehicle heard on it (a session per system id: session.ts; ground stations and components that
+// aren't autopilots are not vehicles). The first vehicle heard is selected; the UI may select another (`select`), and the
+// requests act on the selected one unless they name one. The link tells the UI: its state when it changes (as it is for the
+// selected vehicle: `lost` when that one stops being heard), the vehicles heard, each vehicle's state at most `STATE_HZ` times a
+// second (the reactive path), every message as it arrives, and the frame of the frame path (attitude, position and HUD of
+// every vehicle, as ATTITUDE, GLOBAL_POSITION_INT and VFR_HUD arrive, sent at most FRAME_HZ times a second).
+import type { ControlOutcome, LinkState, LinkTarget, VehicleList, VehicleMessage } from '@flight-deck/contract'
 import { STATE_HZ } from '@flight-deck/contract'
 import {
-  ArdupilotmegaMavCmd, type ByteStream, CommandLong, Heartbeat, MavDataStream, MavLinkConnection, MavType, type Received,
-  RequestDataStream,
+  Attitude, type ByteStream, GlobalPositionInt, Heartbeat, MavAutopilot, MavLinkConnection, MavType, type Received, VfrHud,
 } from '@flight-deck/mavlink'
+import { FRAME_HZ, type FramePart, FrameWriter } from '@flight-deck/telemetry'
 import {
-  type ControlResult, HeartbeatSender, StatusTextReader, VehicleControl, type VehicleState, applyMessage, emptyState,
+  type ControlResult, HeartbeatSender, type StatusMessage, StatusTextReader, type Target, type VehicleControl, type VehicleState,
+  emptyState,
 } from '@flight-deck/vehicle'
-import { type ParamsListener, VehicleParams } from './params'
-import { HeartbeatWatchdog } from './watchdog'
+import type { ParamsListener, VehicleParams } from './params'
+import { ATTITUDE_HZ, VehicleSession } from './session'
 
 /** Opens a byte stream to a target. */
 export type StreamOpener = (target: LinkTarget) => Promise<ByteStream>
@@ -21,12 +25,16 @@ export type StreamOpener = (target: LinkTarget) => Promise<ByteStream>
 export interface LinkListener {
   /** The link changed. */
   state(state: LinkState): void
-  /** The vehicle's state changed (at most `STATE_HZ` times a second). */
-  vehicle(state: VehicleState): void
-  /** A message from the vehicle. */
+  /** A vehicle's state changed (at most `STATE_HZ` times a second per vehicle). */
+  vehicle(state: VehicleState, system: number): void
+  /** A message from a vehicle. */
   message(message: VehicleMessage): void
-  /** The vehicle's parameters changed state or values (optional: tests leave it out). */
+  /** The selected vehicle's parameters changed state or values (optional: tests leave it out). */
   params?: ParamsListener
+  /** The vehicles heard changed, or another was selected (optional: tests leave it out). */
+  vehicles?(list: VehicleList): void
+  /** The frame of the frame path changed (optional: tests leave it out). */
+  frame?(frame: Float64Array): void
 }
 
 /** How the link works. */
@@ -39,60 +47,42 @@ export interface LinkOptions {
   lostAfterMs?: number
   /** How often to look for that (ms). */
   watchEveryMs?: number
+  /** How often each vehicle is asked for ATTITUDE (Hz; 0 leaves it to the streams). */
+  attitudeHz?: number
 }
 
 /** A parameters listener that hears nothing. */
 const QUIET_PARAMS: ParamsListener = { state: () => undefined, changed: () => undefined }
 
-/** How many messages are kept. */
+/** How many messages are kept per vehicle. */
 export const MESSAGES_KEPT = 500
 
-/** One connected vehicle and what listens to it. */
-interface Session {
+/** The messages whose values go to the frame path, and the part of the frame each writes. */
+const FRAME_PARTS = new Map<number, FramePart>([
+  [Attitude.MSG_ID, 'attitude'], [GlobalPositionInt.MSG_ID, 'position'], [VfrHud.MSG_ID, 'hud'],
+])
+
+/** An open connection and what runs on it. */
+interface Running {
   conn: MavLinkConnection
   target: LinkTarget
-  system: number
-  control: VehicleControl
-  params: VehicleParams
-  stop: () => void
+  beats: HeartbeatSender
+  texts: StatusTextReader
+  listener: number
+  timers: ReturnType<typeof setInterval>[]
 }
 
 /**
- * Whether a message is a vehicle's heartbeat (not a ground station's, nor our own echo).
+ * Whether a message is a vehicle's heartbeat: an autopilot's, not a ground station's (nor our own echo) or another component's
+ * (a gimbal, a companion computer).
  *
  * @param r the message received
  * @returns true for a vehicle's
  */
 function vehicleHeartbeat(r: Received): boolean {
-  return r.message instanceof Heartbeat && r.message.type !== MavType.GCS && r.packet.header.sysid !== 255
-}
+  const m = r.message
 
-/**
- * Asks the vehicle for its telemetry, all streams at `STATE_HZ`, as Mission Planner does when it connects.
- *
- * @param conn the connection
- * @param system the vehicle's system id
- */
-async function requestStreams(conn: MavLinkConnection, system: number): Promise<void> {
-  const request = Object.assign(new RequestDataStream(), {
-    targetSystem: system, targetComponent: 1, reqStreamId: MavDataStream.ALL, reqMessageRate: STATE_HZ, startStop: 1,
-  })
-  await conn.send(request)
-}
-
-/**
- * Asks the vehicle to say again what it said at boot: its firmware, board and frame (ArduPilot sends this banner as
- * STATUSTEXT on MAV_CMD_DO_SEND_BANNER, and when a parameter download starts). The answer is not waited for: a vehicle
- * that doesn't know the command just says so.
- *
- * @param conn the connection
- * @param system the vehicle's system id
- */
-async function requestBanner(conn: MavLinkConnection, system: number): Promise<void> {
-  const request = Object.assign(new CommandLong(), {
-    targetSystem: system, targetComponent: 1, command: ArdupilotmegaMavCmd.DO_SEND_BANNER, confirmation: 0,
-  })
-  await conn.send(request)
+  return m instanceof Heartbeat && m.type !== MavType.GCS && m.autopilot !== MavAutopilot.INVALID && r.packet.header.sysid !== 255
 }
 
 /**
@@ -106,6 +96,19 @@ export function outcomeOf(result: ControlResult): ControlOutcome {
 }
 
 /**
+ * Waits for a promise to settle, whichever way.
+ *
+ * @param promise the promise
+ */
+async function settled(promise: Promise<unknown>): Promise<void> {
+  try {
+    await promise
+  } catch {
+    // how it ended doesn't matter here
+  }
+}
+
+/**
  * The text of an error.
  *
  * @param error what was thrown
@@ -115,12 +118,14 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** The link to one vehicle. */
+/** The link, and the vehicles on it. */
 export class VehicleLink {
   private current: LinkState = { kind: 'disconnected' }
-  private known: VehicleState = emptyState()
-  private received: VehicleMessage[] = []
-  private session: Session | null = null
+  private running: Running | null = null
+  private readonly sessions = new Map<number, VehicleSession>()
+  private selected: number | null = null
+  private kept: VehicleMessage[] = []
+  private readonly frames: FrameWriter
   private readonly options: Required<LinkOptions>
 
   /**
@@ -131,7 +136,10 @@ export class VehicleLink {
    * @param options how it works
    */
   constructor(private readonly open: StreamOpener, private readonly listener: LinkListener, options: LinkOptions = {}) {
-    this.options = { heardWithinMs: 5000, clock: Date.now, lostAfterMs: 5000, watchEveryMs: 500, ...options }
+    this.options = {
+      heardWithinMs: 5000, clock: Date.now, lostAfterMs: 5000, watchEveryMs: 500, attitudeHz: ATTITUDE_HZ, ...options,
+    }
+    this.frames = new FrameWriter(this.options.clock)
   }
 
   /**
@@ -144,21 +152,55 @@ export class VehicleLink {
   }
 
   /**
-   * What is known of the vehicle.
+   * What is known of a vehicle.
    *
-   * @returns its state
+   * @param system its system id (default: the selected vehicle's)
+   * @returns its state (empty without it)
    */
-  vehicle(): VehicleState {
-    return this.known
+  vehicle(system?: number): VehicleState {
+    return this.session(system)?.state() ?? emptyState()
   }
 
   /**
-   * The messages received on this link, oldest first.
+   * The vehicles heard, and the selected one.
    *
+   * @returns them
+   */
+  vehicles(): VehicleList {
+    const vehicles = [...this.sessions.values()].map(s => ({ system: s.system, type: s.type, lost: s.lost() }))
+
+    return { selected: this.selected, vehicles }
+  }
+
+  /**
+   * A vehicle's messages received on this link, oldest first.
+   *
+   * @param system its system id (default: the selected vehicle's)
    * @returns a copy of the list
    */
-  messages(): VehicleMessage[] {
-    return [...this.received]
+  messages(system?: number): VehicleMessage[] {
+    const from = system ?? this.selected
+
+    return this.kept.filter(m => m.system === from)
+  }
+
+  /**
+   * Selects the vehicle the requests act on: the link's state becomes that vehicle's, and its state is sent at once.
+   *
+   * @param system its system id
+   * @returns done, or why not (a vehicle not heard on this link)
+   */
+  select(system: number): ControlOutcome {
+    const session = this.sessions.get(system)
+    if (session === undefined || this.running === null) {
+      return { ok: false, reasonKey: 'vehicle.unknown', reasonParams: { system } }
+    }
+    this.selected = system
+    this.tellVehicles()
+    this.change(this.linkOf(session, this.running.target))
+    this.listener.vehicle(session.state(), system)
+
+    return { ok: true }
   }
 
   /**
@@ -186,161 +228,283 @@ export class VehicleLink {
    * @returns the link, disconnected
    */
   async disconnect(): Promise<LinkState> {
-    const { session } = this
-    this.session = null
+    const { running } = this
 
-    if (session !== null) {
-      session.stop()
-      await session.conn.close()
+    if (running !== null) {
+      this.stopRunning(running)
+      await running.conn.close()
     }
-    this.known = emptyState()
-    this.received = []
+    this.kept = []
 
     return this.current.kind === 'disconnected' ? this.current : this.change({ kind: 'disconnected' })
   }
 
   /**
-   * The connected vehicle's parameters.
+   * A vehicle's parameters.
    *
-   * @returns them, or null when there's no vehicle
+   * @param system its system id (default: the selected vehicle's)
+   * @returns them, or null when there's no such vehicle
    */
-  params(): VehicleParams | null {
-    return this.session?.params ?? null
+  params(system?: number): VehicleParams | null {
+    return this.session(system)?.params ?? null
   }
 
   /**
-   * Runs a command on the vehicle.
+   * The connection to a vehicle and its address, for the requests that talk to it themselves (the calibrations).
+   *
+   * @param system its system id (default: the selected vehicle's)
+   * @returns them, or null when there's no such vehicle
+   */
+  connection(system?: number): { conn: MavLinkConnection, target: Target } | null {
+    const session = this.session(system)
+
+    return session === null ? null : { conn: session.conn, target: session.target() }
+  }
+
+  /**
+   * Runs a command on a vehicle.
    *
    * @param command what to do with its controls
+   * @param system its system id (default: the selected vehicle's)
    * @returns how it ended
    */
-  async control(command: (control: VehicleControl) => Promise<ControlResult>): Promise<ControlOutcome> {
-    if (this.session === null) {
+  async control(command: (control: VehicleControl) => Promise<ControlResult>, system?: number): Promise<ControlOutcome> {
+    const session = this.session(system)
+    if (session === null) {
       return { ok: false, reasonKey: 'vehicle.notConnected' }
     }
 
-    return outcomeOf(await command(this.session.control))
+    return outcomeOf(await command(session.control))
   }
 
   /**
-   * Runs the connection and waits for a vehicle; then follows it.
+   * A vehicle's session.
+   *
+   * @param system its system id (default: the selected vehicle's)
+   * @returns the session, or null
+   */
+  private session(system?: number): VehicleSession | null {
+    return this.sessions.get(system ?? this.selected ?? 0) ?? null
+  }
+
+  /**
+   * Runs the connection and waits for a vehicle; selects it, and follows it and every other vehicle heard.
    *
    * @param conn the connection
    * @param target where it goes
    * @returns the link
    */
   private async listen(conn: MavLinkConnection, target: LinkTarget): Promise<LinkState> {
-    const running = conn.run()
-    const beats = new HeartbeatSender(conn)
-    beats.start()
+    const done = conn.run()
+    const running = this.start(conn, target)
     const first = await conn.waitFor(vehicleHeartbeat, this.options.heardWithinMs)
+    if (this.running !== running) {
+      return this.current
+    }
     if (first === null) {
-      beats.stop()
+      this.stopRunning(running)
       await conn.close()
+      await settled(done)
 
       return this.change({ kind: 'failed', target, error: 'No vehicle was heard' })
     }
-    const system = first.packet.header.sysid
-    // The first heartbeat is known at once (what the vehicle is: the parameter definitions depend on it).
-    this.known = applyMessage(this.known, first.message!, this.options.clock())
-    const session = this.follow({ conn, target, system, beats })
-    this.session = session
-    void this.endWith(session, running)
-    await requestStreams(conn, system)
-    await requestBanner(conn, system)
+    this.selected = first.packet.header.sysid
 
-    return this.change({ kind: 'connected', target, system })
+    if (!this.sessions.has(this.selected)) {
+      this.discover(first)
+    }
+    this.tellVehicles()
+    void this.endWith(running, done)
+
+    return this.change({ kind: 'connected', target, system: this.selected })
   }
 
   /**
-   * Says when the vehicle stops being heard (`lost`), and when it is heard again (`connected`).
+   * Starts what runs on a connection: our heartbeat, the listener that finds and follows the vehicles, the messages, and the
+   * timers that send the vehicles' states and the frame.
    *
    * @param conn the connection
    * @param target where it goes
-   * @param system the vehicle's system id
-   * @returns the watchdog
+   * @returns what runs
    */
-  private watch(conn: MavLinkConnection, target: LinkTarget, system: number): HeartbeatWatchdog {
-    const { lostAfterMs, watchEveryMs: everyMs, clock } = this.options
+  private start(conn: MavLinkConnection, target: LinkTarget): Running {
+    const beats = new HeartbeatSender(conn)
+    beats.start()
+    const texts = new StatusTextReader(conn)
+    texts.onMessage(m => this.heard(m))
+    const listener = conn.on(r => this.received(r))
+    const timers = [
+      setInterval(() => this.sendStates(), 1000 / STATE_HZ),
+      setInterval(() => this.sendFrame(), 1000 / FRAME_HZ),
+    ]
+    this.running = { conn, target, beats, texts, listener, timers }
 
-    return new HeartbeatWatchdog(conn, system, {
-      lost: () => this.change({ kind: 'lost', target, system, since: clock() - lostAfterMs }),
-      back: () => this.change({ kind: 'connected', target, system }),
-    }, { lostAfterMs, everyMs, clock })
+    return this.running
   }
 
   /**
-   * Ends a session when its connection ends by itself (the port closed or failed: a cable pulled): the link `failed`,
-   * with why. A connection ended by `disconnect` or `connect` isn't this session's any more, and is left alone.
+   * Stops what runs on a connection, and forgets its vehicles.
    *
-   * @param session the session
-   * @param running the connection's run
+   * @param running what runs
    */
-  private async endWith(session: Session, running: Promise<void>): Promise<void> {
+  private stopRunning(running: Running): void {
+    this.running = null
+    running.timers.forEach(timer => clearInterval(timer))
+    running.conn.off(running.listener)
+    running.texts.stop()
+    running.beats.stop()
+    this.sessions.forEach(session => session.stop())
+    this.sessions.clear()
+    this.selected = null
+    this.frames.clear()
+    this.sendFrame()
+    this.tellVehicles()
+  }
+
+  /**
+   * Ends the link when its connection ends by itself (the port closed or failed: a cable pulled): the link `failed`, with why.
+   * A connection ended by `disconnect` or `connect` isn't this link's any more, and is left alone.
+   *
+   * @param running what runs on the connection
+   * @param done the connection's run
+   */
+  private async endWith(running: Running, done: Promise<void>): Promise<void> {
     let error = 'The connection closed'
     try {
-      await running
+      await done
     } catch (thrown) {
       error = errorText(thrown)
     }
 
-    if (this.session === session) {
-      this.session = null
-      session.stop()
-      this.known = emptyState()
-      this.change({ kind: 'failed', target: session.target, error, ended: true })
+    if (this.running === running) {
+      this.stopRunning(running)
+      this.change({ kind: 'failed', target: running.target, error, ended: true })
     }
   }
 
   /**
-   * Keeps the state of a vehicle and its messages, and sends them on.
+   * Takes a message: a vehicle's state changes with it (a vehicle heard for the first time gets a session), and the frame with
+   * the messages of the frame path.
    *
-   * @param parts the connection, its target, the vehicle's system id and our heartbeat
-   * @param parts.conn the connection
-   * @param parts.target where it goes
-   * @param parts.system the vehicle's system id
-   * @param parts.beats our heartbeat
-   * @returns the session
+   * @param r the message received
    */
-  private follow(parts: { conn: MavLinkConnection, target: LinkTarget, system: number, beats: HeartbeatSender }): Session {
-    const { conn, target, system, beats } = parts
-    let dirty = false
-    const listener = conn.on(r => {
-      if (r.message !== null && r.packet.header.sysid === system) {
-        this.known = applyMessage(this.known, r.message, this.options.clock())
-        dirty = true
-      }
-    })
-    const timer = setInterval(() => {
-      if (dirty) {
-        dirty = false
-        this.listener.vehicle(this.known)
-      }
-    }, 1000 / STATE_HZ)
-    const texts = new StatusTextReader(conn)
-    texts.onMessage(m => this.heard({ at: this.options.clock(), severity: m.severity, text: m.text }))
-
-    const params = new VehicleParams(conn, { system, component: 1 }, this.listener.params ?? QUIET_PARAMS)
-    const watchdog = this.watch(conn, target, system)
-    const stop = (): void => {
-      watchdog.stop()
-      params.stop()
-      clearInterval(timer)
-      conn.off(listener)
-      texts.stop()
-      beats.stop()
+  private received(r: Received): void {
+    const session = this.sessions.get(r.packet.header.sysid) ?? this.discover(r)
+    if (session !== null && r.message !== null) {
+      this.toFrame(session.system, session.apply(r.message), FRAME_PARTS.get(r.packet.header.msgid))
     }
+  }
 
-    return { conn, target, system, control: new VehicleControl(conn, { system, component: 1 }), params, stop }
+  /**
+   * Writes a part of a vehicle's state to the frame.
+   *
+   * @param system the vehicle's system id
+   * @param state its state
+   * @param part the part, if the message was one of the frame path's
+   */
+  private toFrame(system: number, state: VehicleState, part: FramePart | undefined): void {
+    if (part === undefined) {
+      return
+    }
+    const values = state[part]
+    if (values !== null) {
+      this.frames.write(system, part, values)
+    }
+  }
+
+  /**
+   * A session for a vehicle heard for the first time (its heartbeat), started: it asks the vehicle for its telemetry.
+   *
+   * @param r the message received
+   * @returns the session, or null when the message is not a vehicle's heartbeat
+   */
+  private discover(r: Received): VehicleSession | null {
+    if (this.running === null || !vehicleHeartbeat(r)) {
+      return null
+    }
+    const system = r.packet.header.sysid
+    const { clock, lostAfterMs, watchEveryMs, attitudeHz } = this.options
+    const session = new VehicleSession({ conn: this.running.conn, system, type: (r.message as Heartbeat).type }, {
+      lost: () => this.lostChanged(system),
+      back: () => this.lostChanged(system),
+      params: this.paramsOf(system),
+    }, { clock, lostAfterMs, watchEveryMs, attitudeHz })
+    this.sessions.set(system, session)
+    void session.start()
+    this.tellVehicles()
+
+    return session
+  }
+
+  /**
+   * What a vehicle's parameters tell, passed on while it is the selected one.
+   *
+   * @param system the vehicle's system id
+   * @returns the listener
+   */
+  private paramsOf(system: number): ParamsListener {
+    const to = (): ParamsListener => (this.selected === system ? this.listener.params ?? QUIET_PARAMS : QUIET_PARAMS)
+
+    return { state: state => to().state(state), changed: entries => to().changed(entries) }
+  }
+
+  /**
+   * A vehicle stopped being heard, or is heard again: the list says so, and the link when it is the selected one.
+   *
+   * @param system the vehicle's system id
+   */
+  private lostChanged(system: number): void {
+    this.tellVehicles()
+    const session = system === this.selected ? this.sessions.get(system) : undefined
+    if (session !== undefined && this.running !== null) {
+      this.change(this.linkOf(session, this.running.target))
+    }
+  }
+
+  /**
+   * The link as it is for a vehicle.
+   *
+   * @param session the vehicle's session
+   * @param target where the link goes
+   * @returns `lost` when it isn't heard, else `connected`
+   */
+  private linkOf(session: VehicleSession, target: LinkTarget): LinkState {
+    const { system } = session
+
+    return session.lost() ? { kind: 'lost', target, system, since: session.lostSince() } : { kind: 'connected', target, system }
+  }
+
+  /** Sends the state of every vehicle whose state changed (the reactive path). */
+  private sendStates(): void {
+    for (const session of this.sessions.values()) {
+      const state = session.takeChanged()
+      if (state !== null) {
+        this.listener.vehicle(state, session.system)
+      }
+    }
+  }
+
+  /** Sends the frame, when it changed (the frame path). */
+  private sendFrame(): void {
+    const frame = this.frames.take()
+    if (frame !== null) {
+      this.listener.frame?.(frame)
+    }
+  }
+
+  /** Tells the vehicles heard, and the selected one. */
+  private tellVehicles(): void {
+    this.listener.vehicles?.(this.vehicles())
   }
 
   /**
    * Keeps a message and sends it on.
    *
-   * @param message the message
+   * @param m the message
    */
-  private heard(message: VehicleMessage): void {
-    this.received = [...this.received.slice(1 - MESSAGES_KEPT), message]
+  private heard(m: StatusMessage): void {
+    const message: VehicleMessage = { system: m.system, at: this.options.clock(), severity: m.severity, text: m.text }
+    this.kept = [...this.kept.slice(1 - MESSAGES_KEPT * Math.max(1, this.sessions.size)), message]
     this.listener.message(message)
   }
 

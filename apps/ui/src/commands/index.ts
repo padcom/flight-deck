@@ -3,6 +3,7 @@
 import type { Args, Command, CommandRegistry } from '@flight-deck/commands'
 import type { ArgChoices, PaletteToggle } from '@flight-deck/ui-commands'
 import { appCommands } from './app'
+import { calibrationCommands } from './calibration'
 import type { FlightContext } from './context'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
 import { navCommands } from './nav'
@@ -32,7 +33,8 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...vehicle.commands,
       ...paramCommands(),
       ...paramListCommands(),
-      ...paramFileCommands()]
+      ...paramFileCommands(),
+      ...calibrationCommands()]
       .map(command => registry.register(command)),
     ...[...link.pairs, ...vehicle.pairs].map(command => registry.registerPair(command)),
   ]

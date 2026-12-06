@@ -1,6 +1,13 @@
 // The contract between the UI and the backend: every request the UI may make, with its parameters and result, and every
 // event the backend may send. Types only, so both sides agree at compile time. Bump CONTRACT_VERSION on any change that
 // isn't backward compatible.
+//
+// Requests and events go over one MessagePort. The fast-moving values (attitude, position, the HUD's) also go over a second
+// port, the frame path: whole frames of `@flight-deck/telemetry`'s layout, at most FRAME_HZ a second, which the UI reads in its
+// requestAnimationFrame loops (docs/ELECTRON-UI.md, "Telemetry: two paths").
+//
+// A link may carry several vehicles: each is known by its system id. Requests that act on a vehicle act on the selected one
+// (`vehicle.select`) unless they name one (`system`).
 import type { VehicleState } from '@flight-deck/vehicle'
 
 export type {
@@ -11,7 +18,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 8
+export const CONTRACT_VERSION = 9
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -38,13 +45,14 @@ export interface LogEntry {
 }
 
 /**
- * Where the vehicle is reached: the simulator in the backend, or a MAVLink stream. `udp` listens on a local port (`host`
+ * Where the vehicle is reached: the simulator in the backend (`vehicles` simulated vehicles on one link, systems 1, 2, …;
+ * one when not given), or a MAVLink stream. `udp` listens on a local port (`host`
  * is the local address, default every interface) and answers whoever sends first, as Mission Planner's UDP; `udpout` sends
  * first, to a vehicle at `host`:`port` that waits for a ground station (Mission Planner's UDPCl); `tcp` connects to `host`
  * :`port`; `serial` opens a serial port at a baud rate.
  */
 export type LinkTarget
-  = | { kind: 'sim' }
+  = | { kind: 'sim', vehicles?: number }
     | { kind: 'udp', port: number, host?: string }
     | { kind: 'udpout', host: string, port: number }
     | { kind: 'tcp', host: string, port: number }
@@ -65,7 +73,8 @@ export interface SerialPortInfo {
 }
 
 /**
- * The link to the vehicle. `lost`: still open, but the vehicle hasn't been heard for a while (`since`, ms since the epoch);
+ * The link to the vehicle, as it is for the selected vehicle (`system`). `lost`: still open, but the vehicle hasn't been heard
+ * for a while (`since`, ms since the epoch);
  * it is `connected` again at its next heartbeat. `failed` says why; `ended` when the connection was made and then ended by
  * itself (a cable pulled), rather than not made.
  */
@@ -78,12 +87,46 @@ export type LinkState
 
 /** A message from the vehicle (STATUSTEXT), whole. */
 export interface VehicleMessage {
+  /** The system id of who sent it. */
+  system: number
   /** When it arrived, in milliseconds since the epoch. */
   at: number
   /** MAV_SEVERITY: 0 emergency … 7 debug. */
   severity: number
   /** The text. */
   text: string
+}
+
+/** Names the vehicle a request acts on: the selected one when `system` is left out. */
+export interface VehicleTarget {
+  /** The vehicle's system id. */
+  system?: number
+}
+
+/** A vehicle heard on the link. */
+export interface VehicleInfo {
+  /** Its system id. */
+  system: number
+  /** MAV_TYPE, from its heartbeat. */
+  type: number
+  /** Whether it hasn't been heard for a while (it may come back). */
+  lost: boolean
+}
+
+/** The vehicles heard on the link, in the order they were first heard, and the one requests act on. */
+export interface VehicleList {
+  /** The selected vehicle's system id, or null without a vehicle. */
+  selected: number | null
+  /** The vehicles. */
+  vehicles: VehicleInfo[]
+}
+
+/** A vehicle's state, whole, with whose it is. */
+export interface VehicleUpdate {
+  /** The vehicle's system id. */
+  system: number
+  /** Its state. */
+  state: VehicleState
 }
 
 /** How a request to the vehicle ended: done, or why not (a message key of the UI, with its parameters). */
@@ -144,11 +187,83 @@ export type MetadataResult
   = | { kind: 'ready', source: 'versioned' | 'latest' | 'cache', version: string | null, text: string, format: 'xml' | 'json' }
     | { kind: 'none', reasonKey: string }
 
+/** Where the accelerometer calibration is (the full one, six positions, the vehicle asking for each). */
+export interface AccelCalState {
+  /**
+   * `idle`: none runs; `starting`: the vehicle was asked to start (it calibrates its gyroscopes first, the vehicle still);
+   * `place`: it asks for the vehicle in `position`; `confirming`: it was told the vehicle is there, its answer awaited;
+   * `sampling`: it took the position and samples (the next request comes); `success` and `failed`: the end.
+   */
+  phase: 'idle' | 'starting' | 'place' | 'confirming' | 'sampling' | 'success' | 'failed'
+  /** The position asked for: 1 level, 2 on its left side, 3 right side, 4 nose down, 5 nose up, 6 on its back; null: none. */
+  position: number | null
+  /** The positions the vehicle took, in order. */
+  done: number[]
+  /** Why it failed: a message key of the UI. */
+  reasonKey?: string
+  /** The parameters of that message. */
+  reasonParams?: Record<string, string | number>
+}
+
+/** What the vehicle reported for one compass at the end of its calibration (MAG_CAL_REPORT). */
+export interface CompassCalReport {
+  /** Whether it succeeded. */
+  ok: boolean
+  /** The calibrator's state: `SUCCESS`, or why not (`FAILED_RADIUS` …). */
+  status: string
+  /** The RMS residuals, in milligauss: lower is better. */
+  fitness: number
+  /** The offsets found (x, y, z). */
+  offsets: number[]
+  /** The diagonals of the soft-iron matrix (x, y, z). */
+  diagonals: number[]
+  /** Its off-diagonals (x, y, z). */
+  offDiagonals: number[]
+  /** The field radius correction factor. */
+  scaleFactor: number
+  /** The orientation before (ROTATION number). */
+  oldOrientation: number
+  /** The orientation found (kept by an accept when the vehicle's COMPASS_AUTO_ROT says so). */
+  newOrientation: number
+  /** Whether the vehicle kept the result by itself. */
+  autosaved: boolean
+}
+
+/** One compass in a calibration. */
+export interface CompassCalCompass {
+  /** The compass (0 for the first). */
+  id: number
+  /** The calibrator's state (`RUNNING_STEP_ONE` …). */
+  status: string
+  /** How far it is (%). */
+  pct: number
+  /** Its report, once it is done. */
+  report: CompassCalReport | null
+}
+
+/** Where the onboard compass calibration is. */
+export interface CompassCalState {
+  /**
+   * `idle`: none runs; `running`: the vehicle calibrates while it is turned round; `reported`: every compass reported (accept
+   * or cancel); `accepted`: the result is kept (the vehicle uses it after a reboot); `failed`: it ended without reports.
+   */
+  phase: 'idle' | 'running' | 'reported' | 'accepted' | 'failed'
+  /** The compasses that calibrate, by id. */
+  compasses: CompassCalCompass[]
+  /** Why it failed: a message key of the UI. */
+  reasonKey?: string
+  /** The parameters of that message. */
+  reasonParams?: Record<string, string | number>
+}
+
 /** Every request: its name, what it takes and what it gives back. */
 export interface Requests {
   /** Who the backend is. */
   'app.info': { params: undefined, result: AppInfo }
-  /** Connects to a vehicle (one at a time for now), dropping the link there was. Resolves once it is heard from. */
+  /**
+   * Connects, dropping the link there was. Resolves once a vehicle is heard from: it is selected; every other vehicle heard
+   * on the link is followed too.
+   */
   'link.connect': { params: LinkTarget, result: LinkState }
   /** The computer's serial ports, USB devices first. */
   'link.ports': { params: undefined, result: SerialPortInfo[] }
@@ -156,33 +271,62 @@ export interface Requests {
   'link.disconnect': { params: undefined, result: LinkState }
   /** The link as it is now. */
   'link.state': { params: undefined, result: LinkState }
+  /** The vehicles heard on the link, and the selected one. */
+  'vehicle.list': { params: undefined, result: VehicleList }
+  /** Selects the vehicle the requests act on (refused for one not heard on the link). */
+  'vehicle.select': { params: { system: number }, result: ControlOutcome }
   /** What is known of the vehicle now. */
-  'vehicle.state': { params: undefined, result: VehicleState }
-  /** The messages received so far on this link, oldest first. */
-  'vehicle.messages': { params: undefined, result: VehicleMessage[] }
+  'vehicle.state': { params: VehicleTarget | undefined, result: VehicleState }
+  /** The vehicle's messages received so far on this link, oldest first. */
+  'vehicle.messages': { params: VehicleTarget | undefined, result: VehicleMessage[] }
   /** Arms the motors (refused by the vehicle's pre-arm checks unless they pass). */
-  'vehicle.arm': { params: undefined, result: ControlOutcome }
+  'vehicle.arm': { params: VehicleTarget | undefined, result: ControlOutcome }
   /** Disarms the motors. */
-  'vehicle.disarm': { params: undefined, result: ControlOutcome }
+  'vehicle.disarm': { params: VehicleTarget | undefined, result: ControlOutcome }
   /** Changes the flight mode (the ArduPilot custom mode number). */
-  'vehicle.setMode': { params: { mode: number }, result: ControlOutcome }
+  'vehicle.setMode': { params: { mode: number } & VehicleTarget, result: ControlOutcome }
   /** Takes off to an altitude above home, in metres (GUIDED, armed). */
-  'vehicle.takeoff': { params: { altitude: number }, result: ControlOutcome }
+  'vehicle.takeoff': { params: { altitude: number } & VehicleTarget, result: ControlOutcome }
+  /** Reboots the vehicle (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN); refused while armed. */
+  'vehicle.reboot': { params: undefined, result: ControlOutcome }
+  /**
+   * Starts the full accelerometer calibration; resolves when the vehicle took the start (after it calibrated its gyroscopes).
+   * One calibration at a time, refused while armed. Its course comes as `cal.accel` events.
+   */
+  'cal.accel.start': { params: undefined, result: ControlOutcome }
+  /** Tells the vehicle it is placed as it asked (`cal.accel` in `place`). */
+  'cal.accel.next': { params: undefined, result: ControlOutcome }
+  /** Stops following the accelerometer calibration (nothing in the protocol cancels it: the vehicle gives up by itself). */
+  'cal.accel.cancel': { params: undefined, result: ControlOutcome }
+  /** The accelerometer calibration as it is now. */
+  'cal.accel.state': { params: undefined, result: AccelCalState }
+  /** Calibrates the level (the board's trim), the vehicle on level ground; resolves when the vehicle is done. */
+  'cal.accel.level': { params: undefined, result: ControlOutcome }
+  /** The simple, one-position accelerometer calibration, the vehicle level; resolves when the vehicle is done. */
+  'cal.accel.simple': { params: undefined, result: ControlOutcome }
+  /** Starts the onboard compass calibration of every compass. Its course comes as `cal.compass` events. */
+  'cal.compass.start': { params: undefined, result: ControlOutcome }
+  /** Keeps the reported result (the vehicle writes the offsets; they are used after a reboot). */
+  'cal.compass.accept': { params: undefined, result: ControlOutcome }
+  /** Stops the compass calibration and drops a result that was not accepted. */
+  'cal.compass.cancel': { params: undefined, result: ControlOutcome }
+  /** The compass calibration as it is now. */
+  'cal.compass.state': { params: undefined, result: CompassCalState }
   /** Downloads every parameter (by file transfer where the vehicle has it, else the list). Resolves when it is over. */
-  'params.download': { params: undefined, result: ParamsState }
+  'params.download': { params: VehicleTarget | undefined, result: ParamsState }
   /** The state of the parameter list. */
-  'params.state': { params: undefined, result: ParamsState }
+  'params.state': { params: VehicleTarget | undefined, result: ParamsState }
   /** The parameters known, by name. */
-  'params.list': { params: undefined, result: ParamEntry[] }
+  'params.list': { params: VehicleTarget | undefined, result: ParamEntry[] }
   /** Sets a parameter, and reads back what the vehicle took. */
-  'params.set': { params: { name: string, value: number }, result: ParamSetOutcome }
+  'params.set': { params: { name: string, value: number } & VehicleTarget, result: ParamSetOutcome }
   /** ArduPilot's parameter definitions for the connected vehicle's kind and firmware version (fetched, or from the cache). */
-  'params.metadata': { params: undefined, result: MetadataResult }
+  'params.metadata': { params: VehicleTarget | undefined, result: MetadataResult }
   /**
    * The firmware default of every parameter of the last download, when the vehicle sent them with the list (by file transfer,
    * ArduPilot's `param.pck?withdefaults=1`); null when they are not known.
    */
-  'params.defaults': { params: undefined, result: ParamDefault[] | null }
+  'params.defaults': { params: VehicleTarget | undefined, result: ParamDefault[] | null }
 }
 
 /** Every event the backend sends without being asked. */
@@ -191,13 +335,19 @@ export interface Events {
   'app.log': LogEntry
   /** The link changed. */
   'link.state': LinkState
-  /** The vehicle's state changed: sent at most `STATE_HZ` times a second, the whole state each time. */
-  'vehicle.state': VehicleState
-  /** A message from the vehicle. */
+  /** The vehicles heard on the link changed (one heard, lost or back), or another was selected. */
+  'vehicle.list': VehicleList
+  /** A vehicle's state changed: sent at most `STATE_HZ` times a second per vehicle, the whole state each time. */
+  'vehicle.state': VehicleUpdate
+  /** A message from a vehicle. */
   'vehicle.message': VehicleMessage
-  /** The parameter list changed state (progress included). */
+  /** The accelerometer calibration changed. */
+  'cal.accel': AccelCalState
+  /** The compass calibration changed (progress included). */
+  'cal.compass': CompassCalState
+  /** The selected vehicle's parameter list changed state (progress included); another selected says nothing here. */
   'params.state': ParamsState
-  /** Parameters changed value: set from here, or by the vehicle or another ground station. */
+  /** The selected vehicle's parameters changed value: set from here, or by the vehicle or another ground station. */
   'params.changed': ParamEntry[]
 }
 

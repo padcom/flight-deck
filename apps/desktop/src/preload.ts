@@ -1,5 +1,6 @@
-// The preload script hands the backend's port to the page. A port can't cross the context bridge, so it is passed on
-// with window.postMessage, which can transfer it. Nothing else of Electron or Node reaches the page.
+// The preload script hands the backend's ports (the contract's and the frame path's) to the page. A port can't cross the
+// context bridge, so they are passed on with window.postMessage, which can transfer them. Nothing else of Electron or Node
+// reaches the page.
 import { ipcRenderer } from 'electron'
 import { PORT_MESSAGE } from './channel'
 

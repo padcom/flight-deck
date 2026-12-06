@@ -1,0 +1,12 @@
+{
+  "name": "@flight-deck/telemetry",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "The frame path of the telemetry: the layout of the frame of fast-moving values per vehicle, a writer for the backend and a reader for the UI.",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p ." },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

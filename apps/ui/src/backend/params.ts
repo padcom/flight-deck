@@ -4,7 +4,8 @@
 // `params.set`, which reads back what the vehicle took; the values at the last complete download (what a reset puts back), and
 // the firmware's defaults when the vehicle sent them with the list (`params.defaults`). A field gets its FieldFacts from here
 // (the vehicle's value, the draft, the value the draft was begun on, where its write is), so param-metadata's statusOf tells a
-// conflict, a write under way, a verified or a rejected one.
+// conflict, a write under way, a verified or a rejected one. The parameters are the selected vehicle's (the backend keeps each
+// vehicle's, and sends the events of the selected one): another vehicle selected, the store forgets and reads that one's.
 import type {
   LinkState, MetadataResult, ParamDefault, ParamEntry, ParamSetOutcome, ParamsState,
 } from '@flight-deck/contract'
@@ -12,7 +13,7 @@ import {
   type FieldFacts, type Initial, type KeepOrTake, MAV_PARAM_TYPES, type Metadata, type ParamEntry as ListEntry, type ParamMeta,
   type WriteState, initialOf, listParams, parseMetadata, settled,
 } from '@flight-deck/param-metadata'
-import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef } from 'vue'
+import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef, watch } from 'vue'
 import type { BackendClient } from './client'
 
 /** Why the vehicle did not take a value: a message key of the UI and its parameters. */
@@ -397,12 +398,30 @@ function readers(refs: Refs): Pick<ParamStore, 'has' | 'facts' | 'rejection' | '
 }
 
 /**
- * The store over a backend client: it asks for what is known now, then follows the events.
+ * Forgets the parameters and reads those of another vehicle, when another one is selected.
  *
  * @param client the backend client
+ * @param refs the refs
+ * @param selected the selected vehicle's system id
+ * @returns a function that stops following the selection
+ */
+function followSelection(client: BackendClient, refs: Refs, selected: Readonly<Ref<number | null>>): () => void {
+  return watch(selected, system => {
+    if (system !== null) {
+      forget(refs)
+      void catchUp(client, refs)
+    }
+  })
+}
+
+/**
+ * The store over a backend client: it asks for what is known now, then follows the events and the selected vehicle.
+ *
+ * @param client the backend client
+ * @param selected the selected vehicle's system id (none: the store follows whatever the backend says)
  * @returns the store
  */
-export function createParamStore(client: BackendClient): ParamStore {
+export function createParamStore(client: BackendClient, selected?: Readonly<Ref<number | null>>): ParamStore {
   const refs: Refs = {
     state: ref<ParamsState>({ kind: 'none' }),
     values: shallowRef<ReadonlyMap<string, ParamEntry>>(new Map()),
@@ -411,7 +430,7 @@ export function createParamStore(client: BackendClient): ParamStore {
     initial: shallowRef<Initial | null>(null),
     defaults: shallowRef<ReadonlyMap<string, number> | null>(null),
   }
-  const off = follow(client, refs)
+  const off = [...follow(client, refs), ...selected === undefined ? [] : [followSelection(client, refs, selected)]]
   void catchUp(client, refs)
   const write = (name: string) => writeOne(client, refs, name)
 

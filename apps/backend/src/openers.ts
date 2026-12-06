@@ -20,6 +20,9 @@ export interface OpenerParts {
 /** A target of one kind. */
 type TargetOf<K extends LinkTarget['kind']> = Extract<LinkTarget, { kind: K }>
 
+/** The simulator as a target: how many vehicles. */
+export type SimTarget = TargetOf<'sim'>
+
 /** How each kind of target is opened. */
 type Openers = { [K in LinkTarget['kind']]: (target: TargetOf<K>) => Promise<ByteStream> }
 
@@ -30,7 +33,7 @@ type Openers = { [K in LinkTarget['kind']]: (target: TargetOf<K>) => Promise<Byt
  * @param parts what else it is made with
  * @returns the opener
  */
-export function openerWith(sim: () => Promise<ByteStream>, parts: OpenerParts = {}): StreamOpener {
+export function openerWith(sim: (target: SimTarget) => Promise<ByteStream>, parts: OpenerParts = {}): StreamOpener {
   const openers: Openers = {
     sim,
     udp: async target => new UdpStream(await bind(target.port, target.host ?? ANY_ADDRESS)),

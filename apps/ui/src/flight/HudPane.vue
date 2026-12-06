@@ -1,7 +1,7 @@
 <template>
   <section class="hud-pane" :aria-label="t('flight.hud.label')">
     <div class="hud-frame">
-      <Hud :model="model" :reconnecting="reconnecting" />
+      <Hud :model="model" :reconnecting="reconnecting" :frame="live" />
     </div>
     <div class="hud-cells">
       <StatCell :label="t('flight.hud.mode')"><span data-testid="hud-mode">{{ model.mode || dash }}</span></StatCell>
@@ -15,13 +15,16 @@
 
 <script setup lang="ts">
 // The HUD (ui-instruments) drawn from the vehicle's state, with the mode, whether it is armed and the battery under it. It
-// turns stale on its own as the clock moves: a value that stops coming is dimmed, a vehicle not heard from hatched.
+// turns stale on its own as the clock moves: a value that stops coming is dimmed, a vehicle not heard from hatched. The horizon
+// and the numbers move with the frame path (the selected vehicle's slot, read at every animation frame); the rest is the
+// reactive state's.
 import { StatCell } from '@flight-deck/design'
-import { Hud, formatNumber, hudModel } from '@flight-deck/ui-instruments'
+import { Hud, type HudFrame, formatNumber, hudModel } from '@flight-deck/ui-instruments'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
-import { hudInputOf } from './model'
+import { hudFrameOf, hudInputOf } from './model'
 
 const props = defineProps<{
   /** The time now (ms). */
@@ -29,7 +32,9 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { link, state } = useVehicle()
+const { link, state, selected } = useVehicle()
+const frames = useFrames()
+const live = (): HudFrame | null => hudFrameOf(frames.reader.vehicle(selected.value ?? 0))
 const dash = '—'
 const reconnecting = computed(() => link.value.kind === 'connecting' || link.value.kind === 'lost')
 const heard = computed(() => state.value.heartbeat !== null)

@@ -29,6 +29,7 @@ it('says why a connection failed', async () => {
 
 it('makes the target from the arguments', () => {
   expect(targetOf({ kind: 'sim', port: 5 })).toEqual({ kind: 'sim' })
+  expect([1, 4].map(vehicles => targetOf({ kind: 'sim', vehicles }))).toEqual([{ kind: 'sim' }, { kind: 'sim', vehicles: 4 }])
   expect(targetOf({ kind: 'udp', port: 14_550 })).toEqual({ kind: 'udp', port: 14_550 })
   expect(targetOf({ kind: 'udp', port: 14_550, host: ' 10.0.0.2 ' })).toEqual({ kind: 'udp', port: 14_550, host: '10.0.0.2' })
   expect(targetOf({ kind: 'tcp', host: 'sitl', port: 5760 })).toEqual({ kind: 'tcp', host: 'sitl', port: 5760 })

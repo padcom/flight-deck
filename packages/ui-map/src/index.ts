@@ -37,6 +37,8 @@ export {
 // What the app gives the map: what goes over it, and its tiles.
 export { type MapSource } from './lib/mapSource'
 
+export { type MapFrame, drawVehicleFrame } from './lib/frame'
+
 export {
   type MapSourceInfo,
   type MapSourcesInfo,

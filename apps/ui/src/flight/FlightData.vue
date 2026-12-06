@@ -36,6 +36,7 @@ import { SplitPane, Tabs } from '@flight-deck/design'
 import { FlightMap, MapOverlay, httpTiles } from '@flight-deck/ui-map'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
 import ActionsTab from './ActionsTab.vue'
 import HudPane from './HudPane.vue'
@@ -47,7 +48,7 @@ import { liveMapSource } from './mapSource'
 const { t } = useI18n()
 const vehicle = useVehicle()
 const now = useNow(1000)
-const source = liveMapSource(vehicle, now)
+const source = liveMapSource(vehicle, now, useFrames())
 const tiles = httpTiles()
 const across = ref(40)
 const down = ref(50)

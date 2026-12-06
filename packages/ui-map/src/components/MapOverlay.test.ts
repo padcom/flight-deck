@@ -3,6 +3,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { type VueWrapper, mount } from '@vue/test-utils'
 import { ref } from 'vue'
+import { drawVehicleFrame } from '../lib/frame'
 import type { LatLon, VehicleMark } from '../lib/track'
 import type { MapSource } from '../lib/mapSource'
 import { withI18n } from '../testing/testing'
@@ -123,4 +124,18 @@ it('draws the path still to fly (a recorded flight) as its own line, and none wh
   expect(wrapper.get('.map-ahead').attributes('points')).toBe('400.0,200.0 400.0,100.0')
   expect(wrapper.get('.map-trail').attributes('points')).toBe('400.0,300.0 400.0,200.0')
   expect(overlay({ trail: [a, b] }).find('.map-ahead').exists()).toBe(false)
+})
+
+it('moves and turns the vehicle to the frame path\'s place', () => {
+  mounted = mount(MapOverlay, {
+    ...withI18n,
+    props: {
+      source: sourceOf({ vehicle: HERE }), place: (lat: number, lon: number) => ({ x: lon * 10, y: lat * 10 }), size: SIZE,
+    },
+  })
+  drawVehicleFrame(mounted.element, { x: 3, y: 4 }, 45)
+  expect(mounted.get('[data-map="vehicle"]').attributes('transform')).toBe('translate(3 4)')
+  expect(mounted.get('[data-map="vehicle-heading"]').attributes('transform')).toBe('rotate(45)')
+  drawVehicleFrame(mounted.element, { x: 5, y: 6 }, undefined)
+  expect(mounted.get('[data-map="vehicle-heading"]').attributes('transform')).toBe('rotate(45)')
 })

@@ -232,6 +232,9 @@ importers:
       '@flight-deck/sim':
         specifier: workspace:*
         version: link:../../packages/sim
+      '@flight-deck/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@flight-deck/transports':
         specifier: workspace:*
         version: link:../../packages/transports
@@ -343,6 +346,9 @@ importers:
       '@flight-deck/param-metadata':
         specifier: workspace:*
         version: link:../../packages/param-metadata
+      '@flight-deck/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       '@flight-deck/ui-commands':
         specifier: workspace:*
         version: link:../../packages/ui-commands
@@ -481,6 +487,12 @@ importers:
       '@flight-deck/transports':
         specifier: workspace:*
         version: link:../transports
+
+  packages/telemetry:
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../config
 
   packages/transports:
     dependencies:

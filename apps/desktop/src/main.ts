@@ -1,5 +1,6 @@
-// The main process: one window for the UI, one utility process for the backend, and a MessageChannel between them. The
-// main process only connects them; it carries none of their traffic.
+// The main process: one window for the UI, one utility process for the backend, and two MessageChannels between them: the
+// contract's, and the frame path's (docs/ELECTRON-UI.md, "Telemetry: two paths"). The main process only connects them; it
+// carries none of their traffic.
 import path from 'node:path'
 import { app, BrowserWindow, MessageChannelMain, utilityProcess, type UtilityProcess } from 'electron'
 import { PORT_MESSAGE } from './channel'
@@ -71,9 +72,12 @@ function open(): void {
   const backend = startBackend()
   const window = createWindow()
   identifyTileRequests(window)
-  const { port1, port2 } = new MessageChannelMain()
-  backend.postMessage(null, [port1])
-  window.webContents.once('did-finish-load', () => window.webContents.postMessage(PORT_MESSAGE, null, [port2]))
+  const contract = new MessageChannelMain()
+  const frames = new MessageChannelMain()
+  backend.postMessage(null, [contract.port1, frames.port1])
+  window.webContents.once('did-finish-load', () => {
+    window.webContents.postMessage(PORT_MESSAGE, null, [contract.port2, frames.port2])
+  })
   window.once('ready-to-show', () => window.show())
   window.on('closed', () => backend.kill())
 

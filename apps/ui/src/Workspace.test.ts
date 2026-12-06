@@ -14,7 +14,7 @@ it('shows Flight Data, connects to the simulator by its button, and shows what t
   expect(asked).toEqual([{ method: 'link.connect', params: { kind: 'sim' } }])
   server.emit('link.state', { kind: 'connected', target: { kind: 'sim' }, system: 1 })
   server.emit('vehicle.state', flying())
-  server.emit('vehicle.message', { at: Date.now(), severity: 4, text: 'PreArm: test' })
+  server.emit('vehicle.message', { system: 1, at: Date.now(), severity: 4, text: 'PreArm: test' })
   await flushPromises()
   expect(wrapper.find('[data-testid="link-state"]').text()).toBe('Connected to the simulator, vehicle 1')
   expect(wrapper.find('[data-testid="hud-mode"]').text()).toBe('LOITER')
@@ -129,13 +129,13 @@ it('opens Setup with MP\'s tree, finds a page by searching, and says a page with
   expect(items().slice(0, 4)).toEqual([
     'setup.install-firmware', 'setup.install-firmware-legacy', 'setup.secure', 'setup.mandatory-hardware',
   ])
-  await wrapper.find('[data-testid="setup-pages"] input').setValue('accel')
-  expect(items()).toEqual(['setup.mandatory-hardware', 'setup.accel-calibration'])
-  await wrapper.find('[data-nav-item="setup.accel-calibration"]').trigger('click')
+  await wrapper.find('[data-testid="setup-pages"] input').setValue('sik')
+  expect(items()).toEqual(['setup.optional-hardware', 'setup.sik-radio'])
+  await wrapper.find('[data-nav-item="setup.sik-radio"]').trigger('click')
   await flushPromises()
-  const shown = wrapper.find('[data-page="setup.accel-calibration"]')
+  const shown = wrapper.find('[data-page="setup.sik-radio"]')
   expect(shown.text()).toContain('Not here yet')
-  expect(shown.text()).toContain('Accel Calibration (ConfigAccelerometerCalibration)')
+  expect(shown.text()).toContain('Sik Radio (Sikradio)')
 })
 
 it('offers to download the parameters before the first download and after a failed one, not while one runs', async () => {
@@ -154,4 +154,27 @@ it('offers to download the parameters before the first download and after a fail
   server.emit('params.state', { kind: 'failed', error: 'No answer' })
   await flushPromises()
   expect(button().exists()).toBe(true)
+})
+
+it('offers the vehicles in the connection bar when more than one is heard, and selects one by its command', async () => {
+  const selected: number[] = []
+  const { wrapper, server } = setup({
+    'vehicle.select': ({ system }) => {
+      selected.push(system)
+
+      return { ok: true }
+    },
+  })
+  await flushPromises()
+  server.emit('link.state', { kind: 'connected', target: { kind: 'sim', vehicles: 2 }, system: 1 })
+  server.emit('vehicle.list', { selected: 1, vehicles: [{ system: 1, type: 2, lost: false }] })
+  await flushPromises()
+  expect(wrapper.find('[data-testid="vehicle-select"]').exists()).toBe(false)
+  server.emit('vehicle.list', { selected: 1, vehicles: [1, 2].map(system => ({ system, type: 2, lost: system === 2 })) })
+  await flushPromises()
+  const select = wrapper.get('[data-testid="vehicle-select"]')
+  expect(select.findAll('option').map(o => o.text())).toEqual(['Vehicle 1', 'Vehicle 2 (not heard)'])
+  await select.setValue('2')
+  await flushPromises()
+  expect(selected).toEqual([2])
 })

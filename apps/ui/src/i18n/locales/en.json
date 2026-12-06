@@ -9,7 +9,8 @@
   },
   "vehicle": {
     "refused": "The vehicle refused the command ({result}).",
-    "notConnected": "Connect to a vehicle first."
+    "notConnected": "Connect to a vehicle first.",
+    "unknown": "No vehicle {system} is heard on this link."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot has no parameter descriptions for this vehicle. Its parameters are shown without them.",
@@ -43,7 +44,8 @@
       "targetIncomplete": "Give a port, and for UDP out and TCP a host as well; for a serial port, its path and baud rate.",
       "armed": "The motors are armed already.",
       "disarmed": "The motors are not armed. Arm them first.",
-      "notGuided": "Switch to GUIDED first."
+      "notGuided": "Switch to GUIDED first.",
+      "unknownVehicle": "No vehicle {system} is heard on this link."
     },
     "hud": {
       "label": "HUD",
@@ -88,6 +90,11 @@
       "notice": "Notice",
       "info": "Info",
       "debug": "Debug"
+    },
+    "vehicles": {
+      "label": "Vehicle",
+      "option": "Vehicle {system}",
+      "lost": "Vehicle {system} (not heard)"
     }
   },
   "cmd": {
@@ -96,7 +103,8 @@
       "link": "Connection",
       "vehicle": "Vehicle",
       "nav": "Screens",
-      "params": "Parameters"
+      "params": "Parameters",
+      "calibration": "Calibration"
     },
     "app": {
       "palette": "Show the command palette",
@@ -118,7 +126,8 @@
       "baud": "Baud rate (115200 for USB, 57600 for SiK radios)",
       "host": "Host (UDP: this computer's address to listen on, 0.0.0.0 for all; UDP out and TCP: the vehicle's)",
       "port": "Port",
-      "ports": "List serial ports"
+      "ports": "List serial ports",
+      "vehicles": "Simulated vehicles (the simulator only)"
     },
     "vehicle": {
       "arm": "Arm the motors",
@@ -132,7 +141,14 @@
       "modeOf": "Flight mode: {mode}",
       "takeoff": "Take off",
       "takeoffButton": "Take off…",
-      "altitude": "Altitude above home"
+      "altitude": "Altitude above home",
+      "reboot": "Reboot the vehicle",
+      "rebootButton": "Reboot",
+      "rebootTitle": "Reboot the vehicle?",
+      "rebootBody": "The flight controller restarts: the link drops for a few seconds, and the vehicle is not controlled until it is back. Only on the ground, disarmed.",
+      "select": "Select a vehicle",
+      "selectOf": "Select vehicle {system}",
+      "systemArg": "System id"
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -168,6 +184,44 @@
       "load": "Load parameters from a file",
       "compare": "Compare the parameters with a file",
       "compareDefaults": "Compare the parameters with the defaults"
+    },
+    "cal": {
+      "accel": {
+        "start": "Calibrate the accelerometers (six positions)",
+        "startButton": "Calibrate Accel",
+        "next": "The vehicle is in place: take the next position",
+        "nextButton": "Done, next",
+        "cancel": "Stop following the accelerometer calibration",
+        "cancelButton": "Stop",
+        "level": "Calibrate the level of the vehicle",
+        "levelButton": "Calibrate Level",
+        "simple": "Simple accelerometer calibration (one position)",
+        "simpleButton": "Simple Accel Cal"
+      },
+      "compass": {
+        "start": "Start the onboard compass calibration",
+        "startButton": "Start",
+        "accept": "Accept the compass calibration",
+        "acceptButton": "Accept",
+        "cancel": "Cancel the compass calibration",
+        "cancelButton": "Cancel"
+      },
+      "radio": {
+        "start": "Calibrate the radio",
+        "startButton": "Calibrate Radio",
+        "next": "Go on with the radio calibration",
+        "nextButton": "Done",
+        "save": "Save the radio calibration",
+        "saveButton": "Save",
+        "cancel": "Cancel the radio calibration",
+        "cancelButton": "Cancel"
+      },
+      "esc": {
+        "start": "Calibrate the ESCs at the next boot (ESC_CALIBRATION 3)",
+        "startButton": "Calibrate ESCs",
+        "startTitle": "Are the propellers off?",
+        "startBody": "At the next boot with the battery plugged in, the ESCs are calibrated: the motors get full throttle, then none. Remove every propeller before you go on."
+      }
     }
   },
   "params": {
@@ -281,6 +335,144 @@
         "y6b": "Y6B",
         "vTail": "V Tail"
       }
+    },
+    "accel": {
+      "fullTitle": "Accelerometer Calibration",
+      "fullHelp": "The vehicle asks for six positions, one after the other: place it as it asks, hold it still, and press Done, next. It calibrates its gyroscopes first, so keep it still from the start.",
+      "positionsLabel": "The positions",
+      "position": {
+        "level": "Level",
+        "left": "On its left side",
+        "right": "On its right side",
+        "noseDown": "Nose down",
+        "noseUp": "Nose up",
+        "back": "On its back"
+      },
+      "mark": {
+        "waiting": "waiting",
+        "current": "asked for now",
+        "done": "done"
+      },
+      "phase": {
+        "idle": "Press Calibrate Accel to start.",
+        "starting": "Starting: the vehicle calibrates its gyroscopes. Keep it still.",
+        "place": "Place the vehicle: {where}. Hold it still, then press Done, next.",
+        "confirming": "Telling the vehicle it is placed: {where}…",
+        "sampling": "The vehicle is sampling ({count} of 6 done). Keep it still.",
+        "success": "Calibration successful.",
+        "failed": "Calibration failed: {why}"
+      },
+      "cancelNote": "Stop only stops following it: the vehicle gives up the calibration by itself after a while.",
+      "levelTitle": "Level",
+      "levelHelp": "Level your autopilot to set the default accelerometer offsets (1 axis, AHRS trims). Place the vehicle flat and level.",
+      "simpleTitle": "Simple Accel Cal",
+      "simpleHelp": "Level your autopilot to set the default accelerometer scale factors for level flight (1 axis). Place the vehicle flat and level."
+    },
+    "compass": {
+      "help": "Start, then turn the vehicle round in the air, every way (each side down, nose up and down), until every compass reports. Accept to keep the result.",
+      "compass": "Compass {n}",
+      "progressOf": "Calibration of compass {n}",
+      "pct": "{pct} %",
+      "col": {
+        "compass": "Compass",
+        "result": "Result",
+        "fitness": "Fitness (lower is better)",
+        "offsets": "Offsets",
+        "orientation": "Orientation"
+      },
+      "success": "Success",
+      "sameOrientation": "Unchanged",
+      "phase": {
+        "idle": "Press Start to calibrate the compasses.",
+        "running": "Calibrating: keep turning the vehicle round, every way.",
+        "reported": "Every compass has reported: accept to keep the result, or cancel.",
+        "accepted": "Accepted.",
+        "failed": "The calibration failed: {why}"
+      },
+      "acceptNote": "Accepting keeps the offsets, the soft-iron corrections and the scale factor of each compass, and a changed orientation when the vehicle's COMPASS_AUTO_ROT says so.",
+      "rebootNeeded": "Reboot the vehicle to use the new calibration.",
+      "listLater": "The compass list (priorities, use, external) is not here yet: set COMPASS_* in the parameter list."
+    },
+    "radio": {
+      "noRc": "The vehicle reports no RC channels: switch the transmitter on, and check the receiver.",
+      "channel": "Channel {n}",
+      "pulse": "{pulse} µs",
+      "role": {
+        "roll": "Roll",
+        "pitch": "Pitch",
+        "throttle": "Throttle",
+        "yaw": "Yaw"
+      },
+      "warning": "Make sure the transmitter is on and the receiver powered and connected, and that the motors have no power or the propellers are off.",
+      "phase": {
+        "idle": "Press Calibrate Radio to start.",
+        "recording": "Move every stick and switch to its ends, so the red marks reach the limits; then press Done.",
+        "centring": "Centre every stick and put the throttle down; then press Done.",
+        "review": "Here is what was found: press Save to write it (channels not connected stay as they are).",
+        "saved": "Saved: each value was written and read back."
+      },
+      "col": {
+        "channel": "Channel",
+        "min": "Min (µs)",
+        "max": "Max (µs)",
+        "trim": "Trim (µs)",
+        "written": "Written"
+      },
+      "written": {
+        "unknown": "Unknown",
+        "vehicle": "On the vehicle",
+        "draft": "To write",
+        "writing": "Writing…",
+        "verified": "Written",
+        "rejected": "Rejected",
+        "conflict": "Changed on the vehicle"
+      },
+      "notWritten": "Not written (no movement found)"
+    },
+    "esc": {
+      "title": "ESC Calibration (ArduCopter 3.3 and later)",
+      "propsOff": "Remove the propellers before you calibrate the ESCs.",
+      "help": "Calibrate ESCs sets ESC_CALIBRATION to 3: at the next boot with the battery, the flight controller calibrates the ESCs.",
+      "status": {
+        "unknown": "ESC_CALIBRATION is not known yet.",
+        "vehicle": "Not asked for.",
+        "draft": "To write.",
+        "writing": "Writing ESC_CALIBRATION…",
+        "verified": "Asked for: ESC_CALIBRATION is 3. Now:",
+        "rejected": "The vehicle rejected ESC_CALIBRATION.",
+        "conflict": "ESC_CALIBRATION changed on the vehicle."
+      },
+      "missing": "This vehicle has no ESC_CALIBRATION parameter.",
+      "step": {
+        "unplug": "Disconnect USB and the battery.",
+        "battery": "Plug the battery in.",
+        "safety": "When the LEDs flash, press the safety switch (if there is one).",
+        "beeps": "The ESCs beep as they are calibrated.",
+        "restart": "Restart the flight controller normally."
+      }
     }
+  },
+  "cal": {
+    "reason": {
+      "armed": "Disarm the motors first: no calibration while armed.",
+      "busy": "Another calibration is running: finish or cancel it first.",
+      "noAnswer": "The vehicle did not answer.",
+      "notStarted": "The vehicle did not start the calibration.",
+      "cancelled": "The calibration was stopped.",
+      "notAsked": "The vehicle is not asking for a position now.",
+      "silent": "The vehicle stopped saying anything of the calibration.",
+      "accelFailed": "The vehicle says the calibration failed: it moved while it sampled, or a position was wrong.",
+      "notReported": "Wait for every compass to report a successful calibration.",
+      "notRunning": "No calibration is running.",
+      "noRc": "The vehicle reports no RC channels: switch the transmitter on, and check the receiver.",
+      "notReviewed": "Finish the calibration first: move the sticks, then centre them.",
+      "noEscCalibration": "This vehicle has no ESC_CALIBRATION parameter (ArduCopter 3.3 or later has it)."
+    },
+    "levelDone": "The level is calibrated.",
+    "simpleDone": "The accelerometers are calibrated (simple).",
+    "rebooted": "The vehicle is rebooting.",
+    "accepted": "The compass calibration is kept: reboot the vehicle to use it.",
+    "escSet": "ESC_CALIBRATION is 3: the ESCs are calibrated at the next boot with the battery. Follow the steps on the page.",
+    "escFailed": "ESC_CALIBRATION could not be set: is this ArduCopter 3.3 or later?"
   }
 }

@@ -1,6 +1,7 @@
 // The vehicle's commands: arm and disarm (dangerous: held to confirm), the flight mode (one palette entry and one button per
 // common Copter mode), and takeoff (a pair: `vehicle.takeoff` takes the altitude, `vehicle.takeoff.ask` asks for it). Each asks
-// the backend through the store and tells the user, in a toast, why the vehicle refused.
+// the backend through the store and tells the user, in a toast, why the vehicle refused. With several vehicles on the link,
+// `vehicle.select` chooses the one the others act on (one palette entry per vehicle heard; the connection bar's selector).
 import { type ArgsSchema, type Availability, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
@@ -45,6 +46,61 @@ export const TAKEOFF_ARGS: ArgsSchema = {
 
 /** The altitude the takeoff dialog starts from the first time (m). */
 export const TAKEOFF_DEFAULT = 10
+
+/** The argument of `vehicle.select`. */
+export const SELECT_ARGS: ArgsSchema = {
+  system: { type: 'number', labelKey: 'cmd.vehicle.systemArg', integer: true, min: 1, max: 255 },
+}
+
+/**
+ * A link that has vehicles: connected, or lost (another vehicle may still be heard).
+ *
+ * @param ctx the context
+ * @returns the availability
+ */
+const hasVehicles: Check = ctx => {
+  const { kind } = ctx.vehicle.link.value
+
+  return kind === 'connected' || kind === 'lost' ? ENABLED : disabled('vehicle.notConnected')
+}
+
+/**
+ * Whether a vehicle was heard on the link.
+ *
+ * @param ctx the context
+ * @param system its system id
+ * @returns the availability
+ */
+function heard(ctx: FlightContext, system: number): Availability {
+  const known = ctx.vehicle.vehicles.value.some(v => v.system === system)
+
+  return known ? ENABLED : disabled('flight.reason.unknownVehicle', { system: Number.isFinite(system) ? system : '?' })
+}
+
+/**
+ * The palette's rows of the select command: one per vehicle heard.
+ *
+ * @param ctx the context
+ * @returns the rows
+ */
+function selectEntries(ctx: FlightContext): Entry[] {
+  return ctx.vehicle.vehicles.value.map(v => ({
+    id: 'vehicle.select', args: { system: v.system }, label: ctx.say('cmd.vehicle.selectOf', { system: v.system }),
+  }))
+}
+
+/**
+ * The command that selects the vehicle the others act on.
+ *
+ * @returns the command
+ */
+function selectCommand(): Command<FlightContext> {
+  return {
+    id: 'vehicle.select', labelKey: 'cmd.vehicle.select', groupKey: GROUP, weight: 75, args: SELECT_ARGS, entries: selectEntries,
+    isEnabled: (ctx, args) => allOf(ctx, [hasVehicles, () => heard(ctx, Number(args.system))]),
+    run: async (ctx, args) => report(ctx, await ctx.vehicle.select(Number(args.system))),
+  }
+}
 
 /**
  * Armed.
@@ -129,5 +185,5 @@ export function vehicleCommands(): { commands: Command<FlightContext>[], pairs: 
     run: async (ctx, args) => report(ctx, await ctx.vehicle.takeoff(Number(args.altitude))),
   }
 
-  return { commands: [...armingCommands(), mode], pairs: [takeoff] }
+  return { commands: [...armingCommands(), mode, selectCommand()], pairs: [takeoff] }
 }

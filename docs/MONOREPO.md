@@ -60,6 +60,8 @@ flight-deck/
 │  ├─ commands/       The command machinery without a UI: registry and `invoke` (argument checks,
 │  │                  preconditions, confirmation, trace), `.ask` pairs, palette ranking, the recent
 │  │                  list, the keymap (chords, scopes, overrides, conflicts). Its Vue parts are ui-commands.
+│  ├─ telemetry/      The frame path: the layout of the frame of fast-moving values per vehicle
+│  │                  (attitude, position, HUD), the backend's writer and the UI's reader.
 │  │
 │  │  ── node: the backend's world ──
 │  ├─ transports/     Byte streams: serial, UDP, TCP, NTRIP, WebSocket, BLE; port listing,

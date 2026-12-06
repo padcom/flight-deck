@@ -22,22 +22,40 @@ export function fromMessagePort(port: MessagePort): Port {
   }
 }
 
+/** The backend's ports: the contract's, and the frame path's (docs/ELECTRON-UI.md, "Telemetry: two paths"). */
+export interface BackendPorts {
+  /** Requests and events. */
+  port: Port
+  /** The frames, or null when the shell sent none. */
+  frames: Port | null
+}
+
 /**
- * Waits for the backend's port, which the desktop shell sends once the page has loaded.
+ * Adapts a port the shell may not have sent.
+ *
+ * @param port the browser's port, if any
+ * @returns the same port as a Port, or null
+ */
+function optionalPort(port: MessagePort | undefined): Port | null {
+  return port === undefined ? null : fromMessagePort(port)
+}
+
+/**
+ * Waits for the backend's ports, which the desktop shell sends once the page has loaded.
  *
  * @param target the window to listen on
  * @param timeoutMs how long to wait before deciding there is no backend (a plain browser)
- * @returns the port, or null when none came
+ * @returns the ports, or null when none came
  */
-export function waitForBackendPort(target: Window, timeoutMs = 5000): Promise<Port | null> {
+export function waitForBackendPorts(target: Window, timeoutMs = 5000): Promise<BackendPorts | null> {
   return new Promise(resolve => {
     let timer: ReturnType<typeof setTimeout> | undefined = undefined
     const onMessage = (event: MessageEvent) => {
-      const [port] = event.ports
+      const [port, frames] = event.ports
       if (event.source === target && event.data === PORT_MESSAGE && port !== undefined) {
         clearTimeout(timer)
         target.removeEventListener('message', onMessage)
-        resolve(fromMessagePort(port))
+        resolve({ port: fromMessagePort(port), frames: optionalPort(frames) })
       }
     }
     timer = setTimeout(() => {
@@ -46,4 +64,15 @@ export function waitForBackendPort(target: Window, timeoutMs = 5000): Promise<Po
     }, timeoutMs)
     target.addEventListener('message', onMessage)
   })
+}
+
+/**
+ * Waits for the backend's contract port, which the desktop shell sends once the page has loaded.
+ *
+ * @param target the window to listen on
+ * @param timeoutMs how long to wait before deciding there is no backend (a plain browser)
+ * @returns the port, or null when none came
+ */
+export async function waitForBackendPort(target: Window, timeoutMs = 5000): Promise<Port | null> {
+  return (await waitForBackendPorts(target, timeoutMs))?.port ?? null
 }

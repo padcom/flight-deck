@@ -21,5 +21,8 @@ export {
 
 export { formatNumber } from './lib/format'
 
+// The frame path: the moving parts drawn from the latest values at every animation frame.
+export { type HudFrame, type HudFrameSource, drawHudFrame, headingText } from './lib/frame'
+
 // The HUD's words.
 export { hudMessages } from './i18n'

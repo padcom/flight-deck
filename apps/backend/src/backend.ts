@@ -1,12 +1,15 @@
 import {
-  CONTRACT_VERSION, type AppInfo, type Events, type MetadataResult, type ParamsState, type Requests, type SerialPortInfo,
+  CONTRACT_VERSION, type AppInfo, type Events, type LinkState, type MetadataResult, type ParamsState, type Requests,
+  type SerialPortInfo,
 } from '@flight-deck/contract'
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
 import { type SerialPortClass, listPorts } from '@flight-deck/transports'
-import { type LinkOptions, VehicleLink } from './link'
+import { AccelCalKind } from '@flight-deck/vehicle'
+import { type CalibrationOptions, Calibrations } from './calibration'
+import { type LinkListener, type LinkOptions, VehicleLink } from './link'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
-import { openerWith } from './openers'
+import { type SimTarget, openerWith } from './openers'
 import { simOpener } from './sim'
 
 /** What the backend knows of where it runs, given by whoever starts it. */
@@ -21,8 +24,10 @@ export interface BackendEnvironment {
 
 /** What the backend is built with, besides its environment (tests give their own). */
 export interface BackendParts {
-  /** Opens a stream to the simulator (default: a simulated Copter in the backend). */
-  openSim?: () => Promise<ByteStream>
+  /** Opens a stream to the simulator (default: simulated Copters in the backend, as many as the target says). */
+  openSim?: (target: SimTarget) => Promise<ByteStream>
+  /** The UI's end of the frame path's channel (none: the frames go nowhere). */
+  frames?: Port | undefined
   /** Makes serial ports (default: `serialport`'s; tests give its mock). */
   serialPort?: SerialPortClass
   /** Lists the computer's serial ports (default: `serialport`'s binding). */
@@ -33,10 +38,37 @@ export interface BackendParts {
   cacheDir?: string | undefined
   /** How the parameter definitions are fetched (tests give a fake fetch and clock). */
   metadata?: Omit<MetadataOptions, 'cacheDir' | 'userAgent'>
+  /** How long the calibrations wait for the vehicle. */
+  calibration?: CalibrationOptions
 }
 
 /** The UI's request handlers but `app.info`. */
 type VehicleHandlers = Omit<Parameters<typeof createServer<Requests, Events>>[1], 'app.info'>
+
+/** The calibrations' request handlers. */
+type CalibrationHandlers = Pick<VehicleHandlers, 'vehicle.reboot' | `cal.${string}` & keyof VehicleHandlers>
+
+/**
+ * The handlers of the calibrations' requests.
+ *
+ * @param cal the calibrations
+ * @returns the handlers
+ */
+function calibrationHandlers(cal: Calibrations): CalibrationHandlers {
+  return {
+    'vehicle.reboot': () => cal.reboot(),
+    'cal.accel.start': () => cal.startAccel(),
+    'cal.accel.next': () => cal.nextAccel(),
+    'cal.accel.cancel': () => cal.cancelAccel(),
+    'cal.accel.state': () => cal.accel(),
+    'cal.accel.level': () => cal.oneShotAccel(AccelCalKind.LEVEL),
+    'cal.accel.simple': () => cal.oneShotAccel(AccelCalKind.SIMPLE),
+    'cal.compass.start': () => cal.startCompass(),
+    'cal.compass.accept': () => cal.acceptCompass(),
+    'cal.compass.cancel': () => cal.cancelCompass(),
+    'cal.compass.state': () => cal.compass(),
+  }
+}
 
 /** The parameter list without a vehicle. */
 const NOT_CONNECTED: ParamsState = { kind: 'failed', error: 'Not connected' }
@@ -47,14 +79,15 @@ const NOT_CONNECTED: ParamsState = { kind: 'failed', error: 'Not connected' }
  *
  * @param link the link
  * @param source where the definitions come from
+ * @param system the vehicle's system id (default: the selected vehicle's)
  * @returns them, or why not
  */
-async function vehicleMetadata(link: VehicleLink, source: MetadataSource): Promise<MetadataResult> {
-  const params = link.params()
+async function vehicleMetadata(link: VehicleLink, source: MetadataSource, system?: number): Promise<MetadataResult> {
+  const params = link.params(system)
   if (params === null) {
     return { kind: 'none', reasonKey: 'vehicle.notConnected' }
   }
-  const kind = kindOfHeartbeat(link.vehicle().heartbeat)
+  const kind = kindOfHeartbeat(link.vehicle(system).heartbeat)
   if (kind === null) {
     return { kind: 'none', reasonKey: 'metadata.unsupportedVehicle' }
   }
@@ -70,25 +103,61 @@ async function vehicleMetadata(link: VehicleLink, source: MetadataSource): Promi
  * @param ports lists the serial ports (default: `serialport`'s binding)
  * @returns the handlers
  */
-function vehicleHandlers(link: VehicleLink, source: MetadataSource, ports?: () => Promise<SerialPortInfo[]>): VehicleHandlers {
+function vehicleHandlers(
+  link: VehicleLink,
+  source: MetadataSource,
+  ports?: () => Promise<SerialPortInfo[]>,
+): Omit<VehicleHandlers, keyof CalibrationHandlers> {
   return {
     'link.connect': target => link.connect(target),
     'link.ports': () => (ports ?? listPorts)(),
     'link.disconnect': () => link.disconnect(),
     'link.state': () => link.state(),
-    'vehicle.state': () => link.vehicle(),
-    'vehicle.messages': () => link.messages(),
-    'vehicle.arm': () => link.control(c => c.arm()),
-    'vehicle.disarm': () => link.control(c => c.disarm()),
-    'vehicle.setMode': ({ mode }) => link.control(c => c.setMode(mode)),
-    'vehicle.takeoff': ({ altitude }) => link.control(c => c.takeoff(altitude)),
-    'params.download': () => link.params()?.download() ?? Promise.resolve(NOT_CONNECTED),
-    'params.state': () => link.params()?.state() ?? { kind: 'none' },
-    'params.list': () => link.params()?.list() ?? [],
-    'params.set': ({ name, value }) => link.params()?.set(name, value)
+    'vehicle.list': () => link.vehicles(),
+    'vehicle.select': ({ system }) => link.select(system),
+    'vehicle.state': to => link.vehicle(to?.system),
+    'vehicle.messages': to => link.messages(to?.system),
+    'vehicle.arm': to => link.control(c => c.arm(), to?.system),
+    'vehicle.disarm': to => link.control(c => c.disarm(), to?.system),
+    'vehicle.setMode': ({ mode, system }) => link.control(c => c.setMode(mode), system),
+    'vehicle.takeoff': ({ altitude, system }) => link.control(c => c.takeoff(altitude), system),
+    'params.download': to => link.params(to?.system)?.download() ?? Promise.resolve(NOT_CONNECTED),
+    'params.state': to => link.params(to?.system)?.state() ?? { kind: 'none' },
+    'params.list': to => link.params(to?.system)?.list() ?? [],
+    'params.set': ({ name, value, system }) => link.params(system)?.set(name, value)
       ?? Promise.resolve({ ok: false, reasonKey: 'vehicle.notConnected' }),
-    'params.metadata': () => vehicleMetadata(link, source),
-    'params.defaults': () => link.params()?.defaults() ?? null,
+    'params.metadata': to => vehicleMetadata(link, source, to?.system),
+    'params.defaults': to => link.params(to?.system)?.defaults() ?? null,
+  }
+}
+
+/**
+ * What the link says, sent to the UI: events on the contract's port, frames on the frame path's.
+ *
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @param also who else hears
+ * @param also.linkChanged hears the link change (the calibrations, which end with it)
+ * @param also.frames the frame path's port, if there is one
+ * @returns the listener
+ */
+function linkListener(
+  events: { server: Server<Requests, Events> | null },
+  also: { linkChanged: (state: LinkState) => void, frames: Port | undefined },
+): LinkListener {
+  return {
+    state: state => {
+      also.linkChanged(state)
+      events.server?.emit('link.state', state)
+    },
+    vehicle: (state, system) => events.server?.emit('vehicle.state', { system, state }),
+    vehicles: list => events.server?.emit('vehicle.list', list),
+    message: message => events.server?.emit('vehicle.message', message),
+    frame: frame => also.frames?.postMessage(frame),
+    params: {
+      state: state => events.server?.emit('params.state', state),
+      changed: entries => events.server?.emit('params.changed', entries),
+    },
   }
 }
 
@@ -103,21 +172,21 @@ function vehicleHandlers(link: VehicleLink, source: MetadataSource, ports?: () =
 export function startBackend(port: Port, environment: BackendEnvironment, parts: BackendParts = {}): Server<Requests, Events> {
   const info: AppInfo = { name: 'Flight Deck', contract: CONTRACT_VERSION, ...environment }
   const events: { server: Server<Requests, Events> | null } = { server: null }
-  const link = new VehicleLink(openerWith(parts.openSim ?? simOpener(), { serialPort: parts.serialPort }), {
-    state: state => events.server?.emit('link.state', state),
-    vehicle: state => events.server?.emit('vehicle.state', state),
-    message: message => events.server?.emit('vehicle.message', message),
-    params: {
-      state: state => events.server?.emit('params.state', state),
-      changed: entries => events.server?.emit('params.changed', entries),
-    },
-  }, parts.link)
+  const cal: { calibrations: Calibrations | null } = { calibrations: null }
+  const link = new VehicleLink(openerWith(parts.openSim ?? simOpener(), { serialPort: parts.serialPort }), linkListener(events, {
+    linkChanged: state => cal.calibrations?.linkChanged(state),
+    frames: parts.frames,
+  }), parts.link)
   const source = new MetadataSource({
     cacheDir: parts.cacheDir ?? null,
     userAgent: `FlightDeck/${environment.version} (+https://github.com/padcom/flight-deck)`,
     ...parts.metadata,
   })
-  const handlers = vehicleHandlers(link, source, parts.listPorts)
+  cal.calibrations = new Calibrations(link, {
+    accel: state => events.server?.emit('cal.accel', state),
+    compass: state => events.server?.emit('cal.compass', state),
+  }, parts.calibration)
+  const handlers = { ...vehicleHandlers(link, source, parts.listPorts), ...calibrationHandlers(cal.calibrations) }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 
   return events.server

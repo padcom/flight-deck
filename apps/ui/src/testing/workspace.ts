@@ -1,6 +1,8 @@
 // The app over a backend that answers in memory, for the tests of the screens: the workspace mounted over an in-memory server
 // whose requests answer as an idle backend does unless the test says otherwise, what it was asked, and the vehicle heard from.
-import { CONTRACT_VERSION, type Events, type LinkState, type LinkTarget, type Requests } from '@flight-deck/contract'
+import {
+  CONTRACT_VERSION, type Events, type LinkState, type LinkTarget, type Requests, type VehicleUpdate,
+} from '@flight-deck/contract'
 import { type Handlers, createServer, portPair } from '@flight-deck/ipc'
 import { type VueWrapper, mount } from '@vue/test-utils'
 import { afterEach } from 'vitest'
@@ -18,13 +20,15 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-/** The requests of a backend that has nothing to say: no link, no state, no messages, no parameters. */
+/** The requests of a backend that has nothing to say: no link, no vehicles, no state, no messages, no parameters. */
 const IDLE: Pick<Handlers<Requests>,
-  'link.disconnect' | 'link.state' | 'link.ports' | 'vehicle.state' | 'vehicle.messages'
+  'link.disconnect' | 'link.state' | 'link.ports' | 'vehicle.list' | 'vehicle.select' | 'vehicle.state' | 'vehicle.messages'
   | 'params.download' | 'params.state' | 'params.list' | 'params.set' | 'params.metadata' | 'params.defaults'> = {
   'link.disconnect': () => ({ kind: 'disconnected' }),
   'link.state': () => ({ kind: 'disconnected' }),
   'link.ports': () => [],
+  'vehicle.list': () => ({ selected: null, vehicles: [] }),
+  'vehicle.select': ({ system }) => ({ ok: false, reasonKey: 'vehicle.unknown', reasonParams: { system } }),
   'vehicle.state': () => unknownVehicle(),
   'vehicle.messages': () => [],
   'params.download': () => ({ kind: 'none' }),
@@ -33,6 +37,31 @@ const IDLE: Pick<Handlers<Requests>,
   'params.set': ({ value }) => ({ ok: true, value }),
   'params.metadata': () => ({ kind: 'none', reasonKey: 'vehicle.notConnected' }),
   'params.defaults': () => null,
+}
+
+/** The calibrations' requests. */
+type CalibrationRequests = 'vehicle.reboot' | Extract<keyof Requests, `cal.${string}`>
+
+/**
+ * The calibrations of a backend where none runs, and whose commands are noted and done.
+ *
+ * @param ok what notes a command and answers it done
+ * @returns the handlers
+ */
+function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers<Requests>, CalibrationRequests> {
+  return {
+    'vehicle.reboot': ok('vehicle.reboot'),
+    'cal.accel.start': ok('cal.accel.start'),
+    'cal.accel.next': ok('cal.accel.next'),
+    'cal.accel.cancel': ok('cal.accel.cancel'),
+    'cal.accel.level': ok('cal.accel.level'),
+    'cal.accel.simple': ok('cal.accel.simple'),
+    'cal.accel.state': () => ({ phase: 'idle', position: null, done: [] }),
+    'cal.compass.start': ok('cal.compass.start'),
+    'cal.compass.accept': ok('cal.compass.accept'),
+    'cal.compass.cancel': ok('cal.compass.cancel'),
+    'cal.compass.state': () => ({ phase: 'idle', compasses: [] }),
+  }
 }
 
 /**
@@ -61,6 +90,7 @@ export function setup(overrides: Partial<Handlers<Requests>> = {}) {
     'vehicle.disarm': ok('vehicle.disarm'),
     'vehicle.setMode': ok('vehicle.setMode'),
     'vehicle.takeoff': ok('vehicle.takeoff'),
+    ...calibrationHandlers(ok),
     ...IDLE,
     ...overrides,
   })
@@ -73,17 +103,20 @@ export function setup(overrides: Partial<Handlers<Requests>> = {}) {
 }
 
 /**
- * The state of the simulator's vehicle, heard from now, in LOITER.
+ * The state of the simulator's vehicle (system 1), heard from now, in LOITER, as the `vehicle.state` event says it.
  *
- * @returns the state
+ * @returns the event's payload
  */
-export function flying() {
+export function flying(): VehicleUpdate {
   const at = Date.now()
 
   return {
-    ...unknownVehicle(),
-    heartbeat: { type: 2, autopilot: 3, mode: 5, modeName: 'LOITER', armed: false, systemStatus: 3, at },
-    position: { lat: 52.2297, lon: 21.0122, altMsl: 110, altRel: 0, vn: 0, ve: 0, vd: 0, heading: 0, at },
+    system: 1,
+    state: {
+      ...unknownVehicle(),
+      heartbeat: { type: 2, autopilot: 3, mode: 5, modeName: 'LOITER', armed: false, systemStatus: 3, at },
+      position: { lat: 52.2297, lon: 21.0122, altMsl: 110, altRel: 0, vn: 0, ve: 0, vd: 0, heading: 0, at },
+    },
   }
 }
 

@@ -1,5 +1,6 @@
 <template>
   <svg
+    ref="root"
     class="hud"
     :class="{ silent: model.silent }"
     viewBox="0 0 420 290"
@@ -13,8 +14,8 @@
       </pattern>
     </defs>
     <g v-if="attitude" class="horizon" :class="{ old: attitudeOld }">
-      <g :transform="`rotate(${-attitude.roll} 210 145)`">
-        <g :transform="`translate(0 ${attitude.pitch * 5})`">
+      <g data-hud="roll" :transform="`rotate(${-attitude.roll} 210 145)`">
+        <g data-hud="pitch" :transform="`translate(0 ${attitude.pitch * 5})`">
           <rect class="sky" x="-300" y="-500" width="1020" height="645" />
           <rect class="ground" x="-300" y="145" width="1020" height="645" />
           <line class="line" x1="-300" y1="145" x2="720" y2="145" stroke-width="2" />
@@ -34,9 +35,14 @@
     <path class="aircraft" d="M140 145h42l14 14 14-14M280 145h-42l-14 14-14-14" fill="none" />
     <g v-for="box in boxes" :key="box.id" class="box" :class="[box.id, { old: box.old }]">
       <rect :x="box.x" :y="box.y" width="76" :height="box.height" />
-      <text class="number" :class="{ heading: box.id === 'heading' }" :x="box.x + 38" :y="box.textY" text-anchor="middle">
-        {{ box.text }}
-      </text>
+      <text
+        class="number"
+        :class="{ heading: box.id === 'heading' }"
+        :data-hud="box.id"
+        :x="box.x + 38"
+        :y="box.textY"
+        text-anchor="middle"
+      >{{ box.text }}</text>
       <text v-if="box.unit" class="unit" :x="box.x + 38" :y="box.textY + 33" text-anchor="middle">{{ box.unit }}</text>
       <template v-if="box.old">
         <rect :fill="`url(#${uid}-hatch)`" :x="box.x" :y="box.y" width="76" :height="box.height" />
@@ -56,14 +62,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { useFrameLoop } from '@flight-deck/design'
+import { computed, onUpdated, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatNumber } from '../lib/format'
+import { type HudFrame, type HudFrameSource, drawHudFrame, headingText } from '../lib/frame'
 import type { HudModel, HudValue } from '../lib/model'
 
 // The heads-up display, drawn as SVG (the design's, 420 x 290): the horizon with its pitch ladder, the speed, altitude and
-// heading boxes. From Drone Configurator, as it was there: a reactive model (the frame path of docs/ELECTRON-UI.md, a canvas
-// read in its own requestAnimationFrame loop, comes later; see the README). It draws a model (model.ts) and nothing else:
+// heading boxes. From Drone Configurator: it draws a reactive model (model.ts), and, given a frame source (the frame path of
+// docs/ELECTRON-UI.md), writes the moving parts (the horizon, the boxes' numbers) from the latest frame in its own
+// requestAnimationFrame loop, past Vue (lib/frame.ts); after Vue changed it, the next frame is drawn again. It draws nothing
+// else:
 // the numbers are whatever the vehicle reported, a value it has not reported is a dash (and the horizon is not drawn without an
 // attitude). When the vehicle is not heard from the whole picture is hatched and says "last heard"; when only one group has
 // gone quiet, that value is dimmed, hatched and marked "stale" in words (never colour alone). The picture is described to a
@@ -73,7 +83,49 @@ const props = defineProps<{
   model: HudModel
   /** Whether the link is being brought back (the tag then says so). */
   reconnecting?: boolean
+  /** Reads the latest values of the frame path, drawn at every animation frame (none: the model's only). */
+  frame?: HudFrameSource
 }>()
+
+const root = ref<SVGSVGElement | null>(null)
+/** The sequence number of the frame drawn last (-1: draw the next one, whatever it is). */
+let drawn = -1
+
+/**
+ * A frame not drawn yet.
+ *
+ * @param latest the latest frame, if any
+ * @returns it, or null when there is none or it is drawn already
+ */
+function unseen(latest: HudFrame | null): HudFrame | null {
+  return latest === null || latest.seq === drawn ? null : latest
+}
+
+/**
+ * The frame to draw: a new one, when there is a source and the drawing is there.
+ *
+ * @returns the frame, or null
+ */
+function nextFrame(): HudFrame | null {
+  const read = props.frame
+  if (read === undefined || root.value === null) {
+    return null
+  }
+
+  return unseen(read())
+}
+
+useFrameLoop(() => {
+  const latest = nextFrame()
+  if (latest !== null) {
+    drawn = latest.seq
+    drawHudFrame(root.value!, latest)
+  }
+})
+// Vue drew the model's values over the frame's: the next frame draws again.
+onUpdated(() => {
+  drawn = -1
+})
 
 const LADDER = [-20, -10, 10, 20]
 const { t } = useI18n()
@@ -116,7 +168,7 @@ const tag = computed(() => t(props.reconnecting ? 'hud.lastHeardReconnecting' : 
 const heading = computed(() => {
   const degrees = props.model.heading.value
 
-  return degrees === undefined ? missing.value : `${String(Math.round(degrees) % 360).padStart(3, '0')}°`
+  return degrees === undefined ? missing.value : headingText(degrees)
 })
 /** Where each box is, and what it shows (the heading has no unit under it). */
 const LAYOUT = [

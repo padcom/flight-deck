@@ -85,6 +85,33 @@ main process          windows, menus, native dialogs, updater; no app logic
 That split is what keeps a 4-vehicle swarm at 50 Hz cheap. Measure it in a CI budget (frame time, update cost per
 vehicle), as Drone Configurator does for its screens.
 
+**How the frame path is built** (decided 2026-12-06, built the same day):
+- **Transport: a compact binary frame on a second `MessagePort`, not a `SharedArrayBuffer`.** A `SharedArrayBuffer` can't
+  be shared between processes: shared memory is per agent cluster, and the backend (a `utilityProcess`) and the renderer
+  are separate processes, so a `MessagePort` would at best copy it (and the renderer would need cross-origin isolation to
+  have one at all). Routing it through main would put main in the path, which "Processes" rules out. So main makes two
+  `MessageChannelMain`s and hands one end of each to the backend and to the window (`apps/desktop/src/main.ts`); the
+  second channel carries only frames. A transferable `ArrayBuffer` per frame would save a copy of ~1.6 kB; not worth it.
+- **The frame** (`packages/telemetry`, pure, MIT): one `Float64Array` of 202 numbers, a header (layout version, slot
+  count) and 8 slots of 25 numbers, one per vehicle (4 are the budget). A slot is the system id, a sequence number, when it
+  was written, then the attitude (roll, pitch, yaw, their speeds, its time), the position (lat, lon, altitude above mean
+  sea level and above home, velocities north, east, down, heading, its time) and the HUD's values (airspeed, ground
+  speed, climb, throttle, heading, its time). Degrees, metres, metres per second; a time of 0 is a part not heard yet, NaN
+  an unknown value. `FrameWriter` is the backend's side, `FrameReader` the UI's.
+- **The backend** writes a vehicle's slot as ATTITUDE, GLOBAL_POSITION_INT and VFR_HUD arrive (`apps/backend/src/link.ts`),
+  and sends the whole frame when it changed, at most `FRAME_HZ` (60) times a second: the latest values, never a queue.
+- **The rate:** every vehicle heard is asked for ATTITUDE at 50 Hz (`MAV_CMD_SET_MESSAGE_INTERVAL`), always, not only
+  while a HUD is shown: the frame path is what the HUD and the map draw from, and asking again when a pane opens would add
+  a round trip and a state to get wrong. The other streams stay at `STATE_HZ` (`REQUEST_DATA_STREAM`). On a slow radio
+  that is about 2 kB/s of ATTITUDE per vehicle; when a telemetry radio is tested (D29), the rate becomes a link setting
+  (`LinkOptions.attitudeHz`, 0 leaves ATTITUDE to the streams).
+- **The UI** keeps the last frame in one `FrameReader` (`apps/ui/src/backend/frames.ts`), outside Vue. The HUD
+  (`ui-instruments`' `Hud`, given a `frame` source) and the map's vehicle marker (`ui-map`'s `MapOverlay`, given a source
+  with `frame`) read the selected vehicle's slot in their own `requestAnimationFrame` loop (`design`'s `useFrameLoop`) and
+  write the moving parts straight into their SVG: the horizon's roll and pitch, the speed, altitude and heading numbers,
+  the marker's place and heading. Whether a value is stale, the mode, armed, the battery and the GPS stay on the reactive
+  path; after Vue re-renders a component, its next animation frame draws again.
+
 ### Commands: everything the user can do is a command
 
 Decided 2026-12-06. The application is **command-driven**. Every action, without exception, is a command with an id,
@@ -163,6 +190,16 @@ Rules for the pair:
 
 - **The backend owns the truth:** connections, vehicles, parameters, missions, downloads. The renderer holds
   projections plus pure UI state (selection, filters, layout).
+- **Several vehicles on one link** (built 2026-12-06): the backend follows every vehicle heard on the link, one session per
+  system id (`apps/backend/src/session.ts`: its state, parameters, controls and its own lost-link watchdog), ignoring
+  ground stations and components that aren't autopilots (`MAV_AUTOPILOT_INVALID`). The first vehicle heard is selected;
+  `vehicle.select { system }` selects another (the connection bar offers the vehicles when more than one is heard). The
+  link's state is the selected vehicle's (`lost` when it isn't heard, while another may be). Requests act on the
+  selected vehicle unless they name one (`system`); `vehicle.state` and `vehicle.message` events carry the system id;
+  `vehicle.list` says which vehicles are heard and which is selected. The parameter events are the selected vehicle's (the
+  backend keeps each vehicle's parameters; the UI's store reads the selected one's again when the selection changes).
+  The simulator runs several vehicles on one link behind packages/mavlink's router (`{ kind: 'sim', vehicles }`,
+  packages/sim's `SimulatedFleet`).
 - One composable per concern (`useVehicle(id)`, `useParams(id)`, `useMission(id)`), as Drone Configurator does. Add
   Pinia only if devtools inspection of the stores becomes worth it.
 - **Every write is a command with a read-back.** The UI shows pending → confirmed / changed by the vehicle / failed. It's
@@ -260,6 +297,14 @@ all matching commands.
 - Per screen, the **organisation checklist** generated from its spec (every group, field and action present, in order): `apps/ui/src/config/checklist.test.ts`, one case per page with parameter fields.
 - **Performance budgets** in CI: cold start, screen switch, parameter filter keystroke, 1,000-row table scroll,
   700-item mission, HUD frame time with 4 vehicles at 50 Hz.
+- **HUD frame time with 4 vehicles at 50 Hz** (`e2e/telemetry.e2e.ts`): the built app, the simulator with four vehicles on
+  one link, each asked for ATTITUDE at 50 Hz; a probe in the page times every `requestAnimationFrame` callback and the
+  interval between frames for 4 s, and counts how often the HUD's horizon moved. Measured 2026-12-06 on an Apple silicon
+  Mac (a 120 Hz display): frame interval 8.3 ms median, 9.0 ms at the 95th percentile, 9.4 ms longest; drawing from the
+  frame path 0.06–0.1 ms a frame on average, 0.2–0.3 ms at the 95th percentile, 0.4 ms longest; the horizon moved ~48
+  times a second (the attitude's 50 Hz; the reactive path alone would be 10); no long tasks. The test's thresholds are
+  generous for CI: 95th-percentile interval under 50 ms, mean drawing under 4 ms, the horizon moving over 20 times a
+  second.
 
 ## Decisions to make with Drone Configurator's rules
 

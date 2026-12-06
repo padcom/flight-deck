@@ -1,16 +1,18 @@
 // A context for the catalogue's tests: a vehicle store with refs the test sets and requests that are noted and answered with
 // an outcome the test chooses, toasts that are kept, and words that are their keys with their parameters.
 import type {
-  ControlOutcome, LinkState, LinkTarget, ParamEntry, ParamsState, SerialPortInfo, VehicleMessage, VehicleState,
+  ControlOutcome, LinkState, LinkTarget, ParamEntry, ParamsState, SerialPortInfo, VehicleInfo, VehicleMessage, VehicleState,
 } from '@flight-deck/contract'
 import { CommandRegistry, type Confirmation } from '@flight-deck/commands'
 import type { ToastInput } from '@flight-deck/design'
 import type { Initial } from '@flight-deck/param-metadata'
 import { type PaletteToggle, createPaletteState } from '@flight-deck/ui-commands'
 import { ref, shallowRef } from 'vue'
+import { ACCEL_IDLE, COMPASS_IDLE, type CalibrationStore } from '../backend/calibration'
 import type { Edit, MetadataState, ParamStore } from '../backend/params'
 import { type VehicleStore, unknownVehicle } from '../backend/vehicle'
 import { createParamListState } from '../config/paramList'
+import { RADIO_IDLE } from '../config/radioCal'
 import type { FileAccess } from '../files'
 import type { FlightContext, Screen } from './context'
 import { registerCatalogue } from './index'
@@ -120,6 +122,8 @@ function testVehicle(request: Requester, answers: Pick<TestContext, 'outcome' | 
 
   return {
     link: ref<LinkState>({ kind: 'disconnected' }),
+    vehicles: shallowRef<readonly VehicleInfo[]>([]),
+    selected: ref<number | null>(null),
     state: shallowRef(unknownVehicle()),
     messages: shallowRef<readonly VehicleMessage[]>([]),
     connect: request('connect', () => linkAfter.value) as (target: LinkTarget) => Promise<LinkState>,
@@ -129,8 +133,48 @@ function testVehicle(request: Requester, answers: Pick<TestContext, 'outcome' | 
     disarm: request('disarm', () => outcome.value),
     setMode: request('setMode', () => outcome.value),
     takeoff: request('takeoff', () => outcome.value),
+    select: request('select', () => outcome.value),
     dispose: () => undefined,
   }
+}
+
+/**
+ * A calibration store whose requests are noted and answered with the test's outcome; the radio's steps are noted too, and set
+ * its phase as the real ones do.
+ *
+ * @param request notes a request and answers it
+ * @param outcome what the requests answer
+ * @returns the store
+ */
+function testCalibration(request: Requester, outcome: TestContext['outcome']): CalibrationStore {
+  const radio = shallowRef(RADIO_IDLE)
+  const answered = (name: string) => request(name, () => outcome.value) as () => Promise<ControlOutcome>
+  const step = (name: string, phase: typeof RADIO_IDLE.phase) => () => {
+    void request(name, () => undefined)()
+    radio.value = { ...radio.value, phase }
+  }
+
+  return {
+    accel: shallowRef(ACCEL_IDLE), compass: shallowRef(COMPASS_IDLE), radio,
+    startAccel: answered('startAccel'), nextAccel: answered('nextAccel'), cancelAccel: answered('cancelAccel'),
+    level: answered('level'), simpleAccel: answered('simpleAccel'), startCompass: answered('startCompass'),
+    acceptCompass: answered('acceptCompass'), cancelCompass: answered('cancelCompass'), reboot: answered('reboot'),
+    startRadio: step('startRadio', 'recording'), nextRadio: step('nextRadio', 'review'),
+    endRadio: saved => step('endRadio', saved ? 'saved' : 'idle')(),
+    dispose: () => undefined,
+  }
+}
+
+/**
+ * Files that are kept, and the file the test chooses (none at first).
+ *
+ * @returns the access, and what the test reads and sets
+ */
+function fileParts(): Pick<TestContext, 'files' | 'saved' | 'chosenFile'> {
+  const saved: TestContext['saved'] = []
+  const chosenFile = { value: null as string | null }
+
+  return { files: testFiles(saved, chosenFile), saved, chosenFile }
 }
 
 /**
@@ -162,12 +206,10 @@ export function testContext(): TestContext {
       stored[key] = value
     },
   })
-  const saved: TestContext['saved'] = []
-  const chosenFile = { value: null as string | null }
 
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
-    serialPorts, paramList, files: testFiles(saved, chosenFile), saved, chosenFile, stored,
+    calibration: testCalibration(request, outcome), serialPorts, paramList, stored, ...fileParts(),
   }
 }
 

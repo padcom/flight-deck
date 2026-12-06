@@ -1,5 +1,5 @@
 <template>
-  <svg class="map-svg" :width="size.width" :height="size.height" :viewBox="`0 0 ${size.width} ${size.height}`">
+  <svg ref="root" class="map-svg" :width="size.width" :height="size.height" :viewBox="`0 0 ${size.width} ${size.height}`">
     <defs>
       <!-- An old position is hatched: the colour only adds to it (the label and the words say it). -->
       <pattern :id="`${uid}-old`" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -23,6 +23,7 @@
     </g>
     <g
       v-if="vehicleAt && mark"
+      data-map="vehicle"
       class="map-vehicle"
       :class="{ stale: mark.stale }"
       :transform="`translate(${vehicleAt.x} ${vehicleAt.y})`"
@@ -34,7 +35,7 @@
       :data-height="mark.height"
       :data-stale="mark.stale"
     >
-      <g :transform="`rotate(${mark.heading ?? 0})`">
+      <g data-map="vehicle-heading" :transform="`rotate(${mark.heading ?? 0})`">
         <path v-if="mark.heading !== undefined" d="M0 -14 L9 11 L0 6 L-9 11 Z" :fill="fill" />
         <circle v-else r="8" :fill="fill" />
       </g>
@@ -47,9 +48,12 @@
 // What goes over the map: the path flown, home (a green H) and the vehicle (an arrow that points the way it heads, a dot when it
 // does not say). The vehicle is hatched and says how long ago it was heard when its position is old, and is not there without a
 // position. The markers say where they are in words for a screen reader (`aria-label`) and in `data-lat` and `data-lon` (what the
-// window tests read). It draws from a map source, so a recorded flight draws the same way (with its path ahead dashed).
-import { computed, useId } from 'vue'
+// window tests read). It draws from a map source, so a recorded flight draws the same way (with its path ahead dashed). A source
+// with a frame (the frame path) moves and turns the marker to the latest place at every animation frame, past Vue (lib/frame.ts).
+import { useFrameLoop } from '@flight-deck/design'
+import { computed, onUpdated, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { type MapFrame, drawVehicleFrame } from '../lib/frame'
 import type { Point, Size } from '../lib/geo'
 import type { MapSource } from '../lib/mapSource'
 import type { LatLon } from '../lib/track'
@@ -69,6 +73,45 @@ const HOME_LETTER = 'H'
 
 const { t } = useI18n()
 const uid = useId()
+const root = ref<SVGSVGElement | null>(null)
+/** The sequence number of the frame drawn last (-1: draw the next one, whatever it is). */
+let drawn = -1
+
+/**
+ * A frame not drawn yet.
+ *
+ * @param latest the latest frame, if any
+ * @returns it, or null when there is none or it is drawn already
+ */
+function unseen(latest: MapFrame | null): MapFrame | null {
+  return latest === null || latest.seq === drawn ? null : latest
+}
+
+/**
+ * The frame to draw: a new one, when there is a source and the drawing is there.
+ *
+ * @returns the frame, or null
+ */
+function nextFrame(): MapFrame | null {
+  const read = props.source.frame
+  if (read === undefined || root.value === null) {
+    return null
+  }
+
+  return unseen(read())
+}
+
+useFrameLoop(() => {
+  const latest = nextFrame()
+  if (latest !== null) {
+    drawn = latest.seq
+    drawVehicleFrame(root.value!, props.place(latest.lat, latest.lon), latest.heading)
+  }
+})
+// Vue drew the marker where `vehicle` says, or the map moved: the next frame draws again.
+onUpdated(() => {
+  drawn = -1
+})
 const mark = computed(() => props.source.vehicle.value)
 const vehicleAt = computed(() => (mark.value ? props.place(mark.value.lat, mark.value.lon) : null))
 const homeAt = computed(() => {

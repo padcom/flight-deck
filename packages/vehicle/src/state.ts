@@ -27,7 +27,10 @@ export interface HeartbeatState {
   at: number
 }
 
-/** Roll, pitch and yaw, in degrees (roll positive right wing down, pitch positive nose up, yaw 0 … 360). */
+/**
+ * Roll, pitch and yaw, in degrees (roll positive right wing down, pitch positive nose up, yaw 0 … 360), and how fast they
+ * change, in degrees per second.
+ */
 export interface AttitudeState {
   /**
    *
@@ -41,6 +44,12 @@ export interface AttitudeState {
    *
    */
   yaw: number
+  /** Roll speed, degrees per second. */
+  rollSpeed: number
+  /** Pitch speed, degrees per second. */
+  pitchSpeed: number
+  /** Yaw speed, degrees per second. */
+  yawSpeed: number
   /** When it arrived. */
   at: number
 }
@@ -211,7 +220,10 @@ const UPDATES = new Map<number, Update>([
     },
   })],
   [Attitude.MSG_ID, (m: Attitude, at: number) => ({
-    attitude: { roll: m.roll * DEG, pitch: m.pitch * DEG, yaw: heading(m.yaw), at },
+    attitude: {
+      roll: m.roll * DEG, pitch: m.pitch * DEG, yaw: heading(m.yaw),
+      rollSpeed: m.rollspeed * DEG, pitchSpeed: m.pitchspeed * DEG, yawSpeed: m.yawspeed * DEG, at,
+    },
   })],
   [GlobalPositionInt.MSG_ID, (m: GlobalPositionInt, at: number) => ({
     position: {

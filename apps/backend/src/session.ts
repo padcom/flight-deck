@@ -1,0 +1,209 @@
+// One vehicle on a link: what is known of it (packages/vehicle's state model), its parameters, its controls, and whether it is
+// still heard (its own heartbeat watchdog). A link has one per system id heard; the link sends their states on, and their fast
+// values to the frame path.
+import { STATE_HZ } from '@flight-deck/contract'
+import {
+  ArdupilotmegaMavCmd, Attitude, CommandLong, type MavLinkConnection, type MavLinkData, MavCmd, MavDataStream, RequestDataStream,
+} from '@flight-deck/mavlink'
+import { type Target, VehicleControl, type VehicleState, applyMessage, emptyState } from '@flight-deck/vehicle'
+import { type ParamsListener, VehicleParams } from './params'
+import { HeartbeatWatchdog } from './watchdog'
+
+/** How often the vehicle is asked for ATTITUDE (the frame path's HUD): 50 Hz, the budget's rate. */
+export const ATTITUDE_HZ = 50
+
+/** What a session tells. */
+export interface SessionListener {
+  /** The vehicle stopped being heard. */
+  lost(system: number): void
+  /** It is heard again. */
+  back(system: number): void
+  /** Its parameters changed state or values. */
+  params: ParamsListener
+}
+
+/** How a session works. */
+export interface SessionOptions {
+  /** The clock (ms since 1970). */
+  clock: () => number
+  /** How long without the vehicle's heartbeat means it is lost (ms). */
+  lostAfterMs: number
+  /** How often to look for that (ms). */
+  watchEveryMs: number
+  /** How often to ask for ATTITUDE (Hz; 0 leaves it to the streams). */
+  attitudeHz: number
+}
+
+/**
+ * A COMMAND_LONG to the vehicle's autopilot.
+ *
+ * @param target the vehicle
+ * @param command the command
+ * @param params its first parameters
+ * @returns the message
+ */
+function commandTo(target: Target, command: number, params: number[] = []): CommandLong {
+  const [param1 = 0, param2 = 0] = params
+
+  return Object.assign(new CommandLong(), {
+    targetSystem: target.system, targetComponent: target.component, command, confirmation: 0, param1, param2,
+  })
+}
+
+/**
+ * Asks the vehicle for its telemetry, all streams at `STATE_HZ`, as Mission Planner does when it connects.
+ *
+ * @param conn the connection
+ * @param target the vehicle
+ */
+async function requestStreams(conn: MavLinkConnection, target: Target): Promise<void> {
+  const request = Object.assign(new RequestDataStream(), {
+    targetSystem: target.system, targetComponent: target.component, reqStreamId: MavDataStream.ALL, reqMessageRate: STATE_HZ,
+    startStop: 1,
+  })
+  await conn.send(request)
+}
+
+/** A session's parts, made by the link. */
+export interface SessionParts {
+  /** The connection. */
+  conn: MavLinkConnection
+  /** The vehicle's system id. */
+  system: number
+  /** Its MAV_TYPE, from its first heartbeat. */
+  type: number
+}
+
+/** One vehicle of a link. */
+export class VehicleSession {
+  /** The connection. */
+  readonly conn: MavLinkConnection
+  /** The vehicle's system id. */
+  readonly system: number
+  /** Its MAV_TYPE, from its first heartbeat. */
+  readonly type: number
+  /** Its parameters. */
+  readonly params: VehicleParams
+  /** Its controls. */
+  readonly control: VehicleControl
+  private known: VehicleState = emptyState()
+  private changed = false
+  private lostAt = 0
+  private readonly watchdog: HeartbeatWatchdog
+
+  /**
+   * Starts following a vehicle.
+   *
+   * @param parts the connection, the vehicle's system id and type
+   * @param listener who hears about it
+   * @param options how it works
+   */
+  constructor(parts: SessionParts, listener: SessionListener, private readonly options: SessionOptions) {
+    const { conn, system, type } = parts
+    this.conn = conn
+    this.system = system
+    this.type = type
+    this.params = new VehicleParams(conn, this.target(), listener.params)
+    this.control = new VehicleControl(conn, this.target())
+
+    const lost = (): void => {
+      this.lostAt = options.clock() - options.lostAfterMs
+      listener.lost(system)
+    }
+    this.watchdog = new HeartbeatWatchdog(conn, system, { lost, back: () => listener.back(system) }, {
+      lostAfterMs: options.lostAfterMs, everyMs: options.watchEveryMs, clock: options.clock,
+    })
+  }
+
+  /**
+   * The vehicle's address: its autopilot.
+   *
+   * @returns the target
+   */
+  target(): Target {
+    return { system: this.system, component: 1 }
+  }
+
+  /**
+   * What is known of it.
+   *
+   * @returns its state
+   */
+  state(): VehicleState {
+    return this.known
+  }
+
+  /**
+   * Whether it hasn't been heard for a while.
+   *
+   * @returns true when it is lost
+   */
+  lost(): boolean {
+    return this.watchdog.lost()
+  }
+
+  /**
+   * When it was last heard, once it is lost.
+   *
+   * @returns ms since 1970
+   */
+  lostSince(): number {
+    return this.lostAt
+  }
+
+  /**
+   * Takes a message the vehicle sent.
+   *
+   * @param message the message
+   * @returns its state after it
+   */
+  apply(message: MavLinkData): VehicleState {
+    const next = applyMessage(this.known, message, this.options.clock())
+    this.changed ||= next !== this.known
+    this.known = next
+
+    return next
+  }
+
+  /**
+   * Its state, when it changed since the last time it was taken.
+   *
+   * @returns the state, or null
+   */
+  takeChanged(): VehicleState | null {
+    const { changed } = this
+    this.changed = false
+
+    return changed ? this.known : null
+  }
+
+  /**
+   * Asks the vehicle for its telemetry (all streams at STATE_HZ, ATTITUDE at `attitudeHz`), and to say its banner again (its
+   * firmware, board and frame: ArduPilot sends them as STATUSTEXT on MAV_CMD_DO_SEND_BANNER). Nothing waits for answers: a
+   * vehicle that doesn't know a command says so; a connection that closed meanwhile is left alone.
+   */
+  async start(): Promise<void> {
+    const target = this.target()
+    const { attitudeHz } = this.options
+    const asks = [
+      ...attitudeHz > 0 ? [commandTo(target, MavCmd.SET_MESSAGE_INTERVAL, [Attitude.MSG_ID, 1e6 / attitudeHz])] : [],
+      commandTo(target, ArdupilotmegaMavCmd.DO_SEND_BANNER),
+    ]
+    try {
+      await requestStreams(this.conn, target)
+
+      for (const ask of asks) {
+        // eslint-disable-next-line no-await-in-loop -- one after the other, in this order
+        await this.conn.send(ask)
+      }
+    } catch {
+      // the connection closed: there is nobody to ask
+    }
+  }
+
+  /** Stops following it. */
+  stop(): void {
+    this.watchdog.stop()
+    this.params.stop()
+  }
+}

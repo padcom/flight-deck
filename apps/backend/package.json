@@ -20,6 +20,7 @@
     "@flight-deck/ipc": "workspace:*",
     "@flight-deck/mavlink": "workspace:*",
     "@flight-deck/sim": "workspace:*",
+    "@flight-deck/telemetry": "workspace:*",
     "@flight-deck/transports": "workspace:*",
     "@flight-deck/vehicle": "workspace:*"
   },

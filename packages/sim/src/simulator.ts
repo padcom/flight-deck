@@ -502,6 +502,9 @@ export function motionOf(
   return { speed: Math.hypot(north, east) / time, heading, climb: (to.height - from.height) / time }
 }
 
+/** How long the vehicle is quiet when it reboots on MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN (ms). */
+export const REBOOT_QUIET_MS = 2000
+
 /** A simulated ArduPilot Copter. */
 export class SimulatedAutopilot {
   /** Its connection. */
@@ -659,6 +662,8 @@ export class SimulatedAutopilot {
   readonly signing: SimSigning
   /** The time between ticks (ms), as `start` was given it: the vehicle moves by that much at each. */
   private tickMs = 1000
+  /** When the last tick was (ms since 1970). */
+  private tickAt = Date.now()
   /** What it does with the messages none of its parts took. */
   private readonly own: ((r: Received) => boolean)[]
 
@@ -882,13 +887,17 @@ export class SimulatedAutopilot {
     this.say(s)
   }
 
-  /** ATTITUDE: a vehicle that sways with the ticks, and the scripted roll rate. */
+  /**
+   * ATTITUDE: a vehicle that sways with the ticks (and between them, by the time since the last, so an ATTITUDE asked for
+   * faster than the tick moves too), and the scripted roll rate.
+   */
   private sendAttitude(): void {
     const a = new Attitude()
     a.timeBootMs = this.uptimeMs()
-    a.roll = Math.fround(Math.sin(this.ticks / 5.0) * 0.0524)
-    a.pitch = Math.fround(Math.cos(this.ticks / 7.0) * 0.0349)
-    a.yaw = Math.fround(((this.ticks * 3) % 360) * Math.PI / 180.0)
+    const ticks = this.ticks + Math.min(1, (Date.now() - this.tickAt) / this.tickMs)
+    a.roll = Math.fround(Math.sin(ticks / 5.0) * 0.0524)
+    a.pitch = Math.fround(Math.cos(ticks / 7.0) * 0.0349)
+    a.yaw = Math.fround(((ticks * 3) % 360) * Math.PI / 180.0)
 
     if (this.rateScript) {
       a.rollspeed = Math.fround(actualRate(a.timeBootMs))
@@ -951,6 +960,7 @@ export class SimulatedAutopilot {
     if (this.down) {
       return
     }
+    this.tickAt = Date.now()
     this.sendHeartbeat()
     this.sendStreams()
     this.control.advance(this.tickMs / 1000.0)
@@ -1091,8 +1101,8 @@ export class SimulatedAutopilot {
   }
 
   /**
-   * COMMAND_LONG: SYSTEM_TIME and AUTOPILOT_VERSION when asked for, and SET_MESSAGE_INTERVAL. Anything else is not
-   * answered.
+   * COMMAND_LONG: SYSTEM_TIME and AUTOPILOT_VERSION when asked for, SET_MESSAGE_INTERVAL, and the reboot. Anything else is
+   * not answered.
    *
    * @param m the command
    */
@@ -1101,10 +1111,27 @@ export class SimulatedAutopilot {
       [c => c.command === MavCmd.REQUEST_MESSAGE && c.param1 === SystemTime.MSG_ID, c => this.answerSystemTime(c)],
       [c => c.command === MavCmd.SET_MESSAGE_INTERVAL, c => this.setMessageInterval(c)],
       [c => wantsVersion(c) && this.answersVersion, c => this.answerVersion(c)],
+      [c => c.command === MavCmd.PREFLIGHT_REBOOT_SHUTDOWN, c => this.rebootCommand(c)],
     ]
     if (this.forMe(m.targetSystem, m.targetComponent)) {
       answers.find(([asks]) => asks(m))?.[1](m)
     }
+  }
+
+  /**
+   * MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN: refused (FAILED) while armed, as ArduPilot does without the force; else acked, and
+   * the vehicle reboots (`reboot`), quiet for `REBOOT_QUIET_MS`.
+   *
+   * @param m the command
+   */
+  private rebootCommand(m: CommandLong): void {
+    if (this.control.isArmed()) {
+      this.ack(m.command, MavResult.FAILED)
+
+      return
+    }
+    this.ack(m.command, MavResult.ACCEPTED)
+    setTimeout(() => this.reboot(REBOOT_QUIET_MS), 0)
   }
 
   /**

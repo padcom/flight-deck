@@ -9,9 +9,13 @@ import { type FlightContext, allOf } from './context'
 /** The group of the link's commands. */
 const GROUP = 'cmd.group.link'
 
+/** The most vehicles the simulator simulates on one link (the backend's limit). */
+export const MAX_SIM_VEHICLES = 8
+
 /**
  * The arguments of `link.connect`: how, and where. UDP listens on a port, on the local address `host` (every interface by
- * default); UDP out and TCP need the vehicle's host and port; a serial port its path and baud rate; the simulator nothing.
+ * default); UDP out and TCP need the vehicle's host and port; a serial port its path and baud rate; the simulator nothing, or
+ * how many vehicles it simulates on the link.
  */
 export const CONNECT_ARGS: ArgsSchema = {
   kind: {
@@ -29,6 +33,7 @@ export const CONNECT_ARGS: ArgsSchema = {
   baud: { type: 'number', labelKey: 'cmd.link.baud', integer: true, min: 1, optional: true },
   host: { type: 'string', labelKey: 'cmd.link.host', optional: true },
   port: { type: 'number', labelKey: 'cmd.link.port', integer: true, min: 1, max: 65_535, optional: true },
+  vehicles: { type: 'number', labelKey: 'cmd.link.vehicles', integer: true, min: 1, max: MAX_SIM_VEHICLES, optional: true },
 }
 
 /** Every interface of this computer: where a UDP link listens unless told otherwise (Mission Planner's UDP does too). */
@@ -69,7 +74,11 @@ function numberOf(value: Args[string] | undefined): number | undefined {
 
 /** How each kind of link makes its target from the arguments (null: something it needs is missing). */
 const TARGETS: Readonly<Record<string, (args: Args) => LinkTarget | null>> = {
-  sim: () => ({ kind: 'sim' }),
+  sim: args => {
+    const vehicles = numberOf(args.vehicles)
+
+    return vehicles === undefined || vehicles <= 1 ? { kind: 'sim' } : { kind: 'sim', vehicles }
+  },
   udp: args => {
     const [host, port] = [textOf(args.host), numberOf(args.port)]
     if (port === undefined) {

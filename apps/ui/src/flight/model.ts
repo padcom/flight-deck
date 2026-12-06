@@ -1,9 +1,11 @@
 // What Flight Data shows, made from the vehicle's state (the contract's VehicleState): the HUD's input, the marker on the
 // map, the Quick view's values. Pure functions of the state and the time, so the screens stay thin and this is tested
-// alone. Ages are worked out from `at` (the backend's clock; it runs on the same machine).
-import type { LinkState, LinkTarget, VehicleState } from '@flight-deck/contract'
-import type { HudInput } from '@flight-deck/ui-instruments'
-import type { LatLon, PositionLike } from '@flight-deck/ui-map'
+// alone. Ages are worked out from `at` (the backend's clock; it runs on the same machine). The frame path's values (a vehicle's
+// slot of the telemetry frame) are made into what the HUD and the map draw at every animation frame here too.
+import type { LinkState, LinkTarget, VehicleInfo, VehicleState } from '@flight-deck/contract'
+import type { VehicleFrame } from '@flight-deck/telemetry'
+import type { HudFrame, HudInput } from '@flight-deck/ui-instruments'
+import type { LatLon, MapFrame, PositionLike } from '@flight-deck/ui-map'
 
 /**
  * How long ago something arrived.
@@ -69,6 +71,75 @@ export function positionOf(s: VehicleState, now: number): PositionLike | null {
   const heading = p.heading ?? s.attitude?.yaw
 
   return { lat: p.lat, lon: p.lon, heading, relativeAltitude: p.altRel, ageMs: now - p.at }
+}
+
+/**
+ * A value of a part of a frame.
+ *
+ * @param part the part, if it has arrived
+ * @param key the value's name
+ * @returns the value, or undefined without the part
+ */
+function field<T extends object, K extends keyof T>(part: T | null, key: K): T[K] | undefined {
+  return part === null ? undefined : part[key]
+}
+
+/**
+ * The first heading known.
+ *
+ * @param headings the headings, in order of preference
+ * @returns degrees, or undefined
+ */
+function firstOf(headings: (number | null | undefined)[]): number | undefined {
+  return headings.find((h): h is number => typeof h === 'number')
+}
+
+/**
+ * The HUD's moving values of a vehicle's frame (the frame path).
+ *
+ * @param f the vehicle's frame, if it has one
+ * @returns what the HUD draws at the next animation frame, or null
+ */
+export function hudFrameOf(f: VehicleFrame | null): HudFrame | null {
+  if (f === null) {
+    return null
+  }
+  const { attitude, position, hud } = f
+
+  return {
+    seq: f.seq,
+    roll: field(attitude, 'roll'),
+    pitch: field(attitude, 'pitch'),
+    // The HUD's heading, else the position's, else the attitude's yaw (as the model takes it).
+    heading: firstOf([field(hud, 'heading'), field(position, 'heading'), field(attitude, 'yaw')]),
+    speed: field(hud, 'groundspeed'),
+    altitude: field(position, 'altRel'),
+  }
+}
+
+/**
+ * The map's place of a vehicle's frame (the frame path).
+ *
+ * @param f the vehicle's frame, if it has one
+ * @returns where the marker goes at the next animation frame, or null without a position
+ */
+export function mapFrameOf(f: VehicleFrame | null): MapFrame | null {
+  if (f === null || f.position === null) {
+    return null
+  }
+  const { lat, lon, heading } = f.position
+
+  return { seq: f.seq, lat, lon, heading: firstOf([heading, field(f.attitude, 'yaw')]) }
+}
+
+/**
+ * How a vehicle heard on the link is offered to choose: its system id, and that it isn't heard when it is lost.
+ *
+ * @param v the vehicle
+ * @returns the message key and its parameters
+ */
+export function vehicleChoice(v: VehicleInfo): { key: string, params: { system: number } } {
+  return { key: v.lost ? 'flight.vehicles.lost' : 'flight.vehicles.option', params: { system: v.system } }
 }
 
 /**

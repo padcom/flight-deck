@@ -1,5 +1,6 @@
-// The entry point in Electron's utility process. The main process sends one message carrying the port to the UI; from
-// then on the backend talks only to the UI, over that port.
+// The entry point in Electron's utility process. The main process sends one message carrying the ports to the UI: the
+// contract's, and the frame path's (docs/ELECTRON-UI.md, "Telemetry: two paths"); from then on the backend talks only to the
+// UI, over those ports.
 import type { Port } from '@flight-deck/ipc'
 import { startBackend } from './backend'
 
@@ -34,13 +35,28 @@ function fromMessagePortMain(port: MessagePortMain): Port {
   }
 }
 
+/**
+ * The frame path's port, started (the backend only sends on it), when the main process sent one.
+ *
+ * @param port Electron's port, if any
+ * @returns the same port as a Port
+ */
+function started(port: MessagePortMain | undefined): Port | undefined {
+  if (port === undefined) {
+    return undefined
+  }
+  port.start()
+
+  return fromMessagePortMain(port)
+}
+
 const { parentPort } = process as unknown as { parentPort?: ParentPort }
 if (parentPort === undefined) {
   throw new Error('The backend runs in an Electron utility process')
 }
 
 parentPort.once('message', ({ ports }) => {
-  const [port] = ports
+  const [port, frames] = ports
   if (port === undefined) {
     throw new Error('The main process sent no port')
   }
@@ -51,6 +67,7 @@ parentPort.once('message', ({ ports }) => {
   }, {
     cacheDir: process.env.FLIGHT_DECK_CACHE,
     metadata: { server: process.env.FLIGHT_DECK_METADATA_URL },
+    frames: started(frames),
   })
   port.start()
 })

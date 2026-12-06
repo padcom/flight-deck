@@ -3,12 +3,15 @@
 import type { VehicleState } from '@flight-deck/contract'
 import { expect, it } from 'vitest'
 import { unknownVehicle } from '../backend/vehicle'
-import { homeOf, hudInputOf, linkKey, linkParams, metresBetween, positionOf, quickValues, severityOf, targetText } from './model'
+import {
+  homeOf, hudFrameOf, hudInputOf, linkKey, linkParams, mapFrameOf, metresBetween, positionOf, quickValues, severityOf, targetText,
+  vehicleChoice,
+} from './model'
 
 /** A vehicle heard from at 1000 ms, in flight. */
 const FLYING: VehicleState = {
   heartbeat: { type: 2, autopilot: 3, mode: 5, modeName: 'LOITER', armed: true, systemStatus: 4, at: 1000 },
-  attitude: { roll: 5, pitch: -2, yaw: 90, at: 1000 },
+  attitude: { roll: 5, pitch: -2, yaw: 90, rollSpeed: 0, pitchSpeed: 0, yawSpeed: 0, at: 1000 },
   position: { lat: 52.2297, lon: 21.0122, altMsl: 130, altRel: 20, vn: 0, ve: 0, vd: 0, heading: null, at: 500 },
   hud: { airspeed: 0, groundspeed: 3.5, heading: 92, throttle: 40, climb: 0.2, at: 1000 },
   battery: { voltage: 12.4, current: 10, remaining: 80, at: 1000 },
@@ -98,4 +101,23 @@ it('says a lost link with the vehicle, the target and the time it was last heard
   const lost = { kind: 'lost', target, system: 1, since } as const
   expect(linkKey(lost)).toBe('flight.link.lost')
   expect(linkParams(lost)).toEqual({ target: '/dev/cu.usbmodem1101 @ 115200', system: 1, since: '14:03:27' })
+})
+
+it('makes a vehicle\'s frame into what the HUD and the map draw at every animation frame', () => {
+  const attitude = { roll: 4, pitch: -1, yaw: 270, rollSpeed: 0, pitchSpeed: 0, yawSpeed: 0, at: 1 }
+  const position = { lat: 52, lon: 21, altMsl: 120, altRel: 20, vn: 0, ve: 0, vd: 0, heading: null, at: 1 }
+  const hud = { airspeed: 6, groundspeed: 5, climb: 1, throttle: 40, heading: 90, at: 1 }
+  const frame = { system: 1, seq: 7, at: 1, attitude, position, hud }
+  expect(hudFrameOf(frame)).toEqual({ seq: 7, roll: 4, pitch: -1, heading: 90, speed: 5, altitude: 20 })
+  expect(hudFrameOf({ ...frame, hud: null, position: null })).toEqual({
+    seq: 7, roll: 4, pitch: -1, heading: 270, speed: undefined, altitude: undefined,
+  })
+  expect(hudFrameOf(null)).toBeNull()
+  expect(mapFrameOf(frame)).toEqual({ seq: 7, lat: 52, lon: 21, heading: 270 })
+  expect([mapFrameOf({ ...frame, position: null }), mapFrameOf(null)]).toEqual([null, null])
+})
+
+it('offers a vehicle by its system id, and says when it is not heard', () => {
+  expect(vehicleChoice({ system: 2, type: 2, lost: false })).toEqual({ key: 'flight.vehicles.option', params: { system: 2 } })
+  expect(vehicleChoice({ system: 3, type: 2, lost: true })).toEqual({ key: 'flight.vehicles.lost', params: { system: 3 } })
 })

@@ -1,5 +1,5 @@
 <template>
-  <Workspace v-if="state.kind === 'ready'" :client="state.client" :info="state.info" />
+  <Workspace v-if="state.kind === 'ready'" :client="state.client" :info="state.info" :frames="state.frames" />
   <main v-else class="shell">
     <h1 class="title">{{ t('app.name') }}</h1>
     <p v-if="state.kind === 'connecting'" class="status">{{ t('app.connecting') }}</p>
@@ -9,34 +9,36 @@
 </template>
 
 <script setup lang="ts">
-// The window: it waits for the backend's port, checks that the backend speaks this contract, and then shows the app.
+// The window: it waits for the backend's ports (the contract's and the frame path's), checks that the backend speaks this
+// contract, and then shows the app.
 import { type AppInfo, CONTRACT_VERSION } from '@flight-deck/contract'
+import type { Port } from '@flight-deck/ipc'
 import { onMounted, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Workspace from './Workspace.vue'
 import { type BackendClient, createBackendClient } from './backend/client'
-import { waitForBackendPort } from './backend/connect'
+import { waitForBackendPorts } from './backend/connect'
 
 type State
   = | { kind: 'connecting' }
     | { kind: 'none' }
     | { kind: 'wrong-contract', backend: number }
-    | { kind: 'ready', client: BackendClient, info: AppInfo }
+    | { kind: 'ready', client: BackendClient, info: AppInfo, frames: Port | null }
 
 const { t } = useI18n()
 const state = shallowRef<State>({ kind: 'connecting' })
 
 onMounted(async () => {
-  const port = await waitForBackendPort(window)
-  if (port === null) {
+  const ports = await waitForBackendPorts(window)
+  if (ports === null) {
     state.value = { kind: 'none' }
 
     return
   }
-  const client = createBackendClient(port)
+  const client = createBackendClient(ports.port)
   const info = await client.request('app.info')
   state.value = info.contract === CONTRACT_VERSION
-    ? { kind: 'ready', client, info }
+    ? { kind: 'ready', client, info, frames: ports.frames }
     : { kind: 'wrong-contract', backend: info.contract }
 })
 </script>

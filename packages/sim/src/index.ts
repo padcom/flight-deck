@@ -5,6 +5,8 @@ export * from './simcompass'
 
 export * from './simcontrol'
 
+export * from './simfleet'
+
 export * from './simlogs'
 
 export * from './simmission'

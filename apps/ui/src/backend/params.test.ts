@@ -7,6 +7,7 @@ import { type Handlers, type Server, createServer, portPair } from '@flight-deck
 import { statusOf } from '@flight-deck/param-metadata'
 import { flushPromises } from '@vue/test-utils'
 import { expect, it } from 'vitest'
+import { type Ref, ref } from 'vue'
 import { createBackendClient } from './client'
 import { createParamStore, listEntries, metadataOf, typeName } from './params'
 
@@ -72,9 +73,10 @@ function handlersOf(rig: Rig, state: ParamsState, changed: (entries: ParamEntry[
  * A backend with the vehicle's parameters, and the store over it.
  *
  * @param state the list's state at first
+ * @param selected the selected vehicle (none: the store doesn't follow a selection)
  * @returns what the backend is asked, its server and the store
  */
-function setup(state: ParamsState = { kind: 'none' }) {
+function setup(state: ParamsState = { kind: 'none' }, selected?: Ref<number | null>) {
   const [ui, backend] = portPair()
   const rig: Rig = {
     asked: [],
@@ -85,7 +87,7 @@ function setup(state: ParamsState = { kind: 'none' }) {
   const events: { server?: Server<ParamRequests, Events> } = {}
   const changed = (entries: ParamEntry[]) => events.server?.emit('params.changed', entries)
   events.server = createServer<ParamRequests, Events>(backend, handlersOf(rig, state, changed))
-  const store = createParamStore(createBackendClient(ui))
+  const store = createParamStore(createBackendClient(ui), selected)
 
   return { rig, server: events.server, store }
 }
@@ -228,4 +230,18 @@ it('reads the firmware defaults with the list, when the vehicle sent them, and f
   server.emit('link.state', { kind: 'disconnected' })
   await flushPromises()
   expect(store.defaults.value).toBeNull()
+})
+
+it('forgets the drafts and reads the parameters again when another vehicle is selected', async () => {
+  const selected = ref<number | null>(1)
+  const { rig, store } = setup({ kind: 'ready', count: 2, complete: true, source: 'list' }, selected)
+  await flushPromises()
+  store.draft('FENCE_RADIUS', 200)
+  selected.value = 2
+  await flushPromises()
+  expect([store.has('FENCE_RADIUS'), store.drafted()]).toEqual([true, []])
+  expect(rig.asked).toEqual(['metadata', 'metadata'])
+  selected.value = null
+  await flushPromises()
+  expect(store.has('FENCE_RADIUS')).toBe(true)
 })

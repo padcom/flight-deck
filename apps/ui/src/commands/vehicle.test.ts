@@ -68,3 +68,18 @@ it('takes off only armed in GUIDED, to an altitude from 1 to 120 m', async () =>
   expect(ctx.calls).toEqual([{ name: 'takeoff', param: 20 }])
   expect(registry.get('vehicle.takeoff.ask')?.listed).toBe(true)
 })
+
+it('selects a vehicle heard on the link, one palette entry per vehicle, and no other', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  await expect(registry.invoke('vehicle.select', { system: 2 }))
+    .resolves.toEqual({ status: 'disabled', reasonKey: 'vehicle.notConnected' })
+  connectTo(ctx, heard(false))
+  ctx.vehicle.vehicles.value = [{ system: 1, type: 2, lost: false }, { system: 2, type: 2, lost: true }]
+  expect(registry.get('vehicle.select')!.entries!(ctx).map(e => `${e.label} ${JSON.stringify(e.args)}`))
+    .toEqual(['cmd.vehicle.selectOf {"system":1} {"system":1}', 'cmd.vehicle.selectOf {"system":2} {"system":2}'])
+  await expect(registry.invoke('vehicle.select', { system: 2 })).resolves.toEqual({ status: 'done', value: { ok: true } })
+  await expect(registry.invoke('vehicle.select', { system: 3 }))
+    .resolves.toEqual({ status: 'disabled', reasonKey: 'flight.reason.unknownVehicle', reasonParams: { system: 3 } })
+  expect(ctx.calls).toEqual([{ name: 'select', param: 2 }])
+})
