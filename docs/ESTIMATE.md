@@ -25,6 +25,7 @@ is actually in the repository" on.
 | 10 | **44 px rows and controls everywhere**, tables included. More rows come from resizable panes whose sizes are remembered | `MONOREPO.md`, `ELECTRON-UI.md` |
 | 11 | **MIT for every package**, so the rewrite is a **clean-room reimplementation**: MP is a named comparison, never a source. Code flows both ways with Drone Configurator and pikoc-mavlink | `LICENSING.md` |
 | 12 | **No testing screen.** MP's Ctrl+F "temp" form (~60 tool buttons) is replaced by commands in the command palette, available on every screen | `ELECTRON-UI.md` |
+| 13 | **Palette order:** recently used commands first (persistent LRU, 20), then the rest by a fixed popularity weight, then parameters, which open the Full parameter list on the picked one | `ELECTRON-UI.md` |
 
 Follows from the target and the decisions: no Android/iOS (Xamarin) build, no ResEdit (translation editor), no theme
 editor.

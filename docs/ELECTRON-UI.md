@@ -130,6 +130,39 @@ not MP's captions):
   parameter-metadata generation, firmware ripping, driver cleanup), and anything tied to dropped scope (Python,
   translations and their editor, legacy flashing).
 
+### What the palette lists, and in what order
+
+Decided 2026-12-06. The palette is Drone Configurator's (`design/commands` for the machinery, the commands registered
+by `apps/ui`), with one change: the order of the commands that weren't used recently.
+
+**What's in it:**
+- **Commands:** every screen and page (navigation), every vehicle action (arm, modes, takeoff, reboot), the former
+  testing-screen tools, file actions.
+- **Parameters**, as in Drone Configurator: a parameter provider searches names, descriptions and everyday words.
+  Picking one opens the Full parameter list with the search cleared and the group on All, and selects that parameter,
+  so its detail pane shows it ready to edit. Parameters appear only once something is typed (at least two characters)
+  and at most a fixed number of them, so they never bury the commands.
+
+**The order, top to bottom:**
+1. **Recently used commands**, the one run last first. A persistent LRU list: at most 20 command ids, stored in the
+   user's settings (Drone Configurator's `useCommandUsage`: a command run again moves to the top, the oldest falls off,
+   a removed command is ignored). Dangerous commands (reboot, disarm, motor test, force calibration) are never
+   promoted, so Enter in an empty palette can't run one by habit.
+2. **The other commands, most widely used first.** Every command gets a fixed popularity weight in its definition, set
+   by us (connect, the main screens, arm/disarm, the common modes, Write mission and Read parameters near the top;
+   rare tools and chores at the end). Commands with equal weight are sorted by label. This replaces Drone
+   Configurator's purely alphabetical order. There's no telemetry: the weights are a judgement, reviewed when commands
+   are added.
+3. **Parameters**, always last, starred ones first, then by how well they match (name, then description, then
+   everyday words, then a close match).
+
+**With a query,** how well a command matches comes first (the label starts with it, then a word starts with it, then it
+contains it, then a keyword or description matches); within the same quality, the order above applies: recent, then
+popular, then label. Parameters stay below all matching commands. Picking a parameter is not recorded in the recent
+list, which holds commands only.
+
+**Unavailable commands** (preconditions not met) stay in their place, dimmed, with the reason, as in Drone Configurator.
+
 ### Forms from data, not by hand
 
 - **A screen spec per screen**, written by hand from ArduPilot's documentation and the design boards (MIT clean room,
