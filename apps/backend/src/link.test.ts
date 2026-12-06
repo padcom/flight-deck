@@ -150,7 +150,7 @@ it('fails, and lets the vehicle go, when the stream ends by itself (a cable pull
   await link.connect({ kind: 'sim' })
   vehicle.pull()
   await pause(50)
-  expect(heard.states.at(-1)).toEqual({ kind: 'failed', target: { kind: 'sim' }, error: 'The connection closed' })
+  expect(heard.states.at(-1)).toEqual({ kind: 'failed', target: { kind: 'sim' }, error: 'The connection closed', ended: true })
   expect(link.params()).toBeNull()
   expect(link.vehicle().heartbeat).toBeNull()
   vehicle.stop()

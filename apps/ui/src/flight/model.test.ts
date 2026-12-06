@@ -70,6 +70,8 @@ it('names the link and its target', () => {
   expect(linkKey({ kind: 'disconnected' })).toBe('flight.link.disconnected')
   expect(linkKey({ kind: 'connected', target: { kind: 'sim' }, system: 1 })).toBe('flight.link.connectedSim')
   expect(linkKey({ kind: 'failed', target: { kind: 'tcp', host: 'h', port: 1 }, error: 'x' })).toBe('flight.link.failed')
+  const tcp = { kind: 'tcp', host: 'h', port: 1 } as const
+  expect(linkKey({ kind: 'failed', target: tcp, error: 'x', ended: true })).toBe('flight.link.ended')
   expect(targetText({ kind: 'udp', port: 14_550 })).toBe('UDP :14550')
   expect(targetText({ kind: 'tcp', host: 'sitl', port: 5760 })).toBe('TCP sitl:5760')
   expect(targetText({ kind: 'udpout', host: '192.168.4.1', port: 14_550 })).toBe('UDP → 192.168.4.1:14550')

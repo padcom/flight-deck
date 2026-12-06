@@ -66,14 +66,15 @@ export interface SerialPortInfo {
 
 /**
  * The link to the vehicle. `lost`: still open, but the vehicle hasn't been heard for a while (`since`, ms since the epoch);
- * it is `connected` again at its next heartbeat. `failed` after a connection that ended (a cable pulled) says why.
+ * it is `connected` again at its next heartbeat. `failed` says why; `ended` when the connection was made and then ended by
+ * itself (a cable pulled), rather than not made.
  */
 export type LinkState
   = | { kind: 'disconnected' }
     | { kind: 'connecting', target: LinkTarget }
     | { kind: 'connected', target: LinkTarget, system: number }
     | { kind: 'lost', target: LinkTarget, system: number, since: number }
-    | { kind: 'failed', target: LinkTarget, error: string }
+    | { kind: 'failed', target: LinkTarget, error: string, ended?: boolean }
 
 /** A message from the vehicle (STATUSTEXT), whole. */
 export interface VehicleMessage {

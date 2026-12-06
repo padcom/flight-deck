@@ -288,7 +288,7 @@ export class VehicleLink {
       this.session = null
       session.stop()
       this.known = emptyState()
-      this.change({ kind: 'failed', target: session.target, error })
+      this.change({ kind: 'failed', target: session.target, error, ended: true })
     }
   }
 

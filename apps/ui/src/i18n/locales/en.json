@@ -28,7 +28,9 @@
       "lost": "Link lost: vehicle {system} on {target} not heard since {since}",
       "lostSim": "Link lost: the simulator's vehicle {system} not heard since {since}",
       "failed": "Could not connect to {target}: {error}",
-      "failedSim": "The simulator did not start: {error}"
+      "failedSim": "The simulator did not start: {error}",
+      "ended": "Connection to {target} ended: {error}",
+      "endedSim": "The simulator's connection ended: {error}"
     },
     "toast": {
       "connectFailed": "Could not connect: {error}. Check the address and that the vehicle is on, then try again.",

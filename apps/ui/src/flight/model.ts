@@ -209,6 +209,16 @@ export function linkParams(link: LinkState): Record<string, string | number> {
 }
 
 /**
+ * The link's kind as its message says it: a connection that ended by itself is told apart from one that was not made.
+ *
+ * @param link the link
+ * @returns its kind, or `ended`
+ */
+function kindOf(link: LinkState): string {
+  return link.kind === 'failed' && link.ended === true ? 'ended' : link.kind
+}
+
+/**
  * The message key that says how the link is.
  *
  * @param link the link
@@ -217,7 +227,7 @@ export function linkParams(link: LinkState): Record<string, string | number> {
 export function linkKey(link: LinkState): string {
   const sim = link.kind !== 'disconnected' && link.target.kind === 'sim'
 
-  return `flight.link.${link.kind}${sim ? 'Sim' : ''}`
+  return `flight.link.${kindOf(link)}${sim ? 'Sim' : ''}`
 }
 
 /** MAV_SEVERITY's names, 0 … 7: the message keys of a message's severity are `flight.severity.<name>`. */
