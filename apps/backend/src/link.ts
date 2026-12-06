@@ -220,6 +220,8 @@ export class VehicleLink {
       return this.change({ kind: 'failed', target, error: 'No vehicle was heard' })
     }
     const system = first.packet.header.sysid
+    // The first heartbeat is known at once (what the vehicle is: the parameter definitions depend on it).
+    this.known = applyMessage(this.known, first.message!, this.options.clock())
     this.session = this.follow({ conn, target, system, beats })
     await requestStreams(conn, system)
 

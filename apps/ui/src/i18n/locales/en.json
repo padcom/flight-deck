@@ -10,6 +10,10 @@
     "refused": "The vehicle refused the command ({result}).",
     "notConnected": "Connect to a vehicle first."
   },
+  "metadata": {
+    "unsupportedVehicle": "ArduPilot has no parameter descriptions for this vehicle. Its parameters are shown without them.",
+    "unavailable": "The parameter descriptions could not be downloaded, and none are kept on this computer. Check the internet connection, then try again."
+  },
   "flight": {
     "resizeMap": "Resize the map",
     "resizeHud": "Resize the HUD",

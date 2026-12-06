@@ -1,7 +1,10 @@
-import { CONTRACT_VERSION, type AppInfo, type Events, type ParamsState, type Requests } from '@flight-deck/contract'
+import {
+  CONTRACT_VERSION, type AppInfo, type Events, type MetadataResult, type ParamsState, type Requests,
+} from '@flight-deck/contract'
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
 import { type LinkOptions, VehicleLink } from './link'
+import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { openerWith } from './openers'
 import { simOpener } from './sim'
 
@@ -21,18 +24,47 @@ export interface BackendParts {
   openSim?: () => Promise<ByteStream>
   /** How the link works. */
   link?: LinkOptions
+  /** The folder of the user's cache, where ArduPilot's parameter definitions are kept (none: nothing is kept). */
+  cacheDir?: string | undefined
+  /** How the parameter definitions are fetched (tests give a fake fetch and clock). */
+  metadata?: Omit<MetadataOptions, 'cacheDir' | 'userAgent'>
 }
+
+/** The UI's request handlers but `app.info`. */
+type VehicleHandlers = Omit<Parameters<typeof createServer<Requests, Events>>[1], 'app.info'>
 
 /** The parameter list without a vehicle. */
 const NOT_CONNECTED: ParamsState = { kind: 'failed', error: 'Not connected' }
 
 /**
+ * ArduPilot's parameter definitions for the connected vehicle: its kind from its heartbeat, its version from its
+ * AUTOPILOT_VERSION (the read the parameters share).
+ *
+ * @param link the link
+ * @param source where the definitions come from
+ * @returns them, or why not
+ */
+async function vehicleMetadata(link: VehicleLink, source: MetadataSource): Promise<MetadataResult> {
+  const params = link.params()
+  if (params === null) {
+    return { kind: 'none', reasonKey: 'vehicle.notConnected' }
+  }
+  const kind = kindOfHeartbeat(link.vehicle().heartbeat)
+  if (kind === null) {
+    return { kind: 'none', reasonKey: 'metadata.unsupportedVehicle' }
+  }
+
+  return source.definitions(kind, releasedVersion(await params.firmwareVersion()))
+}
+
+/**
  * The handlers of the vehicle's requests.
  *
  * @param link the link
+ * @param source where the parameter definitions come from
  * @returns the handlers
  */
-function vehicleHandlers(link: VehicleLink): Omit<Parameters<typeof createServer<Requests, Events>>[1], 'app.info'> {
+function vehicleHandlers(link: VehicleLink, source: MetadataSource): VehicleHandlers {
   return {
     'link.connect': target => link.connect(target),
     'link.disconnect': () => link.disconnect(),
@@ -48,6 +80,7 @@ function vehicleHandlers(link: VehicleLink): Omit<Parameters<typeof createServer
     'params.list': () => link.params()?.list() ?? [],
     'params.set': ({ name, value }) => link.params()?.set(name, value)
       ?? Promise.resolve({ ok: false, reasonKey: 'vehicle.notConnected' }),
+    'params.metadata': () => vehicleMetadata(link, source),
   }
 }
 
@@ -71,7 +104,12 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
       changed: entries => events.server?.emit('params.changed', entries),
     },
   }, parts.link)
-  events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...vehicleHandlers(link) })
+  const source = new MetadataSource({
+    cacheDir: parts.cacheDir ?? null,
+    userAgent: `FlightDeck/${environment.version} (+https://github.com/padcom/flight-deck)`,
+    ...parts.metadata,
+  })
+  events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...vehicleHandlers(link, source) })
 
   return events.server
 }

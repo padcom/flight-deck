@@ -21,7 +21,7 @@ afterEach(() => {
 /** The requests of a backend that has nothing to say: no link, no state, no messages, no parameters. */
 const IDLE: Pick<Handlers<Requests>,
   'link.disconnect' | 'link.state' | 'vehicle.state' | 'vehicle.messages'
-  | 'params.download' | 'params.state' | 'params.list' | 'params.set'> = {
+  | 'params.download' | 'params.state' | 'params.list' | 'params.set' | 'params.metadata'> = {
   'link.disconnect': () => ({ kind: 'disconnected' }),
   'link.state': () => ({ kind: 'disconnected' }),
   'vehicle.state': () => unknownVehicle(),
@@ -30,6 +30,7 @@ const IDLE: Pick<Handlers<Requests>,
   'params.state': () => ({ kind: 'none' }),
   'params.list': () => [],
   'params.set': ({ value }) => ({ ok: true, value }),
+  'params.metadata': () => ({ kind: 'none', reasonKey: 'vehicle.notConnected' }),
 }
 
 /**

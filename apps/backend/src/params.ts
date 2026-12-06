@@ -2,7 +2,7 @@
 // packages/vehicle's ParamDownload decides), the values known, setting one (read back from the vehicle's reply), and the
 // PARAM_VALUEs the vehicle sends by itself (another ground station set one, or the autopilot did). One per link session.
 import type { ParamEntry, ParamSetOutcome, ParamsState } from '@flight-deck/contract'
-import { type MavLinkConnection, MavParamType, ParamValue, type Received } from '@flight-deck/mavlink'
+import { type AutopilotVersion, type MavLinkConnection, MavParamType, ParamValue, type Received } from '@flight-deck/mavlink'
 import {
   AutopilotVersionRead, type Param, ParamDownload, ParamEncoding, ParamWrite, type Target, TypedParamValue, decodeParam,
   encodingOf,
@@ -54,6 +54,7 @@ export class VehicleParams {
   private current: ParamsState = { kind: 'none' }
   private readonly values = new Map<string, ParamEntry>()
   private encoding: ParamEncoding | null = null
+  private autopilot: Promise<AutopilotVersion | null> | null = null
   private readonly listener: number
 
   /**
@@ -131,6 +132,17 @@ export class VehicleParams {
     }
   }
 
+  /**
+   * The firmware's version, AUTOPILOT_VERSION's flight_sw_version (major, minor, patch and release type, a byte each).
+   *
+   * @returns it, or null when the vehicle doesn't say
+   */
+  async firmwareVersion(): Promise<number | null> {
+    const version = await this.autopilotVersion()
+
+    return version === null || version.flightSwVersion === 0 ? null : version.flightSwVersion
+  }
+
   /** Stops following the vehicle. */
   stop(): void {
     this.conn.off(this.listener)
@@ -143,11 +155,22 @@ export class VehicleParams {
    */
   private async encodingOfVehicle(): Promise<ParamEncoding> {
     if (this.encoding === null) {
-      const version = await new AutopilotVersionRead(this.conn, this.target).run()
+      const version = await this.autopilotVersion()
       this.encoding = (version === null ? null : encodingOf(version.capabilities)) ?? ParamEncoding.CCast
     }
 
     return this.encoding
+  }
+
+  /**
+   * The vehicle's AUTOPILOT_VERSION, asked once (the encoding and the firmware version share the answer).
+   *
+   * @returns the message, or null when the vehicle never answered
+   */
+  private autopilotVersion(): Promise<AutopilotVersion | null> {
+    this.autopilot ??= new AutopilotVersionRead(this.conn, this.target).run()
+
+    return this.autopilot
   }
 
   /**

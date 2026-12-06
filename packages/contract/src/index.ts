@@ -8,7 +8,7 @@ export type {
 } from '@flight-deck/vehicle'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 3
+export const CONTRACT_VERSION = 4
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -84,6 +84,16 @@ export type ParamSetOutcome
   = | { ok: true, value: number }
     | { ok: false, reasonKey: string, reasonParams?: Record<string, string | number> }
 
+/**
+ * ArduPilot's parameter definitions for the connected vehicle, as their text (the UI reads them with param-metadata's
+ * `parseMetadata`): those of its exact firmware version (`versioned`, ArduPilot's apm.pdef.xml), else the latest for its kind
+ * (`latest`, apm.pdef.json), or a copy kept in the user's cache folder (`cache`). `version` is the firmware version they are
+ * for, null for the latest. None: why not, as a message key of the UI.
+ */
+export type MetadataResult
+  = | { kind: 'ready', source: 'versioned' | 'latest' | 'cache', version: string | null, text: string, format: 'xml' | 'json' }
+    | { kind: 'none', reasonKey: string }
+
 /** Every request: its name, what it takes and what it gives back. */
 export interface Requests {
   /** Who the backend is. */
@@ -114,6 +124,8 @@ export interface Requests {
   'params.list': { params: undefined, result: ParamEntry[] }
   /** Sets a parameter, and reads back what the vehicle took. */
   'params.set': { params: { name: string, value: number }, result: ParamSetOutcome }
+  /** ArduPilot's parameter definitions for the connected vehicle's kind and firmware version (fetched, or from the cache). */
+  'params.metadata': { params: undefined, result: MetadataResult }
 }
 
 /** Every event the backend sends without being asked. */

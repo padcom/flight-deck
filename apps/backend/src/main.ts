@@ -48,6 +48,9 @@ parentPort.once('message', ({ ports }) => {
     version: process.env.FLIGHT_DECK_VERSION ?? '0.0.0',
     platform: process.platform,
     arch: process.arch,
+  }, {
+    cacheDir: process.env.FLIGHT_DECK_CACHE,
+    metadata: { server: process.env.FLIGHT_DECK_METADATA_URL },
   })
   port.start()
 })

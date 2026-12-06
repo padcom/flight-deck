@@ -15,7 +15,12 @@ const devServerUrl = process.env.FLIGHT_DECK_UI_URL
 function startBackend(): UtilityProcess {
   return utilityProcess.fork(path.join(__dirname, 'backend.cjs'), [], {
     serviceName: 'Flight Deck backend',
-    env: { ...process.env, FLIGHT_DECK_VERSION: app.getVersion() },
+    env: {
+      ...process.env,
+      FLIGHT_DECK_VERSION: app.getVersion(),
+      // The user's cache folder: ArduPilot's parameter definitions (GPL data, fetched at run time) are kept there.
+      FLIGHT_DECK_CACHE: path.join(app.getPath('sessionData'), 'cache'),
+    },
   })
 }
 
