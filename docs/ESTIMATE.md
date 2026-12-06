@@ -620,3 +620,87 @@ Estimate: **~170–270 pw**. That's the cheapest way to ship with Pikoc inside.
 - **Against .NET + Avalonia:** .NET is still clearly cheapest, because it keeps MP's backend and can keep merging
   upstream.
 - **Against Pikoc Desktop:** the same architecture, ~90 pw cheaper and without the compiler and host risk, but not Pikoc.
+
+## Other options for getting to six platforms
+
+Added 2026-12-06 after the question "what other options are there?". The first option was checked in the repository;
+the rest are from general knowledge.
+
+### 1. MP's own route: WinForms drawn with Skia, on modern .NET (checked)
+
+**MP already runs its real WinForms screens off Windows.**
+- The `ExtLibs/mono` submodule is the MP author's fork of Mono (`meee1/mono`). `Xamarin.csproj` builds Mono's managed
+  `System.Windows.Forms` (`mcs/class/System.Windows.Forms/System.Windows.Forms-net_4_x.csproj`) from it.
+- A custom `XplatUI` driver (`XplatUIMine`) draws every control with SkiaSharp into a Xamarin.Forms `SKCanvasView`
+  (`ExtLibs/Xamarin/Xamarin/GCSViews/WinForms.xaml.cs`), turning touch and keys into `WM_*` messages.
+- That's how the Android, iOS and macOS builds (`Xamarin.MacOS`) work.
+- It's active: recent commits are "Android: pinch to zoom the map through simulated WM_GESTURE", "mono: restore control
+  double buffering under XplatUIMine" and "Skia WinForms: draw the borders of plain controls".
+- The catch: **Xamarin is discontinued.** `mac.yml` notes that the Xamarin Homebrew casks were deleted in
+  August/September 2026 and installs Mono 6.12 and Xamarin.iOS from archived packages.
+
+**The option:** move this stack to .NET 8/10 and give it a desktop host instead of Xamarin.Forms: a window from
+SDL3/Silk.NET (or an Avalonia window with a Skia surface), one native window per WinForms top-level form, input, IME,
+clipboard, DPI. **Every MP screen and all of its logic run unchanged** on all six targets, and upstream merges keep
+working, UI included.
+
+| Work | pw |
+|---|---|
+| Build Mono's WinForms + `XplatUIMine` on modern .NET | 4–8 |
+| Desktop host: windows, dialogs, input, IME, clipboard, DPI, GPU-backed Skia | 6–10 |
+| Windows-only pieces (DirectShow, System.Speech, DirectInput, WinUSB, Dokan, `BinaryFormatter`), as in the Avalonia option | 6–10 |
+| Native dependencies and installers for six runtime identifiers | 4–6 |
+| Fixing Mono WinForms rendering and behaviour bugs across ~150 screens | 8–15 |
+| CI, SITL e2e, hardware validation | 8–12 |
+| Stabilisation (15 %) | 5–9 |
+| **Total** | **~40–70 pw** |
+
+**Against it:**
+- You own a WinForms implementation that nobody else maintains any more (Mono went to WineHQ in 2024).
+- The look stays MP's, and dated.
+- No accessibility.
+- The map and HUD need Skia's GPU backend to perform.
+
+**For it:** this is the route ArduPilot itself has to take to get off Xamarin. **Talk to MP's maintainer first**: it
+may be work they'd take upstream, which makes it the cheapest option and the least fork-like.
+
+### 2. Stopgaps with no real port
+
+- **.NET Framework 4.8.1 on Windows arm64:** it runs natively on Arm64, so Windows arm64 mainly needs arm64 native
+  libraries (SkiaSharp, GDAL, …). A few pw.
+- **Mono on Linux** (x64 and arm64), as today. Mono is in maintenance only.
+- **Wine/CrossOver packaging:** a few pw, but serial/USB devices and performance are poor, especially on macOS.
+
+These are fine for buying time, not as a destination.
+
+### 3. Other full ports
+
+| Option | pw | For | Against |
+|---|---|---|---|
+| **Uno Platform** (.NET, WinUI XAML drawn with Skia) | ~100–160 | Like Avalonia: keeps MP's .NET backend and upstream merges. MP already has an Uno experiment (`ExtLibs/uno`) | Smaller desktop community than Avalonia. (MAUI is out: no Linux) |
+| **Extend QGroundControl** (C++/Qt/QML) to MP's ArduPilot features | ~90–160 | Already a cross-platform GCS with map, video, missions, params; no rewrite of the basics | QGC is PX4-first, ArduPilot setup and tools are thinner, and upstream priorities aren't ours. Official arm64 desktop builds are limited |
+| **C++/Qt 6** rewrite | ~220–330 | The most complete toolkit: Location, Multimedia, SerialPort, Bluetooth, Charts, SQL; all six targets (Windows arm64 from Qt 6.8) | C# to C++ is the most expensive translation; QtGamepad is gone in Qt 6 |
+| **Python + PySide6** (pymavlink, MAVProxy modules) | ~160–250 | ArduPilot's reference MAVLink library and tools; Python scripting for free | Packaging Python for six targets is painful; heavy log analysis needs numpy |
+| **Kotlin + Compose Multiplatform** (JVM) | ~150–235 | Like Java, but Kotlin maps C# better (properties, extension functions, operators, nullability); a modern declarative UI on Skia | No docking framework or mature map widget; smaller desktop ecosystem than Swing/NetBeans |
+| **Flutter desktop** (Dart) | ~190–290 | Good maps (`flutter_map`), video (`media_kit`), serial; one modern UI | Threading redesign (isolates); Windows arm64 support is recent; no Python |
+| **Browser app** (PWA, no install) + a tiny local bridge | ~130–210 | Zero install, always current. Web Serial, WebUSB, Gamepad and WebCodecs in Chrome/Edge on all six platforms. Reuses Drone Configurator's frontend; ArduPilot's WebTools already work this way | Browsers can't open UDP/TCP, so SITL and network links need the bridge (one small Go/Rust binary). No Firefox or Safari |
+| **wxWidgets** (C++), **Lazarus** (Free Pascal) | — | Native widgets; WinForms-like RAD design | The C++ translation cost of Qt with a weaker toolkit; Lazarus on Windows arm64 is immature. Not recommended |
+
+### All options, cheapest first
+
+| Option | pw |
+|---|---|
+| WinForms on Skia, modern .NET (MP's own route) | ~40–70 |
+| .NET + Avalonia | ~95–150 |
+| Uno Platform | ~100–160 |
+| Extend QGroundControl | ~90–160 (high uncertainty) |
+| Browser app + bridge | ~130–210 |
+| Java + NetBeans (native screens) | ~145–228 |
+| Electron | ~145–235 |
+| Kotlin + Compose | ~150–235 |
+| Python + PySide6 | ~160–250 |
+| Electron hosting the Pikoc backend | ~170–270 |
+| Rust (Tauri / egui), Go (Fyne / Gio) | ~170–290 |
+| Flutter | ~190–290 |
+| C++/Qt rewrite | ~220–330 |
+| Pikoc + pikoc-desktop | ~235–360 |
