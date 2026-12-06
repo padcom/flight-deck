@@ -1,0 +1,238 @@
+/*
+ * How the dialog and the hold button look: only the tokens (tokens.css).
+ */
+
+.kit-dialog {
+  box-sizing: border-box;
+  width: min(32rem, calc(100vw - 2rem));
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.kit-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+
+.kit-dialog-title {
+  margin: 0 0 0.75rem;
+  font-size: var(--font-size-lg);
+}
+
+.kit-dialog-body {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.kit-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.safety-vehicle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.safety-what {
+  margin: 0;
+  font-weight: 600;
+  /* A question can have lines (the changes about to be written, one each), and many: it scrolls inside the dialog instead of
+     making it taller than the window. */
+  max-height: 40vh;
+  overflow-y: auto;
+  white-space: pre-line;
+}
+
+.safety-what:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/*
+ * The live region is there from the start, so that what is put in it is read out. Empty, it is clipped to nothing and
+ * out of the layout, but not `display: none` (that takes it out of the accessibility tree too, and what is put in it
+ * afterwards would then be new content, which a screen reader commonly does not announce).
+ */
+.safety-tapped {
+  margin: 0;
+  color: var(--color-warn);
+}
+
+.safety-tapped:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.safety-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/*
+ * The hold button, as the HoldButton board draws it: a 48 px button in the caution colour (amber) or the fault colour
+ * (red), dark words, and a lighter fill that grows across it while it is held. The words say what it does; the colour
+ * only adds to them. No long-press menu or text selection on a touch screen: a hold is what the button is for.
+ */
+.kit-hold {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  overflow: hidden;
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--radius-md);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.kit-hold.warn {
+  color: var(--color-on-warn);
+  background: var(--color-warn);
+}
+
+.kit-hold.error {
+  color: var(--color-on-error);
+  background: var(--color-error);
+}
+
+/* Unavailable: a flat fill with muted words, as a disabled button is, and no fill grows. */
+.kit-hold:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  background: var(--color-border);
+}
+
+.kit-hold:disabled .kit-hold-fill {
+  display: none;
+}
+
+.kit-hold-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+}
+
+.kit-hold.warn .kit-hold-fill {
+  background: var(--color-warn-progress);
+}
+
+.kit-hold.error .kit-hold-fill {
+  background: var(--color-error-progress);
+}
+
+.kit-hold-label {
+  position: relative;
+}
+
+.kit-hold.holding .kit-hold-fill {
+  animation: kit-hold var(--hold-ms) linear forwards;
+}
+
+/* The fill is progress, not decoration, so it stays; but it grows in steps instead of sweeping. */
+@media (prefers-reduced-motion: reduce) {
+  .kit-hold.holding .kit-hold-fill {
+    animation-timing-function: steps(8, end);
+  }
+}
+
+@keyframes kit-hold {
+  to {
+    width: 100%;
+  }
+}
+
+/*
+ * The second press: a button that, pressed once, says what it will do (in the fault colour), and does it when pressed
+ * again; left alone it goes back. For erasing data and for commands to a whole group.
+ */
+.kit-second {
+  min-height: 48px;
+  font-weight: 600;
+}
+
+.kit-second.armed {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+  border-color: var(--color-error);
+}
+
+/*
+ * Tick to unlock: controls that spin something stay locked until the box is ticked. Caution colours while locked, good
+ * colours when unlocked; the words say which (and the checkbox shows it).
+ */
+.kit-tick {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  font-weight: 600;
+  color: var(--color-warn);
+  cursor: pointer;
+  background: var(--color-warn-soft);
+  border-radius: var(--radius-md);
+}
+
+.kit-tick.unlocked {
+  color: var(--color-ok);
+  background: var(--color-ok-soft);
+}
+
+.kit-tick input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-warn);
+}
+
+.kit-tick.unlocked input {
+  accent-color: var(--color-ok);
+}
+
+/* The cross in the top right corner of a dialog that has one (Dialog's `close-label`): the heading leaves room for it. */
+.kit-dialog-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: var(--control-height);
+  height: var(--control-height);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.kit-dialog-close:hover {
+  color: var(--color-text);
+  background: var(--color-accent-soft);
+}
+
+.kit-dialog-close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.kit-dialog-close + .kit-dialog-title {
+  padding-right: var(--control-height);
+}

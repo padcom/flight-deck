@@ -1,0 +1,37 @@
+/*
+ * The page under the kit (from Drone Configurator's style.css, the generic part): the body font and colours of the one dark
+ * theme, one thin scrollbar everywhere, a text that is only for a screen reader, and the status words.
+ */
+
+:root {
+  font-family: var(--font-body);
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* One scrollbar for every scrollable box: the thin one of the dark theme. A rule of a class that says otherwise wins. */
+* {
+  scrollbar-width: thin;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Secondary text, and words in a status colour (always words or an icon: the colour is never the only sign). */
+.muted { color: var(--color-text-muted); }
+.ok { color: var(--color-ok); }
+.warn { color: var(--color-warn); }
+.error { color: var(--color-error); }

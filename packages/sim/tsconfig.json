@@ -1,0 +1,6 @@
+{
+  "//": "The package itself is pure; its tests run in Node (they may read fixtures), see tsconfig.test.json.",
+  "extends": "@flight-deck/config/tsconfig.pure.json",
+  "include": ["src", "../config/pure-globals.d.ts"],
+  "exclude": ["src/**/*.test.ts", "src/testing/**"]
+}

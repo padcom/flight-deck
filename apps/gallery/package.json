@@ -1,0 +1,31 @@
+{
+  "name": "@flight-deck/gallery",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "description": "The design system's living style guide: every kit component in its states, in a plain browser.",
+  "flightDeck": {
+    "environment": "dom"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@flight-deck/design": "workspace:*",
+    "vue": "3.5.47",
+    "vue-i18n": "11.4.25",
+    "vue-router": "5.6.1"
+  },
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*",
+    "@intlify/unplugin-vue-i18n": "11.2.9",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/test-utils": "2.6.0",
+    "jsdom": "31.0.1",
+    "vite": "8.4.1",
+    "vue-tsc": "3.3.14"
+  }
+}

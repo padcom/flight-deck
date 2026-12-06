@@ -243,6 +243,15 @@ function redactedPart(m) {
     '  override toString(): string {',
     `    return \`${messageName(m)} (${shown.join(', ')})\``,
     '  }',
+    '',
+    '  /**',
+    '   * What Node\'s `inspect` (and so `console.log`) shows: the same, with the secret left out.',
+    '   *',
+    '   * @returns the text',
+    '   */',
+    '  [Symbol.for(\'nodejs.util.inspect.custom\')](): string {',
+    '    return this.toString()',
+    '  }',
   ]
 }
 

@@ -1,0 +1,13 @@
+{
+  "name": "@flight-deck/sim",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A simulated ArduPilot Copter on the far end of any byte stream: demo mode, and the tests of the vehicle operations.",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . && tsc -p tsconfig.test.json" },
+  "dependencies": { "@flight-deck/mavlink": "workspace:*", "@flight-deck/vehicle": "workspace:*" },
+  "devDependencies": { "@flight-deck/config": "workspace:*", "@flight-deck/transports": "workspace:*" }
+}

@@ -1,0 +1,206 @@
+/*
+ * The layout of the component gallery (Gallery.vue): tokens only, like the components it shows. The gallery is a page of its
+ * own, so unlike the app it scrolls as a page does.
+ */
+
+.gallery {
+  padding: var(--space-8);
+}
+
+.gallery h1 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.gallery section {
+  margin: var(--space-6) 0;
+}
+
+.gallery h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-lg);
+}
+
+.gallery .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin: var(--space-2) 0;
+}
+
+/* A column too narrow for a long label: it wraps over lines, and a switch keeps its track (and its knob inside it). */
+.gallery .narrow {
+  max-width: 16rem;
+}
+
+.gallery .swatches,
+.gallery .icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.gallery .swatch {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.gallery .swatch .chip {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.gallery .icons li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 9em;
+  font-size: var(--font-size-lg);
+}
+
+.gallery .icons code {
+  font-size: var(--font-size-sm);
+}
+
+.gallery .split-demo {
+  height: 8em;
+  margin-top: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.gallery .split-demo .kit-split {
+  height: 100%;
+}
+
+/* A chip is drawn in the colour of the token it is named after. */
+.gallery .swatch[data-token='--color-bg'] .chip { background: var(--color-bg); }
+.gallery .swatch[data-token='--color-surface'] .chip { background: var(--color-surface); }
+.gallery .swatch[data-token='--color-text'] .chip { background: var(--color-text); }
+.gallery .swatch[data-token='--color-text-muted'] .chip { background: var(--color-text-muted); }
+.gallery .swatch[data-token='--color-border'] .chip { background: var(--color-border); }
+.gallery .swatch[data-token='--color-border-strong'] .chip { background: var(--color-border-strong); }
+.gallery .swatch[data-token='--color-accent'] .chip { background: var(--color-accent); }
+.gallery .swatch[data-token='--color-on-accent'] .chip { background: var(--color-on-accent); }
+.gallery .swatch[data-token='--color-ok'] .chip { background: var(--color-ok); }
+.gallery .swatch[data-token='--color-warn'] .chip { background: var(--color-warn); }
+.gallery .swatch[data-token='--color-error'] .chip { background: var(--color-error); }
+.gallery .swatch[data-token='--color-surface-raised'] .chip { background: var(--color-surface-raised); }
+.gallery .swatch[data-token='--color-accent-soft'] .chip { background: var(--color-accent-soft); }
+.gallery .swatch[data-token='--color-ok-soft'] .chip { background: var(--color-ok-soft); }
+.gallery .swatch[data-token='--color-warn-soft'] .chip { background: var(--color-warn-soft); }
+.gallery .swatch[data-token='--color-error-soft'] .chip { background: var(--color-error-soft); }
+.gallery .swatch[data-token='--color-route'] .chip { background: var(--color-route); }
+.gallery .swatch[data-token='--color-text-dim'] .chip { background: var(--color-text-dim); }
+.gallery .swatch[data-token='--color-on-warn'] .chip { background: var(--color-on-warn); }
+.gallery .swatch[data-token='--color-on-error'] .chip { background: var(--color-on-error); }
+.gallery .swatch[data-token='--color-warn-progress'] .chip { background: var(--color-warn-progress); }
+.gallery .swatch[data-token='--color-error-progress'] .chip { background: var(--color-error-progress); }
+.gallery .swatch[data-token='--color-accent-hover'] .chip { background: var(--color-accent-hover); }
+.gallery .swatch[data-token='--color-map'] .chip { background: var(--color-map); }
+
+/* The confirmation patterns, one under the other, as wide as a dialog's button row. */
+.gallery .confirm-demo {
+  max-width: 360px;
+}
+
+/* The enum fields, in a column as wide as a detail pane. */
+.gallery .form-demo {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 420px;
+}
+
+/* Banners, a progress bar and an empty state, one under the other. */
+.gallery .stack {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+/* The type scale: each size on a sample line, in the face it is for. */
+.gallery .specimens {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.gallery .specimen {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.gallery .specimen code {
+  min-width: 14em;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.gallery .specimen .sample.mono { font-family: var(--font-mono); }
+.gallery .specimen .sample.label { font-weight: 600; text-transform: uppercase; letter-spacing: var(--letter-spacing-label); }
+.gallery .specimen[data-size='--font-size-label'] .sample { font-size: var(--font-size-label); }
+.gallery .specimen[data-size='--font-size-sm'] .sample { font-size: var(--font-size-sm); }
+.gallery .specimen[data-size='--font-size-md'] .sample { font-size: var(--font-size-md); }
+.gallery .specimen[data-size='--font-size-value-sm'] .sample { font-size: var(--font-size-value-sm); }
+.gallery .specimen[data-size='--font-size-value'] .sample { font-size: var(--font-size-value); }
+.gallery .specimen[data-size='--font-size-lg'] .sample { font-size: var(--font-size-lg); }
+.gallery .specimen[data-size='--font-size-card'] .sample { font-size: var(--font-size-card); }
+.gallery .specimen[data-size='--font-size-title'] .sample { font-size: var(--font-size-title); }
+.gallery .specimen[data-size='--font-size-xl'] .sample { font-size: var(--font-size-xl); }
+.gallery .specimen[data-size='--font-size-2xl'] .sample { font-size: var(--font-size-2xl); }
+.gallery .specimen[data-size='--font-size-hero'] .sample { font-size: var(--font-size-hero); }
+
+/* Two panes side by side in a box of a fixed height: the first one's body scrolls, its top and bottom stay. */
+.gallery .pane-demo {
+  display: flex;
+  flex-direction: column;
+  height: 16rem;
+  margin-top: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.gallery .pane-demo .page-split {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The sample table has a height of its own: it scrolls inside it. */
+.gallery .table-demo {
+  height: 20rem;
+}
+
+.gallery .hatch-sample {
+  padding: var(--space-3);
+  margin: var(--space-3) 0 0;
+  background-color: var(--color-surface);
+  background-image: var(--hatch);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* The box the sample context menu is for. */
+.gallery .context-area {
+  padding: var(--space-5);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.gallery .context-area:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

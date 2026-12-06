@@ -143,8 +143,9 @@ Rules for the pair:
   rows). Refreshing it ("Read parameters") is a command.
 - **One trace.** Every `invoke` is logged with its args and result, which gives a session history, makes bug reports
   reproducible, and lets e2e tests drive the app by command id as well as by clicks.
-- **Where they live:** the machinery (registry, `invoke`, preconditions, keymap, palette, recent list) is
-  `packages/design/commands`, generic. The catalogue is `apps/ui/src/commands/`, one file per area (`nav`,
+- **Where they live:** the machinery (registry, `invoke`, preconditions, keymap, palette ranking, recent list) is
+  `packages/commands`, pure and generic; its Vue parts (the palette, CommandButton, the shortcut settings) are
+  `packages/design/commands`. The catalogue is `apps/ui/src/commands/`, one file per area (`nav`,
   `vehicle`, `params`, `mission`, `logs`, `tools`, `app`), each with tests.
 
 **Keyboard shortcuts:**
@@ -186,7 +187,7 @@ As in the NetBeans plan: keep MP's **information architecture**, not its pixels.
 
 MP's Ctrl+F screen is a grab-bag: calibration shortcuts, swarm and follow-me, GPS and NMEA outputs, log sorting and
 conversion, map-cache chores, signing, bootloader update, and developer tests. In the rewrite there's no such screen.
-Every tool that survives is a **command** registered with `design/commands`: it has a name, a group, search keywords,
+Every tool that survives is a **command** registered with `packages/commands`: it has a name, a group, search keywords,
 an optional key binding, and a precondition (connected, disarmed, a log loaded). The palette (Ctrl+K and a header
 button) shows only the commands whose preconditions hold, and says why the others are unavailable. Commands that
 need input open a small dialog or a docked panel; destructive or vehicle-affecting ones use the kit's safety
@@ -204,7 +205,7 @@ Triage (accepted 2026-12-06):
 
 ### What the palette lists, and in what order
 
-Decided 2026-12-06. The palette is Drone Configurator's (`design/commands` for the machinery, the commands registered
+Decided 2026-12-06. The palette is Drone Configurator's (`packages/commands` for the machinery, `design/commands` for its Vue parts, the commands registered
 by `apps/ui`), with one change: the order of the commands that weren't used recently.
 
 **What's in it:**

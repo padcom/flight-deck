@@ -17263,6 +17263,15 @@ export class SetupSigning extends MavLinkData {
   override toString(): string {
     return `SetupSigning (targetSystem = ${String(this.targetSystem)}, targetComponent = ${String(this.targetComponent)}, secretKey = redacted, initialTimestamp = ${String(this.initialTimestamp)})`
   }
+
+  /**
+   * What Node's `inspect` (and so `console.log`) shows: the same, with the secret left out.
+   *
+   * @returns the text
+   */
+  [Symbol.for('nodejs.util.inspect.custom')](): string {
+    return this.toString()
+  }
 }
 
 /** Report button state change. */

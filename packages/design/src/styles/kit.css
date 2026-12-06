@@ -1,0 +1,235 @@
+/*
+ * How the kit's controls look: only the tokens (tokens.css), no literal colours. Every control
+ * has a hover, a keyboard focus (`:focus-visible`: a ring that is not drawn for a mouse click) and a disabled state.
+ */
+
+.kit-button,
+.kit-input,
+.kit-select {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+  font: inherit;
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* Secondary: an outline on the page, raised under the pointer. */
+.kit-button {
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  background: transparent;
+}
+
+.kit-button:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+
+/* Primary: the one action of a place (cyan). */
+.kit-button.primary {
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: transparent;
+}
+
+.kit-button.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+/* Flight action: something done to the vehicle in flight (amber, bold); the text on it is dark, as the design has it. */
+.kit-button.flight {
+  font-weight: 700;
+  color: var(--color-on-warn);
+  background: var(--color-warn);
+  border-color: transparent;
+}
+
+.kit-button.flight:hover:not(:disabled) {
+  background: var(--color-warn-progress);
+}
+
+/* Disabled is a flat fill with muted text and no border, not the same button faded: it reads as off at a glance. */
+.kit-button:disabled {
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  background: var(--color-border);
+  border-color: transparent;
+}
+
+/*
+ * A button that may not be pressed now, but must keep the focus it has (the page turned it off while it had it), is `aria-disabled`
+ * and not `disabled`; it does nothing when pressed. It looks as the disabled button does, also under the pointer.
+ */
+.kit-button[aria-disabled="true"] {
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  background: var(--color-border);
+  border-color: transparent;
+}
+
+.kit-button[aria-disabled="true"]:hover {
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  background: var(--color-border);
+  border-color: transparent;
+}
+
+.kit-input:hover:not(:disabled),
+.kit-select:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+
+/* A value (a number, a parameter's name) is set in the mono face; `large` is the 48 px field of a value being edited. */
+.kit-input.mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-value);
+}
+
+.kit-input.large {
+  min-height: 48px;
+}
+
+/* The select draws its own chevron (two gradients: no image to load), its right edge 12 px (the text's inset) from the edge
+   (a percentage position is measured against the box minus the 5 px image, so the second triangle is at 100% - 12px). */
+.kit-select {
+  padding-right: calc(var(--control-padding-x) + 20px);
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%), linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  cursor: pointer;
+}
+
+/* After the hover rule above, and as specific as it is or more: an invalid field stays red under the pointer. */
+.kit-input.invalid,
+.kit-input.invalid:hover:not(:disabled) {
+  border-color: var(--color-error);
+}
+
+.kit-button:focus-visible,
+.kit-input:focus-visible,
+.kit-select:focus-visible,
+.kit-check input:focus-visible,
+.kit-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.kit-input:disabled,
+.kit-select:disabled,
+.kit-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kit-check {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  cursor: pointer;
+}
+
+/* A 20 px box in the accent, as the design has it, in a row as high as every control. */
+.kit-check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.kit-check:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kit-toggle {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0;
+  font: inherit;
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.kit-toggle .track {
+  display: inline-block;
+  box-sizing: border-box;
+  /* The track keeps its size however long the label is: a flex item shrinks by default, and a label that wraps over several
+     lines took the width of the track (the knob then left its rounded border). */
+  flex: none;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+}
+
+.kit-toggle .thumb {
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: var(--color-text-muted);
+  border-radius: 50%;
+  transition: transform 0.12s;
+}
+
+.kit-toggle:hover:not(:disabled) .track {
+  border-color: var(--color-text-muted);
+}
+
+.kit-toggle[aria-checked='true'] .track {
+  background: var(--color-accent);
+  border-color: transparent;
+}
+
+.kit-toggle[aria-checked='true'] .thumb {
+  background: var(--color-on-accent);
+  transform: translateX(16px);
+}
+
+/* A badge: a soft fill of the colour its text is in, with the word in it (never colour alone). */
+.kit-badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.kit-badge.info {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.kit-badge.ok {
+  color: var(--color-ok);
+  background: var(--color-ok-soft);
+}
+
+.kit-badge.warn {
+  color: var(--color-warn);
+  background: var(--color-warn-soft);
+}
+
+.kit-badge.error {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}

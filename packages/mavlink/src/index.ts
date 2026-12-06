@@ -14,7 +14,7 @@ export {
 
 export { MavLinkPacketSplitter, MavLinkTLogPacketSplitter, type RawPacket, type SplitterOptions } from './splitter'
 
-export { type ByteStream, Channel, MemoryStream, bytePipe } from './stream'
+export { type ByteStream, Channel, MemoryStream, bytePipe, chunks } from './stream'
 
 export { AbortError, TimeoutError, delay, withTimeout } from './timers'
 
@@ -26,5 +26,13 @@ export {
   RADIO_ID, RADIO_STATUS_ID, Rejection, SETUP_SIGNING_ID, SIGNING_KEY_LENGTH, SigningKey, type SigningOptions,
   SigningPolicy, UnsignedPolicy, carriesKey, signingTimestamp,
 } from './signing'
+
+export * from './tlog'
+
+export * from './tlogrecorder'
+
+export * from './tlogplayer'
+
+export * from './router'
 
 export * from './dialects/all'

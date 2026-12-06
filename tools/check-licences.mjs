@@ -16,6 +16,9 @@ const ENVIRONMENTS = ['pure', 'node', 'dom']
 const PERMISSIVE = new Set([
   'MIT', 'MIT-0', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'Apache-2.0', 'BlueOak-1.0.0', 'BSL-1.0', 'CC0-1.0',
   'CC-BY-4.0', 'Unlicense', 'Python-2.0', 'Zlib',
+  // The SIL Open Font License: the fonts (@fontsource/ibm-plex-*) are bundled unmodified, with their notice in
+  // THIRD-PARTY-NOTICES.md. The OFL covers the fonts only: software that bundles them keeps its own licence.
+  'OFL-1.1',
 ])
 const COPYLEFT_FOR_GPL = new Set(['LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'MPL-2.0'])
 

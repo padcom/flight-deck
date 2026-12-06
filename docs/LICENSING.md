@@ -41,9 +41,9 @@ between them, and nothing goes back.
 
 ## Dependencies
 
-- Checked in CI. MIT packages: MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, BlueOak, Boost, CC0, Unlicense. GPL packages
-  and the apps may also use LGPL and GPL-3.0-compatible code (for example UAVLogViewer or WebTools, GPL-3.0, and
-  pymavlink's helpers, LGPL).
+- Checked in CI. MIT packages: MIT, ISC, BSD-2/3-Clause, Apache-2.0, 0BSD, BlueOak, Boost, CC0, Unlicense, and OFL-1.1
+  for fonts (IBM Plex, see THIRD-PARTY-NOTICES.md). GPL packages and the apps may also use LGPL and GPL-3.0-compatible
+  code (for example UAVLogViewer or WebTools, GPL-3.0, and pymavlink's helpers, LGPL).
 - Third-party notices are generated into the About box and the installers.
 
 ## Before the first release

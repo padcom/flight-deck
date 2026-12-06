@@ -1,0 +1,16 @@
+/*
+ * Everything the kit draws with, in order: the font faces, the tokens, the page under the kit, and the generic styles of the
+ * components. An app imports this once (`import '@flight-deck/design/styles.css'`), before its own screens' styles.
+ */
+@import './fonts/fonts.css';
+@import './tokens/tokens.css';
+@import './styles/base.css';
+@import './styles/kit.css';
+@import './styles/dataTable.css';
+@import './styles/panels.css';
+@import './styles/dialog.css';
+@import './styles/surfaces.css';
+@import './styles/forms.css';
+@import './styles/feedback.css';
+@import './styles/pane.css';
+@import './styles/sectionNav.css';

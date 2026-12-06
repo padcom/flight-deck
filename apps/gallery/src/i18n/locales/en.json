@@ -1,0 +1,142 @@
+{
+  "gallery": {
+    "title": "Component gallery",
+    "intro": "Every component of the kit in each of its states, drawn with the tokens. Change a token or a component and look here.",
+    "section": {
+      "colours": "Colours",
+      "type": "Type and pattern",
+      "forms": "Enum field",
+      "confirm": "Confirmation",
+      "feedback": "Toasts, menus, tooltip, popover and dialog",
+      "surfaces": "Surfaces",
+      "buttons": "Buttons",
+      "fields": "Fields",
+      "choices": "Choices",
+      "badges": "Badges",
+      "panels": "Panels, panes and sections",
+      "contextMenu": "Context menu",
+      "icons": "Icons",
+      "table": "Data table"
+    },
+    "table": {
+      "label": "Sample items (2000 rows: only the rows in view are drawn)",
+      "col": {
+        "number": "Number",
+        "name": "Name",
+        "value": "Value"
+      }
+    },
+    "context": {
+      "label": "Actions for the sample item",
+      "area": "Right-click here, or focus this box and press the Menu key (Shift F10).",
+      "item": {
+        "fly": "Fly here",
+        "copy": "Copy",
+        "delete": "Delete the item"
+      },
+      "chosen": "Chosen: {item}",
+      "none": "Nothing chosen yet."
+    },
+    "feedback": {
+      "popover": "Details",
+      "popoverTitle": "Link quality",
+      "popoverBody": "98% of the packets arrived, 68 ms round trip.",
+      "menu": "Map",
+      "drop": "Layers",
+      "dropTitle": "Map layers",
+      "trail": "Show the trail",
+      "tip": "Written to the vehicle and read back",
+      "tipButton": "Write",
+      "push": "Add a toast",
+      "item": {
+        "fly": "Fly here",
+        "home": "Set home here",
+        "look": "Look at this point",
+        "copy": "Copy coordinates"
+      },
+      "toast": {
+        "ok": "Mission written and read back",
+        "warn": "GPS: 6 satellites, position unreliable",
+        "bad": "The vehicle reports 2500, not 3000",
+        "more": "Another toast ({n})"
+      }
+    },
+    "dialog": {
+      "open": "Open a dialog",
+      "title": "Clear the mission",
+      "body": "The plan on the map is removed. The vehicle keeps its mission until you write a new one.",
+      "cancel": "Cancel",
+      "confirm": "Clear"
+    },
+    "confirm": {
+      "holdWarn": "Hold to arm Quad 1",
+      "holdError": "Hold for emergency stop",
+      "erase": "Erase all logs",
+      "eraseSure": "Confirm: erase 5 logs",
+      "tick": "The propellers are off",
+      "spin": "Spin motor 1"
+    },
+    "form": {
+      "action": "Failsafe action",
+      "action0": "Report only",
+      "action1": "Return or land",
+      "action2": "Always land",
+      "unnamed": "A value that has no name"
+    },
+    "surface": {
+      "label": "Battery",
+      "stat": "Voltage",
+      "volts": "12.54 V",
+      "state": "State",
+      "armed": "Armed",
+      "info": "The values below are from the simulator.",
+      "warn": "Reboot the vehicle to use the new value.",
+      "alert": "Failsafe: battery low, returning home.",
+      "progress": "Downloading parameters",
+      "emptyTitle": "No parameters yet",
+      "emptyHelp": "Connect a vehicle to read its parameters."
+    },
+    "pane": {
+      "top": "A pane",
+      "line": "Line {n} of the body, which scrolls between a top and a bottom that stay.",
+      "bottom": "Stays at the bottom",
+      "aside": "A second pane beside it."
+    },
+    "sample": {
+      "specimen": "Battery 12.54 V",
+      "labelText": "Battery",
+      "hatch": "Hatched: a value that is not live (stale, last heard)",
+      "action": "Action",
+      "primary": "Primary",
+      "flight": "Flight action",
+      "info": "info",
+      "value": "A value",
+      "disabled": "Disabled",
+      "text": "Text field",
+      "invalid": "Invalid field",
+      "invalidWhy": "This value is not valid: the colour is never the only sign.",
+      "select": "Choice",
+      "optionOne": "First option",
+      "optionTwo": "Second option",
+      "check": "A checkbox",
+      "toggle": "A switch",
+      "toggleLong": "A switch with a label so long that it wraps over several lines in a narrow column",
+      "neutral": "neutral",
+      "ok": "ok",
+      "warn": "warning",
+      "error": "error",
+      "segments": "Segmented control",
+      "tabs": "Tabs",
+      "tabOne": "First tab",
+      "tabTwo": "Second tab",
+      "panelOne": "The panel of the first tab.",
+      "panelTwo": "The panel of the second tab.",
+      "split": "Resize the panes",
+      "paneOne": "First pane",
+      "paneTwo": "Second pane",
+      "sections": "Sample sections",
+      "sectionOne": "First section",
+      "sectionTwo": "Second section"
+    }
+  }
+}

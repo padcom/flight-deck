@@ -1,0 +1,336 @@
+/*
+ * How the toasts (ToastHost), the menu (Menu) and the tooltip (Tooltip) look, as the Components board draws them: only the
+ * tokens (tokens.css). A raised surface, a 1 px edge, a glyph that says the severity (so the colour is never alone).
+ */
+
+/* Toasts: a stack at the bottom left of the screen area, just right of the rail, growing upwards, over the page: they cover
+   neither the pinned Write button (bottom right of the detail) nor the toolbar and the parameter's name (top). A native modal
+   dialog is in the top layer, over them. */
+.kit-toasts {
+  position: fixed;
+  bottom: var(--space-5);
+  left: calc(var(--rail-width, 0px) + var(--space-4));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(26rem, calc(100vw - 2 * var(--space-5)));
+  pointer-events: none;
+}
+
+/* The live-region wrappers add no box of their own: the toasts are laid out in the region as before. */
+.kit-toast-group {
+  display: contents;
+}
+
+.kit-toast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  color: var(--color-text);
+  pointer-events: auto;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* The severity classes are prefixed: the page has a global `.error` that would colour the words, and only the glyph is. */
+.kit-toast.sev-warning {
+  border-color: var(--color-warn);
+}
+
+.kit-toast.sev-error {
+  border-color: var(--color-error);
+}
+
+.kit-toast .glyph {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.kit-toast.sev-info .glyph {
+  color: var(--color-accent);
+}
+
+.kit-toast.sev-success .glyph {
+  color: var(--color-ok);
+}
+
+.kit-toast.sev-warning .glyph {
+  color: var(--color-warn);
+}
+
+.kit-toast.sev-error .glyph {
+  color: var(--color-error);
+}
+
+.kit-toast .text {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+/* A bar for something under way, in the middle of the toast's row, and the line that says what goes on: a row of its own along
+   the bottom, starting where the bar does (after the glyph). Nothing else wraps: the text and the bar grow from nothing. */
+.kit-toast .progress {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.kit-toast .bar {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.kit-toast .fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+.kit-toast .progress-label {
+  flex-basis: 100%;
+  padding-left: calc(16px + var(--space-3));
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.kit-toast .count {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-value-sm);
+  color: var(--color-text-muted);
+}
+
+.kit-toast .dismiss {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.kit-toast .dismiss:hover {
+  color: var(--color-text);
+  background: var(--color-border);
+}
+
+.kit-toast .dismiss:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.kit-toasts .more {
+  padding: 0 var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Menu: a button and a list of 40 px items. */
+.kit-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.kit-menu .list,
+.kit-context .list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 14rem;
+  max-width: 260px;
+  max-height: calc(100vh - 120px);
+  padding: var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: var(--space-1);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* A context menu: the same list, drawn where it was asked for (its left and top are set), not under a button. */
+.kit-context {
+  display: contents;
+}
+
+.kit-context .list {
+  position: fixed;
+  top: auto;
+  left: auto;
+  margin-top: 0;
+}
+
+.kit-menu .item,
+.kit-context .item {
+  box-sizing: border-box;
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.kit-menu .item.danger,
+.kit-context .item.danger {
+  color: var(--color-error);
+}
+
+.kit-menu .item:hover:not(:disabled),
+.kit-menu .item:focus-visible,
+.kit-context .item:hover:not(:disabled),
+.kit-context .item:focus-visible {
+  background: var(--color-accent-soft);
+}
+
+.kit-menu .item:focus-visible,
+.kit-context .item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.kit-menu .item:disabled,
+.kit-context .item:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.kit-menu .hint,
+.kit-context .hint {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Popover: a button and a panel of details under it (a dialog that is not modal). */
+.kit-popover {
+  position: relative;
+  display: inline-block;
+}
+
+.kit-popover .trigger {
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.kit-popover .trigger:hover {
+  background: var(--color-accent-soft);
+}
+
+.kit-popover .trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.kit-popover .panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 40;
+  box-sizing: border-box;
+  min-width: 18rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-4);
+  margin-top: var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  color: var(--color-text);
+  text-transform: none;
+  letter-spacing: normal;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.kit-popover .panel:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.kit-popover .panel-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-section);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-label);
+}
+
+/* DropPanel: the controls of the panel, one under the other; the badge on the button counts the ones in force. */
+.kit-drop-panel .drop-panel-body {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.kit-drop-panel .trigger .count {
+  padding: 0 var(--space-2);
+}
+
+/* Tooltip: inverted, light on dark. */
+.kit-tooltip-host {
+  position: relative;
+  display: inline-flex;
+}
+
+.kit-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 50;
+  padding: 6px 10px;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-value-sm);
+  color: var(--color-bg);
+  white-space: nowrap;
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+}
+
+/* Hoverable (WCAG 1.4.13): the pointer can go from the control to the tooltip across the gap without the tooltip going. */
+.kit-tooltip::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: var(--space-1);
+  content: '';
+}

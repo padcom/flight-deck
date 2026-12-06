@@ -1,0 +1,13 @@
+{
+  "name": "@flight-deck/transports",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Byte streams over real ports and files: UDP, TCP, files and tlog files.",
+  "flightDeck": { "environment": "node" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": { "@flight-deck/mavlink": "workspace:*" },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

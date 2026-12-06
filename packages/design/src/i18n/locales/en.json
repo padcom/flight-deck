@@ -1,0 +1,20 @@
+{
+  "kit": {
+    "table": {
+      "resize": "Resize column {name}",
+      "help": "Arrows move between cells. Enter, or typing, edits a cell; Escape cancels; Tab goes to the next cell.",
+      "empty": "No rows."
+    },
+    "toast": {
+      "region": "Notifications",
+      "dismiss": "Dismiss",
+      "count": "×{count}",
+      "waiting": "{count} more waiting"
+    },
+    "enum": {
+      "noName": "no name",
+      "useNumber": "Use this number, it has no name",
+      "noMatch": "No match. Type a number to use it."
+    }
+  }
+}

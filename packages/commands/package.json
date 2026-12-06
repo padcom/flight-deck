@@ -1,0 +1,12 @@
+{
+  "name": "@flight-deck/commands",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "The command machinery, without a UI: commands with typed arguments, the registry and invoke, the palette's ranking, the recent list and the keymap.",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p ." },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}
