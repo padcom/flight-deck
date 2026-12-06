@@ -162,6 +162,8 @@ Rules for the package:
 ### Decided 2026-12-06
 
 - **One theme: Drone Configurator's dark theme.** No light or high-contrast theme, and no `[data-theme]` switch.
+- **One control height, 44 px, tables included.** No compact rows and no density option. Where a table needs more rows,
+  its pane is resized (see the table below).
 - **English only.** No translations and no RTL. The app's strings still go through vue-i18n with a single `en`
   catalog in `apps/ui`, because the reused Drone Configurator components already call `t()`. That costs nothing and
   keeps the code the same shape as Drone Configurator's. `packages/i18n` and `tools/resx-to-i18n` are gone.
@@ -172,7 +174,7 @@ These are additions to the system, not changes to its look:
 
 | Need | Addition |
 |---|---|
-| The Planner's waypoint grid, the full parameter list: hundreds of rows | A `compact` row height for `DataTable` only. Drone Configurator rules out a density option; this keeps the 44 px controls everywhere else |
+| The Planner's waypoint grid, the full parameter list: hundreds of rows | No new row height: `DataTable` rows stay at `--control-height` (44 px), decided 2026-12-06. Room for more rows comes from **resizable panes**: `SplitPane` between map and grid on Plan, with the split remembered per user, minimum sizes (the map down to 240 px, as Drone Configurator's scrolling rule says), and a keyboard way to resize. Plus search, filters and keyboard navigation in the tables |
 | Docking, floating windows | `docking/` (above) |
 | MP's screen order (Data, Plan, Setup, Config, Simulation, Help) | The `Rail` takes the app's list. The kit fixes the look, not the screens |
 

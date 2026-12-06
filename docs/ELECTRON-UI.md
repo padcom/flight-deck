@@ -135,7 +135,9 @@ Drone Configurator has rules that suit a configurator. Some don't suit a full gr
 
 1. **One dark theme only.** Decided 2026-12-06: kept. Mission Planner has exactly Drone Configurator's theme, with no
    high-contrast or light theme.
-2. **One control height, no density option.** The Planner grid and the parameter table may need a compact density.
+2. **One control height, no density option.** Decided 2026-12-06: kept, tables included (44 px rows). The Plan screen's
+   map/grid split and the other table panes are resizable, with the sizes remembered, so a user who needs more rows
+   drags the split. The parameter list fills its screen.
 3. **The clean-room rule.** Drone Configurator's code may come here (MIT into GPL-3.0). Nothing written here, after
    reading MP's source, may go back. Keep the two repositories, and ideally the people or sessions working in them,
    apart, or move the shared kit into its own MIT package that only receives changes written without reference to MP.
