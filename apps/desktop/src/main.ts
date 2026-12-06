@@ -42,10 +42,30 @@ function createWindow(): BrowserWindow {
   })
 }
 
+/** Who asks for map tiles: OpenStreetMap refuses requests that don't say (its tile usage policy). */
+const TILE_HEADERS = {
+  'User-Agent': `FlightDeck/${app.getVersion()} (+https://github.com/padcom/flight-deck)`,
+  'Referer': 'https://github.com/padcom/flight-deck',
+}
+
+/**
+ * Names the app on the map's tile requests. A stop-gap until the backend serves the tiles (packages/tiles, with its
+ * cache), when the page stops asking the tile server itself.
+ *
+ * @param window the window
+ */
+function identifyTileRequests(window: BrowserWindow): void {
+  window.webContents.session.webRequest.onBeforeSendHeaders(
+    { urls: ['https://tile.openstreetmap.org/*'] },
+    (details, done) => done({ requestHeaders: { ...details.requestHeaders, ...TILE_HEADERS } }),
+  )
+}
+
 /** Starts the backend and opens the window, joined by a fresh channel. */
 function open(): void {
   const backend = startBackend()
   const window = createWindow()
+  identifyTileRequests(window)
   const { port1, port2 } = new MessageChannelMain()
   backend.postMessage(null, [port1])
   window.webContents.once('did-finish-load', () => window.webContents.postMessage(PORT_MESSAGE, null, [port2]))
