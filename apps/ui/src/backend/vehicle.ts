@@ -37,6 +37,10 @@ export interface VehicleStore {
   setMode(mode: number): Promise<ControlOutcome>
   /** Takes off to an altitude above home (m). */
   takeoff(altitude: number): Promise<ControlOutcome>
+  /** Spins one motor for a moment. */
+  testMotor(spin: { motor: number, throttle: number, seconds: number }): Promise<ControlOutcome>
+  /** Stops the motor test. */
+  stopMotor(): Promise<ControlOutcome>
   /** Selects the vehicle the requests act on. */
   select(system: number): Promise<ControlOutcome>
   /** Stops following the backend. */
@@ -215,6 +219,8 @@ export function createVehicleStore(client: BackendClient): VehicleStore {
     disarm: () => client.request('vehicle.disarm'),
     setMode: mode => client.request('vehicle.setMode', { mode }),
     takeoff: altitude => client.request('vehicle.takeoff', { altitude }),
+    testMotor: spin => client.request('motor.test', spin),
+    stopMotor: () => client.request('motor.stop'),
     select: system => client.request('vehicle.select', { system }),
     dispose: () => off.forEach(f => f()),
   }

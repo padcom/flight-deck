@@ -40,7 +40,7 @@ const IDLE: Pick<Handlers<Requests>,
 }
 
 /** The calibrations' requests. */
-type CalibrationRequests = 'vehicle.reboot' | Extract<keyof Requests,
+type CalibrationRequests = 'vehicle.reboot' | 'motor.test' | 'motor.stop' | Extract<keyof Requests,
   `cal.${string}` | `mission.${string}` | `firmware.${string}`>
 
 /**
@@ -52,6 +52,8 @@ type CalibrationRequests = 'vehicle.reboot' | Extract<keyof Requests,
 function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers<Requests>, CalibrationRequests> {
   return {
     'vehicle.reboot': ok('vehicle.reboot'),
+    'motor.test': ok('motor.test'),
+    'motor.stop': ok('motor.stop'),
     'cal.accel.start': ok('cal.accel.start'),
     'cal.accel.next': ok('cal.accel.next'),
     'cal.accel.cancel': ok('cal.accel.cancel'),

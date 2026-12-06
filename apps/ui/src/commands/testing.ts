@@ -139,6 +139,8 @@ function testVehicle(request: Requester, answers: Pick<TestContext, 'outcome' | 
     disarm: request('disarm', () => outcome.value),
     setMode: request('setMode', () => outcome.value),
     takeoff: request('takeoff', () => outcome.value),
+    testMotor: request('testMotor', () => outcome.value),
+    stopMotor: request('stopMotor', () => outcome.value),
     select: request('select', () => outcome.value),
     dispose: () => undefined,
   }
@@ -260,8 +262,8 @@ export function testContext(): TestContext {
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
-    quick: createQuickState(storage), ...fileParts(), plan: createPlanState(), mission: testMission(request, outcome),
-    firmware: testFirmware(request, outcome),
+    quick: createQuickState(storage), propsOff: ref(false), ...fileParts(), plan: createPlanState(),
+    mission: testMission(request, outcome), firmware: testFirmware(request, outcome),
   }
 }
 

@@ -28,6 +28,39 @@ function param(id: string, value: number, type: number = MavParamType.INT16): Si
 }
 
 /**
+ * The parameters of the other Setup pages: four motors' outputs, two serial ports, a compass and an IMU.
+ *
+ * @returns the parameters
+ */
+function setupSimParams(): SimParam[] {
+  const { INT8, INT32, REAL32 } = MavParamType
+  const servo = [1, 2, 3, 4].map(n => [
+    param(`SERVO${n}_FUNCTION`, 32 + n),
+    param(`SERVO${n}_MIN`, 1000),
+    param(`SERVO${n}_MAX`, 2000),
+    param(`SERVO${n}_TRIM`, 1500),
+    param(`SERVO${n}_REVERSED`, 0, INT8),
+  ]).flat()
+  const serial = [1, 2].map(n => [
+    param(`SERIAL${n}_BAUD`, 57, INT32), param(`SERIAL${n}_PROTOCOL`, 2, INT8), param(`SERIAL${n}_OPTIONS`, 0, INT32),
+  ]).flat()
+
+  return [
+    ...servo,
+    ...serial,
+    param('COMPASS_DEV_ID', 0x0A0E09, INT32),
+    param('COMPASS_USE', 1, INT8),
+    param('COMPASS_EXTERNAL', 1, INT8),
+    param('COMPASS_ORIENT', 0, INT8),
+    param('INS_ACC_ID', 0x2D000A, INT32),
+    param('INS_GYRO_FILTER', 20),
+    param('MOT_SPIN_ARM', 0.1, REAL32),
+    param('MOT_SPIN_MIN', 0.15, REAL32),
+    param('MOT_THST_EXPO', 0.65, REAL32),
+  ]
+}
+
+/**
  * The parameters of the calibration pages: RC1 to RC8's range and trim (ArduPilot's defaults), and the channel map (roll 1,
  * pitch 2, throttle 3, yaw 4).
  *
@@ -41,6 +74,7 @@ export function calibrationSimParams(): SimParam[] {
 
   return [
     ...rc,
+    ...setupSimParams(),
     ...['ROLL', 'PITCH', 'THROTTLE', 'YAW'].map((axis, i) => param(`RCMAP_${axis}`, i + 1, i8)),
   ]
 }

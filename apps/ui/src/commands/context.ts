@@ -41,6 +41,8 @@ export interface FlightContext {
   readonly quick: QuickState
   /** Flight Data's docking layout. */
   readonly dock: DockState
+  /** The user's word that the propellers are off, given on the motor test's page. */
+  readonly propsOff: Ref<boolean>
   /** The screen shown. */
   readonly screen: Ref<Screen>
   /** The Setup or Config page chosen last (config/pages.ts), or null for none yet. */

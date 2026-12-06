@@ -47,7 +47,13 @@
         </template>
       </Banner>
     </div>
-    <p class="note">{{ t('setup.compass.listLater') }}</p>
+    <div v-if="params.state.value.kind === 'ready'" class="block">
+      <h3 class="label">{{ t('setup.compass.settings') }}</h3>
+      <div class="actions">
+        <CommandButton command="params.write" icon-position="left" />
+      </div>
+      <ParamTable name="compass" />
+    </div>
   </section>
 </template>
 
@@ -56,12 +62,15 @@
 // Calibration: the vehicle calibrates every compass while the user turns it round, every way; each compass's progress, then
 // its report (the fitness, the offsets, an orientation it would change), which the user accepts (the vehicle keeps it, and
 // uses it after a reboot: the page then offers the reboot) or cancels. The buttons are commands (commands/calibration.ts); the
-// backend runs it (cal.compass.*). The compass list (priorities, use, external) is parameters, not here yet.
+// backend runs it (cal.compass.*). The compasses' parameters (use, external,
+// orientation, priority) are a table under it.
 import { Banner, ProgressBar } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCalibration } from '../backend/calibration'
+import { useParams } from '../backend/params'
+import ParamTable from './ParamTable.vue'
 import { type ReportRow, compassProgress, reportRow } from './compassCal'
 
 withDefaults(defineProps<{
@@ -73,6 +82,7 @@ withDefaults(defineProps<{
 
 const { t } = useI18n()
 const calibration = useCalibration()
+const params = useParams()
 const state = computed(() => calibration.compass.value)
 const reports = computed(() => state.value.compasses.map(reportRow).filter((r): r is ReportRow => r !== null))
 const status = computed(() => {

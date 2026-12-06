@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 12
+export const CONTRACT_VERSION = 13
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -388,6 +388,13 @@ export interface Requests {
   'cal.compass.cancel': { params: undefined, result: ControlOutcome }
   /** The compass calibration as it is now. */
   'cal.compass.state': { params: undefined, result: CompassCalState }
+  /**
+   * Spins one motor (in the test's order, A is 1) for `seconds` (at most 2) at `throttle` percent (at most 20); refused while
+   * armed, or while another spins. The vehicle arms for the test and ends it by itself.
+   */
+  'motor.test': { params: { motor: number, throttle: number, seconds: number }, result: ControlOutcome }
+  /** Stops the motor test that runs. */
+  'motor.stop': { params: undefined, result: ControlOutcome }
   /** What there is firmware for (asks ArduPilot's server, the first time). */
   'firmware.catalog': { params: undefined, result: FirmwareCatalog }
   /** The versions for a board and a kind of vehicle, as they are offered. */

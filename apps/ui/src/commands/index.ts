@@ -8,6 +8,7 @@ import type { FlightContext } from './context'
 import { firmwareCommands } from './firmware'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
 import { missionCommands } from './mission'
+import { motorCommands } from './motors'
 import { navCommands } from './nav'
 import { paramFileCommands } from './paramFiles'
 import { paramListCommands } from './paramList'
@@ -43,6 +44,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...paramFileCommands(),
       ...calibrationCommands(),
       ...firmwareCommands(),
+      ...motorCommands(),
       ...viewCommands(),
       ...quick.commands,
       ...missionCommands()]

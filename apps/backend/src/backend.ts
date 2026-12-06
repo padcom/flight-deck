@@ -12,6 +12,7 @@ import type { FirmwareWaits } from './firmwareBoard'
 import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
 import { type LinkListener, type LinkOptions, VehicleLink } from './link'
 import { Missions } from './missions'
+import { Motors } from './motors'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { type SimTarget, openerWith } from './openers'
 import { simOpener } from './sim'
@@ -56,17 +57,21 @@ export interface BackendParts {
 type VehicleHandlers = Omit<Parameters<typeof createServer<Requests, Events>>[1], 'app.info'>
 
 /** The calibrations' request handlers. */
-type CalibrationHandlers = Pick<VehicleHandlers, 'vehicle.reboot' | `cal.${string}` & keyof VehicleHandlers>
+type CalibrationHandlers = Pick<VehicleHandlers,
+  'vehicle.reboot' | 'motor.test' | 'motor.stop' | `cal.${string}` & keyof VehicleHandlers>
 
 /**
  * The handlers of the calibrations' requests.
  *
  * @param cal the calibrations
+ * @param motors the motor tests
  * @returns the handlers
  */
-function calibrationHandlers(cal: Calibrations): CalibrationHandlers {
+function calibrationHandlers(cal: Calibrations, motors: Motors): CalibrationHandlers {
   return {
     'vehicle.reboot': () => cal.reboot(),
+    'motor.test': spin => motors.test(spin),
+    'motor.stop': () => motors.stop(),
     'cal.accel.start': () => cal.startAccel(),
     'cal.accel.next': () => cal.nextAccel(),
     'cal.accel.cancel': () => cal.cancelAccel(),
@@ -254,7 +259,9 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const firmware = firmwareOf(link, parts, state => events.server?.emit('firmware.state', state))
   const handlers = {
     ...firmwareHandlers(firmware, link),
-    ...vehicleHandlers(link, source, parts.listPorts), ...calibrationHandlers(cal.calibrations), ...missionHandlers(missions),
+    ...vehicleHandlers(link, source, parts.listPorts),
+    ...calibrationHandlers(cal.calibrations, new Motors(link)),
+    ...missionHandlers(missions),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 

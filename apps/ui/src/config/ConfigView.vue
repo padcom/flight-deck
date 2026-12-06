@@ -24,6 +24,12 @@
         :title="titleOf(shown)"
       />
       <ConfigPage v-else-if="screen === undefined && described !== undefined" :page="described" :title="titleOf(shown)" />
+      <nav v-else-if="children.length > 0" class="children" :aria-label="titleOf(shown)">
+        <h2>{{ titleOf(shown) }}</h2>
+        <Button v-for="child in children" :key="child.id" :data-child="child.id" @click="run('nav.page', { page: child.id })">
+          {{ titleOf(child) }}
+        </Button>
+      </nav>
       <EmptyState
         v-else
         class="empty"
@@ -41,14 +47,15 @@
 // (its spec, specs/config) is a ConfigPage, one that MP builds in code has a screen of its own (screens.ts); any other says it
 // is not here yet, naming MP's screen, so the tree is complete.
 import { paramsStateWords } from './paramsState'
-import { EmptyState, ProgressBar, SearchNav } from '@flight-deck/design'
+import { Button, EmptyState, ProgressBar, SearchNav } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
 import ConfigPage from './ConfigPage.vue'
-import { describePage, paramsOf } from './descriptor'
+import { type PageDescriptor, describePage, paramsOf } from './descriptor'
+import { groupPage, isGroup } from './groups'
 import { type PageEntry, type View, navTree, shownPages, titleKey } from './pages'
 import { screenOf } from './screens'
 import { paramSpecOf } from './specs'
@@ -82,17 +89,38 @@ const shown = computed(() => pages.value.find(page => page.id === props.page) ??
 const tree = computed(() => navTree(pages.value, page => titleOf(page)))
 const screen = computed(() => (shown.value === undefined ? undefined : screenOf(shown.value.id)))
 const spec = computed(() => (shown.value === undefined ? undefined : paramSpecOf(shown.value.screen)))
+const children = computed(() => pages.value.filter(page => page.parent === shown.value?.id))
+
+/**
+ * A page as a form: a group of parameters, or its spec's.
+ *
+ * @param page the page
+ * @returns the form, or undefined for a page that is none
+ */
+function formOf(page: PageEntry): PageDescriptor | undefined {
+  const own = spec.value === undefined ? undefined : describePage(spec.value, name => params.has(name))
+
+  return groupPage(page.id, page.screen, params.values.value.keys()) ?? own
+}
+
 const described = computed(() => {
-  const page = spec.value === undefined ? undefined : describePage(spec.value, name => params.has(name))
+  const page = shown.value === undefined ? undefined : formOf(shown.value)
 
   return page !== undefined && paramsOf(page).length > 0 ? page : undefined
 })
 
 const ready = computed(() => params.state.value.kind === 'ready')
 
+/** The page is here, when the vehicle has what it shows. */
+const known = computed(() => {
+  const here = spec.value !== undefined || screen.value !== undefined
+
+  return here || isGroup(String(shown.value?.id))
+})
+
 /** What a page without a form says: not here yet, or (a parameter page) no parameters of this vehicle, or not downloaded. */
 const emptyWords = computed(() => {
-  if (spec.value === undefined && screen.value === undefined) {
+  if (!known.value) {
     return { title: 'setup.notHere.title', help: 'setup.notHere.help' }
   }
 
@@ -125,6 +153,21 @@ const progress = computed(() => {
   grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
   height: 100%;
   min-height: 0;
+}
+
+.children {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-content: flex-start;
+  padding: var(--space-4) var(--space-6);
+}
+
+.children h2 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
 }
 
 .pages {

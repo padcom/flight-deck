@@ -1,0 +1,20 @@
+import { expect, it } from 'vitest'
+import { deviceOf, devicesOf } from './deviceIds'
+
+it('decodes a device id: bus, address and sensor', () => {
+  // An IST8310 (0x0A) at 0x0E on the second I2C bus.
+  expect(deviceOf('COMPASS_DEV_ID', 0x0A0E09)).toEqual({
+    param: 'COMPASS_DEV_ID', id: 0x0A0E09, busType: 'I2C', bus: 1, address: 14, device: 'IST8310',
+  })
+  // The same number is another sensor in another library.
+  expect(deviceOf('INS_ACC_ID', 0x2D000A).device).toBe('ICM20648')
+  expect(deviceOf('BARO1_DEVID', 0xFF0007)).toMatchObject({ device: '255', busType: '7' })
+})
+
+it('finds the vehicle\'s device ids, leaving out the empty ones and what is no device', () => {
+  const names = 'INS_ACC2_ID COMPASS_DEV_ID COMPASS_DEV_ID2 BARO1_DEVID SYSID_THISMAV COMPASS1_DEV_ID INS4_ACC_ID'.split(' ')
+  const params = names.map(name => ({ name, value: name === 'COMPASS_DEV_ID2' ? 0 : 9 }))
+  expect(devicesOf(params).map(d => d.param)).toEqual([
+    'BARO1_DEVID', 'COMPASS_DEV_ID', 'COMPASS1_DEV_ID', 'INS_ACC2_ID', 'INS4_ACC_ID',
+  ])
+})

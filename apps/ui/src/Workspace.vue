@@ -41,6 +41,7 @@ import {
 } from './commands'
 import ConfigView from './config/ConfigView.vue'
 import { PARAM_LIST, createParamListState } from './config/paramList'
+import { PROPS_OFF } from './config/motors'
 import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import FlightData from './flight/FlightData.vue'
@@ -108,11 +109,13 @@ const dock = createDockState(localStorage)
 provide(DOCK, dock)
 const quick = createQuickState(localStorage)
 provide(QUICK, quick)
+const propsOff = ref(false)
+provide(PROPS_OFF, propsOff)
 const plan = createPlanState()
 provide(PLAN, plan)
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, plan, paramList, dock, quick, files: browserFiles(document), screen, page,
-  toasts: useToasts(), say,
+  propsOff, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [

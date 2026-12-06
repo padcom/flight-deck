@@ -8,6 +8,10 @@ import FirmwarePage from './FirmwarePage.vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
 import FullParamsPage from './FullParamsPage.vue'
+import HwIdPage from './HwIdPage.vue'
+import InitialTunePage from './InitialTunePage.vue'
+import MotorTestPage from './MotorTestPage.vue'
+import ParamTablePage from './ParamTablePage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
 
 /** A page's own screen: the component, and the props it takes besides its title. */
@@ -33,6 +37,11 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.compass': { component: CompassPage, always: true },
   'setup.compass-legacy': { component: CompassPage, props: { legacy: true }, always: true },
   'setup.radio-calibration': { component: RadioCalibrationPage },
+  'setup.servo-output': { component: ParamTablePage, props: { table: 'servo' } },
+  'setup.serial-ports': { component: ParamTablePage, props: { table: 'serial' } },
+  'setup.initial-tune-parameters': { component: InitialTunePage },
+  'setup.motor-test': { component: MotorTestPage },
+  'setup.hw-id': { component: HwIdPage },
   'config.full-parameter-list': { component: FullParamsPage, always: true },
   // Mission Planner's Standard and Advanced Params are its friendly views of the same list: here the list in the Standard
   // view (the parameters the metadata does not mark advanced), and in the Full view.

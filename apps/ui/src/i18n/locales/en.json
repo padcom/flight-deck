@@ -305,7 +305,9 @@
       "formatArg": "Format",
       "load": "Load parameters from a file",
       "compare": "Compare the parameters with a file",
-      "compareDefaults": "Compare the parameters with the defaults"
+      "compareDefaults": "Compare the parameters with the defaults",
+      "initialTune": "Work out the parameters to start tuning from",
+      "initialTuneButton": "Calculate"
     },
     "cal": {
       "accel": {
@@ -394,6 +396,14 @@
       "installBody": "The firmware on the flight controller is erased and replaced. Take the propellers off, and do not unplug it until it is done.",
       "cancel": "Stop installing the firmware",
       "cancelButton": "Stop"
+    },
+    "motor": {
+      "test": "Test a motor",
+      "testButton": "Test a motor",
+      "testTitle": "Spin the motor?",
+      "testBody": "The motor turns for a moment. Take the propellers off and keep clear.",
+      "stop": "Stop the motor test",
+      "stopButton": "Stop"
     }
   },
   "params": {
@@ -563,7 +573,7 @@
       },
       "acceptNote": "Accepting keeps the offsets, the soft-iron corrections and the scale factor of each compass, and a changed orientation when the vehicle's COMPASS_AUTO_ROT says so.",
       "rebootNeeded": "Reboot the vehicle to use the new calibration.",
-      "listLater": "The compass list (priorities, use, external) is not here yet: set COMPASS_* in the parameter list."
+      "settings": "Compasses"
     },
     "radio": {
       "noRc": "The vehicle reports no RC channels: switch the transmitter on, and check the receiver.",
@@ -600,6 +610,49 @@
         "conflict": "Changed on the vehicle"
       },
       "notWritten": "Not written (no movement found)"
+    },
+    "table": {
+      "position": "Now",
+      "none": "The vehicle has none of these parameters.",
+      "servo": "Output {n}",
+      "serial": "Serial {n}",
+      "REVERSED": "Reversed",
+      "FUNCTION": "Function",
+      "MIN": "Min",
+      "TRIM": "Trim",
+      "MAX": "Max",
+      "BAUD": "Speed",
+      "PROTOCOL": "Protocol",
+      "OPTIONS": "Options",
+      "USE": "Use",
+      "EXTERN": "External",
+      "ORIENT": "Orientation",
+      "PRIO": "Priority: device id"
+    },
+    "hwId": {
+      "none": "The vehicle says nothing of its sensors.",
+      "param": "Parameter",
+      "device": "Sensor",
+      "busType": "Bus",
+      "bus": "Bus number",
+      "address": "Address",
+      "id": "Device id"
+    },
+    "tune": {
+      "before": "For a new copter, after its calibrations, frame, motor test and battery monitor are done. Check every value before you write it.",
+      "chemistry": "Battery",
+      "chooseChemistry": "Set the cell volts…",
+      "lipo": "LiPo",
+      "lipoHv": "LiPo HV",
+      "liIon": "Li-ion",
+      "prop": "Propeller diameter (inches)",
+      "cells": "Battery cells",
+      "full": "Volts of a full cell",
+      "empty": "Volts of an empty cell",
+      "flame": "T-Motor Flame ESCs",
+      "safety": "Set the battery failsafe and the fence too",
+      "proposed": "Values that would change",
+      "after": "Nothing is written yet: check the values, then press Write."
     }
   },
   "cal": {
@@ -845,6 +898,21 @@
       "garbled": "The bootloader's answer was not understood.",
       "mismatch": "What was written is not what was sent.",
       "other": "{why}"
+    }
+  },
+  "motors": {
+    "warning": "A motor spins as soon as you press its button. Take the propellers off and hold the vehicle down. The failsafes are off during a test.",
+    "propsOff": "The propellers are off: do not ask each time",
+    "throttle": "Throttle (1 to 20 %)",
+    "seconds": "Time (0.1 to 2 s)",
+    "motor": "Motor",
+    "name": "Motor {letter}",
+    "order": "The motors are tested clockwise from the front right: A first.",
+    "spin": "Idle throttle",
+    "reason": {
+      "armed": "Disarm the motors first.",
+      "limits": "At most 20 % of the throttle, for at most 2 seconds.",
+      "busy": "Another motor is being tested: wait until it stops."
     }
   }
 }
