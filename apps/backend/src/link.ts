@@ -10,6 +10,7 @@ import {
 import {
   type ControlResult, HeartbeatSender, StatusTextReader, VehicleControl, type VehicleState, applyMessage, emptyState,
 } from '@flight-deck/vehicle'
+import { type ParamsListener, VehicleParams } from './params'
 
 /** Opens a byte stream to a target. */
 export type StreamOpener = (target: LinkTarget) => Promise<ByteStream>
@@ -22,6 +23,8 @@ export interface LinkListener {
   vehicle(state: VehicleState): void
   /** A message from the vehicle. */
   message(message: VehicleMessage): void
+  /** The vehicle's parameters changed state or values (optional: tests leave it out). */
+  params?: ParamsListener
 }
 
 /** How the link works. */
@@ -32,6 +35,9 @@ export interface LinkOptions {
   clock?: () => number
 }
 
+/** A parameters listener that hears nothing. */
+const QUIET_PARAMS: ParamsListener = { state: () => undefined, changed: () => undefined }
+
 /** How many messages are kept. */
 export const MESSAGES_KEPT = 500
 
@@ -41,6 +47,7 @@ interface Session {
   target: LinkTarget
   system: number
   control: VehicleControl
+  params: VehicleParams
   stop: () => void
 }
 
@@ -172,6 +179,15 @@ export class VehicleLink {
   }
 
   /**
+   * The connected vehicle's parameters.
+   *
+   * @returns them, or null when there's no vehicle
+   */
+  params(): VehicleParams | null {
+    return this.session?.params ?? null
+  }
+
+  /**
    * Runs a command on the vehicle.
    *
    * @param command what to do with its controls
@@ -238,14 +254,16 @@ export class VehicleLink {
     const texts = new StatusTextReader(conn)
     texts.onMessage(m => this.heard({ at: this.options.clock(), severity: m.severity, text: m.text }))
 
+    const params = new VehicleParams(conn, { system, component: 1 }, this.listener.params ?? QUIET_PARAMS)
     const stop = (): void => {
+      params.stop()
       clearInterval(timer)
       conn.off(listener)
       texts.stop()
       beats.stop()
     }
 
-    return { conn, target, system, control: new VehicleControl(conn, { system, component: 1 }), stop }
+    return { conn, target, system, control: new VehicleControl(conn, { system, component: 1 }), params, stop }
   }
 
   /**

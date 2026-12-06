@@ -1,7 +1,7 @@
 // The app over a backend that answers in memory: Flight Data shows the link, the HUD, the Quick view and the messages from the
 // backend's events, and its buttons run the commands that ask the backend.
 import { CONTRACT_VERSION, type Events, type LinkState, type LinkTarget, type Requests } from '@flight-deck/contract'
-import { createServer, portPair } from '@flight-deck/ipc'
+import { type Handlers, createServer, portPair } from '@flight-deck/ipc'
 import { type VueWrapper, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, expect, it } from 'vitest'
 import Workspace from './Workspace.vue'
@@ -17,6 +17,20 @@ afterEach(() => {
   mounted.splice(0).forEach(wrapper => wrapper.unmount())
   document.body.innerHTML = ''
 })
+
+/** The requests of a backend that has nothing to say: no link, no state, no messages, no parameters. */
+const IDLE: Pick<Handlers<Requests>,
+  'link.disconnect' | 'link.state' | 'vehicle.state' | 'vehicle.messages'
+  | 'params.download' | 'params.state' | 'params.list' | 'params.set'> = {
+  'link.disconnect': () => ({ kind: 'disconnected' }),
+  'link.state': () => ({ kind: 'disconnected' }),
+  'vehicle.state': () => unknownVehicle(),
+  'vehicle.messages': () => [],
+  'params.download': () => ({ kind: 'none' }),
+  'params.state': () => ({ kind: 'none' }),
+  'params.list': () => [],
+  'params.set': ({ value }) => ({ ok: true, value }),
+}
 
 /**
  * The app over an in-memory backend that connects at once and notes what it was asked.
@@ -39,14 +53,11 @@ function setup() {
 
       return connected(target)
     },
-    'link.disconnect': () => ({ kind: 'disconnected' }),
-    'link.state': () => ({ kind: 'disconnected' }),
-    'vehicle.state': () => unknownVehicle(),
-    'vehicle.messages': () => [],
     'vehicle.arm': ok('vehicle.arm'),
     'vehicle.disarm': ok('vehicle.disarm'),
     'vehicle.setMode': ok('vehicle.setMode'),
     'vehicle.takeoff': ok('vehicle.takeoff'),
+    ...IDLE,
   })
   const wrapper = mount(Workspace, {
     props: { client: createBackendClient(ui), info: INFO }, global: { plugins: [i18n] }, attachTo: document.body,

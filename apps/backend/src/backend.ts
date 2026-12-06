@@ -1,4 +1,4 @@
-import { CONTRACT_VERSION, type AppInfo, type Events, type Requests } from '@flight-deck/contract'
+import { CONTRACT_VERSION, type AppInfo, type Events, type ParamsState, type Requests } from '@flight-deck/contract'
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
 import { type LinkOptions, VehicleLink } from './link'
@@ -23,6 +23,9 @@ export interface BackendParts {
   link?: LinkOptions
 }
 
+/** The parameter list without a vehicle. */
+const NOT_CONNECTED: ParamsState = { kind: 'failed', error: 'Not connected' }
+
 /**
  * The handlers of the vehicle's requests.
  *
@@ -40,6 +43,11 @@ function vehicleHandlers(link: VehicleLink): Omit<Parameters<typeof createServer
     'vehicle.disarm': () => link.control(c => c.disarm()),
     'vehicle.setMode': ({ mode }) => link.control(c => c.setMode(mode)),
     'vehicle.takeoff': ({ altitude }) => link.control(c => c.takeoff(altitude)),
+    'params.download': () => link.params()?.download() ?? Promise.resolve(NOT_CONNECTED),
+    'params.state': () => link.params()?.state() ?? { kind: 'none' },
+    'params.list': () => link.params()?.list() ?? [],
+    'params.set': ({ name, value }) => link.params()?.set(name, value)
+      ?? Promise.resolve({ ok: false, reasonKey: 'vehicle.notConnected' }),
   }
 }
 
@@ -58,6 +66,10 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     state: state => events.server?.emit('link.state', state),
     vehicle: state => events.server?.emit('vehicle.state', state),
     message: message => events.server?.emit('vehicle.message', message),
+    params: {
+      state: state => events.server?.emit('params.state', state),
+      changed: entries => events.server?.emit('params.changed', entries),
+    },
   }, parts.link)
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...vehicleHandlers(link) })
 

@@ -8,7 +8,7 @@ export type {
 } from '@flight-deck/vehicle'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 2
+export const CONTRACT_VERSION = 3
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -62,6 +62,28 @@ export type ControlOutcome
   = | { ok: true }
     | { ok: false, reasonKey: string, reasonParams?: Record<string, string | number> }
 
+/** One parameter of the vehicle. */
+export interface ParamEntry {
+  /** Its name (`ARMING_CHECK`). */
+  name: string
+  /** Its value (a whole number for the integer types). */
+  value: number
+  /** MAV_PARAM_TYPE. */
+  type: number
+}
+
+/** The vehicle's parameter list. */
+export type ParamsState
+  = | { kind: 'none' }
+    | { kind: 'downloading', received: number, total: number }
+    | { kind: 'ready', count: number, complete: boolean, source: string }
+    | { kind: 'failed', error: string }
+
+/** How setting a parameter ended: the value the vehicle reports after it, or why not. */
+export type ParamSetOutcome
+  = | { ok: true, value: number }
+    | { ok: false, reasonKey: string, reasonParams?: Record<string, string | number> }
+
 /** Every request: its name, what it takes and what it gives back. */
 export interface Requests {
   /** Who the backend is. */
@@ -84,6 +106,14 @@ export interface Requests {
   'vehicle.setMode': { params: { mode: number }, result: ControlOutcome }
   /** Takes off to an altitude above home, in metres (GUIDED, armed). */
   'vehicle.takeoff': { params: { altitude: number }, result: ControlOutcome }
+  /** Downloads every parameter (by file transfer where the vehicle has it, else the list). Resolves when it is over. */
+  'params.download': { params: undefined, result: ParamsState }
+  /** The state of the parameter list. */
+  'params.state': { params: undefined, result: ParamsState }
+  /** The parameters known, by name. */
+  'params.list': { params: undefined, result: ParamEntry[] }
+  /** Sets a parameter, and reads back what the vehicle took. */
+  'params.set': { params: { name: string, value: number }, result: ParamSetOutcome }
 }
 
 /** Every event the backend sends without being asked. */
@@ -96,6 +126,10 @@ export interface Events {
   'vehicle.state': VehicleState
   /** A message from the vehicle. */
   'vehicle.message': VehicleMessage
+  /** The parameter list changed state (progress included). */
+  'params.state': ParamsState
+  /** Parameters changed value: set from here, or by the vehicle or another ground station. */
+  'params.changed': ParamEntry[]
 }
 
 /** How often the backend sends the vehicle's state at most (the reactive path; docs/ELECTRON-UI.md, "Telemetry"). */

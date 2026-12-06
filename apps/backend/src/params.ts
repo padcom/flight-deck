@@ -1,0 +1,202 @@
+// The parameters of the connected vehicle: the download (by file transfer where the vehicle has it, else the list, as
+// packages/vehicle's ParamDownload decides), the values known, setting one (read back from the vehicle's reply), and the
+// PARAM_VALUEs the vehicle sends by itself (another ground station set one, or the autopilot did). One per link session.
+import type { ParamEntry, ParamSetOutcome, ParamsState } from '@flight-deck/contract'
+import { type MavLinkConnection, MavParamType, ParamValue, type Received } from '@flight-deck/mavlink'
+import {
+  AutopilotVersionRead, type Param, ParamDownload, ParamEncoding, ParamWrite, type Target, TypedParamValue, decodeParam,
+  encodingOf,
+} from '@flight-deck/vehicle'
+
+/** Who hears what the parameters have to say. */
+export interface ParamsListener {
+  /** The list changed state. */
+  state(state: ParamsState): void
+  /** Values changed. */
+  changed(entries: ParamEntry[]): void
+}
+
+/**
+ * A parameter as the UI sees it.
+ *
+ * @param p the parameter
+ * @returns the entry
+ */
+function entryOf(p: Param): ParamEntry {
+  return { name: p.id, value: p.value.value, type: p.value.type }
+}
+
+/**
+ * A value of a type, as the vehicle takes it.
+ *
+ * @param value the number
+ * @param type MAV_PARAM_TYPE
+ * @returns the typed value
+ */
+function typed(value: number, type: number): TypedParamValue {
+  const real = type === MavParamType.REAL32 || type === MavParamType.REAL64
+
+  return real ? TypedParamValue.real(value, type) : TypedParamValue.int(value, type)
+}
+
+/**
+ * The text of an error.
+ *
+ * @param error what was thrown
+ * @returns its message
+ */
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+/** The parameters of one vehicle. */
+export class VehicleParams {
+  private current: ParamsState = { kind: 'none' }
+  private readonly values = new Map<string, ParamEntry>()
+  private encoding: ParamEncoding | null = null
+  private readonly listener: number
+
+  /**
+   * Starts following the vehicle's PARAM_VALUEs.
+   *
+   * @param conn the connection
+   * @param target the vehicle
+   * @param heard who hears about changes
+   */
+  constructor(private readonly conn: MavLinkConnection, private readonly target: Target, private readonly heard: ParamsListener) {
+    this.listener = conn.on(r => this.broadcast(r))
+  }
+
+  /**
+   * The state of the list.
+   *
+   * @returns it
+   */
+  state(): ParamsState {
+    return this.current
+  }
+
+  /**
+   * The parameters known, by name.
+   *
+   * @returns them
+   */
+  list(): ParamEntry[] {
+    return [...this.values.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'))
+  }
+
+  /**
+   * Downloads every parameter.
+   *
+   * @returns the state after it
+   */
+  async download(): Promise<ParamsState> {
+    this.change({ kind: 'downloading', received: 0, total: 0 })
+
+    try {
+      const encoding = await this.encodingOfVehicle()
+      const progress = (received: number, total: number): void => {
+        this.change({ kind: 'downloading', received, total })
+      }
+      const result = await new ParamDownload(this.conn, this.target, encoding).run(progress)
+      result.params.forEach(p => this.values.set(p.id, entryOf(p)))
+      this.heard.changed(this.list())
+
+      return this.change({ kind: 'ready', count: result.count, complete: result.complete, source: result.source })
+    } catch (error) {
+      return this.change({ kind: 'failed', error: errorText(error) })
+    }
+  }
+
+  /**
+   * Sets a parameter.
+   *
+   * @param name its name
+   * @param value its new value
+   * @returns the value the vehicle took, or why not
+   */
+  async set(name: string, value: number): Promise<ParamSetOutcome> {
+    const known = this.values.get(name)
+    if (known === undefined) {
+      return { ok: false, reasonKey: 'params.unknown', reasonParams: { name } }
+    }
+    try {
+      const write = new ParamWrite(this.conn, this.target, await this.encodingOfVehicle())
+      const { param } = await write.run(name, typed(value, known.type))
+      this.remember(entryOf(param))
+
+      return { ok: true, value: param.value.value }
+    } catch (error) {
+      return { ok: false, reasonKey: 'params.notSet', reasonParams: { name, error: errorText(error) } }
+    }
+  }
+
+  /** Stops following the vehicle. */
+  stop(): void {
+    this.conn.off(this.listener)
+  }
+
+  /**
+   * How the vehicle encodes integers: from its AUTOPILOT_VERSION, asked once (ArduPilot's C cast when it doesn't say).
+   *
+   * @returns the encoding
+   */
+  private async encodingOfVehicle(): Promise<ParamEncoding> {
+    if (this.encoding === null) {
+      const version = await new AutopilotVersionRead(this.conn, this.target).run()
+      this.encoding = (version === null ? null : encodingOf(version.capabilities)) ?? ParamEncoding.CCast
+    }
+
+    return this.encoding
+  }
+
+  /**
+   * Takes note of a PARAM_VALUE the vehicle sent, when the list is known (a download takes its own).
+   *
+   * @param r a message
+   */
+  private broadcast(r: Received): void {
+    const m = r.message
+    if (m instanceof ParamValue && this.listens(r)) {
+      const value = decodeParam(m.paramValue, m.paramType, this.encoding ?? ParamEncoding.CCast)
+      this.remember({ name: m.paramId, value: value.value, type: m.paramType })
+    }
+  }
+
+  /**
+   * Whether a message is taken as a change: from this vehicle, once the list is known (a download takes its own).
+   *
+   * @param r the message
+   * @returns true when it is
+   */
+  private listens(r: Received): boolean {
+    return r.packet.header.sysid === this.target.system && this.current.kind === 'ready'
+  }
+
+  /**
+   * Keeps a value and says so when it changed.
+   *
+   * @param entry the parameter
+   */
+  private remember(entry: ParamEntry): void {
+    const before = this.values.get(entry.name)
+    this.values.set(entry.name, entry)
+
+    if (before?.value !== entry.value) {
+      this.heard.changed([entry])
+    }
+  }
+
+  /**
+   * Changes the state and says so.
+   *
+   * @param state the new state
+   * @returns the same
+   */
+  private change(state: ParamsState): ParamsState {
+    this.current = state
+    this.heard.state(state)
+
+    return state
+  }
+}
