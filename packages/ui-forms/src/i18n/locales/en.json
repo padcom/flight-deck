@@ -182,6 +182,7 @@
       },
       "itWas": "It was {warning}.",
       "summary": "Different: {differ}; already the same: {same}. Tick the ones to take.",
+      "bookkeeping": "Left out: {count} the vehicle keeps changing by itself (counters such as STAT_RUNTIME).",
       "noValue": "—",
       "column": {
         "defaults": "Default",

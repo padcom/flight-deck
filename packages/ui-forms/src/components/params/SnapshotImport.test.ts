@@ -32,13 +32,24 @@ it('lists what a file would change, why a change cannot be made, and what the me
   const result = (id: string) => wrapper.get(`[data-id="${id}"] .result`).text()
 
   expect(wrapper.get('h3').text()).toBe('Parameter file: ArduPilot .param (NAME,VALUE)')
-  expect(wrapper.get('.review-head p').text()).toBe('Different: 4; already the same: 1. Tick the ones to take.')
+  expect(wrapper.get('.review-head p').text()).toBe('Different: 3; already the same: 1. Tick the ones to take.')
+  expect(wrapper.get('.review-bookkeeping').text())
+    .toBe('Left out: 1 the vehicle keeps changing by itself (counters such as STAT_RUNTIME).')
+  expect(wrapper.find('[data-id="STAT_RUNTIME"]').exists()).toBe(false)
   expect(result('RTL_ALT')).toBe('Outside the usual range 200–300000 cm. Check it before you write it.')
   expect(result('FENCE_ENABLE')).toBe('INT8 goes from -128 to 127')
   expect(result('NOT_A_PARAM')).toBe('not on this vehicle')
-  expect(result('STAT_RUNTIME')).toBe('read-only: the vehicle sets it itself')
   expect(wrapper.get('[data-pick="NOT_A_PARAM"]').attributes('disabled')).toBeDefined()
   expect(wrapper.get('[data-id="NOT_A_PARAM"] .old').text()).toBe('—')
+})
+
+it('lists a read-only parameter that is not a counter, as not written', () => {
+  const metadata = new Map(METADATA).set('BATT_CAPACITY', { description: 'Battery capacity', readOnly: true })
+  const props = { text: 'BATT_CAPACITY,1\n', params: PARAMS, metadata, vehicle: VEHICLE }
+  mounted = mount(SnapshotImport, { ...withI18n, props })
+
+  expect(mounted.get('[data-id="BATT_CAPACITY"] .result').text()).toBe('read-only: the vehicle sets it itself')
+  expect(mounted.find('.review-bookkeeping').exists()).toBe(false)
 })
 
 it('takes the ticked changes as drafts, nothing ticked at first', async () => {

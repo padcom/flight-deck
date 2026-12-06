@@ -6,6 +6,9 @@
         <header class="review-head">
           <h3>{{ words?.heading }}</h3>
           <p>{{ t('forms.import.summary', { differ: review.changes.length, same: review.unchanged }) }}</p>
+          <p v-if="review.bookkeeping > 0" class="review-bookkeeping">
+            {{ t('forms.import.bookkeeping', { count: review.bookkeeping }) }}
+          </p>
         </header>
         <p v-if="review.vehicleWarning" class="review-warning" role="alert">
           {{ t('forms.import.itWas', { warning: otherVehicleText(review.vehicleWarning, t) }) }}

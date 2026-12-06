@@ -2,6 +2,7 @@
 // cannot be made, from Drone Configurator's lib/params/paramDiff.ts (MIT; its renames of older firmwares' names are not taken).
 // Nothing here writes, and nothing is in words: the problems are codes (`ChangeProblem`) and the warnings the metadata's
 // (`MetaWarning`), which the interface puts in words.
+import { isBookkeeping } from './calibrationParams'
 import { type MetaWarning, type Metadata, checkMeta } from './metadata'
 import type { ListParam } from './paramList'
 import { canonical } from './paramValue'
@@ -49,6 +50,12 @@ export interface Diff {
   changes: Change[]
   /** How many are the same as on the vehicle already. */
   unchanged: number
+  /**
+   * How many were left out as the vehicle's own bookkeeping: counters it keeps changing by itself (STAT_RUNTIME,
+   * STAT_BOOTCNT, …_TOTAL, LOG_LASTFILE) and parameters the metadata calls volatile. A file saved a minute ago differs in
+   * them already, and no one means to write them.
+   */
+  bookkeeping: number
 }
 
 /** What the diff looks at besides the values: the metadata, when it is loaded. */
@@ -171,8 +178,9 @@ export function changeFor(wanted: WantedValue, current: ListParam | undefined, o
  */
 export function diffValues(wanted: readonly WantedValue[], params: readonly ListParam[], options: DiffOptions = {}): Diff {
   const byId = new Map(params.map(param => [param.id, param]))
-  const found = wanted.map(value => changeFor(value, byId.get(value.id), options))
+  const meant = wanted.filter(value => !isBookkeeping(value.id, { volatile: options.metadata?.get(value.id)?.volatile === true }))
+  const found = meant.map(value => changeFor(value, byId.get(value.id), options))
   const changes = found.filter((change): change is Change => change !== null)
 
-  return { changes, unchanged: found.length - changes.length }
+  return { changes, unchanged: found.length - changes.length, bookkeeping: wanted.length - meant.length }
 }

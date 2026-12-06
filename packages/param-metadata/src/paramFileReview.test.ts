@@ -96,3 +96,27 @@ it('reviews a text whichever it is: a parameter file, a snapshot, or neither', (
   expect(reviewText('nothing here', { params: PARAMS })).toEqual({ code: 'noParamLines' })
   expect(reviewText('{', { params: PARAMS })).toEqual({ code: 'notJson' })
 })
+
+it('leaves out the vehicle\'s own bookkeeping: counters, totals, the last log, and what the metadata calls volatile', () => {
+  const params: ListParam[] = [
+    { id: 'STAT_RUNTIME', kind: 'int', type: 'UINT32', value: 400 },
+    { id: 'STAT_BOOTCNT', kind: 'int', type: 'UINT16', value: 12 },
+    { id: 'LOG_LASTFILE', kind: 'int', type: 'INT16', value: 3 },
+    { id: 'BATT_TOTAL', kind: 'real', type: 'REAL32', value: 1 },
+    { id: 'AHRS_EKF_TYPE', kind: 'int', type: 'INT8', value: 3 },
+    { id: 'RTL_ALT', kind: 'int', type: 'INT32', value: 1500 },
+  ]
+  const wanted = [
+    { id: 'STAT_RUNTIME', value: 0 },
+    { id: 'STAT_BOOTCNT', value: 1 },
+    { id: 'LOG_LASTFILE', value: 9 },
+    { id: 'BATT_TOTAL', value: 2 },
+    { id: 'AHRS_EKF_TYPE', value: 2 },
+    { id: 'RTL_ALT', value: 2000 },
+  ]
+  const metadata = new Map([['AHRS_EKF_TYPE', { volatile: true }]])
+  const diff = diffValues(wanted, params, { metadata })
+
+  expect(diff.changes.map(change => change.id)).toEqual(['RTL_ALT'])
+  expect(diff).toMatchObject({ unchanged: 0, bookkeeping: 5 })
+})
