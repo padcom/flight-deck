@@ -5,9 +5,10 @@ import {
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
 import { type SerialPortClass, listPorts } from '@flight-deck/transports'
-import { AccelCalKind } from '@flight-deck/vehicle'
+import { AccelCalKind, type MissionOptions } from '@flight-deck/vehicle'
 import { type CalibrationOptions, Calibrations } from './calibration'
 import { type LinkListener, type LinkOptions, VehicleLink } from './link'
+import { Missions } from './missions'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { type SimTarget, openerWith } from './openers'
 import { simOpener } from './sim'
@@ -38,6 +39,8 @@ export interface BackendParts {
   cacheDir?: string | undefined
   /** How the parameter definitions are fetched (tests give a fake fetch and clock). */
   metadata?: Omit<MetadataOptions, 'cacheDir' | 'userAgent'>
+  /** How the missions' transfers wait and retry. */
+  mission?: MissionOptions
   /** How long the calibrations wait for the vehicle. */
   calibration?: CalibrationOptions
 }
@@ -67,6 +70,19 @@ function calibrationHandlers(cal: Calibrations): CalibrationHandlers {
     'cal.compass.accept': () => cal.acceptCompass(),
     'cal.compass.cancel': () => cal.cancelCompass(),
     'cal.compass.state': () => cal.compass(),
+  }
+}
+
+/**
+ * The handlers of the missions' requests.
+ *
+ * @param missions the missions
+ * @returns the handlers
+ */
+function missionHandlers(missions: Missions): Pick<VehicleHandlers, 'mission.read' | 'mission.write'> {
+  return {
+    'mission.read': to => missions.read(to?.system),
+    'mission.write': ({ items, system }) => missions.write(items, system),
   }
 }
 
@@ -107,7 +123,7 @@ function vehicleHandlers(
   link: VehicleLink,
   source: MetadataSource,
   ports?: () => Promise<SerialPortInfo[]>,
-): Omit<VehicleHandlers, keyof CalibrationHandlers> {
+): Omit<VehicleHandlers, keyof CalibrationHandlers | `mission.${string}`> {
   return {
     'link.connect': target => link.connect(target),
     'link.ports': () => (ports ?? listPorts)(),
@@ -186,7 +202,10 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     accel: state => events.server?.emit('cal.accel', state),
     compass: state => events.server?.emit('cal.compass', state),
   }, parts.calibration)
-  const handlers = { ...vehicleHandlers(link, source, parts.listPorts), ...calibrationHandlers(cal.calibrations) }
+  const missions = new Missions(link, progress => events.server?.emit('mission.progress', progress), parts.mission)
+  const handlers = {
+    ...vehicleHandlers(link, source, parts.listPorts), ...calibrationHandlers(cal.calibrations), ...missionHandlers(missions),
+  }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 
   return events.server

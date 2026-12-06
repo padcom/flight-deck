@@ -18,6 +18,7 @@
     "@flight-deck/config": "workspace:*"
   },
   "dependencies": {
+    "@flight-deck/mission": "workspace:*",
     "@flight-deck/vehicle": "workspace:*"
   }
 }

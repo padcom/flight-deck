@@ -1,7 +1,8 @@
 // A context for the catalogue's tests: a vehicle store with refs the test sets and requests that are noted and answered with
 // an outcome the test chooses, toasts that are kept, and words that are their keys with their parameters.
 import type {
-  ControlOutcome, LinkState, LinkTarget, ParamEntry, ParamsState, SerialPortInfo, VehicleInfo, VehicleMessage, VehicleState,
+  ControlOutcome, LinkState, LinkTarget, MissionReadOutcome, ParamEntry, ParamsState, SerialPortInfo, VehicleInfo,
+  VehicleMessage, VehicleState,
 } from '@flight-deck/contract'
 import { CommandRegistry, type Confirmation } from '@flight-deck/commands'
 import type { ToastInput } from '@flight-deck/design'
@@ -15,6 +16,8 @@ import { createParamListState } from '../config/paramList'
 import { RADIO_IDLE } from '../config/radioCal'
 import type { FileAccess } from '../files'
 import { createDockState } from '../flight/dock'
+import { createPlanState } from '../plan/state'
+import type { MissionStore } from '../backend/mission'
 import type { FlightContext, Screen } from './context'
 import { registerCatalogue } from './index'
 
@@ -167,6 +170,24 @@ function testCalibration(request: Requester, outcome: TestContext['outcome']): C
 }
 
 /**
+ * A mission store whose requests are noted: the vehicle has one waypoint, and the outcome is the test's.
+ *
+ * @param request notes a request and answers it
+ * @param outcome what the requests answer
+ * @returns the store
+ */
+function testMission(request: Requester, outcome: TestContext['outcome']): MissionStore {
+  const waypoint = { command: 16, frame: 3, p1: 0, p2: 0, p3: 0, p4: 0, x: 520000000, y: 210000000, z: 20, autocontinue: true }
+
+  return {
+    progress: shallowRef(null),
+    read: request('missionRead', (): MissionReadOutcome => (outcome.value.ok ? { ok: true, items: [waypoint] } : outcome.value)),
+    write: request('missionWrite', () => outcome.value),
+    dispose: () => undefined,
+  }
+}
+
+/**
  * Files that are kept, and the file the test chooses (none at first).
  *
  * @returns the access, and what the test reads and sets
@@ -212,7 +233,7 @@ export function testContext(): TestContext {
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
-    ...fileParts(),
+    ...fileParts(), plan: createPlanState(), mission: testMission(request, outcome),
   }
 }
 

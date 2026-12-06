@@ -230,6 +230,11 @@ state, needs no second copy of the stores, and goes back to its place when its w
 
 Confirmations, toasts and the keys are the main window's, also for a button pressed in a panel's own window.
 
+**What the Flight Planner has** (2026-12-06): the mission on the map and in the grid, edited with undo; read from the vehicle,
+written to it and read back to check; waypoint files (QGC WPL 110). `packages/mission` is Drone Configurator's plan editor; a
+command it doesn't name is kept and edited as plain numbers. A write while armed is held to confirm. Still to come: fence and
+rally points, terrain and the elevation profile, polygons and surveys, the mission on Flight Data's map.
+
 ### The testing screen becomes commands
 
 MP's Ctrl+F screen is a grab-bag: calibration shortcuts, swarm and follow-me, GPS and NMEA outputs, log sorting and

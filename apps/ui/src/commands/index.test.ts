@@ -12,9 +12,23 @@ const IDS = [
   'link.connect.ask',
   'link.disconnect',
   'link.ports',
+  'mission.add',
+  'mission.addOnMap',
+  'mission.clear',
+  'mission.delete',
+  'mission.duplicate',
+  'mission.load',
+  'mission.moveDown',
+  'mission.moveUp',
+  'mission.read',
+  'mission.redo',
+  'mission.save',
+  'mission.undo',
+  'mission.write',
   'nav.config',
   'nav.flight',
   'nav.page',
+  'nav.plan',
   'nav.setup',
   'params.compare',
   'params.compareDefaults',
@@ -39,7 +53,7 @@ const IDS = [
   'view.resize',
 ]
 
-it('registers every user action of Flight Data, Setup and Config', () => {
+it('registers every user action of Flight Data, the Flight Planner, Setup and Config', () => {
   const ids = testRegistry(testContext()).registry.list().map(c => c.id).filter(id => !id.startsWith('cal.'))
   expect(ids.toSorted()).toEqual(IDS)
 })

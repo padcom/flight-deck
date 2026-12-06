@@ -1,0 +1,12 @@
+{
+  "name": "@flight-deck/mission",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A mission as it is edited: its items, the commands' fields, edits with undo and redo, what is wrong with it, its route; the items as the vehicle has them, and waypoint files (QGC WPL 110). From Drone Configurator.",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . && tsc -p tsconfig.test.json" },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

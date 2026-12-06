@@ -6,14 +6,16 @@ import { type Availability, ENABLED, disabled } from '@flight-deck/commands'
 import type { Toasts } from '@flight-deck/design'
 import type { Ref } from 'vue'
 import type { CalibrationStore } from '../backend/calibration'
+import type { MissionStore } from '../backend/mission'
 import type { ParamStore } from '../backend/params'
 import type { VehicleStore } from '../backend/vehicle'
 import type { ParamListState } from '../config/paramList'
 import type { FileAccess } from '../files'
 import type { DockState } from '../flight/dock'
+import type { PlanState } from '../plan/state'
 
-/** The screens of the workspace, in Mission Planner's order: Flight Data, Setup (MP's Initial Setup), Config (Config/Tuning). */
-export type Screen = 'flight' | 'setup' | 'config'
+/** The screens of the workspace, in Mission Planner's order: Flight Data, Flight Planner, Setup, Config (Config/Tuning). */
+export type Screen = 'flight' | 'plan' | 'setup' | 'config'
 
 /** The context of the app's commands. */
 export interface FlightContext {
@@ -27,6 +29,10 @@ export interface FlightContext {
   readonly paramList: ParamListState
   /** The files the user saves and opens. */
   readonly files: FileAccess
+  /** The vehicle's mission. */
+  readonly mission: MissionStore
+  /** The mission the Flight Planner edits. */
+  readonly plan: PlanState
   /** Flight Data's docking layout. */
   readonly dock: DockState
   /** The screen shown. */

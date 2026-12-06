@@ -1,0 +1,212 @@
+// The vehicle's mission: read, and written and read back. The vehicle's item 0 is its home: it is left out of what is read and
+// put in front of what is written (the vehicle keeps its own in its place).
+import type { ControlOutcome, MissionItem, MissionProgress, MissionReadOutcome } from '@flight-deck/contract'
+import { MavCmd, MavLinkError } from '@flight-deck/mavlink'
+import { MissionClient, MissionEntry, type MissionOptions, missionResultName } from '@flight-deck/vehicle'
+import type { VehicleLink } from './link'
+import { DONE } from './outcomes'
+
+/** The commands whose place the vehicle keeps to the digit (ArduPilot's AP_Mission::stored_in_location, of those that fly). */
+const PLACED: ReadonlySet<number> = new Set([
+  MavCmd.NAV_WAYPOINT,
+  MavCmd.NAV_LOITER_UNLIM,
+  MavCmd.NAV_LOITER_TURNS,
+  MavCmd.NAV_LOITER_TIME,
+  MavCmd.NAV_LAND,
+  MavCmd.NAV_TAKEOFF,
+  MavCmd.NAV_LOITER_TO_ALT,
+  MavCmd.NAV_SPLINE_WAYPOINT,
+  MavCmd.NAV_VTOL_TAKEOFF,
+  MavCmd.NAV_VTOL_LAND,
+])
+
+/** How far an altitude may be from the one written (m): the vehicle keeps centimetres. */
+const ALTITUDE_M = 0.02
+
+/** A refusal. */
+type Refusal = Extract<ControlOutcome, { ok: false }>
+
+/**
+ * A parameter from the wire.
+ *
+ * @param value the number
+ * @returns the number, or null for a NaN
+ */
+const fromFloat = (value: number): number | null => (Number.isNaN(value) ? null : value)
+
+/**
+ * An item as the UI has it.
+ *
+ * @param entry the vehicle's item
+ * @returns the item
+ */
+function itemOf(entry: MissionEntry): MissionItem {
+  const { command, frame, x, y, z } = entry
+  const [p1, p2, p3, p4] = [entry.param1, entry.param2, entry.param3, entry.param4].map(fromFloat)
+
+  return { command, frame, p1: p1!, p2: p2!, p3: p3!, p4: p4!, x, y, z, autocontinue: entry.autocontinue !== 0 }
+}
+
+/**
+ * An item as the vehicle takes it.
+ *
+ * @param item the item
+ * @returns the entry
+ */
+function entryOf(item: MissionItem): MissionEntry {
+  const { command, frame, x, y, z } = item
+  const [param1, param2, param3, param4] = [item.p1, item.p2, item.p3, item.p4].map(value => value ?? NaN)
+
+  return Object.assign(new MissionEntry(command, { frame, x, y, z }), {
+    param1, param2, param3, param4, autocontinue: Number(item.autocontinue),
+  })
+}
+
+/**
+ * Whether an item read back is at the place it was written at.
+ *
+ * @param written the item written
+ * @param held the item read back
+ * @returns true when it is, or when its place says nothing (a command without one, or "where it is")
+ */
+function samePlace(written: MissionEntry, held: MissionEntry): boolean {
+  if (!PLACED.has(written.command) || Math.hypot(written.x, written.y) === 0) {
+    return true
+  }
+  const off = Math.hypot(written.x - held.x, written.y - held.y)
+
+  return off === 0 && Math.abs(written.z - held.z) <= ALTITUDE_M
+}
+
+/**
+ * The number of the first item the vehicle holds otherwise than it was written.
+ *
+ * @param written the items written, home first
+ * @param held the items read back
+ * @returns the number, or -1 when they all are as written
+ */
+function firstWrong(written: MissionEntry[], held: MissionEntry[]): number {
+  const wrong = (entry: MissionEntry, seq: number): boolean => {
+    const other = held[seq]
+
+    // (home is the vehicle's own)
+    return seq > 0 && (other?.command !== entry.command || !samePlace(entry, other))
+  }
+  const seq = written.findIndex(wrong)
+
+  return seq < 0 && held.length !== written.length ? written.length : seq
+}
+
+/**
+ * A transfer that failed, as the UI hears it.
+ *
+ * @param error what it ended with
+ * @returns the refusal
+ */
+function refusalOf(error: unknown): Refusal {
+  if (!(error instanceof MavLinkError)) {
+    throw error
+  }
+  const result = (error as { result?: number }).result ?? -1
+
+  return result >= 0
+    ? { ok: false, reasonKey: 'mission.refused', reasonParams: { result: missionResultName(result) } }
+    : { ok: false, reasonKey: 'mission.failed', reasonParams: { error: error.message } }
+}
+
+/**
+ * Runs a transfer.
+ *
+ * @param work the transfer
+ * @returns what it gives, or why it failed
+ */
+async function attempt<T>(work: () => Promise<T>): Promise<T | Refusal> {
+  try {
+    return await work()
+  } catch (error) {
+    return refusalOf(error)
+  }
+}
+
+/** The missions of the link's vehicles. */
+export class Missions {
+  /** The vehicles with a transfer under way. */
+  private readonly busy = new Set<number>()
+
+  /**
+   * The missions.
+   *
+   * @param link the link
+   * @param progress hears how far a transfer is
+   * @param options how the transfers wait and retry
+   */
+  constructor(
+    private readonly link: VehicleLink,
+    private readonly progress: (progress: MissionProgress) => void,
+    private readonly options: MissionOptions = {},
+  ) {}
+
+  /**
+   * Reads a vehicle's mission.
+   *
+   * @param system the vehicle (default: the selected one)
+   * @returns its items, or why not
+   */
+  read(system?: number): Promise<MissionReadOutcome> {
+    return this.alone(system, async transfer => {
+      const entries = await transfer('read').download()
+
+      return { ok: true, items: entries.slice(1).map(itemOf) }
+    })
+  }
+
+  /**
+   * Writes a mission to a vehicle, and reads it back.
+   *
+   * @param items the items
+   * @param system the vehicle (default: the selected one)
+   * @returns how it ended
+   */
+  write(items: readonly MissionItem[], system?: number): Promise<ControlOutcome> {
+    const home = new MissionEntry(MavCmd.NAV_WAYPOINT, { frame: 0, x: 0, y: 0, z: 0 })
+    const entries = [home, ...items.map(entryOf)]
+
+    return this.alone<ControlOutcome>(system, async transfer => {
+      await transfer('write').upload(entries)
+      const wrong = firstWrong(entries, await transfer('verify').download())
+
+      return wrong < 0 ? DONE : { ok: false, reasonKey: 'mission.differs', reasonParams: { number: wrong } }
+    })
+  }
+
+  /**
+   * Runs a transfer with a vehicle, unless it has one under way.
+   *
+   * @param system the vehicle (default: the selected one)
+   * @param work the transfer, given what makes a client for each stage of it
+   * @returns what it gives, or why not
+   */
+  private async alone<T>(
+    system: number | undefined,
+    work: (transfer: (stage: MissionProgress['stage']) => MissionClient) => Promise<T>,
+  ): Promise<T | Refusal> {
+    const to = this.link.connection(system)
+    if (to === null) {
+      return { ok: false, reasonKey: 'vehicle.notConnected' }
+    }
+    const id = to.target.system
+    if (this.busy.has(id)) {
+      return { ok: false, reasonKey: 'mission.busy' }
+    }
+    this.busy.add(id)
+    const client = (stage: MissionProgress['stage']): MissionClient => Object.assign(
+      new MissionClient(to.conn, to.target, this.options),
+      { progress: (done: number, total: number) => this.progress({ system: id, stage, done, total }) },
+    )
+    try {
+      return await attempt(() => work(client))
+    } finally {
+      this.busy.delete(id)
+    }
+  }
+}

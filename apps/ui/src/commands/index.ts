@@ -6,6 +6,7 @@ import { appCommands } from './app'
 import { calibrationCommands } from './calibration'
 import type { FlightContext } from './context'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
+import { missionCommands } from './mission'
 import { navCommands } from './nav'
 import { paramFileCommands } from './paramFiles'
 import { paramListCommands } from './paramList'
@@ -14,6 +15,8 @@ import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 import { viewCommands } from './view'
 
 export type { FlightContext, Screen } from './context'
+
+export { PLAN_SCOPE } from './mission'
 
 export { PARAMS_SCOPE } from './paramList'
 
@@ -36,7 +39,8 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...paramListCommands(),
       ...paramFileCommands(),
       ...calibrationCommands(),
-      ...viewCommands()]
+      ...viewCommands(),
+      ...missionCommands()]
       .map(command => registry.register(command)),
     ...[...link.pairs, ...vehicle.pairs].map(command => registry.registerPair(command)),
   ]

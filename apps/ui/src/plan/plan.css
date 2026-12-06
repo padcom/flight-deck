@@ -1,0 +1,300 @@
+/*
+ * The Flight Planner (FlightPlanner.vue): tokens only. The map over the waypoint grid, and the side panel at the right; the screen
+ * fills the window, and only the grid and the side panel scroll. From Drone Configurator's Plan page.
+ */
+
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  height: 100%;
+  min-height: 0;
+}
+
+.plan-split {
+  min-height: 0;
+}
+
+.plan-grid {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-surface);
+}
+
+.plan-grid-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.plan-side {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+}
+
+.plan-side-group {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.plan-side-progress {
+  min-height: 1.5em;
+  padding: 0 var(--space-4);
+  margin: 0;
+  color: var(--color-text-dim);
+}
+
+.plan-side-stats {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.plan-side-stats > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.plan-side-stats dt {
+  color: var(--color-text-dim);
+}
+
+.plan-side-stats dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
+.plan-side-field {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-4) var(--space-3);
+  color: var(--color-text-dim);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.plan-map {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-map);
+}
+
+.plan-map > .map {
+  flex: 1 1 auto;
+}
+
+.plan-map-bar {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 1;
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+}
+
+.plan-map-bar.adding {
+  background: var(--color-accent-soft);
+}
+
+/* (a click adds a waypoint: the map is not grabbed) */
+.plan-map.adding .map {
+  cursor: crosshair;
+}
+
+.plan-route {
+  fill: none;
+  stroke: var(--color-route);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+/* (what is over the map lets the pointer through, but a pin is pressed) */
+.plan-pin {
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.plan-pin circle {
+  fill: var(--color-bg);
+  stroke: var(--color-route);
+  stroke-width: 3;
+}
+
+.plan-pin text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--color-text);
+}
+
+.plan-pin.selected circle {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent);
+  stroke-width: 4;
+}
+
+/* A pin with a problem: the ring says it (an error is a thick ring, a warning a dashed one: the colour only adds to it, and the
+   pin's label says it in words). */
+.plan-pin.error circle {
+  stroke: var(--color-error);
+  stroke-width: 5;
+}
+
+.plan-pin.warning circle {
+  stroke: var(--color-warn);
+  stroke-dasharray: 5 3;
+}
+
+/* A line of the route to take hold of (to put a waypoint on it): wide and not drawn. */
+.plan-segment {
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: copy;
+}
+
+/* The waypoint a dragged line would put in. */
+.plan-pin.ghost {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.plan-pin:focus-visible {
+  outline: none;
+}
+
+.plan-pin:focus-visible circle {
+  stroke: var(--color-accent);
+  stroke-width: 4;
+  stroke-dasharray: 4 3;
+}
+
+/* The table of the items (the kit's table, as a table of fields): the area scrolls (both ways) and nothing else does; its header
+   stays at the top, and only the rows in view are drawn, each placed by its number, so a plan of a thousand items is as light as
+   one of ten. */
+.plan-table {
+  position: relative;
+  min-height: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--color-surface);
+}
+
+.plan-table > .data-table {
+  position: absolute;
+  inset: 0;
+}
+
+.plan-table .data-table-scroll {
+  border: 0;
+  border-radius: 0;
+  scrollbar-width: thin;
+}
+
+.plan-table .data-table-row.selected {
+  background: var(--color-accent-soft);
+}
+
+.plan-table .data-table-cell {
+  padding: 0;
+  border-right: 1px solid var(--color-border);
+}
+
+.plan-td-no {
+  justify-content: space-between;
+  font-family: var(--font-mono);
+}
+
+.plan-td-no:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.plan-td {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0 var(--space-2);
+}
+
+.plan-td-mark {
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.plan-td.none {
+  justify-content: center;
+  color: var(--color-text-dim);
+}
+
+.plan-td.none:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.plan-td.wrong {
+  background: var(--color-error-soft);
+}
+
+.plan-cell-name {
+  flex: 0 1 5.5rem;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-cell-input {
+  flex: 1 1 4rem;
+  min-width: 0;
+}
+
+/* What is wrong with the mission. */
+.plan-validity {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.plan-validity.bad {
+  background: var(--color-error-soft);
+}
+
+.plan-validity-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.plan-problems {
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+  list-style: none;
+}
+
+.plan-problems button {
+  padding: var(--space-1) 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+.plan-problems li.warning {
+  color: var(--color-warn);
+}

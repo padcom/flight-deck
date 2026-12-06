@@ -112,7 +112,8 @@
       "nav": "Screens",
       "params": "Parameters",
       "calibration": "Calibration",
-      "view": "Layout"
+      "view": "Layout",
+      "mission": "Mission"
     },
     "app": {
       "palette": "Show the command palette",
@@ -173,7 +174,8 @@
       "config": "Config",
       "page": "Go to a Setup or Config page",
       "pageArg": "Page",
-      "pageOf": "{screen} › {page}"
+      "pageOf": "{screen} › {page}",
+      "plan": "Flight Planner"
     },
     "params": {
       "download": "Download the parameters",
@@ -241,6 +243,21 @@
       "resize": "Resize a panel",
       "resizeOf": "Resize: {panel} {change}",
       "reset": "Reset Flight Data's layout"
+    },
+    "mission": {
+      "read": "Read mission",
+      "write": "Write mission",
+      "load": "Open a waypoint file",
+      "save": "Save a waypoint file",
+      "add": "Add a waypoint",
+      "addOnMap": "Add waypoints on the map",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "clear": "Clear the mission",
+      "undo": "Undo",
+      "redo": "Redo"
     }
   },
   "params": {
@@ -468,5 +485,164 @@
     "simpleDone": "The accelerometers are calibrated (simple).",
     "rebooted": "The vehicle is rebooting.",
     "accepted": "The compass calibration is kept: reboot the vehicle to use it."
+  },
+  "plan": {
+    "side": "The mission and the vehicle",
+    "resize": "Resize the map and the waypoints",
+    "defaultAlt": "Default altitude (m)",
+    "emptyTitle": "No waypoints yet",
+    "emptyHelp": "Add waypoints on the map, read the mission from the vehicle, or open a file.",
+    "reason": {
+      "notShown": "Go to the Flight Planner first.",
+      "empty": "The mission has no items.",
+      "errors": "The mission has errors: see the list at the side.",
+      "noItemSelected": "Select an item of the mission first.",
+      "planFull": "The mission has 1000 items, the most it may have.",
+      "cannotMove": "The item is already at that end of the list.",
+      "nothingToUndo": "There is nothing to undo.",
+      "nothingToRedo": "There is nothing to redo."
+    },
+    "table": {
+      "label": "The waypoints",
+      "help": "Arrows move between cells, Enter goes down a row, Page Up and Page Down go ten rows, Control with Home or End goes to the first or the last row. A cell is a field of the item, the same as in its form; in a choice, Up and Down move between rows: change the option with the mouse, with Space, or with Alt and Down.",
+      "unused": "Not used by this command",
+      "col": {
+        "number": "No.",
+        "command": "Command",
+        "lat": "Latitude",
+        "lon": "Longitude",
+        "alt": "Altitude",
+        "frame": "Altitude from",
+        "setting": "Setting {number}"
+      }
+    },
+    "map": {
+      "pin": "Item {number}",
+      "pinError": "Item {number}: has an error",
+      "pinWarning": "Item {number}: has a warning",
+      "pinHelp": "Drag a pin to move it, or a line between pins to put a waypoint on it. Arrows move between pins, Shift and an arrow move the selected pin (with Ctrl, one pixel), Delete takes it out, Escape drops a drag. Putting a waypoint on a line has no keyboard way: use the list's Add button and the latitude and longitude fields."
+    },
+    "stats": {
+      "items": "Items",
+      "distance": "Distance",
+      "highest": "Highest",
+      "note": "Distance is the length of the route as drawn through the places that are set, not a flight length. Highest is shown when all altitudes are measured from the same thing."
+    },
+    "frame": {
+      "home": "home",
+      "sea": "sea level",
+      "terrain": "the terrain"
+    },
+    "cmd": {
+      "takeoff": "Take off",
+      "waypoint": "Waypoint",
+      "loiterUnlimited": "Loiter, no end",
+      "loiterTurns": "Loiter, turns",
+      "loiterTime": "Loiter, time",
+      "returnHome": "Return home (RTL)",
+      "land": "Land",
+      "delay": "Wait",
+      "jump": "Jump to an item",
+      "speed": "Change speed",
+      "setHome": "Set home",
+      "relay": "Relay",
+      "servo": "Servo",
+      "roi": "Point of interest (ROI)",
+      "camera": "Camera control",
+      "cameraDistance": "Camera by distance",
+      "spline": "Spline waypoint",
+      "other": "Command {command}"
+    },
+    "field": {
+      "yaw": "Yaw",
+      "holdTime": "Hold",
+      "radius": "Radius",
+      "direction": "Direction",
+      "turns": "Turns",
+      "exit": "Leaves from",
+      "loiterTime": "Time",
+      "delay": "Wait",
+      "jumpTo": "Item to go on from",
+      "jumpTimes": "Times (-1 is for ever)",
+      "speedType": "Speed of",
+      "speed": "Speed",
+      "throttle": "Throttle (-1: as it is)",
+      "homeFrom": "Home is",
+      "relay": "Relay number",
+      "relayState": "On",
+      "channel": "Servo output",
+      "pwm": "Pulse",
+      "roiMode": "Looks at",
+      "cameraSession": "Session",
+      "cameraZoom": "Zoom",
+      "cameraStep": "Zoom step",
+      "cameraFocus": "Focus lock",
+      "cameraEvery": "A photo every",
+      "cameraNow": "One at once",
+      "p1": "Parameter 1",
+      "p2": "Parameter 2",
+      "p3": "Parameter 3",
+      "p4": "Parameter 4"
+    },
+    "choice": {
+      "clockwise": "Clockwise",
+      "counterClockwise": "Counter-clockwise",
+      "yes": "Yes",
+      "no": "No",
+      "exitCentre": "The centre",
+      "exitTangent": "The tangent",
+      "groundSpeed": "The ground",
+      "airSpeed": "The air",
+      "givenPlace": "The place given here",
+      "whereItIs": "Where the vehicle is",
+      "roiNone": "Nothing (ends it)",
+      "roiNext": "The next item",
+      "roiPlace": "The place given here",
+      "climbSpeed": "Climbing",
+      "descentSpeed": "Descending"
+    },
+    "problem": {
+      "label": "What is wrong with the mission",
+      "none": "No problems",
+      "errors": "Errors: {count}",
+      "warnings": "Warnings: {count}",
+      "item": "Item {number}: {words}",
+      "tooMany": "The mission has more than {max} items.",
+      "overVehicle": "The vehicle takes {max} items at the most: the mission has more.",
+      "noTakeoff": "The first item that flies is not a takeoff: the vehicle must already be flying when the mission starts.",
+      "empty": "The mission is empty",
+      "noPlace": "The place is not set.",
+      "atZero": "The place is 0, 0: the vehicle takes it for where the item before it is.",
+      "zeroAltitude": "An altitude of 0 above home: the vehicle takes it for the altitude of the item before it.",
+      "altHigh": "The altitude is more than {max} m.",
+      "altNegative": "The altitude is below home.",
+      "takeoffAltitude": "A takeoff needs an altitude above 0.",
+      "offGlobe": "The place is off the globe.",
+      "noAltitude": "The altitude is not set.",
+      "number": "{name}: type a number.",
+      "low": "{name}: at least {min}.",
+      "high": "{name}: at most {max}.",
+      "jumpTarget": "The jump needs the number of an item of the mission."
+    }
+  },
+  "mission": {
+    "busy": "A mission is being read or written.",
+    "refused": "The vehicle refused the mission: {result}.",
+    "failed": "The mission was not transferred: {error}. If it was being written, the vehicle may hold a mixture of the old and the new: write it again, or read it, before flying.",
+    "differs": "The vehicle holds item {number} otherwise than it was written. Read the mission and check it before flying.",
+    "readDone": "Mission read: {count} items",
+    "writeDone": "Mission written and checked: {count} items",
+    "loadDone": "File opened: {count} items",
+    "notAFile": "That is not a waypoint file (QGC WPL 110).",
+    "badLine": "The file was not opened: line {line} is not a waypoint.",
+    "confirm": {
+      "title": "Write the mission while armed?",
+      "body": "The motors are armed. The vehicle replaces its mission at once, also if it is flying it."
+    },
+    "progress": {
+      "read": "Reading: {done} of {total}",
+      "write": "Writing: {done} of {total}",
+      "verify": "Checking: {done} of {total}"
+    }
   }
 }

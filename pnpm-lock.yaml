@@ -343,6 +343,9 @@ importers:
       '@flight-deck/ipc':
         specifier: workspace:*
         version: link:../../packages/ipc
+      '@flight-deck/mission':
+        specifier: workspace:*
+        version: link:../../packages/mission
       '@flight-deck/param-metadata':
         specifier: workspace:*
         version: link:../../packages/param-metadata
@@ -400,6 +403,9 @@ importers:
 
   packages/contract:
     dependencies:
+      '@flight-deck/mission':
+        specifier: workspace:*
+        version: link:../mission
       '@flight-deck/vehicle':
         specifier: workspace:*
         version: link:../vehicle
@@ -468,6 +474,12 @@ importers:
       node-mavlink:
         specifier: 2.3.0
         version: 2.3.0(@types/node@26.6.11)(typescript@5.9.3)
+
+  packages/mission:
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../config
 
   packages/param-metadata:
     devDependencies:

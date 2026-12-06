@@ -3,7 +3,8 @@
     <ConnectionBar :info="info" />
     <!-- Kept while another screen is shown: its panels may be in windows of their own. -->
     <FlightData v-show="screen === 'flight'" />
-    <ConfigView v-if="screen !== 'flight'" :key="screen" :view="screen" :page="page" />
+    <FlightPlanner v-if="screen === 'plan'" :progress="mission.progress.value" />
+    <ConfigView v-else-if="screen !== 'flight'" :key="screen" :view="screen" :page="page" />
   </div>
   <CommandPalette />
   <CommandKeys :scopes="scopes" />
@@ -12,12 +13,13 @@
 </template>
 
 <script setup lang="ts">
-// The app once the backend has answered: the vehicle and parameter stores over the backend client, the screen shown (Flight Data,
-// Setup or Config, and the page of the last two, switched by the `nav.*` commands from the connection bar and the page trees),
-// the registry with the catalogue, the host the command parts share (the recent list kept in this window's storage, the default
-// key bindings, those of the parameter list in its scope while it is shown), the parameter list's own state (kept in this
-// window's storage), the questions the registry asks (a confirmation, an asking command's dialog), the toasts, and the screen.
-// The frames of the frame path (attitude, position, HUD) are taken off their own port for the HUD and the map to draw from.
+// The app once the backend has answered: the vehicle and parameter stores over the backend client, the screen shown (Flight
+// Data, Flight Planner, Setup or Config, and the page of the last two, switched by the `nav.*` commands from the connection bar
+// and the page trees), the registry with the catalogue, the host the command parts share (the recent list kept in this window's
+// storage, the default key bindings, those of the parameter list in its scope while it is shown), the parameter list's own state
+// (kept in this window's storage), the questions the registry asks (a confirmation, an asking command's dialog), the toasts, and
+// the screen. The frames of the frame path (attitude, position, HUD) are taken off their own port for the HUD and the map to
+// draw from.
 import type { AppInfo } from '@flight-deck/contract'
 import type { Port } from '@flight-deck/ipc'
 import { type Command, CommandRegistry, defaultBindings, effectiveBindings } from '@flight-deck/commands'
@@ -30,15 +32,18 @@ import { useI18n } from 'vue-i18n'
 import { CALIBRATION, type CalibrationStore, createCalibrationStore } from './backend/calibration'
 import type { BackendClient } from './backend/client'
 import { FRAMES, type FrameStore, createFrameStore } from './backend/frames'
+import { type MissionStore, createMissionStore } from './backend/mission'
 import { PARAMS, type ParamStore, createParamStore } from './backend/params'
 import { VEHICLE, type VehicleStore, createVehicleStore } from './backend/vehicle'
-import { type FlightContext, PARAMS_SCOPE, type Screen, choicesOf, prefillOf, registerCatalogue } from './commands'
+import { type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, type Screen, choicesOf, prefillOf, registerCatalogue } from './commands'
 import ConfigView from './config/ConfigView.vue'
 import { PARAM_LIST, createParamListState } from './config/paramList'
 import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import FlightData from './flight/FlightData.vue'
 import { DOCK, createDockState } from './flight/dock'
+import FlightPlanner from './plan/FlightPlanner.vue'
+import { PLAN, createPlanState } from './plan/state'
 
 const props = defineProps<{
   /** The backend client. */
@@ -60,15 +65,15 @@ const say = (key: string, params?: Record<string, unknown>): string => t(key, pa
  *
  * @returns the stores
  */
-function storesOf(): [VehicleStore, ParamStore, CalibrationStore] {
+function storesOf(): [VehicleStore, ParamStore, CalibrationStore, MissionStore] {
   const vehicleStore = createVehicleStore(props.client)
 
   const paramStore = createParamStore(props.client, vehicleStore.selected)
 
-  return [vehicleStore, paramStore, createCalibrationStore(props.client, vehicleStore.state)]
+  return [vehicleStore, paramStore, createCalibrationStore(props.client, vehicleStore.state), createMissionStore(props.client)]
 }
 
-const [vehicle, params, calibration] = storesOf()
+const [vehicle, params, calibration, mission] = storesOf()
 provide(VEHICLE, vehicle)
 provide(PARAMS, params)
 provide(CALIBRATION, calibration)
@@ -90,11 +95,16 @@ const paramList = createParamListState(localStorage)
 provide(PARAM_LIST, paramList)
 const dock = createDockState(localStorage)
 provide(DOCK, dock)
+const plan = createPlanState()
+provide(PLAN, plan)
 const context: FlightContext = {
-  vehicle, params, calibration, paramList, dock, files: browserFiles(document), screen, page, toasts: useToasts(), say,
+  vehicle, params, calibration, mission, plan, paramList, dock, files: browserFiles(document), screen, page,
+  toasts: useToasts(), say,
 }
-// The keys of the parameter list work while it is shown.
-const scopes = computed(() => (paramList.panes.value === null ? [] : [PARAMS_SCOPE]))
+// The keys of the parameter list, and of the Flight Planner, work while it is shown.
+const scopes = computed(() => [
+  ...paramList.panes.value === null ? [] : [PARAMS_SCOPE], ...screen.value === 'plan' ? [PLAN_SCOPE] : [],
+])
 const dialogs = createCommandDialogs<FlightContext>({ prefill: prefillOf, choices: command => choicesOf(command, context) })
 const registry = new CommandRegistry<FlightContext>({ context: () => context, confirm: dialogs.confirm, ask: dialogs.ask })
 const palette = createPaletteState()
@@ -109,6 +119,7 @@ onBeforeUnmount(() => {
   vehicle.dispose()
   params.dispose()
   calibration.dispose()
+  mission.dispose()
   frames.dispose()
 })
 </script>

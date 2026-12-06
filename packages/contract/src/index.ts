@@ -8,7 +8,10 @@
 //
 // A link may carry several vehicles: each is known by its system id. Requests that act on a vehicle act on the selected one
 // (`vehicle.select`) unless they name one (`system`).
+import type { WireItem } from '@flight-deck/mission'
 import type { VehicleState } from '@flight-deck/vehicle'
+
+export type { WireItem as MissionItem } from '@flight-deck/mission'
 
 export type {
   AttitudeState, BatteryState, GpsState, HeartbeatState, HomeState, HudState, PositionState, RcState, VehicleState,
@@ -18,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 9
+export const CONTRACT_VERSION = 10
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -256,6 +259,23 @@ export interface CompassCalState {
   reasonParams?: Record<string, string | number>
 }
 
+/** How far a mission's read or write is. */
+export interface MissionProgress {
+  /** The vehicle's system id. */
+  system: number
+  /** What is under way: `verify` is the read after a write. */
+  stage: 'read' | 'write' | 'verify'
+  /** How many items went over. */
+  done: number
+  /** How many there are. */
+  total: number
+}
+
+/** How reading the vehicle's mission ended: its items (without home, the vehicle's item 0), or why not. */
+export type MissionReadOutcome
+  = | { ok: true, items: WireItem[] }
+    | { ok: false, reasonKey: string, reasonParams?: Record<string, string | number> }
+
 /** Every request: its name, what it takes and what it gives back. */
 export interface Requests {
   /** Who the backend is. */
@@ -312,6 +332,14 @@ export interface Requests {
   'cal.compass.cancel': { params: undefined, result: ControlOutcome }
   /** The compass calibration as it is now. */
   'cal.compass.state': { params: undefined, result: CompassCalState }
+  /** Reads the vehicle's mission. Its progress comes as `mission.progress` events. */
+  'mission.read': { params: VehicleTarget | undefined, result: MissionReadOutcome }
+  /**
+   * Writes a mission to the vehicle, in place of the one it has, and reads it back: done when the vehicle holds the same
+   * commands at the same places. The vehicle takes the items one by one: a write that fails half way leaves a mixture, also
+   * while it flies its mission.
+   */
+  'mission.write': { params: { items: WireItem[] } & VehicleTarget, result: ControlOutcome }
   /** Downloads every parameter (by file transfer where the vehicle has it, else the list). Resolves when it is over. */
   'params.download': { params: VehicleTarget | undefined, result: ParamsState }
   /** The state of the parameter list. */
@@ -345,6 +373,8 @@ export interface Events {
   'cal.accel': AccelCalState
   /** The compass calibration changed (progress included). */
   'cal.compass': CompassCalState
+  /** A mission's read or write went on. */
+  'mission.progress': MissionProgress
   /** The selected vehicle's parameter list changed state (progress included); another selected says nothing here. */
   'params.state': ParamsState
   /** The selected vehicle's parameters changed value: set from here, or by the vehicle or another ground station. */

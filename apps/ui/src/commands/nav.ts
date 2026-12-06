@@ -1,6 +1,7 @@
-// The screens' commands, in Mission Planner's order: go to Flight Data, to Setup (MP's Initial Setup), to Config (Config/Tuning);
-// the current screen's is active, so a button bound to it is marked as the page shown. And `nav.page { page }`: go to a page of
-// Setup or Config (config/pages.ts), one palette entry per page the vehicle is shown; a page it is not shown can't be gone to.
+// The screens' commands, in Mission Planner's order: go to Flight Data, to the Flight Planner, to Setup (MP's Initial Setup), to
+// Config (Config/Tuning); the current screen's is active, so a button bound to it is marked as the page shown. And `nav.page {
+// page }`: go to a page of Setup or Config (config/pages.ts), one palette entry per page the vehicle is shown; a page it is not
+// shown can't be gone to.
 import { type ArgsSchema, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
 import { PAGES, type VehicleFacts, isShown, pageById, titleKey, viewOf } from '../config/pages'
 import type { FlightContext, Screen } from './context'
@@ -94,6 +95,7 @@ function goToPage(): Command<FlightContext> {
 export function navCommands(): Command<FlightContext>[] {
   return [
     goTo('flight', 'cmd.nav.flight', 'navigation'),
+    goTo('plan', 'cmd.nav.plan', 'route'),
     goTo('setup', 'cmd.nav.setup', 'wrench'),
     goTo('config', 'cmd.nav.config', 'sliders'),
     goToPage(),

@@ -18,6 +18,7 @@
     "@flight-deck/contract": "workspace:*",
     "@flight-deck/design": "workspace:*",
     "@flight-deck/ipc": "workspace:*",
+    "@flight-deck/mission": "workspace:*",
     "@flight-deck/param-metadata": "workspace:*",
     "@flight-deck/telemetry": "workspace:*",
     "@flight-deck/ui-commands": "workspace:*",

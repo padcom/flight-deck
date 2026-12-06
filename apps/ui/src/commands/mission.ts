@@ -1,0 +1,202 @@
+// The Flight Planner's commands: read the vehicle's mission and write it, open and save a waypoint file, and edit the mission.
+// Every edit is taken back by Undo, a read and an opened file included, so none of them asks; a write while the motors are armed
+// does, since the vehicle may be flying the mission it replaces.
+import { type Availability, type Command, type Confirmation, ENABLED, disabled } from '@flight-deck/commands'
+import { WaypointFileError, formatWaypoints, fromWire, parseWaypoints, toWire } from '@flight-deck/mission'
+import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
+
+/** The group of the mission's commands. */
+const GROUP = 'cmd.group.mission'
+
+/** The scope of the keys that work while the Flight Planner is shown. */
+export const PLAN_SCOPE = 'plan'
+
+/** The waypoint files offered when one is opened. */
+const ACCEPT = '.waypoints,.txt'
+
+/** MAV_CMD_NAV_WAYPOINT. */
+const WAYPOINT = 16
+
+/**
+ * A check of a condition.
+ *
+ * @param holds the condition
+ * @param reasonKey why not, when it does not hold
+ * @returns the check
+ */
+function need(holds: (ctx: FlightContext) => boolean, reasonKey: string): Check {
+  return ctx => (holds(ctx) ? ENABLED : disabled(reasonKey))
+}
+
+const shown = need(ctx => ctx.screen.value === 'plan', 'plan.reason.notShown')
+const idle = need(ctx => ctx.mission.progress.value === null, 'mission.busy')
+const some = need(ctx => ctx.plan.plan.value.items.length > 0, 'plan.reason.empty')
+const sound = need(ctx => ctx.plan.problems.value.every(problem => problem.level !== 'error'), 'plan.reason.errors')
+const chosen = need(ctx => ctx.plan.selected.value !== null, 'plan.reason.noItemSelected')
+const room = need(ctx => !ctx.plan.full.value, 'plan.reason.planFull')
+
+/** What a command of the mission has of its own. */
+type Own = Omit<Command<FlightContext>, 'id' | 'labelKey' | 'groupKey' | 'isEnabled'>
+
+/**
+ * A command of the mission.
+ *
+ * @param name its name: `mission.<name>` is its id, `cmd.mission.<name>` its label
+ * @param checks what must hold for it to run
+ * @param own the rest
+ * @returns the command
+ */
+function command(name: string, checks: readonly Check[], own: Own): Command<FlightContext> {
+  return {
+    id: `mission.${name}`, labelKey: `cmd.mission.${name}`, groupKey: GROUP, weight: 40, ...own,
+    isEnabled: (ctx): Availability => allOf(ctx, checks),
+  }
+}
+
+/**
+ * Tells the user something that went well.
+ *
+ * @param ctx the context
+ * @param key the message
+ * @param count how many items
+ */
+function tell(ctx: FlightContext, key: string, count: number): void {
+  ctx.toasts.push({ id: key, severity: 'success', text: ctx.say(key, { count }) })
+}
+
+/**
+ * Reads the vehicle's mission into the planner.
+ *
+ * @param ctx the context
+ */
+async function read(ctx: FlightContext): Promise<void> {
+  const outcome = await ctx.mission.read()
+  if (!outcome.ok) {
+    report(ctx, outcome)
+
+    return
+  }
+  ctx.plan.replace(outcome.items.map(fromWire), 'plan.edit.read')
+  ctx.screen.value = 'plan'
+  tell(ctx, 'mission.readDone', outcome.items.length)
+}
+
+/**
+ * Writes the planner's mission to the vehicle.
+ *
+ * @param ctx the context
+ */
+async function write(ctx: FlightContext): Promise<void> {
+  const items = ctx.plan.plan.value.items.map(toWire)
+  if (report(ctx, await ctx.mission.write(items)).ok) {
+    tell(ctx, 'mission.writeDone', items.length)
+  }
+}
+
+/**
+ * What to ask before a write: nothing, unless the motors are armed.
+ *
+ * @param ctx the context
+ * @returns the question, or null
+ */
+function writeQuestion(ctx: FlightContext): Confirmation | null {
+  return isArmed(ctx) ? { titleKey: 'mission.confirm.title', bodyKey: 'mission.confirm.body', hold: true } : null
+}
+
+/**
+ * Puts a waypoint file's mission in the planner, or tells the user what is wrong with the file.
+ *
+ * @param ctx the context
+ * @param text the file's text
+ */
+function load(ctx: FlightContext, text: string): void {
+  try {
+    const items = parseWaypoints(text)
+    ctx.plan.replace(items, 'plan.edit.load')
+    ctx.screen.value = 'plan'
+    tell(ctx, 'mission.loadDone', items.length)
+  } catch (error) {
+    if (!(error instanceof WaypointFileError)) {
+      throw error
+    }
+    const why = error.line === null ? ctx.say('mission.notAFile') : ctx.say('mission.badLine', { line: error.line })
+    ctx.toasts.push({ id: 'mission.load', severity: 'error', text: why })
+  }
+}
+
+/**
+ * Saves the planner's mission as a waypoint file.
+ *
+ * @param ctx the context
+ * @param now when
+ */
+function save(ctx: FlightContext, now = new Date()): void {
+  const { home } = ctx.vehicle.state.value
+  const at = home === null ? null : { lat: home.lat, lon: home.lon, alt: home.alt }
+  ctx.files.save(`mission-${now.toISOString().slice(0, 10)}.waypoints`, formatWaypoints(ctx.plan.plan.value.items, at))
+}
+
+/**
+ * The commands that bring a mission in and take it out.
+ *
+ * @returns the commands
+ */
+function transferCommands(): Command<FlightContext>[] {
+  return [
+    command('read', [linked, idle], { icon: 'download', weight: 60, run: read }),
+    command('write', [linked, idle, some, sound], {
+      icon: 'upload', weight: 65, dangerous: true, confirmation: writeQuestion, run: write,
+    }),
+    command('load', [], {
+      icon: 'folder', weight: 50,
+      run: async ctx => {
+        const text = await ctx.files.open(ACCEPT)
+        if (text !== null) {
+          load(ctx, text)
+        }
+      },
+    }),
+    command('save', [some], { icon: 'save', weight: 50, run: ctx => save(ctx) }),
+  ]
+}
+
+/**
+ * The commands that edit the mission.
+ *
+ * @returns the commands
+ */
+function editCommands(): Command<FlightContext>[] {
+  return [
+    command('add', [shown, room], { icon: 'plus', run: ctx => ctx.plan.add(WAYPOINT) }),
+    command('addOnMap', [shown, need(ctx => ctx.plan.adding.value || !ctx.plan.full.value, 'plan.reason.planFull')], {
+      icon: 'route',
+      run: ctx => {
+        ctx.plan.adding.value = !ctx.plan.adding.value
+      },
+    }),
+    command('duplicate', [shown, chosen, room], { run: ctx => ctx.plan.duplicate() }),
+    command('delete', [shown, chosen], { icon: 'trash', run: ctx => ctx.plan.remove() }),
+    command('moveUp', [shown, chosen, need(ctx => ctx.plan.canMove(-1), 'plan.reason.cannotMove')], {
+      icon: 'chevron-up', run: ctx => ctx.plan.move(-1),
+    }),
+    command('moveDown', [shown, chosen, need(ctx => ctx.plan.canMove(1), 'plan.reason.cannotMove')], {
+      icon: 'chevron-down', run: ctx => ctx.plan.move(1),
+    }),
+    command('clear', [shown, some], { run: ctx => ctx.plan.replace([], 'plan.edit.clear') }),
+    command('undo', [shown, need(ctx => ctx.plan.canUndo.value, 'plan.reason.nothingToUndo')], {
+      keys: [{ chord: 'Mod+Z', scope: PLAN_SCOPE }], run: ctx => ctx.plan.undo(),
+    }),
+    command('redo', [shown, need(ctx => ctx.plan.canRedo.value, 'plan.reason.nothingToRedo')], {
+      keys: [{ chord: 'Mod+Shift+Z', scope: PLAN_SCOPE }], run: ctx => ctx.plan.redo(),
+    }),
+  ]
+}
+
+/**
+ * The mission's commands.
+ *
+ * @returns the commands
+ */
+export function missionCommands(): Command<FlightContext>[] {
+  return [...transferCommands(), ...editCommands()]
+}

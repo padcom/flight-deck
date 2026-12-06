@@ -45,6 +45,7 @@ flight-deck/
 │  │                  camera/gimbal; the state model (MP's CurrentState); multi-vehicle routing.
 │  ├─ telemetry/      Coalescing and deltas (the reactive path) and the frame-buffer layout
 │  │                  (the frame path): writer for the backend, reader for the UI.
+│  ├─ mission/        a mission as it is edited: items, command fields, edits with undo, problems; waypoint files
 │  ├─ mav-commands/   MAV_CMD metadata for the planner (names, parameter labels, units, frames):
 │  │                  data the UI needs without depending on `vehicle`.
 │  ├─ param-metadata/ Parsing ArduPilot's apm.pdef.xml/json; types, ranges, enums, bitmasks.
