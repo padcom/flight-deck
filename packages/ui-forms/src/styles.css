@@ -1,0 +1,6 @@
+/*
+ * The parameter forms' styles: tokens only (the tokens and the kit's enum field come from '@flight-deck/design/styles.css',
+ * imported before this). An app imports this once (`import '@flight-deck/ui-forms/styles.css'`).
+ */
+@import './styles/forms.css';
+@import './styles/truth.css';

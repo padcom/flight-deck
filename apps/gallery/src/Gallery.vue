@@ -212,6 +212,8 @@
     <HudSample />
 
     <MapSample />
+
+    <FormsSample />
   </main>
 </template>
 
@@ -260,6 +262,7 @@ import {
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CommandSample from './samples/CommandSample.vue'
+import FormsSample from './samples/FormsSample.vue'
 import HudSample from './samples/HudSample.vue'
 import MapSample from './samples/MapSample.vue'
 

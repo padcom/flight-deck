@@ -114,11 +114,11 @@ export {
   sortRows,
 } from './lib/dataTable'
 
-export { type EnumOption, nameOf } from './lib/enumField'
+export { type EnumOption, moved, nameOf } from './lib/enumField'
 
 export { isPlainKey } from './lib/keys'
 
-export { type MenuItem } from './lib/menuKeys'
+export { type MenuItem, rowsPerPage } from './lib/menuKeys'
 
 export { type Point, belowLeftOf, placed } from './lib/contextPlace'
 

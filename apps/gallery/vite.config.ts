@@ -26,6 +26,7 @@ export default defineConfig({
         messagesIn('../../packages/ui-map/src/i18n/locales'),
         messagesIn('../../packages/ui-instruments/src/i18n/locales'),
         messagesIn('../../packages/ui-commands/src/i18n/locales'),
+        messagesIn('../../packages/ui-forms/src/i18n/locales'),
       ],
       runtimeOnly: true,
       compositionOnly: true,

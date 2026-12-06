@@ -1,0 +1,79 @@
+/*
+ * TruthValue.vue: a value with its state in words; stale and last heard are also hatched (the token --hatch). Tokens only.
+ */
+
+/* TruthValue: a value with its state in words; stale and last heard are also hatched. */
+.truth {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.truth.hatched {
+  background-image: var(--hatch);
+}
+
+.truth .head {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.truth .label {
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-label);
+}
+
+.truth .note {
+  font-size: var(--font-size-sm);
+  color: var(--color-warn);
+}
+
+.truth .value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-title);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.truth .help {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.truth.stale .value,
+.truth.last-heard .value,
+.truth.never .value {
+  color: var(--color-text-muted);
+}
+
+.truth.verified .value,
+.truth.verified .note {
+  color: var(--color-ok);
+}
+
+/* A reported value that is not good: the value in the status colour, and beside it an icon and a word (never colour alone). */
+.truth .status {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin-left: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.truth.warn .value {
+  color: var(--color-warn);
+}
+
+.truth.error .value {
+  color: var(--color-error);
+}

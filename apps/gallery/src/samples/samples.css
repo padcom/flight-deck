@@ -20,3 +20,8 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
+
+/* The forms sample: the form at the width of a settings panel. */
+.forms-sample-form {
+  max-width: 480px;
+}

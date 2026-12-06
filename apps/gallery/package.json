@@ -16,7 +16,9 @@
   "dependencies": {
     "@flight-deck/commands": "workspace:*",
     "@flight-deck/design": "workspace:*",
+    "@flight-deck/param-metadata": "workspace:*",
     "@flight-deck/ui-commands": "workspace:*",
+    "@flight-deck/ui-forms": "workspace:*",
     "@flight-deck/ui-instruments": "workspace:*",
     "@flight-deck/ui-map": "workspace:*",
     "vue": "3.5.47",

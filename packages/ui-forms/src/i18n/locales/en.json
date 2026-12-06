@@ -1,0 +1,54 @@
+{
+  "forms": {
+    "number": {
+      "empty": "Enter a number.",
+      "nan": "That is not a number.",
+      "low": "At least {limit}.",
+      "high": "At most {limit}."
+    },
+    "status": {
+      "unknown": "Not read from the vehicle yet.",
+      "vehicle": "The vehicle's value.",
+      "draft": "Modified: the vehicle has {vehicle}.",
+      "writing": "Writing to the vehicle…",
+      "verified": "Verified: the vehicle reads {value} back.",
+      "rejected": "Rejected: {reason}",
+      "conflict": "Changed on the vehicle: it has {vehicle}.",
+      "noReason": "the vehicle did not accept the value"
+    },
+    "conflict": {
+      "text": "The vehicle changed {name} to {vehicle} while you were editing it. Your draft is {draft}.",
+      "keep": "Keep my draft",
+      "take": "Use the vehicle's value"
+    },
+    "bits": {
+      "bit": "bit {bit}",
+      "count": "{count} bit: {names} | {count} bits: {names}",
+      "other": "other bits: {hex}",
+      "outOfRange": "The number is out of range for this parameter: correct it before choosing bits",
+      "help": "Type a number, or choose bits: Up and Down move, Page Up and Page Down by a page, Home and End always go to the first and the last bit (not the text's start and end), Space switches a bit, Enter keeps the value, Escape closes the list",
+      "on": "{name} on",
+      "off": "{name} off"
+    },
+    "truth": {
+      "never": "—",
+      "notReported": "not reported",
+      "staleNoAge": "stale",
+      "stale": "stale, {seconds} s old",
+      "lastHeard": "last heard",
+      "verified": "read back"
+    },
+    "metadata": {
+      "noParameters": "it describes no parameters",
+      "noParams": "it has no params",
+      "xml": "an XML file that is not ArduPilot's apm.pdef.xml",
+      "notJson": "not JSON",
+      "notMetadata": "not a parameter metadata file: expected ArduPilot's apm.pdef.xml or apm.pdef.json, or Flight Deck's own format",
+      "metadataVersion": "metadata version {version} (this app reads version 1)"
+    },
+    "warn": {
+      "values": "Not one of the usual values: {allowed}",
+      "range": "Outside the usual range {min}–{max}{units}"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made up for the tests, in the shape ArduPilot's Tools/autotest/param_metadata/xmlemit.py writes. ArduPilot's own files are
+     GPL and are never part of this (MIT) package: the app downloads them at run time. The names are ArduPilot's, the words are
+     not. -->
+<paramfile>
+  <vehicles>
+    <parameters name="ArduCopter">
+      <param humanName="Return altitude" name="ArduCopter:RTL_ALT" documentation="How high the vehicle climbs above home before it returns.&#10;0 keeps the current altitude." user="Standard">
+        <field name="Range">30 300000</field>
+        <field name="Increment">1</field>
+        <field name="Units">cm</field>
+        <field name="UnitText">centimeters</field>
+      </param>
+      <param humanName="Frame class" name="ArduCopter:FRAME_CLASS" documentation="The kind of frame &amp; its motor count." user="Standard">
+        <values>
+          <value code="0">Undefined</value>
+          <value code="1">Quad</value>
+          <value code="2">Hexa</value>
+          <value code="3">Octa</value>
+        </values>
+        <field name="RebootRequired">True</field>
+      </param>
+      <param humanName="Arming checks" name="ArduCopter:ARMING_CHECK" documentation="Which checks run before the vehicle arms." user="Standard">
+        <field name="Bitmask">0:All,1:Barometer,2:Compass,3:GPS lock</field>
+        <bitmask>
+          <bit code="0">All</bit>
+          <bit code="1">Barometer</bit>
+          <bit code="2">Compass</bit>
+          <bit code="3">GPS lock</bit>
+        </bitmask>
+      </param>
+      <param humanName="Angle maximum" name="ArduCopter:ANGLE_MAX" documentation="The steepest lean in the stabilised modes." user="Advanced">
+        <field name="Range">1000 8000</field>
+        <field name="Increment">10</field>
+        <field name="Units">cdeg</field>
+      </param>
+    </parameters>
+  </vehicles>
+  <libraries>
+    <parameters name="BATT_">
+      <param humanName="Battery capacity" name="BATT_CAPACITY" documentation="How much the full battery holds." user="Standard">
+        <field name="Increment">50</field>
+        <field name="Units">mAh</field>
+      </param>
+    </parameters>
+    <parameters name="STAT">
+      <param humanName="Total run time" name="STAT_RUNTIME" documentation="How long the board has run, in all." user="Standard">
+        <field name="ReadOnly">True</field>
+        <field name="Units">s</field>
+      </param>
+    </parameters>
+    <parameters name="SERVO">
+      <param humanName="Servo rate" name="SERVO_RATE" documentation="The update rate of the servo outputs." user="Advanced">
+        <field name="Range">25 400</field>
+        <field name="Units">Hz</field>
+      </param>
+      <param humanName="Not kept" name="RTL_ALT" documentation="A second group with a name already kept." />
+    </parameters>
+  </libraries>
+</paramfile>

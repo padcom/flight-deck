@@ -10,6 +10,7 @@ export default defineConfig({
       'packages/ui-map/vite.config.ts',
       'packages/ui-instruments/vite.config.ts',
       'packages/ui-commands/vite.config.ts',
+      'packages/ui-forms/vite.config.ts',
       {
         test: {
           name: 'node',
@@ -20,6 +21,7 @@ export default defineConfig({
             'apps/gallery/**',
             'packages/design/**',
             'packages/ui-commands/**',
+            'packages/ui-forms/**',
             'packages/ui-map/**',
             'packages/ui-instruments/**',
             'e2e/**',

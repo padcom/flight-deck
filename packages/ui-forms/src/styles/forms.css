@@ -1,0 +1,222 @@
+/*
+ * The parameter forms (BitField, PanelForm, NumberField, ParamField, FieldStatusLine): tokens only. The enum field they build on
+ * (.enum-field, its input, list and options) is the design kit's (forms.css there); only what these add is here.
+ */
+
+/* BitField: the number, with what it means in a few words at its right, over a list of boxes. */
+.enum-field .bit-input {
+  padding-right: 55%;
+  font-family: var(--font-mono);
+}
+
+.enum-field .bit-summary {
+  position: absolute;
+  top: 50%;
+  right: 34px;
+  max-width: 50%;
+  overflow: hidden;
+  font-size: var(--font-size-value-sm);
+  color: var(--color-text-muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.enum-field .bit-option .box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.enum-field .bit-option .box svg {
+  width: 14px;
+  height: 14px;
+}
+
+.enum-field .bit-option[aria-selected="true"] .box {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.enum-field .bit-option .num {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* PanelForm: rows one under the other. */
+.panel-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--color-text);
+}
+
+.panel-form .form-note {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.panel-form .form-warn {
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+  font-weight: 500;
+  color: var(--color-warn);
+  background: var(--color-warn-soft);
+  border-radius: var(--radius-md);
+}
+
+.panel-form .form-info {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panel-form .form-info .value,
+.panel-form .form-slider .value {
+  font-family: var(--font-mono);
+  color: var(--color-text);
+}
+
+.panel-form .form-info .value {
+  font-size: var(--font-size-value-sm);
+  text-align: right;
+}
+
+.panel-form .form-slider {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.panel-form .form-slider .line {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+.panel-form .form-slider .value {
+  font-size: var(--font-size-value);
+}
+
+.panel-form .form-slider input {
+  min-height: 38px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.panel-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+/* A parameter row: its label, with the parameter's name after it, small and in the mono face. */
+.panel-form .form-param-name {
+  margin-left: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.panel-form .form-button {
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  font-weight: 600;
+}
+
+/* A numeric parameter field: the value, its unit after it, and the reason it is not a value under it. */
+.number-field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.number-field .unit {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.number-field .reason {
+  flex-basis: 100%;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}
+
+/* A field bound to a parameter: the control, what it says of itself in words, and a conflict that needs an answer. */
+.param-field {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+/* What a field says of its parameter (components/fields/FieldStatusLine.vue), under a ParamField or a Tune slider. */
+.field-status {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.field-status .status {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.field-status.compact,
+.field-status.compact .status {
+  min-width: 0;
+}
+
+.field-status.compact .status span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field-status .status.verified {
+  color: var(--color-ok);
+}
+
+.field-status .status.rejected,
+.field-status .status.conflict {
+  color: var(--color-warn);
+}
+
+.field-status .conflict-box {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-warn-soft);
+  border: 1px solid var(--color-warn);
+  border-radius: var(--radius-md);
+}
+
+.field-status .conflict-box p {
+  margin: 0;
+}
+
+.field-status .conflict-box .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

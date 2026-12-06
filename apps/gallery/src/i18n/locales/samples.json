@@ -17,6 +17,12 @@
       "osm": "OpenStreetMap",
       "enabled": "Map tiles on",
       "note": "A vehicle flies a circle round home. Drag, use the arrow keys, the wheel or the buttons; follow and centre bring the vehicle back."
+    },
+    "forms": {
+      "title": "Parameter forms (ui-forms)",
+      "note": "Made-up parameters with metadata: a number with a range and a unit, a choice, a bitmask and one the vehicle sets itself. Change a field to make a draft; Write sends the drafts to a pretend vehicle, which reads them back.",
+      "head": "Failsafe and arming",
+      "write": "Write"
     }
   }
 }

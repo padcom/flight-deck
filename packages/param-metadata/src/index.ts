@@ -1,0 +1,94 @@
+// @flight-deck/param-metadata: ArduPilot's parameter metadata as typed values, and the rules of a parameter's value, from Drone
+// Configurator (MIT). Pure: no DOM, no Node, no dependency (the XML is read by xml.ts). Nothing here is in words: problems and
+// warnings are codes, which the interface puts in words (@flight-deck/ui-forms has the English).
+
+// Reading the metadata: ArduPilot's apm.pdef.xml and apm.pdef.json, and our own JSON format.
+export {
+  type Loose,
+  METADATA_FORMAT,
+  type MetaWarning,
+  type Metadata,
+  type MetadataProblem,
+  type ParamMeta,
+  type RangeWarning,
+  type ValuesWarning,
+  type VersionProblem,
+  checkMeta,
+  compact,
+  descriptions,
+  flagOf,
+  isMetadata,
+  numberOf,
+  parseMetadata,
+  userOf,
+  withGroup,
+} from './metadata'
+
+export { isPdefXml, parsePdefXml } from './metadataXml'
+
+export { type XmlElement, childrenNamed, parseXml } from './xml'
+
+// What a field is made of: its control, its options, whole numbers or not.
+export { type ControlKind, type EnumOption, controlOf, enumOptions, isWholeType } from './fields'
+
+// Units: the stored unit and the one a person reads.
+export { type UnitView, shownText, toDisplay, toStored, viewOf } from './units'
+
+// Bitmasks.
+export {
+  type BitOption,
+  bitOptions,
+  bitsOf,
+  fitsType,
+  hexOf,
+  isSet,
+  namesLine,
+  setOptions,
+  unknownBits,
+  valueOfBits,
+  widthOf,
+  withBit,
+} from './bitmask'
+
+// A number field's rules: parse, show, step, clamp, round to what the vehicle holds.
+export {
+  type NumberSpec,
+  type Parsed as ParsedNumber,
+  type Problem as NumberProblem,
+  clamped,
+  parseNumber,
+  showStored,
+  stepped,
+} from './numberField'
+
+// A value as the vehicle holds it, and as text.
+export { type ValueType, canonParam, canonical, fieldText, plainNumber, showNumber, typedValue } from './paramValue'
+
+// What a field bound to a parameter says of it: the vehicle's value, a draft, a write, a conflict.
+export {
+  type FieldFacts,
+  type FieldStatus,
+  type KeepOrTake,
+  type WriteState,
+  settled,
+  shownValue,
+  statusOf,
+} from './fieldState'
+
+// The natural order of names, and searching the parameters.
+export { type Named, compareNames, sortedByName, withInPlace } from './naturalOrder'
+
+export {
+  CLOSE_BELOW,
+  NO_WORDS,
+  type Piece,
+  type Reason as SearchReason,
+  type SearchHit,
+  type SearchIndex,
+  buildIndex,
+  highlight,
+  indexFor,
+  search,
+  tokensOf,
+  withinOneEdit,
+} from './paramSearch'
