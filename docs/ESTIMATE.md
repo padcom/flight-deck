@@ -27,6 +27,7 @@ is actually in the repository" on.
 | 12 | **No testing screen.** MP's Ctrl+F "temp" form (~60 tool buttons) is replaced by commands in the command palette, available on every screen | `ELECTRON-UI.md` |
 | 13 | **Palette order:** recently used commands first (persistent LRU, 20, parameters included), then the rest by a fixed popularity weight, then parameters, which open the Full parameter list on the picked one | `ELECTRON-UI.md` |
 | 14 | **Command-driven:** everything the user can do, navigation included, is a command run through `invoke`; any command can have a key binding, configurable in Settings. Commands that need user input come in pairs: the command with arguments, and an `.ask` command whose dialog (generated from the argument schema) runs it | `ELECTRON-UI.md` |
+| 15–22 | Scope: graph expressions built; video and multi-vehicle later; spoken alerts, HIL, legacy flashing, thumbnails, Dowding/Dronelogbook, MAVFTP drive and the extension API dropped; an AT7456E OSD editor; Copter first; testing-screen triage accepted; Lua scripting later | "Scope decisions (formerly open)" below |
 
 Follows from the target and the decisions: no Android/iOS (Xamarin) build, no ResEdit (translation editor), no theme
 editor.
@@ -34,44 +35,48 @@ editor.
 ### The estimate (person-weeks, senior developer, tests included)
 
 This is itemised for the Electron route with all decisions applied, rather than derived from the coarse figures
-further down. Two things moved it:
+further down. What moved it:
 - **Itemising** showed more UI work than the coarse figure did. Much of what Drone Configurator has is partial (its
   parity matrix), so it's a head start rather than finished screens: ~150–240 pw for a GPL port.
-- **The clean room** (decision 11) adds about 10–12 % on top of that. Behaviour that a port would have read from MP's
-  code is worked out from the MAVLink specification, ArduPilot's documentation and SITL. Screen specs are written by
-  hand instead of extracted. It's less than the 20–30 % first guessed, because much of the work was spec-based anyway
-  (MAVLink, log formats, vendor protocols), and pikoc-mavlink and Drone Configurator are clean already.
+- **The clean room** (decision 11) adds about 10–12 %. Behaviour that a port would have read from MP's code is worked
+  out from the MAVLink specification, ArduPilot's documentation and SITL. Screen specs are written by hand instead of
+  extracted. It's less than the 20–30 % first guessed, because much of the work was spec-based anyway (MAVLink, log
+  formats, vendor protocols), and pikoc-mavlink and Drone Configurator are clean already.
+- **The command layer** (decision 14) adds 2–4 pw.
+- **The scope decisions** (15–22) take out about 13–20 pw: video and multi-vehicle move to later releases; spoken
+  alerts, HIL, legacy flashing, thumbnails, third-party service clients and the extension API are dropped; the OSD
+  editor is added.
 
-**The total is ~170–275 pw** (decision 14's command layer included).
+**Parity release (all vehicle types, one vehicle at a time): ~160–255 pw.** Later releases (video, multi-vehicle, Lua
+scripting): ~12–22 pw more.
 
-**A. Platform (9–15)**
+**A. Platform (5–7)**
 
 | Work | pw |
 |---|---|
 | electron-builder installers, signing and notarisation, auto-update, six targets | 2–3 |
 | Native modules (`serialport`, `better-sqlite3`) prebuilt per target and Electron version | 2–3 |
-| Video: GStreamer/FFmpeg in the backend, WebCodecs in the HUD, recording | 4–7 |
-| BLE, spoken alerts | 1–2 |
+| BLE | 1 |
 
-**B. Backend, `node` and `pure` packages (59–99)**
+**B. Backend, `node` and `pure` packages (54–91)**
 
 | Work | pw |
 |---|---|
 | Translate pikoc-mavlink and Drone Configurator's backend to TypeScript (`mavlink`, `vehicle` operations, `sim`, tiles, storage) | 3–6 |
 | Transports: serial, UDP, TCP, NTRIP, WebSocket, BLE; auto-connect and baud probing | 2–3 |
-| Vehicle session gaps: several vehicles and links, routing and forwarding, fence/rally, camera/gimbal | 5–9 |
+| Vehicle session gaps: routing and forwarding, fence/rally, camera/gimbal; the session model per vehicle, so several vehicles can come later | 4–7 |
 | Vehicle state model (the telemetry MP shows, derived values worked out from ArduPilot's docs) | 4–7 |
 | Telemetry: coalescing for the reactive path, the frame buffer for the frame path | 1–2 |
 | Logs: DataFlash/BIN, tlog, ULog from the format docs; KML and MATLAB export; log analysis | 6–9 |
-| Graph expressions for the log browser (replaces IronPython; see open decision 1) | 1–3 |
+| Graph expressions for the log browser: our own safe expression language with helpers (decision 15) | 1–3 |
 | Geo: projections, geoid, terrain, polygons and clipping, splines | 5–8 |
 | Survey/grid tools (our own footprint and grid algorithms); DXF/KML/SHP import | 5–9 |
 | GPS injection from the vendor manuals: RTCM3, u-blox, Septentrio, NTRIP, moving base | 4–6 |
 | DroneCAN: our own DSDL generator, nodes, params, firmware update, file server, SLCAN | 7–10 |
-| Firmware: manifest, download, bootloader upload (PX4 protocol, BSD-3), CubeID/secure boot | 4–7 |
-| SITL download and launch per OS; swarm | 3–5 |
-| Other services: ADS-B, CoT, NMEA out, HTTP/KML server, mDNS, follow-me, antenna tracker, SiK radio, Remote ID | 7–11 |
-| Settings and storage; extension model (instead of MP's C# plugins, see open decision 5) | 2–4 |
+| Firmware: manifest, download, bootloader upload (PX4 protocol, BSD-3), CubeID/secure boot. No AVR/APM2 | 3–6 |
+| SITL download and launch per OS (no HIL, no swarm) | 2–3 |
+| Other services: ADS-B, CoT, NMEA out, HTTP/KML server, mDNS, follow-me, antenna tracker, SiK radio, Remote ID | 6–10 |
+| Settings and storage | 1–2 |
 
 **C. User interface, `dom` packages and `apps/ui` (66–105)**
 
@@ -81,13 +86,14 @@ further down. Two things moved it:
 | Command layer: arguments and argument-bound bindings, the catalogue (several hundred commands with preconditions and weights), `CommandButton`, the lint rules, the invoke trace, `.ask` dialogs generated from argument schemas, Settings › Keyboard shortcuts with conflicts and scopes. Drone Configurator has the registry, palette and keymap | 2–4 |
 | App shell: routes in MP's order, docking, floating windows, resizable remembered panes | 3–5 |
 | `ui-map`: Drone Configurator's engine plus mission editing, fence, rally, ADS-B, survey polygons, KML overlays, offline prefetch, providers | 6–9 |
-| `ui-instruments`: HUD to MP's elements with the video underlay; gauges, HSI | 3–5 |
+| `ui-instruments`: HUD to MP's elements (with room for a video layer later); gauges, HSI | 3–4 |
 | `ui-charts`: live graphs and the log browser | 4–6 |
 | Screen specs written from ArduPilot's documentation, and `ui-forms` (`ParamForm`) | 4–7 |
-| Flight Data: Quick, Actions, Gauges, Status, Servo, Messages, tlog playback, DataFlash logs, payload | 6–9 |
+| Flight Data: Quick, Actions, Gauges, Status, Servo, Messages, tlog playback, DataFlash logs, payload | 5–8 |
 | Flight Planner: waypoint grid per `MAV_CMD`, map editing, fence/rally, terrain frames, elevation profile, import/export, polygon and survey tools | 8–12 |
 | Setup/Config, ~20 parameter pages as descriptors | 2–4 |
 | Setup/Config, the other ~45 pages, calibration flows included | 17–27 |
+| OSD editor for the AT7456E: ArduPilot's OSD screens laid out by drag and drop on a PAL/NTSC preview, with font choice (decision 17) | 1–2 |
 | Tools: MAVLink inspector, FTP browser, DroneCAN UI, raw sensors, FFT, 3D view, preflight checklist, connection stats, EKF/vibration, gimbal control, log download | 8–11 |
 | Accessibility pass: keyboard reach, focus, labels | 1–2 |
 
@@ -96,7 +102,7 @@ further down. Two things moved it:
 | Work | pw |
 |---|---|
 | CI on three OSes: Playwright on Electron against the simulator, SITL harness and suites, the dependency rules | 4–6 |
-| Hardware validation: flight controllers, radios, CAN, RTK, gimbals (quirks rediscovered, not read from MP) | 6–9 |
+| Hardware validation: flight controllers, radios, CAN, RTK, gimbals, OSD (quirks rediscovered, not read from MP) | 6–9 |
 | Release process: six packages smoke-tested, update channel | 1–2 |
 | Clean-room process: provenance in PRs, dependency licence checks, third-party notices, legal review | 1–2 |
 
@@ -104,29 +110,50 @@ further down. Two things moved it:
 
 | | pw |
 |---|---|
-| A. Platform | 9–15 |
-| B. Backend | 59–99 |
+| A. Platform | 5–7 |
+| B. Backend | 54–91 |
 | C. User interface | 66–105 |
 | D. Verification and release | 12–19 |
-| Subtotal | 146–238 |
-| Stabilisation (15 %) | 22–36 |
-| **Total** | **~170–275 (about 3.4–5.3 person-years)** |
+| Subtotal | 137–222 |
+| Stabilisation (15 %) | 21–33 |
+| **Total, parity release** | **~160–255 (about 3.2–5 person-years)** |
 
-**Calendar:** at Drone Configurator's pace (one AI-assisted maintainer, the same frontend stack) roughly **7–10 months**
-to broad parity. That's an extrapolation from 30 days of one project, not a measurement. The tail (hardware
-validation, the last setup pages) is where it slips.
+**Calendar:** at Drone Configurator's pace (one AI-assisted maintainer, the same frontend stack) roughly **6–9 months**
+to the parity release. The **first usable release is Copter only** (decision 20) and comes roughly a third earlier,
+at about **4–6 months**; Plane, Rover, Sub, Heli and Tracker follow. That's an extrapolation from 30 days of one
+project, not a measurement. The tail (hardware validation, the last setup pages) is where it slips.
 
-### Open decisions that change the number
+**Later releases (after parity)**
 
-Decided since the first version of this list: licence and clean room (decision 11).
+| Work | pw |
+|---|---|
+| Video under the HUD: GStreamer/FFmpeg in the backend, WebCodecs in the HUD, recording (decision 16) | 4–7, plus 0–1 in the HUD |
+| Several vehicles at once: vehicle switcher, per-vehicle map markers, swarm tools and SITL swarm (decision 21) | 4–7 |
+| Lua scripting of the application (decision 22) | 3–5 |
+| Stabilisation (15 %) | 2–3 |
+| **Total** | **~12–22** |
+
+Lua scripting: scripts run in a sandboxed process with an MIT Lua engine (for example wasmoon, Lua compiled to
+WebAssembly), and their API is the command layer: they `invoke` commands and read the same state the UI reads, so
+whatever a user can do, a script can do, and nothing more. A script manager (list, run, stop, output) and an editor
+come with it. ArduPilot's own onboard Lua scripts are a separate thing (files uploaded to the vehicle, covered by the
+FTP browser).
+
+### Scope decisions (formerly open)
+
+None at the moment. Decided on 2026-12-06: licence and clean room (decision 11), then decisions 15–22 below, which
+answered the rest of the list.
 
 | # | Decision | Effect |
 |---|---|---|
-| 1 | **Custom graph expressions** in the log browser: build a small evaluator, or keep only predefined graphs | −1 to −3 pw if dropped |
-| 2 | **Further scope cuts** (each pending): video in the HUD (Drone Configurator left it out), spoken alerts, X-Plane/RealFlight HIL, legacy APM2/Arduino flashing, MinimOSD configurator, Dowding/Dronelogbook clients, MAVFTP as a drive (Dokan), tlog thumbnails | Up to about −10 to −16 pw if all go (video alone 4–7 plus its HUD work) |
-| 3 | **Vehicle types for the first release.** All (Copter, Plane, Rover, Sub, Heli, Tracker) or Copter first, as Drone Configurator did | Doesn't change the total. Copter first brings the first usable release forward by roughly a third |
-| 4 | **Multi-vehicle** (MP's swarm, several links at once) in the first release or later | Moves 4–7 pw (session work, swarm UI) to a later release |
-| 5 | **Extensions:** none at first, or a defined extension API (MP's C# plugins can't load either way) | 1–2 pw for a minimal API; more if third-party UI panels are wanted |
+| 15 | **Custom graph expressions:** built (our own safe expression language) | 1–3 pw, kept |
+| 16 | **Video in the HUD:** a later release; the HUD leaves room for it | 4–7 pw moved out |
+| 17 | **Legacy hardware:** AVR/APM2 flashing and tlog thumbnails dropped. The MinimOSD configurator is replaced by an **OSD editor for the AT7456E**, the analog OSD chip on current flight controllers (ArduPilot's onboard OSD). Analog only, no HD (MSP DisplayPort) | −1 pw, +1–2 pw |
+| 18 | **Dropped:** spoken alerts, X-Plane/RealFlight HIL, Dowding and Dronelogbook clients, MAVFTP as a drive (the in-app FTP browser stays) | about −3 to −5 pw |
+| 19 | **Testing-screen tools:** the triage in `ELECTRON-UI.md` accepted | no change |
+| 20 | **Copter first:** the first usable release supports Copter; the other vehicle types follow, up to parity | total unchanged, first release ~⅓ earlier |
+| 21 | **Multi-vehicle:** a later release. The UI handles one vehicle; the backend's session model is per vehicle | 4–7 pw moved out |
+| 22 | **No extension API.** MP's C# plugins have no counterpart. A later release adds **Lua scripting of the application**, built on the command layer | −1 to −2 pw now, 3–5 later |
 
 ## The original Pikoc estimate
 

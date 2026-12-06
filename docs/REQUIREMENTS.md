@@ -1,7 +1,7 @@
 # Requirements
 
 The requirements for the Mission Planner rewrite, as decided so far (2026-12-06). Each one is short and checkable; the
-reasoning and the details are in the document named after it. The decision numbers (D1–D14) are those in
+reasoning and the details are in the document named after it. The decision numbers (D1–D22) are those in
 `ESTIMATE.md`, "Decisions so far". When a decision changes, change it here and there.
 
 ## Product and platforms
@@ -11,8 +11,14 @@ reasoning and the details are in the document named after it. The decision numbe
 - **R3. Repository:** this repository, as a pnpm monorepo of thin apps and packages, each package declaring its
   environment (`pure`, `node`, `dom`); the UI never talks MAVLink directly (D1, D4). `MONOREPO.md`
 - **R4. Scope:** Mission Planner's capabilities on these platforms: flight data, flight planning, setup, configuration,
-  simulation, logs and tools. Not included: Android/iOS, Python scripting (the Scripts tab and its API), translations
-  and their editor, a theme editor, Mission Planner's C# plugins (D7). `ESTIMATE.md`
+  simulation (SITL), logs and tools. Not included: Android/iOS, Python scripting (the Scripts tab and its API),
+  translations and their editor, a theme editor, Mission Planner's C# plugins and any extension API, spoken alerts,
+  X-Plane/RealFlight HIL, AVR/APM2 flashing, tlog thumbnails, Dowding and Dronelogbook clients, MAVFTP mounted as a
+  drive (D7, D17, D18, D22). `ESTIMATE.md`
+- **R4a. Releases:** the first usable release supports **Copter**; the parity release adds Plane, Rover, Sub, Heli and
+  Tracker (D20). After parity: video under the HUD (D16), several vehicles at once with swarm tools (D21), and Lua
+  scripting of the application (D22). The UI handles one vehicle until then; the backend's session model is per
+  vehicle from the start.
 - **R5. Organisation:** a Mission Planner user finds each capability where they expect it (fly, plan, set up,
   configure, simulate). Layouts, look and wording are this project's own, not Mission Planner's (D6, D11).
 
@@ -53,7 +59,7 @@ All in `ELECTRON-UI.md`, "Commands" and the palette sections.
   again on OK. A dangerous command is confirmed once: the dialog's OK is the confirmation.
 - **R20. Trace:** every `invoke` is logged with its arguments and result.
 - **R21. No testing screen:** Mission Planner's Ctrl+F "temp" screen is replaced by commands. Which of its tools are
-  kept, moved to a screen or dropped is triaged in `ELECTRON-UI.md` (D12).
+  kept, moved to a screen or dropped is triaged in `ELECTRON-UI.md` (D12, accepted as D19).
 
 ## Command palette
 
@@ -79,6 +85,17 @@ All in `ELECTRON-UI.md`, "Commands" and the palette sections.
   unmodified key.
 - **R32. Dangerous commands** can only be bound to a key with a modifier, and still confirm.
 
+## Features with specific requirements
+
+- **R35. Log graph expressions:** the log browser accepts user-written expressions over log fields, in our own safe
+  expression language with helpers (math, units, wind, distance); no Python (D15).
+- **R36. OSD editor** for ArduPilot's onboard analog OSD on the **AT7456E**: the OSD screens laid out by drag and drop
+  on a PAL/NTSC preview, with the font choice, writing ArduPilot's OSD parameters. Analog only (D17).
+- **R37. Files on the vehicle** through an in-app MAVLink FTP browser (browse, upload, download, delete); no drive
+  mount (D18).
+- **R38. Lua scripting (later release):** scripts run sandboxed in their own process and use the command layer only:
+  they invoke commands and read the state the UI reads. A script manager and editor come with it (D22).
+
 ## Behaviour with the vehicle
 
 - **R33. Writes are verified:** every write to the vehicle is read back; the UI shows pending, confirmed, changed by the
@@ -87,6 +104,4 @@ All in `ELECTRON-UI.md`, "Commands" and the palette sections.
 
 ## Still open
 
-From `ESTIMATE.md`, "Open decisions": custom graph expressions in the log browser, further scope cuts (video, speech,
-HIL, legacy flashing and others), vehicle types for the first release, multi-vehicle in the first release, an
-extension API. Also open: the triage of the testing-screen tools (R21).
+Nothing at the moment. The former open decisions were settled on 2026-12-06 (D15–D22 in `ESTIMATE.md`).

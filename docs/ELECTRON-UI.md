@@ -192,13 +192,13 @@ button) shows only the commands whose preconditions hold, and says why the other
 need input open a small dialog or a docked panel; destructive or vehicle-affecting ones use the kit's safety
 confirmations.
 
-Triage (open; under the clean-room rule this is our own list of capabilities, written from ArduPilot's documentation,
+Triage (accepted 2026-12-06; under the clean-room rule this is our own list of capabilities, written from ArduPilot's documentation,
 not MP's captions):
 - **Keep as commands:** force accel/compass calibration, reboot, safety-switch toggle, bootloader update, message
   intervals, signing setup, QNH/baro height, parameter restore, GPS passthrough, NMEA/MAVLink forwarding, follow-me,
   log sorting, splitting and anonymising, map-cache clearing.
 - **Commands that open a real screen** where one exists anyway: MAVLink inspector and FFT (Tools), swarm
-  (multi-vehicle), log tools (Logs), custom imagery and offline maps (map layers).
+  (multi-vehicle, a later release), log tools (Logs), custom imagery and offline maps (map layers).
 - **Drop:** developer tests and diagnostics (struct speed test, thread dump, lock-up simulation, packet-byte parser,
   parameter-metadata generation, firmware ripping, driver cleanup), and anything tied to dropped scope (Python,
   translations and their editor, legacy flashing).
