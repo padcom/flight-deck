@@ -358,3 +358,78 @@ not a measurement.
   pikoc-gamepad, and the point of proving Pikoc.
 - **Licences** are no obstacle: the crates above are MIT/Apache-2.0 (GPL-compatible), `gdal`/`proj` bind MIT C libraries,
   GStreamer is LGPL, and Slint has a GPLv3 option.
+
+## Alternative: Go with a Fyne or Gio UI
+
+Added 2026-12-06 after the question "how about Go with a Fyne or Gio based UI?". This section is from general knowledge
+of the Go ecosystem; nothing here was checked against code in this workspace. Check the libraries' current state and
+their Windows arm64 support before deciding.
+
+### The language
+
+- **C# to Go sits between Java and Rust.** Goroutines with shared memory and mutexes fit MP's threaded design almost as
+  well as Java does, and there's no ownership redesign. But Go has no classes or inheritance (MP's controls and the
+  MAVLink interface use it), no exceptions (every `throw`/`catch` becomes error returns), and no events (they become
+  callbacks or channels). So it's a careful translation, not a mechanical one.
+- **cgo is the platform cost.** Fyne needs cgo on every OS (GLFW/OpenGL), and Gio needs it on Linux and macOS. Video,
+  PROJ and GDAL bindings need it too. Pure-Go cross-compilation is then gone: each of the six targets needs its own C
+  toolchain (llvm-mingw for Windows arm64) or its own CI runner.
+
+### The libraries
+
+| MP uses | Go | Notes |
+|---|---|---|
+| MAVLink | `bluenviron/gomavlib` | Dialects plus endpoints (serial, UDP, TCP) and routing. Params, missions, FTP and logs are written on top |
+| Serial | `go.bug.st/serial` | |
+| Video | `bluenviron/gortsplib` (pure-Go RTSP) plus FFmpeg through cgo for decoding, or `go-gst` | |
+| Joystick | GLFW's joystick API (Fyne already links GLFW) or SDL bindings | |
+| BLE | `tinygo-org/bluetooth` | Windows, macOS, Linux |
+| IronPython scripting | **No good embedding.** Run CPython as a separate process, or use Lua/Starlark instead | The weakest scripting story of all options |
+| Speech | Call the OS's TTS | |
+| Projections, GeoTIFF, KML, shapefiles, polygons | `go-proj`, `godal` (cgo), `orb`/`go-geom`, `go-kml`, `go-shp`, a Clipper port | |
+| Charts | `gonum/plot` renders images; few live chart widgets | Weak for the log browser and live graphs |
+| Maps | Fyne: a basic OSM widget in `fyne-x`. Gio: nothing maintained | Mostly our own work in both |
+| DroneCAN | Retarget MP's DSDL generator to emit Go | |
+
+### Fyne or Gio?
+
+| | Fyne | Gio |
+|---|---|---|
+| Model | Retained widgets (Material-like) | Immediate mode, GPU renderer |
+| Ready widgets | More: forms, tables, trees, dialogs. Good for the 65 setup panels | Few: you build your own kit first |
+| High-rate telemetry, HUD, map | Weak: frequent refreshes of many widgets cost; custom drawing means custom renderers | Strong: redraws per frame, like egui/ImGui |
+| Text | No complex shaping or RTL | HarfBuzz-grade shaping (`go-text`) with bidi, so Arabic works |
+| Docking, accessibility | None | None |
+| Stability | 2.x, stable API | Pre-1.0; the API still changes |
+
+**For Mission Planner I'd pick Gio.** The hardest parts of the app are the HUD, the map, the planner's editing and
+high-rate telemetry, which is where immediate mode wins. It's also the only native option here with proper text
+shaping. Fyne would make the form screens faster to build, then fight the app on everything that moves.
+
+### Effort (person-weeks), same scope as the baseline
+
+| Area | Pikoc Desktop | Java + NetBeans | Rust + egui | Go + Fyne | Go + Gio |
+|---|---|---|---|---|---|
+| A. Platform prerequisites | 31–48 | 12–20 | 10–16 | 10–16 | 10–16 |
+| B. Backend | 80–124 | 55–85 | 70–105 | 60–95 | 60–95 |
+| C. User interface | 78–118 | 55–85 | 70–105 | 75–115 | 80–120 |
+| D. CI, hardware validation, packaging | 14–23 | 12–20 | 12–20 | 12–20 | 12–20 |
+| Stabilisation (15 %) | 30–47 | 20–32 | 24–37 | 24–37 | 24–38 |
+| **Total** | **~235–360** | **~155–240** | **~185–285** | **~180–285** | **~185–290** |
+
+How the Go rows were reasoned:
+- **A** is like Rust's: mature toolchain, but cgo per target.
+- **B is cheaper than Rust's**: easier translation, and gomavlib already does endpoints and routing.
+- **C is dearer than egui's**: thinner widget and chart ecosystem, maps from scratch, no docking. Gio also needs its
+  own component kit; Fyne needs custom renderers for HUD and map.
+
+At Drone Configurator's pace, I'd guess **7–12 months** for one AI-assisted maintainer, the same as Rust. That's a rough
+extrapolation, not a measurement.
+
+### Go compared with the others
+
+- **Against Rust + egui:** about the same total. Go's backend is easier and Rust's UI ecosystem is richer. Go also has
+  no answer for Python scripting, and cgo makes its cross-builds harder than Rust's.
+- **Against Java:** Java is still cheaper, mainly because WinForms converts to Swing and the NetBeans Platform gives
+  docking, options, wizards and property sheets that Go has to build.
+- **Licences:** the Go libraries above are MIT, BSD or Apache-2.0, all GPL-compatible.
