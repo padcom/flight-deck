@@ -777,3 +777,18 @@ Their scripts don't carry over. The supported route is **outside the app**: the 
 output, already in scope as "Forward MAVLink to other programs"), and users script with pymavlink, MAVProxy modules or
 MAVSDK against that. It's more robust than in-process scripting, and it works whichever platform is chosen. Document it
 with ports of the most useful example scripts (takeoff, RC override, parameter changes).
+
+## Scope decisions for the Electron route: one theme, English only
+
+Decided 2026-12-06:
+- **Drone Configurator's dark theme is the only theme** (no high-contrast, no light).
+- **English only** (no translations, no RTL).
+
+What this removes from the Electron estimate:
+- converting the 1,260 `.resx` files to catalogs in ~17 languages;
+- keeping every string translated as screens change (Drone Configurator's "every key in every language" rule);
+- the RTL pass and its gallery checks;
+- the second token set and its screenshots.
+
+That's about **3–6 pw** before stabilisation. **Electron: ~143–233 → ~140–226 pw.** For the other options the saving
+is similar in size (translations and RTL were part of every UI estimate). The ranking doesn't change.

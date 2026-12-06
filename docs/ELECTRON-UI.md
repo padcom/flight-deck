@@ -12,7 +12,7 @@ framework.
 | Dense forms: 65 setup/config panels, ~420 parameter-bound fields in the tuning pages alone | `GCSViews/ConfigurationView` | Hand-writing each form |
 | Big tables: 1,000+ parameters, 700-item missions with per-command columns | Full Parameter List, the Flight Planner grid | Non-virtualised tables |
 | Docking, a second monitor | MP users undock the HUD or map today with workarounds | A single fixed layout |
-| 17 languages, RTL (Arabic) | 1,260 `.resx` files | Hard-coded text |
+| English only (decided 2026-12-06: no translations, no RTL) | MP ships 1,260 `.resx` files; only the neutral English ones are read | Nothing: strings go through one `en` vue-i18n catalog, as in Drone Configurator |
 | Safety: arming, motor tests, writes to an armed vehicle | | Fire-and-forget commands |
 
 ## The framework: Vue 3
@@ -117,9 +117,8 @@ As in the NetBeans plan: keep MP's **information architecture**, not its pixels.
 - **Parameter pages as descriptors.** The ~20 mainly-parameter panels become descriptors (sections, parameters,
   overrides) rendered by one `ParamForm` component. It gets ranges, units, enumerations and bitmasks from ArduPilot's
   metadata, which Drone Configurator already downloads and caches.
-- **Translations:** `.resx` becomes vue-i18n JSON per language with one conversion script. Keys come from the spec, so
-  every string has a home. `dir="rtl"` and CSS logical properties make Arabic work; the custom-drawn instruments flip
-  only where it makes sense (the HUD doesn't).
+- **Text:** English only (decided 2026-12-06). The spec's English labels become keys in one `en` catalog. No other
+  languages and no RTL.
 
 ### Testing
 
@@ -134,9 +133,8 @@ As in the NetBeans plan: keep MP's **information architecture**, not its pixels.
 
 Drone Configurator has rules that suit a configurator. Some don't suit a full ground station:
 
-1. **One dark theme only** (its CLAUDE.md rules out light and high-contrast themes). MP is used outdoors: a
-   **sunlight-readable high-contrast theme** is a safety feature for a GCS, and MP ships one. Recommend allowing it in
-   Mission Planner, as a token set rather than a second design.
+1. **One dark theme only.** Decided 2026-12-06: kept. Mission Planner has exactly Drone Configurator's theme, with no
+   high-contrast or light theme.
 2. **One control height, no density option.** The Planner grid and the parameter table may need a compact density.
 3. **The clean-room rule.** Drone Configurator's code may come here (MIT into GPL-3.0). Nothing written here, after
    reading MP's source, may go back. Keep the two repositories, and ideally the people or sessions working in them,
@@ -148,6 +146,6 @@ Drone Configurator has rules that suit a configurator. Some don't suit a full gr
    in it unchanged.
 2. The telemetry frame path and the multi-vehicle store, with their budgets.
 3. Docking (dockview), floating windows, and the screen routes in MP's order.
-4. Screen-spec extractor, `ParamForm`, i18n conversion; then the Config/Setup pages in bulk.
+4. Screen-spec extractor, `ParamForm`; then the Config/Setup pages in bulk.
 5. Flight Data and Flight Planner to parity; log browser (uPlot); 3D view.
-6. High-contrast theme, compact density, RTL pass, accessibility pass.
+6. Accessibility pass (keyboard reach, focus, screen-reader labels).

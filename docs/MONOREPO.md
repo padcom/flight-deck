@@ -30,7 +30,7 @@ Date: 2026-12-06. Builds on `ELECTRON-UI.md`.
 mission-planner/
 ├─ apps/
 │  ├─ gallery/        The design system's living style guide (Drone Configurator's Gallery screen, grown up):
-│  │                  every component in every state, in every language and in RTL. Runs in a browser, no Electron.
+│  │                  every component in every state. Runs in a browser, no Electron.
 │  ├─ desktop/        Electron main process + preload: windows, menus, native dialogs, updater,
 │  │                  electron-builder config. Spawns the backend, hands out MessagePorts.
 │  ├─ backend/        utilityProcess entry: builds the services, serves the contract.
@@ -83,16 +83,14 @@ mission-planner/
 │  │                  trails, mission, fence, rally, ADS-B, survey polygons; editing tools.
 │  ├─ ui-charts/      uPlot wrappers: live graphs and the log browser.
 │  ├─ ui-forms/       ParamForm, field types bound to param-metadata, page descriptors.
-│  ├─ i18n/           Message catalogs (converted from MP's .resx), locale formatting, RTL helpers.
 │  │
 │  │  ── shared configuration and testing ──
 │  ├─ config/         tsconfig bases (pure/node/dom), ESLint (@padcom configs), Vitest presets.
 │  └─ testing/        Fixtures (tlogs, BIN logs, param files), SITL harness, Playwright helpers.
 │
 ├─ tools/
-│  ├─ mp-extract/     C#/Roslyn: MP's Designer files and .resx to screen specs (JSON).
+│  ├─ mp-extract/     C#/Roslyn: MP's Designer files and neutral (English) .resx to screen specs (JSON).
 │  │                  The only non-TypeScript project.
-│  ├─ resx-to-i18n/   .resx to vue-i18n catalogs.
 │  ├─ mavlink-gen/    Message definitions to packages/mavlink's generated code.
 │  └─ dsdl-gen/       DSDL to packages/dronecan's generated code.
 │
@@ -140,7 +138,8 @@ packages/design/
 │                      nothing about vehicles
 ├─ commands/           The command palette and rebindable keymap: generic, actions are registered by the app
 ├─ docking/            Dockview themed with the tokens, so floating panels look like the rest
-├─ i18n/               The kit's own strings ("Hold to confirm", "Cancel") in all languages, merged by the app
+├─ i18n/               The kit's own strings ("Hold to confirm", "Cancel"). Drone Configurator's languages stay
+│                      (it shares the package); Mission Planner uses English only
 └─ index.ts
 ```
 
@@ -157,8 +156,15 @@ Rules for the package:
 - **A missing control is added to the kit**, not to a screen (Drone Configurator's rule, kept).
 - **The other `ui-*` packages draw with the tokens.** HUD, map layers and charts take their colours from `tokens.ts`.
   The cyan accent, the magenta route and the status colours mean the same on canvas as in the DOM.
-- **Checked visually:** Playwright screenshots of `apps/gallery`, one per component and state, in LTR and RTL. A changed
+- **Checked visually:** Playwright screenshots of `apps/gallery`, one per component and state. A changed
   pixel is a reviewed diff.
+
+### Decided 2026-12-06
+
+- **One theme: Drone Configurator's dark theme.** No light or high-contrast theme, and no `[data-theme]` switch.
+- **English only.** No translations and no RTL. The app's strings still go through vue-i18n with a single `en`
+  catalog in `apps/ui`, because the reused Drone Configurator components already call `t()`. That costs nothing and
+  keeps the code the same shape as Drone Configurator's. `packages/i18n` and `tools/resx-to-i18n` are gone.
 
 ### Where Mission Planner needs more than Drone Configurator has
 
@@ -167,9 +173,7 @@ These are additions to the system, not changes to its look:
 | Need | Addition |
 |---|---|
 | The Planner's waypoint grid, the full parameter list: hundreds of rows | A `compact` row height for `DataTable` only. Drone Configurator rules out a density option; this keeps the 44 px controls everywhere else |
-| Outdoor use in sunlight (MP ships a high-contrast theme) | Optional: a second token set under `[data-theme="contrast"]`. Components don't change because they only use tokens. It's a decision against Drone Configurator's "one dark theme" rule; leave it out to keep that rule |
 | Docking, floating windows | `docking/` (above) |
-| Arabic | RTL: logical CSS properties throughout the kit, checked in the gallery |
 | MP's screen order (Data, Plan, Setup, Config, Simulation, Help) | The `Rail` takes the app's list. The kit fixes the look, not the screens |
 
 ## Who may depend on whom
@@ -178,7 +182,7 @@ These are additions to the system, not changes to its look:
 apps/desktop ──► ipc, contract                      (never vehicle, never ui-*)
 apps/backend ──► node packages, pure packages, ipc, contract
 apps/ui      ──► dom packages, ipc, contract, and these pure ones only:
-                 geo, mav-commands, param-metadata, telemetry (reader), i18n
+                 geo, mav-commands, param-metadata, telemetry (reader)
 apps/cli     ──► node and pure packages
 
 node packages ──► pure packages
@@ -241,7 +245,7 @@ reference, it's GPL and stays here.
 | Job | Where |
 |---|---|
 | Lint, typecheck, dependency rules, unit tests | Linux, every PR |
-| Design: token contrast test, gallery screenshots (LTR and RTL) | Linux, every PR |
+| Design: token contrast test, gallery screenshots | Linux, every PR |
 | `pure` package tests also under the browser runner | Linux, every PR (keeps the browser option alive) |
 | e2e against the simulator (Playwright on Electron) | Linux, macOS, Windows, every PR |
 | e2e against SITL | Linux every PR; macOS and Windows nightly |
