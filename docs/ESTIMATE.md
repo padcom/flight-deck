@@ -674,8 +674,6 @@ not a measurement.
 - **The upstream route.** This option is also the one ArduPilot itself could take. Offering the port upstream, or at
   least keeping it merge-compatible, is worth considering before forking for good.
 
-How the WinForms screens would get to Swing is worked out in `JAVA-WINFORMS-GAP.md`, including a recommended variant that keeps the organisation of the screens but not their look (Java total ~145–228 pw).
-
 ## Alternative: Electron (TypeScript end to end)
 
 Added 2026-12-06 after the question "what if we went all Electron?". Library notes are from general knowledge, except
