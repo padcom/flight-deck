@@ -26,7 +26,7 @@ Date: 2026-12-06. Builds on `ELECTRON-UI.md`.
 ## The tree
 
 ```
-mission-planner/
+flight-deck/
 ├─ apps/
 │  ├─ gallery/        The design system's living style guide (Drone Configurator's Gallery screen, grown up):
 │  │                  every component in every state. Runs in a browser, no Electron.
