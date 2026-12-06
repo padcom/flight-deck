@@ -596,7 +596,11 @@ export class RcOverride {
    * @returns whether it was written
    */
   private async write(m: RcChannelsOverride, mine: number): Promise<boolean> {
-    await this.waitTurn()
+    // no await when no write is out: the frame starts at once, as in Pikoc (the release a close hook starts is written
+    // before the stream closes)
+    if (this.writing) {
+      await this.waitTurn()
+    }
 
     if (this.stale(mine)) {
       return false

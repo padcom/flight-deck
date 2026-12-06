@@ -323,7 +323,10 @@ export class SerialControlStream implements ByteStream {
    * @returns `SENT`, `SKIPPED` (see `skips`) or `FAILED` (the write threw: counted in `failed`, and kept in `lastError`)
    */
   private async send(m: SerialControl, isRelease: boolean): Promise<number> {
-    await this.waitTurn()
+    // no await when it is free: the message starts at once, as in Pikoc (the first poll goes before a close that follows)
+    if (this.writing) {
+      await this.waitTurn()
+    }
 
     if (this.skips(isRelease)) {
       return SKIPPED
