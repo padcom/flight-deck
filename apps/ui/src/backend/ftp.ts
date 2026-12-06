@@ -1,0 +1,164 @@
+// The vehicle's files, as the UI has them: the directory shown, what is in it, what is chosen, and the transfer that runs.
+import type { ControlOutcome, FtpData, FtpEntryInfo, FtpProgress } from '@flight-deck/contract'
+import { type ShallowRef, shallowRef } from 'vue'
+import type { ToolClient } from './toolStores'
+
+/** The files. */
+export interface FtpStore {
+  /** The directory shown. */
+  path: ShallowRef<string>
+  /** What is in it, or null until it was listed. */
+  entries: ShallowRef<readonly FtpEntryInfo[] | null>
+  /** The one chosen, or null for none. */
+  chosen: ShallowRef<FtpEntryInfo | null>
+  /** How far the transfer is, or null for none. */
+  progress: ShallowRef<FtpProgress | null>
+  /** Whether something is being done. */
+  busy: ShallowRef<boolean>
+  /** Shows a directory. */
+  open(path: string): Promise<ControlOutcome>
+  /** Reads the one chosen. */
+  read(): Promise<FtpData>
+  /** Writes a file into the directory. */
+  write(name: string, data: Uint8Array): Promise<ControlOutcome>
+  /** Removes the one chosen. */
+  remove(): Promise<ControlOutcome>
+  /** Makes a directory in it. */
+  mkdir(name: string): Promise<ControlOutcome>
+  /** Renames the one chosen. */
+  rename(name: string): Promise<ControlOutcome>
+  /** Stops what is done. */
+  stop(): Promise<ControlOutcome>
+}
+
+/**
+ * The path of something in a directory.
+ *
+ * @param directory the directory
+ * @param name its name
+ * @returns the path
+ */
+export function within(directory: string, name: string): string {
+  return directory.endsWith('/') ? `${directory}${name}` : `${directory}/${name}`
+}
+
+/**
+ * The directory a directory is in.
+ *
+ * @param path the directory
+ * @returns the one it is in (the root's is the root)
+ */
+export function parentOf(path: string): string {
+  return path.slice(0, Math.max(0, path.lastIndexOf('/'))) || '/'
+}
+
+/**
+ * The entries in the order they are shown: directories first, then by name.
+ *
+ * @param entries the entries
+ * @returns them in order
+ */
+export function ordered(entries: readonly FtpEntryInfo[]): FtpEntryInfo[] {
+  const names = new Intl.Collator('en', { numeric: true })
+
+  return [...entries].sort((a, b) => Number(b.directory) - Number(a.directory) || names.compare(a.name, b.name))
+}
+
+/** The state of the store. */
+type State = Pick<FtpStore, 'path' | 'entries' | 'chosen' | 'progress' | 'busy'>
+
+/**
+ * What lists a directory.
+ *
+ * @param client the client
+ * @param state the state
+ * @returns it
+ */
+function lister(client: ToolClient, state: State): (path: string) => Promise<ControlOutcome> {
+  return async path => {
+    const result = await client.request('ftp.list', { path })
+    if (!result.ok) {
+      return result
+    }
+    state.path.value = path
+    state.entries.value = ordered(result.entries)
+    state.chosen.value = null
+
+    return { ok: true }
+  }
+}
+
+/**
+ * Follows the transfer, and forgets the files once disconnected.
+ *
+ * @param client the client
+ * @param state the state
+ * @returns what stops it
+ */
+function follow(client: ToolClient, state: State): (() => void)[] {
+  return [
+    client.on('ftp.progress', now => {
+      state.progress.value = now
+    }),
+    client.on('link.state', link => {
+      if (link.kind === 'disconnected') {
+        state.path.value = '/'
+        state.entries.value = null
+        state.chosen.value = null
+      }
+    }),
+  ]
+}
+
+/**
+ * What says that something is being done while it is.
+ *
+ * @param busy says so
+ * @returns it
+ */
+function whileBusy(busy: ShallowRef<boolean>): <T>(work: () => Promise<T>) => Promise<T> {
+  return async work => {
+    busy.value = true
+
+    try {
+      return await work()
+    } finally {
+      busy.value = false
+    }
+  }
+}
+
+/**
+ * The files over a backend client.
+ *
+ * @param client the client
+ * @param offs takes what stops following it
+ * @returns the store
+ */
+export function createFtpStore(client: ToolClient, offs: (() => void)[]): FtpStore {
+  const { path, entries, chosen } = { path: shallowRef('/'), entries: shallowRef(null), chosen: shallowRef(null) } as State
+  const state: State = { path, entries, chosen, progress: shallowRef(null), busy: shallowRef(false) }
+  const list = lister(client, state)
+  const during = whileBusy(state.busy)
+  // Something that changes the directory, which is then shown as it is.
+  const changing = (work: () => Promise<ControlOutcome>): Promise<ControlOutcome> => during(async () => {
+    const outcome = await work()
+    await list(path.value)
+
+    return outcome
+  })
+  const at = (name: string): string => within(path.value, name)
+  const here = (): string => at(chosen.value!.name)
+  offs.push(...follow(client, state))
+
+  return {
+    ...state,
+    open: directory => during(() => list(directory)),
+    read: () => during(() => client.request('ftp.read', { path: here() })),
+    write: (name, data) => changing(() => client.request('ftp.write', { path: at(name), data })),
+    remove: () => changing(() => client.request('ftp.remove', { path: here(), directory: chosen.value!.directory })),
+    mkdir: name => changing(() => client.request('ftp.mkdir', { path: at(name) })),
+    rename: name => changing(() => client.request('ftp.rename', { from: here(), to: at(name) })),
+    stop: () => client.request('ftp.stop'),
+  }
+}

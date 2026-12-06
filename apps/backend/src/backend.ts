@@ -18,6 +18,7 @@ import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
+import { VehicleFiles } from './vehicleFiles'
 import { CanNodes } from './canNodes'
 import { CubeId } from './cubeid'
 import { Esp } from './esp'
@@ -160,7 +161,8 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 }
 
 /** The tools. */
-type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp' | 'cubeid' | 'flow' | 'scripting' | 'can'
+type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+  | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** The tools' requests. */
 type ToolRequests = Extract<keyof VehicleHandlers, `${Tool}.${string}`>
@@ -218,6 +220,42 @@ function vehicleToolHandlers(
     'tracker.stop': () => tracker.stop(),
     'esp.load': () => esp.load(),
     'esp.save': settings => esp.save(settings),
+  }
+}
+
+/** The parameter list without a vehicle. */
+const NOT_CONNECTED: ParamsState = { kind: 'failed', error: 'Not connected' }
+
+/**
+ * The handlers of the vehicle's files, and of the parameter download, which waits for them: both use MAVLink FTP.
+ *
+ * @param link the link to the vehicle
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function fileHandlers(
+  link: VehicleLink,
+  events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, (`ftp.${string}` & keyof VehicleHandlers) | 'params.download'> {
+  const files = new VehicleFiles({
+    connection: () => link.connection(), vehicle: () => link.vehicle(),
+    paramsState: () => link.params()?.state() ?? { kind: 'none' },
+  }, progress => events.server?.emit('ftp.progress', progress))
+
+  return {
+    'ftp.list': ({ path }) => files.list(path),
+    'ftp.read': ({ path }) => files.read(path),
+    'ftp.write': ({ path, data }) => files.write(path, data),
+    'ftp.remove': ({ path, directory }) => files.remove(path, directory),
+    'ftp.mkdir': ({ path }) => files.mkdir(path),
+    'ftp.rename': ({ from, to }) => files.rename(from, to),
+    'ftp.stop': () => files.stop(),
+    'params.download': async to => {
+      await files.idle()
+
+      return link.params(to?.system)?.download() ?? NOT_CONNECTED
+    },
   }
 }
 
@@ -284,7 +322,7 @@ function toolHandlers(
   firmware: Firmware,
   parts: BackendParts,
   events: { server: Server<Requests, Events> | null },
-): ToolHandlers {
+): Omit<ToolHandlers, `ftp.${string}`> {
   const ports = new ToolPorts({
     link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openSerial(path, baud, parts.serialPort),
   })
@@ -311,9 +349,6 @@ function toolHandlers(
     'sik.reset': what => sik.reset(what),
   }
 }
-
-/** The parameter list without a vehicle. */
-const NOT_CONNECTED: ParamsState = { kind: 'failed', error: 'Not connected' }
 
 /**
  * ArduPilot's parameter definitions for the connected vehicle: its kind from its heartbeat, its version from its
@@ -350,7 +385,7 @@ function vehicleHandlers(
   source: MetadataSource,
   ports?: () => Promise<SerialPortInfo[]>,
 ): Omit<VehicleHandlers,
-  keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}` | ToolRequests> {
+  keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}` | 'params.download' | ToolRequests> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
     'link.disconnect': () => link.disconnect(),
@@ -363,7 +398,6 @@ function vehicleHandlers(
     'vehicle.disarm': to => link.control(c => c.disarm(), to?.system),
     'vehicle.setMode': ({ mode, system }) => link.control(c => c.setMode(mode), system),
     'vehicle.takeoff': ({ altitude, system }) => link.control(c => c.takeoff(altitude), system),
-    'params.download': to => link.params(to?.system)?.download() ?? Promise.resolve(NOT_CONNECTED),
     'params.state': to => link.params(to?.system)?.state() ?? { kind: 'none' },
     'params.list': to => link.params(to?.system)?.list() ?? [],
     'params.set': ({ name, value, system }) => link.params(system)?.set(name, value)
@@ -437,7 +471,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
       cal.calibrations, new Motors(link), new CompassMot(link, state => events.server?.emit('cal.compassmot', state)),
     ),
     ...missionHandlers(missions),
-    ...toolHandlers(link, firmware, parts, events),
+    ...toolHandlers(link, firmware, parts, events), ...fileHandlers(link, events),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 

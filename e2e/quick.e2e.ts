@@ -36,6 +36,9 @@ async function configure(window: Page): Promise<void> {
   await window.screenshot({ path: `${SHOTS}quick-picker.png` })
   await window.locator('[data-field="voltage"]').click()
   await expect(cells.nth(0)).toHaveAttribute('data-quick', 'voltage')
+  // The dialog gives the focus back as it closes.
+  await expect(window.locator('.quick-picker')).toHaveCount(0)
+  await expect(cells.nth(0)).toBeFocused()
   await cells.nth(1).focus()
   await window.keyboard.press('Enter')
   // The search takes the keys once the list is open.

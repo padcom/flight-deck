@@ -508,6 +508,29 @@
       "restartButton": "Restart node",
       "restartTitle": "Restart the node?",
       "restartBody": "The node is gone from the bus for a few seconds."
+    },
+    "ftp": {
+      "open": "Show a directory of the vehicle",
+      "choose": "Choose a file on the vehicle",
+      "pathArg": "Path",
+      "nameArg": "Name",
+      "refresh": "List the files on the vehicle",
+      "refreshButton": "List files",
+      "download": "Copy the file from the vehicle",
+      "downloadButton": "Download",
+      "upload": "Copy a file to the vehicle",
+      "uploadButton": "Upload…",
+      "remove": "Delete the file on the vehicle",
+      "removeButton": "Delete…",
+      "removeTitle": "Delete it from the vehicle?",
+      "removeBody": "The chosen file, or empty folder, is deleted from the vehicle. This cannot be undone.",
+      "folder": "Make a folder on the vehicle",
+      "folderButton": "New folder…",
+      "rename": "Rename the file on the vehicle",
+      "renameButton": "Rename…",
+      "stop": "Stop the file transfer",
+      "stopButton": "Stop",
+      "openButton": "Open"
     }
   },
   "params": {
@@ -1305,5 +1328,33 @@
     "items": "Shown on this screen",
     "place": "{name}, column {x}, row {y}",
     "settings": "Other OSD parameters"
+  },
+  "ftp": {
+    "help": "The files on the vehicle's card, and the ones ArduPilot makes. Double-click a folder to open it.",
+    "up": "Up",
+    "name": "Name",
+    "size": "Size",
+    "time": "Changed",
+    "empty": "The folder is empty.",
+    "transfer": "Copying {path}",
+    "bytes": "{n} B",
+    "kilobytes": "{n} kB",
+    "reason": {
+      "busy": "The vehicle's files are being read or written.",
+      "idle": "Nothing is being copied.",
+      "notListed": "List the files first.",
+      "armed": "Connect and disarm the motors first.",
+      "none": "Choose a file or folder.",
+      "noFile": "Choose a file.",
+      "taken": "{name} is there already: delete or rename it first.",
+      "FTP_TIMEOUT": "The vehicle did not answer.",
+      "FTP_ABORTED": "It was stopped.",
+      "FTP_NOT_FOUND": "The vehicle has no such file or folder.",
+      "FTP_PROTECTED": "The vehicle does not let this file be changed.",
+      "FTP_EXISTS": "It is there already.",
+      "FTP_DIFFERS": "The file on the vehicle is not what was sent: delete it and try again.",
+      "FTP_UNKNOWN_COMMAND": "The vehicle cannot do this.",
+      "other": "The vehicle could not do it ({why})."
+    }
   }
 }

@@ -13,6 +13,7 @@ import FirmwarePage from './FirmwarePage.vue'
 import FlowPage from './FlowPage.vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
+import FtpPage from './FtpPage.vue'
 import FullParamsPage from './FullParamsPage.vue'
 import HwIdPage from './HwIdPage.vue'
 import InitialTunePage from './InitialTunePage.vue'
@@ -67,6 +68,7 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.script-repl': { component: ScriptingPage, always: true },
   'setup.sik-radio': { component: SikPage, always: true },
   'setup.hw-id': { component: HwIdPage },
+  'config.mavftp': { component: FtpPage, always: true },
   'config.onboard-osd': { component: OsdPage },
   'config.full-parameter-list': { component: FullParamsPage, always: true },
   // Mission Planner's Standard and Advanced Params are its friendly views of the same list: here the list in the Standard

@@ -86,6 +86,21 @@ test('opens the Setup pages, writes a servo\'s limit, and sees the motor test', 
   }
 })
 
+/**
+ * Looks at the vehicle's files.
+ *
+ * @param window the window, on Config
+ */
+async function files(window: Page): Promise<void> {
+  await window.locator('[data-nav-item="config.mavftp"]').click()
+  await window.locator('[data-page] [data-command-button="ftp.refresh"]').click()
+  await window.locator('[data-file="APM"]').dblclick()
+  await window.locator('[data-file="scripts"]').dblclick()
+  await expect(window.getByTestId('ftp-path')).toHaveText('/APM/scripts')
+  await window.locator('[data-file="hello.lua"]').click()
+  await window.screenshot({ path: `${SHOTS}config-mavftp.png` })
+}
+
 // The onboard OSD's editor: a thing is dragged, and moved with a key, and its place is written.
 test('lays out an OSD screen', async () => {
   await mkdir(SHOTS, { recursive: true })
@@ -113,6 +128,7 @@ test('lays out an OSD screen', async () => {
     await window.locator('[data-page] [data-command-button="params.write"]').first().click()
     await expect(window.locator('[data-osd-item].draft')).toHaveCount(0)
     await expect(thing).toHaveAccessibleName('BAT_VOLT, column 18, row 3')
+    await files(window)
   } finally {
     await app.close()
   }

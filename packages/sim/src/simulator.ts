@@ -598,6 +598,7 @@ export class SimulatedAutopilot {
   /** How many bursts it started. */
   ftpBursts = 0
   private readonly ftpSessions = new Map<number, FtpSession>()
+  private readonly ftpWriting = new Map<number, string>()
   private ftpSeed = 4242
   private readonly ftpCache = new Map<string, FtpCached>()
   /**
@@ -1409,6 +1410,12 @@ export class SimulatedAutopilot {
       [FtpOpcode.READ_FILE, ask => this.ftpRead(ask)],
       [FtpOpcode.BURST_READ_FILE, ask => this.ftpBurst(ask)],
       [FtpOpcode.TERMINATE_SESSION, ask => this.ftpTerminate(ask)],
+      [FtpOpcode.CREATE_FILE, ask => this.ftpCreate(ask)],
+      [FtpOpcode.WRITE_FILE, ask => this.ftpWrite(ask)],
+      [FtpOpcode.REMOVE_FILE, ask => this.ftpDone(ask, this.fsFiles.delete(textOf(ask.req.data)))],
+      [FtpOpcode.CREATE_DIRECTORY, ask => this.ftpDone(ask, this.fsDirs.push(textOf(ask.req.data)) > 0)],
+      [FtpOpcode.REMOVE_DIRECTORY, ask => this.ftpDone(ask, this.fsRemoveDir(textOf(ask.req.data)))],
+      [FtpOpcode.RENAME, ask => this.ftpDone(ask, this.fsRename(textOf(ask.req.data)))],
     ])
   }
 
@@ -1452,12 +1459,94 @@ export class SimulatedAutopilot {
   }
 
   /**
+   * Answers a change of the files.
+   *
+   * @param ask the request
+   * @param done whether it was made
+   */
+  private ftpDone(ask: FtpAsk, done: boolean): void {
+    if (done) {
+      this.ftpAck(ask, new Uint8Array(0))
+    } else {
+      this.ftpNack(ask, FtpNack.FAIL_ERRNO, ENOENT)
+    }
+  }
+
+  /**
+   * CreateFile: an empty file, open for writing.
+   *
+   * @param ask the request
+   */
+  private ftpCreate(ask: FtpAsk): void {
+    const path = textOf(ask.req.data)
+    this.fsFiles.set(path, new Uint8Array(0))
+    this.ftpWriting.set(ask.req.session, path)
+    this.ftpAck(ask, new Uint8Array(0))
+  }
+
+  /**
+   * WriteFile: bytes at an offset of the file that is open.
+   *
+   * @param ask the request
+   */
+  private ftpWrite(ask: FtpAsk): void {
+    const path = this.ftpWriting.get(ask.req.session)
+    if (path === undefined) {
+      this.ftpNack(ask, FtpNack.INVALID_SESSION)
+
+      return
+    }
+    const { offset, data } = ask.req
+    const old = this.fsFiles.get(path)!
+    const file = new Uint8Array(Math.max(old.length, offset + data.length))
+    file.set(old)
+    file.set(data, offset)
+    this.fsFiles.set(path, file)
+    this.ftpAck(ask, new Uint8Array(0), offset)
+  }
+
+  /**
+   * Removes a directory, when it is empty.
+   *
+   * @param path the directory
+   * @returns true when it was
+   */
+  private fsRemoveDir(path: string): boolean {
+    const at = this.fsDirs.indexOf(path)
+    const used = [...this.fsFiles.keys()].some(file => file.startsWith(`${path}/`))
+    if (at < 0 || used) {
+      return false
+    }
+    this.fsDirs.splice(at, 1)
+
+    return true
+  }
+
+  /**
+   * Renames a file.
+   *
+   * @param names what it is called and what it is to be called, with a NUL between
+   * @returns true when there was one
+   */
+  private fsRename(names: string): boolean {
+    const [from = '', to = ''] = names.split('\0')
+    const file = this.fsFiles.get(from)
+    if (file === undefined) {
+      return false
+    }
+    this.fsFiles.set(to, file)
+
+    return this.fsFiles.delete(from)
+  }
+
+  /**
    * ResetSessions: every session closed.
    *
    * @param ask the request
    */
   private ftpReset(ask: FtpAsk): void {
     this.ftpSessions.clear()
+    this.ftpWriting.clear()
     this.ftpAck(ask, new Uint8Array(0))
   }
 
@@ -1468,6 +1557,7 @@ export class SimulatedAutopilot {
    */
   private ftpTerminate(ask: FtpAsk): void {
     this.ftpSessions.delete(ask.req.session)
+    this.ftpWriting.delete(ask.req.session)
     this.ftpAck(ask, new Uint8Array(0))
   }
 

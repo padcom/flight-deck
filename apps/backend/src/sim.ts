@@ -143,6 +143,7 @@ export function simOpener(tickMs = SIM_TICK_MS): (target?: LinkTarget) => Promis
     }
     const [ours, theirs] = MemoryStream.pair()
     const sim = new SimulatedAutopilot(theirs, simParams())
+    sim.fsFiles.set('/APM/scripts/hello.lua', new TextEncoder().encode('gcs:send_text(6, "hello")\n'))
     running.sim = sim
     sim.start(tickMs)
 

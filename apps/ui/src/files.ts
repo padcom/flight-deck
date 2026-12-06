@@ -7,19 +7,23 @@
 export interface FileAccess {
   /** Saves a text under a name the user may change. */
   save(name: string, text: string): void
+  /** Saves bytes under a name the user may change. */
+  saveBytes(name: string, data: Uint8Array): void
+  /** Asks for a file of any kind; null when the user chose none. */
+  openBytes(): Promise<{ name: string, data: Uint8Array } | null>
   /** Asks for a file and reads its text; null when the user chose none. */
   open(accept: string): Promise<string | null>
 }
 
 /**
- * Saves a text as a download.
+ * Saves a file as a download.
  *
  * @param doc the document
  * @param name the file's name
- * @param text its text
+ * @param blob what it holds
  */
-function download(doc: Document, name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
+function download(doc: Document, name: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob)
   const link = doc.createElement('a')
   link.href = url
   link.download = name
@@ -31,13 +35,13 @@ function download(doc: Document, name: string, text: string): void {
 }
 
 /**
- * Asks for a file with a file input, and reads it.
+ * Asks for a file with a file input.
  *
  * @param doc the document
- * @param accept the extensions offered (`.param,.parm`)
- * @returns the text, or null when none was chosen
+ * @param accept the extensions offered (`.param,.parm`; none: any)
+ * @returns the file, or null when none was chosen
  */
-async function choose(doc: Document, accept: string): Promise<string | null> {
+async function choose(doc: Document, accept: string): Promise<File | null> {
   const input = doc.createElement('input')
   input.type = 'file'
   input.accept = accept
@@ -50,7 +54,7 @@ async function choose(doc: Document, accept: string): Promise<string | null> {
   })
   input.remove()
 
-  return file === null ? null : file.text()
+  return file
 }
 
 /**
@@ -60,5 +64,18 @@ async function choose(doc: Document, accept: string): Promise<string | null> {
  * @returns the access
  */
 export function browserFiles(doc: Document): FileAccess {
-  return { save: (name, text) => download(doc, name, text), open: accept => choose(doc, accept) }
+  return {
+    save: (name, text) => download(doc, name, new Blob([text], { type: 'text/plain' })),
+    saveBytes: (name, data) => download(doc, name, new Blob([Uint8Array.from(data)], { type: 'application/octet-stream' })),
+    open: async accept => {
+      const file = await choose(doc, accept)
+
+      return file === null ? null : file.text()
+    },
+    openBytes: async () => {
+      const file = await choose(doc, '')
+
+      return file === null ? null : { name: file.name, data: new Uint8Array(await file.arrayBuffer()) }
+    },
+  }
 }

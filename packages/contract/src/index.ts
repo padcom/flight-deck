@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 18
+export const CONTRACT_VERSION = 19
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -267,6 +267,34 @@ export interface CanParam {
 
 /** A node's parameters, or why they could not be read. */
 export type CanParamsResult = { ok: true, params: CanParam[] } | Extract<ControlOutcome, { ok: false }>
+
+/** A file or directory on the vehicle. */
+export interface FtpEntryInfo {
+  /** Its name. */
+  name: string
+  /** Whether it is a directory. */
+  directory: boolean
+  /** Its size (bytes). */
+  size: number
+  /** When it was changed (seconds since 1970), or null when the vehicle does not say. */
+  time: number | null
+}
+
+/** A directory's entries, or why not. */
+export type FtpList = { ok: true, entries: FtpEntryInfo[] } | Extract<ControlOutcome, { ok: false }>
+
+/** What a file holds, or why not. */
+export type FtpData = { ok: true, data: Uint8Array } | Extract<ControlOutcome, { ok: false }>
+
+/** How far the transfer of a file is. */
+export interface FtpProgress {
+  /** The file. */
+  path: string
+  /** The bytes so far. */
+  bytes: number
+  /** The bytes in all, as far as it is known. */
+  total: number
+}
 
 /** The update of a CubeID. */
 export interface CubeIdState {
@@ -670,6 +698,20 @@ export interface Requests {
   'can.write': { params: { node: number, params: readonly CanParam[] }, result: ControlOutcome }
   /** Restarts a node. Refused while armed. */
   'can.restart': { params: { node: number }, result: ControlOutcome }
+  /** Lists a directory of the vehicle's. */
+  'ftp.list': { params: { path: string }, result: FtpList }
+  /** Reads a file of the vehicle's; how far it is comes as `ftp.progress` events. */
+  'ftp.read': { params: { path: string }, result: FtpData }
+  /** Writes one. Refused while armed, as all that follow. */
+  'ftp.write': { params: { path: string, data: Uint8Array }, result: ControlOutcome }
+  /** Removes a file, or an empty directory. */
+  'ftp.remove': { params: { path: string, directory: boolean }, result: ControlOutcome }
+  /** Makes a directory. */
+  'ftp.mkdir': { params: { path: string }, result: ControlOutcome }
+  /** Renames a file or directory. */
+  'ftp.rename': { params: { from: string, to: string }, result: ControlOutcome }
+  /** Stops what is done with the files. */
+  'ftp.stop': { params: undefined, result: ControlOutcome }
   /** Writes CubePilot's firmware to the CubeID at a serial port; how it goes comes as `cubeid.state` events. */
   'cubeid.start': { params: ToolPort, result: ControlOutcome }
   /** Stops it. */
@@ -749,6 +791,8 @@ export interface Events {
   'tracker.state': TrackerState
   /** The nodes of the CAN bus that is followed. */
   'can.state': CanState
+  /** How far the transfer of a file is; null once it is over. */
+  'ftp.progress': FtpProgress | null
   /** The update of a CubeID went on. */
   'cubeid.state': CubeIdState
   /** A PX4Flow's pictures were started or stopped. */

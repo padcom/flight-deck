@@ -78,10 +78,46 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 }
 
 /** Setup's tools. */
-type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp' | 'cubeid' | 'flow' | 'scripting' | 'can'
+type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+  | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** Their requests. */
 type ToolRequests = Extract<keyof Requests, `${Tool}.${string}`>
+
+/** The requests that are noted and done. */
+const DONE_REQUESTS = [
+  'rtk.start',
+  'rtk.stop',
+  'terminal.open',
+  'terminal.close',
+  'terminal.write',
+  'joystick.start',
+  'joystick.sticks',
+  'joystick.stop',
+  'tracker.start',
+  'tracker.stop',
+  'esp.save',
+  'ftp.write',
+  'ftp.remove',
+  'ftp.mkdir',
+  'ftp.rename',
+  'ftp.stop',
+  'can.start',
+  'can.stop',
+  'can.write',
+  'can.restart',
+  'cubeid.start',
+  'cubeid.stop',
+  'flow.start',
+  'flow.stop',
+  'scripting.stop',
+  'bluetooth.setup',
+  'sik.save',
+  'sik.reset',
+] as const
+
+/** Their handlers. */
+type Done = Record<typeof DONE_REQUESTS[number], () => { ok: true }>
 
 /**
  * The tools of a backend where none runs, and whose commands are noted and done.
@@ -91,34 +127,14 @@ type ToolRequests = Extract<keyof Requests, `${Tool}.${string}`>
  */
 function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers<Requests>, ToolRequests> {
   return {
-    'rtk.start': ok('rtk.start'),
-    'rtk.stop': ok('rtk.stop'),
+    ...Object.fromEntries(DONE_REQUESTS.map(method => [method, ok(method)])) as Done,
     'rtk.state': () => ({ phase: 'off', bytes: 0, dropped: 0, messages: {} }),
-    'terminal.open': ok('terminal.open'),
-    'terminal.close': ok('terminal.close'),
-    'terminal.write': ok('terminal.write'),
     'terminal.state': () => ({ path: null }),
-    'joystick.start': ok('joystick.start'),
-    'joystick.sticks': ok('joystick.sticks'),
-    'joystick.stop': ok('joystick.stop'),
-    'tracker.start': ok('tracker.start'),
-    'tracker.stop': ok('tracker.stop'),
     'esp.load': () => ({ ok: false, reasonKey: 'esp.reason.none' }),
-    'esp.save': ok('esp.save'),
-    'can.start': ok('can.start'),
-    'can.stop': ok('can.stop'),
+    'ftp.list': () => ({ ok: true, entries: [] }),
+    'ftp.read': () => ({ ok: true, data: new Uint8Array(0) }),
     'can.params': () => ({ ok: true, params: [] }),
-    'can.write': ok('can.write'),
-    'can.restart': ok('can.restart'),
-    'cubeid.start': ok('cubeid.start'),
-    'cubeid.stop': ok('cubeid.stop'),
-    'flow.start': ok('flow.start'),
-    'flow.stop': ok('flow.stop'),
-    'scripting.stop': ok('scripting.stop'),
-    'bluetooth.setup': ok('bluetooth.setup'),
     'sik.load': () => ({ ok: false, reasonKey: 'sik.reason.noRadio' }),
-    'sik.save': ok('sik.save'),
-    'sik.reset': ok('sik.reset'),
   }
 }
 

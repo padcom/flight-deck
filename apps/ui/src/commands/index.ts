@@ -6,6 +6,7 @@ import { appCommands } from './app'
 import { calibrationCommands } from './calibration'
 import type { FlightContext } from './context'
 import { firmwareCommands } from './firmware'
+import { ftpCommands } from './ftp'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
 import { missionCommands } from './mission'
 import { motorCommands } from './motors'
@@ -36,6 +37,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
   const link = linkCommands()
   const vehicle = vehicleCommands()
   const quick = quickCommands()
+  const ftp = ftpCommands()
   const off = [
     ...[...appCommands(palette),
       ...navCommands(),
@@ -49,11 +51,12 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...motorCommands(),
       ...sikCommands(),
       ...toolCommands(),
+      ...ftp.commands,
       ...viewCommands(),
       ...quick.commands,
       ...missionCommands()]
       .map(command => registry.register(command)),
-    ...[...link.pairs, ...vehicle.pairs, ...quick.pairs].map(command => registry.registerPair(command)),
+    ...[...link.pairs, ...vehicle.pairs, ...quick.pairs, ...ftp.pairs].map(command => registry.registerPair(command)),
   ]
 
   return () => off.forEach(f => f())
@@ -72,6 +75,8 @@ const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoice
 
 /** The values an asking dialog starts from when it changes something that is there, by command: what it is now. */
 const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
+  'ftp.folder': () => ({ name: '' }),
+  'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value?.name ?? '' }),
   'quick.size': ({ quick }) => ({ columns: quick.layout.value.columns, rows: quick.layout.value.rows }),
 }
 

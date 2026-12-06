@@ -579,6 +579,11 @@ export const FTP_MAX_ENTRIES = 10_000
 
 /** How an FTP client works. */
 export interface FtpOptions {
+  /**
+   * The sequence number it goes on from (default 0). A vehicle answers a request with the number of the one before from its
+   * cache, whatever is asked: a client that follows another must go on from where that one was.
+   */
+  seq?: number
   /** How long to wait for one reply (default 1000 ms). */
   timeoutMs?: number
   /** How many times to ask again (default 3). */
@@ -816,7 +821,7 @@ export class FtpClient {
   readonly session: number
   /** Cancels the operation that is running. */
   readonly signal: AbortSignal | null
-  private seq = 0
+  private seq: number
   /** 0: it is not known yet whether the vehicle has ListDirectoryWithTime; 1: it has; 2: it has not (the plain one is used). */
   listMode = 0
 
@@ -831,7 +836,8 @@ export class FtpClient {
    */
   constructor(readonly conn: MavLinkConnection, readonly target: Target, options: FtpOptions = {}) {
     const session = 1 + (Date.now() % 255)
-    const o = { timeoutMs: 1000, retries: 3, readSize: FTP_MAX_DATA, session, signal: null, ...options }
+    const o = { timeoutMs: 1000, retries: 3, readSize: FTP_MAX_DATA, session, signal: null, seq: 0, ...options }
+    this.seq = clamp(o.seq, 0, 65_535)
     this.timeoutMs = clamp(o.timeoutMs, 1, 3_600_000)
     this.retries = clamp(o.retries, 0, 100)
     this.readSize = clamp(o.readSize, 1, FTP_MAX_DATA)

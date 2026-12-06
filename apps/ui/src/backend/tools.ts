@@ -3,6 +3,7 @@ import type { SerialPortInfo } from '@flight-deck/contract'
 import { type InjectionKey, type ShallowRef, inject, shallowRef } from 'vue'
 import { type CanStore, createCanStore } from './can'
 import { type DeviceStores, createDeviceStores } from './devices'
+import { type FtpStore, createFtpStore } from './ftp'
 import { type JoystickStore, createJoystickStore } from './joystick'
 import { type SikStore, createSikStore } from './sik'
 import {
@@ -12,6 +13,8 @@ import {
 
 /** The tools. */
 export interface ToolsStore extends DeviceStores {
+  /** The vehicle's files. */
+  ftp: FtpStore
   /** The DroneCAN nodes. */
   can: CanStore
   /** The computer's serial ports, as they were listed last. */
@@ -62,6 +65,7 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     tracker: createTrackerStore(client, offs),
     esp: createEspStore(client),
     ...createDeviceStores(client, offs),
+    ftp: createFtpStore(client, offs),
     can: createCanStore(client, offs),
     dispose: () => offs.forEach(off => off()),
   }

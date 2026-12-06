@@ -11,6 +11,8 @@ export * from './ftp'
 
 export * from './ftpread'
 
+export * from './ftpwrite'
+
 export * from './logdownload'
 
 export * from './logprotocol'
