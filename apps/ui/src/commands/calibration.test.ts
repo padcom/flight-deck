@@ -1,5 +1,5 @@
 // The calibrations' commands: none starts without a vehicle, while armed, or while another runs; each step is enabled when the
-// calibration is at it; the reboot and the ESC calibration are held to confirm; a one-step calibration says how it went.
+// calibration is at it; the reboot is held to confirm; a one-step calibration says how it went.
 import { expect, it } from 'vitest'
 import { connectTo, heard, testContext, testRegistry } from './testing'
 
@@ -14,7 +14,6 @@ it('registers a command for every step of every calibration', () => {
     'cal.compass.accept',
     'cal.compass.cancel',
     'cal.compass.start',
-    'cal.esc.start',
     'cal.radio.cancel',
     'cal.radio.next',
     'cal.radio.save',
@@ -101,17 +100,4 @@ it('steps through the radio calibration, which needs RC channels, and writes wha
   // The test store has no parameters: nothing is drafted, and the calibration ends saved.
   expect(ctx.calls.map(c => c.name)).toEqual(['startRadio', 'nextRadio', 'endRadio'])
   expect(ctx.calibration.radio.value.phase).toBe('saved')
-})
-
-it('asks for the ESC calibration only for a vehicle that has ESC_CALIBRATION, after a held confirmation', async () => {
-  const ctx = testContext()
-  connectTo(ctx, heard(false))
-  const { registry, asked } = testRegistry(ctx)
-  await expect(registry.invoke('cal.esc.start')).resolves.toMatchObject({ reasonKey: 'cal.reason.noEscCalibration' })
-  Object.assign(ctx.params, { has: (name: string) => name === 'ESC_CALIBRATION' })
-  Object.assign(ctx.params, { write: () => Promise.resolve({ ok: true, value: 3 }) })
-  await registry.invoke('cal.esc.start')
-  expect(asked.at(-1)).toEqual({ titleKey: 'cmd.cal.esc.startTitle', bodyKey: 'cmd.cal.esc.startBody', hold: true })
-  expect(ctx.calls).toEqual([{ name: 'draft' }])
-  expect(ctx.pushed[0]).toMatchObject({ id: 'cal.escSet', severity: 'success' })
 })

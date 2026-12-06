@@ -4,7 +4,6 @@
 import type { Component } from 'vue'
 import AccelCalibrationPage from './AccelCalibrationPage.vue'
 import CompassPage from './CompassPage.vue'
-import EscCalibrationPage from './EscCalibrationPage.vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
 import FullParamsPage from './FullParamsPage.vue'
@@ -26,12 +25,11 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.frame-type': { component: FrameTypePage },
   'setup.frame-type-legacy': { component: FrameTypePage, props: { legacy: true } },
   // The calibrations: the accelerometer's and the compass's need no parameters (the vehicle runs them); the radio's writes
-  // RCn_MIN, MAX and TRIM and the ESC's ESC_CALIBRATION, so they wait for the download.
+  // RCn_MIN, MAX and TRIM, so it waits for the download.
   'setup.accel-calibration': { component: AccelCalibrationPage, always: true },
   'setup.compass': { component: CompassPage, always: true },
   'setup.compass-legacy': { component: CompassPage, props: { legacy: true }, always: true },
   'setup.radio-calibration': { component: RadioCalibrationPage },
-  'setup.esc-calibration': { component: EscCalibrationPage },
   'config.full-parameter-list': { component: FullParamsPage, always: true },
   // Mission Planner's Standard and Advanced Params are its friendly views of the same list: here the list in the Standard
   // view (the parameters the metadata does not mark advanced), and in the Full view.

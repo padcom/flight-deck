@@ -124,7 +124,7 @@ function rendered(root: Element): string[] {
 
 it('checks every page with parameter fields', () => {
   expect(CHECKED.map(spec => spec.name))
-    .toEqual(expect.arrayContaining(['ConfigFailSafe', 'ConfigESCCalibration', 'ConfigAC_Fence']))
+    .toEqual(expect.arrayContaining(['ConfigFailSafe', 'ConfigAC_Fence']))
 })
 
 /** The checked specs as the table of `it.each`: name, spec. */

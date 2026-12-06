@@ -176,15 +176,6 @@
       "but_upfw": "Upload Firmware",
       "but_customfw": "Upload Custom Firmware"
     },
-    "ConfigESCCalibration": {
-      "label3": "ESC Type:",
-      "label4": "Output PWM Min",
-      "label5": "Output PWM Max",
-      "label6": "Spin when Armed",
-      "label7": "Spin minimum",
-      "label8": "Spin Maximum",
-      "buttonStart": "Calibrate ESCs"
-    },
     "ConfigFailSafe": {
       "groupBox2": "Radio",
       "mavlinkCheckBoxthr_fs": "Throttle FailSafe",

@@ -1,4 +1,4 @@
-// The spec overrides (specs/overrides): how a patch applies, and the two screens they fix.
+// The spec overrides (specs/overrides): how a patch applies, and a screen they fix.
 import { expect, it } from 'vitest'
 import failsafe from '../../../../specs/config/ConfigFailSafe.json'
 import { type ScreenSpec, describePage, paramsOf } from './descriptor'
@@ -50,12 +50,10 @@ it('refuses overrides that name a control the spec does not have', () => {
   expect(withOverrides(SPEC, undefined)).toBe(SPEC)
 })
 
-it('applies every overrides file to its spec, and labels every field of the failsafe and ESC calibration pages', () => {
-  expect(OVERRIDDEN).toEqual(expect.arrayContaining(['ConfigFailSafe', 'ConfigESCCalibration']))
+it('applies every overrides file to its spec, and labels every field of the failsafe page', () => {
+  expect(OVERRIDDEN).toEqual(expect.arrayContaining(['ConfigFailSafe']))
   expect(SPECS.find(spec => spec.name === 'ConfigFailSafe')).not.toEqual(failsafe)
 
-  for (const screen of ['ConfigFailSafe', 'ConfigESCCalibration']) {
-    const unlabelled = paramsOf(describePage(specOf(screen)!, () => true)).filter(item => item.label === undefined)
-    expect(unlabelled).toEqual([])
-  }
+  const unlabelled = paramsOf(describePage(specOf('ConfigFailSafe')!, () => true)).filter(item => item.label === undefined)
+  expect(unlabelled).toEqual([])
 })

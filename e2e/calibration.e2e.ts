@@ -67,12 +67,11 @@ async function placeAll(window: Page, page: Locator): Promise<void> {
 }
 
 /**
- * Looks at the Radio Calibration page (the channels live, named by the channel map; the calibration started and cancelled)
- * and the ESC Calibration page (its fields, and the calibration not asked for).
+ * Looks at the Radio Calibration page (the channels live, named by the channel map; the calibration started and cancelled).
  *
  * @param window the window
  */
-async function seeRadioAndEsc(window: Page): Promise<void> {
+async function seeRadio(window: Page): Promise<void> {
   await window.locator('[data-nav-item="setup.radio-calibration"]').click()
   const radio = window.locator('[data-page="setup.radio-calibration"]')
   await expect(radio.locator('[data-channel="3"]')).toContainText('Throttle')
@@ -81,12 +80,6 @@ async function seeRadioAndEsc(window: Page): Promise<void> {
   await expect(radio.getByTestId('radio-status')).toHaveAttribute('data-phase', 'recording')
   await window.screenshot({ path: `${SHOTS}setup-radio-calibration.png` })
   await radio.locator('[data-command-button="cal.radio.cancel"]').click()
-  await window.locator('[data-nav-item="setup.esc-calibration"]').click()
-  const esc = window.locator('[data-page="setup.esc-calibration"]')
-  await expect(esc.locator('[data-param="MOT_PWM_MIN"] input')).toHaveValue('1000')
-  await expect(esc.getByTestId('esc-status')).toHaveText('Not asked for.')
-  await esc.getByTestId('esc-calibration').scrollIntoViewIfNeeded()
-  await window.screenshot({ path: `${SHOTS}setup-esc-calibration.png` })
 }
 
 // The simulator answers the accelerometer calibration as ArduPilot does: it asks for each of the six positions in turn, and
@@ -111,9 +104,8 @@ test('calibrates the accelerometers through the six positions the simulator asks
 })
 
 // The simulator's two compasses calibrate while the page shows their progress, then report; Accept keeps the result, and the
-// page asks for the reboot ArduPilot needs. The Radio page shows the channels live with the channel map's names, and ESC
-// Calibration its fields with the calibration under them.
-test('calibrates the compasses to their reports, accepts them, then sees the radio and ESC pages', async () => {
+// page asks for the reboot ArduPilot needs. The Radio page shows the channels live with the channel map's names.
+test('calibrates the compasses to their reports, accepts them, then sees the radio page', async () => {
   const app = await electron.launch({ args: [DESKTOP] })
   try {
     const window = await app.firstWindow()
@@ -132,7 +124,7 @@ test('calibrates the compasses to their reports, accepts them, then sees the rad
     await expect(page.getByTestId('compass-reboot')).toContainText('Reboot the vehicle to use the new calibration.')
     await window.screenshot({ path: `${SHOTS}setup-compass-accepted.png` })
 
-    await seeRadioAndEsc(window)
+    await seeRadio(window)
   } finally {
     await app.close()
   }

@@ -126,13 +126,6 @@
           "mp": "displaySerialPorts && isConnected && gotAllParams"
         },
         {
-          "id": "setup.esc-calibration",
-          "title": "ESC Calibration",
-          "screen": "ConfigESCCalibration",
-          "parent": "setup.mandatory-hardware",
-          "mp": "displayEscCalibration && isConnected && gotAllParams"
-        },
-        {
           "id": "setup.flight-modes",
           "title": "Flight Modes",
           "screen": "ConfigFlightModes",

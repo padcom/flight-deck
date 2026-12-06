@@ -1,7 +1,6 @@
 // The simulator as a link target (demo mode): a simulated ArduPilot Copter on the far end of a memory stream, in the
 // backend itself (or several on one link). Opening it again replaces the one there was. It has the simulator's parameters
-// and those of the calibration pages (the radio's RCn_MIN, MAX and TRIM and the channel map, the ESC calibration's), so
-// they can be tried.
+// and those of the calibration pages (the radio's RCn_MIN, MAX and TRIM and the channel map), so they can be tried.
 import type { LinkTarget } from '@flight-deck/contract'
 import { type ByteStream, MavParamType, MemoryStream } from '@flight-deck/mavlink'
 import { TypedParamValue } from '@flight-deck/vehicle'
@@ -29,14 +28,13 @@ function param(id: string, value: number, type: number = MavParamType.INT16): Si
 }
 
 /**
- * The parameters of the calibration pages: RC1 to RC8's range and trim (ArduPilot's defaults), the channel map (roll 1,
- * pitch 2, throttle 3, yaw 4), and the ESC calibration's and the motors' output.
+ * The parameters of the calibration pages: RC1 to RC8's range and trim (ArduPilot's defaults), and the channel map (roll 1,
+ * pitch 2, throttle 3, yaw 4).
  *
  * @returns the parameters
  */
 export function calibrationSimParams(): SimParam[] {
   const i8 = MavParamType.INT8
-  const r32 = MavParamType.REAL32
   const rc = Array.from({ length: RC_CHANNELS }, (_, i) => [
     param(`RC${i + 1}_MIN`, 1100), param(`RC${i + 1}_MAX`, 1900), param(`RC${i + 1}_TRIM`, 1500),
   ]).flat()
@@ -44,13 +42,6 @@ export function calibrationSimParams(): SimParam[] {
   return [
     ...rc,
     ...['ROLL', 'PITCH', 'THROTTLE', 'YAW'].map((axis, i) => param(`RCMAP_${axis}`, i + 1, i8)),
-    param('ESC_CALIBRATION', 0, i8),
-    param('MOT_PWM_TYPE', 0, i8),
-    param('MOT_PWM_MIN', 1000),
-    param('MOT_PWM_MAX', 2000),
-    param('MOT_SPIN_ARM', 0.1, r32),
-    param('MOT_SPIN_MIN', 0.15, r32),
-    param('MOT_SPIN_MAX', 0.95, r32),
   ]
 }
 

@@ -12,7 +12,6 @@
       @keep="id => params.settle(id, 'keep')"
       @take="id => params.settle(id, 'take')"
     />
-    <slot />
     <div v-if="page.actions.length > 0" class="actions" data-testid="page-actions">
       <span>{{ t('setup.actionsLabel') }}</span>
       <ul class="action-list">
@@ -26,8 +25,7 @@
 // One Setup page: its parameters as a PanelForm (config/rows.ts), each field showing the vehicle's value, the draft, the write
 // and how it went; a change is a draft, and the Write command writes every draft (each read back from the vehicle). Over the
 // form, what the parameters' descriptions are (without them the fields are plain numbers, with the page's ranges); under it,
-// the page's buttons in Mission Planner, which are not here yet. A page with more than its form (ESC Calibration's action) puts
-// it in the slot, under the form.
+// the page's buttons in Mission Planner, which are not here yet.
 import { PanelForm } from '@flight-deck/ui-forms'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'

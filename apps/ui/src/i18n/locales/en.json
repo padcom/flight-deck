@@ -215,12 +215,6 @@
         "saveButton": "Save",
         "cancel": "Cancel the radio calibration",
         "cancelButton": "Cancel"
-      },
-      "esc": {
-        "start": "Calibrate the ESCs at the next boot (ESC_CALIBRATION 3)",
-        "startButton": "Calibrate ESCs",
-        "startTitle": "Are the propellers off?",
-        "startBody": "At the next boot with the battery plugged in, the ESCs are calibrated: the motors get full throttle, then none. Remove every propeller before you go on."
       }
     }
   },
@@ -428,28 +422,6 @@
         "conflict": "Changed on the vehicle"
       },
       "notWritten": "Not written (no movement found)"
-    },
-    "esc": {
-      "title": "ESC Calibration (ArduCopter 3.3 and later)",
-      "propsOff": "Remove the propellers before you calibrate the ESCs.",
-      "help": "Calibrate ESCs sets ESC_CALIBRATION to 3: at the next boot with the battery, the flight controller calibrates the ESCs.",
-      "status": {
-        "unknown": "ESC_CALIBRATION is not known yet.",
-        "vehicle": "Not asked for.",
-        "draft": "To write.",
-        "writing": "Writing ESC_CALIBRATION…",
-        "verified": "Asked for: ESC_CALIBRATION is 3. Now:",
-        "rejected": "The vehicle rejected ESC_CALIBRATION.",
-        "conflict": "ESC_CALIBRATION changed on the vehicle."
-      },
-      "missing": "This vehicle has no ESC_CALIBRATION parameter.",
-      "step": {
-        "unplug": "Disconnect USB and the battery.",
-        "battery": "Plug the battery in.",
-        "safety": "When the LEDs flash, press the safety switch (if there is one).",
-        "beeps": "The ESCs beep as they are calibrated.",
-        "restart": "Restart the flight controller normally."
-      }
     }
   },
   "cal": {
@@ -465,14 +437,11 @@
       "notReported": "Wait for every compass to report a successful calibration.",
       "notRunning": "No calibration is running.",
       "noRc": "The vehicle reports no RC channels: switch the transmitter on, and check the receiver.",
-      "notReviewed": "Finish the calibration first: move the sticks, then centre them.",
-      "noEscCalibration": "This vehicle has no ESC_CALIBRATION parameter (ArduCopter 3.3 or later has it)."
+      "notReviewed": "Finish the calibration first: move the sticks, then centre them."
     },
     "levelDone": "The level is calibrated.",
     "simpleDone": "The accelerometers are calibrated (simple).",
     "rebooted": "The vehicle is rebooting.",
-    "accepted": "The compass calibration is kept: reboot the vehicle to use it.",
-    "escSet": "ESC_CALIBRATION is 3: the ESCs are calibrated at the next boot with the battery. Follow the steps on the page.",
-    "escFailed": "ESC_CALIBRATION could not be set: is this ArduCopter 3.3 or later?"
+    "accepted": "The compass calibration is kept: reboot the vehicle to use it."
   }
 }

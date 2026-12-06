@@ -1,8 +1,7 @@
 // The calibrations' commands (Setup › Mandatory Hardware): the accelerometer's (the six positions, step by step; the level; the
-// simple one), the compass's (start, accept, cancel) and the reboot it needs after (dangerous: held to confirm), the radio's
-// (record the extremes, the trims, save), and the ESC calibration (dangerous: the motors may run at full power at the next
-// boot, so the props must be off; held to confirm). None starts without a vehicle or while it is armed, nor while another
-// runs; each tells the user, in a toast, why the vehicle refused, and how a one-step calibration went.
+// simple one), the compass's (start, accept, cancel) and the reboot it needs after (dangerous: held to confirm), and the radio's
+// (record the extremes, the trims, save). None starts without a vehicle or while it is armed, nor while another runs; each
+// tells the user, in a toast, why the vehicle refused, and how a one-step calibration went.
 import type { ControlOutcome } from '@flight-deck/contract'
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
 import { radioResults, radioWrites } from '../config/radioCal'
@@ -13,9 +12,6 @@ const GROUP = 'cmd.group.calibration'
 
 /** The accelerometer calibration's phases while it runs. */
 const ACCEL_RUNNING = new Set(['starting', 'place', 'confirming', 'sampling'])
-
-/** The parameter that asks ArduCopter for the ESC calibration at its next boot, and the value that does (MP's). */
-export const ESC_CALIBRATION = { param: 'ESC_CALIBRATION', value: 3 } as const
 
 /**
  * Whether a calibration runs on the vehicle.
@@ -170,42 +166,10 @@ function radioCommands(): Command<FlightContext>[] {
 }
 
 /**
- * Asks ArduCopter for the ESC calibration at its next boot (ESC_CALIBRATION 3, written and read back), as MP does.
- *
- * @param ctx the context
- */
-async function calibrateEscs(ctx: FlightContext): Promise<void> {
-  const { param, value } = ESC_CALIBRATION
-  ctx.params.draft(param, value)
-  const outcome = await ctx.params.write(param)
-  if (outcome?.ok === true) {
-    ctx.toasts.push({ id: 'cal.escSet', severity: 'success', text: ctx.say('cal.escSet'), long: true })
-  } else {
-    ctx.toasts.push({ id: 'cal.escFailed', severity: 'error', text: ctx.say('cal.escFailed') })
-  }
-}
-
-/**
- * The ESC calibration's command.
- *
- * @returns the command
- */
-function escCommand(): Command<FlightContext> {
-  const hasParam = given(ctx => ctx.params.has(ESC_CALIBRATION.param), 'cal.reason.noEscCalibration')
-
-  const command = calCommand('cal.esc.start', [...STARTABLE, hasParam], calibrateEscs)
-
-  return {
-    ...command, dangerous: true,
-    confirmation: () => ({ titleKey: 'cmd.cal.esc.startTitle', bodyKey: 'cmd.cal.esc.startBody', hold: true }),
-  }
-}
-
-/**
  * The calibrations' commands.
  *
  * @returns the commands
  */
 export function calibrationCommands(): Command<FlightContext>[] {
-  return [...accelCommands(), ...compassCommands(), ...radioCommands(), escCommand()]
+  return [...accelCommands(), ...compassCommands(), ...radioCommands()]
 }
