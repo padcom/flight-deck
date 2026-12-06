@@ -1,6 +1,8 @@
-import { mkdir } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { _electron as electron, expect, test } from '@playwright/test'
+import { type ElectronApplication, type Locator, type Page, _electron as electron, expect, test } from '@playwright/test'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
@@ -83,7 +85,7 @@ test('opens Flight Modes, sees the switch\'s row lit, changes Flight Mode 1 and 
     await expect(page.locator('[data-row="1"]')).toHaveAttribute('data-active', 'true')
     const mode1 = page.locator('[data-param="FLTMODE1"]')
     await mode1.locator('input').click()
-    await mode1.getByRole('option', { name: /LOITER/u }).click()
+    await mode1.getByRole('option', { name: /LOITER/iu }).click()
     await expect(mode1).toHaveAttribute('data-status', 'draft')
     await page.locator('[data-command-button="params.write"]').click()
     await expect(mode1).toHaveAttribute('data-status', 'verified')
@@ -95,6 +97,125 @@ test('opens Flight Modes, sees the switch\'s row lit, changes Flight Mode 1 and 
     await expect(frame.locator('[data-param="FRAME_CLASS"] [data-value="1"]')).toHaveAttribute('aria-checked', 'true')
     await expect(frame.locator('[data-param="FRAME_TYPE"] [data-value="1"] img')).toBeVisible()
     await window.screenshot({ path: `${SHOTS}setup-frame-type.png` })
+  } finally {
+    await app.close()
+  }
+})
+
+/**
+ * Makes the app save its downloads in a folder, without the Save dialog (Electron shows one for a download by default).
+ *
+ * @param app the app
+ * @param folder the folder
+ */
+async function downloadsTo(app: ElectronApplication, folder: string): Promise<void> {
+  await app.evaluate(({ session }, into) => {
+    session.defaultSession.on('will-download', (_event, item) => item.setSavePath(`${into}/${item.getFilename()}`))
+  }, folder)
+}
+
+/**
+ * The text of the one file in a folder, once it is there.
+ *
+ * @param folder the folder
+ * @returns its name and its text
+ */
+async function savedFile(folder: string): Promise<{ name: string, text: string }> {
+  await expect.poll(async () => (await readdir(folder)).filter(name => !name.endsWith('.crdownload')).length).toBe(1)
+  const [name] = await readdir(folder)
+
+  return { name: name!, text: await readFile(path.join(folder, name!), 'utf8') }
+}
+
+/**
+ * Connects to the simulator, downloads the parameters and opens the Full Parameter List.
+ *
+ * @param window the app's window
+ * @returns the page
+ */
+async function openFullList(window: Page): Promise<Locator> {
+  await window.locator('[data-command-button="link.connect-sim"]').click()
+  await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+  await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
+  await window.locator('[data-command-button="nav.config"]').click()
+  await window.locator('[data-command-button="params.download"]').first().click()
+  await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters\./u)
+  await window.locator('[data-nav-item="config.full-parameter-list"]').click()
+
+  return window.locator('[data-page="config.full-parameter-list"]')
+}
+
+/**
+ * Writes the drafts with the button of the changes to write, and sees the radius read back.
+ *
+ * @param page the page
+ * @param value the radius it reads back
+ */
+async function writeRadius(page: Locator, value: string): Promise<void> {
+  const radius = page.locator('.detail [data-param="FENCE_RADIUS"]')
+  await expect(radius).toHaveAttribute('data-status', 'draft')
+  await page.locator('.write-staged').click()
+  await expect(radius).toHaveAttribute('data-status', 'verified')
+  await expect(radius.locator('input')).toHaveValue(value)
+  await expect(page.locator('tr[data-id="FENCE_RADIUS"] .num')).toHaveText(value)
+}
+
+/**
+ * Opens the files' menu and presses one of its buttons.
+ *
+ * @param page the page
+ * @param button the button's class
+ */
+async function fileMenu(page: Locator, button: string): Promise<void> {
+  await page.locator('.param-files .trigger').click()
+  await page.locator(`.param-files .${button}`).click()
+}
+
+/**
+ * Loads a parameter file through the file dialog, ticks the radius's change and writes it.
+ *
+ * @param window the app's window
+ * @param page the page
+ * @param file the file
+ */
+async function loadRadius(window: Page, page: Locator, file: string): Promise<void> {
+  const chooser = window.waitForEvent('filechooser')
+  await fileMenu(page, 'load-file')
+  await (await chooser).setFiles(file)
+  const review = page.locator('.params > .review')
+  await expect(review.locator('tr[data-id="FENCE_RADIUS"]')).toContainText('190')
+  await review.locator('[data-pick="FENCE_RADIUS"]').check()
+  await review.locator('.apply').click()
+  await writeRadius(page, '190')
+}
+
+// The Full Parameter List (MP's ConfigRawParams): the search finds the fence's parameters, the radius is edited and written
+// (read back verified), the parameters are saved to a file (a download, saved where the test says instead of asking), and the
+// file, changed, is loaded back: its change reviewed, ticked, and written.
+test('finds FENCE_RADIUS in the Full Parameter List, writes it, saves the parameters to a file and loads it back', async () => {
+  const app = await electron.launch({ args: [DESKTOP] })
+  const folder = await mkdtemp(path.join(tmpdir(), 'flight-deck-params-'))
+  try {
+    await downloadsTo(app, folder)
+    const window = await app.firstWindow()
+    const page = await openFullList(window)
+    await page.locator('.param-search-input').fill('FENCE')
+    await expect(page.locator('.param-list tbody tr[data-id]').first()).toHaveAttribute('data-id', /^FENCE_/u)
+    await page.locator('tr[data-id="FENCE_RADIUS"]').click()
+    const radius = page.locator('.detail [data-param="FENCE_RADIUS"] input')
+    await expect(radius).toHaveValue('150')
+    await radius.fill('175')
+    await radius.press('Enter')
+    await writeRadius(page, '175')
+    await mkdir(SHOTS, { recursive: true })
+    await window.screenshot({ path: `${SHOTS}full-param-list.png` })
+    await fileMenu(page, 'save-file')
+    const saved = await savedFile(folder)
+    expect(saved.name).toMatch(/^parameters-\d{4}-\d{2}-\d{2}\.param$/u)
+    expect(saved.text).toContain('FENCE_RADIUS,175\n')
+    const changed = path.join(folder, 'changed.param')
+    await writeFile(changed, saved.text.replace('FENCE_RADIUS,175', 'FENCE_RADIUS,190'))
+    await loadRadius(window, page, changed)
   } finally {
     await app.close()
   }

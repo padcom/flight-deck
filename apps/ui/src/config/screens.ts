@@ -1,8 +1,10 @@
 // The Setup and Config pages that Mission Planner builds in code rather than in its designer, each with its own screen here,
-// by page id (specs/pages.json). Any other page is a ConfigPage from its spec (specs/config), or says it is not here yet.
+// by page id (specs/pages.json), the Full Parameter List among them. Any other page is a ConfigPage from its spec
+// (specs/config), or says it is not here yet.
 import type { Component } from 'vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
+import FullParamsPage from './FullParamsPage.vue'
 
 /** A page's own screen: the component, and the props it takes besides its title. */
 export interface PageScreen {
@@ -10,6 +12,8 @@ export interface PageScreen {
   component: Component
   /** Its props, besides `title`. */
   props?: Record<string, unknown>
+  /** Whether it is shown before the parameters are downloaded (it says itself how the download stands). */
+  always?: boolean
 }
 
 /** The pages with a screen of their own, by page id. */
@@ -17,6 +21,11 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.flight-modes': { component: FlightModesPage },
   'setup.frame-type': { component: FrameTypePage },
   'setup.frame-type-legacy': { component: FrameTypePage, props: { legacy: true } },
+  'config.full-parameter-list': { component: FullParamsPage, always: true },
+  // Mission Planner's Standard and Advanced Params are its friendly views of the same list: here the list in the Standard
+  // view (the parameters the metadata does not mark advanced), and in the Full view.
+  'config.standard-params': { component: FullParamsPage, props: { view: 'standard' } },
+  'config.advanced-params': { component: FullParamsPage, props: { view: 'full' } },
 }
 
 /**

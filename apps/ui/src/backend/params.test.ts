@@ -1,12 +1,14 @@
 // The parameter store over a backend that answers in memory: the list, the definitions read once after the download, drafts,
 // writes read back or rejected, a conflict, and forgetting it all when the link drops.
-import type { Events, MetadataResult, ParamEntry, ParamSetOutcome, ParamsState, Requests } from '@flight-deck/contract'
+import type {
+  Events, MetadataResult, ParamDefault, ParamEntry, ParamSetOutcome, ParamsState, Requests,
+} from '@flight-deck/contract'
 import { type Handlers, type Server, createServer, portPair } from '@flight-deck/ipc'
 import { statusOf } from '@flight-deck/param-metadata'
 import { flushPromises } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { createBackendClient } from './client'
-import { createParamStore, metadataOf, typeName } from './params'
+import { createParamStore, listEntries, metadataOf, typeName } from './params'
 
 const XML = `<?xml version="1.0"?>
 <paramfile><vehicles><parameters name="ArduCopter">
@@ -22,7 +24,8 @@ const LIST: ParamEntry[] = [
 ]
 
 /** The requests the store makes. */
-type ParamRequests = Pick<Requests, 'params.state' | 'params.list' | 'params.download' | 'params.set' | 'params.metadata'>
+type ParamRequests = Pick<Requests,
+  'params.state' | 'params.list' | 'params.download' | 'params.set' | 'params.metadata' | 'params.defaults'>
 
 /** What the backend is asked, and what it answers. */
 interface Rig {
@@ -32,6 +35,8 @@ interface Rig {
   setAnswer: { value: ParamSetOutcome | null }
   /** What the definitions are. */
   metadata: { value: MetadataResult }
+  /** The defaults the vehicle sent (null: none). */
+  defaults: { value: ParamDefault[] | null }
 }
 
 /**
@@ -59,6 +64,7 @@ function handlersOf(rig: Rig, state: ParamsState, changed: (entries: ParamEntry[
     },
     'params.set': ({ name, value }) => note(`set ${name} ${value}`, rig.setAnswer.value ?? { ok: true, value }),
     'params.metadata': () => note('metadata', rig.metadata.value),
+    'params.defaults': () => rig.defaults.value,
   }
 }
 
@@ -74,6 +80,7 @@ function setup(state: ParamsState = { kind: 'none' }) {
     asked: [],
     setAnswer: { value: null },
     metadata: { value: { kind: 'ready', source: 'versioned', version: '4.5.7', text: XML, format: 'xml' } },
+    defaults: { value: null },
   }
   const events: { server?: Server<ParamRequests, Events> } = {}
   const changed = (entries: ParamEntry[]) => events.server?.emit('params.changed', entries)
@@ -167,4 +174,58 @@ it('works without definitions, and says why there are none', async () => {
 
 it('names the parameter types', () => {
   expect([1, 6, 9, 0, 42].map(typeName)).toEqual(['UINT8', 'INT32', 'REAL32', undefined, undefined])
+})
+
+it('gives the parameter list its entries, with the types by name', () => {
+  const values = new Map([['A', { name: 'A', value: 1, type: 2 }], ['B', { name: 'B', value: 0.5, type: 42 }]])
+  expect(listEntries(values)).toEqual([{ name: 'A', value: 1, type: 'INT8' }, { name: 'B', value: 0.5, type: 'REAL32' }])
+})
+
+it('keeps the values of a complete download as the initial values, until the list is downloaded again or forgotten', async () => {
+  const { server, store } = setup()
+  await flushPromises()
+  expect(store.initial.value).toBeNull()
+  await store.download()
+  expect(store.initial.value?.values).toEqual(new Map([['FENCE_RADIUS', 150], ['FENCE_ENABLE', 0]]))
+  store.draft('FENCE_RADIUS', 200)
+  await store.writeAll()
+  expect(store.initial.value?.values.get('FENCE_RADIUS')).toBe(150)
+  server.emit('params.state', { kind: 'downloading', received: 0, total: 2 })
+  server.emit('params.state', { kind: 'ready', count: 2, complete: true, source: 'list' })
+  await flushPromises()
+  expect(store.initial.value?.values.get('FENCE_RADIUS')).toBe(200)
+  server.emit('link.state', { kind: 'disconnected' })
+  await flushPromises()
+  expect(store.initial.value).toBeNull()
+})
+
+it('takes no initial values from an incomplete download', async () => {
+  const { server, store } = setup()
+  await flushPromises()
+  server.emit('params.state', { kind: 'ready', count: 2, complete: false, source: 'list' })
+  await flushPromises()
+  expect(store.initial.value).toBeNull()
+})
+
+it('drops a draft, and what was said of its write', async () => {
+  const { rig, store } = setup()
+  await store.download()
+  rig.setAnswer.value = { ok: false, reasonKey: 'params.notSet' }
+  store.draft('FENCE_RADIUS', 200)
+  await store.writeAll()
+  store.discard('FENCE_RADIUS')
+  expect(store.facts('FENCE_RADIUS')).toEqual({ vehicle: 150, draft: null, basis: undefined, write: 'idle' })
+  expect(store.rejection('FENCE_RADIUS')).toBeUndefined()
+})
+
+it('reads the firmware defaults with the list, when the vehicle sent them, and forgets them with the link', async () => {
+  const { rig, server, store } = setup()
+  await store.download()
+  expect(store.defaults.value).toBeNull()
+  rig.defaults.value = [{ name: 'FENCE_ENABLE', value: 0 }, { name: 'FENCE_RADIUS', value: 300 }]
+  await store.download()
+  expect(store.defaults.value).toEqual(new Map([['FENCE_ENABLE', 0], ['FENCE_RADIUS', 300]]))
+  server.emit('link.state', { kind: 'disconnected' })
+  await flushPromises()
+  expect(store.defaults.value).toBeNull()
 })

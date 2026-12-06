@@ -151,12 +151,41 @@
       "download": "Download the parameters",
       "downloadButton": "Download parameters",
       "write": "Write the changed parameters",
-      "writeButton": "Write"
+      "writeButton": "Write",
+      "search": "Search the parameters",
+      "focus": "Go to a pane of the parameter list",
+      "paneArg": "Pane",
+      "pane": "Go to the next pane of the parameter list",
+      "backwardsArg": "Backwards",
+      "discard": "Take a change out of the changes to write",
+      "nameArg": "Parameter",
+      "save": "Save the parameters to a file",
+      "formatArg": "Format",
+      "load": "Load parameters from a file",
+      "compare": "Compare the parameters with a file",
+      "compareDefaults": "Compare the parameters with the defaults"
     }
   },
   "params": {
     "unknown": "The vehicle has no parameter {name}.",
-    "notSet": "The vehicle did not take {name}: {error}"
+    "notSet": "The vehicle did not take {name}: {error}",
+    "pane": {
+      "groups": "Groups",
+      "search": "Search",
+      "list": "List",
+      "editor": "Selected parameter"
+    },
+    "format": {
+      "param": "Parameter file (.param)",
+      "parm": "MAVProxy file (.parm)",
+      "qgc": "QGroundControl file (.params)",
+      "snapshot": "Snapshot (.json)"
+    },
+    "reason": {
+      "notShown": "Open the Full Parameter List first.",
+      "noParams": "Download the parameters first.",
+      "noDefaults": "The vehicle did not give its default values."
+    }
   },
   "setup": {
     "pagesLabel": "{screen} pages",
@@ -184,7 +213,8 @@
     "reason": {
       "downloading": "Wait for the parameters being downloaded.",
       "noDrafts": "Nothing is changed: there is nothing to write.",
-      "notShown": "This vehicle does not have this page."
+      "notShown": "This vehicle does not have this page.",
+      "noDraft": "That parameter has no change to take out."
     },
     "search": "Search the pages",
     "noMatch": "No page has these words.",

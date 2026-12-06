@@ -1,12 +1,16 @@
 // The vehicle's parameters as the UI sees them: the values by name (from `params.list`, then the backend's `params.changed`),
 // the state of the list (`params.state`), ArduPilot's definitions for the vehicle (`params.metadata`, read with param-metadata's
 // parseMetadata once per connection, after the download), and what the person does to them: drafts, and their writes through
-// `params.set`, which reads back what the vehicle took. A field gets its FieldFacts from here (the vehicle's value, the draft,
-// the value the draft was begun on, where its write is), so param-metadata's statusOf tells a conflict, a write under way, a
-// verified or a rejected one.
-import type { LinkState, MetadataResult, ParamEntry, ParamSetOutcome, ParamsState } from '@flight-deck/contract'
+// `params.set`, which reads back what the vehicle took; the values at the last complete download (what a reset puts back), and
+// the firmware's defaults when the vehicle sent them with the list (`params.defaults`). A field gets its FieldFacts from here
+// (the vehicle's value, the draft, the value the draft was begun on, where its write is), so param-metadata's statusOf tells a
+// conflict, a write under way, a verified or a rejected one.
+import type {
+  LinkState, MetadataResult, ParamDefault, ParamEntry, ParamSetOutcome, ParamsState,
+} from '@flight-deck/contract'
 import {
-  type FieldFacts, type KeepOrTake, type Metadata, type ParamMeta, type WriteState, parseMetadata, settled,
+  type FieldFacts, type Initial, type KeepOrTake, MAV_PARAM_TYPES, type Metadata, type ParamEntry as ListEntry, type ParamMeta,
+  type WriteState, initialOf, listParams, parseMetadata, settled,
 } from '@flight-deck/param-metadata'
 import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef } from 'vue'
 import type { BackendClient } from './client'
@@ -48,6 +52,10 @@ export interface ParamStore {
   metadata: ShallowRef<MetadataState>
   /** The drafts and writes, by name (replaced whole on each change). */
   edits: ShallowRef<ReadonlyMap<string, Edit>>
+  /** The values at the last complete download (null: none yet), what a reset puts back. */
+  initial: ShallowRef<Initial | null>
+  /** The firmware's default of every parameter, when the vehicle gave them with the list (null: not known). */
+  defaults: ShallowRef<ReadonlyMap<string, number> | null>
   /** Whether the vehicle has a parameter. */
   has(name: string): boolean
   /** What a field of the parameter knows. */
@@ -64,6 +72,8 @@ export interface ParamStore {
   download(): Promise<ParamsState>
   /** Makes (or replaces) the draft of a parameter. */
   draft(name: string, value: number): void
+  /** Drops the draft of a parameter (a write said before is forgotten with it). */
+  discard(name: string): void
   /** Settles a conflict: keeps the draft over the vehicle's new value, or takes the vehicle's value. */
   settle(name: string, choice: KeepOrTake): void
   /** Writes a parameter's draft, and reads back what the vehicle took (null: there was no draft). */
@@ -73,9 +83,6 @@ export interface ParamStore {
   /** Stops following the backend. */
   dispose(): void
 }
-
-/** MAV_PARAM_TYPE's names, by number (as param-metadata names the types). */
-const TYPE_NAMES = ['', 'UINT8', 'INT8', 'UINT16', 'INT16', 'UINT32', 'INT32', 'UINT64', 'INT64', 'REAL32', 'REAL64']
 
 /** No draft, no write. */
 const UNTOUCHED: Edit = { draft: null, basis: undefined, write: 'idle' }
@@ -87,9 +94,18 @@ const UNTOUCHED: Edit = { draft: null, basis: undefined, write: 'idle' }
  * @returns the name, or undefined for a number that is none
  */
 export function typeName(type: number): string | undefined {
-  const name = TYPE_NAMES[type]
+  return Object.keys(MAV_PARAM_TYPES).find(name => MAV_PARAM_TYPES[name] === type)
+}
 
-  return name === '' ? undefined : name
+/**
+ * The parameters as the parameter list takes them (param-metadata's ParamEntry: the type by its name; a number MAVLink does
+ * not name is taken for a float, as the vehicle sends every value as one).
+ *
+ * @param values the values known, by name
+ * @returns the entries
+ */
+export function listEntries(values: ReadonlyMap<string, ParamEntry>): ListEntry[] {
+  return [...values.values()].map(entry => ({ name: entry.name, value: entry.value, type: typeName(entry.type) ?? 'REAL32' }))
 }
 
 /**
@@ -129,6 +145,8 @@ interface Refs {
   values: ShallowRef<ReadonlyMap<string, ParamEntry>>
   metadata: ShallowRef<MetadataState>
   edits: ShallowRef<ReadonlyMap<string, Edit>>
+  initial: ShallowRef<Initial | null>
+  defaults: ShallowRef<ReadonlyMap<string, number> | null>
 }
 
 /**
@@ -186,6 +204,23 @@ function forget(refs: Refs): void {
   refs.values.value = new Map()
   refs.edits.value = new Map()
   refs.metadata.value = { kind: 'none' }
+  refs.initial.value = null
+  refs.defaults.value = null
+}
+
+/**
+ * Takes the state of the list. A list that has just become complete gives the initial values: what each parameter is now.
+ *
+ * @param refs the refs
+ * @param state the state
+ */
+function takeState(refs: Refs, state: ParamsState): void {
+  const arrived = state.kind === 'ready' && state.complete && refs.state.value.kind !== 'ready'
+  refs.state.value = state
+
+  if (arrived) {
+    refs.initial.value = initialOf(listParams(listEntries(refs.values.value)), Date.now())
+  }
 }
 
 /**
@@ -211,6 +246,39 @@ async function readMetadata(client: BackendClient, refs: Refs): Promise<void> {
   refs.metadata.value = { kind: 'loading' }
   const result = await client.request('params.metadata')
   setMetadata(refs, metadataOf(result))
+}
+
+/**
+ * Keeps the firmware defaults.
+ *
+ * @param refs the refs
+ * @param defaults the defaults the backend gave, or null
+ */
+function setDefaults(refs: Refs, defaults: readonly ParamDefault[] | null): void {
+  refs.defaults.value = defaults === null ? null : new Map(defaults.map(d => [d.name, d.value]))
+}
+
+/**
+ * Reads the firmware defaults the vehicle sent with the list, once it is there.
+ *
+ * @param client the backend client
+ * @param refs the refs
+ */
+async function readDefaults(client: BackendClient, refs: Refs): Promise<void> {
+  if (refs.state.value.kind !== 'ready') {
+    return
+  }
+  setDefaults(refs, await client.request('params.defaults'))
+}
+
+/**
+ * What follows a list that is there: its definitions (once per connection) and its defaults.
+ *
+ * @param client the backend client
+ * @param refs the refs
+ */
+async function afterList(client: BackendClient, refs: Refs): Promise<void> {
+  await Promise.all([readMetadata(client, refs), readDefaults(client, refs)])
 }
 
 /**
@@ -276,9 +344,9 @@ async function writeEach(client: BackendClient, refs: Refs, names: readonly stri
  */
 async function catchUp(client: BackendClient, refs: Refs): Promise<void> {
   const [state, list] = await Promise.all([client.request('params.state'), client.request('params.list')])
-  refs.state.value = state
   takeValues(refs, list)
-  await readMetadata(client, refs)
+  takeState(refs, state)
+  await afterList(client, refs)
 }
 
 /**
@@ -296,8 +364,8 @@ function follow(client: BackendClient, refs: Refs): (() => void)[] {
       }
     }),
     client.on('params.state', state => {
-      refs.state.value = state
-      void readMetadata(client, refs)
+      takeState(refs, state)
+      void afterList(client, refs)
     }),
     client.on('params.changed', entries => takeValues(refs, entries)),
   ]
@@ -339,6 +407,8 @@ export function createParamStore(client: BackendClient): ParamStore {
     values: shallowRef<ReadonlyMap<string, ParamEntry>>(new Map()),
     metadata: shallowRef<MetadataState>({ kind: 'none' }),
     edits: shallowRef<ReadonlyMap<string, Edit>>(new Map()),
+    initial: shallowRef<Initial | null>(null),
+    defaults: shallowRef<ReadonlyMap<string, number> | null>(null),
   }
   const off = follow(client, refs)
   void catchUp(client, refs)
@@ -348,12 +418,13 @@ export function createParamStore(client: BackendClient): ParamStore {
     ...refs,
     ...readers(refs),
     download: async () => {
-      refs.state.value = await client.request('params.download')
-      await readMetadata(client, refs)
+      takeState(refs, await client.request('params.download'))
+      await afterList(client, refs)
 
       return refs.state.value
     },
     draft: (name, value) => editOf(refs, name, old => drafted(old, value, refs.values.value.get(name)?.value)),
+    discard: name => editOf(refs, name, () => UNTOUCHED),
     settle: (name, choice) => editOf(refs, name, old => settledEdit(old, choice, refs.values.value.get(name)?.value)),
     write,
     writeAll: () => writeEach(client, refs, readers(refs).drafted()),

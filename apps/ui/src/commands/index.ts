@@ -6,10 +6,14 @@ import { appCommands } from './app'
 import type { FlightContext } from './context'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
 import { navCommands } from './nav'
+import { paramFileCommands } from './paramFiles'
+import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 
 export type { FlightContext, Screen } from './context'
+
+export { PARAMS_SCOPE } from './paramList'
 
 /**
  * Registers every command of the app.
@@ -22,7 +26,13 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
   const link = linkCommands()
   const vehicle = vehicleCommands()
   const off = [
-    ...[...appCommands(palette), ...navCommands(), ...link.commands, ...vehicle.commands, ...paramCommands()]
+    ...[...appCommands(palette),
+      ...navCommands(),
+      ...link.commands,
+      ...vehicle.commands,
+      ...paramCommands(),
+      ...paramListCommands(),
+      ...paramFileCommands()]
       .map(command => registry.register(command)),
     ...[...link.pairs, ...vehicle.pairs].map(command => registry.registerPair(command)),
   ]

@@ -88,6 +88,7 @@ function vehicleHandlers(link: VehicleLink, source: MetadataSource, ports?: () =
     'params.set': ({ name, value }) => link.params()?.set(name, value)
       ?? Promise.resolve({ ok: false, reasonKey: 'vehicle.notConnected' }),
     'params.metadata': () => vehicleMetadata(link, source),
+    'params.defaults': () => link.params()?.defaults() ?? null,
   }
 }
 

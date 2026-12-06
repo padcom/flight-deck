@@ -1,6 +1,7 @@
 import type { ParamEntry, ParamsState } from '@flight-deck/contract'
 import { expect, it } from 'vitest'
 import { VehicleLink } from './link'
+import { defaultsOf } from './params'
 import { simOpener } from './sim'
 
 it('downloads the simulator\'s parameters, sets one, and refuses an unknown one', async () => {
@@ -23,4 +24,30 @@ it('downloads the simulator\'s parameters, sets one, and refuses an unknown one'
   expect(await params.set('NOPE', 1)).toEqual({ ok: false, reasonKey: 'params.unknown', reasonParams: { name: 'NOPE' } })
   await link.disconnect()
   expect(link.params()).toBeNull()
+})
+
+it('gives the firmware defaults the simulator sends with its parameter file: a value set differs from its default', async () => {
+  const link = new VehicleLink(simOpener(20), {
+    state: () => undefined,
+    vehicle: () => undefined,
+    message: () => undefined,
+    params: { state: () => undefined, changed: () => undefined },
+  })
+  await link.connect({ kind: 'sim' })
+  const params = link.params()!
+  expect(params.defaults()).toBeNull()
+  await params.download()
+  const before = params.defaults()!
+  expect(before).toHaveLength(35)
+  const rtl = before.find(d => d.name === 'RTL_ALT')!.value
+  await params.set('RTL_ALT', rtl + 500)
+  await params.download()
+  expect(params.defaults()!.find(d => d.name === 'RTL_ALT')?.value).toBe(rtl)
+  expect(params.list().find(p => p.name === 'RTL_ALT')?.value).toBe(rtl + 500)
+  await link.disconnect()
+})
+
+it('knows no defaults from a download that did not carry them', () => {
+  const result = { params: [], count: 0, missing: [], complete: true, source: 'list', elapsedMs: 0, defaults: [] }
+  expect(defaultsOf({ ...result, defaultsKnown: false })).toBeNull()
 })

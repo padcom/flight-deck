@@ -43,6 +43,11 @@ export interface ParamDownloadResult {
    * `params`), when they were asked for and the vehicle has them. Empty otherwise.
    */
   defaults: Param[]
+  /**
+   * Whether the defaults are known: the vehicle sent the file with its defaults (a parameter without one in `defaults` is at
+   * its default). False for the list, and for a vehicle that ignored the asking.
+   */
+  defaultsKnown: boolean
 }
 
 /** How a parameter download works. */
@@ -262,7 +267,9 @@ export class ParamFtp {
 
     const elapsedMs = Date.now() - started
 
-    return { params, count: params.length, missing: [], complete: true, source: 'ftp', elapsedMs, defaults: defaultsOf(pack) }
+    const defaults = { defaults: defaultsOf(pack), defaultsKnown: o.withDefaults && pack.withDefaults }
+
+    return { params, count: params.length, missing: [], complete: true, source: 'ftp', elapsedMs, ...defaults }
   }
 }
 
@@ -277,7 +284,7 @@ export class ParamFtp {
 function listResult(r: ParamListResult, fallback: string, elapsedMs: number): ParamDownloadResult {
   const { params, count, missing, complete } = r
 
-  return { params, count, missing, complete, source: 'list', fallback, elapsedMs, defaults: [] }
+  return { params, count, missing, complete, source: 'list', fallback, elapsedMs, defaults: [], defaultsKnown: false }
 }
 
 /**

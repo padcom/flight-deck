@@ -17,7 +17,12 @@
       </div>
     </SearchNav>
     <div v-if="shown !== undefined" class="shown" :data-page="shown.id">
-      <component :is="screen.component" v-if="screen !== undefined && ready" v-bind="screen.props" :title="titleOf(shown)" />
+      <component
+        :is="screen.component"
+        v-if="screen !== undefined && (ready || screen.always === true)"
+        v-bind="screen.props"
+        :title="titleOf(shown)"
+      />
       <ConfigPage v-else-if="screen === undefined && described !== undefined" :page="described" :title="titleOf(shown)" />
       <EmptyState
         v-else

@@ -211,6 +211,7 @@ it('carry the firmware defaults when asked', async () => {
   const withDefaults = await new ParamFtp(r.gcs, VEHICLE, fastWith({ withDefaults: true })).run()
   r.gcs.close()
   expect(plain.defaults.length).toBe(0)
+  expect([plain.defaultsKnown, withDefaults.defaultsKnown]).toEqual([false, true])
   expect(withDefaults.defaults.length).toBe(1)
   expect(nth(withDefaults.defaults, 0).index).toBe(3)
   expect(showParam(nth(withDefaults.defaults, 0).value)).toBe('1')
@@ -296,6 +297,7 @@ it('reports the progress of the list too, in parameters', async () => {
   const got = await download(r, FAST, seen.progress)
   r.gcs.close()
   expect(got.source).toBe('list')
+  expect(got.defaultsKnown).toBe(false)
   // One call for each parameter that arrived, counting up to the count the vehicle gives, in parameters.
   expect(seen.received.length).toBe(300)
   expect(seen.received.every((b, i) => i === 0 || b === nth(seen.received, i - 1) + 1)).toBe(true)

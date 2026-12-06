@@ -5,10 +5,13 @@ import type {
 } from '@flight-deck/contract'
 import { CommandRegistry, type Confirmation } from '@flight-deck/commands'
 import type { ToastInput } from '@flight-deck/design'
+import type { Initial } from '@flight-deck/param-metadata'
 import { type PaletteToggle, createPaletteState } from '@flight-deck/ui-commands'
 import { ref, shallowRef } from 'vue'
 import type { Edit, MetadataState, ParamStore } from '../backend/params'
 import { type VehicleStore, unknownVehicle } from '../backend/vehicle'
+import { createParamListState } from '../config/paramList'
+import type { FileAccess } from '../files'
 import type { FlightContext, Screen } from './context'
 import { registerCatalogue } from './index'
 
@@ -26,6 +29,28 @@ export interface TestContext extends FlightContext {
   serialPorts: { value: SerialPortInfo[] }
   /** The parameters with a draft. */
   drafts: string[]
+  /** The files saved. */
+  saved: { name: string, text: string }[]
+  /** The text of the file the user chooses when one is opened (null: none). */
+  chosenFile: { value: string | null }
+  /** What the window's storage holds. */
+  stored: Record<string, string>
+}
+
+/**
+ * Files that are kept, and a file the test chooses.
+ *
+ * @param saved where saved files are kept
+ * @param chosen the text of the file chosen
+ * @returns the access
+ */
+function testFiles(saved: TestContext['saved'], chosen: TestContext['chosenFile']): FileAccess {
+  return {
+    save: (name, text) => {
+      saved.push({ name, text })
+    },
+    open: () => Promise.resolve(chosen.value),
+  }
 }
 
 /**
@@ -45,6 +70,8 @@ function testParams(calls: TestContext['calls'], drafts: string[]): ParamStore {
     values: shallowRef<ReadonlyMap<string, ParamEntry>>(new Map()),
     metadata: shallowRef<MetadataState>({ kind: 'none' }),
     edits: shallowRef<ReadonlyMap<string, Edit>>(new Map()),
+    initial: shallowRef<Initial | null>(null),
+    defaults: shallowRef<ReadonlyMap<string, number> | null>(null),
     has: () => false,
     facts: () => ({ vehicle: undefined, draft: null, basis: undefined, write: 'idle' }),
     rejection: () => undefined,
@@ -57,6 +84,7 @@ function testParams(calls: TestContext['calls'], drafts: string[]): ParamStore {
       return Promise.resolve({ kind: 'ready', count: 0, complete: true, source: 'list' })
     },
     draft: note('draft'),
+    discard: note('discard'),
     settle: note('settle'),
     write: () => Promise.resolve(null),
     writeAll: () => Promise.resolve(note('writeAll')()),
@@ -127,10 +155,19 @@ export function testContext(): TestContext {
   const screen = ref<Screen>('flight')
   const page = ref<string | null>(null)
   const say = (key: string, words?: Record<string, unknown>) => (words === undefined ? key : `${key} ${JSON.stringify(words)}`)
+  const stored: Record<string, string> = {}
+  const paramList = createParamListState({
+    getItem: key => stored[key] ?? null,
+    setItem: (key, value) => {
+      stored[key] = value
+    },
+  })
+  const saved: TestContext['saved'] = []
+  const chosenFile = { value: null as string | null }
 
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
-    serialPorts,
+    serialPorts, paramList, files: testFiles(saved, chosenFile), saved, chosenFile, stored,
   }
 }
 

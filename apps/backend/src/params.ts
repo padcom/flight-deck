@@ -1,11 +1,11 @@
 // The parameters of the connected vehicle: the download (by file transfer where the vehicle has it, else the list, as
 // packages/vehicle's ParamDownload decides), the values known, setting one (read back from the vehicle's reply), and the
 // PARAM_VALUEs the vehicle sends by itself (another ground station set one, or the autopilot did). One per link session.
-import type { ParamEntry, ParamSetOutcome, ParamsState } from '@flight-deck/contract'
+import type { ParamDefault, ParamEntry, ParamSetOutcome, ParamsState } from '@flight-deck/contract'
 import { type AutopilotVersion, type MavLinkConnection, MavParamType, ParamValue, type Received } from '@flight-deck/mavlink'
 import {
-  AutopilotVersionRead, type Param, ParamDownload, ParamEncoding, ParamWrite, type Target, TypedParamValue, decodeParam,
-  encodingOf,
+  AutopilotVersionRead, type Param, ParamDownload, type ParamDownloadResult, ParamEncoding, ParamWrite, type Target,
+  TypedParamValue, decodeParam, encodingOf,
 } from '@flight-deck/vehicle'
 
 /** Who hears what the parameters have to say. */
@@ -49,11 +49,30 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
+/**
+ * The firmware default of every parameter of a download (the vehicle sends one only where it differs from the value), when the
+ * vehicle sent them.
+ *
+ * @param result the download
+ * @returns the defaults in name order, or null when they are not known
+ */
+export function defaultsOf(result: ParamDownloadResult): ParamDefault[] | null {
+  if (!result.defaultsKnown) {
+    return null
+  }
+  const differing = new Map(result.defaults.map(d => [d.id, d.value.value]))
+
+  return result.params
+    .map(p => ({ name: p.id, value: differing.get(p.id) ?? p.value.value }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+}
+
 /** The parameters of one vehicle. */
 export class VehicleParams {
   private current: ParamsState = { kind: 'none' }
   private readonly values = new Map<string, ParamEntry>()
   private encoding: ParamEncoding | null = null
+  private firmwareDefaults: ParamDefault[] | null = null
   private autopilot: Promise<AutopilotVersion | null> | null = null
   private readonly listener: number
 
@@ -99,14 +118,24 @@ export class VehicleParams {
       const progress = (received: number, total: number): void => {
         this.change({ kind: 'downloading', received, total })
       }
-      const result = await new ParamDownload(this.conn, this.target, encoding).run(progress)
+      const result = await new ParamDownload(this.conn, this.target, encoding, { withDefaults: true }).run(progress)
       result.params.forEach(p => this.values.set(p.id, entryOf(p)))
+      this.firmwareDefaults = defaultsOf(result)
       this.heard.changed(this.list())
 
       return this.change({ kind: 'ready', count: result.count, complete: result.complete, source: result.source })
     } catch (error) {
       return this.change({ kind: 'failed', error: errorText(error) })
     }
+  }
+
+  /**
+   * The firmware defaults of the last download.
+   *
+   * @returns them in name order, or null when the vehicle did not send them
+   */
+  defaults(): ParamDefault[] | null {
+    return this.firmwareDefaults
   }
 
   /**

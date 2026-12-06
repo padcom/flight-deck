@@ -11,7 +11,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 5
+export const CONTRACT_VERSION = 6
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -96,6 +96,14 @@ export interface ParamEntry {
   type: number
 }
 
+/** A parameter's firmware default. */
+export interface ParamDefault {
+  /** The parameter's name. */
+  name: string
+  /** Its default value. */
+  value: number
+}
+
 /** The vehicle's parameter list. */
 export type ParamsState
   = | { kind: 'none' }
@@ -152,6 +160,11 @@ export interface Requests {
   'params.set': { params: { name: string, value: number }, result: ParamSetOutcome }
   /** ArduPilot's parameter definitions for the connected vehicle's kind and firmware version (fetched, or from the cache). */
   'params.metadata': { params: undefined, result: MetadataResult }
+  /**
+   * The firmware default of every parameter of the last download, when the vehicle sent them with the list (by file transfer,
+   * ArduPilot's `param.pck?withdefaults=1`); null when they are not known.
+   */
+  'params.defaults': { params: undefined, result: ParamDefault[] | null }
 }
 
 /** Every event the backend sends without being asked. */
