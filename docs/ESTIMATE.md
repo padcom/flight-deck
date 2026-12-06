@@ -704,3 +704,76 @@ These are fine for buying time, not as a destination.
 | Flutter | ~190–290 |
 | C++/Qt rewrite | ~220–330 |
 | Pikoc + pikoc-desktop | ~235–360 |
+
+## Scope decision: Python scripting is not ported
+
+Decided 2026-12-06. This section applies to every option above and supersedes what they say about scripting.
+
+### What MP has (checked)
+
+- **The Flight Data "Scripts" tab:** runs a `.py` file through IronPython (`Script.cs`, 219 lines;
+  `FlightData.cs` → `new Script(...)`, `runScript`). Scripts get `cs` (the vehicle state), `MAV` (the MAVLink
+  interface) and `Script` helpers (`ChangeParam`, `SendRC`, `WaitFor`, `Sleep`, …). MP ships 19 example scripts in
+  `Scripts/`.
+- **The log browser's graph expressions:** `LogBrowse.cs` (`TestPython`) evaluates user expressions over a log with
+  IronPython and `from mavextra import *` (MAVExplorer's helper functions; `mavextra.py` is 1,401 lines). This is Python
+  too, but it's a log-analysis feature rather than scripting.
+- Other `Microsoft.Scripting` references (`MAVLinkInspector`, `SerialOutputPass`, …) only use its utility extension
+  methods. They don't run Python.
+- Not affected: ArduPilot's **onboard Lua** scripts. Uploading them over MAVFTP stays in scope.
+
+### What the decision removes
+
+The scripting host, the API binding onto the vehicle, the Scripts tab, the example scripts, a sandbox and security
+review, and **the Python runtime in the package**: Pyodide (~10+ MB), CPython per target, Jython or IronPython.
+
+### What still has to be decided: graph expressions
+
+Without Python, the log browser needs its own evaluator: a small, safe expression language (arithmetic, fields,
+functions) plus the commonly used `mavextra` helpers, as **1–3 pw** on every platform except:
+- **Python + PySide6**, where it's native;
+- **the .NET routes**, which can keep IronPython internally for expressions only, at no cost.
+
+The other choice is to drop custom expressions and keep only the predefined graphs, which costs nothing. The figures
+below assume the evaluator is built.
+
+### The effect, per option (person-weeks, 15 % stabilisation included)
+
+| Option | Scripting would have cost | Before | **After** |
+|---|---|---|---|
+| WinForms on Skia, modern .NET (MP's route) | 0.5–1 (IronPython kept as is) | ~40–70 | **~39–69** |
+| .NET + Avalonia | 1–2 (IronPython 3.4) | ~95–150 | **~94–148** |
+| Uno Platform | 1–2 | ~100–160 | **~99–158** |
+| Extend QGroundControl | 4–6 (QGC has none) | ~90–160 | **~87–157** |
+| Browser app + bridge | 3–5 (Pyodide) | ~130–210 | **~128–208** |
+| Java + NetBeans (native screens) | 2–4 (Jython) | ~145–228 | **~144–227** |
+| Electron | 3–5 (Pyodide in a worker) | ~145–235 | **~143–233** |
+| Kotlin + Compose | 2–4 (Jython/GraalPy) | ~150–235 | **~149–234** |
+| Python + PySide6 | 0.5–1 (it's Python) | ~160–250 | **~159–249** |
+| Electron hosting the Pikoc backend | 3–5 | ~170–270 | **~168–268** |
+| Rust + Tauri / Rust + egui | 3–5 (pyo3) | ~170–260 / ~185–285 | **~168–258 / ~183–283** |
+| Go + Fyne / Go + Gio | 4–6 (CPython subprocess) | ~180–285 / ~185–290 | **~177–282 / ~182–287** |
+| Flutter | 4–6 (CPython subprocess) | ~190–290 | **~187–287** |
+| C++/Qt rewrite | 3–5 (embedded CPython) | ~220–330 | **~218–328** |
+| Pikoc native (ImGui) | 5–8 (CPython through C interop, isolated workers) | ~230–350 | **~225–344** |
+| Pikoc + pikoc-desktop | 5–8 | ~235–360 | **~230–354** |
+
+How the "After" column was computed: low = before − scripting low + evaluator low; high = before − scripting high +
+evaluator high; both ×1.15 for stabilisation.
+
+**The ranking doesn't change.** The saving is 1–3 % everywhere. It's largest where embedding Python was hardest
+(Pikoc, Go, Flutter, QGC) and close to nothing where Python came free (.NET, PySide6). For the .NET routes, *removing*
+IronPython also means diverging from upstream in `FlightData.cs` and `LogBrowse.cs`, which makes merges harder. There,
+keeping it costs almost nothing.
+
+The less visible benefits are worth more than the person-weeks:
+- smaller packages, with no Python runtime per target;
+- no script sandbox to secure;
+- no scripting API to keep stable across releases.
+
+### What to tell MP users who script
+
+Their scripts don't carry over. The supported route is **outside the app**: the ground station forwards MAVLink (a UDP
+output, already in scope as "Forward MAVLink to other programs"), and users script with pymavlink, MAVProxy modules or
+MAVSDK against that. It's more robust than in-process scripting, and it works whichever platform is chosen. Document it
+with ports of the most useful example scripts (takeoff, RC override, parameter changes).

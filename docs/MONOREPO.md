@@ -47,6 +47,8 @@ mission-planner/
 │  │                  data the UI needs without depending on `vehicle`.
 │  ├─ param-metadata/ Parsing ArduPilot's apm.pdef.xml/json; types, ranges, enums, bitmasks.
 │  ├─ logs/           DataFlash/BIN, tlog and ULog parsing; KML and MATLAB export. Worker-friendly.
+│  │                  Graph expressions: a small, safe expression language with MAVExplorer-style
+│  │                  helpers, replacing MP's IronPython evaluation (no Python scripting, see ESTIMATE.md).
 │  ├─ geo/            Coordinates, UTM/projections, geoid, terrain sampling, polygons and clipping,
 │  │                  splines, survey/corridor grid generation.
 │  ├─ gps-inject/     RTCM3, u-blox and Septentrio configuration, NTRIP framing.
@@ -60,7 +62,6 @@ mission-planner/
 │  ├─ tiles/          Map tile service: providers, HTTP fetch with limits, SQLite cache, offline prefetch.
 │  ├─ video/          GStreamer/FFmpeg pipelines to encoded frames for WebCodecs; recording.
 │  ├─ sitl/           SITL download, launch and lifecycle per OS; swarm.
-│  ├─ scripting/      Python scripting host (Pyodide in a worker) and its API onto `vehicle`.
 │  ├─ storage/        Settings, per-vehicle caches, recent files, log folders; paths per OS.
 │  │
 │  │  ── the seam ──
