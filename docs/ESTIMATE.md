@@ -288,3 +288,73 @@ one maintainer, against 8–14 for Pikoc. That's a rough extrapolation, not a me
 - **Look.** Swing with FlatLaf looks clean but not native. Fractional HiDPI scaling on Linux is uneven.
 - **Native libraries** (video, 3D, BLE) still have to be packaged for six targets. Windows arm64 is the gap there.
 - **Smaller UI community.** Fewer people build new NetBeans Platform apps than web or Qt apps.
+
+## Alternative: Rust
+
+Added 2026-12-06 after the question "how about a Rust-based rewrite?". This section is from general knowledge of the
+Rust ecosystem; nothing here was checked against code in this workspace. Check the crates' current state and their
+arm64 support (Windows arm64 especially) before deciding.
+
+### What is different from the Java option
+
+- **It is a rewrite, not a translation.** MP shares mutable state between threads everywhere (the static
+  `MainV2.comPort`, `CurrentState` written by the reader thread and read by the UI, events firing across threads). Rust's
+  ownership rules force that into a different shape: a vehicle task that owns the state and sends snapshots or deltas
+  over channels, with `Arc<RwLock<…>>` where sharing can't be avoided. That's a better design, but every module has to be
+  rethought rather than converted line by line. This is where Rust loses to Java.
+- **The native libraries are the best of all the options:**
+
+| MP uses | Rust | Notes |
+|---|---|---|
+| MAVLink | `mavlink` crate (generated dialects, sync and async) | Messages only: params, missions, FTP and logs are written on top |
+| Serial | `serialport` / `tokio-serial` | |
+| GStreamer / DirectShow video | `gstreamer-rs` (official bindings) | The strongest video story of any option. GStreamer still has to be bundled per target |
+| Joystick | `gilrs` | Windows, macOS, Linux |
+| BLE | `btleplug` | Windows, macOS, Linux. The only option here with a real cross-platform BLE library |
+| IronPython scripting | `pyo3` (embedded CPython 3) | Real Python 3; MP's 2.7 scripts need porting |
+| Speech | `tts` crate (SAPI/WinRT, AVFoundation, speech-dispatcher) | |
+| Projections, GeoTIFF, KML, shapefiles, DXF, polygon clipping | `proj`, `gdal`, `kml`, `shapefile`, `dxf`, `geo`/`i_overlay` (or Clipper2 bindings) | `proj` and `gdal` bind the C libraries, which then need packaging |
+| SQLite tile cache | `rusqlite` | |
+| DroneCAN | Retarget MP's DSDL generator to emit Rust | |
+
+- **Toolchain:** all six targets are supported by rustc, cross-compilation is routine, and a release is one binary per
+  target plus the native libraries above. The team already writes Rust (the Pikoc compiler is Rust).
+
+### UI choices in Rust
+
+| Option | For | Against |
+|---|---|---|
+| **egui/eframe** (+ `egui_dock`, `egui_plot`, `walkers` for slippy maps) | Same shape as the Dear ImGui option, but native Rust; wgpu rendering (DX12, Metal, Vulkan); accessibility through AccessKit; fast to build tool screens | Tool-like look; no RTL/complex text shaping yet (Arabic); maps and the planner's editing are partly our own work |
+| **Tauri v2** (Rust backend, the OS's webview) | **Drone Configurator's Vue frontend can be reused**; web map, chart and 3D libraries; RTL and accessibility from the browser | Same IPC split as Pikoc Desktop. The Linux webview (WebKitGTK) is the weak one for WebGL and video. Drone Configurator's Pikoc backend is rewritten in Rust |
+| Slint | Declarative, good-looking, embedded-friendly; its GPLv3 licence option fits a GPL port | Few ready components for maps, grids and plots |
+| iced, gtk4-rs, cxx-qt | | iced lacks maps and docking; GTK and Qt bring the same packaging and look problems as before |
+
+### Effort (person-weeks), same scope as the baseline
+
+| Area | Pikoc Desktop | Java + NetBeans | Rust + egui | Rust + Tauri (reusing Drone Configurator's UI) |
+|---|---|---|---|---|
+| A. Platform prerequisites | 31–48 | 12–20 | 10–16 | 10–16 |
+| B. Backend | 80–124 | 55–85 | 70–105 | 70–105 |
+| C. User interface | 78–118 | 55–85 | 70–105 | 55–85 |
+| D. CI, hardware validation, packaging | 14–23 | 12–20 | 12–20 | 12–20 |
+| Stabilisation (15 %) | 30–47 | 20–32 | 24–37 | 22–34 |
+| **Total** | **~235–360** | **~155–240** | **~185–285** | **~170–260** |
+
+How the Rust rows were reasoned:
+- **A is small:** mature toolchain, the native libraries above, no compiler contingency, no pikoc-desktop port.
+- **B is larger than Java's** because of the ownership redesign, and smaller than Pikoc's because of the libraries.
+- **C with egui** is about the ImGui figure; `walkers` and `egui_plot` are a head start, and RTL is left out.
+- **C with Tauri** keeps the web UI, minus Drone Configurator's head start.
+
+At Drone Configurator's pace, I'd guess **7–12 months** for one AI-assisted maintainer. That's a rough extrapolation,
+not a measurement.
+
+### Rust compared with the others
+
+- **Against Java:** Rust costs 10–20 % more and gives a much smaller, faster program (tens of MB, no JVM), better video,
+  BLE and Python, and the same footprint as the native Pikoc option without Pikoc's maturity risk. Java translates
+  faster and has the richer desktop UI framework.
+- **Against Pikoc:** Rust is cheaper and lower-risk on every row. It loses pikoc-mavlink, pikoc-serialport and
+  pikoc-gamepad, and the point of proving Pikoc.
+- **Licences** are no obstacle: the crates above are MIT/Apache-2.0 (GPL-compatible), `gdal`/`proj` bind MIT C libraries,
+  GStreamer is LGPL, and Slint has a GPLv3 option.
