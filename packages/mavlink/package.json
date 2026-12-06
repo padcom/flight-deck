@@ -1,0 +1,22 @@
+{
+  "name": "@flight-deck/mavlink",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "MAVLink 1 and 2: framing, generated dialects, CRC, signing and connections over any byte stream.",
+  "flightDeck": {
+    "environment": "pure"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . && tsc -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@flight-deck/config": "workspace:*",
+    "mavlink-mappings": "1.0.22-20260311",
+    "node-mavlink": "2.3.0"
+  }
+}

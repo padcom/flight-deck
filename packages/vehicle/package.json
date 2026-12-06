@@ -1,0 +1,13 @@
+{
+  "name": "@flight-deck/vehicle",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A vehicle session over a MAVLink connection: heartbeats, parameters, missions, FTP, logs, calibrations, commands.",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . && tsc -p tsconfig.test.json" },
+  "dependencies": { "@flight-deck/mavlink": "workspace:*" },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

@@ -36,9 +36,9 @@ module.exports = {
     { name: 'no-circular', severity: 'error', from: {}, to: { circular: true } },
     {
       name: 'pure-has-no-node',
-      comment: 'A pure package runs anywhere: no Node built-ins, no Electron.',
+      comment: 'A pure package runs anywhere: no Node built-ins, no Electron. Its tests run in Node and may read fixtures.',
       severity: 'error',
-      from: { path: pure.length > 0 ? pure : ['^$'] },
+      from: { path: pure.length > 0 ? pure : ['^$'], pathNot: ['\\.test\\.ts$', '/src/testing/'] },
       to: { dependencyTypes: ['core'] },
     },
     {

@@ -1,0 +1,11 @@
+{
+  "name": "@flight-deck/mavlink-gen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Generates packages/mavlink's dialects from the MAVLink XML, with mavlink-mappings-gen's data model.",
+  "flightDeck": { "environment": "node" },
+  "scripts": { "generate": "node src/generate.mjs" },
+  "devDependencies": { "mavlink-mappings-gen": "0.0.9" }
+}

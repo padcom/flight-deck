@@ -19,3 +19,27 @@ declare class TextDecoder {
   constructor(label?: string)
   decode(input?: ArrayBufferView | ArrayBuffer): string
 }
+
+declare function setInterval(handler: () => void, ms?: number): unknown
+declare function clearInterval(handle: unknown): void
+
+declare class AbortSignal {
+  readonly aborted: boolean
+  readonly reason: unknown
+  addEventListener(type: 'abort', listener: () => void, options?: { once?: boolean }): void
+  removeEventListener(type: 'abort', listener: () => void): void
+  static timeout(ms: number): AbortSignal
+}
+
+declare class AbortController {
+  readonly signal: AbortSignal
+  abort(reason?: unknown): void
+}
+
+declare const crypto: {
+  getRandomValues<T extends ArrayBufferView>(array: T): T
+}
+
+declare const performance: {
+  now(): number
+}

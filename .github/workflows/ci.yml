@@ -26,6 +26,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm check:deps
       - run: pnpm check:licences
+      - name: Generated MAVLink dialects are up to date
+        run: pnpm --filter @flight-deck/mavlink-gen generate && git diff --exit-code -- packages/mavlink/src/dialects
 
   # Tests, the build and the app itself on each of the three systems.
   test:
