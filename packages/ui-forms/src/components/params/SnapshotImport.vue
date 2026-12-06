@@ -16,6 +16,16 @@
         <ul v-if="review.notes.length > 0" class="review-notes" :aria-label="t('forms.import.notes')">
           <li v-for="note in review.notes" :key="noteText(note, t)">{{ noteText(note, t) }}</li>
         </ul>
+        <label v-if="pickable.length > 0" class="review-pick-all">
+          <input
+            type="checkbox"
+            data-pick-all
+            :checked="allPicked"
+            :indeterminate="somePicked && !allPicked"
+            @change="toggleAll"
+          >
+          {{ t('forms.import.pickAll', { count: pickable.length }) }}
+        </label>
         <div class="review-scroll">
           <table class="review-table">
             <thead>
@@ -64,8 +74,8 @@
 // A parameter file or a snapshot under review: Mission Planner's Load from file, as Drone Configurator has it
 // (components/params/SnapshotImport.vue, MIT). A table of what it would change (the value on the vehicle, the value in the file,
 // and what is to be said of it), what the file has that is not a change (notes), a line that says what is ticked, and the
-// buttons. Nothing is ticked at first; the changes that cannot be made say why and cannot be ticked, and a value the metadata
-// finds unusual says so but can be ticked.
+// buttons. Nothing is ticked at first; Select all ticks every change that can be made, or none again. The changes that cannot be
+// made say why and cannot be ticked, and a value the metadata finds unusual says so but can be ticked.
 //
 // The file comes in as its text (the app reads it, after its file dialog). Nothing is written from here: the ticked changes are
 // said (`stage`), and the caller makes drafts of them, which are written with the other changes. (Drone Configurator wrote them
@@ -120,6 +130,10 @@ const picked = ref<string[]>([])
 watch(() => props.text, () => {
   picked.value = []
 })
+/** The changes that can be made, which Select all ticks. */
+const pickable = computed(() => rows.value.filter(row => row.change.problem === null).map(row => row.change.id))
+const allPicked = computed(() => pickable.value.every(id => picked.value.includes(id)))
+const somePicked = computed(() => pickable.value.some(id => picked.value.includes(id)))
 const status = computed(() => (picked.value.length > 0
   ? t('forms.import.ready', { count: picked.value.length })
   : t('forms.import.tick')))
@@ -131,6 +145,11 @@ const status = computed(() => (picked.value.length > 0
  */
 function toggle(id: string): void {
   picked.value = picked.value.includes(id) ? picked.value.filter(one => one !== id) : [...picked.value, id]
+}
+
+/** Ticks every change that can be made, or takes every tick away when they all are. */
+function toggleAll(): void {
+  picked.value = allPicked.value ? [] : [...pickable.value]
 }
 
 /** Says the ticked changes that can be made. */

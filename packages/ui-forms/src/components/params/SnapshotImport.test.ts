@@ -66,6 +66,27 @@ it('takes the ticked changes as drafts, nothing ticked at first', async () => {
   expect(wrapper.emitted('close')).toHaveLength(1)
 })
 
+it('ticks every change that can be made with Select all, and none again', async () => {
+  const wrapper = reviewOf('RTL_ALT,2000\nFENCE_ENABLE,1\nNOT_A_PARAM,1\n')
+  const all = wrapper.get<HTMLInputElement>('[data-pick-all]')
+
+  expect(wrapper.get('.review-pick-all').text()).toBe('Select all (2)')
+  await wrapper.get('[data-pick="RTL_ALT"]').trigger('change')
+  expect([all.element.checked, all.element.indeterminate]).toEqual([false, true])
+  await all.trigger('change')
+  expect([all.element.checked, all.element.indeterminate]).toEqual([true, false])
+  expect(wrapper.get<HTMLInputElement>('[data-pick="NOT_A_PARAM"]').element.checked).toBe(false)
+  await wrapper.get('button.apply').trigger('click')
+  expect(wrapper.emitted('stage')).toEqual([[[{ id: 'RTL_ALT', to: 2000 }, { id: 'FENCE_ENABLE', to: 1 }]]])
+  await all.trigger('change')
+  expect(all.element.checked).toBe(false)
+  expect(wrapper.get('button.apply').attributes('disabled')).toBeDefined()
+})
+
+it('offers no Select all when no change can be made', () => {
+  expect(reviewOf('NOT_A_PARAM,1\n').find('[data-pick-all]').exists()).toBe(false)
+})
+
 it('notes a name twice and a line that is not a parameter, and says a snapshot is of another vehicle', async () => {
   const wrapper = reviewOf('RTL_ALT,1\nRTL_ALT,2\njunk here\n')
 

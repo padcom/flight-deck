@@ -192,6 +192,7 @@
         "file": "In the file",
         "result": "Result"
       },
+      "pickAll": "Select all ({count})",
       "tick": "Tick the changes you want.",
       "ready": "{count} ticked. They become drafts; nothing is written until you press Write.",
       "apply": "Apply {id}",

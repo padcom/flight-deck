@@ -172,7 +172,7 @@ async function fileMenu(page: Locator, button: string): Promise<void> {
 }
 
 /**
- * Loads a parameter file through the file dialog, ticks the radius's change and writes it.
+ * Loads a parameter file through the file dialog, ticks every change and writes the radius.
  *
  * @param window the app's window
  * @param page the page
@@ -184,7 +184,9 @@ async function loadRadius(window: Page, page: Locator, file: string): Promise<vo
   await (await chooser).setFiles(file)
   const review = page.locator('.params > .review')
   await expect(review.locator('tr[data-id="FENCE_RADIUS"]')).toContainText('190')
-  await review.locator('[data-pick="FENCE_RADIUS"]').check()
+  await review.locator('[data-pick-all]').check()
+  await expect(review.locator('[data-pick="FENCE_RADIUS"]')).toBeChecked()
+  await window.screenshot({ path: `${SHOTS}load-select-all.png` })
   await review.locator('.apply').click()
   await writeRadius(page, '190')
 }
