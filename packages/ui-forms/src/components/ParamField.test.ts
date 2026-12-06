@@ -178,3 +178,13 @@ it('the bits of a bitmask: says a draft when a bit is toggled, as the number it 
 
   expect(wrapper.emitted('draft')).toEqual([[5]])
 })
+
+it('a choice of a REAL32: finds the name of the vehicle\'s float (0.1 comes as 0.10000000149011612)', () => {
+  const spins = [{ value: 0, label: 'Low' }, { value: 0.1, label: 'Default' }, { value: 0.2, label: 'High' }]
+  const more = { kind: 'enum', options: spins, type: 'REAL32', min: undefined, max: undefined, unit: undefined }
+  const wrapper = field({ vehicle: Math.fround(0.1) }, more)
+
+  expect(wrapper.getComponent(EnumField).props('modelValue')).toBe(0.1)
+  expect(wrapper.get('input').element.value).toBe('Default')
+  expect(wrapper.text()).not.toContain('0.10000000149011612')
+})

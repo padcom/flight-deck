@@ -65,6 +65,21 @@ export function metaOf(item: ParamItem, meta: ParamMeta | undefined, say: (key: 
 }
 
 /**
+ * The control a spec's parameter asks for: a check box is a choice of its two values, a designer's number is a number,
+ * anything else is as the metadata says.
+ *
+ * @param item the parameter
+ * @returns the control, or undefined for the metadata's
+ */
+function controlOf(item: ParamItem): ParamRow['control'] {
+  if (item.values !== undefined) {
+    return 'enum'
+  }
+
+  return item.numeric === true ? 'number' : undefined
+}
+
+/**
  * The row of a parameter.
  *
  * @param item the parameter
@@ -78,7 +93,7 @@ function paramRow(item: ParamItem, source: RowSource): ParamRow {
 
   const optional = compact<Pick<ParamRow, 'label' | 'meta' | 'type' | 'control' | 'rejection'>>({
     label: item.label === undefined ? undefined : source.say(item.label.key),
-    control: item.values === undefined ? undefined : 'enum',
+    control: controlOf(item),
     meta, type, rejection,
   })
 

@@ -126,6 +126,11 @@ export interface ParamItem {
   range?: { min?: number, max?: number, increment?: number }
   /** A check box's values. */
   values?: SpecValues
+  /**
+   * A number in Mission Planner's designer (a MavlinkNumericUpDown): a number field here too, even where the metadata names
+   * some values (MOT_SPIN_ARM's Low, Default and High would leave no room for 0.15).
+   */
+  numeric?: boolean
 }
 
 /** A button of the page. */
@@ -465,8 +470,9 @@ function paramItem(walk: Walk, control: SpecControl, label: SpecControl | undefi
   if (name === undefined) {
     return []
   }
-  const optional = compact<Pick<ParamItem, 'label' | 'range' | 'values'>>({
+  const optional = compact<Pick<ParamItem, 'label' | 'range' | 'values' | 'numeric'>>({
     label: fieldLabel(walk, control, label), range: rangeOf(control, name), values: checkValuesOf(control, name),
+    numeric: control.type === 'MavlinkNumericUpDown' ? true : undefined,
   })
 
   return [{ kind: 'param', id: name, control: control.name, ...optional }]

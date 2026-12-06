@@ -29,15 +29,18 @@ it('makes the fence page: labels from the table\'s rows, the spec\'s ranges, the
     },
     {
       kind: 'param', id: 'FENCE_ALT_MAX', control: 'mavlinkNumericUpDown1', range: { min: 10, max: 1000, increment: 1 },
+      numeric: true,
       label: { key: 'config.ConfigAC_Fence.label6maxalt', text: 'Max Alt' },
     },
     {
       kind: 'param', id: 'FENCE_RADIUS', control: 'mavlinkNumericUpDown2', range: { min: 30, max: 65_536, increment: 1 },
+      numeric: true,
       label: { key: 'config.ConfigAC_Fence.label7maxrad', text: 'Max Radius' },
     },
     {
       // RTL_ALT is in centimetres: the shown range (metres) times the call's scale, fromDistDisplayUnit(100).
       kind: 'param', id: 'RTL_ALT', control: 'mavlinkNumericUpDown3', range: { min: 100, max: 50_000, increment: 100 },
+      numeric: true,
       label: { key: 'config.ConfigAC_Fence.label2rtlalt', text: 'RTL Altitude' },
     },
   ])

@@ -40,7 +40,7 @@ it('replaces parameters and ranges (the setup calls then no longer apply), and h
   const controls = { f: { params: ['C'], range: { min: 2, max: 4, scale: 10 } }, g: { hidden: true as const } }
   const spec = withOverrides(SPEC, { screen: 'S', controls })
   expect(paramsOf(describePage(spec, () => true)))
-    .toEqual([{ kind: 'param', id: 'C', control: 'f', range: { min: 20, max: 40 } }])
+    .toEqual([{ kind: 'param', id: 'C', control: 'f', range: { min: 20, max: 40 }, numeric: true }])
 })
 
 it('refuses overrides that name a control the spec does not have', () => {

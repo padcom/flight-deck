@@ -133,8 +133,15 @@ const statusId = useId()
 /** The control's id for the kit's EnumField, which takes one or none (not an undefined one). */
 const idProps = computed(() => (props.inputId === undefined ? {} : { inputId: props.inputId }))
 const status = computed<FieldStatus>(() => statusOf(props.facts))
-/** What the control shows: the draft, else the vehicle's value (0 before the vehicle has said: the field is off then). */
-const current = computed(() => shownValue(props.facts) ?? 0)
+/**
+ * What the control shows: the draft, else the vehicle's value (0 before the vehicle has said: the field is off then). A REAL32
+ * is the shortest number that is the same float, so the vehicle's 0.10000000149011612 is 0.1, and a choice finds 0.1's name.
+ */
+const current = computed(() => {
+  const value = shownValue(props.facts) ?? 0
+
+  return props.type === 'REAL32' ? Number(showNumber(value)) : value
+})
 const busy = computed(() => props.locked || status.value === 'writing' || status.value === 'unknown')
 const chosen = computed({
   get: () => current.value,
