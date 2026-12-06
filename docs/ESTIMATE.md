@@ -30,6 +30,11 @@ is actually in the repository" on.
 | 15–22 | Scope: graph expressions built; video and multi-vehicle later; spoken alerts, HIL, legacy flashing, thumbnails, Dowding/Dronelogbook, MAVFTP drive and the extension API dropped; an AT7456E OSD editor; Copter first; testing-screen triage accepted; Lua scripting later | "Scope decisions (formerly open)" below |
 | 23 | The product is called **Flight Deck** (not Mission Planner, whose name and logo aren't used) | `LICENSING.md` |
 | 24 | **Hosting:** a public GitHub repository; CI on GitHub Actions; releases and auto-update through GitHub Releases | |
+| 25 | **Map tiles:** OpenStreetMap and Esri World Imagery by default; keyed providers (Mapbox, MapTiler, Thunderforest, …) with the user's own key; custom WMS/XYZ URLs. No unofficial Google or Bing tiles | |
+| 26 | **Minimum versions:** ArduPilot 4.4+; Windows 10 and 11; macOS 12+; Linux with glibc 2.31+ as AppImage and .deb | |
+| 27 | **`mavlink` stays MIT:** pikoc-mavlink is its author's own reimplementation from the MAVLink definitions (only compared against node-mavlink) | `LICENSING.md` |
+| 28 | **Unsigned builds for now:** no Apple or Windows signing; users override Gatekeeper and SmartScreen; no auto-update on macOS until signing is set up. Revisit before a wider release | |
+| 29 | **Test hardware available:** flight controllers, GPS/RTK/DroneCAN peripherals, an analog OSD (AT7456E) setup. No telemetry radio: radio links and SiK configuration are tested against SITL and a serial loopback until one is available | |
 
 Follows from the target and the decisions: no Android/iOS (Xamarin) build, no ResEdit (translation editor), no theme
 editor.
@@ -54,7 +59,7 @@ scripting): ~12–22 pw more.
 
 | Work | pw |
 |---|---|
-| electron-builder installers, signing and notarisation, auto-update, six targets | 2–3 |
+| electron-builder installers, auto-update (Windows, Linux), six targets; signing later (decision 28) | 2–3 |
 | Native modules (`serialport`, `better-sqlite3`) prebuilt per target and Electron version | 2–3 |
 | BLE | 1 |
 

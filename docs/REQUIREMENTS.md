@@ -1,12 +1,14 @@
 # Requirements
 
 The requirements for **Flight Deck**, the Mission Planner rewrite, as decided so far (2026-12-06). Each one is short and checkable; the
-reasoning and the details are in the document named after it. The decision numbers (D1–D24) are those in
+reasoning and the details are in the document named after it. The decision numbers (D1–D29) are those in
 `ESTIMATE.md`, "Decisions so far". When a decision changes, change it here and there.
 
 ## Product and platforms
 
 - **R1. Targets:** Windows, Linux and macOS, each on x64 and arm64 (six packages), built and smoke-tested in CI.
+- **R1a. Minimum versions:** ArduPilot 4.4 and newer (older firmware isn't tested); Windows 10 and 11; macOS 12 and
+  newer; Linux with glibc 2.31 or newer, as AppImage and .deb (D26).
 - **R2. Technology:** Electron with TypeScript end to end; Vue 3 and Vite for the UI (D2, D3). `ELECTRON-UI.md`
 - **R3. Repository:** this repository, as a pnpm monorepo of thin apps and packages, each package declaring its
   environment (`pure`, `node`, `dom`); the UI never talks MAVLink directly (D1, D4). `MONOREPO.md`
@@ -32,6 +34,7 @@ reasoning and the details are in the document named after it. The decision numbe
   app.
 - **R8b. Hosting:** a public GitHub repository, so the source of every build is available as GPL-3.0 requires; CI
   on GitHub Actions for all six targets; releases and auto-update through GitHub Releases (D24).
+- **R8c. Unsigned builds** for now; no auto-update on macOS until signing is set up (D28).
 - **R8a. Name:** the product is **Flight Deck**; Mission Planner's name, logo and icons aren't used (D23).
 
 ## Look and feel
@@ -100,6 +103,10 @@ All in `ELECTRON-UI.md`, "Commands" and the palette sections.
   mount (D18).
 - **R38. Lua scripting (later release):** scripts run sandboxed in their own process and use the command layer only:
   they invoke commands and read the state the UI reads. A script manager and editor come with it (D22).
+
+- **R39. Map tiles:** OpenStreetMap and Esri World Imagery by default, with attribution; Mapbox, MapTiler,
+  Thunderforest and similar only with the user's own API key; custom WMS/XYZ sources. No Google or Bing tiles used
+  outside their terms (D25).
 
 ## Behaviour with the vehicle
 

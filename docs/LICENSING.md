@@ -49,5 +49,5 @@ between them, and nothing goes back.
 ## Before the first release
 
 - A lawyer reviews this page and the per-package licence check.
-- If `mavlink` is to stay MIT: confirm that pikoc-mavlink reimplements node-mavlink and mavlink-mappings (both LGPL)
-  rather than translating them. If it translates them, `mavlink` has to be LGPL or GPL-3.0 instead.
+- `mavlink` stays MIT: confirmed 2026-12-06 that pikoc-mavlink is its author's own reimplementation from the MAVLink
+  definitions, only compared against node-mavlink and mavlink-mappings (LGPL) as test oracles.
