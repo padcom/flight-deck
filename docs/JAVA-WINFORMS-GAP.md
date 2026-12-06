@@ -207,3 +207,94 @@ cheaper than per-property events at 50 Hz.
 Within the Java estimate's section C (55–85 pw), the bridging work above is about **20–30 pw**: inventory 1, converter
 3–5, compat library and layouts 4–6, custom controls 5–8, adapters 8–13, shell 3–4. The rest of section C is the
 screens themselves, translated on top of it.
+
+## Alternative: same organisation, native NetBeans/Swing screens
+
+Added 2026-12-06 after the question "what if the screens didn't look the same, but kept the same organisation with the
+native NetBeans look and feel?".
+
+### What "the same organisation" means
+
+Each screen keeps its **information architecture**:
+- the same top-level screens (Data, Plan, Setup, Config, Simulation, Help);
+- the same tabs and pages, in the same order;
+- the same groups, with the same fields in each group;
+- the same actions, with the same names (and the same translations).
+
+It doesn't keep the pixel positions, MP's custom-drawn buttons or its colours. A user who knows MP still finds
+everything where they expect it, and the ArduPilot wiki's instructions ("Setup → Mandatory Hardware → Compass") still
+apply.
+
+### What changes in the approach
+
+**Dropped:**
+- `AnchorLayout`/`TableLayout` emulation of WinForms layout.
+- Screenshot diffs against the WinForms build.
+- Look-alike ports of `MyButton`, `ImageLabel`, the pseudo-opacity controls and gradient backgrounds.
+- Converting MP's `.mpsystheme` files.
+- The clipped-label problem: layouts size to their content, so fonts, translations, RTL and HiDPI just work.
+
+**Kept, because they're about behaviour rather than looks:**
+- The API-compatible `CustomMessageBox`, `InputBox`, `Ui.invoke` and event classes. The 898 + 163 call sites sit in
+  logic code.
+- The GMap-shaped map adapter and the ZedGraph subset over JFreeChart.
+- The `CurrentState` binder.
+- MP's controls that *are* the function: HUD, gauges, HSI, radio-calibration bars, compass progress sphere, motor test
+  layout.
+
+**Changed: the converter extracts structure instead of positions.** It reads each Designer file and `.resx` and writes
+a **screen spec**: the tree of groups, tabs and fields, each field's label, kind, parameter name, range, increment and
+options, the event handlers, and the field names the code-behind uses. From the spec it generates an idiomatic panel
+skeleton (MigLayout: label/field columns, titled sections, button rows). A developer then adjusts the panel by judgment,
+not by pixel.
+
+- The NetBeans GUI builder (Matisse, `.form` files) is the other choice. Generated `.form` files would let anyone
+  rearrange a screen visually, but GroupLayout code is verbose, hard to diff and locked against hand edits. MigLayout
+  from a spec is easier to review and to regenerate.
+- **Parameter pages become declarative.** About 20 Config panels are mainly forms of parameter-bound fields: Copter,
+  Plane, Rover and Heli tuning, Mount, Antenna Tracker, Failsafe, Optical Flow, Fence, ESC, Airspeed, Parachute… The
+  Designer files hold about 420 `Mavlink*` parameter controls (`ConfigArducopter` alone has 68). Their spec becomes a
+  descriptor (sections, parameters, labels, overrides), rendered by one generic `ParamForm` component that gets its
+  ranges, units and enumerations from ArduPilot's parameter metadata. What stays as code is only each panel's real
+  logic: TradHeli's swash/collective handling, Mount's channel wiring, Compass's device list. That also fixes MP's
+  hard-coded ranges going stale between firmware versions.
+
+### How MP's organisation maps onto NetBeans
+
+| MP | NetBeans |
+|---|---|
+| The top row of big screen buttons | A toolbar of toggle buttons, each opening a `TopComponentGroup` (the screen's windows), so MP's one-screen-at-a-time habit is kept. **New: any window can be undocked**, e.g. the HUD or map onto a second monitor |
+| Flight Data: HUD top left, tabs below, map right | HUD, the tab panel (Quick, Actions, Gauges, Status, Servo, Messages, …) and the map as three `TopComponent`s in the same arrangement |
+| Messages / status text | The Output window (`InputOutput` API): searchable, copyable. Safety alerts (failsafe, pre-arm) **stay on the HUD**, never only in a notification balloon |
+| Flight Planner: map, waypoint grid below, side panel | Map as the editor area, waypoint table (`OutlineView`/`JTable` with per-command column editors) in the bottom mode, home/altitude/verify settings in a properties-style side panel |
+| Setup and Config: `BackstageView` (list of pages on the left) | An explorer tree of pages (`BeanTreeView` over `Node`s) on the left, the page on the right. Pages can be searched, a NetBeans strength |
+| Full Parameter List / Tree | `OutlineView` with property columns (value, default, units, range, description), in-place editors from the metadata, the "Modified" filter, quick search |
+| Calibrations, Initial Setup, firmware install | `WizardDescriptor` wizards with step lists, Back/Next and validation |
+| Planner settings (`ConfigPlanner`, 1.2 k lines) | The Options window (`OptionsPanelController` categories). The **Keymap** category comes for free |
+| Log browser | A `TopComponent` with an `OutlineView` of message types and fields, and JFreeChart graphs |
+| Themes (including high-contrast) | FlatLaf Light/Dark/high-contrast on all three OSes (what NetBeans itself ships), with the native menu bar on macOS. The OS-native looks (Windows, Aqua, GTK) are possible, but GTK in Swing is unreliable on Linux |
+
+### Effects
+
+- **Time: a modest saving.** The bridging work goes from 20–30 pw to about **14–22 pw**: no layout emulation, no
+  screenshot harness, no look-alike controls; plus 2–3 pw for the spec extractor and the `ParamForm` renderer. The ~20
+  parameter pages drop to about half a day each. Other screens take about as long, because a developer now decides each
+  layout instead of the converter copying it. Section C goes from 55–85 to about **48–75 pw**, and the Java total
+  from ~155–240 to **~145–228 pw**.
+- **Quality and maintenance: a large gain.** One consistent look. Text never clips. Translations, RTL, HiDPI and keyboard
+  navigation work. Screens are shorter, and their code can be read. The NetBeans features (docking, undocking, search,
+  keymap, options, wizards) are there from day one instead of being retrofitted.
+- **Risk: lower.** The longest tail of the 1:1 approach (layout fidelity, form by form) goes away.
+- **Verification changes.** There's no oracle screenshot. Instead:
+  - a per-screen **organisation checklist** generated from the spec (every group, field and action present, in order),
+    checked by a UI test;
+  - functional tests: every parameter field round-trips against SITL;
+  - the same UI-thread checker as before.
+- **What users notice:** a different look, the same places. Documentation and videos that show MP's screens still guide
+  them, but screenshots in the ArduPilot wiki no longer match pixel for pixel.
+
+### Recommendation
+
+Prefer this over the 1:1 conversion. The time saved is small, but the result is a NetBeans application rather than
+WinForms painted in Swing, and the hardest-to-estimate part of the work disappears. Keep 1:1 fidelity only for the
+custom-drawn instruments (HUD, gauges, HSI), where the look is the function.
