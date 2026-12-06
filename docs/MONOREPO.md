@@ -19,15 +19,18 @@ Date: 2026-12-06. Builds on `ELECTRON-UI.md`.
    (`ELECTRON-UI.md`).
 4. **A package exists for a reason:** a different runtime environment, a different set of dependencies, or a part worth
    testing on its own. Not one package per folder.
-5. **Licence by repository.** Everything here is GPL-3.0 (it's a port of MP). MIT code from Drone Configurator comes in
-   as **external dependencies from their own repositories**, never as copies that get edited here. That keeps the
-   clean-room flow one-way by construction.
+5. **Licence by package.** The repository is GPL-3.0 (it's a port of MP). The exception is the design system,
+   `packages/design`: it stays **MIT** with its own `LICENSE`, contains nothing derived from MP, and may flow back to
+   Drone Configurator. Everything else that comes from Drone Configurator or pikoc-mavlink is GPL from the moment it's
+   edited here.
 
 ## The tree
 
 ```
 mission-planner/
 ├─ apps/
+│  ├─ gallery/        The design system's living style guide (Drone Configurator's Gallery screen, grown up):
+│  │                  every component in every state, in every language and in RTL. Runs in a browser, no Electron.
 │  ├─ desktop/        Electron main process + preload: windows, menus, native dialogs, updater,
 │  │                  electron-builder config. Spawns the backend, hands out MessagePorts.
 │  ├─ backend/        utilityProcess entry: builds the services, serves the contract.
@@ -71,6 +74,9 @@ mission-planner/
 │  │                  timeouts, cancellation, backpressure and transferables.
 │  │
 │  │  ── dom: the renderer's world ──
+│  ├─ design/         MIT. Drone Configurator's look and feel as a library: tokens, fonts, icons,
+│  │                  the kit's components, the safety-confirmation patterns, the app frame.
+│  │                  Domain-free: no MAVLink, no vehicle, nothing from MP. Detailed below.
 │  ├─ ui-instruments/ HUD, gauges, HSI, attitude: canvas components that read the frame buffer
 │  │                  in their own requestAnimationFrame loop.
 │  ├─ ui-map/         Map engine (from Drone Configurator), tile client, layers: vehicles,
@@ -95,9 +101,76 @@ mission-planner/
 └─ docs/
 ```
 
-The UI kit (Button, Dialog, DataTable, HoldButton, …) is **not** in the tree. It moves out of Drone Configurator into
-its own MIT repository and package, used by both projects. If that's not wanted, copy it once into `packages/ui-kit`.
-From then on it's GPL here and must never be copied back.
+## The design system: `packages/design`
+
+Mission Planner keeps Drone Configurator's look and feel. Drone Configurator's frontend already keeps it in a few
+clear places, so the library is mostly a move, not a rewrite.
+
+| What | Source in Drone Configurator |
+|---|---|
+| Tokens: colour, space, type, radii, control height; the WCAG AA contrast test | `assets/styles/tokens.css`, `palette.css`, `kit.test.ts`, `controlColours.test.ts` |
+| Fonts: IBM Plex Sans and IBM Plex Mono | `@fontsource/ibm-plex-*`, `fonts.css` |
+| 31 kit components with their tests | `components/ui` |
+| Generic styles | `kit.css`, `surfaces.css`, `panels.css`, `forms.css`, `feedback.css`, `dialog.css`, `dataTable.css`, `pane.css`, `sectionNav.css` |
+| Rules: the one accent, status colours only with icon or text, 44 px controls, no page scrolling from 1000 px, safety confirmations, copy | The "Design rules" section of its `CLAUDE.md` |
+| The style guide | `screens/Gallery.vue` |
+
+### Inside the package
+
+```
+packages/design/
+├─ LICENSE             MIT
+├─ README.md           The design rules (from Drone Configurator's CLAUDE.md), the only place they're written
+├─ tokens/
+│  ├─ tokens.json      The single source of truth: colours, space, type, radii, control height
+│  ├─ tokens.css       Generated: CSS custom properties for components and screens
+│  ├─ tokens.ts        Generated: the same values for canvas code (HUD, map, charts can't read CSS cheaply per frame)
+│  └─ contrast.test.ts Every text/background pair meets WCAG AA
+├─ fonts/              IBM Plex Sans and Mono, bundled (no network fonts in Electron)
+├─ icons/              The icon set and `Icon`
+├─ styles/             Base, kit, surfaces, forms, feedback: generic CSS only
+├─ components/
+│  ├─ controls/        Button, CommandButton, Checkbox, Toggle, Select, TextInput, SegmentedControl, Tabs, EnumField
+│  ├─ surfaces/        Panel, Pane, PageSplit, SplitPane, DropPanel, SectionNav, SectionLabel, StatCell, Badge,
+│  │                   Banner, EmptyState, ProgressBar
+│  ├─ overlays/        Dialog, Popover, Menu, ContextMenu, Tooltip, toasts
+│  ├─ data/            DataTable (windowed, sort, resize, filter, keys)
+│  ├─ safety/          HoldButton, SecondPress, TickUnlock, SafetyConfirm, refusal toasts
+│  └─ frame/           The app frame: Rail, TopBar slots, the no-page-scroll layout. It takes content and knows
+│                      nothing about vehicles
+├─ commands/           The command palette and rebindable keymap: generic, actions are registered by the app
+├─ docking/            Dockview themed with the tokens, so floating panels look like the rest
+├─ i18n/               The kit's own strings ("Hold to confirm", "Cancel") in all languages, merged by the app
+└─ index.ts
+```
+
+Rules for the package:
+- **Domain-free.** It depends on Vue and nothing else in the repository (`config` for tooling only). No contract, no
+  `mav-commands`, no parameter metadata. `EnumField` takes a list of named values; it doesn't know where they come
+  from.
+- **Nothing derived from MP.** Changes come from the design boards and Drone Configurator's rules, never from MP's
+  screens. That's what keeps it MIT and lets improvements go back to Drone Configurator. CODEOWNERS on
+  `packages/design` and a PR checklist item make the rule visible. Changes are synced back to Drone Configurator by
+  hand, or Drone Configurator later uses this package directly.
+- **Screen-specific styles stay with the screens.** `plan.css`, `params.css`, `setup.css`, `fly.css`, `logs.css` and
+  the like go to `apps/ui`, rewritten with the tokens. The kit gets only what two or more screens share.
+- **A missing control is added to the kit**, not to a screen (Drone Configurator's rule, kept).
+- **The other `ui-*` packages draw with the tokens.** HUD, map layers and charts take their colours from `tokens.ts`.
+  The cyan accent, the magenta route and the status colours mean the same on canvas as in the DOM.
+- **Checked visually:** Playwright screenshots of `apps/gallery`, one per component and state, in LTR and RTL. A changed
+  pixel is a reviewed diff.
+
+### Where Mission Planner needs more than Drone Configurator has
+
+These are additions to the system, not changes to its look:
+
+| Need | Addition |
+|---|---|
+| The Planner's waypoint grid, the full parameter list: hundreds of rows | A `compact` row height for `DataTable` only. Drone Configurator rules out a density option; this keeps the 44 px controls everywhere else |
+| Outdoor use in sunlight (MP ships a high-contrast theme) | Optional: a second token set under `[data-theme="contrast"]`. Components don't change because they only use tokens. It's a decision against Drone Configurator's "one dark theme" rule; leave it out to keep that rule |
+| Docking, floating windows | `docking/` (above) |
+| Arabic | RTL: logical CSS properties throughout the kit, checked in the gallery |
+| MP's screen order (Data, Plan, Setup, Config, Simulation, Help) | The `Rail` takes the app's list. The kit fixes the look, not the screens |
 
 ## Who may depend on whom
 
@@ -109,12 +182,14 @@ apps/ui      ──► dom packages, ipc, contract, and these pure ones only:
 apps/cli     ──► node and pure packages
 
 node packages ──► pure packages
-dom packages  ──► pure packages (the list above), other dom packages
+design        ──► vue only
+dom packages  ──► design, pure packages (the list above), other dom packages
 pure packages ──► pure packages only; no cycles
 contract      ──► nothing but types from pure packages
 ```
 
 Rules that keep the separation real:
+- **`design` depends on nothing in the repository.** Everything visual depends on it.
 - **`vehicle` and `mavlink` never reach the UI.** If a screen needs something, it's in the contract.
 - **Native modules only in `transports`, `tiles`, `video`, `storage`.** Every other package installs and tests without a
   native toolchain.
@@ -127,9 +202,14 @@ Rules that keep the separation real:
 
 | From | To |
 |---|---|
-| Drone Configurator `src/lib/ui`, `components/ui` | The external MIT UI-kit package |
-| Drone Configurator `src/lib/map` | `ui-map` (external MIT, or copied once) |
-| Drone Configurator HUD and cards | `ui-instruments` |
+| Drone Configurator `components/ui`, `lib/ui`, tokens, fonts, generic styles, Gallery | `design` (MIT), `apps/gallery` |
+| Drone Configurator `components/shell` | Frame layout to `design/components/frame`; the vehicle and link content to `apps/ui` |
+| Drone Configurator command palette and keymap (`useCommandPalette`, `useCommandKeys`) | `design/commands` (the machinery); the commands themselves to `apps/ui` |
+| Drone Configurator `components/map`, `lib/map` | `ui-map` |
+| Drone Configurator `components/fly/hud` and cards | `ui-instruments` |
+| Drone Configurator `components/charts`, `lib/charts` | `ui-charts` |
+| Drone Configurator `components/fields`, `components/params` | `ui-forms` |
+| Drone Configurator screen CSS (`plan.css`, `params.css`, `setup.css`, …) | `apps/ui`, next to the screens |
 | Drone Configurator `src/lib/params`, metadata download | `ui-forms`, `param-metadata` |
 | Drone Configurator `src/backend` (client), contracts | `ipc`, `contract` |
 | pikoc-mavlink (translated from Pikoc) | `mavlink`, `vehicle`, `sim` |
@@ -161,6 +241,7 @@ reference, it's GPL and stays here.
 | Job | Where |
 |---|---|
 | Lint, typecheck, dependency rules, unit tests | Linux, every PR |
+| Design: token contrast test, gallery screenshots (LTR and RTL) | Linux, every PR |
 | `pure` package tests also under the browser runner | Linux, every PR (keeps the browser option alive) |
 | e2e against the simulator (Playwright on Electron) | Linux, macOS, Windows, every PR |
 | e2e against SITL | Linux every PR; macOS and Windows nightly |
@@ -173,6 +254,7 @@ reference, it's GPL and stays here.
    the dependency rules and the three environments in CI from day one. It's much cheaper to start strict than to
    untangle later.
 2. Translate pikoc-mavlink into `mavlink`/`vehicle`/`sim`, and run its tests against the simulator from `apps/cli`.
-3. Bring in the UI kit as an external package; move Drone Configurator's map and HUD into `ui-map` and
-   `ui-instruments`; get the Flight Data screen running against `sim` end to end.
+3. `packages/design` and `apps/gallery` from Drone Configurator's kit, tokens and Gallery, with the contrast test and
+   the screenshot suite. Then Drone Configurator's map and HUD into `ui-map` and `ui-instruments`, drawing with
+   `tokens.ts`. Get the Flight Data screen running against `sim` end to end.
 4. `tools/mp-extract` and `specs/`, then `ui-forms`, then the Setup/Config pages in bulk.
