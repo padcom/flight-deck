@@ -2,7 +2,7 @@
 // from pane to pane), in the scope `params` the workspace makes active while the list is shown, and taking a change out of
 // the changes to write. The list's own keys (the arrows in the list and in the search) stay with the list.
 import { type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
-import { FULL_LIST_PAGE, PANES, type Pane } from '../config/paramList'
+import { FULL_LIST_PAGE, PANES, type Pane, toggled } from '../config/paramList'
 import type { FlightContext } from './context'
 
 /** The group of the parameters' commands. */
@@ -65,7 +65,7 @@ const DIRECTION_ARGS = {
   backwards: { type: 'boolean', labelKey: 'cmd.params.backwardsArg', optional: true },
 } as const
 
-/** The argument of `params.discard`. */
+/** The argument of `params.discard` and `params.own`. */
 const NAME_ARGS = { name: { type: 'string', labelKey: 'cmd.params.nameArg' } } as const
 
 /**
@@ -109,6 +109,13 @@ export function paramListCommands(): Command<FlightContext>[] {
         ? disabled('setup.reason.noDraft')
         : ENABLED),
       run: (ctx, args) => ctx.params.discard(String(args.name)),
+    },
+    {
+      id: 'params.own', labelKey: 'cmd.params.own', groupKey: GROUP, listed: false, args: NAME_ARGS,
+      isEnabled: () => ENABLED,
+      run: ({ paramList: { own } }, args) => {
+        own.value = toggled(own.value, String(args.name))
+      },
     },
   ]
 }

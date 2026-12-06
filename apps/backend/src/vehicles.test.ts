@@ -154,6 +154,10 @@ it('takes neither a ground station nor a component that isn\'t an autopilot for 
   expect(link.vehicles().vehicles.map(v => v.system)).toEqual([1])
   // Without a rate of its own, ATTITUDE comes with the other streams, at STATE_HZ.
   expect(sim.intervals.get(Attitude.MSG_ID)).toBe(100)
+  // Another rate is asked for at once, and limited.
+  expect(link.setRates({ all: 500, attitude: 20 })).toEqual({ all: 50, attitude: 20 })
+  await pause(60)
+  expect(sim.intervals.get(Attitude.MSG_ID)).toBe(50)
   await link.disconnect()
   others.forEach(timer => clearInterval(timer))
   sim.stop()

@@ -15,6 +15,8 @@ import type { ParamListState } from '../config/paramList'
 import type { FileAccess } from '../files'
 import type { DockState } from '../flight/dock'
 import type { QuickState } from '../flight/quick'
+import type { PreferencesState } from '../preferences'
+import type { Shortcuts } from '../shortcuts'
 import type { PlanState } from '../plan/state'
 
 /** The screens of the workspace, in Mission Planner's order: Flight Data, Flight Planner, Setup, Config (Config/Tuning). */
@@ -46,6 +48,10 @@ export interface FlightContext {
   readonly dock: DockState
   /** The user's word that the propellers are off, given on the motor test's page. */
   readonly propsOff: Ref<boolean>
+  /** The user's settings. */
+  readonly preferences: PreferencesState
+  /** The keyboard shortcuts. */
+  readonly shortcuts: Shortcuts
   /** The screen shown. */
   readonly screen: Ref<Screen>
   /** The Setup or Config page chosen last (config/pages.ts), or null for none yet. */

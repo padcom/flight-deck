@@ -53,6 +53,8 @@ export interface ParamListState {
   groupBy: Ref<GroupBy>
   /** The starred parameters (kept). */
   favourites: Ref<string[]>
+  /** The parameters of the User Params page, in their order (kept). */
+  own: Ref<string[]>
   /** The recently used parameters, newest first (kept). */
   recent: Ref<string[]>
   /** The file under review. */
@@ -107,6 +109,7 @@ export function createParamListState(storage: SettingsStorage): ParamListState {
     view: persisted<View>(storage, 'flight-deck:params.view', 'full', oneOfSetting(['standard', 'full'])),
     groupBy: persisted<GroupBy>(storage, 'flight-deck:params.groupBy', 'name', oneOfSetting(['name', 'metadata'])),
     favourites,
+    own: persisted(storage, 'flight-deck:params.own', [], namesSetting),
     recent,
     review: shallowRef<Review | null>(null),
     panes: shallowRef<PaneHandle | null>(null),

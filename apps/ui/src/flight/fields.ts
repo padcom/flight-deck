@@ -245,13 +245,14 @@ function timeText(seconds: number): string {
  *
  * @param field the value it shows
  * @param s the vehicle's state
+ * @param factor what the value is multiplied by (the unit it is shown in)
  * @returns the text; a dash while it is unknown
  */
-export function fieldText(field: QuickField, s: VehicleState): string {
-  const value = field.read(s) ?? null
-  if (value === null) {
+export function fieldText(field: QuickField, s: VehicleState, factor = 1): string {
+  const value = field.read(s)
+  if (typeof value !== 'number') {
     return '—'
   }
 
-  return field.format === 'time' ? timeText(value) : formatNumber(value, field.format)
+  return field.format === 'time' ? timeText(value) : formatNumber(value * factor, field.format)
 }

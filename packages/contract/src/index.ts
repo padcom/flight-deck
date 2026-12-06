@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 19
+export const CONTRACT_VERSION = 20
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -578,6 +578,14 @@ export interface FirmwareState {
   reasonParams?: Record<string, string | number>
 }
 
+/** How often the vehicles are asked for their telemetry. */
+export interface TelemetryRates {
+  /** Everything (Hz, 1 to 50). */
+  all: number
+  /** The attitude, which moves the HUD (Hz, 0 to 100; 0: as often as everything). */
+  attitude: number
+}
+
 /** Every request: its name, what it takes and what it gives back. */
 export interface Requests {
   /** Who the backend is. */
@@ -589,6 +597,8 @@ export interface Requests {
   'link.connect': { params: LinkTarget, result: LinkState }
   /** The computer's serial ports, USB devices first. */
   'link.ports': { params: undefined, result: SerialPortInfo[] }
+  /** Sets how often the vehicles are asked for their telemetry, those heard already too. Numbers out of range are limited. */
+  'link.rates': { params: TelemetryRates, result: TelemetryRates }
   /** Drops the link. */
   'link.disconnect': { params: undefined, result: LinkState }
   /** The link as it is now. */

@@ -15,10 +15,12 @@ import { Badge } from '@flight-deck/design'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
+import { usePreferences } from '../preferences'
 import { severityOf } from './model'
 
 const { t } = useI18n()
 const { messages } = useVehicle()
+const { settings } = usePreferences()
 
 /**
  * The time of day of a moment, to the second.
@@ -32,7 +34,7 @@ function timeOf(at: number): string {
   return [date.getHours(), date.getMinutes(), date.getSeconds()].map(n => String(n).padStart(2, '0')).join(':')
 }
 
-const rows = computed(() => messages.value.map((m, index) => {
+const rows = computed(() => messages.value.filter(m => m.severity <= settings.severity.value).map((m, index) => {
   const look = severityOf(m.severity)
 
   return {

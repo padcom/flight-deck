@@ -37,18 +37,23 @@ import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
 import QuickPicker from './QuickPicker.vue'
 import { fieldText } from './fields'
+import { usePreferences } from '../preferences'
+import { labelled } from '../units'
 import { useQuick } from './quick'
 
 const { t } = useI18n()
 const { registry } = useCommands()
 const { state } = useVehicle()
+const { units } = usePreferences()
 const { layout, cells, choosing } = useQuick()
 /** The cell the menu is for. */
 const at = ref(0)
 const menu = computed(() => ['choose', 'size', 'reset'].map(id => ({ id, label: t(`flight.quick.${id}`) })))
-const shown = computed(() => cells.value.map(field => ({
-  id: field.id, label: t(field.labelKey, { number: field.number }), text: fieldText(field, state.value),
-})))
+const shown = computed(() => cells.value.map(field => {
+  const { label, factor } = labelled(t(field.labelKey, { number: field.number }), units.value)
+
+  return { id: field.id, label, text: fieldText(field, state.value, factor) }
+}))
 
 /**
  * Asks what a cell is to show.

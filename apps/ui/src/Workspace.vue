@@ -22,7 +22,7 @@
 // draw from.
 import type { AppInfo } from '@flight-deck/contract'
 import type { Port } from '@flight-deck/ipc'
-import { type Command, CommandRegistry, defaultBindings, effectiveBindings } from '@flight-deck/commands'
+import { type Binding, type Command, CommandRegistry } from '@flight-deck/commands'
 import { ToastHost, useToasts } from '@flight-deck/design'
 import {
   CommandDialogs, CommandKeys, CommandPalette, createCommandDialogs, createPaletteState, createRecentList, provideCommands,
@@ -50,6 +50,9 @@ import { DOCK, createDockState } from './flight/dock'
 import { QUICK, createQuickState } from './flight/quick'
 import FlightPlanner from './plan/FlightPlanner.vue'
 import { PLAN, createPlanState } from './plan/state'
+import { followPreferences } from './followPreferences'
+import { PREFERENCES, createPreferences } from './preferences'
+import { SHORTCUTS, createShortcuts } from './shortcuts'
 
 const props = defineProps<{
   /** The backend client. */
@@ -119,13 +122,18 @@ const dock = createDockState(localStorage)
 provide(DOCK, dock)
 const quick = createQuickState(localStorage)
 provide(QUICK, quick)
+const preferences = createPreferences(localStorage)
+provide(PREFERENCES, preferences)
+const mac = navigator.userAgent.includes('Mac')
+const shortcuts = createShortcuts(localStorage, mac)
+provide(SHORTCUTS, shortcuts)
 const propsOff = ref(false)
 provide(PROPS_OFF, propsOff)
 const plan = createPlanState()
 provide(PLAN, plan)
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, paramList, dock, quick, files: browserFiles(document), screen,
-  page, propsOff, toasts: useToasts(), say,
+  page, preferences, shortcuts, propsOff, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [
@@ -139,12 +147,16 @@ const registry = new CommandRegistry<FlightContext>({ context: () => context, co
 const palette = createPaletteState()
 registerCatalogue(registry, palette)
 const recent = createRecentList(localStorage.getItem(RECENT_KEY) ?? undefined, text => localStorage.setItem(RECENT_KEY, text))
-const bindings = effectiveBindings(defaultBindings(registry.list() as Command<unknown>[]), {}, new Map())
+shortcuts.use(registry.list() as Command<unknown>[])
+// No key runs anything while the new keys of a shortcut are waited for.
+const bindings = (): readonly Binding[] => (shortcuts.capturing.value === null ? shortcuts.bindings.value : [])
+const stopFollowing = followPreferences(context, rates => props.client.request('link.rates', rates))
 provideCommands<FlightContext>({
-  registry, context: () => context, say, recent, palette, bindings: () => bindings, mac: navigator.userAgent.includes('Mac'),
+  registry, context: () => context, say, recent, palette, bindings, mac,
 })
 
 onBeforeUnmount(() => {
+  stopFollowing()
   vehicle.dispose()
   params.dispose()
   calibration.dispose()

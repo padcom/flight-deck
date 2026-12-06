@@ -1,0 +1,39 @@
+// What the settings do by themselves.
+import { flushPromises } from '@vue/test-utils'
+import { expect, it } from 'vitest'
+import { connectTo, heard, testContext } from './commands/testing'
+import { followPreferences } from './followPreferences'
+
+it('tells the backend the rates, and again when they change', async () => {
+  const ctx = testContext()
+  const told: unknown[] = []
+  const stop = followPreferences(ctx, rates => told.push(rates))
+  ctx.preferences.settings.allHz.value = 4
+  await flushPromises()
+  stop()
+  expect(told).toEqual([{ all: 10, attitude: 50 }, { all: 4, attitude: 50 }])
+})
+
+it('reads nothing on connecting unless the settings say so', async () => {
+  const ctx = testContext()
+  followPreferences(ctx, () => undefined)
+  connectTo(ctx, heard(false))
+  await flushPromises()
+  expect(ctx.calls).toEqual([])
+})
+
+it('reads the parameters and the mission on connecting, the mission into an empty planner only', async () => {
+  const ctx = testContext()
+  ctx.preferences.settings.loadParams.value = true
+  ctx.preferences.settings.loadMission.value = true
+  followPreferences(ctx, () => undefined)
+  connectTo(ctx, heard(false))
+  await flushPromises()
+  expect(ctx.calls.map(call => call.name)).toEqual(['download', 'missionRead'])
+  expect(ctx.plan.plan.value.items).toHaveLength(1)
+  ctx.vehicle.link.value = { kind: 'disconnected' }
+  await flushPromises()
+  connectTo(ctx, heard(false))
+  await flushPromises()
+  expect(ctx.plan.plan.value.items).toHaveLength(1)
+})

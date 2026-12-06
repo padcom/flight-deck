@@ -388,6 +388,7 @@ function vehicleHandlers(
   keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}` | 'params.download' | ToolRequests> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
+    'link.rates': rates => link.setRates(rates),
     'link.disconnect': () => link.disconnect(),
     'link.state': () => link.state(),
     'vehicle.list': () => link.vehicles(),

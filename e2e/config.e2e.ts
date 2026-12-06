@@ -241,3 +241,44 @@ test('writes a value typed in the Full Parameter List with Mod+Enter (⌘↩ on 
     await app.close()
   }
 })
+
+/**
+ * Connects to the simulator, opens Config and downloads the parameters.
+ *
+ * @param window the app's window
+ */
+async function openConfig(window: Page): Promise<void> {
+  await window.locator('[data-command-button="link.connect-sim"]').click()
+  await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
+  await window.locator('[data-command-button="nav.config"]').click()
+  await window.locator('[data-command-button="params.download"]').click()
+  await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded/u)
+  await mkdir(SHOTS, { recursive: true })
+}
+
+test('has a page of chosen parameters, and the settings: units and shortcuts', async () => {
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${await mkdtemp(path.join(tmpdir(), 'fd-settings-'))}`] })
+  try {
+    const window = await app.firstWindow()
+    await openConfig(window)
+    // A page of one's own choosing.
+    await window.locator('[data-nav-item="config.user-params"]').click()
+    await window.getByTestId('user-params-search').fill('fence_rad')
+    await window.locator('[data-add="FENCE_RADIUS"]').click()
+    await expect(window.locator('[data-param="FENCE_RADIUS"] input')).toHaveValue('150')
+    await window.screenshot({ path: `${SHOTS}config-user-params.png` })
+    // Flight Deck's settings: a unit, and a shortcut that then works.
+    await window.locator('[data-nav-item="config.planner"]').click()
+    await window.locator('[data-setting="length"]').selectOption('ft')
+    await window.getByTestId('keys-search').fill('flight data')
+    const row = window.locator('[data-shortcut="nav.flight"]')
+    await row.getByRole('button', { name: /^Change/u }).click()
+    await window.keyboard.press('F8')
+    await expect(row.locator('kbd')).toHaveText('F8')
+    await window.screenshot({ path: `${SHOTS}config-planner.png` })
+    await window.keyboard.press('F8')
+    await expect(window.locator('[data-quick="altitude"]')).toContainText('Altitude (ft)')
+  } finally {
+    await app.close()
+  }
+})

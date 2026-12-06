@@ -85,6 +85,8 @@ const props = defineProps<{
   reconnecting?: boolean
   /** Reads the latest values of the frame path, drawn at every animation frame (none: the model's only). */
   frame?: HudFrameSource
+  /** The units the numbers are in, when they are not metres and metres a second. */
+  units?: { speed: string, altitude: string }
 }>()
 
 const root = ref<SVGSVGElement | null>(null)
@@ -155,6 +157,22 @@ function say(value: HudValue, digits: number, unit: string): string {
   return value.value === undefined ? t('hud.notReported') : t(unit, { value: formatNumber(value.value, digits) })
 }
 
+/**
+ * The speed or the altitude as a sentence has it.
+ *
+ * @param id which
+ * @param digits how many decimals
+ * @returns the number with its unit
+ */
+function measured(id: 'speed' | 'altitude', digits: number): string {
+  const unit = props.units?.[id]
+  const { value } = props.model[id]
+
+  return unit === undefined || value === undefined
+    ? say(props.model[id], digits, `hud.say.${id}`)
+    : `${formatNumber(value, digits)} ${unit}`
+}
+
 // The horizon is drawn only when both angles are known: an attitude that is half made up is worse than none.
 const attitude = computed(() => {
   const { roll, pitch } = props.model
@@ -176,10 +194,11 @@ const LAYOUT = [
   { id: 'altitude', x: 344, y: 120, height: 50, textY: 153, wordY: 202, digits: 0, unit: 'hud.unit.altitude' },
   { id: 'heading', x: 172, y: 6, height: 34, textY: 30, wordY: 56, digits: 0, unit: '' },
 ] as const
+const units = computed(() => ({ heading: '', speed: t('hud.unit.speed'), altitude: t('hud.unit.altitude'), ...props.units }))
 const boxes = computed(() => LAYOUT.map(box => ({
   ...box,
   text: box.id === 'heading' ? heading.value : show(props.model[box.id], box.digits),
-  unit: box.unit && t(box.unit),
+  unit: units.value[box.id],
   old: old(props.model[box.id]),
 })))
 // Which values are old, in words, for a screen reader (the whole picture being old is said by its tag).
@@ -191,8 +210,8 @@ const label = computed(() => [
   t('hud.label', {
     roll: say(props.model.roll, 0, 'hud.say.degrees'),
     pitch: say(props.model.pitch, 0, 'hud.say.degrees'),
-    speed: say(props.model.speed, 1, 'hud.say.speed'),
-    altitude: say(props.model.altitude, 0, 'hud.say.altitude'),
+    speed: measured('speed', 1),
+    altitude: measured('altitude', 0),
   }),
   props.model.silent ? `${tag.value}.` : '',
   staleNames.value.length > 0 ? t('hud.staleValues', { names: staleNames.value.join(', ') }) : '',

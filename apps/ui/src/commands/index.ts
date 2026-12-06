@@ -15,6 +15,7 @@ import { paramFileCommands } from './paramFiles'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
 import { quickCommands } from './quick'
+import { settingsCommands } from './settings'
 import { sikCommands } from './sik'
 import { toolCommands } from './tools'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
@@ -40,6 +41,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
   const ftp = ftpCommands()
   const off = [
     ...[...appCommands(palette),
+      ...settingsCommands(id => registry.get(id)),
       ...navCommands(),
       ...link.commands,
       ...vehicle.commands,

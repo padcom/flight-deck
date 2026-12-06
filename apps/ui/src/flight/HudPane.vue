@@ -1,7 +1,7 @@
 <template>
   <section class="hud-pane" :aria-label="t('flight.hud.label')">
     <div class="hud-frame">
-      <Hud :model="model" :reconnecting="reconnecting" :frame="live" />
+      <Hud :model="model" :reconnecting="reconnecting" :frame="live" :units="hudUnits" />
     </div>
     <div class="hud-cells">
       <StatCell :label="t('flight.hud.mode')"><span data-testid="hud-mode">{{ model.mode || dash }}</span></StatCell>
@@ -24,6 +24,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
+import { usePreferences } from '../preferences'
+import { inLength, inSpeed } from '../units'
 import { hudFrameOf, hudInputOf } from './model'
 
 const props = defineProps<{
@@ -34,11 +36,35 @@ const props = defineProps<{
 const { t } = useI18n()
 const { link, state, selected } = useVehicle()
 const frames = useFrames()
-const live = (): HudFrame | null => hudFrameOf(frames.reader.vehicle(selected.value ?? 0))
+const { units } = usePreferences()
+const hudUnits = computed(() => ({ speed: units.value.speed, altitude: units.value.length }))
+
+/**
+ * A frame or a model with its numbers in the units chosen.
+ *
+ * @param shown the frame
+ * @returns the frame in the units
+ */
+function inUnits(shown: HudFrame | null): HudFrame | null {
+  return shown === null
+    ? null
+    : { ...shown, speed: inSpeed(shown.speed, units.value), altitude: inLength(shown.altitude, units.value) }
+}
+
+const live = (): HudFrame | null => inUnits(hudFrameOf(frames.reader.vehicle(selected.value ?? 0)))
 const dash = '—'
 const reconnecting = computed(() => link.value.kind === 'connecting' || link.value.kind === 'lost')
 const heard = computed(() => state.value.heartbeat !== null)
-const model = computed(() => hudModel(heard.value ? hudInputOf(state.value, props.now) : undefined, reconnecting.value))
+const metric = computed(() => hudModel(heard.value ? hudInputOf(state.value, props.now) : undefined, reconnecting.value))
+const model = computed(() => {
+  const { speed, altitude } = metric.value
+
+  return {
+    ...metric.value,
+    speed: { ...speed, value: inSpeed(speed.value, units.value) },
+    altitude: { ...altitude, value: inLength(altitude.value, units.value) },
+  }
+})
 const battery = computed(() => {
   const { value } = model.value.battery
 

@@ -231,7 +231,8 @@
     },
     "app": {
       "palette": "Show the command palette",
-      "paletteButton": "Commands"
+      "paletteButton": "Commands",
+      "shortcuts": "Change the keyboard shortcuts"
     },
     "link": {
       "connectSim": "Connect to the simulator",
@@ -309,7 +310,8 @@
       "compare": "Compare the parameters with a file",
       "compareDefaults": "Compare the parameters with the defaults",
       "initialTune": "Work out the parameters to start tuning from",
-      "initialTuneButton": "Calculate"
+      "initialTuneButton": "Calculate",
+      "own": "Add a parameter to User Params, or take it out"
     },
     "cal": {
       "accel": {
@@ -531,6 +533,22 @@
       "stop": "Stop the file transfer",
       "stopButton": "Stop",
       "openButton": "Open"
+    },
+    "settings": {
+      "set": "Change a setting",
+      "nameArg": "Setting",
+      "valueArg": "Value"
+    },
+    "keys": {
+      "set": "Give a command its keys",
+      "reset": "Put a command's default keys back",
+      "resetAll": "Put every default key back",
+      "export": "Save the shortcuts to a file",
+      "import": "Load the shortcuts from a file",
+      "idArg": "Command",
+      "argsArg": "Arguments",
+      "scopeArg": "Where",
+      "chordArg": "Keys"
     }
   },
   "params": {
@@ -1355,6 +1373,72 @@
       "FTP_DIFFERS": "The file on the vehicle is not what was sent: delete it and try again.",
       "FTP_UNKNOWN_COMMAND": "The vehicle cannot do this.",
       "other": "The vehicle could not do it ({why})."
+    }
+  },
+  "userParams": {
+    "help": "The parameters you choose, on one page. Search for one to add it.",
+    "search": "Add a parameter",
+    "remove": "Take {name} out",
+    "add": "Add {name}",
+    "none": "No parameter is chosen yet.",
+    "noMatch": "This vehicle has no other parameter of that name.",
+    "missing": "This vehicle does not have: {names}.",
+    "chosen": "Chosen parameters",
+    "fields": "Values"
+  },
+  "keys": {
+    "title": "Keyboard shortcuts",
+    "search": "Search by words or keys",
+    "command": "Command",
+    "keys": "Keys",
+    "press": "Press the new keys (Escape to leave them)",
+    "taken": "{keys} is the shortcut of: {name}",
+    "move": "Move it here",
+    "cancel": "Cancel",
+    "change": "Change",
+    "changeOf": "Change the keys of: {name}",
+    "remove": "Remove",
+    "removeOf": "Remove the keys of: {name}",
+    "reset": "Default",
+    "resetOf": "Put back the default keys of: {name}",
+    "unknown": "There is no such command.",
+    "unchanged": "No shortcut was changed.",
+    "notAChord": "Those keys can't be a shortcut.",
+    "dangerousNeedsModifier": "This command needs Ctrl, Alt or Cmd in its keys.",
+    "notAFile": "That file has no shortcuts of Flight Deck.",
+    "confirm": {
+      "title": "Put every default key back?",
+      "body": "The shortcuts you changed are lost, unless you saved them to a file."
+    },
+    "scope": {
+      "params": "in the parameter list",
+      "plan": "in the Flight Planner"
+    }
+  },
+  "planner": {
+    "group": {
+      "units": "Units",
+      "telemetry": "Telemetry",
+      "connecting": "On connecting",
+      "messages": "Messages"
+    },
+    "length": "Heights and distances",
+    "speed": "Speeds",
+    "allHz": "Everything",
+    "attitudeHz": "Attitude",
+    "severity": "Show",
+    "loadParams": "Download the parameters",
+    "loadMission": "Read the mission",
+    "hz": "{value} times a second",
+    "asAll": "As often as everything",
+    "allMessages": "All messages",
+    "andWorse": "{name} and worse",
+    "notAValue": "That setting can't have that value.",
+    "note": {
+      "units": "For the HUD and the Quick view. The Flight Planner and what is sent to the vehicle stay in metres.",
+      "telemetry": "How often the vehicle is asked for its telemetry. A slow radio may need less.",
+      "connecting": "The mission is read only while the Flight Planner is empty.",
+      "messages": "The messages in Flight Data that are less severe are hidden."
     }
   }
 }

@@ -82,3 +82,12 @@ it('writes what is typed in the value field: settled first, then every draft wri
   expect(noted).toEqual(['settle'])
   expect(ctx.calls).toEqual([{ name: 'writeAll' }])
 })
+
+it('puts a parameter on the User Params page and takes it out again', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  await registry.invoke('params.own', { name: 'RC1_MIN' })
+  expect(ctx.paramList.own.value).toEqual(['RC1_MIN'])
+  await registry.invoke('params.own', { name: 'RC1_MIN' })
+  expect(ctx.paramList.own.value).toEqual([])
+})

@@ -1,7 +1,7 @@
 // One vehicle on a link: what is known of it (packages/vehicle's state model), its parameters, its controls, and whether it is
 // still heard (its own heartbeat watchdog). A link has one per system id heard; the link sends their states on, and their fast
 // values to the frame path.
-import { STATE_HZ } from '@flight-deck/contract'
+import type { TelemetryRates } from '@flight-deck/contract'
 import {
   ArdupilotmegaMavCmd, Attitude, CommandLong, type MavLinkConnection, type MavLinkData, MavCmd, MavDataStream, RequestDataStream,
 } from '@flight-deck/mavlink'
@@ -30,8 +30,8 @@ export interface SessionOptions {
   lostAfterMs: number
   /** How often to look for that (ms). */
   watchEveryMs: number
-  /** How often to ask for ATTITUDE (Hz; 0 leaves it to the streams). */
-  attitudeHz: number
+  /** How often to ask for telemetry (the link's own object: it changes). */
+  rates: Readonly<TelemetryRates>
 }
 
 /**
@@ -51,14 +51,15 @@ function commandTo(target: Target, command: number, params: number[] = []): Comm
 }
 
 /**
- * Asks the vehicle for its telemetry, all streams at `STATE_HZ`, as Mission Planner does when it connects.
+ * Asks the vehicle for its telemetry, all streams at one rate, as Mission Planner does when it connects.
  *
  * @param conn the connection
  * @param target the vehicle
+ * @param hz the rate
  */
-async function requestStreams(conn: MavLinkConnection, target: Target): Promise<void> {
+async function requestStreams(conn: MavLinkConnection, target: Target, hz: number): Promise<void> {
   const request = Object.assign(new RequestDataStream(), {
-    targetSystem: target.system, targetComponent: target.component, reqStreamId: MavDataStream.ALL, reqMessageRate: STATE_HZ,
+    targetSystem: target.system, targetComponent: target.component, reqStreamId: MavDataStream.ALL, reqMessageRate: hz,
     startStop: 1,
   })
   await conn.send(request)
@@ -178,19 +179,18 @@ export class VehicleSession {
   }
 
   /**
-   * Asks the vehicle for its telemetry (all streams at STATE_HZ, ATTITUDE at `attitudeHz`), and to say its banner again (its
+   * Asks the vehicle for its telemetry (all streams at one rate, ATTITUDE at its own), and to say its banner again (its
    * firmware, board and frame: ArduPilot sends them as STATUSTEXT on MAV_CMD_DO_SEND_BANNER). Nothing waits for answers: a
    * vehicle that doesn't know a command says so; a connection that closed meanwhile is left alone.
+   *
+   * @param banner whether to ask for the banner
    */
-  async start(): Promise<void> {
+  async start(banner = true): Promise<void> {
     const target = this.target()
-    const { attitudeHz } = this.options
-    const asks = [
-      ...attitudeHz > 0 ? [commandTo(target, MavCmd.SET_MESSAGE_INTERVAL, [Attitude.MSG_ID, 1e6 / attitudeHz])] : [],
-      commandTo(target, ArdupilotmegaMavCmd.DO_SEND_BANNER),
-    ]
+    const { all } = this.options.rates
+    const asks = this.asks(target, banner)
     try {
-      await requestStreams(this.conn, target)
+      await requestStreams(this.conn, target, all)
 
       for (const ask of asks) {
         // eslint-disable-next-line no-await-in-loop -- one after the other, in this order
@@ -199,6 +199,22 @@ export class VehicleSession {
     } catch {
       // the connection closed: there is nobody to ask
     }
+  }
+
+  /**
+   * The commands a start sends: the rate of ATTITUDE, when it has its own, and the banner.
+   *
+   * @param target the vehicle
+   * @param banner whether to ask for the banner
+   * @returns the commands
+   */
+  private asks(target: Target, banner: boolean): CommandLong[] {
+    const { attitude } = this.options.rates
+
+    return [
+      ...attitude > 0 ? [commandTo(target, MavCmd.SET_MESSAGE_INTERVAL, [Attitude.MSG_ID, 1e6 / attitude])] : [],
+      ...banner ? [commandTo(target, ArdupilotmegaMavCmd.DO_SEND_BANNER)] : [],
+    ]
   }
 
   /** Stops following it. */

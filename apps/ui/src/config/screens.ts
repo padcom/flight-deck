@@ -21,12 +21,14 @@ import JoystickPage from './JoystickPage.vue'
 import MotorTestPage from './MotorTestPage.vue'
 import OsdPage from './OsdPage.vue'
 import ParamTablePage from './ParamTablePage.vue'
+import PlannerPage from './PlannerPage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
 import RtkPage from './RtkPage.vue'
 import ScriptingPage from './ScriptingPage.vue'
 import SikPage from './SikPage.vue'
 import TerminalPage from './TerminalPage.vue'
 import TrackerPage from './TrackerPage.vue'
+import UserParamsPage from './UserParamsPage.vue'
 
 /** A page's own screen: the component, and the props it takes besides its title. */
 export interface PageScreen {
@@ -70,6 +72,8 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.hw-id': { component: HwIdPage },
   'config.mavftp': { component: FtpPage, always: true },
   'config.onboard-osd': { component: OsdPage },
+  'config.user-params': { component: UserParamsPage },
+  'config.planner': { component: PlannerPage, always: true },
   'config.full-parameter-list': { component: FullParamsPage, always: true },
   // Mission Planner's Standard and Advanced Params are its friendly views of the same list: here the list in the Standard
   // view (the parameters the metadata does not mark advanced), and in the Full view.

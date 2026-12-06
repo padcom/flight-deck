@@ -19,6 +19,8 @@ import { RADIO_IDLE } from '../config/radioCal'
 import type { FileAccess } from '../files'
 import { createDockState } from '../flight/dock'
 import { createQuickState } from '../flight/quick'
+import { createPreferences } from '../preferences'
+import { createShortcuts } from '../shortcuts'
 import { createPlanState } from '../plan/state'
 import type { MissionStore } from '../backend/mission'
 import type { FlightContext, Screen } from './context'
@@ -272,8 +274,7 @@ export function testContext(): TestContext {
   const vehicle = testVehicle(request, { outcome, linkAfter, serialPorts })
   const [pushed, drafts]: [ToastInput[], string[]] = [[], []]
   const params = testParams(calls, drafts)
-  const screen = ref<Screen>('flight')
-  const page = ref<string | null>(null)
+  const [screen, page] = [ref<Screen>('flight'), ref<string | null>(null)]
   const say = (key: string, words?: Record<string, unknown>) => (words === undefined ? key : `${key} ${JSON.stringify(words)}`)
   const stored: Record<string, string> = {}
   const storage = {
@@ -287,7 +288,8 @@ export function testContext(): TestContext {
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
-    quick: createQuickState(storage), propsOff: ref(false), ...fileParts(), plan: createPlanState(),
+    quick: createQuickState(storage), preferences: createPreferences(storage), propsOff: ref(false),
+    shortcuts: createShortcuts(storage, false), ...fileParts(), plan: createPlanState(),
     mission: testMission(request, outcome), firmware: testFirmware(request, outcome), tools: testTools(request, outcome),
   }
 }

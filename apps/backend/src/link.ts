@@ -5,7 +5,7 @@
 // selected vehicle: `lost` when that one stops being heard), the vehicles heard, each vehicle's state at most `STATE_HZ` times a
 // second (the reactive path), every message as it arrives, and the frame of the frame path (attitude, position and HUD of
 // every vehicle, as ATTITUDE, GLOBAL_POSITION_INT and VFR_HUD arrive, sent at most FRAME_HZ times a second).
-import type { ControlOutcome, LinkState, LinkTarget, VehicleList, VehicleMessage } from '@flight-deck/contract'
+import type { ControlOutcome, LinkState, LinkTarget, TelemetryRates, VehicleList, VehicleMessage } from '@flight-deck/contract'
 import { STATE_HZ } from '@flight-deck/contract'
 import {
   Attitude, type ByteStream, GlobalPositionInt, Heartbeat, MavAutopilot, MavLinkConnection, MavType, type Received, VfrHud,
@@ -127,6 +127,7 @@ export class VehicleLink {
   private kept: VehicleMessage[] = []
   private readonly frames: FrameWriter
   private readonly options: Required<LinkOptions>
+  private readonly rates: TelemetryRates
 
   /**
    * A link, not connected.
@@ -139,7 +140,26 @@ export class VehicleLink {
     this.options = {
       heardWithinMs: 5000, clock: Date.now, lostAfterMs: 5000, watchEveryMs: 500, attitudeHz: ATTITUDE_HZ, ...options,
     }
+    this.rates = { all: STATE_HZ, attitude: this.options.attitudeHz }
     this.frames = new FrameWriter(this.options.clock)
+  }
+
+  /**
+   * Sets how often the vehicles are asked for their telemetry; those heard already are asked again.
+   *
+   * @param rates how often
+   * @returns the rates as they are limited
+   */
+  setRates(rates: TelemetryRates): TelemetryRates {
+    const before = JSON.stringify(this.rates)
+    this.rates.all = Math.min(50, Math.max(1, Math.round(rates.all)))
+    this.rates.attitude = Math.min(100, Math.max(0, Math.round(rates.attitude)))
+
+    if (JSON.stringify(this.rates) !== before) {
+      this.sessions.forEach(session => void session.start(false))
+    }
+
+    return { ...this.rates }
   }
 
   /**
@@ -423,12 +443,12 @@ export class VehicleLink {
       return null
     }
     const system = r.packet.header.sysid
-    const { clock, lostAfterMs, watchEveryMs, attitudeHz } = this.options
+    const { clock, lostAfterMs, watchEveryMs } = this.options
     const session = new VehicleSession({ conn: this.running.conn, system, type: (r.message as Heartbeat).type }, {
       lost: () => this.lostChanged(system),
       back: () => this.lostChanged(system),
       params: this.paramsOf(system),
-    }, { clock, lostAfterMs, watchEveryMs, attitudeHz })
+    }, { clock, lostAfterMs, watchEveryMs, rates: this.rates })
     this.sessions.set(system, session)
     void session.start()
     this.tellVehicles()
