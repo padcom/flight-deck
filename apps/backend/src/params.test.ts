@@ -16,7 +16,9 @@ it('downloads the simulator\'s parameters, sets one, and refuses an unknown one'
   await link.connect({ kind: 'sim' })
   const params = link.params()!
   expect(await params.download()).toMatchObject({ kind: 'ready', count: 35, complete: true })
-  expect(states[0]).toEqual({ kind: 'downloading', received: 0, total: 0 })
+  expect(states[0]).toEqual({ kind: 'downloading', received: 0, total: 0, method: null })
+  expect(states.some(s => s.kind === 'downloading' && s.method === 'ftp')).toBe(true)
+  expect(params.state()).toMatchObject({ source: 'ftp' })
   expect(params.list().map(p => p.name)).toContain('FENCE_RADIUS')
   expect(params.list().find(p => p.name === 'BATT_LOW_VOLT')?.value).toBeCloseTo(10.5)
   expect(await params.set('RTL_ALT', 2000)).toEqual({ ok: true, value: 2000 })

@@ -8,7 +8,7 @@ it('downloads the parameters once a vehicle is heard from, not while they are co
   await expect(registry.invoke('params.download')).resolves.toEqual({ status: 'disabled', reasonKey: 'vehicle.notConnected' })
   connectTo(ctx, heard(false))
   await expect(registry.invoke('params.download')).resolves.toMatchObject({ status: 'done', value: { kind: 'ready' } })
-  ctx.params.state.value = { kind: 'downloading', received: 1, total: 2 }
+  ctx.params.state.value = { kind: 'downloading', received: 1, total: 2, method: null }
   await expect(registry.invoke('params.download')).resolves.toEqual({ status: 'disabled', reasonKey: 'setup.reason.downloading' })
   expect(ctx.calls).toEqual([{ name: 'download' }])
 })

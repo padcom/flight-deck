@@ -1,7 +1,7 @@
 // The parameters of the connected vehicle: the download (by file transfer where the vehicle has it, else the list, as
 // packages/vehicle's ParamDownload decides), the values known, setting one (read back from the vehicle's reply), and the
 // PARAM_VALUEs the vehicle sends by itself (another ground station set one, or the autopilot did). One per link session.
-import type { ParamDefault, ParamEntry, ParamSetOutcome, ParamsState } from '@flight-deck/contract'
+import type { ParamDefault, ParamEntry, ParamSetOutcome, ParamsFallback, ParamsState } from '@flight-deck/contract'
 import { type AutopilotVersion, type MavLinkConnection, MavParamType, ParamValue, type Received } from '@flight-deck/mavlink'
 import {
   AutopilotVersionRead, type Param, ParamDownload, type ParamDownloadResult, ParamEncoding, ParamWrite, type Target,
@@ -67,6 +67,19 @@ export function defaultsOf(result: ParamDownloadResult): ParamDefault[] | null {
     .sort((a, b) => a.name.localeCompare(b.name, 'en'))
 }
 
+/**
+ * The list once downloaded: how many, whether all, how they came, and why not by file when they didn't.
+ *
+ * @param result the download
+ * @returns the state
+ */
+function readyOf(result: ParamDownloadResult): ParamsState {
+  const source = result.source === 'ftp' ? 'ftp' : 'list'
+  const ready: ParamsState = { kind: 'ready', count: result.count, complete: result.complete, source }
+
+  return result.fallback === undefined ? ready : { ...ready, fallback: result.fallback as ParamsFallback }
+}
+
 /** The parameters of one vehicle. */
 export class VehicleParams {
   private current: ParamsState = { kind: 'none' }
@@ -111,19 +124,19 @@ export class VehicleParams {
    * @returns the state after it
    */
   async download(): Promise<ParamsState> {
-    this.change({ kind: 'downloading', received: 0, total: 0 })
+    this.change({ kind: 'downloading', received: 0, total: 0, method: null })
 
     try {
       const encoding = await this.encodingOfVehicle()
-      const progress = (received: number, total: number): void => {
-        this.change({ kind: 'downloading', received, total })
+      const progress = (received: number, total: number, unit: string): void => {
+        this.change({ kind: 'downloading', received, total, method: unit === 'bytes' ? 'ftp' : 'list' })
       }
       const result = await new ParamDownload(this.conn, this.target, encoding, { withDefaults: true }).run(progress)
       result.params.forEach(p => this.values.set(p.id, entryOf(p)))
       this.firmwareDefaults = defaultsOf(result)
       this.heard.changed(this.list())
 
-      return this.change({ kind: 'ready', count: result.count, complete: result.complete, source: result.source })
+      return this.change(readyOf(result))
     } catch (error) {
       return this.change({ kind: 'failed', error: errorText(error) })
     }

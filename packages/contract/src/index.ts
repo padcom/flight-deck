@@ -11,7 +11,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 7
+export const CONTRACT_VERSION = 8
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -109,11 +109,24 @@ export interface ParamDefault {
   value: number
 }
 
+/**
+ * How the parameters come: `ftp`, the vehicle's parameter file by MAVLink FTP (fast; `received` and `total` count bytes),
+ * or `list`, one PARAM_VALUE at a time (they count parameters). Null while it isn't known yet.
+ */
+export type ParamsMethod = 'ftp' | 'list'
+
+/**
+ * Why the list was used instead of the file: `unsupported` (the vehicle has no file transfer, or no parameter file),
+ * `timeout` (it didn't answer, or was busy), `protocol` (its answers made no sense), `incomplete` (the file lacked
+ * parameters), `disabled` (the list was asked for).
+ */
+export type ParamsFallback = 'unsupported' | 'timeout' | 'protocol' | 'incomplete' | 'disabled'
+
 /** The vehicle's parameter list. */
 export type ParamsState
   = | { kind: 'none' }
-    | { kind: 'downloading', received: number, total: number }
-    | { kind: 'ready', count: number, complete: boolean, source: string }
+    | { kind: 'downloading', received: number, total: number, method: ParamsMethod | null }
+    | { kind: 'ready', count: number, complete: boolean, source: ParamsMethod, fallback?: ParamsFallback }
     | { kind: 'failed', error: string }
 
 /** How setting a parameter ended: the value the vehicle reports after it, or why not. */

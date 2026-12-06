@@ -190,7 +190,7 @@ it('keeps the values of a complete download as the initial values, until the lis
   store.draft('FENCE_RADIUS', 200)
   await store.writeAll()
   expect(store.initial.value?.values.get('FENCE_RADIUS')).toBe(150)
-  server.emit('params.state', { kind: 'downloading', received: 0, total: 2 })
+  server.emit('params.state', { kind: 'downloading', received: 0, total: 2, method: null })
   server.emit('params.state', { kind: 'ready', count: 2, complete: true, source: 'list' })
   await flushPromises()
   expect(store.initial.value?.values.get('FENCE_RADIUS')).toBe(200)

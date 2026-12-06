@@ -198,9 +198,20 @@
     "off": "Off",
     "state": {
       "none": "The parameters are not downloaded.",
-      "downloading": "Downloading the parameters: {received} of {total}…",
-      "ready": "{count} parameters.",
+      "downloading": "Downloading the parameters…",
+      "downloadingFtp": "Downloading the parameters by file transfer (MAVLink FTP): {received} of {total} kB…",
+      "downloadingList": "Downloading the parameters one by one: {received} of {total}…",
+      "readyFtp": "{count} parameters, downloaded by file transfer (MAVLink FTP).",
+      "readyList": "{count} parameters, downloaded one by one.",
+      "readyListBecause": "{count} parameters, downloaded one by one: {why}.",
       "failed": "The parameters could not be downloaded: {error}"
+    },
+    "fallback": {
+      "unsupported": "the vehicle has no file transfer",
+      "timeout": "the file transfer did not answer",
+      "protocol": "the file transfer's answers made no sense",
+      "incomplete": "the parameter file was incomplete",
+      "disabled": "one by one was asked for"
     },
     "empty": {
       "title": "No pages yet",

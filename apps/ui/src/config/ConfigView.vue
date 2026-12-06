@@ -11,7 +11,7 @@
       @select="id => run('nav.page', { page: id })"
     >
       <div class="list-state" data-testid="params-state" role="status">
-        <span>{{ t(stateKey, stateParams) }}</span>
+        <span>{{ stateText }}</span>
         <ProgressBar v-if="params.state.value.kind === 'downloading'" :value="progress" :label="t('setup.downloadingLabel')" />
         <CommandButton v-if="params.state.value.kind !== 'ready'" command="params.download" icon-position="left" />
       </div>
@@ -40,7 +40,7 @@
 // downloads it; the page chosen on the right. Choosing a page is the `nav.page` command. A page whose screen has parameter fields
 // (its spec, specs/config) is a ConfigPage, one that MP builds in code has a screen of its own (screens.ts); any other says it
 // is not here yet, naming MP's screen, so the tree is complete.
-import type { ParamsState } from '@flight-deck/contract'
+import { paramsStateWords } from './paramsState'
 import { EmptyState, ProgressBar, SearchNav } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
@@ -101,16 +101,12 @@ const emptyWords = computed(() => {
     : { title: 'setup.empty.title', help: 'setup.empty.help' }
 })
 
-/** The words of each state of the list. */
-const STATE_KEYS: Record<ParamsState['kind'], string> = {
-  none: 'setup.state.none',
-  downloading: 'setup.state.downloading',
-  ready: 'setup.state.ready',
-  failed: 'setup.state.failed',
-}
+const stateText = computed(() => {
+  const { key, params: words } = paramsStateWords(params.state.value)
+  const why = typeof words.why === 'string' ? { why: t(words.why) } : {}
 
-const stateKey = computed(() => STATE_KEYS[params.state.value.kind])
-const stateParams = computed(() => ({ ...params.state.value }))
+  return t(key, { ...words, ...why })
+})
 const progress = computed(() => {
   const state = params.state.value
 

@@ -49,7 +49,7 @@ it('keeps the favourites, the recently used, the view and the grouping for the n
 
 it('says how the download stands as the list says it', () => {
   expect(listStateOf({ kind: 'none' })).toBe('none')
-  expect(listStateOf({ kind: 'downloading', received: 1, total: 2 })).toBe('loading')
+  expect(listStateOf({ kind: 'downloading', received: 1, total: 2, method: null })).toBe('loading')
   expect(listStateOf({ kind: 'failed', error: 'x' })).toBe('failed')
   expect(listStateOf({ kind: 'ready', count: 2, complete: true, source: 'ftp' })).toBe('complete')
   expect(listStateOf({ kind: 'ready', count: 2, complete: false, source: 'list' })).toBe('incomplete')
