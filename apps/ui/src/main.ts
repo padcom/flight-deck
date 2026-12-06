@@ -1,3 +1,8 @@
+// The renderer's entry: the kit's styles and the packages' (once, before the screens' own), then the app.
+import '@flight-deck/design/styles.css'
+import '@flight-deck/ui-commands/styles.css'
+import '@flight-deck/ui-map/styles.css'
+import '@flight-deck/ui-instruments/styles.css'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { i18n } from './i18n'

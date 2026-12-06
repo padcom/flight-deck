@@ -1,0 +1,134 @@
+<template>
+  <Dialog class="command-args" :title="host.say(command.labelKey)" @close="emit('answer', null)">
+    <form :id="formId" class="command-args-form" novalidate @submit.prevent="submit(false)">
+      <div v-for="field in fields" :key="field.name" class="command-arg" :data-arg="field.name">
+        <Checkbox
+          v-if="field.spec.type === 'boolean'"
+          v-model="values[field.name] as boolean"
+          :aria-describedby="field.problemId"
+        >{{ field.label }}</Checkbox>
+        <template v-else>
+          <label class="command-arg-label" :for="field.id">{{ field.label }}</label>
+          <Select
+            v-if="field.spec.type === 'enum'"
+            :id="field.id"
+            v-model="values[field.name] as string"
+            :options="field.options"
+            :aria-describedby="field.problemId"
+          />
+          <TextInput
+            v-else
+            :id="field.id"
+            v-model="values[field.name] as string"
+            :mono="field.spec.type === 'number'"
+            :invalid="field.problem !== null"
+            :inputmode="field.spec.type === 'number' ? 'decimal' : undefined"
+            :aria-describedby="field.problemId"
+            autocomplete="off"
+          />
+        </template>
+        <p v-if="field.problem !== null" :id="field.problemId" class="command-arg-problem">{{ field.problem }}</p>
+      </div>
+    </form>
+    <template #actions>
+      <Button data-answer="no" @click="emit('answer', null)">{{ t('commands.dialog.cancel') }}</Button>
+      <HoldButton v-if="command.dangerous === true" :hold-ms="HOLD_MS" :arm-ms="IGNORE_MS" data-answer="yes" @held="submit(true)">
+        {{ okLabel }}
+      </HoldButton>
+      <Button v-else variant="primary" type="submit" :form="formId" data-answer="yes">{{ okLabel }}</Button>
+    </template>
+  </Dialog>
+</template>
+
+<script setup lang="ts">
+// The dialog of an asking command (the registry's `ask`, docs/ELECTRON-UI.md "a pair"): a form made from the real command's
+// argument schema (a number or a string in a text field, a boolean as a tick box, an enumeration as a list), prefilled, checked
+// with the registry's own checks (argsForm.ts) and, when they pass, answered with the arguments. Its OK is the confirmation:
+// for a dangerous command it is held, so Enter alone never confirms. Problems are shown once OK has been tried.
+import type { ArgSpec, Args, Command } from '@flight-deck/commands'
+import { Button, Checkbox, Dialog, HOLD_MS, HoldButton, IGNORE_MS, Select, TextInput } from '@flight-deck/design'
+import { computed, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { type FieldValues, argsOf, fieldProblems, initialFields } from '../argsForm'
+import { useCommands } from '../host'
+
+const props = defineProps<{
+  /** The real command, whose arguments are asked for. */
+  command: Command<unknown>
+  /** The values the form starts from. */
+  prefill: Args
+}>()
+
+const emit = defineEmits<{
+  /** The arguments, or null when the user cancelled. */
+  answer: [args: Args | null]
+}>()
+
+const { t } = useI18n()
+const host = useCommands()
+const uid = useId()
+const formId = `${uid}-form`
+const schema = computed(() => props.command.args ?? {})
+/**
+ * The fields as the dialog opens: a new question is a new dialog, so they are made once.
+ *
+ * @returns the fields, prefilled
+ */
+function initial(): FieldValues {
+  return initialFields(props.command.args ?? {}, props.prefill)
+}
+
+const values = ref(initial())
+const tried = ref(false)
+const problems = computed(() => fieldProblems(schema.value, argsOf(schema.value, values.value)))
+const okLabel = computed(() => host.say(props.command.buttonLabelKey ?? props.command.labelKey))
+
+/**
+ * The words of an argument's label, with its unit.
+ *
+ * @param spec the argument
+ * @returns the label
+ */
+function labelOf(spec: ArgSpec): string {
+  const unit = spec.type === 'number' ? spec.unit : undefined
+
+  return unit === undefined ? host.say(spec.labelKey) : `${host.say(spec.labelKey)} (${unit})`
+}
+
+/**
+ * The choices of an argument: an enumeration's options by index, in the app's words.
+ *
+ * @param spec the argument
+ * @returns the choices (none for an argument that has none)
+ */
+function optionsOf(spec: ArgSpec): { value: string, label: string }[] {
+  return spec.type === 'enum' ? spec.options.map((option, at) => ({ value: String(at), label: host.say(option.labelKey) })) : []
+}
+
+const fields = computed(() => Object.entries(schema.value).map(([name, spec]) => {
+  const problem = tried.value ? problems.value[name] : undefined
+
+  return {
+    name,
+    spec,
+    id: `${uid}-${name}`,
+    label: labelOf(spec),
+    options: optionsOf(spec),
+    problem: problem === undefined ? null : host.say(problem.key, problem.params),
+    problemId: problem === undefined ? undefined : `${uid}-${name}-problem`,
+  }
+}))
+
+/**
+ * OK: the arguments when they are right; otherwise the problems are shown. A dangerous command's OK is only its hold.
+ *
+ * @param held whether it comes from the hold button
+ */
+function submit(held: boolean): void {
+  tried.value = true
+  const ok = Object.keys(problems.value).length === 0 && (held || props.command.dangerous !== true)
+  if (ok) {
+    emit('answer', argsOf(schema.value, values.value))
+  }
+}
+</script>

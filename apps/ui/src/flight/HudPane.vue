@@ -1,0 +1,71 @@
+<template>
+  <section class="hud-pane" :aria-label="t('flight.hud.label')">
+    <div class="hud-frame">
+      <Hud :model="model" :reconnecting="reconnecting" />
+    </div>
+    <div class="hud-cells">
+      <StatCell :label="t('flight.hud.mode')"><span data-testid="hud-mode">{{ model.mode || dash }}</span></StatCell>
+      <StatCell :label="t('flight.hud.state')" :tone="model.armed ? 'warn' : 'default'">
+        <span data-testid="hud-armed">{{ heard ? t(model.armed ? 'flight.hud.armed' : 'flight.hud.disarmed') : dash }}</span>
+      </StatCell>
+      <StatCell :label="t('flight.hud.battery')">{{ battery }}</StatCell>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+// The HUD (ui-instruments) drawn from the vehicle's state, with the mode, whether it is armed and the battery under it. It
+// turns stale on its own as the clock moves: a value that stops coming is dimmed, a vehicle not heard from hatched.
+import { StatCell } from '@flight-deck/design'
+import { Hud, formatNumber, hudModel } from '@flight-deck/ui-instruments'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useVehicle } from '../backend/vehicle'
+import { hudInputOf } from './model'
+
+const props = defineProps<{
+  /** The time now (ms). */
+  now: number
+}>()
+
+const { t } = useI18n()
+const { link, state } = useVehicle()
+const dash = '—'
+const reconnecting = computed(() => link.value.kind === 'connecting')
+const heard = computed(() => state.value.heartbeat !== null)
+const model = computed(() => hudModel(heard.value ? hudInputOf(state.value, props.now) : undefined, reconnecting.value))
+const battery = computed(() => {
+  const { value } = model.value.battery
+
+  return value === undefined ? dash : t('flight.hud.percent', { value: formatNumber(value, 0) })
+})
+</script>
+
+<style lang="postcss" scoped>
+.hud-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-3);
+  box-sizing: border-box;
+}
+
+.hud-frame {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
+}
+
+.hud-frame :deep(svg) {
+  width: 100%;
+  height: 100%;
+}
+
+.hud-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+</style>

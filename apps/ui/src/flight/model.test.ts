@@ -1,0 +1,88 @@
+// What Flight Data shows, from the vehicle's state and the time: the HUD's input, the map's marker and home, the Quick view and
+// the link's words.
+import type { VehicleState } from '@flight-deck/contract'
+import { expect, it } from 'vitest'
+import { unknownVehicle } from '../backend/vehicle'
+import { homeOf, hudInputOf, linkKey, linkParams, metresBetween, positionOf, quickValues, severityOf, targetText } from './model'
+
+/** A vehicle heard from at 1000 ms, in flight. */
+const FLYING: VehicleState = {
+  heartbeat: { type: 2, autopilot: 3, mode: 5, modeName: 'LOITER', armed: true, systemStatus: 4, at: 1000 },
+  attitude: { roll: 5, pitch: -2, yaw: 90, at: 1000 },
+  position: { lat: 52.2297, lon: 21.0122, altMsl: 130, altRel: 20, vn: 0, ve: 0, vd: 0, heading: null, at: 500 },
+  hud: { airspeed: 0, groundspeed: 3.5, heading: 92, throttle: 40, climb: 0.2, at: 1000 },
+  battery: { voltage: 12.4, current: 10, remaining: 80, at: 1000 },
+  gps: { fix: 3, satellites: 14, hdop: 0.8, at: 1000 },
+  home: { lat: 52.2297, lon: 21.0112, alt: 110, at: 100 },
+}
+
+it('makes the HUD\'s input with the age of each group', () => {
+  expect(hudInputOf(FLYING, 2000)).toEqual({
+    heartbeatAgeMs: 1000,
+    mode: 'LOITER',
+    armed: true,
+    attitude: { roll: 5, pitch: -2, ageMs: 1000 },
+    speed: { groundspeed: 3.5, climb: 0.2, heading: 92, ageMs: 1000 },
+    position: { relativeAltitude: 20, heading: undefined, ageMs: 1500 },
+    battery: { remaining: 80, ageMs: 1000 },
+  })
+})
+
+it('makes the HUD\'s input of a vehicle never heard from: silent, no groups', () => {
+  expect(hudInputOf(unknownVehicle(), 2000)).toMatchObject({
+    heartbeatAgeMs: Infinity, mode: '', armed: false, attitude: undefined, position: undefined,
+  })
+})
+
+it('gives the map the position, with the heading from the attitude when the position has none, and home', () => {
+  expect(positionOf(FLYING, 2000)).toEqual({ lat: 52.2297, lon: 21.0122, heading: 90, relativeAltitude: 20, ageMs: 1500 })
+  expect(positionOf(unknownVehicle(), 2000)).toBeNull()
+  expect(homeOf(FLYING)).toEqual({ lat: 52.2297, lon: 21.0112 })
+  expect(homeOf(unknownVehicle())).toBeNull()
+})
+
+it('measures the distance between two places', () => {
+  expect(metresBetween({ lat: 0, lon: 0 }, { lat: 1, lon: 0 })).toBeCloseTo(111_195, -1)
+  expect(metresBetween(FLYING.position!, FLYING.home!)).toBeCloseTo(68, 0)
+})
+
+it('lists the Quick view\'s values in order, unknown ones undefined', () => {
+  const values = quickValues(FLYING)
+  expect(values.map(v => v.key)).toEqual([
+    'flight.quick.latitude',
+    'flight.quick.longitude',
+    'flight.quick.altitude',
+    'flight.quick.groundspeed',
+    'flight.quick.climb',
+    'flight.quick.toHome',
+    'flight.quick.heading',
+    'flight.quick.voltage',
+    'flight.quick.battery',
+    'flight.quick.satellites',
+  ])
+  expect(values.map(v => v.value).slice(0, 5)).toEqual([52.2297, 21.0122, 20, 3.5, 0.2])
+  expect(values[0]?.decimals).toBe(6)
+  expect(quickValues(unknownVehicle()).every(v => v.value === undefined)).toBe(true)
+})
+
+it('names the link and its target', () => {
+  expect(linkKey({ kind: 'disconnected' })).toBe('flight.link.disconnected')
+  expect(linkKey({ kind: 'connected', target: { kind: 'sim' }, system: 1 })).toBe('flight.link.connectedSim')
+  expect(linkKey({ kind: 'failed', target: { kind: 'tcp', host: 'h', port: 1 }, error: 'x' })).toBe('flight.link.failed')
+  expect(targetText({ kind: 'udp', port: 14_550 })).toBe('UDP :14550')
+  expect(targetText({ kind: 'tcp', host: 'sitl', port: 5760 })).toBe('TCP sitl:5760')
+  expect(linkParams({ kind: 'disconnected' })).toEqual({})
+  expect(linkParams({ kind: 'connected', target: { kind: 'sim' }, system: 1 })).toEqual({ target: '', system: 1 })
+  expect(linkParams({ kind: 'failed', target: { kind: 'udp', port: 1, host: 'a' }, error: 'gone' }))
+    .toEqual({ target: 'UDP a:1', error: 'gone' })
+  expect(linkParams({ kind: 'connecting', target: { kind: 'sim' } })).toEqual({ target: '' })
+})
+
+it('shows a message\'s severity by name, errors red and warnings amber', () => {
+  expect(severityOf(0)).toEqual({ key: 'flight.severity.emergency', tone: 'error' })
+  expect(severityOf(3)).toEqual({ key: 'flight.severity.error', tone: 'error' })
+  expect(severityOf(4)).toEqual({ key: 'flight.severity.warning', tone: 'warn' })
+  expect(severityOf(6)).toEqual({ key: 'flight.severity.info', tone: 'info' })
+  expect(severityOf(7)).toEqual({ key: 'flight.severity.debug', tone: 'neutral' })
+  expect(severityOf(42)).toEqual({ key: 'flight.severity.debug', tone: 'neutral' })
+})

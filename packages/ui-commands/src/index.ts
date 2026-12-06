@@ -12,6 +12,11 @@ export { type RunCommand, type RunFrom, useCommandRunner } from './useCommandRun
 
 export { useCommandKeys } from './useCommandKeys'
 
+// The registry's questions: a confirmation and an asking command's dialog.
+export { type CommandDialogState, type CommandDialogsOptions, type DialogRequest, createCommandDialogs } from './dialogs'
+
+export { type FieldProblem, type FieldValue, type FieldValues, argsOf, fieldProblems, initialFields } from './argsForm'
+
 export { hintFor, isTypingTarget } from './keys'
 
 // The components.
@@ -20,6 +25,12 @@ export { default as CommandButton } from './components/CommandButton.vue'
 export { default as CommandKeys } from './components/CommandKeys.vue'
 
 export { default as CommandPalette } from './components/CommandPalette.vue'
+
+export { default as ArgsDialog } from './components/ArgsDialog.vue'
+
+export { default as CommandDialogs } from './components/CommandDialogs.vue'
+
+export { default as ConfirmDialog } from './components/ConfirmDialog.vue'
 
 // The words.
 export { commandMessages } from './i18n'

@@ -31,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Command } from '@flight-deck/commands'
+import type { Args, Command } from '@flight-deck/commands'
 import { Icon, type IconName } from '@flight-deck/design'
 import { computed, useId } from 'vue'
 import { useCommands } from '../host'
@@ -44,7 +44,8 @@ import { useCommandRunner } from '../useCommandRunner'
 // opens it as a link does, a normal click runs the command, and the current one is marked `aria-current="page"`. A command
 // that may not run is `aria-disabled` (not a native disabled button: that cannot be focused, so its reason could not be
 // reached and the focus would be lost when a button turns off under it), described by its reason, and does nothing when
-// pressed. The look and the place of the icon are two props that change nothing of what it says or does.
+// pressed. The look and the place of the icon are two props that change nothing of what it says or does. With fixed arguments
+// (`args`) it is a button for one palette entry of the command (a flight mode), usually with its own words (`label`).
 const props = withDefaults(defineProps<{
   /** The command, or its id. */
   command: string | Command<unknown>
@@ -54,7 +55,11 @@ const props = withDefaults(defineProps<{
   iconPosition?: 'top' | 'left' | 'right' | 'bottom' | 'none'
   /** Only the icon is seen: the words stay as the accessible name and the tooltip. Needs an icon. */
   iconOnly?: boolean
-}>(), { look: 'default', iconPosition: 'top', iconOnly: false })
+  /** Fixed arguments the command runs with (one button per flight mode): what it may do, its keys and its press use them. */
+  args?: Args
+  /** Words of the caller's instead of the command's (the name of the mode a button with fixed arguments sets). */
+  label?: string
+}>(), { look: 'default', iconPosition: 'top', iconOnly: false, args: () => ({}) })
 
 const host = useCommands()
 const run = useCommandRunner()
@@ -62,14 +67,14 @@ const reasonId = `command-button-${useId()}-reason`
 
 // The command object: given, or found by its id (none: nothing is drawn).
 const cmd = computed(() => (typeof props.command === 'string' ? host.registry.get(props.command) : props.command))
-const label = computed(() => (cmd.value ? host.say(cmd.value.buttonLabelKey ?? cmd.value.labelKey) : ''))
+const label = computed(() => props.label ?? (cmd.value ? host.say(cmd.value.buttonLabelKey ?? cmd.value.labelKey) : ''))
 const reason = computed(() => {
-  const a = cmd.value?.isEnabled(host.context(), {})
+  const a = cmd.value?.isEnabled(host.context(), props.args)
 
   return a && !a.enabled ? host.say(a.reasonKey, a.reasonParams) : null
 })
 const current = computed(() => cmd.value?.isActive?.(host.context()) ?? false)
-const hint = computed(() => (cmd.value ? hintFor(host.bindings(), { id: cmd.value.id, args: {} }, host.mac) : ''))
+const hint = computed(() => (cmd.value ? hintFor(host.bindings(), { id: cmd.value.id, args: props.args }, host.mac) : ''))
 
 /**
  * The address a real link points to: the host's (the router knows the base), or the route as it is.
@@ -146,7 +151,7 @@ function press(event: MouseEvent): void {
   }
   if (cmd.value && !leftToBrowser(event)) {
     event.preventDefault()
-    void run(cmd.value.id)
+    void run(cmd.value.id, props.args)
   }
 }
 </script>

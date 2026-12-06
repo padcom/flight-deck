@@ -1,7 +1,7 @@
 // What Flight Data shows, made from the vehicle's state (the contract's VehicleState): the HUD's input, the marker on the
 // map, the Quick view's values. Pure functions of the state and the time, so the screens stay thin and this is tested
 // alone. Ages are worked out from `at` (the backend's clock; it runs on the same machine).
-import type { LinkState, VehicleState } from '@flight-deck/contract'
+import type { LinkState, LinkTarget, VehicleState } from '@flight-deck/contract'
 import type { HudInput } from '@flight-deck/ui-instruments'
 import type { LatLon, PositionLike } from '@flight-deck/ui-map'
 
@@ -135,6 +135,8 @@ function quick(key: string, decimals: number, read: QuickRead): { key: string, d
 }
 
 const QUICK = [
+  quick('flight.quick.latitude', 6, s => s.position?.lat),
+  quick('flight.quick.longitude', 6, s => s.position?.lon),
   quick('flight.quick.altitude', 1, s => s.position?.altRel),
   quick('flight.quick.groundspeed', 1, s => s.hud?.groundspeed),
   quick('flight.quick.climb', 1, s => s.hud?.climb),
@@ -156,11 +158,72 @@ export function quickValues(s: VehicleState): QuickValue[] {
 }
 
 /**
+ * How a target is named to the user.
+ *
+ * @param target the target
+ * @returns its words (`UDP 127.0.0.1:14550`); none for the simulator, whose messages are their own
+ */
+export function targetText(target: LinkTarget): string {
+  if (target.kind === 'sim') {
+    return ''
+  }
+
+  return `${target.kind.toUpperCase()} ${target.host ?? ''}:${target.port}`
+}
+
+/** The parameters of each kind of link's message. */
+const LINK_PARAMS: { [K in LinkState['kind']]: (link: Extract<LinkState, { kind: K }>) => Record<string, string | number> } = {
+  disconnected: () => ({}),
+  connecting: link => ({ target: targetText(link.target) }),
+  connected: link => ({ target: targetText(link.target), system: link.system }),
+  failed: link => ({ target: targetText(link.target), error: link.error }),
+}
+
+/**
+ * The parameters of the message that says how the link is.
+ *
+ * @param link the link
+ * @returns the target's words, the vehicle's system id and the error, as far as the link has them
+ */
+export function linkParams(link: LinkState): Record<string, string | number> {
+  const params = LINK_PARAMS[link.kind] as (link: LinkState) => Record<string, string | number>
+
+  return params(link)
+}
+
+/**
  * The message key that says how the link is.
  *
  * @param link the link
  * @returns the key
  */
 export function linkKey(link: LinkState): string {
-  return `flight.link.${link.kind}`
+  const sim = link.kind !== 'disconnected' && link.target.kind === 'sim'
+
+  return `flight.link.${link.kind}${sim ? 'Sim' : ''}`
+}
+
+/** MAV_SEVERITY's names, 0 … 7: the message keys of a message's severity are `flight.severity.<name>`. */
+const SEVERITIES = ['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'] as const
+
+/** How a message's severity is shown: its words, and the tone of its badge. */
+export interface SeverityLook {
+  /** The message key of its name. */
+  key: string
+  /** The badge's tone. */
+  tone: 'neutral' | 'info' | 'warn' | 'error'
+}
+
+/**
+ * How a severity is shown: errors and worse in red, warnings in amber, notices and information plainly.
+ *
+ * @param severity MAV_SEVERITY (0 emergency … 7 debug)
+ * @returns its look
+ */
+export function severityOf(severity: number): SeverityLook {
+  const name = SEVERITIES[Math.min(Math.max(Math.trunc(severity), 0), 7)] ?? 'debug'
+  const tones = { error: severity <= 3, warn: severity === 4, info: severity === 5 || severity === 6 }
+  const tone = (Object.keys(tones) as (keyof typeof tones)[]).find(t => tones[t]) ?? 'neutral'
+
+  return { key: `flight.severity.${name}`, tone }
 }

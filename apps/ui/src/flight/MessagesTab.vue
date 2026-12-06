@@ -1,0 +1,75 @@
+<template>
+  <p v-if="rows.length === 0" class="empty">{{ t('flight.messages.empty') }}</p>
+  <ol v-else class="messages" data-testid="messages" :aria-label="t('flight.tabs.messages')">
+    <li v-for="row in rows" :key="row.key" class="message">
+      <time class="time" :datetime="row.iso">{{ row.time }}</time>
+      <Badge :tone="row.tone">{{ t(row.severityKey) }}</Badge>
+      <span class="text">{{ row.text }}</span>
+    </li>
+  </ol>
+</template>
+
+<script setup lang="ts">
+// The Messages view: what the vehicle said (STATUSTEXT), the newest first, each with its time and its severity in words.
+import { Badge } from '@flight-deck/design'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useVehicle } from '../backend/vehicle'
+import { severityOf } from './model'
+
+const { t } = useI18n()
+const { messages } = useVehicle()
+
+/**
+ * The time of day of a moment, to the second.
+ *
+ * @param at the moment (ms since 1970)
+ * @returns `HH:MM:SS`
+ */
+function timeOf(at: number): string {
+  const date = new Date(at)
+
+  return [date.getHours(), date.getMinutes(), date.getSeconds()].map(n => String(n).padStart(2, '0')).join(':')
+}
+
+const rows = computed(() => messages.value.map((m, index) => {
+  const look = severityOf(m.severity)
+
+  return {
+    key: `${m.at}-${index}`, iso: new Date(m.at).toISOString(), time: timeOf(m.at),
+    severityKey: look.key, tone: look.tone, text: m.text,
+  }
+}).toReversed())
+</script>
+
+<style lang="postcss" scoped>
+.empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.messages {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  list-style: none;
+}
+
+.message {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.time,
+.text {
+  font-family: var(--font-mono);
+}
+
+.time {
+  color: var(--color-text-muted);
+}
+</style>

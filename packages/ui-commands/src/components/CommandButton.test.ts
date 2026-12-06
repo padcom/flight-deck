@@ -315,3 +315,14 @@ it.each(['rail', 'default', 'primary', 'flight'] as const)('does not change what
 it('is the kit\'s default look when none is asked for, with the icon over the words', () => {
   expect(buttonFor({ command: 'go.logs' }).classes()).toEqual(expect.arrayContaining(['kit-button', 'icon-top']))
 })
+
+it('runs a command with fixed arguments, in the caller\'s words, with the keys of those arguments', async () => {
+  const app = fixture()
+  const wrapper = buttonFor({ command: 'vehicle.mode', args: { mode: 'LOITER' }, label: 'Loiter' }, app)
+
+  expect(wrapper.text()).toBe('Loiter')
+  expect(wrapper.attributes('title')).toBe('(Ctrl+Alt+L)')
+  await wrapper.trigger('click')
+  await flushPromises()
+  expect(app.ctx.ran).toEqual([{ id: 'vehicle.mode', args: { mode: 'LOITER' } }])
+})

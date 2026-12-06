@@ -8,6 +8,24 @@
       "empty": "Nothing matches “{query}”.",
       "count": "{count} result | {count} results",
       "starred": "Favourite"
+    },
+    "dialog": {
+      "cancel": "Cancel"
+    },
+    "confirm": {
+      "ok": "Go ahead",
+      "hold": "Hold to confirm",
+      "holdHint": "Press and hold the button until it fills."
+    },
+    "args": {
+      "missing": "Give a value.",
+      "notNumber": "Give a number.",
+      "notWhole": "Give a whole number.",
+      "range": "Give a value from {min} to {max}.",
+      "atLeast": "Give {min} or more.",
+      "atMost": "Give {max} or less.",
+      "pattern": "This is not in the expected form.",
+      "invalid": "This value is not accepted."
     }
   }
 }

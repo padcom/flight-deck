@@ -1,0 +1,34 @@
+/*
+ * ConfirmDialog.vue and ArgsDialog.vue: the body of the kit's dialog (design's dialog.css draws the frame and the actions).
+ */
+
+.command-confirm-body,
+.command-confirm-hint {
+  margin: 0;
+}
+
+.command-confirm-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.command-args-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.command-arg {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.command-arg-label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.command-arg-problem {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}

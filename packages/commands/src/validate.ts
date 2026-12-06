@@ -12,7 +12,7 @@ import type { ArgSpec, Args, ArgsSchema } from './command'
  * @returns the problem, or null
  */
 function rangeProblem(spec: { min?: number, max?: number }, value: number): string | null {
-  const { min = value, max = value } = spec
+  const { min = -Infinity, max = Infinity } = spec
 
   return Math.min(Math.max(value, min), max) === value ? null : 'out of range'
 }

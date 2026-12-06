@@ -5,5 +5,125 @@
     "noBackend": "No backend. Flight Deck runs in its desktop app; in a plain browser there is no backend yet.",
     "wrongContract": "The backend speaks contract {backend}, this window expects {ui}. Restart Flight Deck.",
     "backend": "Backend {version} on {platform} {arch}"
+  },
+  "vehicle": {
+    "refused": "The vehicle refused the command ({result}).",
+    "notConnected": "Connect to a vehicle first."
+  },
+  "flight": {
+    "resizeMap": "Resize the map",
+    "resizeHud": "Resize the HUD",
+    "map": "Map",
+    "link": {
+      "disconnected": "Not connected",
+      "connecting": "Connecting to {target}…",
+      "connectingSim": "Starting the simulator…",
+      "connected": "Connected to {target}, vehicle {system}",
+      "connectedSim": "Connected to the simulator, vehicle {system}",
+      "failed": "Could not connect to {target}: {error}",
+      "failedSim": "The simulator did not start: {error}"
+    },
+    "toast": {
+      "connectFailed": "Could not connect: {error}. Check the address and that the vehicle is on, then try again."
+    },
+    "reason": {
+      "connecting": "Wait for the connection being made.",
+      "notLinked": "There is no connection to drop.",
+      "targetIncomplete": "Give a port, and for TCP a host as well.",
+      "armed": "The motors are armed already.",
+      "disarmed": "The motors are not armed. Arm them first.",
+      "notGuided": "Switch to GUIDED first."
+    },
+    "hud": {
+      "label": "HUD",
+      "mode": "Mode",
+      "state": "State",
+      "battery": "Battery",
+      "armed": "ARMED",
+      "disarmed": "DISARMED",
+      "percent": "{value} %"
+    },
+    "tabs": {
+      "label": "Flight data",
+      "quick": "Quick",
+      "actions": "Actions",
+      "messages": "Messages"
+    },
+    "quick": {
+      "latitude": "Latitude (°)",
+      "longitude": "Longitude (°)",
+      "altitude": "Altitude (m)",
+      "groundspeed": "Ground speed (m/s)",
+      "climb": "Climb (m/s)",
+      "toHome": "Distance to home (m)",
+      "heading": "Heading (°)",
+      "voltage": "Battery (V)",
+      "battery": "Battery (%)",
+      "satellites": "Satellites"
+    },
+    "actions": {
+      "arming": "Arming and takeoff",
+      "modes": "Flight modes"
+    },
+    "messages": {
+      "empty": "No messages from the vehicle yet."
+    },
+    "severity": {
+      "emergency": "Emergency",
+      "alert": "Alert",
+      "critical": "Critical",
+      "error": "Error",
+      "warning": "Warning",
+      "notice": "Notice",
+      "info": "Info",
+      "debug": "Debug"
+    }
+  },
+  "cmd": {
+    "group": {
+      "app": "Application",
+      "link": "Connection",
+      "vehicle": "Vehicle"
+    },
+    "app": {
+      "palette": "Show the command palette",
+      "paletteButton": "Commands"
+    },
+    "link": {
+      "connectSim": "Connect to the simulator",
+      "connectSimButton": "Simulator",
+      "connect": "Connect to a vehicle…",
+      "connectButton": "Connect…",
+      "disconnect": "Disconnect",
+      "kind": "Connection",
+      "kindSim": "Simulator",
+      "kindUdp": "UDP",
+      "kindTcp": "TCP",
+      "host": "Host",
+      "port": "Port"
+    },
+    "vehicle": {
+      "arm": "Arm the motors",
+      "armTitle": "Arm the motors?",
+      "armBody": "The propellers may start to turn. Keep clear of the vehicle.",
+      "disarm": "Disarm the motors",
+      "disarmTitle": "Disarm the motors?",
+      "disarmBody": "The motors stop at once. In the air, the vehicle falls.",
+      "mode": "Flight mode",
+      "modeArg": "Mode",
+      "modeOf": "Flight mode: {mode}",
+      "takeoff": "Take off",
+      "takeoffButton": "Take off…",
+      "altitude": "Altitude above home"
+    },
+    "mode": {
+      "stabilize": "Stabilize",
+      "altHold": "Altitude hold",
+      "loiter": "Loiter",
+      "guided": "Guided",
+      "auto": "Auto",
+      "rtl": "Return to launch",
+      "land": "Land"
+    }
   }
 }

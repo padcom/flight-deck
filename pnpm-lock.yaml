@@ -316,6 +316,9 @@ importers:
 
   apps/ui:
     dependencies:
+      '@flight-deck/commands':
+        specifier: workspace:*
+        version: link:../../packages/commands
       '@flight-deck/contract':
         specifier: workspace:*
         version: link:../../packages/contract
@@ -325,6 +328,9 @@ importers:
       '@flight-deck/ipc':
         specifier: workspace:*
         version: link:../../packages/ipc
+      '@flight-deck/ui-commands':
+        specifier: workspace:*
+        version: link:../../packages/ui-commands
       '@flight-deck/ui-instruments':
         specifier: workspace:*
         version: link:../../packages/ui-instruments

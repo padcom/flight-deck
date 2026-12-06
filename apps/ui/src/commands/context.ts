@@ -1,0 +1,76 @@
+// What the app's commands run in (the registry's context): the vehicle store, through which they reach the backend, the toasts
+// they tell the user with, and the interface's words. Helpers the catalogue's areas share: the preconditions and how a request's
+// outcome is told.
+import type { ControlOutcome } from '@flight-deck/contract'
+import { type Availability, ENABLED, disabled } from '@flight-deck/commands'
+import type { Toasts } from '@flight-deck/design'
+import type { VehicleStore } from '../backend/vehicle'
+
+/** The context of the app's commands. */
+export interface FlightContext {
+  /** The vehicle: its link, its state and the requests that act on it. */
+  readonly vehicle: VehicleStore
+  /** The toasts (the kit's queue). */
+  readonly toasts: Pick<Toasts, 'push'>
+  /** A message of the interface, with its parameters. */
+  say(key: string, params?: Record<string, unknown>): string
+}
+
+/** A check of a precondition. */
+export type Check = (ctx: FlightContext) => Availability
+
+/**
+ * The first precondition that does not hold.
+ *
+ * @param ctx the context
+ * @param checks the preconditions, in the order they are said
+ * @returns the first refusal, or ENABLED when all hold
+ */
+export function allOf(ctx: FlightContext, checks: readonly Check[]): Availability {
+  for (const check of checks) {
+    const availability = check(ctx)
+    if (!availability.enabled) {
+      return availability
+    }
+  }
+
+  return ENABLED
+}
+
+/**
+ * Whether a vehicle is connected and heard from.
+ *
+ * @param ctx the context
+ * @returns the availability
+ */
+export const linked: Check = ctx => {
+  const heard = ctx.vehicle.link.value.kind === 'connected' && ctx.vehicle.state.value.heartbeat !== null
+
+  return heard ? ENABLED : disabled('vehicle.notConnected')
+}
+
+/**
+ * Whether the motors are armed.
+ *
+ * @param ctx the context
+ * @returns true when they are
+ */
+export function isArmed(ctx: FlightContext): boolean {
+  return ctx.vehicle.state.value.heartbeat?.armed === true
+}
+
+/**
+ * Tells the user why a request to the vehicle did not happen (nothing is said when it did: the state shows it).
+ *
+ * @param ctx the context
+ * @param outcome how the request ended
+ * @returns the outcome, for the caller of `invoke`
+ */
+export function report(ctx: FlightContext, outcome: ControlOutcome): ControlOutcome {
+  if (!outcome.ok) {
+    const text = ctx.say(outcome.reasonKey, outcome.reasonParams)
+    ctx.toasts.push({ id: `refused-${outcome.reasonKey}`, severity: 'error', text })
+  }
+
+  return outcome
+}
