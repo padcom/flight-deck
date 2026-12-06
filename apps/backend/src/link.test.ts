@@ -1,7 +1,7 @@
 import type { LinkState, VehicleMessage } from '@flight-deck/contract'
 import {
-  Attitude, CommandAck, CommandLong, Heartbeat, MavLinkConnection, MavLinkProtocolV2, MavModeFlag, MavResult, MavType,
-  MemoryStream, StatusText,
+  ArdupilotmegaMavCmd, Attitude, CommandAck, CommandLong, Heartbeat, MavLinkConnection, MavLinkProtocolV2, MavModeFlag,
+  MavResult, MavType, MemoryStream, StatusText,
 } from '@flight-deck/mavlink'
 import type { VehicleState } from '@flight-deck/vehicle'
 import { expect, it } from 'vitest'
@@ -15,8 +15,24 @@ interface Heard {
 }
 
 /**
- * A scripted vehicle (system 1) at the far end of a memory stream: heartbeats, an attitude, a status text, and an ACK
- * of every command (accepted unless `refuse`).
+ * How the scripted vehicle answers a command: an ACK, and its banner when that was asked for.
+ *
+ * @param conn the vehicle's connection
+ * @param command the command
+ * @param refuse whether it refuses commands
+ */
+function answer(conn: MavLinkConnection, command: number, refuse: boolean): void {
+  const result = refuse ? MavResult.DENIED : MavResult.ACCEPTED
+  void conn.send(Object.assign(new CommandAck(), { command, result }))
+
+  if (command === ArdupilotmegaMavCmd.DO_SEND_BANNER) {
+    void conn.send(Object.assign(new StatusText(), { severity: 6, text: 'ArduCopter V4.6.0 (abcdef01)' }))
+  }
+}
+
+/**
+ * A scripted vehicle (system 1) at the far end of a memory stream: heartbeats, an attitude, a status text, an ACK
+ * of every command (accepted unless `refuse`), and its banner when asked for it.
  *
  * @param refuse whether to refuse commands
  * @returns the link's end of the stream, and a stop
@@ -26,8 +42,7 @@ function fakeVehicle(refuse = false): { stream: MemoryStream, stop: () => void }
   const conn = new MavLinkConnection(theirs, { protocol: new MavLinkProtocolV2(1, 1) })
   conn.on(r => {
     if (r.message instanceof CommandLong) {
-      const result = refuse ? MavResult.DENIED : MavResult.ACCEPTED
-      void conn.send(Object.assign(new CommandAck(), { command: r.message.command, result }))
+      answer(conn, r.message.command, refuse)
     }
   })
   void conn.run()
@@ -70,8 +85,8 @@ it('connects once a vehicle is heard, follows its state and messages, and discon
   expect(link.vehicle().heartbeat).toMatchObject({ modeName: 'LOITER', armed: true })
   expect(link.vehicle().attitude?.roll).toBeCloseTo(5.73, 1)
   expect(heard.vehicle.length).toBeGreaterThan(0)
-  expect(link.messages().map(m => m.text)).toEqual(['PreArm: hello'])
-  expect(heard.messages.map(m => m.severity)).toEqual([4])
+  expect(link.messages().map(m => m.text)).toContain('PreArm: hello')
+  expect(heard.messages.find(m => m.text === 'PreArm: hello')?.severity).toBe(4)
   expect(await link.disconnect()).toEqual({ kind: 'disconnected' })
   expect(heard.states.map(s => s.kind)).toEqual(['connecting', 'connected', 'disconnected'])
   expect(link.vehicle().heartbeat).toBeNull()
@@ -104,4 +119,14 @@ it('fails when no vehicle is heard, or the stream cannot be opened', async () =>
     state: () => undefined, vehicle: () => undefined, message: () => undefined,
   })
   expect(await broken.connect({ kind: 'tcp', host: 'x', port: 1 })).toMatchObject({ kind: 'failed', error: 'port in use' })
+})
+
+it('asks the vehicle for its banner on connecting, so the firmware it said at boot is heard again', async () => {
+  const vehicle = fakeVehicle()
+  const { link, heard } = linkTo(vehicle.stream)
+  await link.connect({ kind: 'sim' })
+  await pause(100)
+  expect(heard.messages.map(m => m.text)).toContain('ArduCopter V4.6.0 (abcdef01)')
+  await link.disconnect()
+  vehicle.stop()
 })

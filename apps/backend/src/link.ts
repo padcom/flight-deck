@@ -5,7 +5,8 @@
 import type { ControlOutcome, LinkState, LinkTarget, VehicleMessage } from '@flight-deck/contract'
 import { STATE_HZ } from '@flight-deck/contract'
 import {
-  type ByteStream, Heartbeat, MavDataStream, MavLinkConnection, MavType, type Received, RequestDataStream,
+  ArdupilotmegaMavCmd, type ByteStream, CommandLong, Heartbeat, MavDataStream, MavLinkConnection, MavType, type Received,
+  RequestDataStream,
 } from '@flight-deck/mavlink'
 import {
   type ControlResult, HeartbeatSender, StatusTextReader, VehicleControl, type VehicleState, applyMessage, emptyState,
@@ -70,6 +71,21 @@ function vehicleHeartbeat(r: Received): boolean {
 async function requestStreams(conn: MavLinkConnection, system: number): Promise<void> {
   const request = Object.assign(new RequestDataStream(), {
     targetSystem: system, targetComponent: 1, reqStreamId: MavDataStream.ALL, reqMessageRate: STATE_HZ, startStop: 1,
+  })
+  await conn.send(request)
+}
+
+/**
+ * Asks the vehicle to say again what it said at boot: its firmware, board and frame (ArduPilot sends this banner as
+ * STATUSTEXT on MAV_CMD_DO_SEND_BANNER, and when a parameter download starts). The answer is not waited for: a vehicle
+ * that doesn't know the command just says so.
+ *
+ * @param conn the connection
+ * @param system the vehicle's system id
+ */
+async function requestBanner(conn: MavLinkConnection, system: number): Promise<void> {
+  const request = Object.assign(new CommandLong(), {
+    targetSystem: system, targetComponent: 1, command: ArdupilotmegaMavCmd.DO_SEND_BANNER, confirmation: 0,
   })
   await conn.send(request)
 }
@@ -224,6 +240,7 @@ export class VehicleLink {
     this.known = applyMessage(this.known, first.message!, this.options.clock())
     this.session = this.follow({ conn, target, system, beats })
     await requestStreams(conn, system)
+    await requestBanner(conn, system)
 
     return this.change({ kind: 'connected', target, system })
   }
