@@ -1,6 +1,7 @@
 // The stores of Setup's smaller tools: the RTK corrections, the compass/motor calibration, the terminal and the Bluetooth module.
 import type {
-  BluetoothSetup, CompassMotState, ControlOutcome, RtkSource, RtkState, TerminalState, ToolPort,
+  BluetoothSetup, CompassMotState, ControlOutcome, EspResult, EspSettings, RtkSource, RtkState, TerminalState, ToolPort,
+  TrackerSetup, TrackerState,
 } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from './client'
@@ -210,5 +211,85 @@ export function createBluetoothStore(client: ToolClient): BluetoothStore {
         busy.value = false
       }
     },
+  }
+}
+
+/** The antenna tracker. */
+export interface TrackerStore {
+  /** What it is. */
+  setup: ShallowRef<TrackerSetup>
+  /** How it goes. */
+  state: ShallowRef<TrackerState>
+  /** Starts it. */
+  start(): Promise<ControlOutcome>
+  /** Stops it. */
+  stop(): Promise<ControlOutcome>
+}
+
+/** An axis as Mission Planner has it at first. */
+const AXIS = { pulses: 1000, centre: 1500, trim: 0, reverse: false, speed: 0, accel: 5 }
+
+/**
+ * The antenna tracker over a backend client.
+ *
+ * @param client the client
+ * @param offs takes what stops following it
+ * @returns the store
+ */
+export function createTrackerStore(client: ToolClient, offs: (() => void)[]): TrackerStore {
+  const setup = shallowRef<TrackerSetup>({
+    path: '', baud: 57_600, kind: 'maestro', pan: { ...AXIS, range: 360 }, tilt: { ...AXIS, range: 90 },
+  })
+  const state = shallowRef<TrackerState>({ on: false, pan: null, tilt: null })
+  offs.push(client.on('tracker.state', now => {
+    state.value = now
+  }))
+
+  return {
+    setup, state, start: () => client.request('tracker.start', setup.value), stop: () => client.request('tracker.stop'),
+  }
+}
+
+/** The WiFi bridge. */
+export interface EspStore {
+  /** Its settings as they are typed; null until they were read. */
+  settings: ShallowRef<EspSettings | null>
+  /** Whether it is being talked to. */
+  busy: ShallowRef<boolean>
+  /** Reads them. */
+  load(): Promise<EspResult>
+  /** Writes them. */
+  save(): Promise<ControlOutcome>
+}
+
+/**
+ * The WiFi bridge over a backend client.
+ *
+ * @param client the client
+ * @returns the store
+ */
+export function createEspStore(client: ToolClient): EspStore {
+  const settings = shallowRef<EspSettings | null>(null)
+  const busy = shallowRef(false)
+  const during = async <T>(work: () => Promise<T>): Promise<T> => {
+    busy.value = true
+
+    try {
+      return await work()
+    } finally {
+      busy.value = false
+    }
+  }
+
+  return {
+    settings,
+    busy,
+    load: () => during(async () => {
+      const result = await client.request('esp.load')
+      settings.value = result.ok ? result.settings : null
+
+      return result
+    }),
+    save: () => during(() => client.request('esp.save', settings.value!)),
   }
 }

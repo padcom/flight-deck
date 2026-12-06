@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 15
+export const CONTRACT_VERSION = 16
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -157,6 +157,77 @@ export interface TerminalState {
   /** The port. */
   path: string | null
 }
+
+/** Whether the joystick flies the vehicle; why it stopped, when the user did not stop it. */
+export interface JoystickState {
+  /** Whether it does. */
+  on: boolean
+  /** Why it stopped, as a message key. */
+  reasonKey?: string
+}
+
+/** An axis of an antenna tracker. */
+export interface TrackerAxis {
+  /** How far it turns (°). */
+  range: number
+  /** The pulses it takes for that (µs). */
+  pulses: number
+  /** The pulse at its centre (µs). */
+  centre: number
+  /** Where its centre points (°). */
+  trim: number
+  /** Whether it turns the other way. */
+  reverse: boolean
+  /** The greatest speed (0: as fast as it can; a Maestro's). */
+  speed: number
+  /** The greatest acceleration (0: none; a Maestro's). */
+  accel: number
+}
+
+/** An antenna tracker on a serial port. */
+export interface TrackerSetup extends ToolPort {
+  /** Its kind. */
+  kind: 'maestro' | 'ardutracker' | 'degrees'
+  /** How it turns. */
+  pan: TrackerAxis
+  /** How it tilts. */
+  tilt: TrackerAxis
+}
+
+/** The antenna tracker: whether it follows the vehicle, and where it points (°). */
+export interface TrackerState {
+  /** Whether it does. */
+  on: boolean
+  /** The azimuth. */
+  pan: number | null
+  /** The elevation. */
+  tilt: number | null
+  /** Why it stopped, as a message key. */
+  reasonKey?: string
+  /** The reason's parameters. */
+  reasonParams?: Record<string, string | number>
+}
+
+/** The settings of an ESP8266 WiFi bridge. */
+export interface EspSettings {
+  /** The name of its own network. */
+  ssid: string
+  /** Its password. */
+  password: string
+  /** Its channel. */
+  channel: number
+  /** The speed of its serial port. */
+  baud: number
+  /** 0: it makes a network of its own; 1: it joins another. */
+  mode: number
+  /** The network it joins. */
+  stationSsid: string
+  /** That one's password. */
+  stationPassword: string
+}
+
+/** The settings of the bridge, or why they could not be read. */
+export type EspResult = { ok: true, settings: EspSettings } | Extract<ControlOutcome, { ok: false }>
 
 /** A Bluetooth module's settings. */
 export interface BluetoothSetup {
@@ -507,6 +578,23 @@ export interface Requests {
   'cal.compassmot.stop': { params: undefined, result: ControlOutcome }
   /** The compass/motor calibration as it is now. */
   'cal.compassmot.state': { params: undefined, result: CompassMotState }
+  /**
+   * Starts flying the vehicle with a joystick: from now on the sticks have to be given all the time (`joystick.sticks`), or the
+   * vehicle is given back to its radio. The first start on a link is refused while armed.
+   */
+  'joystick.start': { params: undefined, result: ControlOutcome }
+  /** The sticks' positions, as the pulses of the radio's channels (µs; -1 leaves one to the radio). */
+  'joystick.sticks': { params: { pulses: number[] }, result: ControlOutcome }
+  /** Gives the vehicle back to its radio. */
+  'joystick.stop': { params: undefined, result: ControlOutcome }
+  /** Has an antenna tracker follow the vehicle. */
+  'tracker.start': { params: TrackerSetup, result: ControlOutcome }
+  /** Stops it. */
+  'tracker.stop': { params: undefined, result: ControlOutcome }
+  /** Reads the settings of the vehicle's ESP8266 WiFi bridge. */
+  'esp.load': { params: undefined, result: EspResult }
+  /** Writes them, after they were read; the bridge restarts. Refused while armed. */
+  'esp.save': { params: EspSettings, result: ControlOutcome }
   /** Opens a serial port as a terminal; what the device says comes as `terminal.data` events. */
   'terminal.open': { params: ToolPort, result: ControlOutcome }
   /** Closes it. */
@@ -570,6 +658,10 @@ export interface Events {
   'firmware.state': FirmwareState
   /** The RTK corrections went on. */
   'rtk.state': RtkState
+  /** The joystick was started or stopped. */
+  'joystick.state': JoystickState
+  /** The antenna tracker was started, stopped or turned. */
+  'tracker.state': TrackerState
   /** The terminal was opened or closed. */
   'terminal.state': TerminalState
   /** The device at the terminal said something. */

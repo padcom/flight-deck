@@ -1,10 +1,11 @@
 // Setup's tools as the UI has them: the serial ports there are, and each tool's store.
 import type { SerialPortInfo } from '@flight-deck/contract'
 import { type InjectionKey, type ShallowRef, inject, shallowRef } from 'vue'
+import { type JoystickStore, createJoystickStore } from './joystick'
 import { type SikStore, createSikStore } from './sik'
 import {
-  type BluetoothStore, type CompassMotStore, type RtkStore, type TerminalStore, type ToolClient, createBluetoothStore,
-  createCompassMotStore, createRtkStore, createTerminalStore,
+  type BluetoothStore, type CompassMotStore, type EspStore, type RtkStore, type TerminalStore, type ToolClient, type TrackerStore,
+  createBluetoothStore, createCompassMotStore, createEspStore, createRtkStore, createTerminalStore, createTrackerStore,
 } from './toolStores'
 
 /** The tools. */
@@ -23,6 +24,12 @@ export interface ToolsStore {
   terminal: TerminalStore
   /** The Bluetooth module. */
   bluetooth: BluetoothStore
+  /** The joystick. */
+  joystick: JoystickStore
+  /** The antenna tracker. */
+  tracker: TrackerStore
+  /** The WiFi bridge. */
+  esp: EspStore
   /** Stops following the backend. */
   dispose(): void
 }
@@ -47,6 +54,9 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     mot: createCompassMotStore(client, offs),
     terminal: createTerminalStore(client, offs),
     bluetooth: createBluetoothStore(client),
+    joystick: createJoystickStore(client, offs),
+    tracker: createTrackerStore(client, offs),
+    esp: createEspStore(client),
     dispose: () => offs.forEach(off => off()),
   }
 }

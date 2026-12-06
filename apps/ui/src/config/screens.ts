@@ -6,18 +6,21 @@ import AccelCalibrationPage from './AccelCalibrationPage.vue'
 import BluetoothPage from './BluetoothPage.vue'
 import CompassMotPage from './CompassMotPage.vue'
 import CompassPage from './CompassPage.vue'
+import EspPage from './EspPage.vue'
 import FirmwarePage from './FirmwarePage.vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
 import FullParamsPage from './FullParamsPage.vue'
 import HwIdPage from './HwIdPage.vue'
 import InitialTunePage from './InitialTunePage.vue'
+import JoystickPage from './JoystickPage.vue'
 import MotorTestPage from './MotorTestPage.vue'
 import ParamTablePage from './ParamTablePage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
 import RtkPage from './RtkPage.vue'
 import SikPage from './SikPage.vue'
 import TerminalPage from './TerminalPage.vue'
+import TrackerPage from './TrackerPage.vue'
 
 /** A page's own screen: the component, and the props it takes besides its title. */
 export interface PageScreen {
@@ -50,6 +53,9 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.compass-motor-calib': { component: CompassMotPage, always: true },
   'setup.bluetooth-setup': { component: BluetoothPage, always: true },
   'setup.terminal': { component: TerminalPage, always: true },
+  'setup.joystick': { component: JoystickPage, always: true },
+  'setup.antenna-tracker-ui': { component: TrackerPage, always: true },
+  'setup.esp8266-setup': { component: EspPage, always: true },
   'setup.sik-radio': { component: SikPage, always: true },
   'setup.hw-id': { component: HwIdPage },
   'config.full-parameter-list': { component: FullParamsPage, always: true },

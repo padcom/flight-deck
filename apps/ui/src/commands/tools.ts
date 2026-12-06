@@ -4,6 +4,7 @@ import type { ControlOutcome } from '@flight-deck/contract'
 import { type Args, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import { rtkSource } from '../backend/toolStores'
 import { calibrating } from './calibration'
+import { limitsOf, mapped } from '../backend/joystick'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
 /**
@@ -130,10 +131,57 @@ function portCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * The commands of the joystick.
+ *
+ * @returns the commands
+ */
+function joystickCommands(): Command<FlightContext>[] {
+  const off = given(ctx => !ctx.tools.joystick.on.value, 'joystick.reason.running')
+  const flying = given(ctx => ctx.tools.joystick.on.value, 'joystick.reason.off')
+  const chosen = given(ctx => mapped(ctx.tools.joystick.channels.value), 'joystick.reason.notMapped')
+  const here = given(ctx => ctx.tools.joystick.pad() !== null, 'joystick.reason.gone')
+  const start = toolCommand('joystick.start', [linked, off, here, chosen], ctx => {
+    const { values } = ctx.params
+    const limits = limitsOf(name => values.value.get(name)?.value)
+
+    return ctx.tools.joystick.start(limits, key => {
+      ctx.toasts.push({ id: 'joystick-ended', severity: 'error', text: `${ctx.say('joystick.ended')} ${ctx.say(key)}` })
+    })
+  })
+
+  return [
+    asked(start, true),
+    toolCommand('joystick.stop', [flying], ctx => ctx.tools.joystick.stop()),
+  ]
+}
+
+/**
+ * The commands of the antenna tracker and the WiFi bridge.
+ *
+ * @returns the commands
+ */
+function vehicleToolCommands(): Command<FlightContext>[] {
+  const following = (ctx: FlightContext): boolean => ctx.tools.tracker.state.value.on
+  const free = given(ctx => !ctx.tools.esp.busy.value, 'esp.reason.busy')
+  const disarmed = given(ctx => !isArmed(ctx), 'esp.reason.armed')
+  const read = given(ctx => ctx.tools.esp.settings.value !== null, 'esp.reason.notRead')
+
+  return [
+    toolCommand('tracker.start', [
+      given(ctx => !following(ctx), 'tracker.reason.running'),
+      given(ctx => ctx.tools.tracker.setup.value.path !== '', 'ports.reason.none'),
+    ], ctx => ctx.tools.tracker.start()),
+    toolCommand('tracker.stop', [given(following, 'tracker.reason.off')], ctx => ctx.tools.tracker.stop()),
+    toolCommand('esp.load', [linked, free], ctx => ctx.tools.esp.load()),
+    asked(toolCommand('esp.save', [linked, free, read, disarmed], ctx => ctx.tools.esp.save()), false),
+  ]
+}
+
+/**
  * The commands of the tools.
  *
  * @returns the commands
  */
 export function toolCommands(): Command<FlightContext>[] {
-  return [...rtkCommands(), ...compassMotCommands(), ...portCommands()]
+  return [...rtkCommands(), ...compassMotCommands(), ...portCommands(), ...joystickCommands(), ...vehicleToolCommands()]
 }

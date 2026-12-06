@@ -446,6 +446,28 @@
     "bluetooth": {
       "setup": "Set up the Bluetooth module",
       "setupButton": "Set up the module"
+    },
+    "joystick": {
+      "start": "Fly with the joystick",
+      "startButton": "Start…",
+      "startTitle": "Fly with the joystick?",
+      "startBody": "The joystick takes over the channels you chose from the radio: check on the page that every stick moves the right way. If Flight Deck loses the joystick, the connection or the focus, the radio flies again at once, so keep it on and in your hands.",
+      "stop": "Give the vehicle back to the radio",
+      "stopButton": "Stop: back to the radio"
+    },
+    "tracker": {
+      "start": "Have the antenna tracker follow the vehicle",
+      "startButton": "Start",
+      "stop": "Stop the antenna tracker",
+      "stopButton": "Stop"
+    },
+    "esp": {
+      "load": "Read the WiFi bridge's settings",
+      "loadButton": "Load settings",
+      "save": "Write the WiFi bridge's settings",
+      "saveButton": "Save settings",
+      "saveTitle": "Write the WiFi bridge's settings?",
+      "saveBody": "The bridge restarts. If you are connected through it, you have to join its network again, with the new name and password."
     }
   },
   "params": {
@@ -1066,6 +1088,87 @@
       "settings": "The name may have up to 20 letters, digits, spaces, - and _; the PIN has 4 digits.",
       "silent": "No module answered at any speed. Check the wires and the port.",
       "refused": "The module refused the settings."
+    }
+  },
+  "joystick": {
+    "help": "Choose what moves each channel of the vehicle's radio. A channel without a source stays with the radio. Move a stick or press a button to see its number.",
+    "ended": "The joystick no longer flies the vehicle.",
+    "none": "No joystick: plug it in and press one of its buttons.",
+    "on": "The joystick flies the vehicle.",
+    "off": "The radio flies the vehicle.",
+    "channel": "Channel",
+    "source": "Source",
+    "reverse": "Reverse",
+    "expo": "Expo (0 to 100 %)",
+    "pulse": "Pulse",
+    "radio": "The radio",
+    "axis": "Axis {n}",
+    "button": "Button {n}",
+    "note": "Flight Deck must stay in front: in another window the joystick's position is not known, and the vehicle goes back to the radio. Starting makes Flight Deck the vehicle's own ground station until you disconnect: with the ground station failsafe on (FS_GCS_ENABLE), closing Flight Deck in flight sets it off.",
+    "reason": {
+      "running": "The joystick flies the vehicle already.",
+      "off": "The joystick does not fly the vehicle.",
+      "notMapped": "Choose a source for at least one channel.",
+      "gone": "No joystick was found.",
+      "unfocused": "Another window came to the front.",
+      "silent": "Its position stopped coming.",
+      "ended": "The connection ended.",
+      "armed": "Start the joystick on the ground, disarmed, the first time.",
+      "unknown": "The vehicle did not say how it takes a joystick (RC_OVERRIDE_TIME and MAV_GCS_SYSID).",
+      "overrideTime": "RC_OVERRIDE_TIME is {time}: it must be more than 0, or the vehicle would ignore the joystick or never let go of it.",
+      "pulses": "A stick is out of range: {why}",
+      "notReleased": "The vehicle could not be told: it goes back to the radio by itself after RC_OVERRIDE_TIME."
+    }
+  },
+  "tracker": {
+    "help": "Turns an antenna on a pan and tilt mount towards the vehicle, seen from its home.",
+    "kind": "Kind",
+    "kinds": {
+      "maestro": "Pololu Maestro",
+      "ardutracker": "ArduTracker",
+      "degrees": "Degree tracker"
+    },
+    "pan": "Pan",
+    "tilt": "Tilt",
+    "field": {
+      "range": "How far it turns (°)",
+      "pulses": "Pulses for that (µs)",
+      "centre": "Pulse at the centre (µs)",
+      "trim": "Where the centre points (°)",
+      "speed": "Speed (Maestro, 0: full)",
+      "accel": "Acceleration (Maestro)"
+    },
+    "reverse": "Turns the other way",
+    "off": "Not following.",
+    "waiting": "Waiting for the vehicle's home and position.",
+    "on": "Following: {pan}° from north, {tilt}° up.",
+    "reason": {
+      "running": "It follows the vehicle already.",
+      "off": "It is not following.",
+      "setup": "Check the numbers: the pulses must stay between 500 and 2500 µs, the range between 1 and 360°, and the speed and acceleration between 0 and 255."
+    }
+  },
+  "esp": {
+    "help": "The settings of an ESP8266 WiFi bridge (mavesp8266) on the vehicle.",
+    "ssid": "Network name",
+    "password": "Password (8 to 16)",
+    "channel": "Channel",
+    "baud": "Serial speed (baud)",
+    "mode": "Mode",
+    "modes": {
+      "0": "Makes its own network",
+      "1": "Joins another network"
+    },
+    "stationSsid": "Network to join",
+    "stationPassword": "Its password",
+    "plain": "The passwords travel unencrypted over the connection.",
+    "reason": {
+      "busy": "The bridge is being talked to.",
+      "notRead": "Load the settings first.",
+      "none": "No ESP8266 WiFi bridge answered.",
+      "armed": "Disarm the motors first.",
+      "settings": "Check the settings: names and passwords have up to 16 plain letters, the password at least 8, and the channel is 1 to 13.",
+      "refused": "The bridge did not take {name}."
     }
   }
 }

@@ -1,16 +1,17 @@
 // The tools' pages in the app, over an in-memory backend.
 import { flushPromises } from '@vue/test-utils'
 import { expect, it } from 'vitest'
-import { setup } from '../testing/workspace'
+import { flying, setup } from '../testing/workspace'
 
 /**
  * The app on a Setup page.
  *
  * @param page the page
+ * @param overrides what the backend answers
  * @returns the app
  */
-async function on(page: string) {
-  const app = setup()
+async function on(page: string, overrides: Parameters<typeof setup>[0] = {}) {
+  const app = setup(overrides)
   await flushPromises()
   await app.wrapper.find('[data-command-button="nav.setup"]').trigger('click')
   await flushPromises()
@@ -57,4 +58,31 @@ it('shows what the device at the terminal says', async () => {
 it('shows the Bluetooth setup', async () => {
   const { wrapper } = await on('bluetooth-setup')
   expect(wrapper.find('[data-page] [data-command-button="bluetooth.setup"]').exists()).toBe(true)
+})
+
+it('reads the WiFi bridge, its passwords hidden', async () => {
+  const station = { mode: 0, stationSsid: '', stationPassword: '' }
+  const settings = { ssid: 'Drone', password: 'ardupilot', channel: 6, baud: 921_600, ...station }
+  const { wrapper, server } = await on('esp8266-setup', { 'esp.load': () => ({ ok: true, settings }) })
+  server.emit('link.state', { kind: 'connected', target: { kind: 'sim' }, system: 1 })
+  server.emit('vehicle.state', flying())
+  await flushPromises()
+  await wrapper.find('[data-page] [data-command-button="esp.load"]').trigger('click')
+  await flushPromises()
+  expect((wrapper.find('[data-esp="ssid"]').element as HTMLInputElement).value).toBe('Drone')
+  expect(wrapper.find('[data-esp="password"]').attributes('type')).toBe('password')
+})
+
+it('says where the antenna tracker points', async () => {
+  const { wrapper, server } = await on('antenna-tracker-ui')
+  expect(wrapper.findAll('[data-axis]')).toHaveLength(2)
+  server.emit('tracker.state', { on: true, pan: 91.2, tilt: 10 })
+  await flushPromises()
+  expect(wrapper.find('[data-testid="tracker-state"]').text()).toContain('91°')
+})
+
+it('shows the joystick\'s channels', async () => {
+  const { wrapper } = await on('joystick')
+  expect(wrapper.findAll('[data-channel]')).toHaveLength(8)
+  expect(wrapper.find('[data-testid="joystick-pad"]').text()).toContain('No joystick')
 })

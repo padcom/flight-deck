@@ -18,7 +18,10 @@ import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
+import { Esp } from './esp'
+import { Joystick } from './joystick'
 import { Rtk } from './rtk'
+import { Tracker } from './tracker'
 import { Sik } from './sik'
 import type { SikWaits } from './sikTalk'
 import { simOpener } from './sim'
@@ -152,8 +155,11 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
   })
 }
 
-/** The requests of the tools that open a serial port of their own. */
-type ToolRequests = Extract<keyof VehicleHandlers, `${'sik' | 'rtk' | 'terminal' | 'bluetooth'}.${string}`>
+/** The tools. */
+type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+
+/** The tools' requests. */
+type ToolRequests = Extract<keyof VehicleHandlers, `${Tool}.${string}`>
 
 /** Their handlers. */
 type ToolHandlers = Pick<VehicleHandlers, ToolRequests>
@@ -179,6 +185,35 @@ function terminalHandlers(
     'terminal.close': () => terminal.close(),
     'terminal.write': ({ text }) => terminal.write(text),
     'terminal.state': () => terminal.state(),
+  }
+}
+
+/**
+ * The handlers of the tools that go with a vehicle: the joystick, the antenna tracker and the WiFi bridge.
+ *
+ * @param link the link
+ * @param ports opens the tracker's port
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function vehicleToolHandlers(
+  link: VehicleLink,
+  ports: ToolPorts,
+  events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `${'joystick' | 'tracker' | 'esp'}.${string}` & keyof VehicleHandlers> {
+  const joystick = new Joystick(link, state => events.server?.emit('joystick.state', state))
+  const tracker = new Tracker(ports, () => link.vehicle(), state => events.server?.emit('tracker.state', state))
+  const esp = new Esp(link)
+
+  return {
+    'joystick.start': () => joystick.start(),
+    'joystick.sticks': ({ pulses }) => joystick.sticks(pulses),
+    'joystick.stop': () => joystick.stop(),
+    'tracker.start': setup => tracker.start(setup),
+    'tracker.stop': () => tracker.stop(),
+    'esp.load': () => esp.load(),
+    'esp.save': settings => esp.save(settings),
   }
 }
 
@@ -213,6 +248,7 @@ function toolHandlers(
 
   return {
     ...terminalHandlers(ports, events),
+    ...vehicleToolHandlers(link, ports, events),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),
     'rtk.state': () => rtk.state(),

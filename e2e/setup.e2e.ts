@@ -45,6 +45,9 @@ async function parameterPages(window: Page): Promise<void> {
   await open(window, 'compass-motor-calib')
   await open(window, 'bluetooth-setup')
   await open(window, 'terminal')
+  await open(window, 'joystick')
+  await open(window, 'antenna-tracker-ui')
+  await open(window, 'esp8266-setup')
   await open(window, 'optional-hardware')
   await window.locator('[data-child="setup.motor-test"]').click()
 }

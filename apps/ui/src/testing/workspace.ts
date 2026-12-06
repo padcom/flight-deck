@@ -77,8 +77,11 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
   }
 }
 
-/** The requests of Setup's tools. */
-type ToolRequests = Extract<keyof Requests, `${'sik' | 'rtk' | 'terminal' | 'bluetooth'}.${string}`>
+/** Setup's tools. */
+type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+
+/** Their requests. */
+type ToolRequests = Extract<keyof Requests, `${Tool}.${string}`>
 
 /**
  * The tools of a backend where none runs, and whose commands are noted and done.
@@ -95,6 +98,13 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'terminal.close': ok('terminal.close'),
     'terminal.write': ok('terminal.write'),
     'terminal.state': () => ({ path: null }),
+    'joystick.start': ok('joystick.start'),
+    'joystick.sticks': ok('joystick.sticks'),
+    'joystick.stop': ok('joystick.stop'),
+    'tracker.start': ok('tracker.start'),
+    'tracker.stop': ok('tracker.stop'),
+    'esp.load': () => ({ ok: false, reasonKey: 'esp.reason.none' }),
+    'esp.save': ok('esp.save'),
     'bluetooth.setup': ok('bluetooth.setup'),
     'sik.load': () => ({ ok: false, reasonKey: 'sik.reason.noRadio' }),
     'sik.save': ok('sik.save'),

@@ -243,13 +243,16 @@ export class VehicleParams {
   }
 
   /**
-   * Whether a message is taken as a change: from this vehicle, once the list is known (a download takes its own).
+   * Whether a message is taken as a change: from this vehicle's autopilot, once the list is known (a download takes its own).
    *
    * @param r the message
    * @returns true when it is
    */
   private listens(r: Received): boolean {
-    return r.packet.header.sysid === this.target.system && this.current.kind === 'ready'
+    const { sysid, compid } = r.packet.header
+    const ours = sysid === this.target.system && compid === this.target.component
+
+    return ours && this.current.kind === 'ready'
   }
 
   /**
