@@ -214,6 +214,8 @@
     <MapSample />
 
     <FormsSample />
+
+    <ParamTableSample />
   </main>
 </template>
 
@@ -265,6 +267,7 @@ import CommandSample from './samples/CommandSample.vue'
 import FormsSample from './samples/FormsSample.vue'
 import HudSample from './samples/HudSample.vue'
 import MapSample from './samples/MapSample.vue'
+import ParamTableSample from './samples/ParamTableSample.vue'
 
 const { t } = useI18n()
 const uid = useId()

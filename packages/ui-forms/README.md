@@ -9,7 +9,21 @@ author) on 2026-12-06; from then on Flight Deck's own. GPL-3.0-only, as docs/LIC
 Planner source is used in it yet). The rules of the values (units, ranges, steps, bits, the field's status) are
 `@flight-deck/param-metadata`.
 
-`apps/gallery` shows a `PanelForm` over made-up parameters: `pnpm gallery`.
+The full parameter list (Mission Planner's Full Parameter List), copied the same day from Drone Configurator's
+`components/params` and `lib/params` (the pure rules went to `@flight-deck/param-metadata`: the list, groups, views, defaults,
+initial values, parameter files, snapshots, the review of a file and the comparison):
+
+- `ParamGroups` (All, Favourites, Recently used and the groups, by name or by the metadata), `ParamFilter` (the search, whose
+  arrows move the list's selection), `ParamFilters` (`ModifiedFilter` and `ParamView` in a drop panel), `Marked`.
+- `ParamTable`: the list (one tab stop, only the rows in view drawn), a draft shown in place of the vehicle's value and marked,
+  the reset to the values at the last complete download.
+- `ParamEditor` (the selected parameter: a `PanelField`, its `ParamDescription` with the related parameters, and a slot at the
+  bottom for `StagedChanges`, the drafts to write).
+- `SnapshotToolbar` (save as a parameter file or a snapshot, load, compare with a file or the defaults), `SnapshotImport` (the
+  review of a loaded file) and `ParamCompare`. Files go out and come in as text: `save` gives the name and the text, `load` and
+  `compare` ask the app for a file, whose text it passes back in. The ticked changes come out as `stage`: they become drafts.
+
+`apps/gallery` shows a `PanelForm` and the parameter list over made-up parameters: `pnpm gallery`.
 
 ## Using it
 
@@ -40,3 +54,13 @@ The fields hold nothing and know no store or backend. For each parameter the app
 
 And it listens: `draft` (PanelField) or `change(id, value)` (PanelForm) with the new value in the stored unit, `keep` and `take`
 for a conflict; then it keeps the draft, writes it through the contract, and gives the new facts back.
+
+## What the app gives the parameter list
+
+- The vehicle's parameters as `ParamEntry { name, value, type }` (type as a name: `INT8` … `REAL32`), the `metadata`, the facts of
+  each parameter (`facts`, by name), the firmware's `defaults` (or null) and the `initial` values (`initialOf` at a complete
+  download, or null).
+- Its own state, through `v-model`s it can keep between sessions: `selected`, `query`, `group`, `groupBy`, `view`,
+  `modifiedOnly`, and the `favourites` and `recent` names (updated on `star` and `use`).
+- It handles `draft`, `keep` and `take` (ParamEditor), `reset` and `stage` (as drafts), `discard` and `write` (StagedChanges),
+  and the file dialogs for `save`, `load`, `compare`; it routes its keyboard commands to the exposed `focus` and `move`.

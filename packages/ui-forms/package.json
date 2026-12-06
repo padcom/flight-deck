@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
-  "description": "Parameter forms, from Drone Configurator: ParamField and its controls (number, choice, bits), the status line, PanelField, PanelForm and TruthValue, drawn from @flight-deck/param-metadata. Given values, metadata and callbacks by the app: no store, no backend.",
+  "description": "Parameter forms and the full parameter list, from Drone Configurator: ParamField and its controls (number, choice, bits), the status line, PanelField, PanelForm and TruthValue; ParamTable with its groups, search and filters, ParamEditor, StagedChanges, SnapshotToolbar, SnapshotImport and ParamCompare. Drawn from @flight-deck/param-metadata, given values, metadata and facts by the app: no store, no backend.",
   "flightDeck": {
     "environment": "dom"
   },

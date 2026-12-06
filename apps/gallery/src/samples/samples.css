@@ -25,3 +25,11 @@
 .forms-sample-form {
   max-width: 480px;
 }
+
+/* The parameter list sample: the list's screen at a fixed height, as in the app's screen area. */
+.param-table-sample-frame {
+  height: 640px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}

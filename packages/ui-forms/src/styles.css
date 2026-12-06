@@ -4,3 +4,6 @@
  */
 @import './styles/forms.css';
 @import './styles/truth.css';
+@import './styles/params.css';
+@import './styles/paramDetail.css';
+@import './styles/snapshots.css';

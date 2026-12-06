@@ -1,0 +1,304 @@
+/*
+ * The detail of the selected parameter (ParamEditor.vue): tokens only.
+ */
+
+.param-detail {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.param-detail .param-name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.param-detail .description {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.param-detail .error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}
+
+.param-detail .warning {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-warn);
+}
+
+/* The regions that say how a write is going or why it is not confirmed: always there, and empty (no height) until there is
+   something to say. */
+.param-detail .notices {
+  display: grid;
+}
+
+.param-detail .notice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.param-detail .notice.error {
+  color: var(--color-error);
+}
+
+.param-edit {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* "Reset to initial value", under the Value field of a parameter that is not at its initial value. */
+.param-edit .reset-one {
+  margin-top: var(--space-2);
+}
+
+.param-edit .field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.param-edit .kit-button {
+  min-height: 48px;
+}
+
+/* The description: the text and the rows scroll inside a box of their own, so that a long explanation does not push the rest of
+   the detail away. */
+.param-description {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.param-description .hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.param-description .body {
+  max-height: 16rem;
+  padding-right: var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.param-description .body:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.param-description .text {
+  margin: 0 0 var(--space-3);
+  line-height: 1.5;
+}
+
+.param-description .rows {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.param-description .row {
+  display: grid;
+  gap: 2px;
+  font-size: var(--font-size-sm);
+}
+
+.param-description .row dt {
+  color: var(--color-text-muted);
+}
+
+.param-description .row dd {
+  display: grid;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-value-sm);
+  white-space: pre-wrap;
+}
+
+.staged {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* Many changes scroll in their own box, so that the Write button below them stays in view. The padding holds the 44 px trash
+   cans, which reach over their rows (so they do not make the box scroll sideways or up and down); the margin takes it back. */
+.staged-list {
+  max-height: 10rem;
+  padding: 12px 8px 12px 0;
+  margin: -12px 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+/* A row: the name, the values and, at the right, the trash can (its column stays when it is gone, so the values line up); what
+   the vehicle said about the write is a line under them. */
+.staged-row {
+  display: grid;
+  grid-template-columns: 1fr auto 28px;
+  gap: 0 var(--space-3);
+  align-items: center;
+  line-height: 1.25;
+}
+
+.staged-row .name,
+.staged-row .values {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-value-sm);
+}
+
+/* The name is a link: it selects the parameter, to edit its value in the Value field. */
+.staged-row .name {
+  justify-self: start;
+  padding: 0;
+  color: var(--color-accent);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.staged-row .name:hover {
+  text-decoration: underline;
+}
+
+.staged-row .name:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.staged-row .from {
+  color: var(--color-text-muted);
+}
+
+.staged-row .to {
+  color: var(--color-accent);
+}
+
+.staged-row .line {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-sm);
+}
+
+.staged-row .line.ok {
+  color: var(--color-ok);
+}
+
+.staged-row .line.error {
+  color: var(--color-error);
+}
+
+.staged-row .discard {
+  display: inline-flex;
+  grid-column: 3;
+  align-items: center;
+  justify-content: center;
+  /* A 44 px target in a row of a line's height: the button reaches over its neighbours' space instead of making the row tall. */
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: -12px -8px -12px -8px;
+  font-size: 16px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+}
+
+.staged-row .discard:hover {
+  color: var(--color-error);
+}
+
+.staged-row .discard:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.staged-status {
+  margin: 0;
+  font-weight: 500;
+}
+
+.staged-status.warn {
+  color: var(--color-warn);
+}
+
+/* Empty, but still in the page: a live region has to be there before it speaks. It takes no room of its own. */
+.staged-status.quiet {
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.staged .kit-button {
+  min-height: 48px;
+}
+
+/* The related parameters, inside the scrolling box of the description: a line each, as close as the lines of the messages, in
+   two columns: the name (a button that selects the parameter) and what it is, cut short with an ellipsis. */
+.param-description .related {
+  margin-top: var(--space-3);
+}
+
+.param-description .related-label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.related-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.related-line {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  font-size: var(--font-size-md);
+  line-height: 1.25;
+}
+
+.related-item {
+  padding: 0;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-value-sm);
+  color: var(--color-accent);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.related-text {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.related-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,293 @@
+/*
+ * The review of a file and the comparison (SnapshotImport.vue, ParamCompare.vue), from Drone Configurator (MIT): tokens only. The review is a table of
+ * what a snapshot or a parameter file would change, with the result of each write beside it and the buttons under it.
+ */
+
+.review {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.review[hidden] {
+  display: none;
+}
+
+.review-head {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.review-head h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.review-head p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.review .error {
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+  color: var(--color-error);
+}
+
+.review-warning {
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+  font-weight: 500;
+  color: var(--color-warn);
+  background: var(--color-warn-soft);
+}
+
+/* What a parameter file has that is not a change (a name more than once, a line that is not a parameter): text, not colour. */
+.review-notes {
+  max-height: 6rem;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-8);
+  margin: 0;
+  overflow: auto;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.review-scroll {
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.review-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+
+.review-table thead th {
+  position: sticky;
+  top: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-align: left;
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  background: var(--color-bg);
+}
+
+.review-table tbody tr {
+  height: 48px;
+  border-top: 1px solid var(--color-border);
+}
+
+.review-table tbody tr.error {
+  background: var(--color-error-soft);
+}
+
+.review-table td,
+.review-table tbody th {
+  padding: 0 var(--space-3);
+}
+
+.review-table .name,
+.review-table .old,
+.review-table .new {
+  font-family: var(--font-mono);
+}
+
+.review-table .name {
+  font-size: var(--font-size-value-sm);
+  font-weight: 400;
+  text-align: left;
+}
+
+.review-table .num {
+  text-align: right;
+}
+
+.review-table .old {
+  color: var(--color-text-muted);
+}
+
+.review-table .new {
+  color: var(--color-accent);
+}
+
+.review-table input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+  vertical-align: middle;
+}
+
+.review-table .result {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.review-table .result.ok {
+  color: var(--color-ok);
+}
+
+.review-table .result.error {
+  color: var(--color-error);
+}
+
+.review-table .result.warn {
+  color: var(--color-warn);
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.review-status {
+  flex: 1 1 280px;
+  margin: 0;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.review-status.quiet {
+  flex: 0 0 0;
+  overflow: hidden;
+}
+
+.review-status.ok {
+  color: var(--color-ok);
+}
+
+.review-status.warn {
+  color: var(--color-warn);
+}
+
+.review-actions button {
+  min-height: 48px;
+}
+
+/*
+ * The comparison (ParamCompare.vue, #40): the list's place in the Parameters screen while it is open. Its head and filters stay
+ * put, the kit's table scrolls by itself, and the button is under it.
+ */
+.compare {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.compare-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.compare-head h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.compare-head p,
+.compare-loading {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.compare-loading,
+.compare-error {
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+}
+
+.compare-error {
+  color: var(--color-error);
+}
+
+.compare-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.compare-field {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-text-muted);
+}
+
+.compare-table {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+}
+
+.compare-table > .data-table {
+  position: absolute;
+  inset: 0;
+}
+
+.compare-table .data-table-scroll {
+  border: 0;
+  border-radius: 0;
+  scrollbar-width: thin;
+}
+
+.compare-td {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-td:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.compare-td.name,
+.compare-td.vehicle,
+.compare-td.other {
+  font-family: var(--font-mono);
+}
+
+.compare-td.vehicle {
+  color: var(--color-text-muted);
+}
+
+.compare-td.other {
+  color: var(--color-accent);
+}
+
+.compare-td.status {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.compare .data-table-row.warn .compare-td.status {
+  color: var(--color-warn);
+}
+
+.compare-td input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.compare .data-table-cell {
+  padding: 0;
+}

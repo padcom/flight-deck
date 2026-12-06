@@ -23,6 +23,11 @@
       "note": "Made-up parameters with metadata: a number with a range and a unit, a choice, a bitmask and one the vehicle sets itself. Change a field to make a draft; Write sends the drafts to a pretend vehicle, which reads them back.",
       "head": "Failsafe and arming",
       "write": "Write"
+    },
+    "params": {
+      "title": "Full parameter list (ui-forms)",
+      "note": "Some forty made-up parameters with metadata. Search, choose a group or a filter, select a parameter to change it, and write the drafts to a pretend vehicle, which reads them back. Save, Load and Compare use a built-in file: an app shows the file dialogs.",
+      "saved": "Would save {name}: {lines} lines."
     }
   }
 }

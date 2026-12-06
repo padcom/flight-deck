@@ -92,3 +92,113 @@ export {
   tokensOf,
   withinOneEdit,
 } from './paramSearch'
+
+// The parameter list: the parameters as the app gives them, the groups (by name, by the metadata, the user's own), the view
+// (Standard or Full), the firmware's defaults and the initial values, and the vehicle's own bookkeeping.
+export { type ListParam, type ParamEntry, listParams, visibleParams } from './paramList'
+
+export {
+  FAVOURITES_GROUP,
+  type Group,
+  type GroupBy,
+  type Grouping,
+  type NameParts,
+  OTHER,
+  RECENT_GROUP,
+  RELATED_SHOWN,
+  effectiveGroup,
+  groupOf,
+  groupingFor,
+  groupsOf,
+  hasMetadataGroups,
+  inGroup,
+  isOwnGroup,
+  metadataGrouping,
+  relatedTo,
+  splitName,
+} from './paramGroups'
+
+export { type View, hasUsers, inView, inViewOf, parseView } from './paramView'
+
+export { type Defaults, defaultsOf, modifiedIds } from './defaults'
+
+export { type Initial, type ResetTarget, changedIds, initialIfChanged, initialOf, resetTargets } from './initialValues'
+
+export { isBookkeeping, isCalibration, isCounter } from './calibrationParams'
+
+// Whether a value is one a parameter's type can hold.
+export { type TypeProblem, textProblem, typeProblem } from './valueCheck'
+
+// Parameter files and snapshots: reading and writing them, what loading one would change, and a comparison side by side.
+export {
+  EXTENSIONS,
+  type DuplicateName,
+  type FileOptions,
+  MAV_PARAM_TYPES,
+  MAX_NAME,
+  type MalformedLine,
+  PARAM_FILE_FORMATS,
+  type ParamFile,
+  type ParamFileEntry,
+  type ParamFileFormat,
+  type VehicleInfo,
+  formatParamFile,
+  linesOf,
+  looksLikeJson,
+  parseParamFile,
+  parseValue,
+} from './paramFile'
+
+export {
+  type DefaultsSource,
+  type FileNote,
+  type OtherVehicle,
+  type Review,
+  type ReviewSource,
+  SNAPSHOT_FORMAT,
+  SNAPSHOT_VERSION,
+  type Snapshot,
+  type SnapshotParam,
+  type SnapshotProblem,
+  isSnapshot,
+  parseSnapshot,
+  reviewSnapshot,
+  saveSnapshot,
+  warningFor,
+} from './snapshot'
+
+export {
+  type Change,
+  type ChangeProblem,
+  type Diff,
+  type DiffOptions,
+  type WantedValue,
+  changeFor,
+  diffValues,
+} from './paramDiff'
+
+export {
+  MALFORMED_LISTED,
+  type ReviewContext,
+  fileNotes,
+  isReview,
+  reviewFile,
+  reviewText,
+  wantedOf,
+} from './paramFileReview'
+
+export {
+  type CompareCounts,
+  type CompareFilter,
+  type CompareRow,
+  type CompareSide,
+  type CompareStatus,
+  compareValues,
+  copyable,
+  countsOf,
+  defaultsSide,
+  isSide,
+  rowShows,
+  sideOfText,
+  valueText,
+} from './paramCompare'

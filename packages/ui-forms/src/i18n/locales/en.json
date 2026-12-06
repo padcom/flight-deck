@@ -49,6 +49,216 @@
     "warn": {
       "values": "Not one of the usual values: {allowed}",
       "range": "Outside the usual range {min}–{max}{units}"
+    },
+    "params": {
+      "list": "Parameters",
+      "filter": "Search by name or what it does",
+      "filterHint": "Search by name or what it does (Ctrl+/)",
+      "clearSearch": "Clear search",
+      "groups": "Parameter groups",
+      "allGroups": "All",
+      "selection": "{id}, {position} of {total}",
+      "selectionChanged": "{id}, {position} of {total}, changed from {initial}",
+      "closeMatch": "Close match",
+      "also": "Also: {words}",
+      "draftMark": "Modified: the vehicle has {vehicle}",
+      "column": {
+        "name": "Name",
+        "value": "Value",
+        "meaning": "Meaning",
+        "default": "Default",
+        "units": "Units"
+      },
+      "empty": {
+        "title": "No parameters yet",
+        "none": "Connect a vehicle to read its parameters.",
+        "loading": "The parameters are on their way.",
+        "failed": "The download failed. Download them again to try again."
+      },
+      "noMatch": {
+        "title": "No parameter matches",
+        "help": "Try another name, or another group.",
+        "clear": "Show all parameters"
+      },
+      "status": {
+        "none": "Connect to download the parameters.",
+        "loading": "Downloading the parameters…",
+        "failed": "The download failed.",
+        "incomplete": "Parameters: {total}, never arrived: {missing} (indexes {indexes}). Download again to retry.",
+        "all": "{count} parameter | {count} parameters",
+        "some": "{shown} of {total} parameters"
+      },
+      "view": {
+        "label": "View",
+        "standard": "Standard",
+        "full": "Full",
+        "hiddenTitle": "Standard view hides these parameters",
+        "hiddenHelp": "The metadata marks every parameter of this group as advanced. Choose Full to list them.",
+        "showFull": "Show the Full view",
+        "resetHidden": "This includes {count} parameter hidden by the Standard view. | This includes {count} parameters hidden by the Standard view."
+      },
+      "filters": {
+        "label": "Filters"
+      },
+      "modified": {
+        "label": "Modified from default",
+        "unknown": "Defaults unknown: they come only with a download by file transfer.",
+        "noMatch": "No modified parameter matches \"{query}\"",
+        "noneHere": "No modified parameter here",
+        "hiddenHelp": "Modified from default is on, so the rest of the list is hidden.",
+        "showAll": "Show all parameters"
+      },
+      "groupBy": {
+        "label": "Group by",
+        "name": "Name",
+        "metadata": "Metadata"
+      },
+      "favourites": {
+        "group": "Favourites",
+        "column": "Favourite",
+        "star": "Favourite: {id}",
+        "emptyTitle": "No favourites yet",
+        "emptyHelp": "Press the star next to a parameter, or * with the parameter selected, to keep it here.",
+        "notOnVehicle": "{count} of your favourites is not on this vehicle. | {count} of your favourites are not on this vehicle.",
+        "added": "{id} added to the favourites",
+        "removed": "{id} removed from the favourites"
+      },
+      "recent": {
+        "group": "Recently used",
+        "emptyTitle": "Nothing used yet",
+        "emptyHelp": "The parameters you open or change are kept here, newest first."
+      },
+      "initial": {
+        "footer": "Initial values: downloaded {time}",
+        "changedFrom": "Changed from its initial value {initial}",
+        "reset": "Reset to initial value",
+        "resetHelp": "Makes a draft of the value this parameter had at the last complete download, {initial}. Nothing is written until you press Write.",
+        "resetAll": "Reset {count} changed parameter to its initial value | Reset {count} changed parameters to their initial values",
+        "resetAllHelp": "Makes a draft of the initial value of every parameter that has changed since the last complete download, except the vehicle's own bookkeeping (STAT_*, MIS_TOTAL, FENCE_TOTAL, RALLY_TOTAL, LOG_LASTFILE, and what the metadata marks read-only or volatile), which can still be reset one by one. Nothing is written until you press Write."
+      }
+    },
+    "editor": {
+      "select": "Select a parameter to see or change it.",
+      "related": "Related",
+      "openEnd": "…",
+      "newValue": "Value"
+    },
+    "description": {
+      "heading": "Description",
+      "hintNone": "Load the parameter metadata to see descriptions.",
+      "hintMissing": "The loaded metadata has nothing on this parameter.",
+      "range": "Range",
+      "rangeValue": "{min} to {max}{units}",
+      "units": "Units",
+      "increment": "Step",
+      "values": "Values",
+      "bits": "Bits",
+      "bit": "bit {bit}  {name}",
+      "reboot": "Restart",
+      "rebootYes": "The vehicle must be restarted for a change to take effect."
+    },
+    "staged": {
+      "region": "Changes to write",
+      "discard": "Discard {id}",
+      "write": "Write {count} and verify",
+      "writeKey": "Write the changes (Ctrl+Enter)",
+      "writing": "Writing… waiting for the vehicle to read each value back.",
+      "writingOne": "Writing…",
+      "notVerified": "✕ {detail}",
+      "alertFailed": "{id} was not confirmed: {detail}.",
+      "noReason": "the vehicle did not accept the value"
+    },
+    "import": {
+      "region": "Review",
+      "fromDefaults": "Firmware defaults",
+      "from": "Snapshot from {savedAt}",
+      "fromFile": "Parameter file: {format}",
+      "notes": "About the file",
+      "unusual": "{warning}. Check it before you write it.",
+      "note": {
+        "duplicate": "{id} is on lines {lines}: the value on line {last} is used.",
+        "malformed": "Line {line} is not a parameter, left out: {text}",
+        "moreMalformed": "{count} more line is not a parameter. | {count} more lines are not parameters."
+      },
+      "itWas": "It was {warning}.",
+      "summary": "Different: {differ}; already the same: {same}. Tick the ones to take.",
+      "noValue": "—",
+      "column": {
+        "defaults": "Default",
+        "apply": "Apply",
+        "vehicle": "On the vehicle",
+        "snapshot": "In the snapshot",
+        "file": "In the file",
+        "result": "Result"
+      },
+      "tick": "Tick the changes you want.",
+      "ready": "{count} ticked. They become drafts; nothing is written until you press Write.",
+      "apply": "Apply {id}",
+      "stage": "Take {count} ticked",
+      "close": "Close",
+      "failed": "This file can't be loaded: {reason}"
+    },
+    "compare": {
+      "region": "Comparison",
+      "title": "Compare",
+      "heading": "Compared with: {source}",
+      "close": "Close",
+      "onlyDifferences": "Only differences",
+      "group": "Group",
+      "allGroups": "All groups",
+      "search": "Search",
+      "table": "Parameters compared",
+      "help": "The arrow keys move between cells. Space ticks a row to copy its value across.",
+      "copy": "Copy {id} across",
+      "column": {
+        "copy": "Copy",
+        "status": "Comparison"
+      },
+      "status": {
+        "same": "Same",
+        "differs": "Different",
+        "vehicleOnly": "Only on the vehicle"
+      },
+      "summary": "Different: {differ}; only on the vehicle: {vehicleOnly}; not on the vehicle: {otherOnly}; the same: {same}.",
+      "picked": "To copy across: {count}. They become drafts; nothing is written until you press Write.",
+      "pickSome": "Tick the values to copy across.",
+      "stage": "Copy {count} ticked",
+      "failed": "This file can't be compared: {reason}"
+    },
+    "problem": {
+      "notOnVehicle": "not on this vehicle",
+      "readOnly": "read-only: the vehicle sets it itself",
+      "otherComponent": "for component {file} in the file; the autopilot is component {vehicle}",
+      "otherType": "{snapshot} in the snapshot, {vehicle} on the vehicle",
+      "otherVehicle": "saved from a {was} ({wasAutopilot}); this is a {now} ({nowAutopilot})",
+      "number": "a number, please",
+      "ambiguous": "a number with a point, please: {text} could be a decimal or a thousands group",
+      "range": "{type} goes from {min} to {max}",
+      "notExact": "this vehicle takes parameters as 32-bit floats: {value} cannot be written exactly",
+      "tooLarge": "too large for a REAL32"
+    },
+    "reason": {
+      "notJson": "not JSON",
+      "snapshotVersion": "snapshot version {version} (this app reads version {supported})",
+      "malformed": "its parameters are malformed",
+      "noParamLines": "no parameter lines in it (NAME,VALUE or NAME VALUE, one per line)",
+      "notSnapshot": "not a Flight Deck parameter snapshot"
+    },
+    "paramFile": {
+      "format": {
+        "param": "ArduPilot .param (NAME,VALUE)",
+        "parm": "MAVProxy .parm (NAME VALUE)",
+        "qgc": "QGroundControl .params"
+      }
+    },
+    "files": {
+      "label": "Files",
+      "title": "Parameter files",
+      "save": "Save to file",
+      "saveSnapshot": "Save snapshot",
+      "load": "Load from file",
+      "compareFile": "Compare with file",
+      "compareDefaults": "Compare with defaults"
     }
   }
 }
