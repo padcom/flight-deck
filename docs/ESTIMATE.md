@@ -139,3 +139,72 @@ Dronelogbook clients, ResEdit, the theme editor, tlog thumbnail shell extension.
    "all Pikoc", but WasmGC is opt-in and 1.3–1.7× slower, and JS interop is incomplete. Add 20–40 % to section C.
 4. **Vehicle types and scope.** Copter-only first, then Plane, Rover, Sub and Heli, cuts the first release by a third. Full
    parity versus the "what users actually use" subset is the biggest lever of all.
+
+## Alternative: a native UI instead of Pikoc Desktop
+
+Added 2026-12-06 after the question "what if it were a native application?".
+
+### What Pikoc can reach natively
+
+- **C only.** `import * as x from "c:header.h"` generates bindings from a C header, with callbacks, `@pod` structs and
+  exports to C (spec §12). **C++ is out of scope** (decision 157: `extern "C"` shims), and there is no Objective-C or COM
+  interop. So Qt, AppKit, WinUI and Win32 COM APIs need a C shim. SDL, GLFW, GTK, cimgui and FFmpeg don't.
+- **The event loop is Pikoc's own** (epoll/kqueue/IOCP, implicit as in Node). A GUI loop that blocks (`SDL_WaitEvent`,
+  `gtk_main`, `NSApp run`) starves the MAVLink I/O. The SDL2 example gets away with it only because it does no I/O. A
+  native UI has to pump the GUI from a Pikoc timer (`SDL_PollEvent` every frame, slower when idle), or Pikoc needs a
+  foreign-loop hook (wake on an X11/Wayland fd, `MsgWaitForMultipleObjects`, a CFRunLoop source). The hook is an upstream
+  change, roughly 2–4 pw.
+- **GUI on the main thread** (macOS requires it) is unproven. The SDL2 example was checked by hand on Linux arm64 only.
+
+### The realistic native options
+
+| Option | How | For | Against |
+|---|---|---|---|
+| **Dear ImGui + ImPlot over SDL3** (recommended if native) | `cimgui`/`cimplot` (generated C APIs) and SDL3 + its GPU/renderer backend, built as static libraries for six targets | All Pikoc, one process; ImPlot fits telemetry and log graphs; video frames go straight into a texture; low latency; small footprint; good on weak ARM laptops | Tool-like look; no accessibility; no RTL shaping (MP ships Arabic) without HarfBuzz/FriBidi; IME weak; UI tests have to be built (ImGui's test engine is C++ and separately licensed) |
+| GTK4 (+ libshumate for maps) | C API directly | Real widgets, a map widget | GLib loop vs Pikoc loop; looks foreign on macOS/Windows; Windows arm64 and macOS packaging is heavy |
+| Qt/QML through a C shim (e.g. DOtherSide) | QGroundControl's stack | Proven for a GCS: map, video, all six targets | The UI is QML/JavaScript plus a C++ shim, so it's no more "Pikoc" than Pikoc Desktop |
+| Own widget toolkit (SDL3 + Skia/ThorVG + HarfBuzz/FreeType) | Written in Pikoc | Full control | +40–80 pw before the first Mission Planner screen. Not recommended |
+| libui-ng | Native widgets through C | Native look | Too limited: no map, no rich grids, no custom drawing to speak of |
+
+### Effort with Dear ImGui (person-weeks), against the Pikoc Desktop baseline
+
+| Area | Pikoc Desktop | Native (ImGui) | Why |
+|---|---|---|---|
+| Desktop platform: pikoc-desktop on five more targets vs SDL3/cimgui/cimplot builds, loop integration, DPI, fonts, clipboard, file dialogs | 10–14 | 8–12 | No CEF, but the platform layer is now ours |
+| Packaging and installers | in the above | 3–5 | Simpler and smaller (~20–40 MB instead of ~200 MB with Chromium) |
+| Video into the HUD | 6–10 | 4–7 | Decoded frames go to a texture; no frames through IPC |
+| IPC contract and TS types for every feature | ~6–10 (spread over B/C) | 0 | One process, one language |
+| UI kit / shell / docking / theme | 4–6 (1–2 with Drone Configurator) | 4–6 | |
+| Map (tiles, cache, overlays, editing) | 8–12 (head start from Drone Configurator) | 10–14 | Own tile renderer and hit-testing; no web map libraries |
+| HUD | 4–6 | 3–5 | Draw lists are a natural fit |
+| Flight Data, Flight Planner, Setup/Config, tools | 62–92 | 58–86 | ImPlot saves work on graphs and log browsing; grids and forms are about the same |
+| Text: RTL and complex scripts (Arabic), CJK atlases | ~0 (Chromium) | 3–5, or drop Arabic | |
+| UI test harness | ~0 (Playwright) | 3–5 | |
+| Reuse of Drone Configurator's UI | −20–30 | not possible | It's Vue/TypeScript |
+
+**Net: about the same total, 230–350 pw.** Going native doesn't make the job smaller. It moves the work around: the
+CEF/IPC plumbing and Chromium go away, and the toolkit work, text handling and test harness arrive instead. It also
+loses the Drone Configurator head start.
+
+### When native is the better choice
+
+- The application must be **all Pikoc** (one language, one process, no TypeScript).
+- **Field hardware matters.** Low-end ARM laptops, small tablets and a Raspberry Pi-class companion screen run an
+  ImGui app well and Chromium poorly.
+- **Video and HUD latency matter** (FPV-style flying from the ground station).
+
+### When Pikoc Desktop is the better choice
+
+- Drone Configurator's UI is to be reused, or the two projects are to share a UI kit.
+- Accessibility, full i18n (RTL) and a conventional desktop look are requirements.
+- Pikoc Desktop's own cross-platform work is going to happen anyway. Then Mission Planner gets it for free, and the
+  10–14 pw in section A is not really this project's cost.
+
+### Risks specific to native
+
+- **More unsafe FFI** (pointers, callbacks, C-owned memory) at the hottest part of the program. Every compiler or runtime
+  bug there is a crash, not an exception.
+- **macOS main-thread and live-resize behaviour** (the window blocks in a nested run loop while resizing). SDL3 has an
+  event-watch callback for this, but it hasn't been tried from Pikoc.
+- **Six native build matrices for cimgui/cimplot/SDL3/FFmpeg** instead of one CEF host per target. Pikoc's embedded
+  clang may build the C parts. The C++ parts (ImGui itself) need a C++ toolchain per target.
