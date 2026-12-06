@@ -13,7 +13,7 @@
       <div class="list-state" data-testid="params-state" role="status">
         <span>{{ stateText }}</span>
         <ProgressBar v-if="params.state.value.kind === 'downloading'" :value="progress" :label="t('setup.downloadingLabel')" />
-        <CommandButton v-if="params.state.value.kind !== 'ready'" command="params.download" icon-position="left" />
+        <CommandButton v-if="startable" command="params.download" icon-position="left" />
       </div>
     </SearchNav>
     <div v-if="shown !== undefined" class="shown" :data-page="shown.id">
@@ -100,6 +100,10 @@ const emptyWords = computed(() => {
     ? { title: 'setup.noParams.title', help: 'setup.noParams.help' }
     : { title: 'setup.empty.title', help: 'setup.empty.help' }
 })
+
+// The button starts a download: before the first, and again after one that failed (not while one runs, nor once done:
+// the parameter list has its own button to download again).
+const startable = computed(() => ['none', 'failed'].includes(params.state.value.kind))
 
 const stateText = computed(() => {
   const { key, params: words } = paramsStateWords(params.state.value)
