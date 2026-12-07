@@ -16,6 +16,7 @@
       <CommandMenu :label="t('plan.menu.layers')" :commands="LAYER_COMMANDS" />
     </div>
     <p class="plan-side-progress" role="status" data-testid="mission-progress">{{ progressText }}</p>
+    <CommandButton v-if="progress !== null" command="mission.stop" icon-position="none" />
     <dl class="plan-side-stats" :title="t('plan.stats.note')">
       <div><dt>{{ t('plan.stats.items') }}</dt><dd data-testid="plan-items">{{ stats.items }}</dd></div>
       <div><dt>{{ t('plan.stats.distance') }}</dt><dd>{{ metres(stats.distance) }}</dd></div>
@@ -38,6 +39,12 @@
     </label>
     <div class="plan-side-field">
       <Checkbox v-model="verify" data-testid="plan-verify">{{ t('plan.verify') }}</Checkbox>
+    </div>
+    <div class="plan-side-field">
+      <Checkbox
+        :model-value="plan.defaults.spline === true" data-testid="plan-spline"
+        @update:model-value="value => plan.defaults.spline = value === true"
+      >{{ t('plan.spline') }}</Checkbox>
     </div>
     <template v-for="(radius, kind) in radii" :key="kind">
       <label v-if="radius !== null" class="plan-side-field">

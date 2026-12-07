@@ -19,6 +19,7 @@ export type Drawing
   = | { what: 'fence', index: number }
     | { what: 'circle', kind: FenceKind }
     | { what: 'rally' }
+    | { what: 'return' }
     | { what: 'polygon' }
 
 /** A point that can be dragged. */
@@ -218,6 +219,10 @@ class AreaEditor {
       },
       rally: () => this.change({ rally: [...rally, { ...at, alt }] }),
       polygon: () => this.change({ polygon: [...polygon, at] }),
+      return: () => {
+        this.change({ returnPoint: at })
+        this.drawing.value = null
+      },
     }
     const drawing = this.drawing.value
     if (drawing !== null) {

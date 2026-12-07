@@ -3,8 +3,8 @@
 import { type Args, type ArgSpec, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import {
   type BareItem, FRAME_ABSOLUTE, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type Shape,
-  type SurveyPlan, cameraSpacing, circlePlaces, formatPolygon,
-  placeOf, surveyItems, waypointsAt,
+  type SurveyPlan, type Tower, cameraSpacing, circlePlaces, circleSurvey, formatPolygon,
+  grownPolygon, placeOf, splineCircle, textPlaces, surveyItems, waypointsAt,
 } from '@flight-deck/mission'
 import { FIRST_FORM, readSurveyFile, surveyFile } from '../plan/surveyForm'
 import { type Check, type FlightContext, allOf, report } from './context'
@@ -80,6 +80,23 @@ const CIRCLE_ARGS: ArgsSchema = {
   clockwise: { type: 'boolean', labelKey: 'cmd.survey.arg.clockwise', optional: true },
 }
 
+/** The arguments of circles above each other. */
+const TOWER_ARGS: ArgsSchema = {
+  radius: number('radius', 1, 100_000),
+  from: number('from', 1, 10_000),
+  to: number('to', 1, 10_000),
+  step: number('step', 0.5, 1000),
+  start: number('start', -360, 360, '°'),
+}
+
+/** The arguments of a text. */
+const TEXT_ARGS: ArgsSchema = {
+  text: { type: 'string', labelKey: 'cmd.survey.arg.text' },
+  size: number('size', 1, 10_000),
+  angle: number('textAngle', -360, 360, '°'),
+  altitude: number('altitude', 1, 10_000),
+}
+
 /** What the dialogs start from the first time, by command. */
 export const SURVEY_DEFAULTS: Readonly<Record<string, Args>> = {
   'survey.grid': { altitude: 50, angle: 0, overshoot: 0, spacing: 30, trigger: 0, takeoff: true },
@@ -88,6 +105,10 @@ export const SURVEY_DEFAULTS: Readonly<Record<string, Args>> = {
     takeoff: true,
   },
   'mission.circle': { radius: 50, points: 20, start: 0, altitude: 20, clockwise: true },
+  'mission.splineCircle': { radius: 50, from: 5, to: 20, step: 5, start: 0 },
+  'mission.circleSurvey': { radius: 20, from: 10, to: 20, step: 5, start: 0, pictures: 12 },
+  'mission.text': { text: '', size: 50, angle: 0, altitude: 20 },
+  'polygon.grow': { by: 10 },
   'mission.altitudes': { altitude: 20 },
   'mission.raise': { by: 10 },
 }
@@ -201,16 +222,69 @@ function altitudes(ctx: FlightContext, altitude: (alt: number | null) => number)
   ctx.plan.changeEach(item => (placeOf(item) === null ? null : { alt: altitude(item.alt) }), 'plan.edit.altitudes')
 }
 
+/** What makes a command that asks. */
+type Pair = (
+  id: string, args: ArgsSchema, checks: Check[], run: (ctx: FlightContext, args: Args) => Promise<void> | void,
+) => Command<FlightContext>
+
+/**
+ * Makes a command that asks.
+ *
+ * @param id its id
+ * @param args what it asks
+ * @param checks what has to hold
+ * @param run what it does
+ * @returns the command
+ */
+const pair: Pair = (id, args, checks, run) => ({
+  id, labelKey: `cmd.${id}`, groupKey: GROUP, args, isEnabled: ctx => allOf(ctx, checks), run,
+})
+
+/**
+ * Makes the polygon larger.
+ *
+ * @param ctx the context
+ * @param by how far its edges move (m)
+ */
+function grow(ctx: FlightContext, by: number): void {
+  const grown = grownPolygon(ctx.areas.areas.value.polygon, by)
+  if (grown === null) {
+    report(ctx, { ok: false, reasonKey: 'plan.reason.nothingLeft' })
+  } else {
+    ctx.areas.change({ polygon: grown })
+  }
+}
+
+/**
+ * The commands that make missions of a pattern.
+ *
+ * @returns the commands
+ */
+function patternPairs(): Command<FlightContext>[] {
+  const pictures: ArgSpec = { type: 'number', labelKey: 'cmd.survey.arg.pictures', min: 3, max: 360, integer: true }
+
+  return [
+    pair('mission.splineCircle', TOWER_ARGS, [centred], (ctx, args) => (
+      append(ctx, splineCircle(centreOf(ctx)!, args as unknown as Tower), 'plan.edit.circle')
+    )),
+    pair('mission.circleSurvey', { ...TOWER_ARGS, pictures }, [centred], (ctx, args) => (
+      append(ctx, circleSurvey(centreOf(ctx)!, args as unknown as Tower, Number(args.pictures)), 'plan.edit.circle')
+    )),
+    pair('mission.text', TEXT_ARGS, [centred], (ctx, args) => {
+      const places = textPlaces(String(args.text), centreOf(ctx)!, Number(args.size), Number(args.angle))
+
+      return append(ctx, waypointsAt(places, Number(args.altitude)), 'plan.edit.circle')
+    }),
+    pair('polygon.grow', { by: number('grow', -10_000, 10_000) }, [polygon], (ctx, args) => grow(ctx, Number(args.by))),
+  ]
+}
+
 /**
  * The commands that ask for numbers.
  *
  * @returns the commands, to be registered as pairs
  */
 export function surveyPairs(): Command<FlightContext>[] {
-  const pair = (
-    id: string, args: ArgsSchema, checks: Check[], run: (ctx: FlightContext, args: Args) => Promise<void> | void,
-  ): Command<FlightContext> => ({ id, labelKey: `cmd.${id}`, groupKey: GROUP, args, isEnabled: ctx => allOf(ctx, checks), run })
-
   return [
     pair('survey.grid', GRID_ARGS, [line], (ctx, args) => (
       survey(ctx, args, { spacing: Number(args.spacing), trigger: Number(args.trigger) })
@@ -230,6 +304,7 @@ export function surveyPairs(): Command<FlightContext>[] {
 
       return append(ctx, waypointsAt(places, Number(args.altitude)), 'plan.edit.circle')
     }),
+    ...patternPairs(),
     pair('mission.raise', { by: number('by', -10_000, 10_000) }, [some], (ctx, args) => (
       altitudes(ctx, alt => Number(alt) + Number(args.by))
     )),
@@ -323,6 +398,10 @@ export function surveyCommands(): Command<FlightContext>[] {
       'survey.json', surveyFile(ctx.areas.areas.value.polygon, ctx.areas.survey.value ?? FIRST_FORM),
     )),
     plain('polygon.save', [polygon], ctx => ctx.files.save('polygon.poly', formatPolygon(ctx.areas.areas.value.polygon))),
+    plain('polygon.ofMission', [some], ctx => {
+      ctx.areas.change({ polygon: ctx.plan.plan.value.items.map(placeOf).filter(place => place !== null) })
+      ctx.areas.layer.value = 'polygon'
+    }),
     plain('polygon.toFence', [polygon], ctx => {
       const { fences, polygon: points } = ctx.areas.areas.value
       ctx.areas.change({ fences: [...fences, { shape: 'polygon', kind: 'inclusion', points }] })

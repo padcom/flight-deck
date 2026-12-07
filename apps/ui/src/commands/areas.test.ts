@@ -50,3 +50,18 @@ it('reads into the planner, and takes it back with Undo', async () => {
   await registry.invoke('area.clear')
   expect(ctx.areas.areas.value.rally).toEqual([])
 })
+
+it('puts the place a plane that broke a fence goes to', async () => {
+  const { ctx, registry } = connected()
+  await registry.invoke('fence.return')
+  ctx.areas.clickAt({ lat: 1, lon: 2 }, 0)
+  expect([ctx.areas.areas.value.returnPoint, ctx.areas.drawing.value]).toEqual([{ lat: 1, lon: 2 }, null])
+})
+
+it('stops a transfer', async () => {
+  const { ctx, registry } = connected()
+  expect(registry.availability('mission.stop')).toMatchObject({ reasonKey: 'mission.noTransfer' })
+  ctx.mission.progress.value = { stage: 'read', done: 0, total: 0 }
+  await registry.invoke('mission.stop')
+  expect(ctx.calls.map(call => call.name)).toEqual(['missionStop'])
+})

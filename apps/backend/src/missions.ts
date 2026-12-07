@@ -129,7 +129,10 @@ function refusalOf(error: unknown): Refusal {
   if (!(error instanceof MavLinkError)) {
     throw error
   }
-  const result = (error as { result?: number }).result ?? -1
+  const { result } = { result: -1, ...error as { result?: number } }
+  if (error.code === 'ABORTED') {
+    return { ok: false, reasonKey: 'mission.stopped' }
+  }
 
   return result >= 0
     ? { ok: false, reasonKey: 'mission.refused', reasonParams: { result: missionResultName(result) } }
@@ -152,8 +155,8 @@ async function attempt<T>(work: () => Promise<T>): Promise<T | Refusal> {
 
 /** The missions of the link's vehicles. */
 export class Missions {
-  /** The vehicles with a transfer under way. */
-  private readonly busy = new Set<number>()
+  /** The vehicles with a transfer under way, and what stops it. */
+  private readonly busy = new Map<number, AbortController>()
 
   /**
    * The missions.
@@ -209,6 +212,19 @@ export class Missions {
   }
 
   /**
+   * Stops the transfer under way.
+   *
+   * @param system the vehicle (default: the selected one)
+   * @returns done, also when there is none
+   */
+  stop(system?: number): ControlOutcome {
+    const to = this.link.connection(system)
+    this.busy.get(Number(to?.target.system))?.abort()
+
+    return DONE
+  }
+
+  /**
    * Clears what a vehicle holds (an empty upload would cut a mission that is being flown: a clear is refused then).
    *
    * @param kind what
@@ -243,9 +259,10 @@ export class Missions {
     if (this.busy.has(id)) {
       return { ok: false, reasonKey: 'mission.busy' }
     }
-    this.busy.add(id)
+    const stopper = new AbortController()
+    this.busy.set(id, stopper)
     const client = (stage: MissionProgress['stage']): MissionClient => Object.assign(
-      new MissionClient(to.conn, to.target, this.options),
+      new MissionClient(to.conn, to.target, { ...this.options, signal: stopper.signal }),
       { progress: (done: number, total: number) => this.progress({ system: id, stage, done, total }) },
     )
     try {

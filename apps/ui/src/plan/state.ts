@@ -98,8 +98,9 @@ export interface PlanActions {
 /** The mission, and what is done to it. */
 export type PlanState = PlanView & PlanActions
 
-/** MAV_CMD_NAV_WAYPOINT: what a click on the map adds. */
+/** MAV_CMD_NAV_WAYPOINT and MAV_CMD_NAV_SPLINE_WAYPOINT: what a click on the map adds. */
 const WAYPOINT = 16
+const SPLINE = 82
 
 /**
  * A degree as the vehicle keeps it: a whole number of 1e-7 degrees.
@@ -133,7 +134,7 @@ class Planner implements PlanActions {
   }
 
   addAt(lat: number, lon: number): void {
-    this.insert(WAYPOINT, { lat: onWire(lat), lon: onWire(lon) }, this.insertionIndex())
+    this.insert(this.waypoint(), { lat: onWire(lat), lon: onWire(lon) }, this.insertionIndex())
   }
 
   addCommandAt(command: number, lat: number, lon: number): void {
@@ -144,7 +145,7 @@ class Planner implements PlanActions {
   insertAfter(id: number, lat: number, lon: number): void {
     const at = indexOfItem(this.doc.plan, id)
     if (at >= 0) {
-      this.insert(WAYPOINT, { lat: onWire(lat), lon: onWire(lon) }, at + 1)
+      this.insert(this.waypoint(), { lat: onWire(lat), lon: onWire(lon) }, at + 1)
     }
   }
 
@@ -169,6 +170,15 @@ class Planner implements PlanActions {
       const alt = fresh.alt === null ? null : item.alt ?? fresh.alt
       this.run(new UpdateItem(id, { ...fresh, lat, lon, alt }, Date.now(), false))
     }
+  }
+
+  /**
+   * What a click on the map adds.
+   *
+   * @returns the command
+   */
+  waypoint(): number {
+    return this.doc.plan.defaults.spline ? SPLINE : WAYPOINT
   }
 
   duplicate(): void {

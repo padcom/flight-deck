@@ -1,0 +1,41 @@
+// Missions of a pattern, and polygons made larger.
+import { expect, it } from 'vitest'
+import { distanceBetween } from './geometry'
+import { circleSurvey, grownPolygon, splineCircle, textPlaces } from './patterns'
+import { areaOf } from './survey'
+
+const AT = { lat: 52, lon: 21 }
+const TOWER = { radius: 50, from: 10, to: 20, step: 5, start: 0 }
+
+it('climbs round a place in splines, after a round at the lowest height', () => {
+  const [look, ...flown] = splineCircle(AT, TOWER)
+  expect([look!.command, look!.lat]).toEqual([201, 52])
+  expect(new Set(flown.map(item => item.command))).toEqual(new Set([82]))
+  expect(flown.map(item => item.alt)).toEqual([10, 10, 10, 10, 10, 11.25, 12.5, 13.75, 15, 16.25, 17.5, 18.75, 20])
+  expect(splineCircle(AT, { ...TOWER, to: 0 }).at(-1)!.alt).toBe(10)
+})
+
+it('takes pictures all round a place', () => {
+  const items = circleSurvey(AT, TOWER, 6)
+  expect(items).toHaveLength(1 + 3 * 6 * 2)
+  expect(items.filter(item => item.command === 203)).toHaveLength(18)
+  expect(items.at(-2)!.alt).toBe(20)
+})
+
+it('writes letters', () => {
+  const places = textPlaces('i l', AT, 60, 0)
+  expect(places).toHaveLength(5)
+  expect(distanceBetween(places[0]!, places[1]!)).toBeCloseTo(60, 0)
+  expect(places[2]!.lon).toBeGreaterThan(places[0]!.lon)
+})
+
+it('makes a polygon larger or smaller, whichever way it goes', () => {
+  const square = [{ lat: 0, lon: 0 }, { lat: 0, lon: 0.001 }, { lat: 0.001, lon: 0.001 }, { lat: 0.001, lon: 0 }]
+  const side = 111.32
+  for (const polygon of [square, square.toReversed(), [...square, square[0]!]]) {
+    expect(areaOf(grownPolygon(polygon, 10)!) / (side + 20) ** 2).toBeCloseTo(1, 2)
+    expect(areaOf(grownPolygon(polygon, -10)!) / (side - 20) ** 2).toBeCloseTo(1, 2)
+    expect(grownPolygon(polygon, -60)).toBeNull()
+  }
+  expect(grownPolygon(square.slice(0, 2), 5)).toBeNull()
+})

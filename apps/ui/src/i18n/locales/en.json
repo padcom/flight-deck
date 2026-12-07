@@ -777,7 +777,11 @@
       "keepGroundButton": "Add ground height",
       "raise": "Raise the altitudes",
       "append": "Add a file to the mission",
-      "savePlan": "Save a plan for QGroundControl"
+      "savePlan": "Save a plan for QGroundControl",
+      "stop": "Stop the transfer",
+      "splineCircle": "Make a climbing spline circle",
+      "circleSurvey": "Make a survey round a place",
+      "text": "Write a text"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -982,7 +986,8 @@
       "read": "Read the fences",
       "write": "Write the fences",
       "polygon": "Draw a polygon fence",
-      "circle": "Put a circle fence"
+      "circle": "Put a circle fence",
+      "return": "Put the return point"
     },
     "rally": {
       "read": "Read the rally points",
@@ -993,7 +998,9 @@
       "draw": "Draw the polygon",
       "import": "Import a polygon",
       "save": "Save the polygon",
-      "toFence": "Make it a fence"
+      "toFence": "Make it a fence",
+      "ofMission": "Make it of the waypoints",
+      "grow": "Make it larger"
     },
     "area": {
       "done": "Done drawing",
@@ -1028,7 +1035,15 @@
         "split": "Flights",
         "shutter": "Pictures",
         "servo": "Servo",
-        "pwm": "Servo position"
+        "pwm": "Servo position",
+        "from": "Lowest altitude",
+        "to": "Highest altitude",
+        "step": "Up by, each time round",
+        "text": "Text",
+        "size": "Height of the letters",
+        "textAngle": "Turned clockwise by",
+        "pictures": "Pictures each time round",
+        "grow": "Edges out by (below 0: in)"
       },
       "open": "Open a survey",
       "save": "Save the survey"
@@ -1703,7 +1718,8 @@
       "noPlace": "No such place was found.",
       "noService": "That server has no map that can be shown, or does not answer.",
       "noHome": "Home is not known.",
-      "noPicture": "That file is not a GeoTIFF that can be shown: in degrees, UTM or web Mercator, not packed as JPEG."
+      "noPicture": "That file is not a GeoTIFF that can be shown: in degrees, UTM or web Mercator, not packed as JPEG.",
+      "nothingLeft": "That would leave nothing of the polygon."
     },
     "table": {
       "label": "The waypoints",
@@ -2020,7 +2036,8 @@
         "fence": "Click the corners of the fence on the map, then Done.",
         "circle": "Click the centre of the circle on the map.",
         "rally": "Click where the rally points go on the map, then Done.",
-        "polygon": "Click the corners of the polygon on the map, then Done."
+        "polygon": "Click the corners of the polygon on the map, then Done.",
+        "return": "Click where a plane that broke a fence goes."
       },
       "radius": "Radius (m)",
       "altitude": "Altitude (m)",
@@ -2051,7 +2068,8 @@
         "inclusion": "Stay out instead",
         "exclusion": "Stay in instead"
       },
-      "notAFile": "That file has no fences or rally points."
+      "notAFile": "That file has no fences or rally points.",
+      "returnPoint": "Where a plane that broke a fence goes"
     },
     "elevation": {
       "label": "Elevation",
@@ -2111,7 +2129,8 @@
       "altitudes": "Altitudes",
       "files": "More files",
       "layers": "Layers of the map"
-    }
+    },
+    "spline": "Put splines on the map"
   },
   "mission": {
     "busy": "A mission is being read or written.",
@@ -2139,7 +2158,9 @@
     "reason": {
       "resume": "The mission can not go on from there: it has no such waypoint, or it jumps back to before it."
     },
-    "skipped": "{count} patterns of QGroundControl were left out."
+    "skipped": "{count} patterns of QGroundControl were left out.",
+    "stopped": "The transfer was stopped. If it was being written, the vehicle may hold a mixture of the old and the new: write it again, or read it, before flying.",
+    "noTransfer": "Nothing is being transferred."
   },
   "firmware": {
     "help": "Writes ArduPilot to a flight controller on USB. Connect to it first, or leave it unplugged, press Install firmware and then plug it in.",

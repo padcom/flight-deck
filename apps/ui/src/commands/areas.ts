@@ -133,7 +133,7 @@ function transfers(kind: AreaKind): Command<FlightContext>[] {
 function drawing(): Command<FlightContext>[] {
   const draw = (id: string, layer: Layer, run: (ctx: FlightContext, kind: FenceKind) => void): Command<FlightContext> => ({
     id, labelKey: `cmd.${id}`, groupKey: GROUP, isEnabled: () => ENABLED,
-    ...layer === 'fence' ? { args: KIND_ARGS, listed: false } : {},
+    ...['fence.polygon', 'fence.circle'].includes(id) ? { args: KIND_ARGS, listed: false } : {},
     run: async (ctx, args) => {
       await show(ctx, layer)
       run(ctx, args.kind as FenceKind)
@@ -144,6 +144,9 @@ function drawing(): Command<FlightContext>[] {
     draw('fence.polygon', 'fence', (ctx, kind) => ctx.areas.beginFence(kind)),
     draw('fence.circle', 'fence', (ctx, kind) => {
       ctx.areas.drawing.value = { what: 'circle', kind }
+    }),
+    draw('fence.return', 'fence', ctx => {
+      ctx.areas.drawing.value = { what: 'return' }
     }),
     draw('rally.draw', 'rally', ctx => {
       ctx.areas.drawing.value = { what: 'rally' }

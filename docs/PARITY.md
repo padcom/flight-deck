@@ -34,11 +34,7 @@ Map:
 ## Flight Planner
 
 Editing:
-- (L) Taking the planned home from a file
-- (L) Spline by default, fast write, write by MAVFTP, stopping a transfer, tracker home, waypoints as text, spline circle, circle survey
-
-Fences and polygons:
-- (L) Fence return point, growing a polygon, polygon of the waypoints
+- (L) Fast write, write by MAVFTP, tracker home
 
 Survey:
 - (L) Saving cameras of the user's own by name

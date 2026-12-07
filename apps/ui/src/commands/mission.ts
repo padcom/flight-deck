@@ -6,7 +6,7 @@ import {
 } from '@flight-deck/commands'
 import {
   type Areas, NO_AREAS, type Placed, type PlanFile, PlanFileError, type PlanItem, WaypointFileError, definitionOf, formatPlace,
-  formatPlan, formatWaypoints, fromWire, parsePlan, parseWaypoints, readPlace, toWire,
+  formatPlan, formatWaypoints, fromWire, homeOfWaypoints, parsePlan, parseWaypoints, readPlace, toWire,
 } from '@flight-deck/mission'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 import { append } from './survey'
@@ -152,7 +152,7 @@ function writeQuestion(ctx: FlightContext): Confirmation | null {
 function readFile(text: string): PlanFile {
   return text.trimStart().startsWith('{')
     ? parsePlan(text)
-    : { items: parseWaypoints(text), areas: NO_AREAS, home: null, skipped: 0 }
+    : { items: parseWaypoints(text), areas: NO_AREAS, home: homeOfWaypoints(text), skipped: 0 }
 }
 
 /**
@@ -269,6 +269,9 @@ function transferCommands(): Command<FlightContext>[] {
     command('read', [linked, idle], { icon: 'download', weight: 60, run: read }),
     command('write', [linked, idle, some, sound], {
       icon: 'upload', weight: 65, dangerous: true, confirmation: writeQuestion, run: write,
+    }),
+    command('stop', [linked, need(ctx => ctx.mission.progress.value !== null, 'mission.noTransfer')], {
+      run: async ctx => void report(ctx, await ctx.mission.stop()),
     }),
     command('clearVehicle', [linked, idle], {
       dangerous: true,

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 43
+export const CONTRACT_VERSION = 44
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -1494,6 +1494,8 @@ export interface Requests {
    * while it flies its mission.
    */
   'mission.write': { params: { items: WireItem[], kind?: MissionKind } & VehicleTarget, result: ControlOutcome }
+  /** Stops the transfer under way; a write stopped half way leaves a mixture. */
+  'mission.stop': { params: VehicleTarget | undefined, result: ControlOutcome }
   /** Downloads every parameter (by file transfer where the vehicle has it, else the list). Resolves when it is over. */
   'params.download': { params: VehicleTarget | undefined, result: ParamsState }
   /** The state of the parameter list. */

@@ -20,6 +20,8 @@ export * from './history'
 
 export * from './model'
 
+export * from './patterns'
+
 export * from './planFile'
 
 export * from './profile'

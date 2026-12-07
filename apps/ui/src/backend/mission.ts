@@ -22,6 +22,8 @@ export interface MissionStore {
   read(kind?: MissionKind): Promise<MissionReadOutcome>
   /** Writes a mission, or another list, to the vehicle. */
   write(items: MissionItem[], kind?: MissionKind): Promise<ControlOutcome>
+  /** Stops the transfer under way. */
+  stop(): Promise<ControlOutcome>
   /** Stops following the backend. */
   dispose(): void
 }
@@ -95,6 +97,7 @@ export function createMissionStore(client: BackendClient): MissionStore {
 
   return {
     progress, held, forget, dispose,
+    stop: () => client.request('mission.stop'),
     read: async (kind = 'mission') => {
       const take = note(kind)
       const outcome = await follow('read', () => client.request('mission.read', { kind }))

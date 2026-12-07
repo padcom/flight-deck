@@ -270,6 +270,7 @@ function testMission(request: Requester, outcome: TestContext['outcome']): Missi
     progress: shallowRef(null), held: shallowRef(NOT_HELD), forget: () => undefined,
     read: request('missionRead', (): MissionReadOutcome => (outcome.value.ok ? { ok: true, items: [waypoint] } : outcome.value)),
     write: request('missionWrite', () => outcome.value),
+    stop: request('missionStop', () => outcome.value),
     dispose: () => undefined,
   }
 }

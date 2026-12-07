@@ -81,6 +81,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
     'cal.compassmot.state': () => ({ phase: 'idle', samples: [], compensation: null }),
     'mission.read': () => ({ ok: true, items: [] }),
     'mission.write': ok('mission.write'),
+    'mission.stop': ok('mission.stop'),
   }
 }
 

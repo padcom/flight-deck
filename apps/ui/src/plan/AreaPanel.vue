@@ -10,6 +10,7 @@
           v-for="kind in KINDS" :key="`c-${kind}`" command="fence.circle" :args="{ kind }" :label="t(`plan.area.circle.${kind}`)"
           icon-position="none"
         />
+        <CommandButton command="fence.return" icon-position="none" />
       </template>
       <CommandButton v-if="layer === 'rally'" command="rally.draw" icon-position="none" />
       <template v-if="layer === 'polygon'">
@@ -35,6 +36,10 @@
           <Button @click="change({ fences: areas.fences.filter((_, n) => n !== i) })">{{ t('plan.area.remove') }}</Button>
         </div>
       </template>
+      <div v-if="layer === 'fence' && areas.returnPoint" class="area-row">
+        <span>↩ {{ t('plan.area.returnPoint') }}</span>
+        <Button @click="change({ returnPoint: null })">{{ t('plan.area.remove') }}</Button>
+      </div>
       <template v-if="layer === 'rally'">
         <div v-for="(point, i) in areas.rally" :key="i" class="area-row" :data-rally="i">
           <span>R{{ i + 1 }}: {{ point.lat.toFixed(7) }}, {{ point.lon.toFixed(7) }}</span>
@@ -63,7 +68,7 @@ import { useAreas } from './areas'
 
 const KINDS = ['inclusion', 'exclusion'] as const
 const POLYGON_COMMANDS = [
-  'polygon.draw', 'polygon.import', 'polygon.save', 'polygon.toFence',
+  'polygon.draw', 'polygon.import', 'polygon.save', 'polygon.toFence', 'polygon.ofMission', 'polygon.grow.ask',
 ]
 const { t } = useI18n()
 const { areas, layer, drawing, change, remove } = useAreas()

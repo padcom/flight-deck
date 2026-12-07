@@ -83,3 +83,28 @@ it('makes a survey again in place of the one before, and keeps it in a file', as
   await registry.invoke('survey.open')
   expect(ctx.pushed).toMatchObject([{ severity: 'error' }])
 })
+
+it('makes climbing splines, pictures all round, and letters', async () => {
+  const { ctx, registry } = drawn()
+  const position = { lat: 52, lon: 21, altMsl: 0, altRel: 0, vn: 0, ve: 0, vd: 0, heading: 0, at: 0 }
+  connectTo(ctx, { ...heard(false), position })
+
+  for (const id of ['mission.splineCircle', 'mission.circleSurvey', 'mission.text']) {
+    // eslint-disable-next-line no-await-in-loop -- one after another
+    await registry.invoke(id, { ...SURVEY_DEFAULTS[id], ...id === 'mission.text' ? { text: 'HI' } : {} })
+  }
+  const commands = ctx.plan.plan.value.items.map(item => item.command)
+  expect([82, 203, 16].map(command => commands.filter(one => one === command).length)).toEqual([17, 36, 44])
+})
+
+it('makes the polygon of the mission, and larger', async () => {
+  const { ctx, registry } = drawn()
+  await registry.invoke('polygon.grow', { by: 10 })
+  expect(ctx.areas.areas.value.polygon[0]!.lat).toBeLessThan(52)
+  const before = ctx.areas.areas.value.polygon
+  await registry.invoke('polygon.grow', { by: -100 })
+  expect([ctx.areas.areas.value.polygon, ctx.pushed.length]).toEqual([before, 1])
+  POLYGON.forEach(({ lat, lon }) => ctx.plan.addAt(lat, lon))
+  await registry.invoke('polygon.ofMission')
+  expect(ctx.areas.areas.value.polygon).toEqual(POLYGON)
+})

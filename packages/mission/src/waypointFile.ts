@@ -127,6 +127,20 @@ function itemOf(text: string, line: number): BareItem {
 }
 
 /**
+ * The home a waypoint file has.
+ *
+ * @param text the file, which is one
+ * @returns home; null when it has none, or one that says nothing
+ */
+export function homeOfWaypoints(text: string): Placed | null {
+  const line = String(text.split(/\r?\n/u)[1])
+  const [seq, , , command, , , , , lat, lon, alt] = line.trim().split(/\s+/u).map(Number)
+  const none = [seq !== 0, command !== 16, !Math.hypot(lat!, lon!)].includes(true)
+
+  return none ? null : { lat: lat!, lon: lon!, alt: alt! }
+}
+
+/**
  * The mission a waypoint file says (without its line of home).
  *
  * @param text the file's text

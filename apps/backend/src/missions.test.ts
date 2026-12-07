@@ -53,6 +53,14 @@ it('writes a mission, which the vehicle then holds after its home, and reads it'
   expect(progress.at(-1)).toMatchObject({ done: 4, total: 4 })
 })
 
+it('stops a transfer', async () => {
+  const { client } = await rig()
+  const writing = client.request('mission.write', { items: Array.from({ length: 200 }, () => ITEMS[1]!) })
+  await client.request('mission.stop')
+  expect(await writing).toEqual({ ok: false, reasonKey: 'mission.stopped' })
+  expect(await client.request('mission.write', { items: ITEMS })).toEqual({ ok: true })
+})
+
 it('reads no items from a vehicle without a mission', async () => {
   const { client } = await rig()
   expect(await client.request('mission.read')).toEqual({ ok: true, items: [] })

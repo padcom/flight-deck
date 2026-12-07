@@ -345,7 +345,7 @@ export function surveyRoute(polygon: readonly Position[], shape: SurveyShape): P
  * @param fields what it has
  * @returns the item
  */
-function item(command: number, fields: Partial<BareItem>): BareItem {
+export function missionItem(command: number, fields: Partial<BareItem>): BareItem {
   const frame = definitionOf(command).nav ? FRAME_ABOVE_HOME : FRAME_OWN
 
   return { command, frame, lat: null, lon: null, alt: null, p1: 0, p2: 0, p3: 0, p4: 0, autocontinue: true, ...fields }
@@ -359,7 +359,7 @@ function item(command: number, fields: Partial<BareItem>): BareItem {
  * @returns the waypoints
  */
 export function waypointsAt(places: readonly Position[], alt: number): BareItem[] {
-  return places.map(({ lat, lon }) => item(WAYPOINT, {
+  return places.map(({ lat, lon }) => missionItem(WAYPOINT, {
     lat: Math.round(lat * 1e7) / 1e7, lon: Math.round(lon * 1e7) / 1e7, alt, p4: null,
   }))
 }
@@ -382,8 +382,8 @@ function pictureStops(line: readonly Position[], every: number): Position[] {
 
 /** The item that takes a picture, by what takes it. */
 const TAKES: Readonly<Record<string, (plan: SurveyPlan) => BareItem>> = {
-  camera: () => item(DIGICAM, { lat: 1 }),
-  servo: plan => item(SERVO, { p1: Number(plan.servo), p2: Number(plan.pwm), p3: 1, p4: 1 }),
+  camera: () => missionItem(DIGICAM, { lat: 1 }),
+  servo: plan => missionItem(SERVO, { p1: Number(plan.servo), p2: Number(plan.pwm), p3: 1, p4: 1 }),
 }
 
 /**
@@ -397,7 +397,7 @@ function lineItems(line: readonly Position[], plan: SurveyPlan): BareItem[] {
   const take = plan.trigger > 0 ? TAKES[String(plan.shutter)] : undefined
   const [places, takes] = take ? [pictureStops(line, plan.trigger), [take(plan)]] : [line, []]
   const { heading } = { heading: -1, ...plan }
-  const looks = heading >= 0 ? [item(YAW, { p1: heading, p4: 0 })] : []
+  const looks = heading >= 0 ? [missionItem(YAW, { p1: heading, p4: 0 })] : []
 
   return waypointsAt(places, plan.altitude).flatMap(one => [one, ...looks, ...takes])
 }
@@ -410,7 +410,7 @@ function lineItems(line: readonly Position[], plan: SurveyPlan): BareItem[] {
  * @returns the items
  */
 function triggered(items: BareItem[], plan: SurveyPlan): BareItem[] {
-  const trigger = (p1: number): BareItem => item(TRIGGER, { p1, p3: Number(p1 > 0) })
+  const trigger = (p1: number): BareItem => missionItem(TRIGGER, { p1, p3: Number(p1 > 0) })
 
   return plan.trigger <= 0 || String(plan.shutter) in TAKES
     ? items
@@ -425,10 +425,10 @@ function triggered(items: BareItem[], plan: SurveyPlan): BareItem[] {
  * @returns the items
  */
 function partItems(lines: readonly Position[][], plan: SurveyPlan): BareItem[] {
-  const speed = Number(plan.speed) > 0 ? [item(SPEED, { p1: 1, p2: Number(plan.speed), p3: -1 })] : []
+  const speed = Number(plan.speed) > 0 ? [missionItem(SPEED, { p1: 1, p2: Number(plan.speed), p3: -1 })] : []
   const own = lines.map(line => lineItems(line, plan))
   const flown = (plan.shutter === 'lines' ? own : [own.flat()]).flatMap(items => triggered(items, plan))
-  const [first, last] = plan.takeoff ? [[item(TAKEOFF, { alt: plan.altitude })], [item(RTL, {})]] : [[], []]
+  const [first, last] = plan.takeoff ? [[missionItem(TAKEOFF, { alt: plan.altitude })], [missionItem(RTL, {})]] : [[], []]
 
   return [...first, ...speed, ...flown, ...last]
 }
