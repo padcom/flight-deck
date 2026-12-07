@@ -178,3 +178,20 @@ it('offers the vehicles in the connection bar when more than one is heard, and s
   await flushPromises()
   expect(selected).toEqual([2])
 })
+
+it('shows what connects while there is no connection, and what disconnects while there is one, even lost', async () => {
+  const { wrapper, server } = setup()
+  const shown = async (state: Parameters<typeof server.emit<'link.state'>>[1]): Promise<unknown[]> => {
+    server.emit('link.state', state)
+    await flushPromises()
+
+    return wrapper.findAll('.connection-bar [data-command-button^="link."]').map(b => b.attributes('data-command-button'))
+  }
+  const target = { kind: 'sim' } as const
+  const connects = ['link.connect-sim', 'link.connect.ask']
+  expect(await shown({ kind: 'disconnected' })).toEqual(connects)
+  expect(await shown({ kind: 'connecting', target })).toEqual(['link.disconnect'])
+  expect(await shown({ kind: 'connected', target, system: 1 })).toEqual(['link.disconnect'])
+  expect(await shown({ kind: 'lost', target, system: 1, since: 0 })).toEqual(['link.disconnect'])
+  expect(await shown({ kind: 'failed', target, error: 'x' })).toEqual(connects)
+})

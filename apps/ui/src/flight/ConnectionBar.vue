@@ -15,7 +15,7 @@
       />
     </label>
     <div class="menu">
-      <CommandButton v-for="(icon, id) in LINKS" :key="id" :command="id" look="plain" icon-position="none">
+      <CommandButton v-for="(icon, id) in links" :key="id" :command="id" look="plain" icon-position="none">
         <img :src="icon" alt="">
       </CommandButton>
     </div>
@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 // The bar above every screen, as Mission Planner's menu looks (its icons): the screens at the left, and at the right the vehicle
-// the requests act on when more than one is heard (choosing one runs `vehicle.select`) and what connects and disconnects. All
+// the requests act on when more than one is heard (choosing one runs `vehicle.select`) and what connects or disconnects. All
 // are commands. How the link is, is in the window's title (Workspace.vue).
 import { Select } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
@@ -46,12 +46,15 @@ import { vehicleChoice } from './model'
 /** The screens' icons, by the command that shows each (`nav.<name>`). */
 const SCREENS = { flight, plan, setup, config, tools, logs, help }
 
-/** The icons of the commands that connect and disconnect. */
-const LINKS = { 'link.connect-sim': simulator, 'link.connect.ask': connect, 'link.disconnect': disconnect }
+/** The icons of the commands that connect, and of the one that disconnects. */
+const CONNECT = { 'link.connect-sim': simulator, 'link.connect.ask': connect }
+const DISCONNECT = { 'link.disconnect': disconnect }
 
 const { t } = useI18n()
-const { vehicles, selected } = useVehicle()
+const { link, vehicles, selected } = useVehicle()
 const run = useCommandRunner()
+// There is one connection at a time: what connects is there while there is none, what disconnects while there is one.
+const links = computed(() => (['disconnected', 'failed'].includes(link.value.kind) ? CONNECT : DISCONNECT))
 const choices = computed(() => vehicles.value.map(v => {
   const { key, params } = vehicleChoice(v)
 
