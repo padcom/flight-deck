@@ -2,6 +2,8 @@
   <svg
     ref="root"
     class="map-svg"
+    role="group"
+    :aria-label="t('plan.map.marks')"
     :width="size.width"
     :height="size.height"
     :viewBox="`0 0 ${size.width} ${size.height}`"

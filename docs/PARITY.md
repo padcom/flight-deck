@@ -33,7 +33,6 @@ Map:
 - (L) mDNS; command line; raw log; HTTP and KML server; speed remembered per port; a component other than the autopilot
 - (L) Keys F2 to F12 and those of the tabs; separate units of height and distance; simple and advanced layout; password; K-index
 - (L) Antenna Tracker's and Blimp's mode names
-- (M) Accessibility pass (R13)
 
 ## Flight Planner
 

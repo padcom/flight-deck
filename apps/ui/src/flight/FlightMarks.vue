@@ -1,5 +1,8 @@
 <template>
-  <svg class="map-svg flight-marks" :width="size.width" :height="size.height" data-testid="flight-marks">
+  <svg
+    class="map-svg flight-marks" :width="size.width" :height="size.height"
+    role="group" :aria-label="t('flight.marks')" data-testid="flight-marks"
+  >
     <polygon v-for="(points, i) in pictures" :key="`f${i}`" class="footprint" :points="points" />
     <circle v-for="(at, i) in shots" :key="`s${i}`" class="shot" r="3" :cx="at.x" :cy="at.y" />
     <template v-if="vehicle">

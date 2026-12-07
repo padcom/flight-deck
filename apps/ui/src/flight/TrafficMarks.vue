@@ -1,5 +1,8 @@
 <template>
-  <svg class="map-svg" :width="size.width" :height="size.height" data-testid="traffic">
+  <svg
+    class="map-svg" :width="size.width" :height="size.height"
+    role="group" :aria-label="t('flight.trafficMarks')" data-testid="traffic"
+  >
     <g
       v-for="one in marks" :key="one.icao" class="aircraft" :class="`threat-${one.threat}`"
       :transform="`translate(${one.at.x.toFixed(1)} ${one.at.y.toFixed(1)})`"

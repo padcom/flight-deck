@@ -446,7 +446,9 @@
     "readout": {
       "position": "{lat} {lon}  {alt} {unit} above the sea",
       "wind": "Wind {speed} {unit} from {from}°"
-    }
+    },
+    "marks": "What is marked on the map",
+    "trafficMarks": "Aircraft nearby"
   },
   "cmd": {
     "group": {
@@ -1715,7 +1717,8 @@
       "pinError": "Item {number}: has an error",
       "pinWarning": "Item {number}: has a warning",
       "pinHelp": "Drag a pin to move it, or a line between pins to put a waypoint on it. Arrows move between pins, Shift and an arrow move the selected pin (with Ctrl, one pixel), Delete takes it out, Escape drops a drag. Putting a waypoint on a line has no keyboard way: use the list's Add button and the latitude and longitude fields.",
-      "addHere": "Add here: {command}"
+      "addHere": "Add here: {command}",
+      "marks": "The mission on the map"
     },
     "stats": {
       "items": "Items",
