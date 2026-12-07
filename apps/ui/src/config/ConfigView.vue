@@ -56,6 +56,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
+import { usePreferences } from '../preferences'
 import ConfigPage from './ConfigPage.vue'
 import { type PageDescriptor, paramsOf } from './descriptor'
 import { pageForm } from './forms'
@@ -75,6 +76,7 @@ const { t } = useI18n()
 const run = useCommandRunner()
 const params = useParams()
 const vehicle = useVehicle()
+const { expertPages } = usePreferences().settings
 
 /**
  * A page's title, as Mission Planner names it.
@@ -88,7 +90,7 @@ function titleOf(page: PageEntry): string {
 
 const pages = computed(() => shownPages(props.view, {
   type: vehicle.state.value.heartbeat?.type ?? null, has: name => params.has(name),
-}))
+}).filter(page => expertPages.value || page.advanced !== true))
 const shown = computed(() => pages.value.find(page => page.id === props.page) ?? pages.value[0])
 const tree = computed(() => navTree(pages.value, page => titleOf(page)))
 const screen = computed(() => (shown.value === undefined ? undefined : screenOf(shown.value.id)))

@@ -55,6 +55,7 @@ import { TerrainAnswers } from './terrainAnswers'
 import { Tiles } from './tiles'
 import { Follow } from './follow'
 import { RemoteId } from './remoteId'
+import { Components } from './components'
 import { Transponder } from './transponder'
 import { kIndex } from './kIndex'
 import { Inspector } from './inspector'
@@ -209,7 +210,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 /** The tools. */
 type Tool
   = 'traffic' | 'sitl' | 'inspect' | 'output' | 'signing'
-    | 'follow' | 'around' | 'passthrough' | 'base' | 'ble' | 'remoteId' | 'transponder'
+    | 'follow' | 'around' | 'passthrough' | 'base' | 'ble' | 'remoteId' | 'transponder' | 'component'
     | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd' | 'device'
@@ -503,8 +504,8 @@ function watchTraffic(
   }
 }
 
-/** The tools that say who the vehicle is. */
-type Identity = 'remoteId' | 'transponder'
+/** The tools that say who the vehicle is, and of what. */
+type Identity = 'remoteId' | 'transponder' | 'component'
 
 /** The handlers of the link's tools. */
 type LinkToolHandlers = Pick<
@@ -525,9 +526,14 @@ function identityHandlers(
   link: VehicleLink, ports: ToolPorts, events: { server: Server<Requests, Events> | null },
 ): Pick<VehicleHandlers, `${Identity}.${string}` & keyof VehicleHandlers> {
   const transponder = new Transponder(link, state => events.server?.emit('transponder.state', state))
+  const components = new Components(link, {
+    list: list => events.server?.emit('component.list', list), params: params => events.server?.emit('component.params', params),
+  })
   const remoteId = new RemoteId({ link, ports, tell: state => events.server?.emit('remoteId.state', state) })
 
   return {
+    'component.read': ({ component }) => components.start(component),
+    'component.set': ({ name, value }) => components.set(name, value),
     'transponder.set': setup => transponder.set(setup),
     'remoteId.start': setup => remoteId.start(setup),
     'remoteId.stop': () => remoteId.stop(),

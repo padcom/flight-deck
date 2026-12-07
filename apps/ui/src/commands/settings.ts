@@ -2,6 +2,7 @@
 import {
   type Args, type ArgsSchema, type Availability, type Command, ENABLED, bindingProblem, disabled,
 } from '@flight-deck/commands'
+import { sealed } from '../password'
 import { TEXT_SETTINGS, isPreference } from '../preferences'
 import { PROVIDERS } from '../map/providers'
 import { MOST_TILES, tilesOf } from '../map/tiles'
@@ -247,6 +248,25 @@ function mapCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * Sets the password of Setup and Config.
+ *
+ * @returns the command
+ */
+function passwordCommand(): Command<FlightContext> {
+  return {
+    id: 'password.set', labelKey: 'cmd.password.set', buttonLabelKey: 'cmd.password.setButton', groupKey: GROUP, listed: false,
+    args: { password: { type: 'string', labelKey: 'cmd.password.passwordArg', optional: true } },
+    isEnabled: () => ENABLED,
+    run: async (ctx, args) => {
+      const password = String(args.password ?? '')
+      ctx.preferences.settings.password.value = await sealed(password)
+      const key = password === '' ? 'password.none' : 'password.set'
+      ctx.toasts.push({ id: 'password', severity: 'success', text: ctx.say(key) })
+    },
+  }
+}
+
+/**
  * The commands of the settings.
  *
  * @param find finds a command by its id
@@ -269,6 +289,7 @@ export function settingsCommands(find: (id: string) => Command<FlightContext> | 
       id: 'app.shortcuts', labelKey: 'cmd.app.shortcuts', groupKey: GROUP, isEnabled: () => ENABLED,
       run: ctx => ctx.go('config', PAGE),
     },
+    passwordCommand(),
     ...mapCommands(),
     ...keyCommands(find),
   ]

@@ -1,6 +1,6 @@
 // The tools of the link as the UI has them: its messages, what is sent on, signing, and following a GPS.
 import type {
-  Aircraft, ControlOutcome, CotSetup, Shot, FollowState,
+  Aircraft, Component, ComponentParams, ControlOutcome, CotSetup, ParamSetOutcome, Shot, FollowState,
   HeardMessage, NmeaSetup, Output, OutputKind, OutputTarget, RegisterRead, Registers, SitlSetup, SitlState, ToolPort,
   TransponderSetup, TransponderState,
 } from '@flight-deck/contract'
@@ -64,6 +64,14 @@ export interface LinkToolStore {
   setSitl(on: boolean): Promise<ControlOutcome>
   /** Reads registers of a device on a bus of the vehicle's. */
   registers(read: RegisterRead): Promise<Registers>
+  /** The vehicle's components other than the autopilot. */
+  components: ShallowRef<readonly Component[]>
+  /** The parameters of the component that is read, or null. */
+  componentParams: ShallowRef<ComponentParams | null>
+  /** Reads a component's parameters. */
+  readComponent(component: number): Promise<ControlOutcome>
+  /** Sets a parameter of the component that was read last. */
+  setComponent(name: string, value: number): Promise<ParamSetOutcome>
   /** How the transponder is (null: nothing is heard of it). */
   transponder: ShallowRef<TransponderState | null>
   /** Tells the transponder what to send. */
@@ -133,11 +141,14 @@ function requestsOf(
   client: ToolClient, refs: Pick<LinkToolStore, 'form' | 'passphrase' | 'followForm' | 'sitlForm'>,
 ): Pick<
   LinkToolStore,
-  'look' | 'setSitl' | 'registers' | 'transpond' | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'
+  'look' | 'setSitl' | 'registers' | 'transpond' | 'readComponent' | 'setComponent'
+  | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'
 > {
   return {
     look: on => client.request('inspect.look', { on }),
     setSitl: on => (on ? client.request('sitl.start', refs.sitlForm.value) : client.request('sitl.stop')),
+    readComponent: component => client.request('component.read', { component }),
+    setComponent: (name, value) => client.request('component.set', { name, value }),
     transpond: setup => client.request('transponder.set', setup),
     registers: read => client.request('device.read', read),
     rate: (id, hz) => client.request('inspect.rate', { id, hz }),
@@ -188,6 +199,7 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     form: persisted(localStorage, 'flight-deck:output', FORM, readForm),
     passphrase: ref(''), keys: createKeys(), recorded: shallowRef<readonly Moment[] | null>(null),
     traffic: shallowRef<readonly Aircraft[]>([]), shots: shallowRef<readonly Shot[]>([]),
+    components: shallowRef<readonly Component[]>([]), componentParams: shallowRef<ComponentParams | null>(null),
     transponder: shallowRef<TransponderState | null>(null), sitl: shallowRef<SitlState>({ running: false, lines: [] }),
     sitlForm: shallowRef({ program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }),
     follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),
@@ -198,6 +210,8 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
   }
   offs.push(
     client.on('transponder.state', follow(refs.transponder)),
+    client.on('component.list', follow(refs.components)),
+    client.on('component.params', follow(refs.componentParams)),
     client.on('inspect.messages', now => {
       refs.messages.value = now
       refs.recorded.value &&= [...refs.recorded.value, momentOf(now)]

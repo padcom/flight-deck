@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 54
+export const CONTRACT_VERSION = 55
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -1068,6 +1068,24 @@ export interface TransponderState {
   faults: readonly string[]
 }
 
+/** A component of the vehicle's, other than its autopilot. */
+export interface Component {
+  /** Its id. */
+  id: number
+  /** What MAVLink calls that. */
+  name: string
+}
+
+/** The parameters of a component. */
+export interface ComponentParams {
+  /** Its id. */
+  component: number
+  /** How far they are read. */
+  state: ParamsState
+  /** Those known. */
+  params: ParamEntry[]
+}
+
 /** What a vehicle's Remote ID transmitter is told, as MAVLink's OPEN_DRONE_ID messages number it. */
 export interface RemoteIdSetup {
   /** What kind of id the vehicle has (MAV_ODID_ID_TYPE). */
@@ -1568,6 +1586,10 @@ export interface Requests {
   'base.start': { params: MovingBaseSetup, result: ControlOutcome }
   /** Follows it no more. */
   'base.stop': { params: undefined, result: ControlOutcome }
+  /** Reads the parameters of a component of the vehicle's, which are told as they come. */
+  'component.read': { params: { component: number }, result: ControlOutcome }
+  /** Sets a parameter of the component that was read last. */
+  'component.set': { params: { name: string, value: number }, result: ParamSetOutcome }
   /** Tells the transponder what to send. */
   'transponder.set': { params: TransponderSetup, result: ControlOutcome }
   /** Tells the vehicle's Remote ID transmitter what it is to send: who flies, and where they are. */
@@ -1728,6 +1750,10 @@ export interface Events {
   'firmware.state': FirmwareState
   /** The RTK corrections went on. */
   'rtk.state': RtkState
+  /** The vehicle's components other than the autopilot, as they are heard. */
+  'component.list': Component[]
+  /** The parameters of the component that is read. */
+  'component.params': ComponentParams
   /** How the transponder is (null: nothing is heard of it). */
   'transponder.state': TransponderState | null
   /** The antenna tracker was started, stopped or turned. */

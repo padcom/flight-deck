@@ -10,6 +10,7 @@
     <template #proximity><ProximityPage v-if="tab === 'proximity'" /></template>
     <template #passthrough><PassthroughPage v-if="tab === 'passthrough'" /></template>
     <template #remoteId><RemoteIdPage v-if="tab === 'remoteId'" /></template>
+    <template #components><ComponentsPage v-if="tab === 'components'" /></template>
     <template #signing><SigningPage v-if="tab === 'signing'" /></template>
     <template #warnings><WarningsPage v-if="tab === 'warnings'" /></template>
   </Tabs>
@@ -22,6 +23,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Map3dPage from '../map3d/Map3dPage.vue'
 import BasePage from './BasePage.vue'
+import ComponentsPage from './ComponentsPage.vue'
 import FollowPage from './FollowPage.vue'
 import InspectorPage from './InspectorPage.vue'
 import OutputsPage from './OutputsPage.vue'
@@ -46,6 +48,7 @@ const TABS = [
   'base',
   'passthrough',
   'remoteId',
+  'components',
   'signing',
   'warnings',
 ]

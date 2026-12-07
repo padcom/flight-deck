@@ -7,17 +7,11 @@ against the code before starting work on it.
 **(H)** matters for ordinary flying or setup, **(M)** matters to some users, **(L)** is rarely used. What is done is taken out of the list. "Partly" means that some of it
 exists.
 
-## Flight Data
-
-Map:
-- (L) Another ground station's change of the fences, the rally points, or a mission with as many items isn't noticed
-
 ## Connecting and the application
 
 - (M) **Installers and updates:** they are there, but no release was published yet, so no update was ever installed; not signed (R8c);
   macOS's updates are fetched by hand
 - **Bluetooth LE** is there (Nordic's UART service), but was never tried with a device
-- (L) A component other than the autopilot; simple and advanced layout; password
 
 ## Setup and Config
 
@@ -27,16 +21,23 @@ Map:
 - **SiK Radio:** the firmware is replaced, but that was never tried with a radio
 - **Remote ID** is there, but was never tried with a transmitter
 
-## Tools
-
-- (L) MicroDrone
-
 ## Left out by decision
 
 Secure and ESC calibration pages, the joystick, more of simulation (ArduPilot's `sim_vehicle.py` is used, over UDP) and more of maps
 downloaded ahead, Standard and Advanced Params, Install Firmware Legacy and Script REPL (the user); Python scripts, plugins, translations, themes, spoken alerts, HIL, AVR and APM2,
 tlog thumbnails, Dowding, Dronelogbook, MAVFTP as a drive (R4, R10, R11); Google and Bing maps (R39); firmware before 4.4 (R1a); the
 dropped tools of the testing screen (D19). After parity (R4a): video, several vehicles and swarms, Lua scripting.
+
+Dropped while the list was closed, each for a reason:
+- another ground station's change of the fences, the rally points or a mission of the same length: ArduPilot gives no sign of it
+- MicroDrone's output: a protocol of its own for one old maker, and Mission Planner's own sums for it are wrong
+- SRTM3: the finer SRTM1 is used, and the server has that for the far north too
+- the parameter commit: ArduPilot refuses it
+- splitting logs: Mission Planner has no such thing in its code
+- the generator: it is a plugin
+
+A component other than the autopilot is not flown with, as Mission Planner lets one: only its parameters are read and set, so that
+what may be done in the air is still judged by the autopilot.
 
 ## Not compared in full
 

@@ -1,6 +1,6 @@
 // The app's screens and what shows each.
 import type { Router, RouterHistory } from 'vue-router'
-import ConfigView from './config/ConfigView.vue'
+import LockedView from './config/LockedView.vue'
 import FlightData from './flight/FlightData.vue'
 import HelpScreen from './help/HelpScreen.vue'
 import { createScreens } from './navigation'
@@ -15,7 +15,7 @@ import ToolsScreen from './tools/ToolsScreen.vue'
  */
 export function createAppRouter(history: RouterHistory): Router {
   return createScreens(history, {
-    flight: FlightData, plan: FlightPlanner, setup: ConfigView, config: ConfigView, tools: ToolsScreen, help: HelpScreen,
+    flight: FlightData, plan: FlightPlanner, setup: LockedView, config: LockedView, tools: ToolsScreen, help: HelpScreen,
     // (only when it is shown: it brings the library that draws the graphs)
     logs: () => import('./logs/LogBrowser.vue'),
   })

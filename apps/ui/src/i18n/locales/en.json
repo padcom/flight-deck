@@ -746,7 +746,8 @@
       "show": "Show a panel",
       "showOf": "Show: {panel}",
       "close": "Close",
-      "closeOf": "Close: {panel}"
+      "closeOf": "Close: {panel}",
+      "simple": "Simple layout of Flight Data"
     },
     "mission": {
       "read": "Read mission",
@@ -1467,6 +1468,20 @@
       "modeArg": "What it sends",
       "squawkArg": "Squawk",
       "flightArg": "Flight"
+    },
+    "component": {
+      "read": "Read a component's parameters",
+      "readButton": "Read its parameters",
+      "set": "Set a component's parameter",
+      "setButton": "Set",
+      "componentArg": "Component",
+      "nameArg": "Parameter",
+      "valueArg": "Value"
+    },
+    "password": {
+      "set": "Set the password of Setup and Config",
+      "setButton": "Set the password",
+      "passwordArg": "Password"
     }
   },
   "params": {
@@ -2902,7 +2917,8 @@
       "messages": "Messages",
       "map": "Map",
       "traffic": "Other aircraft (ADS-B)",
-      "hud": "HUD"
+      "hud": "HUD",
+      "password": "Password"
     },
     "length": "Distances",
     "speed": "Speeds",
@@ -2923,7 +2939,8 @@
       "messages": "The messages in Flight Data that are less severe are hidden.",
       "map": "OpenStreetMap, Esri and OpenTopoMap need no key; the others need your own. The address of a map of your own has {'{z}'}, {'{x}'} and {'{y}'} where the tile's zoom, column and row go, or {'{bbox}'} for a WMS.",
       "traffic": "A receiver on the network (host:port, dump1090's port is 30003), or the address of a service such as https://api.adsb.lol, which is told where the vehicle is. Those the vehicle hears itself are always shown.",
-      "hud": "The voltage of a cell is the first battery's, by so many."
+      "hud": "The voltage of a cell is the first battery's, by so many.",
+      "password": "Setup and Config ask for it. It is there against mistakes, not against someone who means harm: commands still run from the palette. Set it empty to have none."
     },
     "mapSource": "Map",
     "mapOffline": "Show only what is kept on this computer",
@@ -2990,7 +3007,9 @@
     "kmlServer": "Tell Google Earth where the vehicle is (http://127.0.0.1:56781/network.kml)",
     "fastMission": "Write missions as a file (faster, MAVLink FTP)",
     "vario": "Beep as the vehicle climbs and sinks (variometer)",
-    "kIndex": "Say how disturbed the earth’s magnetic field is (K-index, from NOAA)"
+    "kIndex": "Say how disturbed the earth’s magnetic field is (K-index, from NOAA)",
+    "password": "Password of Setup and Config",
+    "expertPages": "Show the pages for experts (Setup, Advanced)"
   },
   "action": {
     "reason": {
@@ -3324,7 +3343,8 @@
       "proximity": "Proximity",
       "passthrough": "GPS passthrough",
       "base": "Moving base",
-      "map3d": "3D map"
+      "map3d": "3D map",
+      "components": "Components"
     }
   },
   "inspector": {
@@ -3693,5 +3713,28 @@
       "text": "A squawk is four digits from 0 to 7, and a flight at most eight letters and digits.",
       "link": "There is no vehicle."
     }
+  },
+  "component": {
+    "help": "The parameters of what else is on the vehicle's link, such as a gimbal or a camera. The vehicle that is flown stays the autopilot.",
+    "none": "Nothing but the autopilot is heard.",
+    "name": "Component {id} {name}",
+    "search": "Search the parameters",
+    "state": {
+      "none": "Nothing was read.",
+      "downloading": "Reading: {count} so far.",
+      "ready": "{count} parameters.",
+      "failed": "It gives no parameters."
+    },
+    "reason": {
+      "silent": "The component is not heard."
+    }
+  },
+  "password": {
+    "title": "Setup and Config are locked",
+    "label": "Password",
+    "wrong": "That is not the password.",
+    "open": "Open",
+    "set": "The password is set.",
+    "none": "There is no password any more."
   }
 }

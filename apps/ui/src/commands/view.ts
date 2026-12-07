@@ -7,6 +7,9 @@ import { type DockHandle, FLIGHT_PANELS, TABS } from '../flight/dock'
 import { type Check, type FlightContext, allOf } from './context'
 import { nextTick } from 'vue'
 
+/** The panels that a simple layout goes without. */
+const EXPERT = ['status', 'servo', 'tuning', 'transponder']
+
 /** The group of the layout's commands. */
 const GROUP = 'cmd.group.view'
 
@@ -170,6 +173,10 @@ export function viewCommands(): Command<FlightContext>[] {
       id: 'view.resize', labelKey: 'cmd.view.resize', groupKey: GROUP, weight: 20, args: RESIZE_ARGS, entries: resizeEntries,
       isEnabled: (ctx, args) => docked(ctx, args.panel),
       run: (ctx, args) => handle(ctx)?.resize(String(args.panel), args.change as DockResize),
+    },
+    {
+      id: 'view.simple', labelKey: 'cmd.view.simple', groupKey: GROUP, weight: 30, isEnabled: ctx => shown(ctx),
+      run: ctx => EXPERT.forEach(panel => handle(ctx)?.close(panel)),
     },
     {
       id: 'view.reset', labelKey: 'cmd.view.reset', groupKey: GROUP, icon: 'refresh', weight: 30,

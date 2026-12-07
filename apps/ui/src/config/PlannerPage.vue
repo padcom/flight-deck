@@ -26,6 +26,17 @@
       </div>
       <p class="note">{{ t(`planner.note.${group.id}`) }}</p>
     </fieldset>
+    <fieldset class="group">
+      <legend>{{ t('planner.group.password') }}</legend>
+      <label class="setting">
+        <span>{{ t('planner.password') }}</span>
+        <input v-model="password" class="text" type="password" autocomplete="new-password" data-setting="password">
+      </label>
+      <div class="setting">
+        <CommandButton command="password.set" :args="{ password }" />
+      </div>
+      <p class="note">{{ t('planner.note.password') }}</p>
+    </fieldset>
     <ShortcutList />
   </section>
 </template>
@@ -35,6 +46,7 @@
 import { Checkbox, Select } from '@flight-deck/design'
 import { COORDINATE_FORMATS } from '@flight-deck/mission'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { severityOf } from '../flight/model'
 import { PROVIDER_IDS, type ProviderKey } from '../map/providers'
@@ -48,7 +60,7 @@ defineProps<{
 
 /** A setting that is yes or no. */
 type Check
-  = 'vario' | 'kIndex' | 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
+  = 'vario' | 'expertPages' | 'kIndex' | 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
     | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
     | 'rawLog' | 'kmlServer' | 'dtr' | 'rts' | 'checkFirmware'
 
@@ -85,7 +97,7 @@ const GROUPS: readonly Group[] = [
       { name: 'coordinates', values: COORDINATE_FORMATS }],
   },
   {
-    id: 'hud', checks: ['hudFixed', 'vario'],
+    id: 'hud', checks: ['hudFixed', 'vario', 'expertPages'],
     settings: [{ name: 'batteryCells', values: Array.from({ length: 15 }, (_, i) => i) }],
   },
   {
@@ -121,6 +133,7 @@ const GROUPS: readonly Group[] = [
 const { t } = useI18n()
 const run = useCommandRunner()
 const { settings } = usePreferences()
+const password = ref('')
 
 const rate = (value: number): string => (value === 0 ? t('planner.asAll') : t('planner.hz', { value }))
 

@@ -176,6 +176,30 @@ function transponderCommand(): Command<FlightContext> {
 }
 
 /**
+ * The commands of the vehicle's other components: its transponder, and those that have parameters.
+ *
+ * @returns the commands
+ */
+function componentCommands(): Command<FlightContext>[] {
+  return [
+    transponderCommand(),
+    {
+      ...toolCommand('component.read', [linked], (ctx, args) => ctx.tools.link.readComponent(Number(args.component))),
+      listed: false, args: { component: { type: 'number', labelKey: 'cmd.component.componentArg', integer: true } },
+    },
+    {
+      ...toolCommand('component.set', [linked, disarmed], (ctx, args) => (
+        ctx.tools.link.setComponent(String(args.name), Number(args.value)))),
+      listed: false,
+      args: {
+        name: { type: 'string', labelKey: 'cmd.component.nameArg' },
+        value: { type: 'number', labelKey: 'cmd.component.valueArg' },
+      },
+    },
+  ]
+}
+
+/**
  * The commands of the link's tools.
  *
  * @returns the commands, and those to be registered as pairs
@@ -187,7 +211,7 @@ export function linkToolCommands(): { commands: Command<FlightContext>[], pairs:
       ...remoteIdCommands(),
       ...sensorCommands(),
       ...aroundCommands(),
-      transponderCommand(),
+      ...componentCommands(),
       toolCommand('output.start', [whole], ctx => ctx.tools.link.send()),
       {
         ...toolCommand('output.stop', [], (ctx, args) => ctx.tools.link.stopSending(Number(args.id))), listed: false,

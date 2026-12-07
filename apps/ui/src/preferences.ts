@@ -80,6 +80,10 @@ export interface Preferences {
   readonly vario: Ref<boolean>
   /** Whether the map says how disturbed the earth's magnetic field is. */
   readonly kIndex: Ref<boolean>
+  /** Whether the pages for experts are shown. */
+  readonly expertPages: Ref<boolean>
+  /** The password of Setup and Config, sealed ('' for none). */
+  readonly password: Ref<string>
   /** Whether they show the airports. */
   readonly airports: Ref<boolean>
   /** How far from home Flight Data's map has a circle (m; 0: none). */
@@ -189,6 +193,8 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   mapGrid: false,
   vario: false,
   kIndex: false,
+  expertPages: true,
+  password: '',
   airports: false,
   rangeCircle: 0,
   hudFixed: false,
@@ -233,6 +239,8 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   mapGrid: yesNo,
   vario: yesNo,
   kIndex: yesNo,
+  expertPages: yesNo,
+  password: raw => (/^(?:[^:]+:[0-9a-f]{64})?$/u.test(String(raw)) ? String(raw) : undefined),
   airports: yesNo,
   rangeCircle: wholeNumber(0, 50_000),
   hudFixed: yesNo,
