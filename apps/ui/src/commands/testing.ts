@@ -294,7 +294,7 @@ function fileParts(): Pick<TestContext, 'files' | 'saved' | 'chosenFile' | 'chos
  * @returns the parts
  */
 function contextRefs() {
-  return { propsOff: ref(false), pressed: ref(null), plan: createPlanState(), areas: createAreasState() }
+  return { propsOff: ref(false), pressed: ref(null), cleared: ref(0), plan: createPlanState(), areas: createAreasState() }
 }
 
 /**

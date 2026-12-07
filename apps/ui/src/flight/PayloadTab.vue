@@ -4,17 +4,18 @@
       <span>{{ t(`cmd.act.${axis.name}`) }}: {{ angles[axis.name] }}°</span>
       <input v-model.number="angles[axis.name]" type="range" :min="axis.min" :max="axis.max" :data-gimbal="axis.name">
     </label>
+    <Checkbox v-model="lock">{{ t('cmd.act.lock') }}</Checkbox>
     <div class="buttons">
       <CommandButton
-        command="vehicle.gimbal" :args="{ ...angles }" :label="t('flight.payload.point')"
+        command="vehicle.gimbal" :args="{ ...angles, lock }" :label="t('flight.payload.point')"
         icon-position="none"
       />
       <CommandButton
-        command="vehicle.gimbal" :args="{ pitch: 0, yaw: 0 }" :label="t('flight.payload.level')"
+        command="vehicle.gimbal" :args="{ pitch: 0, yaw: 0, roll: 0, lock }" :label="t('flight.payload.level')"
         icon-position="none"
       />
       <CommandButton
-        command="vehicle.gimbal" :args="{ pitch: -90, yaw: 0 }" :label="t('flight.payload.down')"
+        command="vehicle.gimbal" :args="{ pitch: -90, yaw: 0, roll: 0, lock }" :label="t('flight.payload.down')"
         icon-position="none"
       />
       <CommandButton command="vehicle.lookAhead" icon-position="none" />
@@ -32,14 +33,20 @@
 <script setup lang="ts">
 // The Payload view: where the gimbal points, and the camera.
 import { CommandButton } from '@flight-deck/ui-commands'
-import { reactive } from 'vue'
+import { Checkbox } from '@flight-deck/design'
+import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const AXES = [{ name: 'pitch', min: -90, max: 45 }, { name: 'yaw', min: -180, max: 180 }] as const
+const AXES = [
+  { name: 'pitch', min: -90, max: 45 },
+  { name: 'yaw', min: -180, max: 180 },
+  { name: 'roll', min: -90, max: 90 },
+] as const
 /** What the mount does, by MAV_MOUNT_MODE. */
 const MODES = ['retract', 'neutral', 'aimed', 'radio', 'place', 'vehicle', 'home']
 const { t } = useI18n()
-const angles = reactive({ pitch: 0, yaw: 0 })
+const angles = reactive({ pitch: 0, yaw: 0, roll: 0 })
+const lock = ref(false)
 </script>
 
 <style lang="postcss" scoped>

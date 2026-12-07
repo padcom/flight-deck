@@ -71,6 +71,7 @@ import TuningTab from './TuningTab.vue'
 import { flightPanels, useDock } from './dock'
 import { liveMapSource } from './mapSource'
 import { usePressed } from './pressed'
+import { useCleared } from './track'
 
 /** The empty page a panel's own window opens, next to this one. */
 const POPOUT_URL = new URL('popout.html', window.location.href).href
@@ -82,12 +83,12 @@ const layout = useTemplateRef<InstanceType<typeof DockLayout>>('layout')
 const panels = computed(() => flightPanels(panel => t(`flight.panel.${panel}`)))
 const vehicle = useVehicle()
 const now = useTimestamp({ scheduler: everySecond })
-const source = liveMapSource(vehicle, now, useFrames())
+const source = liveMapSource(vehicle, now, useFrames(), useCleared())
 const tiles = useTiles()
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')
 const pressed = usePressed()
 /** What can be done where the map is pressed. */
-const MENU = ['vehicle.goto.ask', 'vehicle.look.ask', 'vehicle.lookAhead', 'vehicle.home.ask', 'map.measure']
+const MENU = ['vehicle.goto.ask', 'vehicle.look.ask', 'vehicle.lookAhead', 'vehicle.home.ask', 'map.measure', 'map.clearTrack']
 const menu = computed(() => MENU.map(id => ({
   id, label: t(`cmd.${id.replace('.ask', '')}`),
 })))

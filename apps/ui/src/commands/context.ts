@@ -59,6 +59,8 @@ export interface FlightContext extends Navigation {
   readonly preflight: PreflightList
   /** Where Flight Data's map was pressed last (for a menu), or null. */
   readonly pressed: Ref<{ lat: number, lon: number } | null>
+  /** The times the track on the map was cleared. */
+  readonly cleared: Ref<number>
   /** The user's own warnings. */
   readonly warnings: Ref<Warning[]>
   /** The user's settings. */

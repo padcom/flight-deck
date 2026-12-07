@@ -2,7 +2,8 @@
 // command is sent once: one that is lost is told to the user, not sent again behind their back.
 import type { ControlOutcome, VehicleAction } from '@flight-deck/contract'
 import {
-  ArdupilotmegaMavCmd, MavCmd, MavFrame, type MavLinkData, MavLinkError, MavModeFlag, SetMode, StatusText, SystemTime,
+  ArdupilotmegaMavCmd, MavCmd, MavFrame, type MavLinkData, MavLinkError, MavModeFlag, SetGpsGlobalOrigin, SetMode,
+  StatusText, SystemTime,
 } from '@flight-deck/mavlink'
 import { CommandCall, type ControlResult, VehicleControl } from '@flight-deck/vehicle'
 import { type VehicleLink, outcomeOf } from './link'
@@ -29,7 +30,10 @@ const COMMANDS: By<[], [command: number, params: number[]]> = {
   homeHere: () => [MavCmd.DO_SET_HOME, [1]],
   lookAhead: () => [MavCmd.DO_SET_ROI_NONE, []],
   // MAV_MOUNT_MODE_MAVLINK_TARGETING
-  gimbal: ({ pitch, yaw }) => [MavCmd.DO_MOUNT_CONTROL, [pitch, 0, yaw, 0, 0, 0, 2]],
+  gimbal: ({ pitch, yaw, roll = 0, lock }) => (lock === true
+    // (no rates; GIMBAL_MANAGER_FLAGS_YAW_LOCK)
+    ? [MavCmd.DO_GIMBAL_MANAGER_PITCHYAW, [pitch, yaw, Number.NaN, Number.NaN, 16]]
+    : [MavCmd.DO_MOUNT_CONTROL, [pitch, roll, yaw, 0, 0, 0, 2]]),
   picture: () => [MavCmd.DO_DIGICAM_CONTROL, [0, 0, 0, 0, 1]],
   servo: ({ channel, pulse }) => [MavCmd.DO_SET_SERVO, [channel, pulse]],
   relay: ({ relay, on }) => [MavCmd.DO_SET_RELAY, [relay, Number(on)]],
@@ -58,7 +62,7 @@ const COMMANDS: By<[], [command: number, params: number[]]> = {
 const CONTROLS: By<[VehicleControl], Promise<ControlResult>> = {
   goto: ({ lat, lon, alt }, c) => c.reposition(lat, lon, alt),
   home: ({ lat, lon, alt }, c) => c.setHome(lat, lon, alt),
-  speed: ({ speed }, c) => c.setSpeed(speed),
+  speed: ({ speed, air }, c) => c.setSpeed(speed, air),
   prearm: (_, c) => c.runPrearmChecks(),
   emergencyStop: (_, c) => c.emergencyStopRetrying(),
 }
@@ -68,6 +72,9 @@ const MESSAGES: By<[number], MavLinkData> = {
   // ArduPilot's safety switch is a mode: 1 holds the outputs safe
   safety: ({ on }, targetSystem) => Object.assign(new SetMode(), {
     targetSystem, baseMode: MavModeFlag.SAFETY_ARMED, customMode: Number(on),
+  }),
+  origin: ({ lat, lon, alt }, targetSystem) => Object.assign(new SetGpsGlobalOrigin(), {
+    targetSystem, latitude: Math.round(lat * 1e7), longitude: Math.round(lon * 1e7), altitude: Math.round(alt * 1000),
   }),
   clock: () => Object.assign(new SystemTime(), { timeUnixUsec: BigInt(Date.now()) * 1000n }),
   note: ({ text }) => Object.assign(new StatusText(), { severity: 6, text: text.slice(0, 50) }),

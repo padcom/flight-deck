@@ -3,12 +3,13 @@
 import type { VehicleAction } from '@flight-deck/contract'
 import { type Args, type ArgsSchema, type Command, type Confirmation, ENABLED, disabled } from '@flight-deck/commands'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
-import { isPlane, takeGuided } from './guided'
+import { inGuided, isPlane, takeGuided } from './guided'
 
 /** The group of the commands. */
 const GROUP = 'cmd.group.vehicle'
 
-/** GUIDED's number for a Copter and for a Plane or Rover. */
+/** The speeds that can be changed. */
+const SPEEDS = ['ground', 'air'].map(value => ({ value, labelKey: `cmd.act.speeds.${value}` }))
 
 /** A place. */
 const PLACE_ARGS: ArgsSchema = {
@@ -35,6 +36,18 @@ function freshPlace(ctx: FlightContext): { lat: number, lon: number } | null {
   const { position } = ctx.vehicle.state.value
 
   return position !== null && Date.now() - position.at < FRESH_MS ? position : null
+}
+
+/**
+ * Where a vehicle in GUIDED flies to: another altitude does not stop it there.
+ *
+ * @param ctx the context, the vehicle in GUIDED
+ * @returns the place, or null when it is in another mode (it stays where it is then) or does not say
+ */
+function targetOf(ctx: FlightContext): { lat: number, lon: number } | null {
+  const { targetLat: lat, targetLon: lon } = ctx.vehicle.state.value.values
+
+  return inGuided(ctx) && typeof lat === 'number' && typeof lon === 'number' ? { lat, lon } : null
 }
 
 const placed: Check = ctx => (freshPlace(ctx) === null ? disabled('flight.reason.noPosition') : ENABLED)
@@ -84,8 +97,10 @@ function acting(
     id, labelKey: `cmd.${id}`, groupKey: GROUP, weight: 40, ...rest, ...danger,
     isEnabled: ctx => allOf(ctx, [linked, ...checks]),
     run: async (ctx, given) => {
+      // (made of what the vehicle was doing before it was put in GUIDED)
+      const made = action(given, ctx)
       if (guided !== true || await takeGuided(ctx)) {
-        report(ctx, await ctx.vehicle.act(action(given, ctx)))
+        report(ctx, await ctx.vehicle.act(made))
       }
     },
   }
@@ -226,24 +241,41 @@ function askingCommands(): Command<FlightContext>[] {
     }, { args: { ...PLACE_ARGS, ...ALTITUDE_ARGS }, checks: [armed], guided: true }),
     acting('vehicle.altitude', (args, ctx) => (isPlane(ctx)
       ? { do: 'altitude', alt: Number(args.alt) }
-      : { do: 'goto', ...freshPlace(ctx)!, alt: Number(args.alt) }), {
+      : { do: 'goto', ...targetOf(ctx) ?? freshPlace(ctx)!, alt: Number(args.alt) }), {
       args: ALTITUDE_ARGS, checks: [armed, placed], guided: true,
     }),
-    acting('vehicle.speed', args => ({ do: 'speed', speed: Number(args.speed) }), {
-      args: { speed: { type: 'number', labelKey: 'cmd.act.speed', min: 0.5, max: 100, unit: 'm/s' } },
+    acting('vehicle.speed', args => ({ do: 'speed', speed: Number(args.speed), air: args.of === 'air' }), {
+      args: {
+        of: { type: 'enum', labelKey: 'cmd.act.speedOf', options: SPEEDS },
+        speed: { type: 'number', labelKey: 'cmd.act.speed', min: 0.5, max: 100, unit: 'm/s' },
+      },
     }),
     acting('vehicle.look', args => {
       const n = numbers(args)
 
       return { do: 'look', lat: n('lat'), lon: n('lon'), alt: n('height') }
     }, { args: { ...PLACE_ARGS, height: { type: 'number', labelKey: 'cmd.act.alt', min: -1000, max: 10_000, unit: 'm' } } }),
-    acting('vehicle.gimbal', args => ({ do: 'gimbal', pitch: Number(args.pitch), yaw: Number(args.yaw) }), {
-      args: {
-        pitch: { type: 'number', labelKey: 'cmd.act.pitch', min: -180, max: 180, unit: '°' },
-        yaw: { type: 'number', labelKey: 'cmd.act.yaw', min: -180, max: 180, unit: '°' },
-      },
-    }),
   ]
+}
+
+/**
+ * The command that points the gimbal.
+ *
+ * @returns the command
+ */
+function gimbalCommand(): Command<FlightContext> {
+  return acting('vehicle.gimbal', args => {
+    const n = numbers(args)
+
+    return { do: 'gimbal', pitch: n('pitch'), yaw: n('yaw'), roll: n('roll'), lock: args.lock === true }
+  }, {
+    args: {
+      roll: { type: 'number', labelKey: 'cmd.act.roll', min: -180, max: 180, unit: '°' },
+      lock: { type: 'boolean', labelKey: 'cmd.act.lock' },
+      pitch: { type: 'number', labelKey: 'cmd.act.pitch', min: -180, max: 180, unit: '°' },
+      yaw: { type: 'number', labelKey: 'cmd.act.yaw', min: -180, max: 180, unit: '°' },
+    },
+  })
 }
 
 /**
@@ -266,10 +298,25 @@ export const ACTION_DEFAULTS: Readonly<Record<string, Args>> = {
   'vehicle.missionCurrent': { seq: 1 },
   'vehicle.goto': { alt: 20 },
   'vehicle.altitude': { alt: 20 },
-  'vehicle.speed': { speed: 5 },
+  'vehicle.speed': { of: 'ground', speed: 5 },
   'vehicle.look': { height: 0 },
-  'vehicle.gimbal': { pitch: -90, yaw: 0 },
+  'vehicle.gimbal': { pitch: -90, yaw: 0, roll: 0, lock: false },
   'vehicle.aux': { position: '2' },
+}
+
+/** The parameter whose values are the auxiliary functions. */
+const FUNCTIONS_OF = 'RC7_OPTION'
+
+/**
+ * The auxiliary functions there are, by name.
+ *
+ * @param ctx the context
+ * @returns them (none before the parameters' definitions are read: the number is typed)
+ */
+export function auxChoices(ctx: FlightContext): { function: { value: string, label: string }[] } {
+  const all = Object.entries(ctx.params.meta(FUNCTIONS_OF)?.values ?? {}).filter(([value]) => Number(value) > 0)
+
+  return { function: all.map(([value, name]) => ({ value, label: `${name} (${value})` })) }
 }
 
 /**
@@ -290,5 +337,5 @@ export function pressedPlace(ctx: FlightContext): Args {
  * @returns the commands, and those to be registered as pairs
  */
 export function actionCommands(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
-  return { commands: plainCommands(), pairs: [...askingCommands(), ...rarePairs(), homeCommand()] }
+  return { commands: plainCommands(), pairs: [...askingCommands(), ...rarePairs(), gimbalCommand(), homeCommand()] }
 }

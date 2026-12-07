@@ -2,7 +2,8 @@
 // later of its sensors, batteries and motors, and the values its own scripts name.
 import {
   Ahrs2, AoaSsa, EfiStatus, EscTelemetry13To16, EscTelemetry5To8, EscTelemetry9To12, ExtendedSysState, FenceStatus,
-  GeneratorStatus, MavSysStatusSensor, NamedValueFloat, PidTuning, Radio, RadioStatus, ScaledImu2, ScaledImu3, ScaledPressure2,
+  GeneratorStatus, MavSysStatusSensor, NamedValueFloat, PidTuning,
+  PositionTargetGlobalInt, Radio, RadioStatus, ScaledImu2, ScaledImu3, ScaledPressure2,
   type SysStatus,
 } from '@flight-deck/mavlink'
 
@@ -90,9 +91,26 @@ function pid(m: PidTuning): Values {
   return axis ? Object.fromEntries(Object.entries(values).map(([name, value]) => [`pid${axis}${name}`, value])) : {}
 }
 
+/** POSITION_TARGET_TYPEMASK's bits that say there is no place in it. */
+const NO_PLACE = 0b11
+
+/**
+ * Where the vehicle is told to be.
+ *
+ * @param m the message
+ * @returns the place, its parts null when it is told a speed and no place
+ */
+function target(m: PositionTargetGlobalInt): Values {
+  const none = (m.typeMask & NO_PLACE) !== 0 || Math.hypot(m.latInt, m.lonInt) === 0
+  const [targetLat, targetLon] = none ? [null, null] : [m.latInt / 1e7, m.lonInt / 1e7]
+
+  return { targetLat, targetLon }
+}
+
 // The messages and how they are read.
 const READS = new Map<number, Read>([
   [PidTuning.MSG_ID, pid],
+  [PositionTargetGlobalInt.MSG_ID, target],
   [RadioStatus.MSG_ID, radio],
   [Radio.MSG_ID, radio],
   [EscTelemetry5To8.MSG_ID, escs(5)],

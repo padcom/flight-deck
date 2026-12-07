@@ -54,10 +54,21 @@ const GROUPS = [
     commands: ['vehicle.missionStart',
       'vehicle.missionRestart',
       'vehicle.missionCurrent.ask',
+      'mission.resume.ask',
       'vehicle.pause',
       'vehicle.continue'],
   },
-  { id: 'flying', commands: ['vehicle.altitude.ask', 'vehicle.speed.ask', 'vehicle.goto.ask', 'vehicle.homeHere'] },
+  {
+    id: 'flying',
+    commands: [
+      'vehicle.altitude.ask',
+      'vehicle.speed.ask',
+      'vehicle.loiterRadius.ask',
+      'vehicle.goto.ask',
+      'vehicle.homeHere',
+      'map.clearTrack',
+    ],
+  },
   {
     id: 'ground',
     commands: ['vehicle.prearm', 'vehicle.calibrateGyro', 'vehicle.calibrateBaro', 'vehicle.reboot', 'vehicle.emergencyStop'],

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 27
+export const CONTRACT_VERSION = 28
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -858,8 +858,8 @@ export type VehicleAction
     | { do: 'pause' | 'continue' }
     /** Flies to a place, at metres above home (in GUIDED). */
     | { do: 'goto', lat: number, lon: number, alt: number }
-    /** Flies at another speed (m/s). */
-    | { do: 'speed', speed: number }
+    /** Flies at another speed (m/s), over the ground or through the air. */
+    | { do: 'speed', speed: number, air?: boolean }
     /** Makes home of where the vehicle is. */
     | { do: 'homeHere' }
     /** Makes home of a place, at metres above the sea. */
@@ -868,8 +868,10 @@ export type VehicleAction
     | { do: 'look', lat: number, lon: number, alt: number }
     /** Points at nothing any more. */
     | { do: 'lookAhead' }
-    /** Points the gimbal (degrees; pitch below the horizon is negative). */
-    | { do: 'gimbal', pitch: number, yaw: number }
+    /** Points the gimbal (degrees; pitch below the horizon is negative); `lock` holds its yaw from north, without a roll. */
+    | { do: 'gimbal', pitch: number, yaw: number, roll?: number, lock?: boolean }
+    /** Tells the vehicle where it is, when it has no GPS: the EKF's origin (the height in metres above the sea). */
+    | { do: 'origin', lat: number, lon: number, alt: number }
     /** Takes a picture. */
     | { do: 'picture' }
     /** Sets a servo output (µs). */

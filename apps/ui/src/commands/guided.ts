@@ -30,13 +30,21 @@ export function isPlane(ctx: FlightContext): boolean {
 }
 
 /**
+ * Whether the vehicle is in GUIDED.
+ *
+ * @param ctx the context
+ * @returns true when it is
+ */
+export function inGuided(ctx: FlightContext): boolean {
+  return ctx.vehicle.state.value.heartbeat?.mode === GUIDED[familyOf(ctx)]
+}
+
+/**
  * Puts the vehicle in GUIDED, unless it is.
  *
  * @param ctx the context
  * @returns whether it is in it
  */
 export async function takeGuided(ctx: FlightContext): Promise<boolean> {
-  const mode = GUIDED[familyOf(ctx)]!
-
-  return ctx.vehicle.state.value.heartbeat?.mode === mode || report(ctx, await ctx.vehicle.setMode(mode)).ok
+  return inGuided(ctx) || report(ctx, await ctx.vehicle.setMode(GUIDED[familyOf(ctx)]!)).ok
 }

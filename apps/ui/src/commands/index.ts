@@ -2,11 +2,12 @@
 // one registry. The real command of a pair is registered with its asking command (`<id>.ask`), which opens its dialog.
 import type { Args, Command, CommandRegistry } from '@flight-deck/commands'
 import type { ArgChoices, PaletteToggle } from '@flight-deck/ui-commands'
-import { ACTION_DEFAULTS, actionCommands, pressedPlace } from './actions'
+import { ACTION_DEFAULTS, actionCommands, auxChoices, pressedPlace } from './actions'
 import { appCommands } from './app'
 import { areaCommands } from './areas'
 import { calibrationCommands } from './calibration'
 import type { FlightContext } from './context'
+import { flyingCommands } from './flying'
 import { firmwareCommands } from './firmware'
 import { ftpCommands } from './ftp'
 import { groundCommands } from './ground'
@@ -83,6 +84,17 @@ function moreTools(): { commands: Command<FlightContext>[], pairs: Command<Fligh
 }
 
 /**
+ * The commands of a flight.
+ *
+ * @returns the commands, and those to be registered as pairs
+ */
+function flightCommands(): ReturnType<typeof moreTools> {
+  const [actions, flying] = [actionCommands(), flyingCommands()]
+
+  return { commands: [...actions.commands, ...flying.commands], pairs: [...actions.pairs, ...flying.pairs] }
+}
+
+/**
  * Registers every command of the app.
  *
  * @param registry the registry
@@ -92,7 +104,7 @@ function moreTools(): { commands: Command<FlightContext>[], pairs: Command<Fligh
 export function registerCatalogue(registry: CommandRegistry<FlightContext>, palette: PaletteToggle): () => void {
   const link = linkCommands()
   const vehicle = vehicleCommands()
-  const [actions, logs, quick, ftp, tools] = [actionCommands(), logCommands(), quickCommands(), ftpCommands(), moreTools()]
+  const [actions, logs, quick, ftp, tools] = [flightCommands(), logCommands(), quickCommands(), ftpCommands(), moreTools()]
   const off = [
     ...[...appCommands(palette),
       ...updateCommands(),
@@ -134,12 +146,14 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
 /** What an asking dialog's arguments may be chosen from, by command: known as it opens (the serial ports there are now). */
 const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoices>>> = {
   'link.connect': connectChoices,
+  'vehicle.aux': ctx => Promise.resolve(auxChoices(ctx)),
 }
 
 /** The values an asking dialog starts from when it changes something that is there, by command: what it is now. */
 const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
   'ftp.folder': () => ({ name: '' }),
   'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value?.name ?? '' }),
+  'mission.resume': ({ vehicle }) => ({ seq: Math.max(1, vehicle.state.value.values.wpNumber ?? 1) }),
   'vehicle.goto': pressedPlace,
   'vehicle.look': pressedPlace,
   'vehicle.home': pressedPlace,

@@ -1,5 +1,6 @@
 <template>
   <Dialog class="command-args" :title="host.say(command.labelKey)" @close="emit('answer', null)">
+    <p v-if="warning !== null" class="command-args-warning" data-testid="args-warning">{{ warning }}</p>
     <form :id="formId" class="command-args-form" novalidate @submit.prevent="submit(false)">
       <div v-for="field in fields" :key="field.name" class="command-arg" :data-arg="field.name">
         <Checkbox
@@ -91,6 +92,12 @@ function initial(): FieldValues {
 const values = ref(initial())
 const tried = ref(false)
 const problems = computed(() => fieldProblems(schema.value, argsOf(schema.value, values.value)))
+/** What the command would be confirmed with: here it is not asked again, so it is said. */
+const warning = computed(() => {
+  const question = props.command.confirmation?.(host.context(), argsOf(schema.value, values.value)) ?? null
+
+  return question === null ? null : host.say(question.bodyKey, question.params)
+})
 const okLabel = computed(() => host.say(props.command.buttonLabelKey ?? props.command.labelKey))
 
 /**

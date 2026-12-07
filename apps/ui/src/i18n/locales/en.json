@@ -52,7 +52,9 @@
       "noMode": "This vehicle has no such mode.",
       "noPosition": "The vehicle has not said lately where it is.",
       "noCheck": "There is no such check.",
-      "closed": "The panel is closed. Open it from the Window menu."
+      "closed": "The panel is closed. Open it from the Window menu.",
+      "noRadius": "The vehicle has no loiter radius, or its parameters were not downloaded.",
+      "radius": "The vehicle did not take the radius."
     },
     "hud": {
       "label": "HUD",
@@ -559,7 +561,8 @@
       "trustCompassBody": "The vehicle will take the offsets it has for good ones. If they are wrong, it can fly away.",
       "resetParams": "Reset all parameters",
       "resetParamsTitle": "Reset every parameter?",
-      "resetParamsBody": "Every parameter goes back to the firmware's default at the next reboot, calibrations included: the vehicle must be set up again. Save the parameters to a file first."
+      "resetParamsBody": "Every parameter goes back to the firmware's default at the next reboot, calibrations included: the vehicle must be set up again. Save the parameters to a file first.",
+      "loiterRadius": "Change the loiter radius"
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -697,7 +700,12 @@
       "addNumber": "Add a command by its number",
       "numberArg": "MAVLink command number",
       "addHere": "Add an item here",
-      "planHome": "Plan home here"
+      "planHome": "Plan home here",
+      "resume": "Resume the mission from a waypoint",
+      "resumeButton": "Resume mission…",
+      "resumeTitle": "Resume the mission?",
+      "resumeBody": "The mission on the vehicle is replaced by the rest of it, from that waypoint on. Arm and start it when you are ready.",
+      "resumeBodyArmed": "The mission on the vehicle is replaced by the rest of it, from that waypoint on. The vehicle is armed: it begins to fly it at once."
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -930,7 +938,7 @@
       "yaw": "Yaw",
       "sea": "Altitude (above the sea)",
       "mountMode": "Mount",
-      "function": "Function number (RCx_OPTION)",
+      "function": "Function (RCx_OPTION)",
       "positionArg": "Switch",
       "tag": "Tag",
       "text": "Words",
@@ -948,7 +956,15 @@
         "vehicle": "At another vehicle",
         "home": "At home"
       },
-      "heading": "Heading from true north"
+      "heading": "Heading from true north",
+      "roll": "Roll",
+      "lock": "Hold its yaw from north (no roll)",
+      "radius": "Radius",
+      "speedOf": "Which speed",
+      "speeds": {
+        "ground": "Over the ground",
+        "air": "Through the air"
+      }
     },
     "preflight": {
       "nameArg": "Check",
@@ -1028,7 +1044,8 @@
       "useOf": "Map: {name}",
       "mapArg": "Map",
       "keep": "Keep the map of the mission's area",
-      "measure": "Measure the distance"
+      "measure": "Measure the distance",
+      "clearTrack": "Clear the track"
     },
     "signing": {
       "use": "Sign what is sent on this link",
@@ -1816,7 +1833,11 @@
       "write": "Writing: {done} of {total}",
       "verify": "Checking: {done} of {total}"
     },
-    "cleared": "The vehicle has no mission now."
+    "cleared": "The vehicle has no mission now.",
+    "resumeReady": "The rest of the mission is on the vehicle. Arm it, then start the mission.",
+    "reason": {
+      "resume": "The mission can not go on from there: it has no such waypoint, or it jumps back to before it."
+    }
   },
   "firmware": {
     "help": "Writes ArduPilot to a flight controller on USB. Connect to it first, or leave it unplugged, press Install firmware and then plug it in.",

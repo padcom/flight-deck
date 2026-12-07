@@ -32,3 +32,9 @@
   font-size: var(--font-size-sm);
   color: var(--color-error);
 }
+
+.command-args-warning {
+  max-width: 40em;
+  margin: 0 0 var(--space-3);
+  color: var(--color-warn);
+}

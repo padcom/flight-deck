@@ -259,6 +259,74 @@ async function tryOut(vehicle: typeof VEHICLES[number], instance: number): Promi
   }
 }
 
+/**
+ * The altitude the HUD says.
+ *
+ * @param window the window
+ * @returns metres
+ */
+async function altitude(window: Page): Promise<number> {
+  return Number(await window.locator('.hud-frame text[data-hud="altitude"]').textContent())
+}
+
+/**
+ * Resumes a mission from its third item.
+ *
+ * @param window the window
+ */
+async function resume(window: Page): Promise<void> {
+  await window.locator('[data-command-button="mission.resume.ask"]').click()
+  await window.locator('[data-arg="seq"] input').fill('3')
+  // (held: it is dangerous)
+  await expect(window.locator('dialog [data-answer="yes"]')).toHaveAttribute('data-armed', 'true')
+  await window.locator('dialog [data-answer="yes"]').hover()
+  await window.mouse.down()
+  await window.waitForTimeout(1700)
+  await window.mouse.up()
+  await confirm(window)
+}
+
+/**
+ * Has a vehicle take off in GUIDED, and goes on from the second item of a mission.
+ *
+ * @param vehicle the vehicle
+ * @param instance which simulator it is
+ */
+async function takeOff(vehicle: typeof VEHICLES[number], instance: number): Promise<void> {
+  const simulator = await simulate(vehicle, instance)
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-sitl-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await connect(window, 5760 + instance * 10)
+    await window.locator('[data-dock-tab="actions"]').click()
+    await expect(window.locator('.hud-cells')).toContainText(/3D|RTK/u, { timeout: 60_000 })
+    await expect(window.locator('.flight-data .map')).toHaveAttribute('data-zoom', '16', { timeout: 60_000 })
+    await plan(window, true, null)
+    await window.locator('[data-command-button="nav.flight"]').click()
+    await window.locator('[data-dock-tab="actions"]').click()
+    await setMode(window, vehicle.name === 'copter' ? 'Guided' : 'GUIDED')
+    await arm(window)
+    await window.locator('[data-command-button="vehicle.takeoff.ask"]').click()
+    await window.locator('[data-arg="altitude"] input').fill('15')
+    await window.locator('dialog [data-answer="yes"]').click()
+    await expect.poll(() => altitude(window), { timeout: 90_000 }).toBeGreaterThan(12)
+    await resume(window)
+    await expect(window.getByTestId('hud-mode')).toHaveText('AUTO', { timeout: 20_000 })
+  } finally {
+    await app.close()
+    simulator.kill()
+  }
+}
+
+VEHICLES.filter(({ name }) => ['copter', 'quadplane'].includes(name)).forEach((vehicle, i) => {
+  test(`${vehicle.name}: takes off in GUIDED, and resumes a mission`, async () => {
+    test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')
+    test.setTimeout(300_000)
+    await takeOff(vehicle, 30 + i)
+  })
+})
+
 VEHICLES.forEach((vehicle, i) => {
   test(`${vehicle.name}: shows every page, flies a mission and comes home`, async () => {
     test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')

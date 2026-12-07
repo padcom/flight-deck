@@ -14,12 +14,6 @@ HUD:
 - (L) Angle of attack and sideslip; "Russian" HUD; low speed in red; volts per cell
 
 Actions:
-- (M) Resume mission; loiter radius
-- (M) Gimbal yaw lock and roll
-- (M) Auxiliary functions: partly, by number; no list of names
-- (M) Clear the track
-- (M) Change altitude: partly, it stops a moving vehicle other than a plane. Change speed: partly, ground speed only. Take off: partly, not
-  QuadPlane
 - (L) Set home altitude, mass storage
 - (L) Servo and relay: names, repeat, limits per output. Confirming a mode change in a failsafe
 

@@ -20,12 +20,14 @@ export interface LiveMapSource extends MapSource {
  * @param store the vehicle store
  * @param now the time now (ms), for the age of the position
  * @param frames the frame path's frames (none: the marker is where the state says)
+ * @param cleared the times the trail was cleared
  * @returns the source
  */
 export function liveMapSource(
   store: Pick<VehicleStore, 'state'> & Partial<Pick<VehicleStore, 'selected'>>,
   now: Readonly<Ref<number>>,
   frames?: FrameStore,
+  cleared?: Readonly<Ref<number>>,
 ): LiveMapSource {
   const trail = new Trail()
   const path = shallowRef<readonly LatLon[]>([])
@@ -34,6 +36,10 @@ export function liveMapSource(
       path.value = trail.all
     }
   }, { immediate: true })
+  const stopClearing = watch(() => cleared?.value, () => {
+    trail.reset()
+    path.value = trail.all
+  })
 
   return {
     kind: 'live',
@@ -41,6 +47,9 @@ export function liveMapSource(
     trail: path,
     home: computed(() => homeOf(store.state.value)),
     ...frames === undefined ? {} : { frame: () => mapFrameOf(frames.reader.vehicle(store.selected?.value ?? 0)) },
-    stop,
+    stop: () => {
+      stop()
+      stopClearing()
+    },
   }
 }

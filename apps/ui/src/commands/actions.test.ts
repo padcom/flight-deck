@@ -1,6 +1,6 @@
 // The commands that have the vehicle do something.
 import { expect, it } from 'vitest'
-import { pressedPlace } from './actions'
+import { auxChoices, pressedPlace } from './actions'
 import { connectTo, heard, testContext, testRegistry } from './testing'
 
 /**
@@ -37,6 +37,26 @@ it('changes altitude where the vehicle is, when that is fresh', async () => {
   expect(ctx.calls[0]!.param).toMatchObject({ do: 'goto', lat: 1, lon: 2, alt: 30 })
   connectTo(ctx, { ...heard(true, 4), position: { ...position, at: Date.now() - 5000 } })
   expect(registry.availability('vehicle.altitude', { alt: 5 })).toMatchObject({ enabled: false })
+})
+
+it('does not stop a vehicle that flies somewhere in GUIDED for another altitude', async () => {
+  const { ctx, registry } = connected(true, 4)
+  const position = { lat: 1, lon: 2, altMsl: 0, altRel: 0, vn: 0, ve: 0, vd: 0, heading: 0, at: Date.now() }
+  const values = { targetLat: 5, targetLon: 6 }
+  connectTo(ctx, { ...heard(true, 4), position, values })
+  await registry.invoke('vehicle.altitude', { alt: 30 })
+  connectTo(ctx, { ...heard(true, 6), position, values })
+  await registry.invoke('vehicle.altitude', { alt: 30 })
+  expect(ctx.calls.filter(call => call.name === 'act').map(call => call.param)).toMatchObject([
+    { do: 'goto', lat: 5, lon: 6, alt: 30 }, { do: 'goto', lat: 1, lon: 2, alt: 30 },
+  ])
+})
+
+it('offers the auxiliary functions by name', () => {
+  const ctx = testContext()
+  expect(auxChoices(ctx).function).toEqual([])
+  ctx.params.meta = () => ({ values: { 0: 'Do Nothing', 9: 'Camera Trigger' } })
+  expect(auxChoices(ctx).function).toEqual([{ value: '9', label: 'Camera Trigger (9)' }])
 })
 
 it('holds the emergency stop to confirm, and calibrates no sensor of an armed vehicle', async () => {

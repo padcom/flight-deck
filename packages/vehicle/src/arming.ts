@@ -170,8 +170,8 @@ export const MAX_REPOSITION_M = 1000
 /** The speed (m/s) beyond which a change of speed is not sent (the caller's own limit comes first). */
 export const MAX_SPEED_MS = 30
 
-/** DO_CHANGE_SPEED's speed type for the ground speed. */
-const SPEED_TYPE_GROUND = 1
+/** DO_CHANGE_SPEED's speed types: for the speed over the ground, and through the air. */
+const SPEED_TYPES = [1, 0]
 
 /**
  * Whether a latitude and a longitude (degrees times 1e7) are both 0: ArduPilot's "the current point"
@@ -214,18 +214,19 @@ export function repositionParams(): number[] {
 }
 
 /**
- * The parameters of DO_CHANGE_SPEED to `speed` m/s of ground speed (above 0, at most `MAX_SPEED_MS`, else an
+ * The parameters of DO_CHANGE_SPEED to `speed` m/s of ground speed, or of air speed (above 0, at most `MAX_SPEED_MS`, else an
  * `INVALID_VALUE` MavLinkError; throttle: no change).
  *
  * @param speed m/s
+ * @param air whether it is the speed through the air
  * @returns the seven parameters
  */
-export function speedParams(speed: number): number[] {
+export function speedParams(speed: number, air?: boolean): number[] {
   if (!(speed > 0) || speed > MAX_SPEED_MS) {
     throw new MavLinkError('INVALID_VALUE', `a speed is above 0 and at most ${MAX_SPEED_MS} m/s, not ${speed}`)
   }
 
-  return [SPEED_TYPE_GROUND, speed, -1, 0, 0, 0, 0]
+  return [SPEED_TYPES[Number(air === true)]!, speed, -1, 0, 0, 0, 0]
 }
 
 /**
@@ -450,13 +451,14 @@ export class VehicleControl {
   }
 
   /**
-   * Changes the ground speed of the guided mode to `speed` m/s (above 0, at most `MAX_SPEED_MS`). Sent once.
+   * Changes the speed of the guided mode to `speed` m/s (above 0, at most `MAX_SPEED_MS`). Sent once.
    *
    * @param speed m/s
+   * @param air whether it is the speed through the air
    * @returns what the vehicle said
    */
-  setSpeed(speed: number): Promise<ControlResult> {
-    return this.send(MavCmd.DO_CHANGE_SPEED, () => speedParams(speed))
+  setSpeed(speed: number, air = false): Promise<ControlResult> {
+    return this.send(MavCmd.DO_CHANGE_SPEED, () => speedParams(speed, air))
   }
 
   /**
