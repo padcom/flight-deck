@@ -1043,10 +1043,13 @@
         "size": "Height of the letters",
         "textAngle": "Turned clockwise by",
         "pictures": "Pictures each time round",
-        "grow": "Edges out by (below 0: in)"
+        "grow": "Edges out by (below 0: in)",
+        "facade": "Distance from the wall",
+        "side": "Side of the line to fly on"
       },
       "open": "Open a survey",
-      "save": "Save the survey"
+      "save": "Save the survey",
+      "facade": "Make a survey of a wall"
     },
     "act": {
       "lat": "Latitude",
@@ -1362,6 +1365,12 @@
       "choose": "Connect to a Bluetooth device",
       "device": "Device",
       "cancel": "Choose no Bluetooth device"
+    },
+    "camera": {
+      "save": "Save the camera",
+      "remove": "Remove a camera",
+      "name": "Name",
+      "pixels": "Pixels across a picture"
     }
   },
   "params": {
@@ -1705,7 +1714,7 @@
       "noCentre": "Select a waypoint for the centre, or connect to a vehicle.",
       "noRoute": "There is no line over the polygon: try a smaller distance between them.",
       "tooMany": "That makes {count} items: a mission has at most {most}.",
-      "noShapes": "That file has no polygon or line, or its coordinates are not known: choose a shapefile's .prj along with it.",
+      "noShapes": "That file has no polygon or line, or its coordinates are not known: choose a shapefile's .prj along with it, or plan home near a drawing in UTM.",
       "noLegs": "The mission needs two places or more.",
       "notPressed": "Press the map first.",
       "noGround": "How high the ground is there is not known.",
@@ -1719,7 +1728,8 @@
       "noService": "That server has no map that can be shown, or does not answer.",
       "noHome": "Home is not known.",
       "noPicture": "That file is not a GeoTIFF that can be shown: in degrees, UTM or web Mercator, not packed as JPEG.",
-      "nothingLeft": "That would leave nothing of the polygon."
+      "nothingLeft": "That would leave nothing of the polygon.",
+      "noCameras": "There is no camera of your own."
     },
     "table": {
       "label": "The waypoints",
@@ -2074,10 +2084,7 @@
     "elevation": {
       "label": "Elevation",
       "least": "At least {height} m over the ground",
-      "unknown": "How high the ground is there is not known (it needs the internet the first time).",
-      "low": "Lowest {height} m",
-      "high": "Highest {height} m",
-      "length": "{km} km long"
+      "unknown": "How high the ground is there is not known (it needs the internet the first time)."
     },
     "measure": {
       "from": "Now press the place to measure to, and choose Measure again.",
@@ -2112,6 +2119,12 @@
         "lines": "By the distance, on the lines only",
         "camera": "The camera's shutter",
         "servo": "A servo"
+      },
+      "spiral": "Round and round inwards",
+      "turned": "Long side along the flight",
+      "sides": {
+        "left": "Left",
+        "right": "Right"
       }
     },
     "lowAlt": "Warn under this altitude ({unit}, 0: never)",

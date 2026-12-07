@@ -1,4 +1,8 @@
-// The cameras a survey can be made for: Mission Planner's (camerasBuiltin.xml), without the two whose lens it does not know.
+// The cameras a survey can be made for, and those the user named. The former are Mission Planner's (camerasBuiltin.xml),
+// without the two whose lens it does not know.
+import type { Ref } from 'vue'
+import { injectable } from '../injectable'
+import { type SettingsStorage, persisted } from '../settings'
 
 /** A camera. */
 export interface Camera {
@@ -49,3 +53,44 @@ const ROWS: readonly (readonly [string, number, number, number, number])[] = [
 export const CAMERAS: ReadonlyMap<string, Camera> = new Map(ROWS.map(([name, focal, sensorWidth, sensorHeight, pixels]) => (
   [name, { focal, sensorWidth, sensorHeight, pixels }]
 )))
+
+/** The user's own cameras, by name. */
+export type OwnCameras = Readonly<Record<string, Camera>>
+
+/**
+ * A camera by its name.
+ *
+ * @param name the name
+ * @param own the user's own, which come first
+ * @returns the camera, if there is such a one
+ */
+export function cameraOf(name: string, own: OwnCameras = {}): Camera | undefined {
+  return Object.hasOwn(own, name) ? own[name] : CAMERAS.get(name)
+}
+
+/**
+ * Whether something is a camera.
+ *
+ * @param one the thing
+ * @returns true when it is
+ */
+function isCamera(one: unknown): boolean {
+  const { focal, sensorWidth, sensorHeight, pixels } = Object(one) as Camera
+
+  return [focal, sensorWidth, sensorHeight, pixels].every(number => Number.isFinite(number) && number > 0)
+}
+
+/**
+ * The user's own cameras.
+ *
+ * @param storage where they are kept
+ * @returns the cameras
+ */
+export function createOwnCameras(storage: SettingsStorage): Ref<OwnCameras> {
+  return persisted<OwnCameras>(storage, 'flight-deck:cameras', {}, raw => (
+    Object.values(Object(raw)).every(isCamera) ? Object(raw) as OwnCameras : undefined
+  ))
+}
+
+/** The user's own cameras: what makes and provides them, what injects them, and their key. */
+export const [provideOwnCameras, useOwnCameras, OWN_CAMERAS] = injectable('own cameras', createOwnCameras)

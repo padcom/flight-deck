@@ -1,5 +1,6 @@
 // Polygons and lines from files.
 import { expect, it } from 'vitest'
+import { toUtm } from './coordinates'
 import { formatPolygon, parseShapes } from './shapes'
 
 const read = (name: string, text: string) => parseShapes(name, new TextEncoder().encode(text))
@@ -78,4 +79,15 @@ it('reads a shapefile in the coordinates of its .prj', () => {
   expect(shape!.points[1]!.lon).toBeCloseTo(10, 4)
   expect(() => parseShapes('a.shp', data)).toThrow()
   expect(() => parseShapes('a.shp', data, 'what')).toThrow()
+})
+
+it('takes a drawing in metres for UTM near where one is', () => {
+  const at = { lat: 52.2, lon: 21 }
+  const { easting, northing } = toUtm(at)
+  const line = `0\nLINE\n10\n${easting}\n20\n${northing}\n11\n${easting + 100}\n21\n${northing}\n0\nEOF\n`
+  const data = new TextEncoder().encode(line)
+  const [shape] = parseShapes('a.dxf', data, undefined, { lat: 52, lon: 20.5 })
+  expect(shape!.points[0]!.lat).toBeCloseTo(52.2, 6)
+  expect(shape!.points[0]!.lon).toBeCloseTo(21, 6)
+  expect(() => parseShapes('a.dxf', data)).toThrow('not degrees')
 })

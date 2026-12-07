@@ -4,7 +4,7 @@ import {
   surveyFigures,
   surveyLines,
 } from '@flight-deck/mission'
-import { CAMERAS } from './cameras'
+import { type OwnCameras, cameraOf } from './cameras'
 
 /** The numbers asked for of every survey. */
 export const COMMON_FIELDS = ['altitude', 'angle', 'overshoot', 'leadIn', 'corridor', 'heading', 'split'] as const
@@ -30,6 +30,10 @@ export interface SurveyForm {
   takeoff: boolean
   /** Whether it is flown across too. */
   cross: boolean
+  /** Whether it goes round and round inwards, and not in lines. */
+  spiral: boolean
+  /** Whether the camera is turned: the long side of its pictures along the flight. */
+  turned: boolean
   /** Whether the mission sets the speed. */
   setSpeed: boolean
   /** Where it begins. */
@@ -42,7 +46,7 @@ export interface SurveyForm {
 
 /** What is asked for at first. */
 export const FIRST_FORM: SurveyForm = {
-  camera: 'own', takeoff: true, cross: false, setSpeed: false, start: 'any', shutter: 'distance',
+  camera: 'own', takeoff: true, cross: false, spiral: false, turned: false, setSpeed: false, start: 'any', shutter: 'distance',
   numbers: {
     altitude: 50, angle: 0, overshoot: 0, spacing: 30, trigger: 0, sensorWidth: 13.2, sensorHeight: 8.8, focal: 8.8, overlap: 75,
     sidelap: 65, speed: 5, leadIn: 0, corridor: 0, heading: -1, split: 1, servo: 9, pwm: 1900,
@@ -66,22 +70,36 @@ export interface SurveyOutcome extends SurveyFigures {
  *
  * @param form the form
  * @param name the camera's name, `own` or `none`
+ * @param own the user's own cameras
  * @returns the form
  */
-export function withCamera(form: SurveyForm, name: string): SurveyForm {
-  const { focal, sensorWidth, sensorHeight } = CAMERAS.get(name) ?? form.numbers
+export function withCamera(form: SurveyForm, name: string, own?: OwnCameras): SurveyForm {
+  const { focal, sensorWidth, sensorHeight } = cameraOf(name, own) ?? form.numbers
 
   return { ...form, camera: name, numbers: { ...form.numbers, focal, sensorWidth, sensorHeight } }
+}
+
+/**
+ * The numbers of a survey, as its camera is mounted.
+ *
+ * @param form the survey
+ * @returns the numbers
+ */
+function turnedNumbers(form: SurveyForm): SurveyForm['numbers'] {
+  const { sensorWidth, sensorHeight } = form.numbers
+
+  return form.turned ? { ...form.numbers, sensorWidth: sensorHeight, sensorHeight: sensorWidth } : form.numbers
 }
 
 /**
  * How much ground a pixel of the chosen camera shows.
  *
  * @param form the form
+ * @param own the user's own cameras
  * @returns centimetres, or null
  */
-function resolutionOf(form: SurveyForm): number | null {
-  const camera = CAMERAS.get(form.camera)
+function resolutionOf(form: SurveyForm, own?: OwnCameras): number | null {
+  const camera = cameraOf(form.camera, own)
 
   return camera === undefined ? null : camera.sensorWidth * form.numbers.altitude / camera.focal / camera.pixels * 100
 }
@@ -92,16 +110,20 @@ function resolutionOf(form: SurveyForm): number | null {
  * @param polygon the polygon's corners
  * @param form the form
  * @param home where home is
+ * @param own the user's own cameras
  * @returns the survey
  */
-export function surveyOf(polygon: readonly Position[], form: SurveyForm, home: Position | null = null): SurveyOutcome {
-  const { numbers } = form
+export function surveyOf(
+  polygon: readonly Position[], form: SurveyForm, home: Position | null = null, own?: OwnCameras,
+): SurveyOutcome {
+  const numbers = turnedNumbers(form)
   const { spacing, trigger } = form.camera === 'none' ? numbers : cameraSpacing(numbers, numbers.altitude)
-  const { cross, start } = form
-  const lines = surveyLines(polygon, { ...numbers, spacing, cross, start, home })
+  const { cross, start, spiral } = form
+  const resolution = resolutionOf(form, own)
+  const lines = surveyLines(polygon, { ...numbers, spacing, cross, start, spiral, home })
   const figures = surveyFigures(polygon, lines, trigger)
 
-  return { ...figures, route: lines.flat(), spacing, seconds: figures.distance / numbers.speed, resolution: resolutionOf(form) }
+  return { ...figures, route: lines.flat(), spacing, seconds: figures.distance / numbers.speed, resolution }
 }
 
 /**
@@ -133,11 +155,12 @@ export function formSetting(raw: unknown): SurveyForm | undefined {
  * @returns its arguments
  */
 export function surveyArgs(form: SurveyForm): Record<string, number | boolean | string> {
-  const { takeoff, cross, setSpeed, start, shutter, numbers } = form
+  const { takeoff, cross, spiral, setSpeed, start, shutter } = form
+  const numbers = turnedNumbers(form)
   const own = form.camera === 'none' ? GRID_FIELDS : CAMERA_FIELDS
   const asked = [...COMMON_FIELDS, ...SERVO_FIELDS, ...own].map(name => [name, numbers[name]] as const)
 
-  return { ...Object.fromEntries(asked), takeoff, cross, start, shutter, speed: setSpeed ? numbers.speed : 0 }
+  return { ...Object.fromEntries(asked), takeoff, cross, spiral, start, shutter, speed: setSpeed ? numbers.speed : 0 }
 }
 
 /** What a survey's file begins with. */

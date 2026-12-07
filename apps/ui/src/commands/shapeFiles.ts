@@ -1,5 +1,5 @@
 // Files of shapes the user chooses.
-import { type Shape, ShapeFileError, parseShapes } from '@flight-deck/mission'
+import { type Position, type Shape, ShapeFileError, parseShapes } from '@flight-deck/mission'
 import { unzipped } from '../kmz'
 import { type FlightContext, report } from './context'
 
@@ -41,14 +41,27 @@ async function chosenFiles(ctx: FlightContext): Promise<Chosen[]> {
  * The shapes of files.
  *
  * @param files the files: one, and perhaps its `.prj`
+ * @param near a place they are near, when one is known
  * @returns the shapes
  */
-function read(files: readonly Chosen[]): Shape[] {
+function read(files: readonly Chosen[], near: Position | null): Shape[] {
   const isPrj = ({ name }: Chosen): boolean => name.toLowerCase().endsWith('.prj')
   const prj = files.find(isPrj)
   const text = prj && new TextDecoder().decode(prj.data)
 
-  return files.filter(file => !isPrj(file)).flatMap(({ name, data }) => parseShapes(name, data, text))
+  return files.filter(file => !isPrj(file)).flatMap(({ name, data }) => parseShapes(name, data, text, near))
+}
+
+/**
+ * A place the files are near.
+ *
+ * @param ctx the context
+ * @returns home or the vehicle, as far as they are known
+ */
+function nearOf(ctx: FlightContext): Position | null {
+  const { position, home } = ctx.vehicle.state.value
+
+  return ctx.plan.home.value ?? home ?? position
 }
 
 /**
@@ -60,7 +73,7 @@ function read(files: readonly Chosen[]): Shape[] {
 export async function shapesOfFile(ctx: FlightContext): Promise<FileShapes> {
   const files = await chosenFiles(ctx)
   try {
-    const shapes = read(files)
+    const shapes = read(files, nearOf(ctx))
 
     return { name: files.map(({ name }) => name).join(', '), shapes }
   } catch (error) {

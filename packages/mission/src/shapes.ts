@@ -1,5 +1,7 @@
 // Polygons and lines from the files other programs make: KML, GPX, GeoJSON, DXF, ESRI shapefiles, and Mission Planner's polygon
-// files. All in degrees (WGS 84): a drawing in another projection is refused, for it has numbers that are no degrees.
+// files. All in degrees (WGS 84), or
+// in what the file beside it says; a drawing that has numbers that are no degrees is taken for UTM.
+import { fromUtm, toUtm } from './coordinates'
 import type { Position } from './geometry'
 import { type Projection, projectionOf } from './projection'
 
@@ -245,9 +247,10 @@ function isClosed(groups: readonly [number, string][]): boolean {
  * The shapes of a DXF drawing: its polylines and lines.
  *
  * @param text the file
+ * @param project what makes a place of numbers that are no degrees
  * @returns the shapes
  */
-function fromDxf(text: string): Shape[] {
+function fromDxf(text: string, project: Projection): Shape[] {
   const shapes: Drawn[] = []
   for (const { name, groups } of entitiesOf(text)) {
     const begin = BEGINS[name]
@@ -258,7 +261,15 @@ function fromDxf(text: string): Shape[] {
     }
   }
 
-  return shapes.map(({ closed, pairs }) => shapeOf(pairs, closed))
+  const all = shapes.flatMap(({ pairs }) => pairs)
+  const degrees = all.every(([x, y]) => Math.abs(Number(x)) <= 180 && Math.abs(Number(y)) <= 90)
+  const place = ([x, y]: Pair): Pair => {
+    const { lat, lon } = project(Number(x), Number(y))
+
+    return [lon, lat]
+  }
+
+  return shapes.map(({ closed, pairs }) => shapeOf(degrees ? pairs : pairs.map(place), closed))
 }
 
 /**
@@ -327,7 +338,7 @@ const READERS: Readonly<Record<string, (data: Uint8Array, text: () => string, pr
   gpx: (_, text) => fromGpx(text()),
   json: (_, text) => fromGeoJson(text()),
   geojson: (_, text) => fromGeoJson(text()),
-  dxf: (_, text) => fromDxf(text()),
+  dxf: (_, text, project) => fromDxf(text(), project),
   poly: (_, text) => fromPoly(text()),
   shp: (data, _, project) => fromShp(data, project),
 }
@@ -362,17 +373,51 @@ function sound(all: readonly Shape[]): Shape[] {
 }
 
 /**
+ * What a file that doesn't say is in: degrees, but a drawing in metres is taken for UTM.
+ *
+ * @param name the file's name
+ * @param near a place it is in the zone of, when one is known
+ * @returns what makes a place of its numbers
+ */
+function unsaid(name: string, near: Position | null): Projection {
+  if (near === null || !/\.dxf$/iu.test(name)) {
+    return (lon, lat) => ({ lat, lon })
+  }
+  const { zone, north } = toUtm(near)
+
+  return (easting, northing) => fromUtm({ zone, north, easting, northing })
+}
+
+/**
+ * What makes a place of a file's numbers; a `ShapeFileError` when that is not known.
+ *
+ * @param name the file's name
+ * @param prj what the file beside it says, if there is one
+ * @param near a place it is near, when one is known
+ * @returns what does
+ */
+function projectFor(name: string, prj: string | undefined, near: Position | null): Projection {
+  const project = prj === undefined ? unsaid(name, near) : projectionOf(prj)
+  if (project === null) {
+    throw new ShapeFileError('not known')
+  }
+
+  return project
+}
+
+/**
  * The shapes of a file; a `ShapeFileError` when it has none, or is not one of a kind that is known.
  *
  * @param name the file's name
  * @param data the file
  * @param prj the `.prj` file that says what coordinates a shapefile is in (none: degrees)
+ * @param near a place a drawing is near, when one is known
  * @returns the shapes that have two points or more
  */
-export function parseShapes(name: string, data: Uint8Array, prj = 'GEOGCS'): Shape[] {
+export function parseShapes(name: string, data: Uint8Array, prj?: string, near: Position | null = null): Shape[] {
   const read = READERS[name.split('.').at(-1)!.toLowerCase()]
-  const project = projectionOf(prj)
-  if (read === undefined || project === null) {
+  const project = projectFor(name, prj, near)
+  if (read === undefined) {
     throw new ShapeFileError('not known')
   }
 

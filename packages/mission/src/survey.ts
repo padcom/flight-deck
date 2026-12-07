@@ -24,6 +24,8 @@ export interface SurveyShape {
   leadIn?: number
   /** Whether it is flown over a second time, across. */
   cross?: boolean
+  /** Whether it goes round and round inwards, and not in lines. */
+  spiral?: boolean
   /** How wide a corridor along the points is flown, and not the polygon (m; 0 or nothing: the polygon). */
   corridor?: number
   /** Where it begins (nothing: wherever it comes). */
@@ -300,17 +302,60 @@ function ledIn(line: Position[], leadIn: number): Position[] {
 }
 
 /**
+ * The rounds of a spiral: the polygon smaller and smaller, about its middle.
+ *
+ * @param polygon the polygon's corners
+ * @param shape how
+ * @returns the rounds
+ */
+function spiralRounds(polygon: readonly Position[], shape: SurveyShape): Position[][] {
+  const from = startOf(polygon, shape) ?? polygon[0]!
+  const far = polygon.map(corner => distanceBetween(from, corner))
+  const first = far.indexOf(Math.min(...far))
+  const corners = [...polygon.slice(first), ...polygon.slice(0, first)].map(corner => flatten(polygon[0]!, 0, corner))
+  const middle = (of: keyof Flat): number => corners.reduce((sum, corner) => sum + corner[of], 0) / corners.length
+  const centre = { along: middle('along'), across: middle('across') }
+  // (the edge farthest from the middle: the rounds are nowhere farther apart than they may be)
+  const widest = Math.max(...corners.map((a, i) => {
+    const b = corners[(i + 1) % corners.length]!
+    const twice = (b.along - a.along) * (centre.across - a.across) - (b.across - a.across) * (centre.along - a.along)
+
+    return Math.abs(twice) / Math.max(1e-6, Math.hypot(b.along - a.along, b.across - a.across))
+  }))
+  const count = Math.min(MAX_LINES, Math.ceil(widest / shape.spacing - 0.5))
+
+  return Array.from({ length: Math.max(1, count) }, (_, i) => {
+    const size = Math.max(0, 1 - (i + 0.5) * shape.spacing / widest)
+
+    return [...corners, corners[0]!].map(({ along, across }) => unflatten(polygon[0]!, 0, {
+      along: centre.along + (along - centre.along) * size, across: centre.across + (across - centre.across) * size,
+    }))
+  })
+}
+
+/**
  * The lines of a grid, and those across them.
  *
  * @param polygon the polygon's corners
  * @param shape how
  * @returns the lines
  */
-function grids(polygon: readonly Position[], shape: SurveyShape): Position[][] {
+function crossedLines(polygon: readonly Position[], shape: SurveyShape): Position[][] {
   const lines = linesFrom(polygon, shape, startOf(polygon, shape))
   const across = shape.cross ? linesFrom(polygon, { ...shape, angle: shape.angle + 90 }, lines.at(-1)?.at(-1) ?? null) : []
 
   return [...lines, ...across]
+}
+
+/**
+ * What a polygon is flown over in.
+ *
+ * @param polygon the polygon's corners
+ * @param shape how
+ * @returns the lines, or the rounds
+ */
+function grids(polygon: readonly Position[], shape: SurveyShape): Position[][] {
+  return shape.spiral ? spiralRounds(polygon, shape) : crossedLines(polygon, shape)
 }
 
 /**

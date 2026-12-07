@@ -1,8 +1,8 @@
 // Missions of a pattern, and polygons made larger.
 import { expect, it } from 'vitest'
 import { distanceBetween } from './geometry'
-import { circleSurvey, grownPolygon, splineCircle, textPlaces } from './patterns'
-import { areaOf } from './survey'
+import { circleSurvey, facadeItems, grownPolygon, splineCircle, textPlaces } from './patterns'
+import { areaOf, surveyLines } from './survey'
 
 const AT = { lat: 52, lon: 21 }
 const TOWER = { radius: 50, from: 10, to: 20, step: 5, start: 0 }
@@ -38,4 +38,23 @@ it('makes a polygon larger or smaller, whichever way it goes', () => {
     expect(grownPolygon(polygon, -60)).toBeNull()
   }
   expect(grownPolygon(square.slice(0, 2), 5)).toBeNull()
+})
+
+it('flies along a wall to and fro, looking at it', () => {
+  const wall = [{ lat: 0, lon: 0 }, { lat: 0, lon: 0.001 }]
+  const items = facadeItems(wall, { distance: 11.132, side: 'left', from: 5, to: 10, step: 5, trigger: 3, takeoff: true })
+  expect(items.map(item => item.command)).toEqual([22, 16, 115, 206, 16, 115, 16, 115, 16, 115, 206, 20])
+  // (it goes east, with the vehicle north of it, looking south)
+  expect(items.filter(item => item.command === 16).map(({ lat, lon, alt }) => [lat, lon, alt])).toEqual([
+    [0.0001, 0, 5], [0.0001, 0.001, 5], [0.0001, 0.001, 10], [0.0001, 0, 10],
+  ])
+  expect(items[2]!.p1).toBe(180)
+  expect(facadeItems(wall, { distance: 5, side: 'right', from: 5, to: 5, step: 5, trigger: 0 })[1]!.p1).toBe(0)
+})
+
+it('goes round and round inwards', () => {
+  const square = [{ lat: 0, lon: 0 }, { lat: 0, lon: 0.001 }, { lat: 0.001, lon: 0.001 }, { lat: 0.001, lon: 0 }]
+  const rounds = surveyLines(square, { angle: 0, spacing: 11.132, overshoot: 0, spiral: true, start: 'northEast' })
+  expect(rounds).toHaveLength(5)
+  expect(rounds.map(round => Math.round(round[0]!.lat * 1e5))).toEqual([95, 85, 75, 65, 55])
 })

@@ -36,12 +36,8 @@ Map:
 Editing:
 - (L) Fast write, write by MAVFTP, tracker home
 
-Survey:
-- (L) Saving cameras of the user's own by name
-- (L) Spiral, camera turned, façades, simple grid
-
 Files and terrain:
-- (L) DXF in UTM, network KML, SRTM3, axes of the elevation graph, terrain files for the card
+- (L) network KML, SRTM3, terrain files for the card
 - (L) Geotagging: shutter delay, the pictures on the map, KML, the second GPS
 
 Maps:

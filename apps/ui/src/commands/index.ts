@@ -32,6 +32,7 @@ import { settingsCommands } from './settings'
 import { sikCommands, sikKey } from './sik'
 import { simulationCommands } from './simulation'
 import { TOGGLE_TUNING } from './tuning'
+import { CAMERA_CHOICES, cameraPairs } from './cameras'
 import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
 import { pictureCommands } from './pictures'
 import { toolCommands } from './tools'
@@ -70,7 +71,7 @@ function planCommands(): Command<FlightContext>[] {
  * @returns the commands, to be registered as pairs
  */
 function planPairs(): Command<FlightContext>[] {
-  return [...missionPairs(), ...surveyPairs(), ...groundCommands().pairs]
+  return [...missionPairs(), ...surveyPairs(), ...cameraPairs(), ...groundCommands().pairs]
 }
 
 /**
@@ -165,6 +166,7 @@ const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoice
   ...POINT_CHOICES,
   ...LAYER_CHOICES,
   ...MAP_CHOICES,
+  ...CAMERA_CHOICES,
   ...FRAME_CHOICES,
   'vehicle.aux': ctx => Promise.resolve(auxChoices(ctx)),
 }

@@ -62,6 +62,7 @@ import { provideDock } from './flight/dock'
 import { providePreflight } from './flight/preflightList'
 import { providePressed } from './flight/pressed'
 import { provideLayers } from './map/layers'
+import { provideOwnCameras } from './plan/cameras'
 import { providePoints } from './flight/points'
 import { provideCleared } from './flight/track'
 import { provideQuick } from './flight/quick'
@@ -116,6 +117,7 @@ const pressed = providePressed()
 const cleared = provideCleared()
 const points = providePoints(localStorage)
 const layers = provideLayers(localStorage)
+const cameras = provideOwnCameras(localStorage)
 const preflight = providePreflight(
   localStorage,
   ['propellers', 'batterySecured', 'area'].map(name => t(`flight.preflight.${name}`)),
@@ -131,7 +133,7 @@ const areas = provideAreas()
 const updates = provideUpdates(window.flightDeckUpdates)
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
-  ...navigation, pressed, cleared, points, layers,
+  ...navigation, pressed, cleared, points, layers, cameras,
   preflight, preferences, tiles, warnings, shortcuts, propsOff, updates, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.

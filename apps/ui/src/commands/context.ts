@@ -17,6 +17,7 @@ import type { ParamListState } from '../config/paramList'
 import type { FileAccess } from '../files'
 import type { DockState } from '../flight/dock'
 import type { PreflightList } from '../flight/preflightList'
+import type { OwnCameras } from '../plan/cameras'
 import type { MapLayer } from '../map/layers'
 import type { PointOfInterest } from '../flight/points'
 import type { QuickState } from '../flight/quick'
@@ -65,6 +66,8 @@ export interface FlightContext extends Navigation {
   readonly cleared: Ref<number>
   /** The user's layers over the maps. */
   readonly layers: Ref<MapLayer[]>
+  /** The user's own cameras. */
+  readonly cameras: Ref<OwnCameras>
   /** The user's points of interest. */
   readonly points: Ref<PointOfInterest[]>
   /** The user's own warnings. */

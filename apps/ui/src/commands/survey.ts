@@ -2,8 +2,8 @@
 // mission the other way round or at another altitude; and the files polygons and routes are taken from.
 import { type Args, type ArgSpec, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import {
-  type BareItem, FRAME_ABSOLUTE, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type Shape,
-  type SurveyPlan, type Tower, cameraSpacing, circlePlaces, circleSurvey, formatPolygon,
+  type BareItem, FRAME_ABSOLUTE, type Facade, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type Shape,
+  type SurveyPlan, type Tower, cameraSpacing, circlePlaces, circleSurvey, facadeItems, formatPolygon,
   grownPolygon, placeOf, splineCircle, textPlaces, surveyItems, waypointsAt,
 } from '@flight-deck/mission'
 import { FIRST_FORM, readSurveyFile, surveyFile } from '../plan/surveyForm'
@@ -46,6 +46,7 @@ const SURVEY_ARGS: ArgsSchema = {
   angle: number('angle', -360, 360, '°'),
   overshoot: number('overshoot', 0, 1000),
   takeoff: { type: 'boolean', labelKey: 'cmd.survey.arg.takeoff', optional: true },
+  spiral: { type: 'boolean', labelKey: 'plan.survey.spiral', optional: true },
   cross: { type: 'boolean', labelKey: 'plan.survey.cross', optional: true },
   leadIn: { ...number('leadIn', 0, 1000), optional: true },
   corridor: { ...number('corridor', 0, 10_000), optional: true },
@@ -89,6 +90,20 @@ const TOWER_ARGS: ArgsSchema = {
   start: number('start', -360, 360, '°'),
 }
 
+/** The arguments of a wall. */
+const FACADE_ARGS: ArgsSchema = {
+  distance: number('facade', 1, 1000),
+  side: {
+    type: 'enum', labelKey: 'cmd.survey.arg.side',
+    options: (['left', 'right'] as const).map(value => ({ value, labelKey: `plan.survey.sides.${value}` })),
+  },
+  from: number('from', 1, 10_000),
+  to: number('to', 1, 10_000),
+  step: number('step', 0.5, 1000),
+  trigger: number('trigger', 0, 10_000),
+  takeoff: { type: 'boolean', labelKey: 'cmd.survey.arg.takeoff', optional: true },
+}
+
 /** The arguments of a text. */
 const TEXT_ARGS: ArgsSchema = {
   text: { type: 'string', labelKey: 'cmd.survey.arg.text' },
@@ -109,6 +124,8 @@ export const SURVEY_DEFAULTS: Readonly<Record<string, Args>> = {
   'mission.circleSurvey': { radius: 20, from: 10, to: 20, step: 5, start: 0, pictures: 12 },
   'mission.text': { text: '', size: 50, angle: 0, altitude: 20 },
   'polygon.grow': { by: 10 },
+  'survey.facade': { distance: 15, side: 'left', from: 5, to: 20, step: 5, trigger: 0, takeoff: true },
+  'camera.save': { name: '', pixels: 4000 },
   'mission.altitudes': { altitude: 20 },
   'mission.raise': { by: 10 },
 }
@@ -269,6 +286,9 @@ function patternPairs(): Command<FlightContext>[] {
     )),
     pair('mission.circleSurvey', { ...TOWER_ARGS, pictures }, [centred], (ctx, args) => (
       append(ctx, circleSurvey(centreOf(ctx)!, args as unknown as Tower, Number(args.pictures)), 'plan.edit.circle')
+    )),
+    pair('survey.facade', FACADE_ARGS, [line], (ctx, args) => (
+      append(ctx, facadeItems(ctx.areas.areas.value.polygon, args as unknown as Facade), 'plan.edit.survey')
     )),
     pair('mission.text', TEXT_ARGS, [centred], (ctx, args) => {
       const places = textPlaces(String(args.text), centreOf(ctx)!, Number(args.size), Number(args.angle))

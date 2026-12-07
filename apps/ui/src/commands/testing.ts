@@ -23,6 +23,7 @@ import { createQuickState } from '../flight/quick'
 import type { SettingsStorage } from '../settings'
 import { type UpdateStore, createUpdates } from '../updates'
 import { createLayers } from '../map/layers'
+import { createOwnCameras } from '../plan/cameras'
 import { createPoints } from '../flight/points'
 import { createWarnings } from '../flight/warnings'
 import { createTiles } from '../map/tiles'
@@ -323,6 +324,7 @@ function storedParts(storage: SettingsStorage) {
   return {
     preflight: createPreflightList(storage, []), quick: createQuickState(storage), preferences, tiles,
     warnings: createWarnings(storage), points: createPoints(storage), layers: createLayers(storage),
+    cameras: createOwnCameras(storage),
     shortcuts: createShortcuts(storage, false),
   }
 }

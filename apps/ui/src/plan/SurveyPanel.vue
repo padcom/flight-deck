@@ -4,6 +4,9 @@
       <CommandButton :command="command" :args="args" look="primary" icon-position="none" />
       <CommandButton command="survey.open" icon-position="none" />
       <CommandButton command="survey.save" icon-position="none" />
+      <CommandButton command="camera.save.ask" icon-position="none" />
+      <CommandButton command="camera.remove.ask" icon-position="none" />
+      <CommandButton command="survey.facade.ask" icon-position="none" />
       <Checkbox v-for="name in CHECKS" :key="name" v-model="form[name]">{{ t(`plan.survey.${name}`) }}</Checkbox>
     </div>
     <ul class="survey-figures" data-testid="survey-figures" role="status">
@@ -38,7 +41,7 @@ import { useVehicle } from '../backend/vehicle'
 import { persisted } from '../settings'
 import { useAreas } from './areas'
 import { usePlan } from './state'
-import { CAMERAS } from './cameras'
+import { CAMERAS, useOwnCameras } from './cameras'
 import {
   CAMERA_FIELDS, COMMON_FIELDS, FIRST_FORM, GRID_FIELDS, SERVO_FIELDS, type SurveyField, formSetting, surveyArgs, surveyOf,
   withCamera,
@@ -47,13 +50,14 @@ import {
 const { t } = useI18n()
 const { areas, preview, survey: opened } = useAreas()
 const form = persisted(localStorage, 'flight-deck:survey', FIRST_FORM, formSetting)
-const cameras = [
+const ownCameras = useOwnCameras()
+const cameras = computed(() => [
   { value: 'own', label: t('plan.survey.own') },
   { value: 'none', label: t('plan.survey.none') },
-  ...[...CAMERAS.keys()].map(name => ({ value: name, label: name })),
-]
+  ...[...Object.keys(ownCameras.value), ...CAMERAS.keys()].map(name => ({ value: name, label: name })),
+])
 const grid = computed(() => form.value.camera === 'none')
-const CHECKS = ['takeoff', 'cross', 'setSpeed'] as const
+const CHECKS = ['takeoff', 'cross', 'spiral', 'turned', 'setSpeed'] as const
 const choices = {
   start: SURVEY_STARTS.map(value => ({ value, label: t(`plan.survey.starts.${value}`) })),
   shutter: SURVEY_SHUTTERS.map(value => ({ value, label: t(`plan.survey.shutters.${value}`) })),
@@ -66,7 +70,7 @@ const args = computed(() => surveyArgs(form.value))
 const { state: vehicle } = useVehicle()
 const { home: planned } = usePlan()
 const home = computed(() => vehicle.value.home ?? planned.value)
-const survey = computed(() => surveyOf(areas.value.polygon, form.value, home.value))
+const survey = computed(() => surveyOf(areas.value.polygon, form.value, home.value, ownCameras.value))
 const figures = computed(() => {
   const { area, distance, lines, pictures, spacing, seconds, resolution } = survey.value
 
@@ -92,7 +96,7 @@ function label(name: SurveyField): string {
  * @param name its name
  */
 function take(name: string): void {
-  form.value = withCamera(form.value, name)
+  form.value = withCamera(form.value, name, ownCameras.value)
 }
 
 /**
