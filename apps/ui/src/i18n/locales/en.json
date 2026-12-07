@@ -1916,7 +1916,8 @@
       "follow": "Follow me",
       "signing": "Signing",
       "warnings": "Warnings",
-      "simulation": "Simulation"
+      "simulation": "Simulation",
+      "sensors": "Sensors"
     }
   },
   "inspector": {
@@ -2006,5 +2007,15 @@
       "source": "The source of Flight Deck"
     },
     "licence": "Flight Deck is free software under the GNU General Public License, version 3. Parts of it follow Mission Planner, by Michael Oborne and contributors. It comes with no warranty."
+  },
+  "sensors": {
+    "ekf": "Position estimate (EKF)",
+    "vibration": "Vibration (m/s²)",
+    "clipping": "Accelerometer clipping",
+    "silent": "The vehicle does not say.",
+    "value": "{value} ({standing})",
+    "good": "good",
+    "doubtful": "doubtful",
+    "bad": "bad"
   }
 }
