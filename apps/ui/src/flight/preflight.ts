@@ -48,14 +48,14 @@ function worstEkf(s: VehicleState): number | undefined {
 }
 
 /**
- * How long ago the vehicle was heard.
+ * How long ago the vehicle was heard (the clock it is asked with may be a little behind).
  *
  * @param s its state
  * @param now the time now (ms)
  * @returns seconds, or undefined when it never was
  */
 function heardAgo(s: VehicleState, now: number): number | undefined {
-  return s.heartbeat === null ? undefined : (now - s.heartbeat.at) / 1000
+  return s.heartbeat === null ? undefined : Math.max(0, now - s.heartbeat.at) / 1000
 }
 
 /**

@@ -46,8 +46,12 @@ export interface VehicleFacts {
   has(name: string): boolean
 }
 
+/** Mission Planner's pages that are not to come: signing the firmware of a secure bootloader. */
+const LEFT_OUT = ['setup.secure']
+
 /** Every page, Setup's then Config's, in MP's order. */
 export const PAGES: readonly PageEntry[] = (FILE.views as { pages: PageEntry[] }[]).flatMap(view => view.pages)
+  .filter(page => !LEFT_OUT.includes(page.id))
 
 /** The MAV_TYPEs of each kind: copter as MP's ArduCopter firmware (every multirotor and the helicopter), heli the helicopter. */
 const KINDS: Readonly<Record<Firmware, readonly number[]>> = {

@@ -1094,7 +1094,11 @@
       "proposed": "Values that would change",
       "after": "Nothing is written yet: check the values, then press Write."
     },
-    "advancedHelp": "Mission Planner's advanced tools: the MAVLink inspector, sensors, sending the link on, follow me, signing and warnings are on the Tools screen; the FFT is in the log browser, on the Logs screen."
+    "advancedHelp": "Mission Planner's advanced tools: the MAVLink inspector, sensors, sending the link on, follow me, signing and warnings are on the Tools screen; the FFT is in the log browser, on the Logs screen.",
+    "waiting": {
+      "title": "Downloading the parameters",
+      "help": "The page is shown as soon as they are all here."
+    }
   },
   "cal": {
     "reason": {

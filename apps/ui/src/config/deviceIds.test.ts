@@ -6,6 +6,8 @@ it('decodes a device id: bus, address and sensor', () => {
   expect(deviceOf('COMPASS_DEV_ID', 0x0A0E09)).toEqual({
     param: 'COMPASS_DEV_ID', id: 0x0A0E09, busType: 'I2C', bus: 1, address: 14, device: 'IST8310',
   })
+  // A compass of a DroneCAN node: its number there, not a chip.
+  expect(deviceOf('COMPASS_DEV_ID', 97_539)).toMatchObject({ busType: 'DroneCAN', address: 125, device: '#0' })
   // The same number is another sensor in another library.
   expect(deviceOf('INS_ACC_ID', 0x2D000A).device).toBe('ICM20648')
   expect(deviceOf('BARO1_DEVID', 0xFF0007)).toMatchObject({ device: '255', busType: '7' })

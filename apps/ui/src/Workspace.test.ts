@@ -123,21 +123,17 @@ it('opens Config, downloads the parameters, and writes the fence radius from the
   expect(wrapper.find('[data-param="FENCE_RADIUS"]').attributes('data-status')).toBe('verified')
 })
 
-it('opens Setup with MP\'s tree, finds a page by searching, and says a page without parameter fields is not here', async () => {
+it('opens Setup with MP\'s tree, without the page that is left out, and finds a page by searching', async () => {
   const { wrapper } = await setupWithParams()
   await wrapper.find('[data-command-button="nav.setup"]').trigger('click')
   await flushPromises()
   const items = () => wrapper.findAll('[data-nav-item]').map(item => item.attributes('data-nav-item'))
-  expect(items().slice(0, 4)).toEqual([
-    'setup.install-firmware', 'setup.install-firmware-legacy', 'setup.secure', 'setup.mandatory-hardware',
-  ])
-  await wrapper.find('[data-testid="setup-pages"] input').setValue('secure')
-  expect(items()).toEqual(['setup.secure'])
-  await wrapper.find('[data-nav-item="setup.secure"]').trigger('click')
+  expect(items().slice(0, 3)).toEqual(['setup.install-firmware', 'setup.install-firmware-legacy', 'setup.mandatory-hardware'])
+  await wrapper.find('[data-testid="setup-pages"] input').setValue('terminal')
+  expect(items().at(-1)).toBe('setup.terminal')
+  await wrapper.find('[data-nav-item="setup.terminal"]').trigger('click')
   await flushPromises()
-  const shown = wrapper.find('[data-page="setup.secure"]')
-  expect(shown.text()).toContain('Not here yet')
-  expect(shown.text()).toContain('Secure (ConfigSecureAP)')
+  expect(wrapper.find('[data-page="setup.terminal"]').exists()).toBe(true)
 })
 
 it('offers to download the parameters before the first download and after a failed one, not while one runs', async () => {

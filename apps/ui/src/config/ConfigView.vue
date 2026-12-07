@@ -120,6 +120,9 @@ const known = computed(() => {
 
 /** What a page without a form says: not here yet, or (a parameter page) no parameters of this vehicle, or not downloaded. */
 const emptyWords = computed(() => {
+  if (params.state.value.kind === 'downloading') {
+    return { title: 'setup.waiting.title', help: 'setup.waiting.help' }
+  }
   if (!known.value) {
     return { title: 'setup.notHere.title', help: 'setup.notHere.help' }
   }

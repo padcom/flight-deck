@@ -23,6 +23,9 @@ type Names = Readonly<Record<number, string>>
 /** The kinds of bus. */
 const BUSES: Names = { 1: 'I2C', 2: 'SPI', 3: 'DroneCAN', 4: 'SITL', 5: 'MSP', 6: 'Serial' }
 
+/** The kind of bus DroneCAN is. */
+const DRONECAN = 3
+
 /** The compasses. */
 const COMPASS: Names = {
   0x01: 'HMC5883_OLD', 0x07: 'HMC5883', 0x02: 'LSM303D', 0x04: 'AK8963', 0x05: 'BMM150', 0x06: 'LSM9DS1',
@@ -78,6 +81,19 @@ function nameOf(names: Names, number: number): string {
 }
 
 /**
+ * The sensor of a device id. One on DroneCAN says only which of its node's sensors it is, not what it is.
+ *
+ * @param names the sensors of its library
+ * @param id the id
+ * @returns its name
+ */
+function sensorOf(names: Names, id: number): string {
+  const number = id >> 16 & 255
+
+  return (id & 7) === DRONECAN ? `#${number - 1}` : nameOf(names, number)
+}
+
+/**
  * Decodes a device id.
  *
  * @param param the parameter it is in
@@ -88,7 +104,7 @@ export function deviceOf(param: string, id: number): DeviceId {
   const names = LIBRARIES.find(([prefix]) => param.startsWith(prefix))?.[1] ?? {}
 
   return {
-    param, id, busType: nameOf(BUSES, id & 7), bus: id >> 3 & 31, address: id >> 8 & 255, device: nameOf(names, id >> 16 & 255),
+    param, id, busType: nameOf(BUSES, id & 7), bus: id >> 3 & 31, address: id >> 8 & 255, device: sensorOf(names, id),
   }
 }
 
