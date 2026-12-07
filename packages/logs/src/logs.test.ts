@@ -78,6 +78,11 @@ it('calculates with fields, operators and functions', async () => {
   expect(of(log, 'max(IMU.GyrX, 3) > 3').slice(2, 6)).toEqual([0, 0, 1, 1])
   expect(of(log, 'distance(POS.Lat, POS.Lng)')[1]).toBeCloseTo(111.2, 0)
   expect(of(log, 'integral(IMU.GyrX * 0 + 1)').at(-1)).toBeCloseTo(10)
+  expect(of(log, 'median(IMU.GyrX)').slice(3, 6)).toEqual([4, 4, 5])
+  expect(of(log, 'greatest(IMU.GyrX) - least(IMU.GyrX)')[0]).toBe(of(log, 'IMU.GyrX').at(-1))
+  expect(of(log, 'turnrate(wrap360(IMU.GyrX - 3)) / rate(IMU.GyrX)').slice(1, 5).map(Math.round)).toEqual([1, 1, 1, 1])
+  expect(of(log, 'bitand(IMU.GyrX, 6) + or(IMU.GyrX, 0) + 10 * and(not(IMU.GyrX), 1)').slice(0, 4)).toEqual([10, 1, 3, 3])
+  expect(of(log, 'earthX(IMU.GyrX, 0, 0, 0, 0, 0) + bodyY(0, 1, 0, 0, 0, 0)').slice(0, 3)).toEqual([1, 2, 3])
 })
 
 it.each([

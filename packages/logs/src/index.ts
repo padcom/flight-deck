@@ -7,7 +7,7 @@ export { readTlog } from './tlog'
 
 export { ExpressionError, type Node, parseExpression } from './expression'
 
-export { type Graph, evaluate, reduced } from './evaluate'
+export { type Graph, type MoreFunctions, evaluate, reduced } from './evaluate'
 
 export { type Spectrum, spectrumOf } from './spectrum'
 
@@ -20,3 +20,5 @@ export { type Shot, placesAt, shotsOf } from './shots'
 export { toCsv, toKml } from './exports'
 
 export { toMatlab } from './matlab'
+
+export * from './rotate'

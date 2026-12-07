@@ -5,6 +5,7 @@ import {
   placesAt, readDataFlash, readTlog, reduced, shotsOf, spectrumOf, textsOf, toCsv, toKml, toMatlab, trackOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
+import { FIELD_FUNCTIONS } from './earthField'
 import { DONE, refusal } from './outcomes'
 
 /** A refusal. */
@@ -135,7 +136,7 @@ export class Logs {
     }
 
     try {
-      return make(evaluate(this.open.log, parseExpression(expression)))
+      return make(evaluate(this.open.log, parseExpression(expression), FIELD_FUNCTIONS))
     } catch (error) {
       if (error instanceof ExpressionError) {
         return refusal(`logs.reason.${error.code}`, { at: error.at }) as Refused

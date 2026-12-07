@@ -75,8 +75,7 @@ Maps:
 
 ## Logs
 
-- (M) The ready-made graphs that need functions Flight Deck has not (87 ways of drawing one: the expected magnetic field, distance home)
-- (M) Spectrogram; FFT options; compass fit from a log; ArduPilot's own log analysis; more functions in expressions
+- (M) Spectrogram; FFT options; compass fit from a log; ArduPilot's own log analysis
 - (M) Parameters and waypoints out of a log; log map with several tracks and clicking; field descriptions; library of logs; graph axes
 - (M) Anonymizing a log
 - (L) Text `.log` files; GPX; whole tlog to CSV or text; several files; files inside logs; sorting, splitting; DashWare; one table of all

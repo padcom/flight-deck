@@ -1,6 +1,7 @@
 // Calculates an expression over a log: a value for each message of the first field's table, the other tables' values being the
 // last before it. And fewer points of a graph, for drawing.
 import { ExpressionError, type Node } from './expression'
+import { type Triple, compassYaw, toBody, toEarth } from './rotate'
 import { type Column, type Log, type LogTable, columnOf } from './table'
 
 /** A graph: values over time. */
@@ -10,6 +11,9 @@ export interface Graph {
   /** The values. */
   values: Float64Array
 }
+
+/** Functions of numbers that are given to the expressions besides their own: how many arguments each takes, and it. */
+export type MoreFunctions = Readonly<Record<string, readonly [count: number, run: (...args: number[]) => number]>>
 
 /** A function of numbers. */
 type Plain = (...args: number[]) => number
@@ -21,6 +25,30 @@ const degrees = 180 / Math.PI
 
 /** The metres of a degree of latitude. */
 const DEGREE_M = 111_195
+
+/**
+ * A function of a vector and an attitude, along an axis.
+ *
+ * @param turn turns the vector
+ * @param axis the axis
+ * @returns the function, of six numbers
+ */
+function turned(turn: typeof toBody, axis: 0 | 1 | 2): [number, Plain] {
+  return [6, (...args) => turn(args.slice(0, 3) as Triple, args.slice(3) as Triple)[axis]]
+}
+
+/**
+ * The distance of two places.
+ *
+ * @param lat1 the latitude of the one
+ * @param lon1 its longitude
+ * @param lat2 the latitude of the other
+ * @param lon2 its longitude
+ * @returns metres
+ */
+function between(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  return Math.hypot(lat2 - lat1, (lon2 - lon1) * Math.cos(lat1 / degrees)) * DEGREE_M
+}
 
 /** The functions of numbers, and how many each takes (0: one or more). */
 const PLAIN: Readonly<Record<string, [count: number, run: Plain]>> = {
@@ -62,6 +90,21 @@ const PLAIN: Readonly<Record<string, [count: number, run: Plain]>> = {
   'wrap360': [1, a => (a! % 360 + 360) % 360],
   'if': [3, (condition, yes, no) => (condition === 0 ? no! : yes!)],
   'bit': [2, (a, n) => Math.floor(a! / 2 ** n!) % 2],
+  'pow': [2, (a, b) => a! ** b!],
+  'trunc': [1, Math.trunc],
+  'bitand': [2, (a, b) => Number(BigInt.asUintN(32, BigInt(Math.trunc(a!) || 0)) & BigInt(Math.trunc(b!) || 0))],
+  'and': [2, (a, b) => Number(a !== 0 && b !== 0)],
+  'or': [2, (a, b) => Number(a !== 0 || b !== 0)],
+  'not': [1, a => Number(a === 0)],
+  'nan': [1, a => Number(Number.isNaN(a))],
+  'between': [4, between as Plain],
+  'bodyX': turned(toBody, 0),
+  'bodyY': turned(toBody, 1),
+  'bodyZ': turned(toBody, 2),
+  'earthX': turned(toEarth, 0),
+  'earthY': turned(toEarth, 1),
+  'earthZ': turned(toEarth, 2),
+  'compassYaw': [5, (...args) => compassYaw(args.slice(0, 3) as Triple, args[3]!, args[4]!)],
   'kmh': [1, a => a! * 3.6],
   'knots': [1, a => a! * 3600 / 1852],
   'feet': [1, a => a! / 0.3048],
@@ -111,6 +154,16 @@ function smoothed(values: Float64Array, share: number): Float64Array {
   })
 }
 
+/**
+ * The middle of values.
+ *
+ * @param values the values, put in order
+ * @returns it
+ */
+function medianOf(values: Float64Array): number {
+  return values.sort()[values.length >> 1]!
+}
+
 /** The functions of whole series, and how many arguments each takes. */
 const WHOLE: Readonly<Record<string, [count: number, run: Whole]>> = {
   delta: [1, ([a]) => changes(a!)],
@@ -126,10 +179,22 @@ const WHOLE: Readonly<Record<string, [count: number, run: Whole]>> = {
   }],
   smooth: [2, ([a, share]) => smoothed(a!, Math.min(1, Math.max(0, share![0] ?? 1)))],
   average: [1, ([a]) => a!.map(() => a!.reduce((sum, value) => sum + value, 0) / a!.length)],
-  // the distance (m) of a latitude and a longitude from the first
-  distance: [2, ([lat, lon]) => lat!.map((value, i) => Math.hypot(
-    value - lat![0]!, (lon![i]! - lon![0]!) * Math.cos(value / degrees),
-  ) * DEGREE_M)],
+  // the distance (m) of a latitude and a longitude from the first that is a place
+  distance: [2, ([lat, lon]) => {
+    const first = lat!.findIndex((value, i) => value !== 0 && lon![i] !== 0 && value + lon![i]! > -Infinity)
+
+    return lat!.map((value, i) => (i < first ? Number.NaN : between(lat![first]!, lon![first]!, value, lon![i]!)))
+  }],
+  // how fast an angle changes (degrees a second), also past north
+  turnrate: [1, ([a], time) => {
+    const steps = changes(time)
+
+    return changes(a!).map((turn, i) => (steps[i]! > 0 ? ((turn + 540) % 360 - 180) / steps[i]! : 0))
+  }],
+  // the middle of nine values in a row: without the spikes
+  median: [1, ([a]) => a!.map((_, i) => medianOf(a!.slice(Math.max(0, i - 4), i + 5)))],
+  least: [1, ([a]) => a!.map(() => a!.reduce((low, value) => (value < low ? value : low), Infinity))],
+  greatest: [1, ([a]) => a!.map(() => a!.reduce((high, value) => (value > high ? value : high), -Infinity))],
   time: [0, (_, time) => time.slice()],
 }
 
@@ -143,11 +208,18 @@ function eachOf(run: Plain): Whole {
   return (args, time) => time.map((_, i) => run(...args.map(arg => arg[i]!)))
 }
 
-/** All the functions, as functions of whole series. */
-const WHOLES: typeof WHOLE = {
-  ...WHOLE,
-  ...Object.fromEntries(Object.entries(PLAIN).map(([name, [count, run]]) => [name, [count, eachOf(run)]] as const)),
+/**
+ * Functions of numbers, as functions of whole series.
+ *
+ * @param functions the functions
+ * @returns them
+ */
+function wholesOf(functions: MoreFunctions): typeof WHOLE {
+  return Object.fromEntries(Object.entries(functions).map(([name, [count, run]]) => [name, [count, eachOf(run)]] as const))
 }
+
+/** All the functions, as functions of whole series. */
+const WHOLES: typeof WHOLE = { ...WHOLE, ...wholesOf(PLAIN) }
 
 /**
  * The field an expression mentions first.
@@ -231,8 +303,11 @@ class Calculator {
    *
    * @param log the log
    * @param base the table
+   * @param functions the functions
    */
-  constructor(private readonly log: Pick<Log, 'tables'>, private readonly base: LogTable) {}
+  constructor(
+    private readonly log: Pick<Log, 'tables'>, private readonly base: LogTable, private readonly functions: typeof WHOLE,
+  ) {}
 
   /**
    * The values of an expression.
@@ -267,7 +342,7 @@ class Calculator {
    * @returns a value for each time
    */
   private call(node: Extract<Node, { kind: 'call' }>): Float64Array {
-    const of = own(WHOLES, node.name)
+    const of = own(this.functions, node.name)
     if (of === undefined || !fits(node, of[0])) {
       throw new ExpressionError('function', node.name)
     }
@@ -281,16 +356,17 @@ class Calculator {
  *
  * @param log the log
  * @param node the expression
+ * @param more functions besides its own
  * @returns the graph; throws an ExpressionError when the log has not what it needs
  */
-export function evaluate(log: Pick<Log, 'tables'>, node: Node): Graph {
+export function evaluate(log: Pick<Log, 'tables'>, node: Node, more: MoreFunctions = {}): Graph {
   const first = firstField(node)
   if (first === null) {
     throw new ExpressionError('noField', '')
   }
   const { table } = found(log, first)
 
-  return { time: table.time, values: new Calculator(log, table).values(node) }
+  return { time: table.time, values: new Calculator(log, table, { ...WHOLES, ...wholesOf(more) }).values(node) }
 }
 
 /**
