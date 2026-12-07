@@ -13,10 +13,13 @@ export interface Shot {
   attitude: { roll: number, pitch: number, yaw: number } | null
 }
 
+/** The columns of a place in ArduPilot's logs, and what each is multiplied by. */
+const GPS: [columns: string[], factors: number[]] = [['Lat', 'Lng', 'Alt'], [1, 1, 1]]
+
 /** Where a vehicle's place is said, the best first: the table, its columns, and what each is multiplied by. */
-const PLACES: readonly [table: string, columns: string[], factors: number[]][] = [
-  ['POS', ['Lat', 'Lng', 'Alt'], [1, 1, 1]],
-  ['GPS', ['Lat', 'Lng', 'Alt'], [1, 1, 1]],
+const PLACES: readonly (readonly [table: string, columns: string[], factors: number[]])[] = [
+  ['POS', ...GPS],
+  ['GPS', ...GPS],
   ['GLOBAL_POSITION_INT', ['lat', 'lon', 'alt'], [1e-7, 1e-7, 1e-3]],
 ]
 
@@ -100,10 +103,12 @@ export function shotsOf(log: Log, table: string): (Shot | null)[] {
  *
  * @param log the log
  * @param times the times (s from the log's beginning)
+ * @param by the table that says where it was (none: the best there is)
  * @returns a place for each time: null when that is not known
  */
-export function placesAt(log: Log, times: readonly number[]): (Shot | null)[] {
-  const [name, names, factors] = PLACES.find(one => valuesOf(log, one[0], one[1]) !== null) ?? PLACES[0]!
+export function placesAt(log: Log, times: readonly number[], by?: string): (Shot | null)[] {
+  const all = by === undefined ? PLACES : [[by, ...GPS] as const]
+  const [name, names, factors] = all.find(one => valuesOf(log, one[0], one[1]) !== null) ?? PLACES[0]!
   const found = valuesOf(log, name, names)
   if (found === null) {
     return times.map(() => null)
@@ -121,4 +126,21 @@ export function placesAt(log: Log, times: readonly number[]): (Shot | null)[] {
 
     return between(placeAt(found.values, factors, next - 1), placeAt(found.values, factors, next), part)
   })
+}
+
+/**
+ * Where pictures were taken, by when the camera's messages were noted.
+ *
+ * @param log the log
+ * @param table the camera's table
+ * @param delay how long after its message a picture was taken (s)
+ * @param by the table that says where the vehicle was (none: the best there is)
+ * @returns where each was taken (null: not known)
+ */
+export function shotsAfter(log: Log, table: string, delay: number, by?: string): (Shot | null)[] {
+  const said = shotsOf(log, table)
+  const times = log.tables.get(table)?.time ?? []
+
+  return placesAt(log, Array.from(times, time => time + delay), by)
+    .map((place, i) => place && { ...place, attitude: said[i]?.attitude ?? null })
 }

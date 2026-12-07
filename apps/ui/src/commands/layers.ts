@@ -2,6 +2,7 @@
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { ArgChoices } from '@flight-deck/ui-commands'
 import { type Check, type FlightContext, report } from './context'
+import { webShapes } from '../map/webLayers'
 import { shapesOfFile } from './shapeFiles'
 
 /** The group of the commands. */
@@ -69,6 +70,22 @@ function remove(ctx: FlightContext, index: number): void {
 }
 
 /**
+ * Shows a file of the web, which is read again and again.
+ *
+ * @param ctx the context
+ * @param address where it is
+ */
+async function addWeb(ctx: FlightContext, address: string): Promise<void> {
+  const shapes = /^https?:\/\//u.test(address) ? await webShapes(ctx.tools.ground.file, address) : []
+  if (shapes.length === 0) {
+    report(ctx, { ok: false, reasonKey: 'plan.reason.noWebFile' })
+  } else {
+    ctx.layers.value = [...ctx.layers.value, { name: address, address, noFly: false, shapes }]
+    ctx.tools.ground.show(shapes.flatMap(({ points }) => points))
+  }
+}
+
+/**
  * The commands.
  *
  * @returns them, and those to be registered as pairs
@@ -81,6 +98,10 @@ export function layerCommands(): { commands: Command<FlightContext>[], pairs: Co
       { id: 'layer.picture', labelKey: 'cmd.layer.picture', groupKey: GROUP, isEnabled: () => ENABLED, run: addPicture },
     ],
     pairs: [{
+      id: 'layer.web', labelKey: 'cmd.layer.web', groupKey: GROUP, isEnabled: () => ENABLED,
+      args: { address: { type: 'string', labelKey: 'cmd.layer.address' } },
+      run: (ctx, args) => addWeb(ctx, String(args.address).trim()),
+    }, {
       id: 'layer.remove', labelKey: 'cmd.layer.remove', groupKey: GROUP,
       isEnabled: some,
       args: { layer: { type: 'string', labelKey: 'cmd.layer.arg' } },

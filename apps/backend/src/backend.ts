@@ -27,6 +27,7 @@ import { CompassMot } from './compassMot'
 import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { Airports } from './airports'
+import { cardFiles, fileOf } from './webFiles'
 import { KmlServer } from './kmlServer'
 import { askNetwork } from './mdns'
 import { Ble } from './ble'
@@ -710,7 +711,7 @@ function compassMotOf(link: VehicleLink, events: { server: Server<Requests, Even
 
 /** The handlers of the maps. */
 type MapHandlers = Pick<
-  VehicleHandlers, 'params.frames' | 'params.frame' | `map.${string}` & keyof VehicleHandlers | 'terrain.heights'
+  VehicleHandlers, 'params.frames' | 'params.frame' | `${'map' | 'terrain'}.${string}` & keyof VehicleHandlers
 >
 
 /**
@@ -735,6 +736,8 @@ function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string):
     'map.find': ({ name }) => services.find(name),
     'map.picture': ({ data }) => groundPicture(data),
     'map.layers': ({ url }) => services.layers(url),
+    'map.file': ({ url }) => fileOf(url, options),
+    'terrain.card': ({ squares, fine }) => cardFiles(squares, fine, options),
     'map.airports': box => airports.within(box),
     'map.empty': () => tiles.empty(),
     'map.tile': ({ url, offline }) => tiles.tile(url, offline),
@@ -791,6 +794,7 @@ function recording(
 interface SetupParts extends Pick<ReturnType<typeof recording>, 'plain' | 'configure'> {
   link: VehicleLink
   firmware: Firmware
+  missions: Missions
   ports: BackendParts['listPorts']
   terrain: Terrain
 }
@@ -814,6 +818,7 @@ function setupHandlers(parts: SetupParts): Pick<VehicleHandlers, 'link.settings'
       parts.configure(settings)
       parts.terrain.use(settings.elevationFolder)
       kml.use(settings.kmlServer === true)
+      parts.missions.fast = settings.fastMission === true
       network = settings.readOnly ? () => Promise.resolve([]) : askNetwork
 
       return null
@@ -850,7 +855,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const maps = mapHandlers(link, parts, userAgent)
   const handlers = {
     ...firmwareHandlers(firmware, link),
-    ...setupHandlers({ link, firmware, plain, configure, ports: parts.listPorts, terrain: maps.terrain }),
+    ...setupHandlers({ link, firmware, missions, plain, configure, ports: parts.listPorts, terrain: maps.terrain }),
     ...vehicleHandlers(link, source, parts.listPorts),
     ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
     ...missionHandlers(missions), ...recorded, ...maps.handlers,

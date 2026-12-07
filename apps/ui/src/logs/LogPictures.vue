@@ -21,13 +21,18 @@
       <label v-for="name in ENDS" :key="name" class="field">
         <span>{{ t(`pictures.${name}`) }}</span>
         <NumberInput
-          :model-value="form[name]" @update:model-value="value => edit({ [name]: Math.max(0, Math.trunc(value ?? 0)) })"
+          :model-value="form[name]" @update:model-value="value => edit({ [name]: numberFor(name, value ?? 0) })"
         />
       </label>
     </template>
+    <label v-if="gps.length > 1" class="field">
+      <span>{{ t('pictures.gps') }}</span>
+      <Select :model-value="form.gps" :options="sources" @update:model-value="of => edit({ gps: String(of) })" />
+    </label>
     <div class="actions">
       <CommandButton command="pictures.find" icon-position="none" />
       <CommandButton command="pictures.save" icon-position="none" />
+      <CommandButton command="pictures.show" icon-position="none" />
       <span v-if="saving !== null" role="status">{{ t('pictures.savingNow', { done: saving, count: pictures.length }) }}</span>
     </div>
     <table v-if="places !== null" data-testid="pictures">
@@ -56,10 +61,10 @@ import { useI18n } from 'vue-i18n'
 import { useTools } from '../backend/tools'
 
 const HEADS = ['name', 'lat', 'lon', 'alt'] as const
-const ENDS = ['skip', 'drop'] as const
+const ENDS = ['skip', 'drop', 'delay'] as const
 const { t } = useI18n()
 const { logs: { log }, pictures: store } = useTools()
-const { pictures, form, ways, way, places, saving, edit } = store
+const { pictures, form, ways, gps, way, places, saving, edit } = store
 const options = computed(() => ways.value.map(value => ({
   value, label: value === 'time' ? t('pictures.byTime') : t('pictures.byCamera', { table: value }),
 })))
@@ -72,6 +77,19 @@ const options = computed(() => ways.value.map(value => ({
  */
 function textOf(seconds: number): string {
   return Number.isFinite(seconds) ? new Date(seconds * 1000).toISOString().slice(0, 19).replace('T', ' ') : '—'
+}
+
+const sources = computed(() => ['', ...gps.value].map(value => ({ value, label: value || t('pictures.gpsBest') })))
+
+/**
+ * A number of the form.
+ *
+ * @param name which
+ * @param value what was typed
+ * @returns a whole number, not below 0 but for the delay
+ */
+function numberFor(name: typeof ENDS[number], value: number): number {
+  return Math.trunc(name === 'delay' ? value : Math.max(0, value))
 }
 
 const times = computed(() => {

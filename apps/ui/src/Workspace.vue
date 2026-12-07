@@ -61,6 +61,7 @@ import { linkKey, linkParams } from './flight/model'
 import { provideDock } from './flight/dock'
 import { providePreflight } from './flight/preflightList'
 import { providePressed } from './flight/pressed'
+import { followWebLayers } from './map/webLayers'
 import { provideLayers } from './map/layers'
 import { provideOwnCameras } from './plan/cameras'
 import { providePoints } from './flight/points'
@@ -117,6 +118,7 @@ const pressed = providePressed()
 const cleared = provideCleared()
 const points = providePoints(localStorage)
 const layers = provideLayers(localStorage)
+followWebLayers(layers, tools.ground.file)
 const cameras = provideOwnCameras(localStorage)
 const preflight = providePreflight(
   localStorage,

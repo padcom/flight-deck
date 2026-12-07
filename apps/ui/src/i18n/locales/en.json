@@ -885,7 +885,9 @@
       "trim": "Turn the antenna tracker's centre",
       "trimButton": "Turn",
       "axisArg": "Axis",
-      "degreesArg": "Degrees"
+      "degreesArg": "Degrees",
+      "here": "The antenna tracker is here",
+      "home": "The antenna tracker is at home"
     },
     "esp": {
       "load": "Read the WiFi bridge's settings",
@@ -1302,7 +1304,9 @@
       "find": "Find where the pictures were taken",
       "findButton": "Find the places",
       "save": "Save the pictures with their places",
-      "saveButton": "Save copies…"
+      "saveButton": "Save copies…",
+      "show": "Show where the pictures were taken on the map",
+      "showButton": "Show on the map"
     },
     "updates": {
       "check": "Look for a newer version of Flight Deck",
@@ -1330,7 +1334,9 @@
       "noFly": "Show no-fly zones of a file",
       "remove": "Take a layer off the map",
       "arg": "Layer",
-      "picture": "Show a picture of the ground (GeoTIFF)"
+      "picture": "Show a picture of the ground (GeoTIFF)",
+      "web": "Show a file of the web on the map (KML, KMZ)…",
+      "address": "Address"
     },
     "compass": {
       "place": "Move a compass",
@@ -1382,6 +1388,9 @@
       "remove": "Remove a camera",
       "name": "Name",
       "pixels": "Pixels across a picture"
+    },
+    "terrain": {
+      "card": "Save terrain files for the vehicle's card"
     }
   },
   "params": {
@@ -1740,7 +1749,8 @@
       "noHome": "Home is not known.",
       "noPicture": "That file is not a GeoTIFF that can be shown: in degrees, UTM or web Mercator, not packed as JPEG.",
       "nothingLeft": "That would leave nothing of the polygon.",
-      "noCameras": "There is no camera of your own."
+      "noCameras": "There is no camera of your own.",
+      "noWebFile": "There is no KML or KMZ file with shapes at that address."
     },
     "table": {
       "label": "The waypoints",
@@ -2154,7 +2164,8 @@
       "files": "More files",
       "layers": "Layers of the map"
     },
-    "spline": "Put splines on the map"
+    "spline": "Put splines on the map",
+    "terrainSaved": "{count} files saved. They belong in the folder APM/TERRAIN of the card."
   },
   "mission": {
     "busy": "A mission is being read or written.",
@@ -2473,7 +2484,8 @@
       "off": "It is not following.",
       "setup": "Check the numbers: the pulses must stay between 500 and 2500 µs, the range between 1 and 360°, and the speed and acceleration between 0 and 255."
     },
-    "trimNow": "{axis}: the centre points at {trim}°"
+    "trimNow": "{axis}: the centre points at {trim}°",
+    "place": "It stands at {lat}, {lon}."
   },
   "esp": {
     "help": "The settings of an ESP8266 WiFi bridge (mavesp8266) on the vehicle.",
@@ -2807,7 +2819,8 @@
     "height": "Heights",
     "sameUnit": "As distances",
     "rawLog": "Keep what comes as it comes, too (.rlog)",
-    "kmlServer": "Tell Google Earth where the vehicle is (http://127.0.0.1:56781/network.kml)"
+    "kmlServer": "Tell Google Earth where the vehicle is (http://127.0.0.1:56781/network.kml)",
+    "fastMission": "Write missions as a file (faster, MAVLink FTP)"
   },
   "action": {
     "reason": {
@@ -3375,7 +3388,11 @@
       "notFound": "Find the places first.",
       "saving": "The pictures are being saved.",
       "count": "The log has {shots} pictures, but {pictures} are chosen: they can’t be told apart. Leave out messages at the beginning or the end, or choose other pictures."
-    }
+    },
+    "delay": "Shutter's delay after the message (ms)",
+    "gps": "Where the vehicle was, by",
+    "gpsBest": "The best there is",
+    "layer": "Pictures"
   },
   "updates": {
     "label": "Updates",

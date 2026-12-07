@@ -2,8 +2,11 @@
 // put in front of what is written (the vehicle keeps its own in its place).
 import type { ControlOutcome, MissionItem, MissionKind, MissionProgress, MissionReadOutcome } from '@flight-deck/contract'
 import { MavCmd, MavLinkError, MavMissionType } from '@flight-deck/mavlink'
-import { MissionClient, MissionEntry, type MissionOptions, missionResultName } from '@flight-deck/vehicle'
+import {
+  FtpClient, FtpError, MissionClient, MissionEntry, type MissionOptions, missionResultName, putFile,
+} from '@flight-deck/vehicle'
 import type { VehicleLink } from './link'
+import { missionFile, missionPath } from './missionFile'
 import { DONE } from './outcomes'
 
 /** The commands whose place the vehicle keeps to the digit (ArduPilot's AP_Mission::stored_in_location, of those that fly). */
@@ -153,8 +156,35 @@ async function attempt<T>(work: () => Promise<T>): Promise<T | Refusal> {
   }
 }
 
+/** How items are written. */
+interface Putting {
+  /** Of what they are. */
+  kind: MissionKind
+  /** Whose. */
+  system: number | undefined
+  /** Finds the first that is wrong. */
+  check: () => Promise<number>
+}
+
+/**
+ * Lets a vehicle's refusal of a file pass.
+ *
+ * @param error what came of it
+ * @returns false
+ */
+function refusable(error: unknown): false {
+  if (!(error instanceof FtpError)) {
+    throw error
+  }
+
+  return false
+}
+
 /** The missions of the link's vehicles. */
 export class Missions {
+  /** Whether items are tried as a file first. */
+  fast = false
+
   /** The vehicles with a transfer under way, and what stops it. */
   private readonly busy = new Map<number, AbortController>()
 
@@ -202,13 +232,59 @@ export class Missions {
     const entries = [home].slice(0, firstOf(kind)).concat(items.map(entryOf))
 
     return this.alone<ControlOutcome>(system, async transfer => {
-      await transfer('write').upload(entries, TYPES[kind])
-      const wrong = firstWrong(entries, await transfer('verify').download(TYPES[kind]), firstOf(kind))
+      const check = async (): Promise<number> => (
+        firstWrong(entries, await transfer('verify').download(TYPES[kind]), firstOf(kind))
+      )
+      const wrong = await this.put(transfer('write'), entries, { kind, system, check })
 
       return wrong < 0
         ? DONE
         : { ok: false, reasonKey: 'mission.differs', reasonParams: { number: wrong + 1 - firstOf(kind) } }
     })
+  }
+
+  /**
+   * Writes items, as a file first if they are to be, and reads them back.
+   *
+   * @param client writes them
+   * @param entries the items
+   * @param how how, and what finds the first that is wrong
+   * @returns the first that is wrong (-1: none)
+   */
+  private async put(client: MissionClient, entries: MissionEntry[], how: Putting): Promise<number> {
+    if (this.fast && await this.asFile(client, entries, how) && await how.check() < 0) {
+      return -1
+    }
+    await client.upload(entries, TYPES[how.kind])
+
+    return how.check()
+  }
+
+  /**
+   * Writes items as a file.
+   *
+   * @param client what is told how far it is
+   * @param entries the items
+   * @param how of what they are, and whose
+   * @returns false when the vehicle can't take them so
+   */
+  private async asFile(client: MissionClient, entries: MissionEntry[], how: Putting): Promise<boolean> {
+    const { conn, target } = this.link.connection(how.system)!
+    const data = missionFile(entries, how.kind)
+    const tell = (bytes: number): void => client.progress(Math.floor(bytes / data.length * entries.length), entries.length)
+    const ftp = new FtpClient(conn, target, { signal: this.busy.get(target.system)!.signal, seq: Date.now() % 65_536 })
+    try {
+      await putFile(ftp, missionPath(how.kind), data, tell)
+
+      return true
+    } catch (error) {
+      // (one that was stopped is not begun again)
+      if (this.busy.get(target.system)!.signal.aborted) {
+        throw error
+      }
+
+      return refusable(error)
+    }
   }
 
   /**

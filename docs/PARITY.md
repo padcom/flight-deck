@@ -24,12 +24,7 @@ Map:
 
 ## Flight Planner
 
-Editing:
-- (L) Fast write, write by MAVFTP, tracker home
-
-Files and terrain:
-- (L) network KML, SRTM3, terrain files for the card
-- (L) Geotagging: shutter delay, the pictures on the map, KML, the second GPS
+- (L) SRTM3 (the finer SRTM1 is used)
 
 ## Setup and Config
 

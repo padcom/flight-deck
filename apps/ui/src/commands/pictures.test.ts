@@ -26,8 +26,8 @@ it('saves copies of the pictures once there are as many places, in the order of 
   pictures.edit({ skip: 1 })
   await registry.invoke('pictures.find')
   await registry.invoke('pictures.save')
-  expect(ctx.saved.map(one => one.name)).toEqual(['p9.jpg', 'p11.jpg', 'pictures.csv'])
-  expect(ctx.saved.at(-1)!.text).toContain('"p11.jpg",3.00000000,2.00000000,3.000,,,\n')
+  expect(ctx.saved.map(one => one.name)).toEqual(['p9.jpg', 'p11.jpg', 'pictures.csv', 'pictures.kml'])
+  expect(ctx.saved.at(-2)!.text).toContain('"p11.jpg",3.00000000,2.00000000,3.000,,,\n')
   // another log
   ctx.tools.logs.log.value = { ...LOG }
   expect(pictures.places.value).toBeNull()

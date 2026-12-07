@@ -197,15 +197,26 @@ export class Tracker {
   }
 
   /**
+   * Where the tracker stands, and the vehicle is.
+   *
+   * @returns both, as far as they are known
+   */
+  private seen(): { from: Place | null, position: VehicleState['position'] } {
+    const { home, position } = this.vehicle()
+
+    return { from: this.run?.setup.place ?? home, position }
+  }
+
+  /**
    * Turns the tracker to the vehicle, once home and the vehicle's place are known.
    *
    * @param stream the port
    */
   private async turn(stream: ByteStream): Promise<void> {
-    const { home, position } = this.vehicle()
+    const { from, position } = this.seen()
 
-    if (home !== null && position !== null) {
-      const to = directionOf(home, position)
+    if (from !== null && position !== null) {
+      const to = directionOf(from, position)
       this.set(to)
       await this.write(stream, this.run === null ? new Uint8Array(0) : trackerBytes(this.run.setup, to))
     }

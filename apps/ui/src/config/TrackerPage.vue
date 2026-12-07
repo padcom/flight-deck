@@ -1,6 +1,9 @@
 <template>
   <ToolPage :title="title" screen="TrackerUI">
     <p class="note">{{ t('tracker.help') }}</p>
+    <p v-if="setup.place" class="note">
+      {{ t('tracker.place', { lat: setup.place.lat.toFixed(6), lon: setup.place.lon.toFixed(6) }) }}
+    </p>
     <label class="field">
       <span>{{ t('tracker.kind') }}</span>
       <Select
@@ -28,6 +31,7 @@
     <div class="actions">
       <CommandButton command="tracker.start" look="primary" icon-position="none" />
       <CommandButton command="tracker.stop" icon-position="none" />
+      <CommandButton v-if="setup.place" command="tracker.home" icon-position="none" />
     </div>
     <div v-for="axis in state.on ? AXES : []" :key="axis" class="actions" :data-trim="axis">
       <span>{{ t('tracker.trimNow', { axis: t(`tracker.${axis}`), trim: setup[axis].trim }) }}</span>

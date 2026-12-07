@@ -1,10 +1,10 @@
 // The log browser's log: read into tables here, so that the UI gets only what it draws.
 import type {
-  ControlOutcome, FtpData, LogGraph, LogOpened, LogPlace, LogSpectrogram, LogSpectrum, OpenLog,
+  ControlOutcome, FtpData, LogGraph, LogOpened, LogPlace, LogSpectrogram, LogSpectrum, OpenLog, Requests,
 } from '@flight-deck/contract'
 import {
   ExpressionError, anonymous, compassFits, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf,
-  parseExpression, placesAt, readDataFlash, readTlog, reduced, shotsOf, spectrogramOf, spectrumOf, textsOf,
+  parseExpression, placesAt, readDataFlash, readTlog, reduced, shotsAfter, shotsOf, spectrogramOf, spectrumOf, textsOf,
   toCsv, toKml, toMatlab, toWaypoints, trackOf, tracksOf, typeOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
@@ -245,17 +245,30 @@ export class Logs {
   }
 
   /**
+   * Where the camera's pictures were taken.
+   *
+   * @param log the log
+   * @param of the camera's table, its delay, and what says where the vehicle was
+   * @returns where each was taken
+   */
+  private shots(log: Log, of: Extract<Requests['log.places']['params'], { table: string }>): (LogPlace | null)[] {
+    const { table, delay = 0, by } = of
+
+    return delay === 0 && by === undefined ? shotsOf(log, table) : shotsAfter(log, table, delay, by)
+  }
+
+  /**
    * Where pictures were taken.
    *
    * @param of the camera's table, or times (s)
    * @returns the places
    */
-  places(of: { table: string } | { times: readonly number[] }): (LogPlace | null)[] {
+  places(of: Requests['log.places']['params']): (LogPlace | null)[] {
     if (this.open === null) {
       return []
     }
 
-    return 'table' in of ? shotsOf(this.open.log, of.table) : placesAt(this.open.log, of.times)
+    return 'table' in of ? this.shots(this.open.log, of) : placesAt(this.open.log, of.times, of.by)
   }
 
   /**

@@ -25,6 +25,10 @@ export interface PictureForm {
   drop: number
   /** What is added to the camera's clock (s). */
   offset: number
+  /** How long after the camera's message a picture was taken (ms). */
+  delay: number
+  /** The table that says where the vehicle was ('' for the best there is). */
+  gps: string
 }
 
 /** The pictures. */
@@ -35,6 +39,8 @@ export interface PictureStore {
   form: ShallowRef<PictureForm>
   /** The ways there are with the log that is open. */
   ways: ComputedRef<string[]>
+  /** The tables that say where the vehicle was. */
+  gps: ComputedRef<string[]>
   /** The one that is used. */
   way: ComputedRef<string>
   /** Where each picture was taken (null: not known), or null until that was found. */
@@ -94,11 +100,13 @@ function finder(
   client: ToolClient, store: Pick<PictureStore, 'pictures' | 'form' | 'way' | 'places'>, log: ShallowRef<OpenLog | null>,
 ): PictureStore['find'] {
   const { pictures, form, way, places } = store
+  const placed = (): { by?: string } => (form.value.gps === '' ? {} : { by: form.value.gps })
   const byTime = (): Promise<(LogPlace | null)[]> => client.request('log.places', {
+    ...placed(),
     times: pictures.value.map(({ taken }) => (taken === null ? NEVER : taken + form.value.offset - log.value!.beginsAt!)),
   })
   const byCamera = async (): Promise<(LogPlace | null)[]> => {
-    const all = await client.request('log.places', { table: way.value })
+    const all = await client.request('log.places', { ...placed(), table: way.value, delay: form.value.delay / 1000 })
 
     return all.slice(form.value.skip, Math.max(form.value.skip, all.length - form.value.drop))
   }
@@ -126,9 +134,11 @@ function finder(
  */
 export function createPictureStore(client: ToolClient, log: ShallowRef<OpenLog | null>): PictureStore {
   const pictures = shallowRef<readonly Picture[]>([])
-  const form = shallowRef<PictureForm>({ by: '', skip: 0, drop: 0, offset: 0 })
+  const form = shallowRef<PictureForm>({ by: '', skip: 0, drop: 0, offset: 0, delay: 0, gps: '' })
   const found = shallowRef<{ log: OpenLog | null, places: readonly (LogPlace | null)[] } | null>(null)
   const ways = computed(() => waysOf(log.value))
+  const gps = computed(() => (log.value?.tables ?? []).map(({ name }) => name)
+    .filter(name => /^(?:POS|GPS2?)(?:\[\d\])?$/u.test(name)))
   const way = computed(() => ways.value.find(one => one === form.value.by) ?? ways.value[0] ?? '')
   // Places by another log are none.
   const places = computed({
@@ -139,7 +149,7 @@ export function createPictureStore(client: ToolClient, log: ShallowRef<OpenLog |
   })
 
   return {
-    pictures, form, ways, way, places, saving: shallowRef(null),
+    pictures, form, ways, gps, way, places, saving: shallowRef(null),
     choose: async files => {
       const all = await Promise.all(files.map(pictureOf))
       pictures.value = all.sort((a, b) => byName.compare(a.file.name, b.file.name))

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 46
+export const CONTRACT_VERSION = 47
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -254,6 +254,8 @@ export interface TrackerSetup extends ToolPort {
   pan: TrackerAxis
   /** How it tilts. */
   tilt: TrackerAxis
+  /** Where it stands (none: at home). */
+  place?: { lat: number, lon: number }
 }
 
 /** The antenna tracker: whether it follows the vehicle, and where it points (°). */
@@ -1214,6 +1216,8 @@ export interface LinkSettings {
   rawLog?: boolean
   /** Whether the vehicle is told of to Google Earth (a server for this computer alone). */
   kmlServer?: boolean
+  /** Whether missions are written as files. */
+  fastMission?: boolean
 }
 
 /** A place that was looked up. */
@@ -1395,7 +1399,10 @@ export interface Requests {
   /** Rows of a table of the log, as texts (the time first). */
   'log.rows': { params: { table: string, from: number, count: number }, result: string[][] }
   /** Where pictures were taken: those a camera's table (CAM, TRIG) notes, or where the vehicle was at times (null: unknown). */
-  'log.places': { params: { table: string } | { times: readonly number[] }, result: (LogPlace | null)[] }
+  'log.places': {
+    params: { table: string, delay?: number, by?: string } | { times: readonly number[], by?: string }
+    result: (LogPlace | null)[]
+  }
   /** What the fields of the open log mean, as ArduPilot's server says; empty when that cannot be known. */
   'log.describe': { params: undefined, result: LogWords }
   /** A log without where it was flown. */
@@ -1455,6 +1462,13 @@ export interface Requests {
   /** The maps of a WMS or WMTS server. */
   'map.layers': { params: { url: string }, result: ServiceLayer[] }
   /** How high the ground is at places (m above the sea; null: not known). */
+  /** ArduPilot's files of the ground's heights, for the card of a vehicle: squares of a degree; `fine`: 30 m apart, not 100. */
+  'terrain.card': { params: { squares: readonly string[], fine: boolean }, result: { name: string, data: Uint8Array }[] }
+  /** A file of the web, or null when it can't be had. */
+  'map.file': { params: { url: string }, result: Uint8Array | null }
+  /**
+   *
+   */
   'terrain.heights': { params: { places: { lat: number, lon: number }[] }, result: (number | null)[] }
   /** Takes a recording to play (a tlog): the link is then connected to `replay`. */
   'replay.load': { params: { name: string, data: Uint8Array }, result: ControlOutcome }

@@ -1,6 +1,7 @@
 // The commands of Flight Data's map where it is pressed: points of interest, and home and the EKF's origin on the ground there.
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { VehicleAction } from '@flight-deck/contract'
+import type { Position } from '@flight-deck/mission'
 import type { ArgChoices } from '@flight-deck/ui-commands'
 import { pointsText, readPoints } from '../flight/points'
 import { type Check, type FlightContext, allOf, linked, report } from './context'
@@ -55,6 +56,19 @@ async function open(ctx: FlightContext): Promise<void> {
 }
 
 /**
+ * Says where the antenna tracker stands.
+ *
+ * @param ctx the context
+ * @param place where (null: at home)
+ */
+function placeTracker(ctx: FlightContext, place: Position | null): void {
+  const { setup } = ctx.tools.tracker
+  const rest = { ...setup.value }
+  delete rest.place
+  setup.value = place === null ? rest : { ...rest, place: { lat: place.lat, lon: place.lon } }
+}
+
+/**
  * The commands.
  *
  * @returns them, and those to be registered as pairs
@@ -67,6 +81,8 @@ export function pointCommands(): { commands: Command<FlightContext>[], pairs: Co
   return {
     commands: [
       onGround('vehicle.homeThere', 'home'),
+      { ...base('tracker.here', [pressed]), run: ctx => placeTracker(ctx, ctx.pressed.value) },
+      { ...base('tracker.home', []), run: ctx => placeTracker(ctx, null) },
       onGround('vehicle.origin', 'origin'),
       { ...base('point.save', [some]), run: ctx => ctx.files.save('points.txt', pointsText(ctx.points.value)) },
       { ...base('point.open', []), run: open },

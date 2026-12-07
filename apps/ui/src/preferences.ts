@@ -80,6 +80,8 @@ export interface Preferences {
   readonly airports: Ref<boolean>
   /** How far from home Flight Data's map has a circle (m; 0: none). */
   readonly rangeCircle: Ref<number>
+  /** Whether a mission is written as a file (faster). */
+  readonly fastMission: Ref<boolean>
   /** Whether the HUD's horizon stays level, and the aircraft on it rolls. */
   readonly hudFixed: Ref<boolean>
   /** How many cells the battery has, for the voltage of one (0: it isn't shown). */
@@ -184,6 +186,7 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   airports: false,
   rangeCircle: 0,
   hudFixed: false,
+  fastMission: false,
   batteryCells: 0,
 }
 
@@ -225,6 +228,7 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   airports: yesNo,
   rangeCircle: wholeNumber(0, 50_000),
   hudFixed: yesNo,
+  fastMission: yesNo,
   batteryCells: wholeNumber(0, 24),
 }
 
@@ -286,7 +290,7 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     link: computed(() => ({
       waitSeconds: settings.waitSeconds.value, readOnly: settings.readOnly.value, dtr: settings.dtr.value,
       rts: settings.rts.value, logFolder: settings.logFolder.value, elevationFolder: settings.elevationFolder.value,
-      rawLog: settings.rawLog.value, kmlServer: settings.kmlServer.value,
+      rawLog: settings.rawLog.value, kmlServer: settings.kmlServer.value, fastMission: settings.fastMission.value,
     })),
   }
 }

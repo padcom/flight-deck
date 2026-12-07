@@ -121,6 +121,7 @@ const MENU = [
   'vehicle.lookAhead',
   'vehicle.picture',
   'vehicle.homeThere',
+  'tracker.here',
   'vehicle.origin',
   'point.add.ask',
   'point.remove.ask',

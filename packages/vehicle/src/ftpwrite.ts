@@ -60,6 +60,27 @@ async function crcOf(client: FtpClient, path: string): Promise<number | null> {
 }
 
 /**
+ * Writes a file, without a look at what came of it.
+ *
+ * @param client the client
+ * @param path the file
+ * @param bytes what it holds
+ * @param progress called with the bytes written
+ */
+export async function putFile(
+  client: FtpClient, path: string, bytes: Uint8Array, progress: (bytes: number) => void,
+): Promise<void> {
+  await client.reset()
+
+  try {
+    await ask(client, FtpOpcode.CREATE_FILE, path, client.session)
+    await writePieces(client, bytes, progress)
+  } finally {
+    await client.terminate()
+  }
+}
+
+/**
  * Writes a file (one that is there is replaced), and checks it by its CRC-32. A vehicle that cannot say that is believed.
  *
  * @param client the client
@@ -70,14 +91,7 @@ async function crcOf(client: FtpClient, path: string): Promise<number | null> {
 export async function writeFile(
   client: FtpClient, path: string, bytes: Uint8Array, progress: (bytes: number) => void = () => undefined,
 ): Promise<void> {
-  await client.reset()
-
-  try {
-    await ask(client, FtpOpcode.CREATE_FILE, path, client.session)
-    await writePieces(client, bytes, progress)
-  } finally {
-    await client.terminate()
-  }
+  await putFile(client, path, bytes, progress)
   const own = new Crc32()
   own.update(bytes)
 

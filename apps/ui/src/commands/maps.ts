@@ -2,6 +2,7 @@
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
 import { type Position, readPlace } from '@flight-deck/mission'
 import type { ArgChoices } from '@flight-deck/ui-commands'
+import type { Folder } from '../files'
 import { type Check, type FlightContext, allOf, report } from './context'
 
 /** The group of the commands. */
@@ -74,6 +75,59 @@ async function askService(ctx: FlightContext, url: string): Promise<void> {
   }
 }
 
+/** How much of the ground round places matters (°). */
+const NEAR = 0.02
+
+/** The widest spacing of heights (m) the finer files are for: ArduPilot's own is 100 m. */
+const FINE_M = 50
+
+/**
+ * The squares of a degree round places.
+ *
+ * @param places the places
+ * @returns their names (N52E021)
+ */
+function squaresOf(places: readonly Position[]): string[] {
+  const part = (n: number, letters: string, digits: number): string => (
+    `${n < 0 ? letters[1] : letters[0]}${String(Math.abs(n)).padStart(digits, '0')}`
+  )
+  const corners = [[-NEAR, -NEAR], [-NEAR, NEAR], [NEAR, -NEAR], [NEAR, NEAR]] as const
+  const near = places.flatMap(({ lat, lon }) => corners.map(([dy, dx]) => (
+    `${part(Math.floor(lat + dy), 'NS', 2)}${part(Math.floor(lon + dx), 'EW', 3)}`
+  )))
+
+  return [...new Set(near)]
+}
+
+/**
+ * Saves ArduPilot's files of the heights round the mission in a folder.
+ *
+ * @param ctx the context
+ * @param folder the folder
+ */
+async function saveTerrainIn(ctx: FlightContext, folder: Folder): Promise<void> {
+  const spacing = ctx.params.facts('TERRAIN_SPACING').vehicle ?? 100
+  const files = await ctx.tools.ground.cardFiles(squaresOf(ctx.plan.pins.value), spacing <= FINE_M)
+  for (const { name, data } of files) {
+    // eslint-disable-next-line no-await-in-loop -- one after the other
+    await folder.save(name, data)
+  }
+  const text = ctx.say('plan.terrainSaved', { count: files.length })
+  ctx.toasts.push({ id: 'terrain.card', severity: files.length === 0 ? 'error' : 'success', text })
+}
+
+/**
+ * Saves ArduPilot's files of the heights round the mission, for the vehicle's card.
+ *
+ * @param ctx the context
+ */
+async function saveTerrain(ctx: FlightContext): Promise<void> {
+  const folder = await ctx.files.folder()
+  if (folder !== null) {
+    await saveTerrainIn(ctx, folder)
+  }
+}
+
 /**
  * The command that throws away the tiles that are kept.
  *
@@ -103,6 +157,7 @@ export function mapCommands(): { commands: Command<FlightContext>[], pairs: Comm
 
   return {
     commands: [
+      { id: 'terrain.card', labelKey: 'cmd.terrain.card', groupKey: GROUP, isEnabled: planned, run: saveTerrain },
       { ...base('map.toHome', [homeKnown]), run: ctx => show(ctx, [homeOf(ctx)!]) },
       { ...base('map.toMission', [planned]), run: ctx => show(ctx, ctx.plan.pins.value) },
       empty(),

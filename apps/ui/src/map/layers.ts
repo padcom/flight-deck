@@ -11,6 +11,8 @@ export interface MapLayer {
   name: string
   /** Whether it is of zones not to fly in. */
   noFly: boolean
+  /** Where it is on the web, when it is followed. */
+  address?: string
   /** Its shapes. */
   shapes: Shape[]
 }

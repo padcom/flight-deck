@@ -29,6 +29,10 @@ export interface GroundStore {
   ask(url: string): Promise<readonly ServiceLayer[]>
   /** The airports of a part of the earth. */
   airports(box: EarthBox): Promise<Airport[]>
+  /** A file of the web, or null when it can't be had. */
+  file(url: string): Promise<Uint8Array | null>
+  /** ArduPilot's files of the ground's heights. */
+  cardFiles(squares: readonly string[], fine: boolean): Promise<{ name: string, data: Uint8Array }[]>
   /** Throws away the tiles of the maps that are kept. */
   emptyTiles(): Promise<ControlOutcome>
   /** How high the ground is at places. */
@@ -60,6 +64,8 @@ function mapPart(client: ToolClient): Pick<GroundStore, Exclude<keyof GroundStor
       shown.value = places.map(({ lat, lon }) => ({ lat, lon }))
     },
     airports: box => client.request('map.airports', box),
+    file: url => client.request('map.file', { url }),
+    cardFiles: (squares, fine) => client.request('terrain.card', { squares, fine }),
     emptyTiles: () => client.request('map.empty'),
     find: name => client.request('map.find', { name }),
     ask: async url => {
