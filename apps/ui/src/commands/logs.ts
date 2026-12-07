@@ -2,6 +2,7 @@
 import type { ControlOutcome, FtpData } from '@flight-deck/contract'
 import { type ArgsSchema, type Command } from '@flight-deck/commands'
 import { type Check, type FlightContext, allOf, isArmed, linked } from './context'
+import { readyFor } from '../logs/ready'
 import { asked, given, toolCommand } from './tools'
 
 /** The files that are logs. */
@@ -103,6 +104,24 @@ function hereCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * The command that shows a ready-made graph.
+ *
+ * @returns the command
+ */
+function readyCommand(): Command<FlightContext> {
+  return {
+    ...toolCommand('log.ready', [opened], (ctx, args) => {
+      const found = readyFor(ctx.tools.logs.log.value!.tables).find(one => one.name === args.name)
+
+      return found === undefined
+        ? Promise.resolve({ ok: false, reasonKey: 'logs.reason.noReady' })
+        : ctx.tools.logs.plotAll(found.name, found.expressions)
+    }),
+    listed: false, args: { name: { type: 'string', labelKey: 'cmd.log.nameArg' } },
+  }
+}
+
+/**
  * The commands of the graphs.
  *
  * @returns the commands
@@ -110,6 +129,7 @@ function hereCommands(): Command<FlightContext>[] {
 function graphCommands(): Command<FlightContext>[] {
   const ok: ControlOutcome = { ok: true }
   const keep = (ctx: FlightContext, expressions: (expression: string) => boolean): Promise<ControlOutcome> => {
+    ctx.tools.logs.ready.value = ''
     ctx.tools.logs.graphs.value = ctx.tools.logs.graphs.value.filter(graph => expressions(graph.expression))
 
     return Promise.resolve(ok)
@@ -125,6 +145,7 @@ function graphCommands(): Command<FlightContext>[] {
       ...toolCommand('log.unplot', [plotted], (ctx, args) => keep(ctx, one => one !== args.expression)),
       listed: false, args: EXPRESSION_ARGS,
     },
+    readyCommand(),
     toolCommand('log.unplotAll', [plotted], ctx => keep(ctx, () => false)),
     {
       ...toolCommand('log.show', [plotted], (ctx, args) => show(ctx, { from: Number(args.from), to: Number(args.to) })),

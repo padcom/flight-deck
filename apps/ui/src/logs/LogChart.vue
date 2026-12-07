@@ -1,5 +1,5 @@
 <template>
-  <div ref="box" class="log-chart" data-testid="log-chart" :data-graphs="graphs.length" />
+  <div ref="box" class="log-chart" data-testid="log-chart" :data-graphs="graphs.length" :data-marks="marks.length" />
 </template>
 
 <script setup lang="ts">
@@ -12,6 +12,8 @@ import 'uplot/dist/uPlot.min.css'
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 import type { Graph, Stretch } from '../backend/logs'
 import { optionsOf, scalesOf } from './chart'
+import { marker } from './marks'
+import type { Mark } from './notes'
 
 const props = defineProps<{
   /** The log. */
@@ -20,6 +22,8 @@ const props = defineProps<{
   graphs: readonly Graph[]
   /** The time shown, or null for all of it. */
   shown: Stretch | null
+  /** What is marked on them. */
+  marks: readonly Mark[]
 }>()
 
 const emit = defineEmits<{
@@ -83,7 +87,7 @@ function drawn(into: HTMLElement): uPlot {
 
   return new Plot({
     ...optionsOf(scalesOf(props.log, props.graphs), props.graphs, [from, to]), ...size(),
-    hooks: { setSelect: [dragged], setCursor: [pointed] },
+    hooks: { setSelect: [dragged], setCursor: [pointed], draw: [marker(props.marks)] },
   }, data, into)
 }
 
@@ -97,7 +101,7 @@ function draw(): void {
   }
 }
 
-watch(() => [props.graphs, props.shown, props.log], draw)
+watch(() => [props.graphs, props.shown, props.log, props.marks], draw)
 
 onMounted(draw)
 useEventListener(box, 'dblclick', () => emit('show', null))

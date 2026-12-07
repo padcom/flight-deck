@@ -10,6 +10,16 @@ export interface Stamped {
   text: string
 }
 
+/** An error or an event the vehicle noted. */
+export interface Note {
+  /** When (s). */
+  time: number
+  /** The subsystem an error is of; null for an event. */
+  subsystem: number | null
+  /** Which error or event. */
+  code: number
+}
+
 /** A place flown over. */
 export interface Place {
   /** When (s). */
@@ -125,6 +135,27 @@ export function paramsOf(log: Log): Map<string, number> {
   const all = (found?.columns[0]!.texts ?? []).map((name, i) => [name, found!.columns[1]!.values[i]!] as const)
 
   return new Map([...new Map(all)].sort(([a], [b]) => (a < b ? -1 : 1)))
+}
+
+/**
+ * The errors and events the vehicle noted.
+ *
+ * @param log the log
+ * @returns them: an error with its subsystem, an event with none
+ */
+export function notesOf(log: Log): Note[] {
+  const rows = (table: string, names: string[]): { time: number, values: number[] }[] => {
+    const found = columnsOf(log, table, names)
+
+    return found === null
+      ? []
+      : Array.from(found.table.time, (time, i) => ({ time, values: found.columns.map(column => column.values[i]!) }))
+  }
+
+  return [
+    ...rows('ERR', ['Subsys', 'ECode']).map(({ time, values }) => ({ time, subsystem: values[0]!, code: values[1]! })),
+    ...rows('EV', ['Id']).map(({ time, values }) => ({ time, subsystem: null, code: values[0]! })),
+  ]
 }
 
 /** Where a place is said, the best first: the table, its columns, and what each is multiplied by. */

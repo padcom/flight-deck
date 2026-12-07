@@ -11,7 +11,7 @@ export { type Graph, evaluate, reduced } from './evaluate'
 
 export { type Spectrum, spectrumOf } from './spectrum'
 
-export { type Place, type Stamped, modesOf, paramsOf, textsOf, trackOf } from './story'
+export { type Note, type Place, type Stamped, modesOf, notesOf, paramsOf, textsOf, trackOf } from './story'
 
 export { type Finding, findings } from './findings'
 

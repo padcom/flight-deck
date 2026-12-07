@@ -29,6 +29,8 @@ export interface LogStore {
   opening: ShallowRef<boolean>
   /** Its graphs. */
   graphs: ShallowRef<readonly Graph[]>
+  /** The ready-made graph they are of ('' for none). */
+  ready: ShallowRef<string>
   /** The time that is shown, or null for all of it. */
   shown: ShallowRef<Stretch | null>
   /** The logs on the vehicle, or null until they were listed. */
@@ -43,6 +45,8 @@ export interface LogStore {
   close(): Promise<ControlOutcome>
   /** Adds a graph. */
   plot(expression: string): Promise<ControlOutcome>
+  /** Graphs a ready-made graph's expressions, in place of those that were. */
+  plotAll(name: string, expressions: readonly string[]): Promise<ControlOutcome>
   /** Shows a stretch of time, or all of it. */
   show(stretch: Stretch | null): Promise<void>
   /** How strong each frequency is in an expression, in the time that is shown. */
@@ -62,10 +66,10 @@ export interface LogStore {
 }
 
 /** The parts that hold something. */
-type State = Pick<LogStore, 'log' | 'opening' | 'graphs' | 'shown' | 'there' | 'progress' | 'busy'>
+type State = Pick<LogStore, 'log' | 'opening' | 'graphs' | 'ready' | 'shown' | 'there' | 'progress' | 'busy'>
 
 /** The parts that do something. */
-type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'show' | 'rows' | 'spectrum' | 'export'>
+type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'plotAll' | 'show' | 'rows' | 'spectrum' | 'export'>
 
 /**
  * What says that something is being done while it is.
@@ -139,6 +143,34 @@ function plotter(client: ToolClient, state: State): LogStore['plot'] {
 }
 
 /**
+ * What graphs a ready-made graph.
+ *
+ * @param client the client
+ * @param state the state
+ * @returns it
+ */
+function allPlotter(client: ToolClient, state: State): LogStore['plotAll'] {
+  return async (name, expressions) => {
+    const stretch = stretchOf(state)
+    const of = state.log.value
+    const results = await Promise.all(expressions.map(async expression => ({
+      expression, result: await client.request('log.graph', { expression, ...stretch }),
+    })))
+    const failed = results.map(one => one.result).find(result => !result.ok)
+    if (failed !== undefined) {
+      return failed as ControlOutcome
+    }
+    if (state.log.value === of) {
+      state.graphs.value = results.flatMap(({ expression, result }) => (
+        result.ok ? [{ expression, time: result.time, values: result.values }] : []))
+      state.ready.value = name
+    }
+
+    return { ok: true }
+  }
+}
+
+/**
  * What is done with the log that is open.
  *
  * @param client the client
@@ -148,6 +180,7 @@ function plotter(client: ToolClient, state: State): LogStore['plot'] {
 function here(client: ToolClient, state: State): Here {
   const clear = (): void => {
     state.graphs.value = []
+    state.ready.value = ''
     state.shown.value = null
   }
 
@@ -169,6 +202,7 @@ function here(client: ToolClient, state: State): Here {
       return client.request('log.close')
     },
     plot: plotter(client, state),
+    plotAll: allPlotter(client, state),
     show: shower(client, state),
     spectrum: expression => client.request('log.spectrum', { expression, ...stretchOf(state) }),
     rows: (table, from, count) => client.request('log.rows', { table, from, count }),
@@ -185,7 +219,8 @@ function here(client: ToolClient, state: State): Here {
  */
 export function createLogStore(client: ToolClient, offs: (() => void)[]): LogStore {
   const state: State = {
-    log: shallowRef(null), opening: shallowRef(false), graphs: shallowRef([]), shown: shallowRef(null), there: shallowRef(null),
+    log: shallowRef(null), opening: shallowRef(false), graphs: shallowRef([]), ready: shallowRef(''),
+    shown: shallowRef(null), there: shallowRef(null),
     progress: shallowRef(null), busy: shallowRef(false),
   }
   const busy = during(state.busy)

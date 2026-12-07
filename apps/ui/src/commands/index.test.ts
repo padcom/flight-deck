@@ -62,6 +62,7 @@ const IDS = [
   'log.open',
   'log.plot',
   'log.plot.ask',
+  'log.ready',
   'log.show',
   'log.showAll',
   'log.unplot',

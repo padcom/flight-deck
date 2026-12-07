@@ -617,6 +617,8 @@ export interface OpenLog {
   tables: LogTableInfo[]
   /** The modes flown, and when each began. */
   modes: LogStamp[]
+  /** The errors (each of a subsystem) and the events (of none) the vehicle noted. */
+  notes: { time: number, subsystem: number | null, code: number }[]
   /** What the vehicle said. */
   texts: LogStamp[]
   /** The vehicle's parameters. */

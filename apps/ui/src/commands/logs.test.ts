@@ -3,7 +3,8 @@ import { expect, it } from 'vitest'
 import { connectTo, heard, testContext, testRegistry } from './testing'
 
 const LOG = {
-  name: 'a.bin', seconds: 9, beginsAt: null, skipped: 0, tables: [], modes: [], texts: [], params: [], track: [], findings: [],
+  name: 'a.bin', seconds: 9, beginsAt: null, skipped: 0, tables: [], modes: [], notes: [], texts: [], params: [], track: [],
+  findings: [],
 }
 
 it('graphs an expression once, takes it away, and shows part of the time', async () => {

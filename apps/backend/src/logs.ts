@@ -1,8 +1,8 @@
 // The log browser's log: read into tables here, so that the UI gets only what it draws.
 import type { ControlOutcome, FtpData, LogGraph, LogOpened, LogSpectrum, OpenLog } from '@flight-deck/contract'
 import {
-  ExpressionError, type Graph, type Log, type LogTable, evaluate, findings, modesOf, paramsOf, parseExpression, readDataFlash,
-  readTlog, reduced, spectrumOf, textsOf, toCsv, toKml, toMatlab, trackOf,
+  ExpressionError, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf, parseExpression,
+  readDataFlash, readTlog, reduced, spectrumOf, textsOf, toCsv, toKml, toMatlab, trackOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
 import { DONE, refusal } from './outcomes'
@@ -45,7 +45,7 @@ function described(name: string, log: Log): OpenLog {
       name: table.name, count: table.time.length,
       fields: table.columns.map(column => ({ name: column.name, unit: column.unit, text: column.texts !== undefined })),
     })),
-    modes: modesOf(log), texts: textsOf(log), track: trackOf(log), findings: findings(log),
+    modes: modesOf(log), notes: notesOf(log), texts: textsOf(log), track: trackOf(log), findings: findings(log),
     params: [...paramsOf(log)].map(([key, value]) => ({ name: key, value })),
   }
 }

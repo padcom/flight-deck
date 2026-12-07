@@ -25,9 +25,15 @@
               <CommandButton command="log.showAll" icon-position="none" />
               <CommandButton command="log.unplotAll" icon-position="none" />
             </form>
+            <div class="bar" role="group" :aria-label="t('logs.marksLabel')">
+              <Select v-model="ready" :options="readies" :aria-label="t('logs.ready')" class="ready" data-testid="log-ready" />
+              <label v-for="kind in KINDS" :key="kind" :data-marks-of="kind">
+                <input v-model="kinds" type="checkbox" :value="kind"> {{ t(`logs.marks.${kind}`) }}
+              </label>
+            </div>
             <p v-if="graphs.length === 0" class="muted">{{ t('logs.nothing') }}</p>
             <LogChart
-              :log="log" :graphs="graphs" :shown="logs.shown.value" class="chart"
+              :log="log" :graphs="graphs" :shown="logs.shown.value" :marks="marked" class="chart"
               @show="show" @point="at => time = at"
             />
             <div v-if="log.track.length > 0" class="log-map"><LogMap :track="log.track" :time="time" /></div>
@@ -36,7 +42,11 @@
           <template #data><LogRows v-if="tab === 'data'" :tables="log.tables" /></template>
           <template #messages>
             <ol class="list">
-              <li v-for="(one, i) in story" :key="i"><time>{{ one.time.toFixed(1) }} s</time> {{ one.text }}</li>
+              <li v-for="(one, i) in story" :key="i" :class="one.kind">
+
+                <time>{{ one.time.toFixed(1) }} s</time>
+                {{ one.kind === 'modes' ? t('logs.mode', { mode: one.text }) : one.text }}
+              </li>
             </ol>
           </template>
           <template #params>
@@ -65,11 +75,12 @@
 <script setup lang="ts">
 // The log browser: a log's fields and expressions over them as graphs, where it flew, its messages, its parameters, and what it
 // shows that deserves a look; or, when none is open, the logs on the vehicle.
-import type { LogStamp, OpenLog } from '@flight-deck/contract'
-import { Button, SplitPane, Tabs, TextInput } from '@flight-deck/design'
+import type { OpenLog } from '@flight-deck/contract'
+import { Button, Select, SplitPane, Tabs, TextInput } from '@flight-deck/design'
 import { numberText } from '@flight-deck/numbers'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed, ref } from 'vue'
+import { namesSetting, persisted } from '../settings'
 import { useI18n } from 'vue-i18n'
 import type { Stretch } from '../backend/logs'
 import { useTools } from '../backend/tools'
@@ -78,9 +89,11 @@ import LogMap from './LogMap.vue'
 import LogRows from './LogRows.vue'
 import LogSpectrum from './LogSpectrum.vue'
 import LogTree from './LogTree.vue'
+import { KINDS, marksOf } from './notes'
+import { readyFor } from './ready'
 import VehicleLogs from './VehicleLogs.vue'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const run = useCommandRunner()
 const { logs } = useTools()
 const { log, graphs } = logs
@@ -105,20 +118,19 @@ function aboutOf(of: OpenLog): string {
   return beginsAt === null ? length : `${new Date(beginsAt * 1000).toLocaleString('en-GB')}, ${length}`
 }
 
-/**
- * The modes flown and what the vehicle said, in order.
- *
- * @param of the log
- * @returns them
- */
-function storyOf(of: OpenLog): LogStamp[] {
-  const modes = of.modes.map(one => ({ ...one, text: t('logs.mode', { mode: one.text }) }))
-
-  return [...modes, ...of.texts].sort((a, b) => a.time - b.time)
-}
-
 const about = computed(() => (log.value === null ? '' : aboutOf(log.value)))
-const story = computed(() => (log.value === null ? [] : storyOf(log.value)))
+const story = computed(() => (log.value === null ? [] : marksOf({ t, te }, log.value)))
+const kinds = persisted(localStorage, 'flight-deck:log-marks', ['modes', 'errors'], namesSetting)
+const marked = computed(() => story.value.filter(mark => kinds.value.includes(mark.kind)))
+const readies = computed(() => [
+  { value: '', label: t('logs.readyNone') },
+  ...readyFor(log.value?.tables ?? []).map(({ name }) => ({ value: name, label: name.replaceAll('/', ': ') })),
+])
+const ready = computed({
+  get: () => logs.ready.value,
+  set: name => void (name === '' ? run('log.unplotAll') : run('log.ready', { name })),
+})
+
 /** Graphs the expression typed. */
 function plot(): void {
   void run('log.plot', { expression: typed.value })
@@ -224,6 +236,14 @@ time {
 .params dd {
   font-family: var(--font-mono);
   text-align: end;
+}
+
+.errors {
+  color: var(--color-error);
+}
+
+.ready {
+  flex: 1;
 }
 
 .good strong {

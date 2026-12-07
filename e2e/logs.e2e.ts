@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { _electron as electron, expect, test } from '@playwright/test'
 import { DfEncoder } from '../packages/vehicle/src/dataflash'
+import { choose } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
@@ -16,7 +17,10 @@ function flight(): Buffer {
   e.define(2, 'POS', 'QLLf', 'TimeUS,Lat,Lng,RelHomeAlt')
   e.define(3, 'MODE', 'QMB', 'TimeUS,Mode,ModeNum')
   e.define(4, 'VIBE', 'Qfff', 'TimeUS,VibeX,VibeY,VibeZ')
+  e.define(5, 'ERR', 'QBB', 'TimeUS,Subsys,ECode')
   e.add(3, [0, 5, 5], [])
+  e.add(5, [4e7, 12, 1], [])
+  e.add(3, [6e7, 6, 6], [])
 
   for (let i = 0; i < 1200; i++) {
     const [us, turn] = [i * 1e5, i / 1200 * 2 * Math.PI]
@@ -43,6 +47,9 @@ test('opens a log, graphs its fields and an expression, and looks it through', a
     await window.keyboard.press('Enter')
     await expect(window.getByTestId('log-chart')).toHaveAttribute('data-graphs', '2')
     await expect(window.locator('.log-chart canvas')).toBeVisible()
+    await expect(window.getByTestId('log-chart')).toHaveAttribute('data-marks', '3')
+    await choose(window.getByTestId('log-ready'), 'Attitude: Roll and Pitch')
+    await expect(window.locator('.log-chart .u-legend')).toContainText('ATT.Pitch')
     await window.screenshot({ path: `${SHOTS}logs.png` })
     await window.getByRole('tab', { name: 'FFT' }).click()
     await expect(window.locator('[data-spectrum="ATT.Roll"]')).toContainText('Hz')
