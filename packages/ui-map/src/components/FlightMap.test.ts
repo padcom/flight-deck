@@ -147,7 +147,7 @@ it('zooms with the buttons, the keys and the wheel (a notch is one zoom), and st
     await wrapper.get('.map').trigger('keydown', { key: '=' })
   }
 
-  expect(viewOf(wrapper).zoom).toBe(19)
+  expect(viewOf(wrapper).zoom).toBe(22)
   expect(wrapper.get('#map-zoom-in').attributes('disabled')).toBeDefined()
 })
 

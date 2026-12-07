@@ -20,8 +20,8 @@ Values and tabs:
 
 Map:
 - (L) Another ground station's change of the fences, the rally points, or a mission with as many items isn't noticed
-- (L) Airports, ships, obstacles the vehicle knows, moving base; map turning with the vehicle;
-  radio range; take off and picture in the menu; icons per kind of vehicle
+- (L) Airports, ships, obstacles the vehicle knows, 
+  radio range; take off and picture in the menu
 
 ## Connecting and the application
 
@@ -41,7 +41,7 @@ Files and terrain:
 - (L) Geotagging: shutter delay, the pictures on the map, KML, the second GPS
 
 Maps:
-- (L) Rotation, map choice on the screen, more providers, zoom over 19, coordinate grid, airports, emptying the cache
+- (L) Airports
 
 ## Setup and Config
 

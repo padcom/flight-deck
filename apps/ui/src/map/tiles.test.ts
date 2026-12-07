@@ -5,12 +5,12 @@ import { PROVIDERS, tileAddress } from './providers'
 import { MOST_TILES, createTiles, tilesOf } from './tiles'
 
 it('makes the addresses of the tiles', () => {
-  const [osm, esri, mapbox] = PROVIDERS as [typeof PROVIDERS[0], typeof PROVIDERS[0], typeof PROVIDERS[0]]
+  const [osm, esri, mapbox] = ['osm', 'esri', 'mapbox'].map(name => PROVIDERS.find(({ id }) => id === name)!)
   const own = PROVIDERS.at(-1)!
-  expect(tileAddress(osm, '', [3, 1, 2])).toBe('https://tile.openstreetmap.org/3/1/2.png')
-  expect(tileAddress(esri, '', [3, 1, 2])).toMatch(/tile\/3\/2\/1$/u)
-  expect(tileAddress(mapbox, ' ', [3, 1, 2])).toBeNull()
-  expect(tileAddress(mapbox, 'a&b', [3, 1, 2])).toMatch(/access_token=a%26b$/u)
+  expect(tileAddress(osm!, '', [3, 1, 2])).toBe('https://tile.openstreetmap.org/3/1/2.png')
+  expect(tileAddress(esri!, '', [3, 1, 2])).toMatch(/tile\/3\/2\/1$/u)
+  expect(tileAddress(mapbox!, ' ', [3, 1, 2])).toBeNull()
+  expect(tileAddress(mapbox!, 'a&b', [3, 1, 2])).toMatch(/access_token=a%26b$/u)
   expect(tileAddress(own, 'http://me/{z}/{x}/{-y}', [3, 1, 2])).toBe('http://me/3/1/5')
   expect(tileAddress(own, 'http://me?b={bbox}', [0, 0, 0])).toMatch(/b=-20037508.*,-20037508.*,20037508.*,20037508/u)
 })

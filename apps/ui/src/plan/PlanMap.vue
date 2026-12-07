@@ -5,7 +5,8 @@
         :pickable="picking" @pick="picked" @contextmenu="press">
         <template #default="{ place, size, view }">
           <MapPictures :place="place" />
-          <MapOverlay :source="source" :place="place" :size="size" />
+          <MapGrid v-if="mapGrid" :place="place" :size="size" :view="view" />
+          <MapOverlay :source="source" :place="place" :size="size" :bearing="view.bearing" />
           <MapLayers :place="place" :size="size" />
           <AreaShapes :place="place" :size="size" polygon />
           <PlanOverlay v-show="layer === 'mission'" :place="place" :size="size" :view="view" />
@@ -13,6 +14,7 @@
         </template>
       </FlightMap>
     </ContextMenu>
+    <MapChooser />
     <CursorReadout :at="pointer" :home="source.home.value" />
     <ElevationPanel v-if="profile" :points="profile" />
     <div v-if="layer === 'mission'" class="plan-map-bar" :class="{ adding }">
@@ -30,12 +32,15 @@ import { useTimestamp } from '@vueuse/core'
 import { everySecond } from '../flight/clock'
 import { definitionOf } from '@flight-deck/mission'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
+import MapChooser from '../map/MapChooser.vue'
+import MapGrid from '../map/MapGrid.vue'
 import MapLayers from '../map/MapLayers.vue'
 import MapPictures from '../map/MapPictures.vue'
 import { useTiles } from '../map/tiles'
 import { ContextMenu } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
+import { usePreferences } from '../preferences'
 import { useTools } from '../backend/tools'
 import { usePressed } from '../flight/pressed'
 import ElevationPanel from './ElevationPanel.vue'
@@ -63,6 +68,7 @@ const ITEMS = [16, 82, 17, 18, 19, 22, 21, 20, 177, 201].map(command => ({
   id: `add ${command}`, label: t('plan.map.addHere', { command: t(`plan.cmd.${definitionOf(command).id}`) }),
 }))
 const tiles = useTiles()
+const { mapGrid } = usePreferences().settings
 const live = liveMapSource(useVehicle(), useTimestamp({ scheduler: everySecond }), useFrames())
 const state = usePlan()
 const { home, plan, pins, selected, adding, replaced, addAt } = state

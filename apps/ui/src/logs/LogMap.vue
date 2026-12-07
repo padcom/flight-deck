@@ -1,13 +1,13 @@
 <template>
   <FlightMap :tiles="tiles" :source="source" :follow-vehicle="false" :fit="log.track" pickable @pick="pick">
-    <template #default="{ place, size }">
+    <template #default="{ place, size, view }">
       <svg class="tracks" :width="size.width" :height="size.height" aria-hidden="true">
         <polyline
           v-for="one in drawn" :key="one.name" :data-log-track="one.name" :stroke="one.colour" fill="none"
           :points="one.places.map(p => place(p.lat, p.lon)).map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')"
         />
       </svg>
-      <MapOverlay :source="source" :place="place" :size="size" />
+      <MapOverlay :source="source" :place="place" :size="size" :bearing="view.bearing" />
     </template>
   </FlightMap>
   <div v-if="log.tracks.length > 1" class="choice" role="group" :aria-label="t('logs.tracks')">

@@ -1,6 +1,6 @@
 // The tiles of the maps: fetched from their server, and kept in the cache folder. One that was kept a short while ago is not
 // asked for again (OpenStreetMap's usage policy wants it so), and one that can't be had now is shown as it was kept.
-import type { TileResult } from '@flight-deck/contract'
+import type { ControlOutcome, TileResult } from '@flight-deck/contract'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -239,6 +239,19 @@ export class Tiles {
     } catch {
       // there is no room, or no right to it
     }
+  }
+
+  /**
+   * Takes every tile away that was kept.
+   *
+   * @returns how it went
+   */
+  async empty(): Promise<ControlOutcome> {
+    if (this.folder !== null) {
+      await rm(this.folder, { recursive: true, force: true })
+    }
+
+    return { ok: true }
   }
 
   /** Takes the oldest tiles away when there are too many. */

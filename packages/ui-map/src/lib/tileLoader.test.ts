@@ -49,7 +49,7 @@ function rig() {
  * @returns the tiles
  */
 function row(count: number, z = 10): TilePlace[] {
-  return Array.from({ length: count }, (_unused, x) => ({ z, x, y: 0, left: x * 256, top: 0 }))
+  return Array.from({ length: count }, (_unused, x) => ({ z, x, y: 0, left: x * 256, top: 0, size: 256 }))
 }
 
 /** Lets what the promises started finish. */

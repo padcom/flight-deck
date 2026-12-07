@@ -1204,7 +1204,8 @@
       "service": "Ask a WMS or WMTS server for its maps…",
       "urlArg": "Address of the server",
       "layer": "Choose a map of the server…",
-      "layerArg": "Map"
+      "layerArg": "Map",
+      "empty": "Empty the map cache"
     },
     "signing": {
       "use": "Sign what is sent on this link",
@@ -2729,7 +2730,7 @@
       "telemetry": "How often the vehicle is asked for its telemetry. A slow radio may need less.",
       "connecting": "The mission is read only while the Flight Planner is empty.",
       "messages": "The messages in Flight Data that are less severe are hidden.",
-      "map": "OpenStreetMap and Esri need no key; the others need your own. The address of a map of your own has {'{z}'}, {'{x}'} and {'{y}'} where the tile's zoom, column and row go, or {'{bbox}'} for a WMS.",
+      "map": "OpenStreetMap, Esri and OpenTopoMap need no key; the others need your own. The address of a map of your own has {'{z}'}, {'{x}'} and {'{y}'} where the tile's zoom, column and row go, or {'{bbox}'} for a WMS.",
       "traffic": "A receiver on the network (host:port, dump1090's port is 30003), or the address of a service such as https://api.adsb.lol, which is told where the vehicle is. Those the vehicle hears itself are always shown."
     },
     "mapSource": "Map",
@@ -2744,7 +2745,10 @@
       "mapbox": "Mapbox Satellite Streets",
       "maptiler": "MapTiler Hybrid",
       "thunderforest": "Thunderforest Outdoors",
-      "custom": "A map of your own"
+      "custom": "A map of your own",
+      "esriTopo": "Esri World Topographic",
+      "esriStreets": "Esri World Streets",
+      "opentopo": "OpenTopoMap"
     },
     "keep": {
       "tooMany": "That area is too large: more than {most} tiles.",
@@ -2775,7 +2779,13 @@
     "elevationFolder": "Folder of your own heights of the ground (GeoTIFF, DTED, .hgt)",
     "trackLength": "The way flown",
     "wholeTrack": "All of it",
-    "places": "The last {value} places"
+    "places": "The last {value} places",
+    "mapGrid": "Show the lines of the coordinates",
+    "empty": {
+      "title": "Empty the map cache?",
+      "body": "Every piece of a map that is kept on this computer is thrown away. Without a network there is no map then.",
+      "done": "The map cache is empty."
+    }
   },
   "action": {
     "reason": {

@@ -68,6 +68,8 @@ export interface Preferences {
   readonly checkFirmware: Ref<boolean>
   /** How many places of the way flown the map shows (0 for all). */
   readonly trackLength: Ref<number>
+  /** Whether the maps show the lines of the coordinates. */
+  readonly mapGrid: Ref<boolean>
 }
 
 /** The name of a setting. */
@@ -156,6 +158,7 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   elevationFolder: anyText,
   checkFirmware: yesNo,
   trackLength: wholeNumber(0, 5000),
+  mapGrid: yesNo,
 }
 
 /**
@@ -190,7 +193,7 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     waitSeconds: kept('waitSeconds', 10), autoConnect: kept('autoConnect', false), readOnly: kept('readOnly', false),
     dtr: kept('dtr', true), rts: kept('rts', true), logFolder: kept('logFolder', ''),
     elevationFolder: kept('elevationFolder', ''), checkFirmware: kept('checkFirmware', true),
-    trackLength: kept('trackLength', 0),
+    trackLength: kept('trackLength', 0), mapGrid: kept('mapGrid', false),
   }
 
   return {

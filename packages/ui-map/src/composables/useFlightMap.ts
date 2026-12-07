@@ -34,6 +34,9 @@ const WHEEL_MS = 150
 /** How many levels of zoom up a tile that has not come is drawn from the tile that covers it. */
 const PARENTS = 3
 
+/** How much larger a tile is drawn than it is (px), so that no seam is seen between two. */
+const SEAM = 0.5
+
 /** What a key does to the map: a move in px, or a zoom in steps. */
 interface KeyAction {
   /** How far the map moves (px, columns then rows). */
@@ -83,6 +86,8 @@ export interface FlightMap {
   release: (id: number) => boolean
   /** Puts a place in the middle of the map, at a zoom (the one it has when none is given). */
   centerOn: (place: { lat: number, lon: number }, zoom?: number) => void
+  /** Turns the map: the way that is up then (degrees clockwise from north). */
+  face: (bearing: number) => void
   /** Zooms by whole steps about a point of the screen (the middle when none). */
   zoom: (steps: number, at?: Point) => void
   /** A zoom by one notch of the wheel at a point (not more often than every WHEEL_MS). */
@@ -230,7 +235,12 @@ class FlightMapModel implements FlightMap {
   }
 
   centerOn(place: { lat: number, lon: number }, zoom?: number): void {
-    this.view.value = { lat: place.lat, lon: place.lon, zoom: clamp(zoom ?? this.view.value.zoom, MIN_ZOOM, MAX_ZOOM) }
+    const { lat, lon } = place
+    this.view.value = { ...this.view.value, lat, lon, zoom: clamp(zoom ?? this.view.value.zoom, MIN_ZOOM, MAX_ZOOM) }
+  }
+
+  face(bearing: number): void {
+    this.view.value = { ...this.view.value, bearing: (bearing % 360 + 360) % 360 }
   }
 
   zoom(steps: number, at?: Point): void {
@@ -306,6 +316,10 @@ class FlightMapModel implements FlightMap {
     this.frame = 0
     const context = this.surface()
     if (context) {
+      const { width, height } = this.size.value
+      context.translate(width / 2, height / 2)
+      context.rotate(-(this.view.value.bearing ?? 0) * Math.PI / 180)
+      context.translate(-width / 2, -height / 2)
       tilesIn(this.view.value, this.size.value).forEach(place => this.paint(context, place))
     }
   }
@@ -339,7 +353,7 @@ class FlightMapModel implements FlightMap {
   private paint(context: CanvasRenderingContext2D, place: TilePlace): void {
     const image = this.loader.get(tileKey(place.z, place.x, place.y))
     if (image) {
-      context.drawImage(image, place.left, place.top, TILE, TILE)
+      context.drawImage(image, place.left, place.top, place.size + SEAM, place.size + SEAM)
     } else {
       this.paintParent(context, place)
     }
@@ -357,7 +371,8 @@ class FlightMapModel implements FlightMap {
       if (parent) {
         const part = TILE / 2 ** up
         const [column, row] = [place.x % 2 ** up, place.y % 2 ** up]
-        context.drawImage(parent, column * part, row * part, part, part, place.left, place.top, TILE, TILE)
+        const size = place.size + SEAM
+        context.drawImage(parent, column * part, row * part, part, part, place.left, place.top, size, size)
 
         return
       }

@@ -48,7 +48,8 @@ defineProps<{
 
 /** A setting that is yes or no. */
 type Check
-  = 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly' | 'dtr' | 'rts' | 'checkFirmware'
+  = 'mapGrid' | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
+    | 'dtr' | 'rts' | 'checkFirmware'
 
 /** A setting that is a text. */
 type Text = ProviderKey | 'trafficAddress' | 'logFolder' | 'elevationFolder'
@@ -92,11 +93,11 @@ const GROUPS: readonly Group[] = [
     settings: [{ name: 'waitSeconds', values: [5, 10, 30, 60, 120] }], texts: ['logFolder'],
   },
   {
-    id: 'map', checks: ['mapOffline'], settings: [
+    id: 'map', checks: ['mapOffline', 'mapGrid'], settings: [
       { name: 'mapSource', values: PROVIDER_IDS }, { name: 'trackLength', values: [0, 100, 200, 500, 1000, 2000] },
     ],
     texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'elevationFolder'],
-    commands: ['map.service.ask', 'map.layer.ask'],
+    commands: ['map.service.ask', 'map.layer.ask', 'map.empty'],
   },
   { id: 'traffic', checks: ['trafficSend'], settings: [], texts: ['trafficAddress'] },
   { id: 'messages', checks: [], settings: [{ name: 'severity', values: [7, 6, 5, 4, 3, 2] }] },

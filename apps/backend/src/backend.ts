@@ -731,6 +731,7 @@ function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string):
     'map.find': ({ name }) => services.find(name),
     'map.picture': ({ data }) => groundPicture(data),
     'map.layers': ({ url }) => services.layers(url),
+    'map.empty': () => tiles.empty(),
     'map.tile': ({ url, offline }) => tiles.tile(url, offline),
     'terrain.heights': ({ places }) => terrain.heights(places),
   }

@@ -12,7 +12,8 @@
       "at": "Vehicle at {lat}, {lon}",
       "heading": "heading {heading} degrees",
       "above": "{height} m above home",
-      "lastHeard": "last heard {seconds} s ago"
+      "lastHeard": "last heard {seconds} s ago",
+      "turn": "Turn with the vehicle"
     },
     "home": {
       "label": "Home at {lat}, {lon}"
@@ -33,6 +34,10 @@
         "RATE_LIMITED": "The tile server asked for fewer requests.",
         "UNAVAILABLE": "The tile server cannot be reached."
       }
-    }
+    },
+    "face": "Turn the map",
+    "north": "North up",
+    "left": "Turn the map left",
+    "right": "Turn the map right"
   }
 }

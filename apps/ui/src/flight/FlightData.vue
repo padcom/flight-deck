@@ -15,17 +15,19 @@
         <section class="map-pane" :aria-label="t('flight.map')">
           <ContextMenu :label="t('flight.map')" :items="menu" class="map-menu" @select="id => run(id)">
             <FlightMap ref="map" :tiles="tiles" :source="source" :fit="fit" @contextmenu="press">
-              <template #default="{ place, size }">
+              <template #default="{ place, size, view }">
                 <MapPictures :place="place" />
+                <MapGrid v-if="mapGrid" :place="place" :size="size" :view="view" />
                 <MapLayers :place="place" :size="size" />
                 <AreaShapes held :place="place" :size="size" />
                 <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber ?? undefined" />
                 <FlightMarks :place="place" :size="size" />
-                <TrafficMarks :place="place" :size="size" />
-                <MapOverlay :source="source" :place="place" :size="size" />
+                <TrafficMarks :place="place" :size="size" :bearing="view.bearing" />
+                <MapOverlay :source="source" :place="place" :size="size" :bearing="view.bearing" />
               </template>
             </FlightMap>
           </ContextMenu>
+          <MapChooser class="top" />
           <MapReadout />
           <MissionProgress />
         </section>
@@ -55,6 +57,8 @@ import { everySecond } from './clock'
 import { ContextMenu, DockLayout } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
+import MapChooser from '../map/MapChooser.vue'
+import MapGrid from '../map/MapGrid.vue'
 import MapLayers from '../map/MapLayers.vue'
 import MapPictures from '../map/MapPictures.vue'
 import { useTiles } from '../map/tiles'
@@ -96,7 +100,7 @@ const panels = computed(() => flightPanels(panel => t(`flight.panel.${panel}`)))
 const vehicle = useVehicle()
 const now = useTimestamp({ scheduler: everySecond })
 const live = liveMapSource(vehicle, now, useFrames(), useCleared())
-const { trackLength } = usePreferences().settings
+const { trackLength, mapGrid } = usePreferences().settings
 const source = { ...live, trail: computed(() => live.trail.value.slice(-trackLength.value)) }
 const tiles = useTiles()
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')

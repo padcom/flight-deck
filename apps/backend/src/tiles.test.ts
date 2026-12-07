@@ -38,6 +38,14 @@ function zipOf(data: Buffer): Buffer {
   return Buffer.concat([local, packed, central, end])
 }
 
+it('throws away what it kept', async () => {
+  const tiles = new Tiles({ cacheDir, userAgent: 'test', fetch: () => Promise.resolve(new Response(PNG)) })
+  await tiles.tile('https://a/1', false)
+  expect(await tiles.empty()).toEqual({ ok: true })
+  expect(await tiles.tile('https://a/1', true)).toEqual({ ok: false, code: 'OFFLINE_MISS' })
+  expect(await new Tiles({ cacheDir: null, userAgent: 'test' }).empty()).toEqual({ ok: true })
+})
+
 it('fetches a tile once, and has it offline', async () => {
   const asked = vi.fn(() => Promise.resolve(new Response(PNG)))
   const tiles = new Tiles({ cacheDir, userAgent: 'test', fetch: asked })

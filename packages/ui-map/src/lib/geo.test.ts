@@ -186,3 +186,26 @@ it('is the centre of the view for the middle of the map, and gives back the poin
   expect(back.lat).toBeCloseTo(52.2302, 6)
   expect(back.lon).toBeCloseTo(21.0131, 6)
 })
+
+it('turns: the way it faces is up, and every place is found where it is drawn', () => {
+  const view = { lat: 47.4, lon: 8.5, zoom: 14, bearing: 90 }
+  const east = screenOf(view, SIZE, 47.4, 8.51)
+  expect(east.x).toBeCloseTo(SIZE.width / 2, 6)
+  expect(east.y).toBeLessThan(SIZE.height / 2)
+  const at = { x: 100, y: 500 }
+  const { lat, lon } = placeAt(view, SIZE, at)
+  const back = screenOf(view, SIZE, lat, lon)
+  expect([back.x, back.y].map(Math.round)).toEqual([100, 500])
+  const dragged = panView(view, 30, -20)
+  const moved = screenOf(dragged, SIZE, lat, lon)
+  expect([moved.x, moved.y, dragged.bearing].map(Number).map(Math.round)).toEqual([130, 480, 90])
+  const zoomed = screenOf(zoomView(view, 1, at, SIZE), SIZE, lat, lon)
+  expect([zoomed.x, zoomed.y].map(Math.round)).toEqual([100, 500])
+})
+
+it('covers a map that is turned, and draws the tiles larger past their last zoom', () => {
+  const straight = tilesIn({ lat: 47.4, lon: 8.5, zoom: 10 }, SIZE)
+  expect(tilesIn({ lat: 47.4, lon: 8.5, zoom: 10, bearing: 45 }, SIZE).length).toBeGreaterThan(straight.length)
+  const close = tilesIn({ lat: 47.4, lon: 8.5, zoom: MAX_ZOOM }, SIZE)
+  expect(new Set(close.map(({ z, size }) => `${z} ${size}`))).toEqual(new Set([`19 ${TILE * 8}`]))
+})

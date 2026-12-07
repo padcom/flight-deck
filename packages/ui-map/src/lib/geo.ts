@@ -10,7 +10,10 @@ export const TILE = 256
 export const MIN_ZOOM = 0
 
 /** The most zoom the backend serves. */
-export const MAX_ZOOM = 19
+export const MAX_TILE_ZOOM = 19
+
+/** The most zoom of the map: past the tiles', they are drawn larger. */
+export const MAX_ZOOM = 22
 
 /** The latitude where the projection ends (a square world). */
 export const MAX_LAT = 85.0511287798
@@ -23,6 +26,8 @@ export interface View {
   lon: number
   /** The zoom (a whole number from MIN_ZOOM to MAX_ZOOM). */
   zoom: number
+  /** Which way is up (degrees clockwise from north; nothing: north). */
+  bearing?: number
 }
 
 /** A point in screen pixels, from the top left of the map. */
@@ -53,6 +58,8 @@ export interface TilePlace {
   left: number
   /** Where its top edge is on screen (px). */
   top: number
+  /** How wide and high it is on screen (px). */
+  size: number
 }
 
 /**
@@ -118,6 +125,19 @@ export function unproject(x: number, y: number, zoom: number): { lat: number, lo
 }
 
 /**
+ * A point turned about the origin.
+ *
+ * @param point the point
+ * @param degrees how far, clockwise on screen
+ * @returns the point
+ */
+export function turnedPoint(point: Point, degrees = 0): Point {
+  const [cos, sin] = [Math.cos(degrees * Math.PI / 180), Math.sin(degrees * Math.PI / 180)]
+
+  return degrees === 0 ? point : { x: point.x * cos - point.y * sin, y: point.x * sin + point.y * cos }
+}
+
+/**
  * The place under a point of the map: the other way of `screenOf`.
  *
  * @param view what the map shows
@@ -128,7 +148,9 @@ export function unproject(x: number, y: number, zoom: number): { lat: number, lo
 export function placeAt(view: View, size: Size, point: Point): { lat: number, lon: number } {
   const center = project(view.lat, view.lon, view.zoom)
 
-  return unproject(center.x + point.x - size.width / 2, center.y + point.y - size.height / 2, view.zoom)
+  const off = turnedPoint({ x: point.x - size.width / 2, y: point.y - size.height / 2 }, view.bearing)
+
+  return unproject(center.x + off.x, center.y + off.y, view.zoom)
 }
 
 /**
@@ -155,7 +177,9 @@ function viewAt(center: Point, zoom: number): View {
 export function panView(view: View, dx: number, dy: number): View {
   const center = project(view.lat, view.lon, view.zoom)
 
-  return viewAt({ x: center.x - dx, y: center.y - dy }, view.zoom)
+  const by = turnedPoint({ x: dx, y: dy }, view.bearing)
+
+  return { ...view, ...viewAt({ x: center.x - by.x, y: center.y - by.y }, view.zoom) }
 }
 
 /**
@@ -175,10 +199,10 @@ export function zoomView(view: View, steps: number, at: Point, size: Size): View
   const before = project(view.lat, view.lon, view.zoom)
   // the world point under `at`, in the new zoom's pixels; the centre is that point moved by how far `at` is from the middle
   const scale = 2 ** (zoom - view.zoom)
-  const off = { x: at.x - size.width / 2, y: at.y - size.height / 2 }
+  const off = turnedPoint({ x: at.x - size.width / 2, y: at.y - size.height / 2 }, view.bearing)
   const under = { x: (before.x + off.x) * scale, y: (before.y + off.y) * scale }
 
-  return viewAt({ x: under.x - off.x, y: under.y - off.y }, zoom)
+  return { ...view, ...viewAt({ x: under.x - off.x, y: under.y - off.y }, zoom) }
 }
 
 /**
@@ -196,7 +220,9 @@ export function screenOf(view: View, size: Size, lat: number, lon: number): Poin
   const world = worldSize(view.zoom)
   const dx = here.x - center.x
 
-  return { x: size.width / 2 + dx - Math.round(dx / world) * world, y: size.height / 2 + (here.y - center.y) }
+  const at = turnedPoint({ x: dx - Math.round(dx / world) * world, y: here.y - center.y }, -(view.bearing ?? 0))
+
+  return { x: size.width / 2 + at.x, y: size.height / 2 + at.y }
 }
 
 /** The room `fitView` leaves round the places (px). */
@@ -284,7 +310,9 @@ export function tileKey(z: number, x: number, y: number): string {
  * @returns the squared distance (px)
  */
 function distance(place: TilePlace, size: Size): number {
-  return (place.left + TILE / 2 - size.width / 2) ** 2 + (place.top + TILE / 2 - size.height / 2) ** 2
+  const half = place.size / 2
+
+  return (place.left + half - size.width / 2) ** 2 + (place.top + half - size.height / 2) ** 2
 }
 
 /**
@@ -299,24 +327,42 @@ function span(first: number, last: number): number[] {
 }
 
 /**
- * The tiles that cover the screen, the ones nearest to the centre first (they are asked for first).
+ * How large a map that isn't turned has to be to cover one that is.
  *
  * @param view the view
- * @param size the size of the map on screen
- * @returns the tiles, with where each is drawn (none for rows beyond the poles)
+ * @param size the size of the one that is
+ * @returns the size
+ */
+function covering(view: View, size: Size): Size {
+  const turn = (view.bearing ?? 0) * Math.PI / 180
+  const [cos, sin] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))]
+
+  return { width: size.width * cos + size.height * sin, height: size.width * sin + size.height * cos }
+}
+
+/**
+ * The tiles that cover a map, the one at its middle first; where they are on screen is before the map is turned about its middle.
+ *
+ * @param view the view
+ * @param size the size of the map
+ * @returns the tiles
  */
 export function tilesIn(view: View, size: Size): TilePlace[] {
+  const z = Math.min(view.zoom, MAX_TILE_ZOOM)
+  const side = TILE * 2 ** (view.zoom - z)
+  const { width, height } = covering(view, size)
   const center = project(view.lat, view.lon, view.zoom)
-  const origin = { x: center.x - size.width / 2, y: center.y - size.height / 2 }
-  const count = 2 ** view.zoom
-  const columns = span(Math.floor(origin.x / TILE), Math.floor((origin.x + size.width) / TILE))
-  const rows = span(Math.max(0, Math.floor(origin.y / TILE)), Math.min(count - 1, Math.floor((origin.y + size.height) / TILE)))
+  const origin = { x: center.x - width / 2, y: center.y - height / 2 }
+  const count = 2 ** z
+  const columns = span(Math.floor(origin.x / side), Math.floor((origin.x + width) / side))
+  const rows = span(Math.max(0, Math.floor(origin.y / side)), Math.min(count - 1, Math.floor((origin.y + height) / side)))
   const places = rows.flatMap(row => columns.map(column => ({
-    z: view.zoom,
+    z,
     x: ((column % count) + count) % count,
     y: row,
-    left: column * TILE - origin.x,
-    top: row * TILE - origin.y,
+    left: column * side - center.x + size.width / 2,
+    top: row * side - center.y + size.height / 2,
+    size: side,
   })))
 
   return places.sort((a, b) => distance(a, size) - distance(b, size))

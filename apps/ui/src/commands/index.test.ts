@@ -105,6 +105,7 @@ const IDS = [
   'logs.saveTicked',
   'logs.stop',
   'map.clearTrack',
+  'map.empty',
   'map.goTo',
   'map.goTo.ask',
   'map.keep',

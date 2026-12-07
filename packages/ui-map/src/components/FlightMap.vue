@@ -45,6 +45,48 @@
       >
         ⌖
       </button>
+      <button
+        id="map-turn"
+        type="button"
+        class="map-button"
+        :aria-pressed="turning"
+        :disabled="mark?.heading === undefined"
+        :title="t('map.vehicle.turn')"
+        :aria-label="t('map.vehicle.turn')"
+        @click="turning = !turning"
+      >
+        ⇧
+      </button>
+    </div>
+    <div class="map-face" role="group" :aria-label="t('map.face')">
+      <button
+        id="map-north"
+        type="button"
+        class="map-button"
+        :title="t('map.north')"
+        :aria-label="t('map.north')"
+        @click="face(0)"
+      >
+        <svg viewBox="-12 -12 24 24" aria-hidden="true">
+          <g :transform="`rotate(${-bearing})`"><path class="north" d="M0 -11 L5 0 H-5 Z" /><path d="M0 11 L5 0 H-5 Z" /></g>
+        </svg>
+      </button>
+      <button
+        id="map-left"
+        type="button"
+        class="map-button"
+        :title="t('map.left')"
+        :aria-label="t('map.left')"
+        @click="face(bearing + TURN)"
+      >
+        ↺
+      </button>
+      <button
+        id="map-right" type="button" class="map-button" :title="t('map.right')" :aria-label="t('map.right')"
+        @click="face(bearing - TURN)"
+      >
+        ↻
+      </button>
     </div>
     <div class="map-zoom" role="group" :aria-label="t('map.zoom')">
       <button
@@ -145,6 +187,12 @@ const chip = computed(() => {
   }, t)
 })
 
+/** How far a press of a button turns the map (degrees). */
+const TURN = 15
+
+const bearing = computed(() => view.value.bearing ?? 0)
+/** Whether the way the vehicle faces is up. */
+const turning = ref(false)
 const mark = computed(() => props.source?.vehicle.value ?? null)
 /**
  * Whether the map keeps the vehicle in the middle when it begins.
@@ -170,6 +218,22 @@ watch(mark, here => {
   }
 }, { immediate: true })
 
+watch([() => mark.value?.heading, turning], ([heading]) => {
+  if (turning.value && heading !== undefined) {
+    flight.face(heading)
+  }
+})
+
+/**
+ * Turns the map, which then no longer turns with the vehicle.
+ *
+ * @param to the way that is up
+ */
+function face(to: number): void {
+  turning.value = false
+  flight.face(to)
+}
+
 /** The places the map was last fitted to (a new list is a new flight, and the map shows all of it). */
 let fittedTo: readonly LatLon[] | undefined
 
@@ -183,6 +247,7 @@ function fitTo(places: readonly LatLon[]): void {
   if (next) {
     fittedTo = places
     following.value = false
+    turning.value = false
     flight.view.value = next
     shown = true
   }

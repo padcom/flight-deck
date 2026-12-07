@@ -75,6 +75,23 @@ async function askService(ctx: FlightContext, url: string): Promise<void> {
 }
 
 /**
+ * The command that throws away the tiles that are kept.
+ *
+ * @returns the command
+ */
+function empty(): Command<FlightContext> {
+  return {
+    id: 'map.empty', labelKey: 'cmd.map.empty', groupKey: GROUP, isEnabled: () => ENABLED, dangerous: true,
+    confirmation: () => ({ titleKey: 'planner.empty.title', bodyKey: 'planner.empty.body' }),
+    run: async ctx => {
+      if (report(ctx, await ctx.tools.ground.emptyTiles()).ok) {
+        ctx.toasts.push({ id: 'map.empty', severity: 'success', text: ctx.say('planner.empty.done') })
+      }
+    },
+  }
+}
+
+/**
  * The commands.
  *
  * @returns them, and those to be registered as pairs
@@ -88,6 +105,7 @@ export function mapCommands(): { commands: Command<FlightContext>[], pairs: Comm
     commands: [
       { ...base('map.toHome', [homeKnown]), run: ctx => show(ctx, [homeOf(ctx)!]) },
       { ...base('map.toMission', [planned]), run: ctx => show(ctx, ctx.plan.pins.value) },
+      empty(),
     ],
     pairs: [{
       ...base('map.goTo', []), args: { place: { type: 'string', labelKey: 'cmd.map.placeArg' } },

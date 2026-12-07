@@ -76,6 +76,8 @@ export function drawable(place: LatLon | null | undefined): place is LatLon {
 
 /** The vehicle on the map. */
 export interface VehicleMark extends LatLon {
+  /** What kind of vehicle it is, when that is known. */
+  kind?: string | undefined
   /** Where the nose points (degrees clockwise from north), when the vehicle says. */
   heading?: number | undefined
   /** Metres above home, when the vehicle says. */
@@ -88,6 +90,8 @@ export interface VehicleMark extends LatLon {
 
 /** What the position group says (the part the map needs). */
 export interface PositionLike extends LatLon {
+  /** What kind of vehicle it is, when that is known. */
+  kind?: string | undefined
   /** Where the nose points (degrees clockwise from north), when the vehicle says. */
   heading?: number | undefined
   /** Metres above home, when the vehicle says. */
@@ -114,6 +118,7 @@ export function markOf(position: PositionLike | null | undefined): VehicleMark |
     height: position.relativeAltitude,
     ageMs: position.ageMs,
     stale: position.ageMs > STALE_MS,
+    ...position.kind === undefined ? {} : { kind: position.kind },
   }
 }
 

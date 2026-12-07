@@ -133,9 +133,9 @@ it('moves and turns the vehicle to the frame path\'s place', () => {
       source: sourceOf({ vehicle: HERE }), place: (lat: number, lon: number) => ({ x: lon * 10, y: lat * 10 }), size: SIZE,
     },
   })
-  drawVehicleFrame(mounted.element, { x: 3, y: 4 }, 45)
+  drawVehicleFrame(mounted.element, { x: 3, y: 4 }, 45, 0)
   expect(mounted.get('[data-map="vehicle"]').attributes('transform')).toBe('translate(3 4)')
   expect(mounted.get('[data-map="vehicle-heading"]').attributes('transform')).toBe('rotate(45)')
-  drawVehicleFrame(mounted.element, { x: 5, y: 6 }, undefined)
+  drawVehicleFrame(mounted.element, { x: 5, y: 6 }, undefined, 0)
   expect(mounted.get('[data-map="vehicle-heading"]').attributes('transform')).toBe('rotate(45)')
 })

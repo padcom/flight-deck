@@ -35,8 +35,8 @@
       :data-height="mark.height"
       :data-stale="mark.stale"
     >
-      <g data-map="vehicle-heading" :transform="`rotate(${mark.heading ?? 0})`">
-        <path v-if="mark.heading !== undefined" d="M0 -14 L9 11 L0 6 L-9 11 Z" :fill="fill" />
+      <g data-map="vehicle-heading" :transform="`rotate(${(mark.heading ?? 0) - (bearing ?? 0)})`">
+        <path v-if="mark.heading !== undefined" :d="vehicleShape(mark.kind)" :fill="fill" />
         <circle v-else r="8" :fill="fill" />
       </g>
       <text v-if="mark.stale" class="map-stale-label" y="28" text-anchor="middle">{{ lastHeard }}</text>
@@ -56,6 +56,7 @@ import { useI18n } from 'vue-i18n'
 import { type MapFrame, drawVehicleFrame } from '../lib/frame'
 import type { Point, Size } from '../lib/geo'
 import type { MapSource } from '../lib/mapSource'
+import { vehicleShape } from '../lib/shapes'
 import type { LatLon } from '../lib/track'
 import { lastHeardText, vehicleLabel } from '../lib/mapText'
 
@@ -66,6 +67,8 @@ const props = defineProps<{
   place: (lat: number, lon: number) => Point
   /** The size of the map. */
   size: Size
+  /** Which way is up on the map (degrees clockwise from north; nothing: north). */
+  bearing?: number | undefined
 }>()
 
 /** What home is marked with (the letter is a symbol, as on the maps of flight: not a word of the interface). */
@@ -105,7 +108,7 @@ useRafFn(() => {
   const latest = nextFrame()
   if (latest !== null) {
     drawn = latest.seq
-    drawVehicleFrame(root.value!, props.place(latest.lat, latest.lon), latest.heading)
+    drawVehicleFrame(root.value!, props.place(latest.lat, latest.lon), latest.heading, props.bearing ?? 0)
   }
 })
 // Vue drew the marker where `vehicle` says, or the map moved: the next frame draws again.

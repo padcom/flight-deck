@@ -1,6 +1,6 @@
 // The ground under a mission as the UI has it.
 import { type PlanItem, type Position, type ProfilePoint, profileOf, routeOf, samplesOf } from '@flight-deck/mission'
-import type { FoundPlace, GroundPicture, ServiceLayer } from '@flight-deck/contract'
+import type { ControlOutcome, FoundPlace, GroundPicture, ServiceLayer } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
@@ -27,6 +27,8 @@ export interface GroundStore {
   find(name: string): Promise<FoundPlace[]>
   /** Asks a WMS or WMTS server for its maps. */
   ask(url: string): Promise<readonly ServiceLayer[]>
+  /** Throws away the tiles of the maps that are kept. */
+  emptyTiles(): Promise<ControlOutcome>
   /** How high the ground is at places. */
   heights(places: readonly Position[]): Promise<(number | null)[]>
   /** Looks at a mission; `home` is where its altitudes are counted from. Whether it has a route. */
@@ -55,6 +57,7 @@ function mapPart(client: ToolClient): Pick<GroundStore, Exclude<keyof GroundStor
     show: places => {
       shown.value = places.map(({ lat, lon }) => ({ lat, lon }))
     },
+    emptyTiles: () => client.request('map.empty'),
     find: name => client.request('map.find', { name }),
     ask: async url => {
       services.value = await client.request('map.layers', { url })

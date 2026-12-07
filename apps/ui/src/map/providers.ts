@@ -36,6 +36,20 @@ export const PROVIDERS: readonly Provider[] = [
     template: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   },
   {
+    id: 'esriTopo', name: 'Esri World Topographic', attribution: `Esri, HERE, Garmin, FAO, NOAA, USGS, ${OSM}`,
+    attributionUrl: 'https://www.arcgis.com/home/item.html?id=30e5fe3149c34df1ba922e6f5bbf808f',
+    template: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+  },
+  {
+    id: 'esriStreets', name: 'Esri World Streets', attribution: `Esri, HERE, Garmin, USGS, ${OSM}`,
+    attributionUrl: 'https://www.arcgis.com/home/item.html?id=3b93337983e9436f8db950e38a8629af',
+    template: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+  },
+  {
+    id: 'opentopo', name: 'OpenTopoMap', attribution: `${OSM}, SRTM | © OpenTopoMap (CC-BY-SA)`,
+    attributionUrl: 'https://opentopomap.org/about', template: 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
+  },
+  {
     id: 'mapbox', name: 'Mapbox Satellite Streets', attribution: `© Mapbox ${OSM} © Maxar`,
     attributionUrl: 'https://www.mapbox.com/about/maps/', needs: 'mapboxKey',
     template: 'https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/256/{z}/{x}/{y}?access_token={key}',

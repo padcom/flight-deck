@@ -9,7 +9,7 @@
       role="img" :aria-label="one.label"
     >
       <path d="M0 -12 L3 -3 L12 3 L12 6 L3 3 L2 9 L5 12 L-5 12 L-2 9 L-3 3 L-12 6 L-12 3 L-3 -3 Z"
-        :transform="`rotate(${one.heading})`"
+        :transform="`rotate(${one.heading - (bearing ?? 0)})`"
       />
       <text v-for="(line, i) in one.lines" :key="i" :y="26 + i * 14" text-anchor="middle">{{ line }}</text>
     </g>
@@ -29,6 +29,8 @@ const props = defineProps<{
   place: (lat: number, lon: number) => Point
   /** The size of the map. */
   size: Size
+  /** Which way is up on the map (degrees; nothing: north). */
+  bearing?: number | undefined
 }>()
 
 const { t } = useI18n()

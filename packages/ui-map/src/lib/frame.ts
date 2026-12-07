@@ -16,16 +16,27 @@ export interface MapFrame {
 }
 
 /**
+ * Turns the vehicle's marker.
+ *
+ * @param root the overlay's SVG
+ * @param degrees how far, from up
+ */
+function turnVehicle(root: ParentNode, degrees: number): void {
+  root.querySelector('[data-map="vehicle-heading"]')?.setAttribute('transform', `rotate(${degrees})`)
+}
+
+/**
  * Moves the vehicle's marker to a point of the map, turned to a heading.
  *
  * @param root the overlay's SVG
  * @param at where the vehicle is on the map
  * @param heading where its nose points, when known
+ * @param bearing which way is up on the map
  */
-export function drawVehicleFrame(root: ParentNode, at: Point, heading: number | undefined): void {
+export function drawVehicleFrame(root: ParentNode, at: Point, heading: number | undefined, bearing: number): void {
   root.querySelector('[data-map="vehicle"]')?.setAttribute('transform', `translate(${at.x} ${at.y})`)
 
   if (heading !== undefined) {
-    root.querySelector('[data-map="vehicle-heading"]')?.setAttribute('transform', `rotate(${heading})`)
+    turnVehicle(root, heading - bearing)
   }
 }

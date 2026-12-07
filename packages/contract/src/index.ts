@@ -1412,6 +1412,8 @@ export interface Requests {
   'params.frame': { params: { name: string }, result: string | null }
   /** A tile of a map, by its address: of the cache when it is there, and then only of it when offline. */
   'map.tile': { params: { url: string, offline: boolean }, result: TileResult }
+  /** Throws away the tiles that are kept. */
+  'map.empty': { params: undefined, result: ControlOutcome }
   /** Looks up where a place is by its name. */
   'map.find': { params: { name: string }, result: FoundPlace[] }
   /** A picture of the ground in a GeoTIFF, or null when it can't be read. */
