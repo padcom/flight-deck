@@ -29,13 +29,13 @@ jobs:
       - name: Generated MAVLink dialects are up to date
         run: pnpm --filter @flight-deck/mavlink-gen generate && git diff --exit-code -- packages/mavlink/src/dialects
 
-  # Tests, the build and the app itself on each of the three systems.
+  # Tests, the build and the app itself on each system (macos-latest is ARM64; Linux and Windows are tried on both).
   test:
     name: Test and start (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

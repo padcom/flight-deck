@@ -62,3 +62,8 @@ it('keeps paths as they are off macOS', () => {
   expect(preferredPath('/dev/tty.usbmodem1', 'linux')).toBe('/dev/tty.usbmodem1')
   expect(preferredPath('/dev/tty.usbmodem1', 'darwin')).toBe('/dev/cu.usbmodem1')
 })
+
+// (the native part of `serialport` is loaded: there is one for this system and its processor)
+it('lists the ports of this computer', async () => {
+  expect(await listPorts()).toBeInstanceOf(Array)
+})
