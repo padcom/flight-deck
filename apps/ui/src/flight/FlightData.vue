@@ -16,7 +16,7 @@
           <ContextMenu :label="t('flight.map')" :items="menu" class="map-menu" @select="id => run(id)">
             <FlightMap ref="map" :tiles="tiles" :source="source" @contextmenu="press">
               <template #default="{ place, size }">
-                <AreaShapes :place="place" :size="size" />
+                <AreaShapes held :place="place" :size="size" />
                 <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber ?? undefined" />
                 <TrafficMarks :place="place" :size="size" />
                 <MapOverlay :source="source" :place="place" :size="size" />

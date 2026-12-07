@@ -14,12 +14,13 @@ it('tells the backend the rates, and again when they change', async () => {
   expect(told).toEqual([{ all: 10, attitude: 50 }, { all: 4, attitude: 50 }])
 })
 
-it('reads nothing on connecting unless the settings say so', async () => {
+it('reads only what the vehicle holds on connecting unless the settings say more', async () => {
   const ctx = testContext()
   followPreferences(ctx, () => undefined)
   connectTo(ctx, heard(false))
   await flushPromises()
-  expect(ctx.calls).toEqual([])
+  expect(ctx.calls.map(call => call.name)).toEqual(['missionRead', 'missionRead', 'missionRead'])
+  expect(ctx.plan.plan.value.items).toEqual([])
 })
 
 it('reads the parameters and the mission on connecting, the mission into an empty planner only', async () => {
@@ -29,7 +30,7 @@ it('reads the parameters and the mission on connecting, the mission into an empt
   followPreferences(ctx, () => undefined)
   connectTo(ctx, heard(false))
   await flushPromises()
-  expect(ctx.calls.map(call => call.name)).toEqual(['download', 'missionRead'])
+  expect(ctx.calls.map(call => call.name)).toEqual(['download', 'missionRead', 'missionRead', 'missionRead'])
   expect(ctx.plan.plan.value.items).toHaveLength(1)
   ctx.vehicle.link.value = { kind: 'disconnected' }
   await flushPromises()

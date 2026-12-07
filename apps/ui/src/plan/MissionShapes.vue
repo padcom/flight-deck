@@ -11,10 +11,10 @@
 </template>
 
 <script setup lang="ts">
-// The Flight Planner's mission over Flight Data's map: a picture only, the item the vehicle flies to marked.
+// The vehicle's mission over Flight Data's map: a picture only, the item the vehicle flies to marked.
 import type { Point, Size } from '@flight-deck/ui-map'
 import { computed } from 'vue'
-import { usePlan } from './state'
+import { useHeld } from './held'
 import './plan.css'
 
 const props = defineProps<{
@@ -26,7 +26,7 @@ const props = defineProps<{
   current?: number | undefined
 }>()
 
-const { pins } = usePlan()
+const { pins } = useHeld()
 const places = computed(() => pins.value.map(pin => ({ pin, at: props.place(pin.lat, pin.lon) })))
 const line = computed(() => places.value.map(({ at }) => `${at.x.toFixed(1)},${at.y.toFixed(1)}`).join(' '))
 const points = computed(() => places.value.map(({ pin, at }) => ({

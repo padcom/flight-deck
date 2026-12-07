@@ -29,7 +29,7 @@ Values and tabs:
 - (L) Transponder tab; choosing the tabs; Quick in a window of its own; playback keys
 
 Map:
-- (H) What the vehicle holds: partly, the map shows the Flight Planner's items; fence and rally are never read by themselves
+- (L) What the vehicle holds is read on connecting, not again when another ground station changes it
 - (M) Heading, course, bearing, target and turn radius lines; where "Fly here" leads
 - (M) Points of interest; set EKF origin here; set home here without typing the height
 - (M) No-fly zones; wind and position read-out; pictures taken and their overlap

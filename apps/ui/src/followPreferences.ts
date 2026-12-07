@@ -1,20 +1,33 @@
 // What the settings do by themselves: the telemetry rates are told to the backend as they change, and on connecting the
-// parameters and the mission are read when the settings say so.
+// parameters are read when the settings say so. What the vehicle holds (its mission, fences and rally points) is always read,
+// for Flight Data's map; the settings say whether the mission goes to the Flight Planner too.
 import type { TelemetryRates } from '@flight-deck/contract'
-import { fromWire } from '@flight-deck/mission'
+import { type BareItem, fromWire } from '@flight-deck/mission'
 import { computed, watch } from 'vue'
 import type { FlightContext } from './commands'
 
 /**
- * Reads the vehicle's mission into the Flight Planner, when that is still empty once it is read: what the user made there is
- * never replaced.
+ * Puts a mission in the Flight Planner, when that is empty.
+ *
+ * @param ctx the context
+ * @param items the mission
+ */
+function fill(ctx: FlightContext, items: BareItem[]): void {
+  if (items.length > 0 && ctx.plan.plan.value.items.length === 0) {
+    ctx.plan.replace(items, 'plan.edit.read')
+  }
+}
+
+/**
+ * Reads the vehicle's mission: into the Flight Planner too, when the settings say so and that is still empty once it is read:
+ * what the user made there is never replaced.
  *
  * @param ctx the context
  */
 async function readMission(ctx: FlightContext): Promise<void> {
   const outcome = await ctx.mission.read()
-  if (outcome.ok && outcome.items.length > 0 && ctx.plan.plan.value.items.length === 0) {
-    ctx.plan.replace(outcome.items.map(fromWire), 'plan.edit.read')
+  if (outcome.ok && ctx.preferences.settings.loadMission.value) {
+    fill(ctx, outcome.items.map(fromWire))
   }
 }
 
@@ -24,13 +37,24 @@ async function readMission(ctx: FlightContext): Promise<void> {
  * @param ctx the context
  */
 async function connected(ctx: FlightContext): Promise<void> {
-  const { loadParams, loadMission } = ctx.preferences.settings
+  const { loadParams } = ctx.preferences.settings
   if (loadParams.value) {
     await ctx.params.download()
   }
-  if (loadMission.value) {
-    await readMission(ctx)
-  }
+  await readMission(ctx)
+  await ctx.mission.read('fence')
+  await ctx.mission.read('rally')
+}
+
+/**
+ * Does what the settings say on connecting, after what is still read of the vehicle before: it does one transfer at a time.
+ *
+ * @param before what is still read
+ * @param ctx the context
+ */
+async function after(before: Promise<void>, ctx: FlightContext): Promise<void> {
+  await before
+  await connected(ctx)
 }
 
 /**
@@ -43,11 +67,14 @@ async function connected(ctx: FlightContext): Promise<void> {
 export function followPreferences(ctx: FlightContext, tell: (rates: TelemetryRates) => unknown): () => void {
   const up = computed(() => ['connected', 'lost'].includes(ctx.vehicle.link.value.kind)
     && ctx.vehicle.state.value.heartbeat !== null)
+  let reading = Promise.resolve()
   const stops = [
     watch(ctx.preferences.rates, rates => void tell(rates), { immediate: true }),
-    watch(up, now => {
+    watch([up, ctx.vehicle.selected], ([now]) => {
+      ctx.mission.forget()
+
       if (now) {
-        void connected(ctx)
+        reading = after(reading, ctx)
       }
     }),
   ]

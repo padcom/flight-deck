@@ -27,7 +27,7 @@ import { createPreferences } from '../preferences'
 import { createShortcuts } from '../shortcuts'
 import { createAreasState } from '../plan/areas'
 import { createPlanState } from '../plan/state'
-import type { MissionStore } from '../backend/mission'
+import { type MissionStore, NOT_HELD } from '../backend/mission'
 import type { FlightContext } from './context'
 import { type Navigation, SCREENS, type Screen, type ScreenComponent, createScreens, navigationOf } from '../navigation'
 import { createMemoryHistory } from 'vue-router'
@@ -250,7 +250,7 @@ function testMission(request: Requester, outcome: TestContext['outcome']): Missi
   const waypoint = { command: 16, frame: 3, p1: 0, p2: 0, p3: 0, p4: 0, x: 520000000, y: 210000000, z: 20, autocontinue: true }
 
   return {
-    progress: shallowRef(null),
+    progress: shallowRef(null), held: shallowRef(NOT_HELD), forget: () => undefined,
     read: request('missionRead', (): MissionReadOutcome => (outcome.value.ok ? { ok: true, items: [waypoint] } : outcome.value)),
     write: request('missionWrite', () => outcome.value),
     dispose: () => undefined,

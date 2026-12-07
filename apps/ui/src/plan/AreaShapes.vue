@@ -17,12 +17,15 @@ import { type Fence, offsetPlace } from '@flight-deck/mission'
 import type { Point, Size } from '@flight-deck/ui-map'
 import { computed } from 'vue'
 import { useAreas } from './areas'
+import { useHeld } from './held'
 
 const props = defineProps<{
   /** Where a position is on the screen of the map. */
   place: (lat: number, lon: number) => Point
   /** The size of the map. */
   size: Size
+  /** Whether those the vehicle holds are drawn, and not those of the Flight Planner. */
+  held?: boolean
   /** Whether the polygon of a survey is drawn too. */
   polygon?: boolean
 }>()
@@ -37,6 +40,8 @@ interface Shape {
 }
 
 const { areas, preview } = useAreas()
+const { areas: vehicles } = useHeld()
+const drawn = computed(() => (props.held ? vehicles.value : areas.value))
 
 /**
  * The corners of a polygon on the screen.
@@ -70,9 +75,9 @@ function shapeOf(fence: Fence): Shape {
 }
 
 const shapes = computed(() => [
-  ...areas.value.fences.map(shapeOf),
+  ...drawn.value.fences.map(shapeOf),
   ...props.polygon ? [polygonShape('survey', areas.value.polygon)] : [],
 ])
 const route = computed(() => (props.polygon ? polygonShape('', preview.value).points : ''))
-const rally = computed(() => areas.value.rally.map(({ lat, lon }) => props.place(lat, lon)))
+const rally = computed(() => drawn.value.rally.map(({ lat, lon }) => props.place(lat, lon)))
 </script>
