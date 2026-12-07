@@ -1,9 +1,9 @@
 // Setting up SiK telemetry radios (Mission Planner's Sik Radio): the radio on a serial port, and the one it talks to, through it.
 // New settings are all tried first, the far radio's before this one's, and kept (written to the radios' memory) only once both
 // took every one: a setting that is refused leaves both radios as they were.
-import type { ControlOutcome, SikResult, SikSave, SikSettings, SikSide, VehicleState } from '@flight-deck/contract'
+import type { ControlOutcome, SikResult, SikSave, SikSettings, SikSide, SikSignal, VehicleState } from '@flight-deck/contract'
 import { DONE, refusal } from './outcomes'
-import type { PortChoice, ToolPorts } from './ports'
+import { type OpenedPort, type PortChoice, type ToolPorts, vehiclePort } from './ports'
 import { SIK_WAITS, SikTalk, type SikWaits } from './sikTalk'
 
 /** A refusal. */
@@ -119,20 +119,52 @@ async function keep(talk: SikTalk, ends: readonly End[]): Promise<ControlOutcome
   return DONE
 }
 
+/** The signal and the noise, here and there, in what ATI7 answers. */
+const SIGNAL = /RSSI:\s*(?<l>\d+)\/(?<r>\d+)\s+L\/R noise:\s*(?<ln>\d+)\/(?<rn>\d+)/u
+
+/**
+ * How well the radios hear.
+ *
+ * @param text what ATI7 answered
+ * @returns the signal here and there, and the noise; undefined when it doesn't say
+ */
+export function signalOf(text: string): SikSignal['values'] {
+  const { l, r, ln, rn } = SIGNAL.exec(text)?.groups ?? {}
+
+  return l === undefined ? undefined : [Number(l), Number(r), Number(ln), Number(rn)]
+}
+
 /** The radios' setup. */
 export class Sik {
+  /** Whether it is asked how well the radios hear. */
+  private watching = false
+
   /**
    * The setup.
    *
    * @param ports opens the radio's port
    * @param vehicle what is known of the vehicle
    * @param waits how long the radio is waited for
+   * @param tell hears how well the radios hear
    */
   constructor(
     private readonly ports: Pick<ToolPorts, 'open'>,
     private readonly vehicle: () => VehicleState,
     private readonly waits: SikWaits = SIK_WAITS,
+    private readonly tell: (signal: SikSignal) => void = () => undefined,
   ) {}
+
+  /**
+   * Opens a port, unless it is the vehicle's and it is armed.
+   *
+   * @param port the port
+   * @returns the port, or why not
+   */
+  private open(port: PortChoice): Promise<OpenedPort> {
+    return vehiclePort(port.path) !== null && this.armed()
+      ? Promise.resolve(refusal('sik.reason.armed') as Refused)
+      : this.ports.open(port)
+  }
 
   /**
    * Opens the port, enters the radio's command mode, does something there and closes the port.
@@ -142,7 +174,7 @@ export class Sik {
    * @returns what it gave, or why it could not be
    */
   private async during<T>(port: PortChoice, work: (talk: SikTalk) => Promise<T>): Promise<T | Refused> {
-    const opened = await this.ports.open(port)
+    const opened = await this.open(port)
     if (!opened.ok) {
       return opened
     }
@@ -156,6 +188,65 @@ export class Sik {
     } finally {
       opened.release()
     }
+  }
+
+  /**
+   * Whether the vehicle is armed.
+   *
+   * @returns true when it is
+   */
+  private armed(): boolean {
+    return this.vehicle().heartbeat?.armed === true
+  }
+
+  /**
+   * Begins asking how well the radios hear, again and again.
+   *
+   * @param port the port
+   * @returns whether the radio answers
+   */
+  watch(port: PortChoice): Promise<ControlOutcome> {
+    return new Promise(resolve => {
+      const look = async (): Promise<void> => {
+        const outcome = await this.during<ControlOutcome>(port, async talk => {
+          this.watching = true
+          this.tell({ on: true })
+          resolve(DONE)
+          await this.ask(talk)
+
+          return DONE
+        })
+        this.watching = false
+        this.tell({ on: false })
+        resolve(outcome)
+      }
+      void look()
+    })
+  }
+
+  /**
+   * Asks until it is told to stop.
+   *
+   * @param talk the conversation
+   */
+  private async ask(talk: SikTalk): Promise<void> {
+    while (this.watching) {
+      // eslint-disable-next-line no-await-in-loop -- one after the other
+      const values = signalOf(await talk.ask('ATI7'))
+      this.tell(values === undefined ? { on: true } : { on: true, values })
+    }
+    await talk.tell('ATO')
+  }
+
+  /**
+   * Asks no more.
+   *
+   * @returns that it is done
+   */
+  unwatch(): ControlOutcome {
+    this.watching = false
+
+    return DONE
   }
 
   /**
@@ -183,7 +274,7 @@ export class Sik {
    * @returns how it went
    */
   private change(port: PortChoice, commands: { end: End, commands: string[] }[]): Promise<ControlOutcome> {
-    if (this.vehicle().heartbeat?.armed === true) {
+    if (this.armed()) {
       return Promise.resolve(refusal('sik.reason.armed'))
     }
     const used = commands.filter(c => c.commands.length > 0)

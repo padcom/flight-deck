@@ -157,6 +157,8 @@ const DONE_REQUESTS = [
   'scripting.stop',
   'bluetooth.setup',
   'sik.save',
+  'sik.watch',
+  'sik.unwatch',
   'sik.reset',
   'sik.key',
 ] as const

@@ -7,7 +7,7 @@ import type { ByteStream } from '@flight-deck/mavlink'
 import {
   type SerialLines, type SerialPortClass, TcpStream, connect, listPorts, listenTcp, openSerial,
 } from '@flight-deck/transports'
-import { AccelCalKind, type MissionOptions } from '@flight-deck/vehicle'
+import { AccelCalKind, type MissionOptions, SerialControlStream } from '@flight-deck/vehicle'
 import { setTimeout } from 'node:timers/promises'
 import { act } from './actions'
 import { type CalibrationOptions, Calibrations } from './calibration'
@@ -32,7 +32,7 @@ import { KmlServer } from './kmlServer'
 import { askNetwork } from './mdns'
 import { Ble } from './ble'
 import { ANY_ADDRESS, type SimTarget, openerWith } from './openers'
-import { ToolPorts } from './ports'
+import { ToolPorts, vehiclePort } from './ports'
 import { VehicleFiles } from './vehicleFiles'
 import { VehicleLogs } from './vehicleLogs'
 import { CanInspector } from './canInspector'
@@ -284,13 +284,15 @@ function sikHandlers(
   parts: Pick<BackendParts, 'sik'>,
   events: { server: Server<Requests, Events> | null },
 ): Pick<VehicleHandlers, `sik.${string}` & keyof VehicleHandlers> {
-  const sik = new Sik(ports, () => link.vehicle(), parts.sik)
+  const sik = new Sik(ports, () => link.vehicle(), parts.sik, signal => events.server?.emit('sik.signal', signal))
   const updater = new SikUpdater({
     ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('sik.updating', state),
   })
 
   return {
     'sik.load': port => sik.load(port),
+    'sik.watch': port => sik.watch(port),
+    'sik.unwatch': () => sik.unwatch(),
     'sik.save': save => sik.save(save),
     'sik.reset': what => sik.reset(what),
     'sik.key': what => sik.key(what),
@@ -565,6 +567,25 @@ function aroundHandlers(
 }
 
 /**
+ * Opens a serial port: this computer's, or one of the vehicle's.
+ *
+ * @param link the link to the vehicle
+ * @param path the port
+ * @param baud its speed
+ * @param serialPort what opens this computer's
+ * @returns its stream
+ */
+function openPort(link: VehicleLink, path: string, baud: number, serialPort: BackendParts['serialPort']): Promise<ByteStream> {
+  const device = vehiclePort(path)
+  const at = link.connection()
+  if (device === null || at === null) {
+    return openSerial(path, baud, serialPort)
+  }
+
+  return Promise.resolve(new SerialControlStream(at.conn, at.target, { device, baudrate: baud, pollMs: 100 }))
+}
+
+/**
  * The handlers of the tools that open a serial port of their own.
  *
  * @param link the link
@@ -583,7 +604,7 @@ function toolHandlers(
   events: { server: Server<Requests, Events> | null },
 ): Omit<ToolHandlers, `${'ftp' | 'replay' | 'recordings' | 'ble' | 'map' | 'terrain'}.${string}`> {
   const ports = new ToolPorts({
-    link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openSerial(path, baud, parts.serialPort),
+    link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openPort(link, path, baud, parts.serialPort),
   })
   const bluetooth = new Bluetooth(ports)
   const rtk = new Rtk({

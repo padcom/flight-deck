@@ -36,6 +36,8 @@ import { BAUD_RATES } from '../commands/link'
 const props = defineProps<{
   /** What is chosen. */
   port: ToolPort
+  /** The vehicle's own ports that are offered too (SERIAL_CONTROL_DEV). */
+  vehicle?: readonly number[]
   /** Whether it cannot be changed now. */
   disabled?: boolean
 }>()
@@ -50,7 +52,10 @@ onMounted(() => tools.list())
 
 /** The ports offered: those there are, and the one chosen if it is gone. */
 const pathOptions = computed(() => {
-  const listed = tools.ports.value.map(p => ({ value: p.path, label: p.manufacturer ? `${p.path} (${p.manufacturer})` : p.path }))
+  const own = tools.ports.value.map(p => ({ value: p.path, label: p.manufacturer ? `${p.path} (${p.manufacturer})` : p.path }))
+  const listed = [
+    ...own, ...(props.vehicle ?? []).map(n => ({ value: `vehicle:${n}`, label: t('ports.vehicle', { n: n + 1 }) })),
+  ]
   const here = listed.some(option => option.value === props.port.path)
 
   return here ? listed : [{ value: props.port.path, label: props.port.path || t('ports.choose') }, ...listed]

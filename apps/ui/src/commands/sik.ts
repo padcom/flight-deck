@@ -1,6 +1,8 @@
 // The commands of the SiK radios' setup: reading both radios, copying the settings that must be alike, writing what was typed and
 // the factory settings (both asked first: a radio with other settings is out of reach of one that was not changed with it).
+import type { SikSide } from '@flight-deck/contract'
 import { type Args, type Command, ENABLED, disabled } from '@flight-deck/commands'
+import { type SikEnd, sikSettings, sikText } from '../backend/sik'
 import { type Check, type FlightContext, allOf, isArmed, report } from './context'
 
 const working: Check = ctx => (ctx.tools.sik.updating.value?.phase === 'writing' ? disabled('sik.reason.busy') : ENABLED)
@@ -9,6 +11,8 @@ const ported: Check = ctx => (ctx.tools.sik.port.value.path === '' ? disabled('p
 const read: Check = ctx => (ctx.tools.sik.radios.value === null ? disabled('sik.reason.notRead') : ENABLED)
 const paired: Check = ctx => ((ctx.tools.sik.radios.value?.remote ?? null) === null ? disabled('sik.reason.noRemote') : ENABLED)
 const disarmed: Check = ctx => (isArmed(ctx) ? disabled('sik.reason.armed') : ENABLED)
+const quiet: Check = ctx => (ctx.tools.sik.signal.value === null ? ENABLED : disabled('sik.reason.busy'))
+const watched: Check = ctx => (ctx.tools.sik.signal.value === null ? disabled('sik.reason.unwatched') : ENABLED)
 const changed: Check = ctx => {
   const { local, remote } = ctx.tools.sik.typed.value
 
@@ -70,6 +74,58 @@ function updates(): Command<FlightContext>[] {
 }
 
 /**
+ * The settings of a radio.
+ *
+ * @param ctx the context
+ * @param end the radio
+ * @returns them; none for one that was not read
+ */
+function settingsAt(ctx: FlightContext, end: SikEnd): SikSide['settings'] {
+  return ctx.tools.sik.radios.value?.[end]?.settings ?? []
+}
+
+/**
+ * Types the settings of a file for a radio.
+ *
+ * @param ctx the context
+ * @param end the radio
+ */
+async function loadFile(ctx: FlightContext, end: SikEnd): Promise<void> {
+  const { sik } = ctx.tools
+  const values = sikSettings(await ctx.files.open('.txt') ?? '')
+  settingsAt(ctx, end).filter(({ name }) => values.has(name)).forEach(({ id, name }) => sik.type(end, id, values.get(name)!))
+}
+
+/**
+ * Saves a radio's settings to a file.
+ *
+ * @param ctx the context
+ * @param end the radio
+ */
+function saveFile(ctx: FlightContext, end: SikEnd): void {
+  const side = ctx.tools.sik.radios.value?.[end]
+
+  if (side) {
+    ctx.files.save(`radio-${end}.txt`, sikText(side, ctx.tools.sik.typed.value[end]))
+  }
+}
+
+/**
+ * The commands of the files of settings.
+ *
+ * @returns the commands
+ */
+function files(): Command<FlightContext>[] {
+  const args = { end: { type: 'string' as const, labelKey: 'cmd.sik.endArg' } }
+  const endOf = (given: Args): SikEnd => (given.end === 'remote' ? 'remote' : 'local')
+
+  return [
+    { ...sikCommand('sik.fileSave', [read], (ctx, given) => saveFile(ctx, endOf(given))), args, listed: false },
+    { ...sikCommand('sik.fileLoad', [free, read], (ctx, given) => loadFile(ctx, endOf(given))), args, listed: false },
+  ]
+}
+
+/**
  * The commands of the SiK radios.
  *
  * @returns the commands
@@ -78,6 +134,9 @@ export function sikCommands(): Command<FlightContext>[] {
   return [
     ...updates(),
     sikCommand('sik.load', [free, working, ported], async ctx => report(ctx, await ctx.tools.sik.load())),
+    ...files(),
+    sikCommand('sik.watch', [free, working, ported, quiet], async ctx => report(ctx, await ctx.tools.sik.watch())),
+    sikCommand('sik.unwatch', [watched], async ctx => report(ctx, await ctx.tools.sik.unwatch())),
     sikCommand('sik.copy', [free, read, paired], ctx => ctx.tools.sik.copy()),
     {
       ...sikCommand('sik.save', [free, disarmed, read, changed], async ctx => report(ctx, await ctx.tools.sik.save())),

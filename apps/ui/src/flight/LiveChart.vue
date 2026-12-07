@@ -15,6 +15,8 @@ const props = defineProps<{
   series: Series
   /** What they are called. */
   names: readonly string[]
+  /** Whether they have one scale. */
+  together?: boolean
 }>()
 
 /** The room the legend takes (px). */
@@ -43,12 +45,15 @@ function draw(): void {
 
 onMounted(() => {
   const ink = { stroke: '#9fb0c3', grid: { stroke: '#26303c', width: 1 }, ticks: { stroke: '#26303c' } }
+  const scales = props.together ? ['y'] : props.names
   plot = new Plot({
     ...size(), scales: { x: { time: false } },
-    axes: [{ ...ink, values: (_, at) => at.map(value => value.toFixed(1)) }, ...props.names.slice(0, 2).map((name, i) => ({
-      ...ink, scale: name, side: i === 0 ? 3 as const : 1 as const, stroke: colourOf(i), size: 60,
+    axes: [{ ...ink, values: (_, at) => at.map(value => value.toFixed(1)) }, ...scales.slice(0, 2).map((scale, i) => ({
+      ...ink, scale, side: i === 0 ? 3 as const : 1 as const, stroke: colourOf(i), size: 60,
     }))],
-    series: [{ label: 's' }, ...props.names.map((name, i) => ({ label: name, scale: name, stroke: colourOf(i), width: 1.5 }))],
+    series: [{ label: 's' }, ...props.names.map((name, i) => ({
+      label: name, scale: props.together ? 'y' : name, stroke: colourOf(i), width: 1.5,
+    }))],
   }, [[], ...props.names.map(() => [])], box.value!)
   draw()
 })

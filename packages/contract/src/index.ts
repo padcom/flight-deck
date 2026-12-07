@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 48
+export const CONTRACT_VERSION = 49
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -140,6 +140,14 @@ export interface SikUpdateState {
   reasonKey?: string | undefined
   /** The reason's parameters. */
   reasonParams?: Record<string, string | number> | undefined
+}
+
+/** How well the SiK radios hear: what each hears of the other, and the noise around it (no unit; none: not asked yet). */
+export interface SikSignal {
+  /** Whether it is being asked. */
+  on: boolean
+  /** The signal here and at the far radio, then the noise here and there. */
+  values?: [local: number, remote: number, localNoise: number, remoteNoise: number]
 }
 
 /** A row of one of the OSD's screens of parameters. */
@@ -1528,7 +1536,11 @@ export interface Requests {
   'sik.load': { params: ToolPort, result: SikResult }
   /** Writes settings to them, which restart; nothing is kept unless every one is taken. Refused while armed. */
   'sik.save': { params: SikSave, result: ControlOutcome }
-  /** Gives the radio on a port (and the one it talks to) its factory settings. Refused while armed. */
+  /** Asks the radio on a port again and again how well it hears; that comes as `sik.signal`. */
+  'sik.watch': { params: ToolPort, result: ControlOutcome }
+  /** Asks it no more. */
+  'sik.unwatch': { params: undefined, result: ControlOutcome }
+  /** Gives the radios their factory settings. Refused while armed. */
   'sik.reset': { params: ToolPort & { remote: boolean }, result: ControlOutcome }
   /** Gives them the key they encrypt with (hexadecimal). Refused while armed. */
   'sik.key': { params: ToolPort & { remote: boolean, key: string }, result: ControlOutcome }
@@ -1593,6 +1605,8 @@ export interface Events {
   'tracker.state': TrackerState
   /** The update of a SiK radio went on. */
   'sik.updating': SikUpdateState
+  /** How well the radios hear. */
+  'sik.signal': SikSignal
   /** The nodes of the CAN bus that is followed. */
   'can.state': CanState
   /** What is said on the CAN bus, while it is looked at. */

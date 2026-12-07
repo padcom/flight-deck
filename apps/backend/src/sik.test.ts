@@ -3,7 +3,7 @@ import { MemoryStream, chunks } from '@flight-deck/mavlink'
 import { expect, it } from 'vitest'
 import { unknownState } from './firmware.testdata'
 import { ToolPorts } from './ports'
-import { Sik } from './sik'
+import { Sik, signalOf } from './sik'
 
 const WAITS = { guard: 5, quiet: 20, remoteQuiet: 25, limit: 60 }
 const PORT = { path: '/dev/radio', baud: 57_600 }
@@ -172,4 +172,9 @@ it('opens no port that the link has, that another tool has, or while a firmware 
   expect((await ports.open({ path: 'B', baud: 1 })).ok).toBe(true)
   state.busy = true
   expect(await ports.open({ path: 'C', baud: 1 })).toMatchObject({ reasonKey: 'firmware.reason.busy' })
+})
+
+it('reads how well the radios hear', () => {
+  expect(signalOf('L/R RSSI: 200/190  L/R noise: 50/52 pkts: 9')).toEqual([200, 190, 50, 52])
+  expect(signalOf('ERROR')).toBeUndefined()
 })

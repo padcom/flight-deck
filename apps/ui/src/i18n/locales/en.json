@@ -850,7 +850,16 @@
       "updateTitle": "Update the radio's firmware?",
       "updateBody": "The radio on this port is erased and given the firmware. Do not unplug it until it is done. The far radio keeps its own: both should have the same version.",
       "updateFile": "Give the telemetry radio a firmware from a file",
-      "updateFileButton": "Firmware from a file…"
+      "updateFileButton": "Firmware from a file…",
+      "watch": "Watch how well the telemetry radios hear",
+      "watchButton": "Watch the signal",
+      "unwatch": "Stop watching how well the telemetry radios hear",
+      "unwatchButton": "Stop watching",
+      "fileSave": "Save a telemetry radio's settings to a file",
+      "fileSaveButton": "Save to a file…",
+      "fileLoad": "Load a telemetry radio's settings from a file",
+      "fileLoadButton": "Load from a file…",
+      "endArg": "Radio"
     },
     "rtk": {
       "start": "Send RTK corrections to the vehicle",
@@ -2370,13 +2379,30 @@
       "key": "The key must be 32 or 64 hexadecimal digits.",
       "board": "There is no firmware here for this radio (kind {id}).",
       "update": "{why}. If the radio was erased already, it waits for a firmware: update it again.",
-      "noBootloader": "The radio's bootloader did not answer. Unplug the radio, plug it in and try again."
+      "noBootloader": "The radio's bootloader did not answer. Unplug the radio, plug it in and try again.",
+      "unwatched": "The signal is not being watched."
     },
     "update": {
       "writing": "Updating the radio…",
       "done": "The radio has the new firmware. Load its settings to check them.",
       "failed": "The update failed.",
       "nothing": ""
+    },
+    "signal": {
+      "local": "Signal here",
+      "remote": "Signal far",
+      "localNoise": "Noise here",
+      "remoteNoise": "Noise far"
+    },
+    "file": {
+      "save": {
+        "local": "This radio's settings to a file…",
+        "remote": "The far radio's to a file…"
+      },
+      "load": {
+        "local": "This radio's settings from a file…",
+        "remote": "The far radio's from a file…"
+      }
     }
   },
   "ports": {
@@ -2388,7 +2414,8 @@
       "none": "Choose a port first.",
       "inUse": "The port is in use.",
       "failed": "The port could not be used: {why}"
-    }
+    },
+    "vehicle": "The vehicle's TELEM{n}, through the link"
   },
   "rtk": {
     "help": "Sends the corrections (RTCM 3) of a GPS base station on to the vehicle, so that its RTK receiver knows where it is to the centimetre. Flight Deck can set up a u-blox M8P or F9P, a Septentrio or a Unicore as the base; any other has to send RTCM already.",

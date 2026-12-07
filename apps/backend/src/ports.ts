@@ -42,6 +42,18 @@ function heldBy(link: LinkState): string | null {
   return link.target.kind === 'serial' ? link.target.path : null
 }
 
+/**
+ * The port of the vehicle's that is meant (`vehicle:0`, a SERIAL_CONTROL_DEV).
+ *
+ * @param path a port
+ * @returns its number; null for a port of this computer's
+ */
+export function vehiclePort(path: string): number | null {
+  const found = /^vehicle:(?<device>\d+)$/u.exec(path)
+
+  return found === null ? null : Number(found.groups!.device)
+}
+
 /** The tools' serial ports. */
 export class ToolPorts {
   private readonly taken = new Set<string>()
@@ -67,7 +79,7 @@ export class ToolPorts {
       return 'firmware.reason.busy'
     }
 
-    return this.inUse(path) ? 'ports.reason.inUse' : null
+    return this.beyond(path) ? 'vehicle.notConnected' : this.taking(path)
   }
 
   /**
@@ -78,6 +90,26 @@ export class ToolPorts {
    */
   private inUse(path: string): boolean {
     return this.taken.has(path) || heldBy(this.parts.link()) === path
+  }
+
+  /**
+   * Whether a port is one of a vehicle's, and there is none.
+   *
+   * @param path the port
+   * @returns true when it is
+   */
+  private beyond(path: string): boolean {
+    return vehiclePort(path) !== null && this.parts.link().kind !== 'connected'
+  }
+
+  /**
+   * Why a port can't be taken.
+   *
+   * @param path the port
+   * @returns why, as a message key; null when it can
+   */
+  private taking(path: string): string | null {
+    return this.inUse(path) ? 'ports.reason.inUse' : null
   }
 
   /**

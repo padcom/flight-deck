@@ -2,9 +2,13 @@
   <section class="sik-page" :aria-label="title" data-screen="Sikradio">
     <h2 class="title">{{ title }}</h2>
     <p class="note">{{ t('sik.help') }}</p>
-    <PortFields :port="sik.port.value" :disabled="busy" @update:port="chosen => (sik.port.value = chosen)" />
+    <PortFields
+      :port="sik.port.value" :vehicle="[0, 1]" :disabled="busy || signal !== null"
+      @update:port="chosen => (sik.port.value = chosen)"
+    />
     <div class="actions">
       <CommandButton command="sik.load" look="primary" icon-position="none" />
+      <CommandButton :command="signal === null ? 'sik.watch' : 'sik.unwatch'" icon-position="none" />
       <span class="note" role="status">{{ busy ? t('sik.busy') : '' }}</span>
     </div>
     <div class="actions">
@@ -15,6 +19,7 @@
       <ProgressBar v-if="updating.phase === 'writing'" :value="updating.done * 100" :label="t('sik.update.writing')" />
       <p role="status">{{ t(`sik.update.${updating.phase}`) }} {{ why }}</p>
     </div>
+    <LiveChart v-if="signal !== null" class="signal" :series="signal" :names="curves" together />
     <template v-if="radios !== null">
       <p class="note" data-testid="sik-signal">{{ radios.signal }}</p>
       <p v-if="radios.remote === null" class="note">{{ t('sik.alone') }}</p>
@@ -30,8 +35,14 @@
           <tr v-for="name in names" :key="name" :data-setting="name">
             <th scope="row">{{ name }}</th>
             <td v-for="{ end, side } in sides" :key="end">
+              <Select
+                v-if="choicesOf(side, end, name) !== null"
+                :model-value="String(settingOf(side, typed[end], name))" :options="choicesOf(side, end, name)!"
+                :aria-label="`${name}, ${t(`sik.${end}`, { version: '' })}`" :disabled="busy" :data-sik="end"
+                @update:model-value="value => sik.type(end, idOf(side, name)!, Number(value))"
+              />
               <NumberInput
-                v-if="idOf(side, name) !== undefined"
+                v-else-if="idOf(side, name) !== undefined"
                 :model-value="settingOf(side, typed[end], name) ?? null"
                 :aria-label="`${name}, ${t(`sik.${end}`, { version: '' })}`"
                 :disabled="busy || name === 'FORMAT'"
@@ -45,6 +56,10 @@
       <div class="actions">
         <CommandButton command="sik.save" look="primary" icon-position="none" />
         <CommandButton command="sik.copy" icon-position="none" />
+        <template v-for="{ end } in sides" :key="end">
+          <CommandButton command="sik.fileSave" :args="{ end }" :label="t(`sik.file.save.${end}`)" icon-position="none" />
+          <CommandButton command="sik.fileLoad" :args="{ end }" :label="t(`sik.file.load.${end}`)" icon-position="none" />
+        </template>
         <CommandButton command="sik.key.ask" icon-position="none" />
         <CommandButton command="sik.reset" icon-position="none" />
       </div>
@@ -56,11 +71,11 @@
 // Mission Planner's Sik Radio: the settings of the telemetry radio on a serial port and of the one it talks to, side by side, as
 // the radios list them. The buttons are commands (commands/sik.ts); the backend talks to the radios (sik.*).
 import type { SikSide } from '@flight-deck/contract'
-import { Banner, NumberInput, ProgressBar } from '@flight-deck/design'
+import { Banner, NumberInput, ProgressBar, Select } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { SHARED_SETTINGS, type SikEnd, settingOf } from '../backend/sik'
+import { SHARED_SETTINGS, type SikEnd, settingOf, sikChoices } from '../backend/sik'
 import { useTools } from '../backend/tools'
 import PortFields from './PortFields.vue'
 
@@ -69,9 +84,12 @@ defineProps<{
   title: string
 }>()
 
+const LiveChart = defineAsyncComponent(() => import('../flight/LiveChart.vue'))
+
 const { t } = useI18n()
 const { sik } = useTools()
-const { radios, typed, busy, updating } = sik
+const { radios, typed, busy, updating, signal } = sik
+const curves = ['local', 'remote', 'localNoise', 'remoteNoise'].map(id => t(`sik.signal.${id}`))
 
 const why = computed(() => {
   const { reasonKey = 'sik.update.nothing', reasonParams = {} } = { ...updating.value }
@@ -111,6 +129,27 @@ function idOf(side: SikSide, name: string): number | undefined {
   return side.settings.find(setting => setting.name === name)?.id
 }
 
+/**
+ * What a setting can be.
+ *
+ * @param side the radio
+ * @param end which of the two
+ * @param name the setting
+ * @returns its values; null for any number, and for one the radio has not
+ */
+function choicesOf(side: SikSide, end: SikEnd, name: string): { value: string, label: string }[] | null {
+  const now = settingOf(side, typed.value[end], name)
+  const values = now === undefined ? null : sikChoices(name, now)
+
+  return values?.map(value => ({ value: String(value), label: String(value) })) ?? null
+}
+
+onBeforeUnmount(() => {
+  if (signal.value !== null) {
+    void sik.unwatch()
+  }
+})
+
 /** The settings that must be alike and are not. */
 const unlike = computed(() => names.value.filter(name => SHARED_SETTINGS.has(name) && valuesOf(name).size > 1))
 </script>
@@ -138,6 +177,13 @@ const unlike = computed(() => names.value.filter(name => SHARED_SETTINGS.has(nam
 .note {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.signal {
+  flex: none;
+  width: 100%;
+  max-width: 900px;
+  height: 260px;
 }
 
 .actions {

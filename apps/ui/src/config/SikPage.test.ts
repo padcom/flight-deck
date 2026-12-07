@@ -71,3 +71,14 @@ it('keeps what was typed when the radios refuse it', async () => {
   expect(ctx.tools.sik.typed.value.local).toEqual({ 3: 999 })
   expect(ctx.pushed).toHaveLength(1)
 })
+
+it("keeps a radio's settings in a file, and takes them from one", async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  ctx.tools.sik.radios.value = radios()
+  await registry.invoke('sik.fileSave', { end: 'local' })
+  expect(ctx.saved).toEqual([{ name: 'radio-local.txt', text: 'S0:FORMAT=25\nS3:NETID=25\n' }])
+  ctx.chosenFile.value = 'S0:FORMAT=1\nS3:NETID=77\nS99:OTHER=1\n'
+  await registry.invoke('sik.fileLoad', { end: 'remote' })
+  expect(ctx.tools.sik.typed.value).toEqual({ local: {}, remote: { 3: 77 } })
+})

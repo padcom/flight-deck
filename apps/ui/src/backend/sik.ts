@@ -1,6 +1,7 @@
 // The SiK radios' setup as the UI has it: the port, the two radios as they were read, and the settings typed for each.
-import type { ControlOutcome, SikResult, SikSettings, SikSide, SikUpdateState, ToolPort } from '@flight-deck/contract'
+import type { ControlOutcome, SikResult, SikSettings, SikSide, SikSignal, SikUpdateState, ToolPort } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
+import { type Series, withValues } from '../flight/tuning'
 import type { BackendClient } from './client'
 
 /** One of the two radios. */
@@ -35,6 +36,12 @@ export interface SikStore {
   reset(): Promise<ControlOutcome>
   /** Gives the radios the key they encrypt with. */
   key(key: string): Promise<ControlOutcome>
+  /** How well the radios hear, over time (s); null when they are not being asked. */
+  signal: ShallowRef<Series | null>
+  /** Begins asking how well the radios hear. */
+  watch(): Promise<ControlOutcome>
+  /** Asks no more. */
+  unwatch(): Promise<ControlOutcome>
   /** The update of the radio's firmware; null when there was none. */
   updating: ShallowRef<SikUpdateState | null>
   /** Begins giving the radio a firmware: that of a file, or ArduPilot's. */
@@ -59,6 +66,52 @@ export function settingOf(side: SikSide, typed: SikSettings, name: string): numb
 
   return found === undefined ? undefined : typed[String(found.id)] ?? found.value
 }
+
+/** What a setting can be, where that is a few values (those of the SiK firmware and of RFD's). */
+const CHOICES: Readonly<Record<string, readonly number[]>> = {
+  SERIAL_SPEED: [1, 2, 4, 9, 19, 38, 57, 115, 230, 460],
+  AIR_SPEED: [2, 4, 8, 12, 16, 19, 24, 32, 48, 56, 64, 96, 125, 128, 192, 250],
+  ECC: [0, 1], MAVLINK: [0, 1, 2], OPPRESEND: [0, 1], MANCHESTER: [0, 1], RTSCTS: [0, 1],
+}
+
+/**
+ * What a setting can be.
+ *
+ * @param name its name
+ * @param value what it is
+ * @returns its values, what it is among them; null for any number
+ */
+export function sikChoices(name: string, value: number): number[] | null {
+  const known = CHOICES[name]
+
+  return known === undefined ? null : [...new Set([...known, value])].sort((a, b) => a - b)
+}
+
+/**
+ * The settings of a radio as a file, as the radio lists them.
+ *
+ * @param side the radio
+ * @param typed what was typed for it
+ * @returns the text
+ */
+export function sikText(side: SikSide, typed: SikSettings): string {
+  return side.settings.map(({ id, name }) => `S${id}:${name}=${settingOf(side, typed, name)}\n`).join('')
+}
+
+/**
+ * The settings in a file.
+ *
+ * @param text the file
+ * @returns the value of each, by name; but the format's, which is the firmware's own
+ */
+export function sikSettings(text: string): Map<string, number> {
+  const found = [...text.matchAll(/^(?:S\d+:\s*)?(?<name>[A-Z][A-Z0-9_/&]*)\s*=\s*(?<value>-?\d+)\s*$/gmu)]
+
+  return new Map(found.map(({ groups }) => [groups!.name!, Number(groups!.value)] as const).filter(([name]) => name !== 'FORMAT'))
+}
+
+/** How long the signal is drawn (s). */
+const SHOWN_S = 120
 
 /** The refs of the store. */
 type Refs = Pick<SikStore, 'port' | 'radios' | 'typed' | 'busy'>
@@ -151,6 +204,54 @@ async function change(refs: Refs, work: () => Promise<ControlOutcome>): Promise<
 }
 
 /**
+ * The signal over time, and one more moment of it.
+ *
+ * @param series it so far
+ * @param values the moment's; none when the radio did not say
+ * @param time the moment (s)
+ * @returns it with the moment
+ */
+function signalAfter(series: Series, values: SikSignal['values'], time: number): Series {
+  return values === undefined ? series : withValues(series, values, time, SHOWN_S)
+}
+
+/**
+ * Follows how well the radios hear.
+ *
+ * @param client the client
+ * @param signal where it is kept
+ * @returns what follows it no more
+ */
+function followSignal(client: Pick<BackendClient, 'on'>, signal: ShallowRef<Series | null>): () => void {
+  let start = 0
+
+  return client.on('sik.signal', ({ on, values }) => {
+    if (signal.value === null) {
+      start = Date.now()
+    }
+    const longer = signalAfter(signal.value ?? [[], [], [], [], []], values, (Date.now() - start) / 1000)
+    signal.value = on ? longer : null
+  })
+}
+
+/**
+ * Follows what the backend says of the radios: the update, and how well they hear.
+ *
+ * @param client the client
+ * @param offs where what follows them no more is put
+ * @returns both
+ */
+function follow(client: Pick<BackendClient, 'on'>, offs: (() => void)[]): Pick<SikStore, 'updating' | 'signal'> {
+  const updating = shallowRef<SikUpdateState | null>(null)
+  const signal = shallowRef<Series | null>(null)
+  offs.push(followSignal(client, signal), client.on('sik.updating', now => {
+    updating.value = now
+  }))
+
+  return { updating, signal }
+}
+
+/**
  * The store over a backend client.
  *
  * @param client the backend client
@@ -164,16 +265,14 @@ export function createSikStore(
   const refs: Refs = {
     port, radios: shallowRef(null), typed: shallowRef({ local: {}, remote: {} }), busy: shallowRef(false),
   }
-  const updating = shallowRef<SikUpdateState | null>(null)
-  offs.push(client.on('sik.updating', now => {
-    updating.value = now
-  }))
-
+  const followed = follow(client, offs)
   const changed = (work: () => Promise<ControlOutcome>): Promise<ControlOutcome> => change(refs, work)
 
   return {
     ...refs,
-    updating,
+    ...followed,
+    watch: () => client.request('sik.watch', port.value),
+    unwatch: () => client.request('sik.unwatch'),
     load: async () => {
       const result = await during(refs, () => client.request('sik.load', port.value))
       take(refs, result.ok ? result : null)
