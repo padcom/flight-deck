@@ -1,5 +1,5 @@
 // The vehicle's DroneCAN nodes, as the UI has them: the nodes of the bus that is followed, and the parameters of the one chosen.
-import type { CanNode, CanParam, CanParamsResult, ControlOutcome } from '@flight-deck/contract'
+import type { CanNode, CanParam, CanParamsResult, CanState, ControlOutcome } from '@flight-deck/contract'
 import { type ComputedRef, type ShallowRef, computed, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
@@ -19,6 +19,8 @@ export interface CanStore {
   typed: ShallowRef<ReadonlyMap<string, CanParam['value']>>
   /** The parameters whose values typed differ. */
   changed: ComputedRef<CanParam[]>
+  /** The node whose firmware is replaced, and how far that is. */
+  updating: ShallowRef<CanState['update']>
   /** Whether a node is being talked to. */
   busy: ShallowRef<boolean>
   /** Chooses a node. */
@@ -35,6 +37,8 @@ export interface CanStore {
   write(): Promise<ControlOutcome>
   /** Restarts the node. */
   restart(): Promise<ControlOutcome>
+  /** Replaces its firmware. */
+  update(data: Uint8Array): Promise<ControlOutcome>
 }
 
 /**
@@ -47,6 +51,7 @@ function refs() {
     bus: shallowRef(1), on: shallowRef<number | null>(null), nodes: shallowRef<readonly CanNode[]>([]),
     node: shallowRef<number | null>(null), params: shallowRef<readonly CanParam[] | null>(null),
     typed: shallowRef<ReadonlyMap<string, CanParam['value']>>(new Map()), busy: shallowRef(false),
+    updating: shallowRef<CanState['update']>(),
   }
 }
 
@@ -77,7 +82,7 @@ async function whileBusy<T>(busy: ShallowRef<boolean>, work: () => Promise<T>): 
  */
 function nodeActions(
   client: ToolClient, state: ReturnType<typeof refs>, changed: ComputedRef<CanParam[]>,
-): Pick<CanStore, 'read' | 'write' | 'restart'> {
+): Pick<CanStore, 'read' | 'write' | 'restart' | 'update'> {
   const { node, params, typed, busy } = state
   const during = <T>(work: (id: number) => Promise<T>): Promise<T> => whileBusy(busy, () => work(node.value!))
   const load = async (id: number): Promise<CanParamsResult> => {
@@ -102,6 +107,7 @@ function nodeActions(
     read: () => during(load),
     write: () => during(write),
     restart: () => during(id => client.request('can.restart', { node: id })),
+    update: data => during(id => client.request('can.update', { node: id, data })),
   }
 }
 
@@ -128,6 +134,7 @@ export function createCanStore(client: ToolClient, offs: (() => void)[]): CanSto
   offs.push(client.on('can.state', now => {
     on.value = now.bus
     nodes.value = now.nodes
+    state.updating.value = now.update
 
     if (node.value !== null && !now.nodes.some(n => n.id === node.value)) {
       choose(null)

@@ -229,6 +229,25 @@ function deviceCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * Asks for a firmware, and gives it to the DroneCAN node chosen.
+ *
+ * @param ctx the context
+ * @returns how it went
+ */
+async function replaceFirmware(ctx: FlightContext): Promise<ControlOutcome> {
+  const file = await ctx.files.openBytes('.bin')
+  if (file === null) {
+    return { ok: true }
+  }
+  const outcome = await ctx.tools.can.update(file.data)
+  if (outcome.ok) {
+    ctx.toasts.push({ id: 'can-updated', severity: 'success', text: ctx.say('can.updated') })
+  }
+
+  return outcome
+}
+
+/**
  * The commands of the DroneCAN nodes.
  *
  * @returns the commands
@@ -249,6 +268,7 @@ function canCommands(): Command<FlightContext>[] {
     toolCommand('can.read', chosen, ctx => ctx.tools.can.read()),
     asked(toolCommand('can.write', [...chosen, disarmed, differs], ctx => ctx.tools.can.write()), false),
     asked(toolCommand('can.restart', [...chosen, disarmed], ctx => ctx.tools.can.restart()), false),
+    asked(toolCommand('can.update', [...chosen, disarmed], replaceFirmware), true),
   ]
 }
 

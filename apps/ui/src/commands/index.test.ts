@@ -15,6 +15,7 @@ const IDS = [
   'can.restart',
   'can.start',
   'can.stop',
+  'can.update',
   'can.write',
   'cubeid.start',
   'cubeid.stop',

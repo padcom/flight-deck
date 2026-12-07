@@ -22,6 +22,8 @@ export const SERVICES = {
   restart: { id: 5, signature: 0x569e05394a3017f0n },
   save: { id: 10, signature: 0x3b131ac5eb69d2cdn },
   param: { id: 11, signature: 0xa7b622f939d1a4d5n },
+  update: { id: 40, signature: 0xb7d725df72724126n },
+  read: { id: 48, signature: 0x8dcdca939f33f678n },
 } as const
 
 /** A CAN frame: its number and its bytes. */
@@ -34,11 +36,11 @@ export interface Frame {
 
 /** A whole transfer. */
 export interface Transfer {
-  /** What it is: a node's status, or an answer. */
-  kind: 'status' | 'answer'
+  /** What it is: a node's status, an answer, or a request. */
+  kind: 'status' | 'answer' | 'request'
   /** Who says it. */
   source: number
-  /** The number of the request it answers (0 for a status). */
+  /** The number of the request it is or answers (0 for a status). */
   service: number
   /** Which of the requests. */
   transfer: number
@@ -109,6 +111,20 @@ export function requestFrames(node: number, service: Service, transfer: number, 
   return framesOf(id, service.signature, transfer, payload)
 }
 
+/**
+ * The frames of an answer.
+ *
+ * @param request the request
+ * @param service what it asks
+ * @param payload the answer
+ * @returns the frames
+ */
+export function answerFrames(request: Transfer, service: Service, payload: Uint8Array): Frame[] {
+  const id = (30 << 24) | (service.id << 16) | (request.source << 8) | 0x80 | OWN_NODE
+
+  return framesOf(id, service.signature, request.transfer, payload)
+}
+
 /** A transfer that is coming in. */
 interface Coming {
   transfer: number
@@ -146,9 +162,9 @@ function begun(tail: number): Coming {
 function headOf(id: number): Pick<Transfer, 'kind' | 'source' | 'service'> | null {
   const source = id & 0x7f
 
-  // An answer to this ground station: the bits of a service, of no request, and its own number.
-  if ((id & 0xffff) === ((OWN_NODE << 8) | 0x80 | source)) {
-    return { kind: 'answer', source, service: (id >> 16) & 0xff }
+  // For this ground station: the bit of a service, and its own number; another bit tells a request from an answer.
+  if ((id & 0x7fff) === ((OWN_NODE << 8) | 0x80 | source)) {
+    return { kind: (id & 0x8000) === 0 ? 'answer' : 'request', source, service: (id >> 16) & 0xff }
   }
 
   return (id & 0xffff80) === NODE_STATUS << 8 ? { kind: 'status', source, service: 0 } : null

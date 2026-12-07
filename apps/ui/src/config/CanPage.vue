@@ -31,12 +31,17 @@
         </tr>
       </tbody>
     </table>
+    <ProgressBar
+      v-if="updating" :value="updating.done" :label="t('can.updating', { id: updating.node })"
+      data-testid="can-update"
+    />
     <template v-if="node !== null">
       <h3>{{ t('can.chosen', { id: node }) }}</h3>
       <div class="actions">
         <CommandButton command="can.read" icon-position="none" />
         <CommandButton command="can.write" icon-position="none" />
         <CommandButton command="can.restart" icon-position="none" />
+        <CommandButton command="can.update" icon-position="none" />
         <span class="note" role="status">{{ busy ? t('can.reason.busy') : '' }}</span>
       </div>
       <p v-if="params?.length === 0" class="note">{{ t('can.noParams') }}</p>
@@ -60,7 +65,7 @@
 // Mission Planner's DroneCAN/UAVCAN: the nodes on the vehicle's CAN bus and their parameters; below, the vehicle's own for its
 // buses. Leaving the page ends the forwarding of the bus.
 import type { CanParam } from '@flight-deck/contract'
-import { Button, NumberInput, Select, TextInput } from '@flight-deck/design'
+import { Button, NumberInput, ProgressBar, Select, TextInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -80,7 +85,7 @@ const BUSES = ['1', '2'].map(value => ({ value, label: value }))
 const { t } = useI18n()
 const vehicle = useParams()
 const { can } = useTools()
-const { on, nodes, node, params, busy } = can
+const { on, nodes, node, params, busy, updating } = can
 const own = computed(() => groupPage('setup.dronecan', 'ConfigDroneCAN', vehicle.values.value.keys())!)
 
 /**
@@ -94,7 +99,8 @@ function valueOf(p: CanParam): CanParam['value'] {
 }
 
 onBeforeUnmount(() => {
-  if (on.value !== null) {
+  // A firmware that is being replaced is not left half there.
+  if (on.value !== null && updating.value === undefined) {
     void can.stop()
   }
 })

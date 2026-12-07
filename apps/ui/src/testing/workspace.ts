@@ -129,6 +129,7 @@ const DONE_REQUESTS = [
   'can.stop',
   'can.write',
   'can.restart',
+  'can.update',
   'cubeid.start',
   'cubeid.stop',
   'flow.start',

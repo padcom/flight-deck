@@ -824,7 +824,11 @@
       "restart": "Restart the DroneCAN node",
       "restartButton": "Restart node",
       "restartTitle": "Restart the node?",
-      "restartBody": "The node is gone from the bus for a few seconds."
+      "restartBody": "The node is gone from the bus for a few seconds.",
+      "update": "Replace the DroneCAN node's firmware",
+      "updateButton": "Update firmware…",
+      "updateTitle": "Replace the node's firmware?",
+      "updateBody": "You choose a .bin file made for exactly this device. Do not switch anything off until it is done. If it fails, the node waits in its bootloader, and the vehicle must not be flown until it has a firmware again."
     },
     "ftp": {
       "open": "Show a directory of the vehicle",
@@ -2142,8 +2146,14 @@
       "silent": "The node did not answer.",
       "refused": "The node did not take {name}.",
       "notKept": "The node took the values, but did not say that it keeps them.",
-      "noRestart": "The node refused to restart."
-    }
+      "noRestart": "The node refused to restart.",
+      "notTaken": "The node refuses to have its firmware replaced.",
+      "stalled": "The node stopped reading the firmware. It may wait in its bootloader: try again.",
+      "rejected": "The node did not accept the firmware: it may be for another device. It waits in its bootloader for the right one.",
+      "empty": "The file is empty."
+    },
+    "updating": "Replacing the firmware of node {id}",
+    "updated": "The node runs the new firmware."
   },
   "osd": {
     "help": "What ArduPilot draws over the analog video, with the AT7456E or MAX7456 chip of most boards. Drag things in the picture, or move them with the arrow keys. The letters only show about how much room each takes.",

@@ -86,7 +86,7 @@ Maps:
 - (M) **Parameters:** "needs a reboot" after writing, ready-made frame files, restore in the right order;
   (L) commit, editing a file without a vehicle, ENABLE written last
 - **RTK:** u-blox bases are there, but were never tried with one; (M) changing a u-blox's speed, Septentrio and Unicore bases, base status; (L) UDP, recording, message choice
-- (H) **DroneCAN:** firmware of nodes; (M) inspector, SLCAN adapters, nodes' messages; (L) node parameter files, passthrough,
+- **DroneCAN:** a node's firmware is replaced from a file, but that was never tried with a node; (M) finding the firmware online, inspector, SLCAN adapters, nodes' messages; (L) node parameter files, passthrough,
   statistics, node ids
 - (M) **Firmware:** bootloader update, DFU; (L) AP_Periph and other files
 - (M) **Motor Test:** all and in sequence, motor numbers and directions; (L) Rover's motor count

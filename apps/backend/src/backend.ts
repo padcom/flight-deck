@@ -296,6 +296,7 @@ function canHandlers(
     'can.params': ({ node }) => nodes.params(node),
     'can.write': ({ node, params }) => nodes.write(node, params),
     'can.restart': ({ node }) => nodes.restart(node),
+    'can.update': ({ node, data }) => nodes.replace(node, data),
   }
 }
 

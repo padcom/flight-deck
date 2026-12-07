@@ -262,6 +262,8 @@ export interface CanState {
   bus: number | null
   /** The nodes. */
   nodes: readonly CanNode[]
+  /** The node whose firmware is replaced, and how much of it is there (0 to 1). */
+  update?: { node: number, done: number } | undefined
 }
 
 /** A parameter of a DroneCAN node. */
@@ -1028,6 +1030,8 @@ export interface Requests {
   'can.write': { params: { node: number, params: readonly CanParam[] }, result: ControlOutcome }
   /** Restarts a node. Refused while armed. */
   'can.restart': { params: { node: number }, result: ControlOutcome }
+  /** Replaces a node's firmware (a .bin file's bytes). Refused while armed. */
+  'can.update': { params: { node: number, data: Uint8Array }, result: ControlOutcome }
   /** Opens a log (a DataFlash log or a tlog), in place of the one that was. */
   'log.open': { params: { name: string, data: Uint8Array }, result: LogOpened }
   /** Closes it. */

@@ -4,17 +4,21 @@ import type { CanNode, CanParam, CanParamsResult, CanState, ControlOutcome } fro
 import { CanFrame, MavCmd, type MavLinkConnection, delay } from '@flight-deck/mavlink'
 import { CommandCall, type Target } from '@flight-deck/vehicle'
 import type { CalibrationLink } from './calibration'
+import { CanUpdate, UPDATE_WAITS, type UpdateWaits } from './canUpdate'
 import {
-  Assembler, RESTART_REQUEST, SAVE_REQUEST, SERVICES, type Service, type Transfer, infoOf, paramOf, readRequest, requestFrames,
-  statusOf, writeRequest,
+  Assembler, type Frame, RESTART_REQUEST, SAVE_REQUEST, SERVICES, type Service, type Transfer, infoOf, paramOf, readRequest,
+  requestFrames, statusOf, writeRequest,
 } from './dronecan'
 import { DONE, answerOf, outcomeOfResult, refusal } from './outcomes'
 
 /** A refusal. */
 type Refused = Extract<ControlOutcome, { ok: false }>
 
+/** How long it waits. */
+interface Waits { between: number, answer: number, update: UpdateWaits }
+
 /** How long it waits (ms): between two askings for the frames, and for a node's answer. */
-const WAITS = { between: 1000, answer: 1000 }
+const WAITS: Waits = { between: 1000, answer: 1000, update: UPDATE_WAITS }
 
 /** How often a node is asked. */
 const TRIES = 3
@@ -53,6 +57,7 @@ export class CanNodes {
   private readonly waiters = new Map<string, (payload: Uint8Array) => void>()
   private transfer = 0
   private starting = false
+  private update: { node: number, done: number, work: CanUpdate } | null = null
 
   /**
    * The nodes.
@@ -64,12 +69,13 @@ export class CanNodes {
   constructor(
     private readonly link: CalibrationLink,
     private readonly tell: (state: CanState) => void,
-    private readonly waits = WAITS,
+    private readonly waits: Waits = WAITS,
   ) {}
 
   /** Tells which nodes there are. */
   private say(): void {
-    this.tell({ bus: this.run?.bus ?? null, nodes: [...this.nodes.values()].sort((a, b) => a.id - b.id) })
+    const update = this.update === null ? undefined : { node: this.update.node, done: this.update.done }
+    this.tell({ bus: this.run?.bus ?? null, nodes: [...this.nodes.values()].sort((a, b) => a.id - b.id), update })
   }
 
   /**
@@ -82,14 +88,28 @@ export class CanNodes {
   }
 
   /**
+   * Why nothing can be begun.
+   *
+   * @returns the message, or null
+   */
+  private unable(): string | null {
+    if (this.starting || this.update !== null) {
+      return 'can.reason.busy'
+    }
+
+    return this.disarmed() ? null : 'can.reason.armed'
+  }
+
+  /**
    * Follows a bus.
    *
    * @param bus the bus (1 or 2)
    * @returns how it went
    */
   async start(bus: number): Promise<ControlOutcome> {
-    if (this.starting || !this.disarmed()) {
-      return refusal(this.starting ? 'can.reason.busy' : 'can.reason.armed')
+    const why = this.unable()
+    if (why !== null) {
+      return refusal(why)
     }
     this.starting = true
 
@@ -193,9 +213,21 @@ export class CanNodes {
    * @param transfer the transfer, or null for none
    */
   private hear(transfer: Transfer | null): void {
-    if (transfer?.kind === 'status') {
+    if (transfer !== null) {
+      this.update?.work.hear(transfer)
+      this.take(transfer)
+    }
+  }
+
+  /**
+   * Takes a transfer that is one.
+   *
+   * @param transfer the transfer
+   */
+  private take(transfer: Transfer): void {
+    if (transfer.kind === 'status') {
       this.met(transfer)
-    } else if (transfer !== null) {
+    } else if (transfer.kind === 'answer') {
       this.answered(transfer)
     }
   }
@@ -245,7 +277,21 @@ export class CanNodes {
       this.waiters.set(key, resolve)
       setTimeout(() => resolve(null), this.waits.answer)
     })
-    for (const frame of requestFrames(node, service, transfer, payload)) {
+    await this.send(run, requestFrames(node, service, transfer, payload))
+    const got = await answer
+    this.waiters.delete(key)
+
+    return got
+  }
+
+  /**
+   * Sends frames on a bus.
+   *
+   * @param run the bus
+   * @param frames the frames
+   */
+  private async send(run: Run, frames: Frame[]): Promise<void> {
+    for (const frame of frames) {
       const message = Object.assign(new CanFrame(), {
         targetSystem: run.target.system, targetComponent: run.target.component, bus: run.bus - 1, len: frame.data.length,
         id: (frame.id | EXTENDED) >>> 0, data: [...frame.data, ...new Uint8Array(8 - frame.data.length)],
@@ -253,10 +299,6 @@ export class CanNodes {
       // eslint-disable-next-line no-await-in-loop -- in their order
       await run.conn.send(message).catch(() => undefined)
     }
-    const got = await answer
-    this.waiters.delete(key)
-
-    return got
   }
 
   /**
@@ -354,6 +396,74 @@ export class CanNodes {
 
     // It may restart before it answers.
     return answer?.[0] === 0 ? refusal('can.reason.noRestart') : DONE
+  }
+
+  /**
+   * Replaces a node's firmware.
+   *
+   * @param node the node
+   * @param data the firmware
+   * @returns how it went
+   */
+  async replace(node: number, data: Uint8Array): Promise<ControlOutcome> {
+    const { run } = this
+    const why = this.objection(data)
+    if (run === null || why !== null) {
+      return refusal(why ?? 'can.reason.off')
+    }
+
+    try {
+      return await this.workOn(run, node, data).run()
+    } finally {
+      this.update = null
+      this.forgetName(node)
+      this.say()
+    }
+  }
+
+  /**
+   * Why no firmware is replaced.
+   *
+   * @param data the firmware
+   * @returns the message, or null
+   */
+  private objection(data: Uint8Array): string | null {
+    return this.unable() ?? (data.length === 0 ? 'can.reason.empty' : null)
+  }
+
+  /**
+   * Begins to replace a node's firmware.
+   *
+   * @param run the bus
+   * @param node the node
+   * @param data the firmware
+   * @returns the replacing
+   */
+  private workOn(run: Run, node: number, data: Uint8Array): CanUpdate {
+    const work = new CanUpdate({
+      node, data, waits: this.waits.update, alive: () => this.run === run,
+      ask: payload => this.once(node, SERVICES.update, payload), send: frames => this.send(run, frames),
+      tell: done => {
+        this.update = { node, done, work }
+        this.say()
+      },
+    })
+    this.update = { node, done: 0, work }
+    this.say()
+
+    return work
+  }
+
+  /**
+   * Has a node asked anew what it is.
+   *
+   * @param id the node
+   */
+  private forgetName(id: number): void {
+    const node = this.nodes.get(id)
+    if (node !== undefined) {
+      this.nodes.set(id, { ...node, name: '' })
+    }
   }
 
   /** It ended. */

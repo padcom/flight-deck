@@ -129,7 +129,11 @@ function vehicle(armed = false) {
   const states: CanState[] = []
   const link = { connection: () => ({ conn, target: { system: 1, component: 1 } }), vehicle: () => unknownState(armed) }
 
-  return { nodes: new CanNodes(link, s => states.push(s), { between: 20, answer: 100 }), states, forwards, device }
+  return {
+    nodes: new CanNodes(link, s => states.push(s), {
+      between: 20, answer: 100, update: { look: 5, burst: 0, idle: 100, tries: 2 },
+    }), states, forwards, device,
+  }
 }
 
 it('lists the nodes, with what they are', async () => {
@@ -163,6 +167,9 @@ it('says when a node does not answer, and leaves an armed vehicle alone', async 
   expect(await armed.nodes.start(1)).toMatchObject({ reasonKey: 'can.reason.armed' })
   expect(await armed.nodes.write(NODE, [])).toMatchObject({ reasonKey: 'can.reason.armed' })
   expect(await armed.nodes.restart(NODE)).toMatchObject({ reasonKey: 'can.reason.armed' })
+  expect(await armed.nodes.replace(NODE, Uint8Array.of(1))).toMatchObject({ reasonKey: 'can.reason.armed' })
+  expect(await nodes.replace(NODE, new Uint8Array(0))).toMatchObject({ reasonKey: 'can.reason.empty' })
+  expect(await nodes.replace(NODE, Uint8Array.of(1))).toMatchObject({ reasonKey: 'can.reason.off' })
   expect(armed.forwards).toEqual([])
 })
 
