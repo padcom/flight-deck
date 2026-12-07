@@ -3,7 +3,7 @@
 // vehicle: the backend's selection is the one there is). Screens read these refs; commands call the actions. Another vehicle
 // selected, its state and messages are asked for at once; a link that ends leaves the last ones as they were.
 import type {
-  ControlOutcome, LinkState, LinkTarget, SerialPortInfo, VehicleInfo, VehicleList, VehicleMessage, VehicleState,
+  ControlOutcome, LinkState, LinkTarget, SerialPortInfo, VehicleInfo, VehicleList, VehicleAction, VehicleMessage, VehicleState,
 } from '@flight-deck/contract'
 import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef } from 'vue'
 import type { BackendClient } from './client'
@@ -35,6 +35,8 @@ export interface VehicleStore {
   disarm(): Promise<ControlOutcome>
   /** Changes the flight mode. */
   setMode(mode: number): Promise<ControlOutcome>
+  /** Has the vehicle do something. */
+  act(action: VehicleAction): Promise<ControlOutcome>
   /** Takes off to an altitude above home (m). */
   takeoff(altitude: number): Promise<ControlOutcome>
   /** Spins one motor for a moment. */
@@ -218,6 +220,7 @@ export function createVehicleStore(client: BackendClient): VehicleStore {
     arm: () => client.request('vehicle.arm'),
     disarm: () => client.request('vehicle.disarm'),
     setMode: mode => client.request('vehicle.setMode', { mode }),
+    act: action => client.request('vehicle.act', { action }),
     takeoff: altitude => client.request('vehicle.takeoff', { altitude }),
     testMotor: spin => client.request('motor.test', spin),
     stopMotor: () => client.request('motor.stop'),

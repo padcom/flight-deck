@@ -59,7 +59,7 @@ const choices = computed(() => vehicles.value.map(v => {
 .connection-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-2) var(--space-3);
   align-items: center;
   padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
@@ -85,6 +85,31 @@ const choices = computed(() => vehicles.value.map(v => {
 .screens {
   display: flex;
   gap: var(--space-1);
+}
+
+.screens :deep(button) {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+}
+
+.screens :deep(button:hover) {
+  background: var(--color-surface-raised);
+}
+
+.screens :deep(button[aria-current='page']) {
+  font-weight: 600;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .vehicles {

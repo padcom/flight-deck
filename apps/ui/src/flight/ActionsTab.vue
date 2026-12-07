@@ -12,13 +12,25 @@
       <h3 class="group-title">{{ t('flight.actions.modes') }}</h3>
       <div class="buttons modes">
         <CommandButton
-          v-for="mode in COPTER_MODES"
+          v-for="mode in copter ? COPTER_MODES : []"
           :key="mode.number"
           command="vehicle.mode"
           :args="{ mode: mode.number }"
           :label="t(mode.labelKey)"
           icon-position="none"
         />
+      </div>
+      <div class="buttons">
+        <Select v-model="chosen" :options="modes" :aria-label="t('cmd.vehicle.modeArg')" data-testid="mode-select" />
+        <CommandButton
+          command="vehicle.mode" :args="{ mode: Number(chosen) }" :label="t('flight.actions.setMode')" icon-position="none"
+        />
+      </div>
+    </section>
+    <section v-for="group in GROUPS" :key="group.id" class="group">
+      <h3 class="group-title">{{ t(`flight.actions.${group.id}`) }}</h3>
+      <div class="buttons">
+        <CommandButton v-for="id in group.commands" :key="id" :command="id" icon-position="none" />
       </div>
     </section>
   </div>
@@ -29,9 +41,31 @@
 // run, and runs through `invoke`, with its confirmation).
 import { CommandButton } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
-import { COPTER_MODES } from '../commands/vehicle'
+import { modeFamilyOf } from '@flight-deck/contract'
+import { Select } from '@flight-deck/design'
+import { computed, ref } from 'vue'
+import { useVehicle } from '../backend/vehicle'
+import { COPTER_MODES, modesOf } from '../commands/vehicle'
 
+/** The other actions, by what they are for. */
+const GROUPS = [
+  {
+    id: 'mission',
+    commands: ['vehicle.missionStart',
+      'vehicle.missionRestart',
+      'vehicle.missionCurrent.ask',
+      'vehicle.pause',
+      'vehicle.continue'],
+  },
+  { id: 'flying', commands: ['vehicle.altitude.ask', 'vehicle.speed.ask', 'vehicle.goto.ask', 'vehicle.homeHere'] },
+  { id: 'ground', commands: ['vehicle.calibrateGyro', 'vehicle.calibrateBaro', 'vehicle.reboot', 'vehicle.emergencyStop'] },
+]
 const { t } = useI18n()
+const vehicle = useVehicle()
+const copter = computed(() => modeFamilyOf(vehicle.state.value.heartbeat?.type ?? 2) === 'copter')
+const modes = computed(() => modesOf({ vehicle, say: key => t(key) })
+  .map(({ value, label }) => ({ value: String(value), label })))
+const chosen = ref('0')
 </script>
 
 <style lang="postcss" scoped>

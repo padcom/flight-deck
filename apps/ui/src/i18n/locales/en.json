@@ -48,7 +48,10 @@
       "notShown": "Go to Flight Data first.",
       "isOut": "The panel is in a window of its own.",
       "notOut": "The panel is not in a window of its own.",
-      "noCell": "The Quick view has no such cell or value."
+      "noCell": "The Quick view has no such cell or value.",
+      "noMode": "This vehicle has no such mode.",
+      "noPosition": "The vehicle has not said lately where it is.",
+      "noCheck": "There is no such check."
     },
     "hud": {
       "label": "HUD",
@@ -63,7 +66,12 @@
       "label": "Flight data",
       "quick": "Quick",
       "actions": "Actions",
-      "messages": "Messages"
+      "messages": "Messages",
+      "preflight": "PreFlight",
+      "gauges": "Gauges",
+      "status": "Status",
+      "servo": "Servo",
+      "payload": "Payload"
     },
     "quick": {
       "menu": "Quick view",
@@ -78,7 +86,11 @@
     },
     "actions": {
       "arming": "Arming and takeoff",
-      "modes": "Flight modes"
+      "modes": "Flight modes",
+      "setMode": "Set mode",
+      "mission": "Mission",
+      "flying": "Flying",
+      "ground": "Vehicle"
     },
     "messages": {
       "empty": "No messages from the vehicle yet."
@@ -213,6 +225,45 @@
       "rssi": "Radio signal (0 to 254)",
       "rc": "Radio channel {number} (µs)",
       "servo": "Output {number} (µs)"
+    },
+    "status": {
+      "search": "Search the values"
+    },
+    "servo": {
+      "note": "The vehicle moves only outputs that nothing else of it uses.",
+      "low": "Low",
+      "middle": "Middle",
+      "high": "High",
+      "channel": "Output {channel}",
+      "relay": "Relay {relay}",
+      "on": "On",
+      "off": "Off"
+    },
+    "payload": {
+      "point": "Point there",
+      "level": "Level",
+      "down": "Straight down"
+    },
+    "preflight": {
+      "link": "Heard (seconds ago)",
+      "gpsFix": "GPS fix",
+      "satellites": "Satellites (8 or more)",
+      "hdop": "HDOP (1.5 or less)",
+      "ekf": "EKF variance (0.8 or less)",
+      "battery": "Battery (50 % or more)",
+      "home": "Home is set",
+      "standing": {
+        "good": "Good",
+        "bad": "Not good",
+        "unknown": "Not known"
+      },
+      "own": "Your own checks",
+      "removeOf": "Remove: {name}",
+      "new": "A check to add",
+      "add": "Add",
+      "propellers": "Propellers are tight and undamaged",
+      "batterySecured": "The battery is secured",
+      "area": "The area is clear of people"
     }
   },
   "cmd": {
@@ -265,14 +316,41 @@
       "modeOf": "Flight mode: {mode}",
       "takeoff": "Take off",
       "takeoffButton": "Take off…",
-      "altitude": "Altitude above home",
+      "altitude": "Change altitude",
       "reboot": "Reboot the vehicle",
       "rebootButton": "Reboot",
       "rebootTitle": "Reboot the vehicle?",
       "rebootBody": "The flight controller restarts: the link drops for a few seconds, and the vehicle is not controlled until it is back. Only on the ground, disarmed.",
       "select": "Select a vehicle",
       "selectOf": "Select vehicle {system}",
-      "systemArg": "System id"
+      "systemArg": "System id",
+      "missionStart": "Start the mission",
+      "missionStartTitle": "Start the mission?",
+      "missionStartBody": "The vehicle is armed and begins to fly the mission it has.",
+      "missionRestart": "Restart the mission",
+      "missionRestartTitle": "Restart the mission?",
+      "missionRestartBody": "The vehicle is armed: in AUTO it turns to the first waypoint at once.",
+      "missionCurrent": "Go on from a waypoint",
+      "missionCurrentTitle": "Go on from that waypoint?",
+      "missionCurrentBody": "The vehicle is armed: in AUTO it turns to that waypoint at once.",
+      "pause": "Pause",
+      "continue": "Go on",
+      "homeHere": "Make home here",
+      "homeHereTitle": "Make home where the vehicle is?",
+      "homeHereBody": "It returns to where it is now from then on, and its altitude is counted from here.",
+      "lookAhead": "Look ahead again",
+      "picture": "Take a picture",
+      "calibrateGyro": "Calibrate the gyroscopes",
+      "calibrateBaro": "Calibrate the barometer",
+      "emergencyStop": "Emergency stop",
+      "emergencyStopTitle": "Stop the motors now?",
+      "emergencyStopBody": "The motors stop whatever the vehicle is doing. A vehicle that flies FALLS.",
+      "servo": "Set a servo",
+      "relay": "Switch a relay",
+      "goto": "Fly here",
+      "speed": "Change speed",
+      "look": "Look here",
+      "gimbal": "Point the gimbal"
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -600,6 +678,26 @@
         "start": "Direction of the first",
         "clockwise": "Clockwise"
       }
+    },
+    "act": {
+      "lat": "Latitude",
+      "lon": "Longitude",
+      "alt": "Altitude above home",
+      "channel": "Output",
+      "pulse": "Pulse",
+      "relay": "Relay",
+      "on": "On",
+      "seq": "Waypoint",
+      "speed": "Speed",
+      "pitch": "Pitch",
+      "yaw": "Yaw"
+    },
+    "preflight": {
+      "nameArg": "Check",
+      "add": "Add a check before flight",
+      "remove": "Remove a check before flight",
+      "tick": "Tick a check before flight",
+      "untick": "Untick all checks"
     }
   },
   "params": {
@@ -1546,6 +1644,12 @@
       "telemetry": "How often the vehicle is asked for its telemetry. A slow radio may need less.",
       "connecting": "The mission is read only while the Flight Planner is empty.",
       "messages": "The messages in Flight Data that are less severe are hidden."
+    }
+  },
+  "action": {
+    "reason": {
+      "invalid": "That makes no sense to the vehicle: nothing was sent.",
+      "armed": "Not while the vehicle is armed."
     }
   }
 }

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 21
+export const CONTRACT_VERSION = 22
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -581,6 +581,37 @@ export interface FirmwareState {
   reasonParams?: Record<string, string | number>
 }
 
+/** Something to be done by the vehicle. Each is sent to it once. */
+export type VehicleAction
+  /** Starts the mission (in AUTO). */
+  = | { do: 'missionStart' }
+    /** Goes on with the mission from an item; `restart` runs a finished mission again. */
+    | { do: 'missionCurrent', seq: number, restart: boolean }
+    /** Pauses, or goes on (in AUTO and GUIDED). */
+    | { do: 'pause' | 'continue' }
+    /** Flies to a place, at metres above home (in GUIDED). */
+    | { do: 'goto', lat: number, lon: number, alt: number }
+    /** Flies at another speed (m/s). */
+    | { do: 'speed', speed: number }
+    /** Makes home of where the vehicle is. */
+    | { do: 'homeHere' }
+    /** Points at a place, at metres above home. */
+    | { do: 'look', lat: number, lon: number, alt: number }
+    /** Points at nothing any more. */
+    | { do: 'lookAhead' }
+    /** Points the gimbal (degrees; pitch below the horizon is negative). */
+    | { do: 'gimbal', pitch: number, yaw: number }
+    /** Takes a picture. */
+    | { do: 'picture' }
+    /** Sets a servo output (µs). */
+    | { do: 'servo', channel: number, pulse: number }
+    /** Switches a relay (from 0). */
+    | { do: 'relay', relay: number, on: boolean }
+    /** Calibrates the gyroscopes, or the barometer, on the ground; refused while armed. */
+    | { do: 'calibrate', what: 'gyro' | 'baro' }
+    /** Stops the motors whatever the vehicle is doing: one that flies falls. */
+    | { do: 'emergencyStop' }
+
 /** How often the vehicles are asked for their telemetry. */
 export interface TelemetryRates {
   /** Everything (Hz, 1 to 50). */
@@ -622,6 +653,8 @@ export interface Requests {
   'vehicle.setMode': { params: { mode: number } & VehicleTarget, result: ControlOutcome }
   /** Takes off to an altitude above home, in metres (GUIDED, armed). */
   'vehicle.takeoff': { params: { altitude: number } & VehicleTarget, result: ControlOutcome }
+  /** Has the vehicle do something. */
+  'vehicle.act': { params: { action: VehicleAction } & VehicleTarget, result: ControlOutcome }
   /** Reboots the vehicle (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN); refused while armed. */
   'vehicle.reboot': { params: undefined, result: ControlOutcome }
   /**

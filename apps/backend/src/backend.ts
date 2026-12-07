@@ -6,6 +6,7 @@ import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
 import { type SerialPortClass, TcpStream, connect, listPorts, openSerial } from '@flight-deck/transports'
 import { AccelCalKind, type MissionOptions } from '@flight-deck/vehicle'
+import { act } from './actions'
 import { type CalibrationOptions, Calibrations } from './calibration'
 import { Firmware, type FirmwareParts } from './firmware'
 import type { FirmwareWaits } from './firmwareBoard'
@@ -397,6 +398,7 @@ function vehicleHandlers(
     'vehicle.messages': to => link.messages(to?.system),
     'vehicle.arm': to => link.control(c => c.arm(), to?.system),
     'vehicle.disarm': to => link.control(c => c.disarm(), to?.system),
+    'vehicle.act': ({ action, system }) => act(link, action, system),
     'vehicle.setMode': ({ mode, system }) => link.control(c => c.setMode(mode), system),
     'vehicle.takeoff': ({ altitude, system }) => link.control(c => c.takeoff(altitude), system),
     'params.state': to => link.params(to?.system)?.state() ?? { kind: 'none' },

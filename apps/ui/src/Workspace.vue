@@ -47,6 +47,8 @@ import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import FlightData from './flight/FlightData.vue'
 import { DOCK, createDockState } from './flight/dock'
+import { PREFLIGHT, createPreflightList } from './flight/preflightList'
+import { PRESSED } from './flight/pressed'
 import { QUICK, createQuickState } from './flight/quick'
 import FlightPlanner from './plan/FlightPlanner.vue'
 import { AREAS, createAreasState } from './plan/areas'
@@ -123,6 +125,13 @@ const dock = createDockState(localStorage)
 provide(DOCK, dock)
 const quick = createQuickState(localStorage)
 provide(QUICK, quick)
+const pressed = ref<{ lat: number, lon: number } | null>(null)
+provide(PRESSED, pressed)
+const preflight = createPreflightList(
+  localStorage,
+  ['propellers', 'batterySecured', 'area'].map(name => t(`flight.preflight.${name}`)),
+)
+provide(PREFLIGHT, preflight)
 const preferences = createPreferences(localStorage)
 provide(PREFERENCES, preferences)
 const mac = navigator.userAgent.includes('Mac')
@@ -136,7 +145,7 @@ const areas = createAreasState()
 provide(AREAS, areas)
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
-  screen, page, preferences, shortcuts, propsOff, toasts: useToasts(), say,
+  screen, page, pressed, preflight, preferences, shortcuts, propsOff, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [

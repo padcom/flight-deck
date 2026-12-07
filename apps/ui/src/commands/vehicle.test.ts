@@ -41,16 +41,16 @@ it('says why the vehicle refused, in a toast', async () => {
   expect(ctx.pushed).toEqual([{ id: 'refused-vehicle.refused', severity: 'error', text: 'vehicle.refused {"result":"DENIED"}' }])
 })
 
-it('lists one entry per common Copter mode and sets the mode by its number', async () => {
+it('lists one entry per mode, the common Copter ones first, and sets the mode by its number', async () => {
   const ctx = testContext()
   const { registry } = testRegistry(ctx)
   const entries = registry.get('vehicle.mode')!.entries!(ctx)
-  expect(entries.map(e => e.args.mode)).toEqual([0, 2, 5, 4, 3, 6, 9])
+  expect(entries.map(e => e.args.mode)).toEqual(expect.arrayContaining([0, 2, 5, 4, 3, 6, 9, 7, 16]))
   expect(entries[2]?.label).toBe('cmd.vehicle.modeOf {"mode":"cmd.mode.loiter"}')
   connectTo(ctx, heard(false))
   await registry.invoke('vehicle.mode', { mode: 5 })
   expect(ctx.calls).toEqual([{ name: 'setMode', param: 5 }])
-  await expect(registry.invoke('vehicle.mode', { mode: 7 })).resolves.toMatchObject({ status: 'invalid' })
+  await expect(registry.invoke('vehicle.mode', { mode: 8 })).resolves.toMatchObject({ reasonKey: 'flight.reason.noMode' })
 })
 
 it('takes off only armed in GUIDED, to an altitude from 1 to 120 m', async () => {

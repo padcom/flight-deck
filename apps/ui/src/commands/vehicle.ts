@@ -3,6 +3,7 @@
 // the backend through the store and tells the user, in a toast, why the vehicle refused. With several vehicles on the link,
 // `vehicle.select` chooses the one the others act on (one palette entry per vehicle heard; the connection bar's selector).
 import { type ArgsSchema, type Availability, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
+import { modeFamilyOf, modeOptions } from '@flight-deck/contract'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
 /** The group of the vehicle's commands. */
@@ -34,9 +35,38 @@ const GUIDED = 4
 
 /** The argument of `vehicle.mode`. */
 export const MODE_ARGS: ArgsSchema = {
-  mode: {
-    type: 'enum', labelKey: 'cmd.vehicle.modeArg', options: COPTER_MODES.map(m => ({ value: m.number, labelKey: m.labelKey })),
-  },
+  mode: { type: 'number', labelKey: 'cmd.vehicle.modeArg', integer: true, min: 0, max: 255 },
+}
+
+/** A vehicle's MAV_TYPE when none is heard: a quadrotor's. */
+const QUADROTOR = 2
+
+/**
+ * The modes of the vehicle, the common ones first when it is a Copter.
+ *
+ * @param ctx the context
+ * @returns the modes, each with its number and its words
+ */
+export function modesOf(ctx: Pick<FlightContext, 'vehicle' | 'say'>): { value: number, label: string }[] {
+  const type = ctx.vehicle.state.value.heartbeat?.type ?? QUADROTOR
+  const all = modeOptions(type).map(({ value, name }) => ({ value, label: name }))
+  if (modeFamilyOf(type) !== 'copter') {
+    return all
+  }
+  const common = COPTER_MODES.map(mode => ({ value: mode.number, label: ctx.say(mode.labelKey) }))
+
+  return [...common, ...all.filter(mode => common.every(one => one.value !== mode.value))]
+}
+
+/**
+ * Whether the vehicle has a mode.
+ *
+ * @param ctx the context
+ * @param mode its number
+ * @returns the availability
+ */
+function hasMode(ctx: FlightContext, mode: unknown): Availability {
+  return modesOf(ctx).some(one => one.value === mode) ? ENABLED : disabled('flight.reason.noMode')
 }
 
 /** The argument of `vehicle.takeoff`. */
@@ -143,8 +173,8 @@ function when(...checks: Check[]): (ctx: FlightContext) => Availability {
  * @returns the rows
  */
 function modeEntries(ctx: FlightContext): Entry[] {
-  return COPTER_MODES.map(m => ({
-    id: 'vehicle.mode', args: { mode: m.number }, label: ctx.say('cmd.vehicle.modeOf', { mode: ctx.say(m.labelKey) }),
+  return modesOf(ctx).map(({ value, label }) => ({
+    id: 'vehicle.mode', args: { mode: value }, label: ctx.say('cmd.vehicle.modeOf', { mode: label }),
   }))
 }
 
@@ -175,7 +205,7 @@ function armingCommands(): Command<FlightContext>[] {
 export function vehicleCommands(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
   const mode: Command<FlightContext> = {
     id: 'vehicle.mode', labelKey: 'cmd.vehicle.mode', groupKey: GROUP, weight: 80, args: MODE_ARGS, entries: modeEntries,
-    isEnabled: when(linked),
+    isEnabled: (ctx, args) => allOf(ctx, [linked, () => (args.mode === undefined ? ENABLED : hasMode(ctx, args.mode))]),
     run: async (ctx, args) => report(ctx, await ctx.vehicle.setMode(Number(args.mode))),
   }
   const takeoff: Command<FlightContext> = {

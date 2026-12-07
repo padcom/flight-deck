@@ -2,6 +2,7 @@
 // one registry. The real command of a pair is registered with its asking command (`<id>.ask`), which opens its dialog.
 import type { Args, Command, CommandRegistry } from '@flight-deck/commands'
 import type { ArgChoices, PaletteToggle } from '@flight-deck/ui-commands'
+import { ACTION_DEFAULTS, actionCommands, pressedPlace } from './actions'
 import { appCommands } from './app'
 import { areaCommands } from './areas'
 import { calibrationCommands } from './calibration'
@@ -15,6 +16,7 @@ import { navCommands } from './nav'
 import { paramFileCommands } from './paramFiles'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
+import { preflightCommands } from './preflight'
 import { quickCommands } from './quick'
 import { settingsCommands } from './settings'
 import { sikCommands } from './sik'
@@ -30,6 +32,24 @@ export { PLAN_SCOPE } from './mission'
 export { PARAMS_SCOPE } from './paramList'
 
 /**
+ * The commands of the parameters.
+ *
+ * @returns the commands
+ */
+function allParamCommands(): Command<FlightContext>[] {
+  return [...paramCommands(), ...paramListCommands(), ...paramFileCommands()]
+}
+
+/**
+ * The commands of Flight Planner.
+ *
+ * @returns the commands
+ */
+function planCommands(): Command<FlightContext>[] {
+  return [...missionCommands(), ...areaCommands(), ...surveyCommands()]
+}
+
+/**
  * Registers every command of the app.
  *
  * @param registry the registry
@@ -39,6 +59,7 @@ export { PARAMS_SCOPE } from './paramList'
 export function registerCatalogue(registry: CommandRegistry<FlightContext>, palette: PaletteToggle): () => void {
   const link = linkCommands()
   const vehicle = vehicleCommands()
+  const actions = actionCommands()
   const quick = quickCommands()
   const ftp = ftpCommands()
   const off = [
@@ -47,9 +68,9 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...navCommands(),
       ...link.commands,
       ...vehicle.commands,
-      ...paramCommands(),
-      ...paramListCommands(),
-      ...paramFileCommands(),
+      ...actions.commands,
+      ...preflightCommands(),
+      ...allParamCommands(),
       ...calibrationCommands(),
       ...firmwareCommands(),
       ...motorCommands(),
@@ -58,11 +79,9 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...ftp.commands,
       ...viewCommands(),
       ...quick.commands,
-      ...missionCommands(),
-      ...areaCommands(),
-      ...surveyCommands()]
+      ...planCommands()]
       .map(command => registry.register(command)),
-    ...[...link.pairs, ...vehicle.pairs, ...quick.pairs, ...ftp.pairs, ...surveyPairs()]
+    ...[...link.pairs, ...vehicle.pairs, ...actions.pairs, ...quick.pairs, ...ftp.pairs, ...surveyPairs()]
       .map(command => registry.registerPair(command)),
   ]
 
@@ -72,6 +91,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
 /** The values an asking dialog starts from the first time, by command. */
 const DEFAULTS: Readonly<Record<string, Args>> = {
   ...SURVEY_DEFAULTS,
+  ...ACTION_DEFAULTS,
   'link.connect': CONNECT_DEFAULTS,
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
 }
@@ -85,6 +105,8 @@ const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoice
 const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
   'ftp.folder': () => ({ name: '' }),
   'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value?.name ?? '' }),
+  'vehicle.goto': pressedPlace,
+  'vehicle.look': pressedPlace,
   'quick.size': ({ quick }) => ({ columns: quick.layout.value.columns, rows: quick.layout.value.rows }),
 }
 

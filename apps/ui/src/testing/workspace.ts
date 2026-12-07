@@ -140,6 +140,25 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
   }
 }
 
+/** The requests that have the vehicle do something. */
+type Doing = 'vehicle.arm' | 'vehicle.disarm' | 'vehicle.setMode' | 'vehicle.takeoff' | 'vehicle.act'
+
+/**
+ * A vehicle that does what it is asked.
+ *
+ * @param ok what notes a command and answers it done
+ * @returns the handlers
+ */
+function vehicleHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers<Requests>, Doing> {
+  return {
+    'vehicle.arm': ok('vehicle.arm'),
+    'vehicle.disarm': ok('vehicle.disarm'),
+    'vehicle.setMode': ok('vehicle.setMode'),
+    'vehicle.takeoff': ok('vehicle.takeoff'),
+    'vehicle.act': ok('vehicle.act'),
+  }
+}
+
 /**
  * The app over an in-memory backend that connects at once and notes what it was asked.
  *
@@ -162,10 +181,7 @@ export function setup(overrides: Partial<Handlers<Requests>> = {}) {
 
       return connected(target)
     },
-    'vehicle.arm': ok('vehicle.arm'),
-    'vehicle.disarm': ok('vehicle.disarm'),
-    'vehicle.setMode': ok('vehicle.setMode'),
-    'vehicle.takeoff': ok('vehicle.takeoff'),
+    ...vehicleHandlers(ok),
     ...calibrationHandlers(ok),
     ...toolHandlers(ok),
     ...IDLE,

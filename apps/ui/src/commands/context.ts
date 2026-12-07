@@ -14,6 +14,7 @@ import type { VehicleStore } from '../backend/vehicle'
 import type { ParamListState } from '../config/paramList'
 import type { FileAccess } from '../files'
 import type { DockState } from '../flight/dock'
+import type { PreflightList } from '../flight/preflightList'
 import type { QuickState } from '../flight/quick'
 import type { PreferencesState } from '../preferences'
 import type { Shortcuts } from '../shortcuts'
@@ -51,6 +52,10 @@ export interface FlightContext {
   readonly dock: DockState
   /** The user's word that the propellers are off, given on the motor test's page. */
   readonly propsOff: Ref<boolean>
+  /** The user's own checks before a flight. */
+  readonly preflight: PreflightList
+  /** Where Flight Data's map was pressed last (for a menu), or null. */
+  readonly pressed: Ref<{ lat: number, lon: number } | null>
   /** The user's settings. */
   readonly preferences: PreferencesState
   /** The keyboard shortcuts. */

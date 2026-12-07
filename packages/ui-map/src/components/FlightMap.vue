@@ -390,7 +390,19 @@ function reveal(lat: number, lon: number): void {
   }
 }
 
-defineExpose({ reveal })
+/**
+ * The place under the pointer.
+ *
+ * @param event a mouse event on the map
+ * @returns the place
+ */
+function placeUnder(event: MouseEvent): LatLon {
+  const box = root.value?.getBoundingClientRect() ?? ORIGIN
+
+  return placeAt(view.value, size.value, { x: event.clientX - box.left, y: event.clientY - box.top })
+}
+
+defineExpose({ reveal, placeUnder })
 
 /** Takes the size of the box the map is in. */
 function measure(): void {

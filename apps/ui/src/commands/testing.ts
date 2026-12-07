@@ -18,7 +18,9 @@ import { FIRMWARE_IDLE, type FirmwareStore } from '../backend/firmware'
 import { RADIO_IDLE } from '../config/radioCal'
 import type { FileAccess } from '../files'
 import { createDockState } from '../flight/dock'
+import { createPreflightList } from '../flight/preflightList'
 import { createQuickState } from '../flight/quick'
+import type { SettingsStorage } from '../settings'
 import { createPreferences } from '../preferences'
 import { createShortcuts } from '../shortcuts'
 import { createAreasState } from '../plan/areas'
@@ -151,6 +153,7 @@ function testVehicle(request: Requester, answers: Pick<TestContext, 'outcome' | 
     arm: request('arm', () => outcome.value),
     disarm: request('disarm', () => outcome.value),
     setMode: request('setMode', () => outcome.value),
+    act: request('act', () => outcome.value) as VehicleStore['act'],
     takeoff: request('takeoff', () => outcome.value),
     testMotor: request('testMotor', () => outcome.value),
     stopMotor: request('stopMotor', () => outcome.value),
@@ -258,6 +261,28 @@ function fileParts(): Pick<TestContext, 'files' | 'saved' | 'chosenFile' | 'chos
 }
 
 /**
+ * The parts of the context that start empty.
+ *
+ * @returns the parts
+ */
+function contextRefs() {
+  return { propsOff: ref(false), pressed: ref(null), plan: createPlanState(), areas: createAreasState() }
+}
+
+/**
+ * The parts of the context that are kept in the storage.
+ *
+ * @param storage the storage
+ * @returns the parts
+ */
+function storedParts(storage: SettingsStorage) {
+  return {
+    preflight: createPreflightList(storage, []), quick: createQuickState(storage), preferences: createPreferences(storage),
+    shortcuts: createShortcuts(storage, false),
+  }
+}
+
+/**
  * The test context: disconnected, nothing known.
  *
  * @returns the context
@@ -289,8 +314,7 @@ export function testContext(): TestContext {
   return {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
-    quick: createQuickState(storage), preferences: createPreferences(storage), propsOff: ref(false),
-    shortcuts: createShortcuts(storage, false), ...fileParts(), plan: createPlanState(), areas: createAreasState(),
+    ...storedParts(storage), ...fileParts(), ...contextRefs(),
     mission: testMission(request, outcome), firmware: testFirmware(request, outcome), tools: testTools(request, outcome),
   }
 }

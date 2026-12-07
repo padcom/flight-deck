@@ -59,6 +59,7 @@
 /* Tabs, drawn as the design's pills: the chosen one has the soft accent behind its cyan words. */
 .kit-tabs .tablist {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
