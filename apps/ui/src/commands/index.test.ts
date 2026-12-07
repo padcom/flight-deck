@@ -97,6 +97,7 @@ const IDS = [
   'mission.moveUp',
   'mission.overGround',
   'mission.overGround.ask',
+  'mission.planHome',
   'mission.read',
   'mission.redo',
   'mission.reverse',

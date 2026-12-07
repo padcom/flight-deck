@@ -42,6 +42,7 @@
         </div>
       </template>
       <p v-if="layer === 'polygon'" class="area-note">{{ t('plan.area.measured', { count: areas.polygon.length, hectares }) }}</p>
+      <SurveyPanel v-if="layer === 'polygon' && areas.polygon.length > 2" />
       <p v-if="empty" class="area-note">{{ t(`plan.area.empty.${layer}`) }}</p>
     </div>
   </section>
@@ -54,11 +55,12 @@ import { areaOf } from '@flight-deck/mission'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import SurveyPanel from './SurveyPanel.vue'
 import { useAreas } from './areas'
 
 const KINDS = ['inclusion', 'exclusion'] as const
 const POLYGON_COMMANDS = [
-  'polygon.draw', 'survey.grid.ask', 'survey.camera.ask', 'polygon.import', 'polygon.save', 'polygon.toFence',
+  'polygon.draw', 'polygon.import', 'polygon.save', 'polygon.toFence',
 ]
 const { t } = useI18n()
 const { areas, layer, drawing, change, remove } = useAreas()

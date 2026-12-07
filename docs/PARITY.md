@@ -52,7 +52,7 @@ Map:
 ## Flight Planner
 
 Editing:
-- (H) A planned home without a vehicle
+- (L) Taking the planned home from a file
 - (M) Selecting several; distance, azimuth, gradient per row; UTM and MGRS; cursor read-out; feet
 - (M) Waypoint and loiter radius; low altitude warning; raising all altitudes by a value
 - (M) Verify height: partly, rewrites all items and their frames
@@ -64,8 +64,7 @@ Fences and polygons:
 - (L) Fence return point, growing a polygon, polygon of the waypoints
 
 Survey:
-- (H) Preview and figures (area, distance, strips, pictures, resolution, time)
-- (H) Camera library
+- (L) Saving cameras of the user's own by name
 - (M) Editing a survey made before; cross grid; corridor; start corner; speed; splitting; heading hold; other triggers; lead-in
 - (L) Spiral, camera turned, façades, simple grid
 

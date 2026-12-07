@@ -14,10 +14,10 @@ const pressed: Check = ctx => (ctx.pressed.value === null ? disabled('plan.reaso
  *
  * @param ctx the context
  * @param first the mission's first place
- * @returns the vehicle's home, or the first place when it is not known
+ * @returns the vehicle's home, else the one planned, else the first place
  */
 function homeOf(ctx: FlightContext, first: Position): Position {
-  return ctx.vehicle.state.value.home ?? first
+  return ctx.vehicle.state.value.home ?? ctx.plan.home.value ?? first
 }
 
 /**
@@ -42,6 +42,22 @@ async function overGround(ctx: FlightContext, height: number): Promise<void> {
 
     return alt === undefined ? item : { ...item, alt, frame: FRAME_ABOVE_HOME }
   }), 'plan.edit.altitudes')
+}
+
+/**
+ * Plans home where the map is pressed, on the ground there (0 m when that is not known).
+ *
+ * @param ctx the context
+ */
+async function planHome(ctx: FlightContext): Promise<void> {
+  const { home } = ctx.plan
+  const { lat, lon } = ctx.pressed.value!
+  const [alt] = await ctx.tools.ground.heights([{ lat, lon }])
+  home.value = { lat, lon, alt: alt ?? 0 }
+
+  if (typeof alt !== 'number') {
+    report(ctx, { ok: false, reasonKey: 'plan.reason.noGround' })
+  }
 }
 
 /**
@@ -79,6 +95,7 @@ export function groundCommands(): { commands: Command<FlightContext>[], pairs: C
         }), listed: false,
       },
       plain('mission.saveKml', [routed], ctx => ctx.files.save('mission.kml', formatKml('Mission', ctx.plan.plan.value.items))),
+      { ...plain('mission.planHome', [pressed], planHome), listed: false },
       { ...plain('map.measure', [pressed], measure), listed: false },
     ],
     pairs: [{

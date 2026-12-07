@@ -35,6 +35,8 @@ export interface AreasState {
   readonly layer: Ref<Layer>
   /** What a click on the map adds to (null: nothing). */
   readonly drawing: ShallowRef<Drawing | null>
+  /** The route of the survey being thought of (none: empty). */
+  readonly preview: ShallowRef<readonly Position[]>
   /** The points that can be dragged. */
   readonly handles: ComputedRef<Handle[]>
   /** Whether every fence can be written. */
@@ -226,7 +228,7 @@ export function createAreasState(): AreasState {
   const e = new AreaEditor()
 
   return {
-    areas: e.areas, layer: e.layer, drawing: e.drawing,
+    areas: e.areas, layer: e.layer, drawing: e.drawing, preview: shallowRef<readonly Position[]>([]),
     handles: computed(() => handlesOf(e.areas.value)),
     sound: computed(() => e.areas.value.fences.every(isSoundFence)),
     canUndo: computed(() => e.past.value.length > 0), canRedo: computed(() => e.future.value.length > 0),

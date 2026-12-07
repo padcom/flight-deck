@@ -1,0 +1,24 @@
+import { expect, it } from 'vitest'
+import { FIRST_FORM, formSetting, surveyOf, withCamera } from './surveyForm'
+
+const POLYGON = [{ lat: 52, lon: 21 }, { lat: 52.001, lon: 21 }, { lat: 52.001, lon: 21.001 }, { lat: 52, lon: 21.001 }]
+
+it('takes a camera, its lines and how much ground its pixels show', () => {
+  const form = withCamera(FIRST_FORM, 'Sony A6000')
+  expect(form.numbers).toMatchObject({ focal: 20, sensorWidth: 23.5, sensorHeight: 15.6 })
+  const survey = surveyOf(POLYGON, form)
+  expect(survey.spacing).toBeCloseTo(23.5 * 50 / 20 * 0.35)
+  expect(survey.resolution).toBeCloseTo(0.979, 3)
+  expect(survey.pictures).toBeGreaterThan(10)
+  expect(survey.seconds).toBeCloseTo(survey.distance / 5)
+})
+
+it('makes one of so many metres, with no pictures', () => {
+  expect(surveyOf(POLYGON, withCamera(FIRST_FORM, 'none'))).toMatchObject({ spacing: 30, pictures: 0, resolution: null })
+})
+
+it('has none without a polygon, and reads only a form that is one', () => {
+  expect(surveyOf([], FIRST_FORM)).toMatchObject({ route: [], lines: 0 })
+  expect(formSetting(JSON.parse(JSON.stringify(FIRST_FORM)))).toEqual(FIRST_FORM)
+  expect([null, 3, {}, { ...FIRST_FORM, numbers: {} }].map(formSetting)).toEqual([undefined, undefined, undefined, undefined])
+})

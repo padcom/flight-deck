@@ -1,7 +1,7 @@
 // Surveys of a polygon, and circles.
 import { expect, it } from 'vitest'
 import { distanceBetween, offsetPlace } from './geometry'
-import { areaOf, cameraSpacing, circlePlaces, surveyItems, surveyRoute } from './survey'
+import { areaOf, cameraSpacing, circlePlaces, surveyFigures, surveyItems, surveyRoute } from './survey'
 
 const ORIGIN = { lat: 52, lon: 21 }
 const place = ([north, east]: number[]) => offsetPlace(offsetPlace(ORIGIN, north!, 0), east!, 90)
@@ -61,4 +61,10 @@ it('goes round a circle to where it began', () => {
 
 it('measures the area of a polygon', () => {
   expect(areaOf(SQUARE) / 10_000).toBeCloseTo(1, 2)
+})
+
+it('says what a survey comes to', () => {
+  const { area, distance, lines, pictures } = surveyFigures(SQUARE, surveyRoute(SQUARE, PLAN), 50)
+  expect([Math.round(area / 100), Math.round(distance), lines, pictures]).toEqual([100, 475, 4, 10])
+  expect(surveyFigures([], [], 50)).toEqual({ area: 0, distance: 0, lines: 0, pictures: 0 })
 })

@@ -249,3 +249,30 @@ export function areaOf(polygon: readonly Position[]): number {
 
   return Math.abs(twice) / 2
 }
+
+/** What a survey comes to. */
+export interface SurveyFigures {
+  /** The polygon's area (m²). */
+  area: number
+  /** How far is flown over it (m). */
+  distance: number
+  /** How many lines. */
+  lines: number
+  /** How many pictures are taken (the turns' too). */
+  pictures: number
+}
+
+/**
+ * What a survey comes to.
+ *
+ * @param polygon the polygon's corners
+ * @param route the places it is flown through (surveyRoute)
+ * @param trigger how often the camera takes a picture (m; 0: not at all)
+ * @returns the figures
+ */
+export function surveyFigures(polygon: readonly Position[], route: readonly Position[], trigger: number): SurveyFigures {
+  const distance = route.slice(1).reduce((sum, at, i) => sum + distanceBetween(route[i]!, at), 0)
+  const pictures = trigger > 0 && route.length > 0 ? Math.floor(distance / trigger) + 1 : 0
+
+  return { area: areaOf(polygon), distance, lines: route.length / 2, pictures }
+}

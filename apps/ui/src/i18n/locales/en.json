@@ -692,7 +692,8 @@
       "clearVehicle": "Clear the vehicle's mission",
       "addNumber": "Add a command by its number",
       "numberArg": "MAVLink command number",
-      "addHere": "Add an item here"
+      "addHere": "Add an item here",
+      "planHome": "Plan home here"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -1736,7 +1737,20 @@
       "from": "Now press the place to measure to, and choose Measure again.",
       "done": "{metres} m"
     },
-    "defaultFrame": "New altitudes are above"
+    "defaultFrame": "New altitudes are above",
+    "survey": {
+      "camera": "Camera",
+      "own": "Own camera",
+      "none": "No camera",
+      "speed": "Speed (m/s)",
+      "area": "Area {value} ha",
+      "distance": "Distance {value} km",
+      "lines": "Lines: {value}",
+      "spacing": "Spacing {value} m",
+      "pictures": "Pictures: {value}",
+      "time": "Time {value} min",
+      "resolution": "Resolution {value} cm/px"
+    }
   },
   "mission": {
     "busy": "A mission is being read or written.",

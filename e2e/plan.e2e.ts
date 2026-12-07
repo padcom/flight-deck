@@ -157,3 +157,30 @@ test('draws a fence, writes it to the vehicle, and reads it back', async () => {
     await app.close()
   }
 })
+
+// A survey of a polygon drawn on the map: its route is seen before it is made.
+test('shows a survey on the map before making it', async () => {
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-survey-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await openPlanner(window)
+    await window.getByTestId('plan-layer').selectOption('polygon')
+    await window.locator('[data-command-button="polygon.draw"]').click()
+    const { x, y, width, height } = (await window.locator('.plan-map .map').boundingBox())!
+    await window.mouse.click(x + width * 0.35, y + height * 0.3)
+    await window.mouse.click(x + width * 0.65, y + height * 0.3)
+    await window.mouse.click(x + width * 0.5, y + height * 0.8)
+    await window.locator('[data-command-button="area.done"]').click()
+    const route = await window.getByTestId('survey-preview').getAttribute('points')
+    await window.getByTestId('survey-camera').selectOption('Sony A6000')
+    await expect(window.getByTestId('survey-figures')).toContainText('Resolution 1.0 cm/px')
+    await expect(window.getByTestId('survey-preview')).not.toHaveAttribute('points', route!)
+    await window.screenshot({ path: `${SHOTS}plan-survey.png` })
+    await window.locator('[data-command-button="survey.camera"]').click()
+    await expect(window.getByTestId('plan-items')).not.toHaveText('0')
+    await expect(window.getByTestId('survey-preview')).toHaveCount(0)
+  } finally {
+    await app.close()
+  }
+})

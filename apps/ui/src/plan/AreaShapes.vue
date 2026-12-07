@@ -4,6 +4,7 @@
       <polygon v-if="shape.points !== ''" class="area" :class="shape.kind" :points="shape.points" />
       <circle v-else class="area" :class="shape.kind" :cx="shape.x" :cy="shape.y" :r="shape.r" />
     </template>
+    <polyline v-if="route !== ''" class="survey-preview" data-testid="survey-preview" :points="route" />
     <g v-for="(point, i) in rally" :key="`rally-${i}`" :transform="`translate(${point.x} ${point.y})`" class="rally">
       <circle r="9" /><text y="4" text-anchor="middle">R</text>
     </g>
@@ -35,7 +36,7 @@ interface Shape {
   r: number
 }
 
-const { areas } = useAreas()
+const { areas, preview } = useAreas()
 
 /**
  * The corners of a polygon on the screen.
@@ -72,5 +73,6 @@ const shapes = computed(() => [
   ...areas.value.fences.map(shapeOf),
   ...props.polygon ? [polygonShape('survey', areas.value.polygon)] : [],
 ])
+const route = computed(() => (props.polygon ? polygonShape('', preview.value).points : ''))
 const rally = computed(() => areas.value.rally.map(({ lat, lon }) => props.place(lat, lon)))
 </script>

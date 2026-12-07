@@ -9,6 +9,16 @@ import {
 } from '@flight-deck/mission'
 import { type ComputedRef, type Ref, computed, reactive, ref } from 'vue'
 
+/** Where home is planned. */
+export interface PlannedHome {
+  /** Degrees. */
+  lat: number
+  /** Degrees. */
+  lon: number
+  /** Metres above the sea. */
+  alt: number
+}
+
 /** What is read of the mission. */
 export interface PlanView {
   /** The mission. */
@@ -29,6 +39,8 @@ export interface PlanView {
   canRedo: ComputedRef<boolean>
   /** Whether a click on the map adds a waypoint (the map's mode: not part of the mission, not taken back). */
   adding: Ref<boolean>
+  /** Where home is planned, for when no vehicle says (m above the sea); null: nowhere. */
+  home: Ref<PlannedHome | null>
   /** How often the whole mission was replaced: the map shows all of a new one. */
   replaced: Ref<number>
 }
@@ -88,6 +100,7 @@ class Planner implements PlanActions {
   readonly doc: PlanDocument = reactive({ plan: emptyPlan(), selected: null })
   readonly adding = ref(false)
   readonly replaced = ref(0)
+  readonly home = ref<PlannedHome | null>(null)
   readonly history = new History()
   /** Goes up with every edit, so that what asks the history (it is not reactive) is asked again. */
   readonly revision = ref(0)
@@ -244,10 +257,10 @@ class Planner implements PlanActions {
  * @returns the view
  */
 function viewOf(planner: Planner): PlanView {
-  const { doc, history, revision, adding, replaced } = planner
+  const { doc, history, revision, adding, replaced, home } = planner
 
   return {
-    adding, replaced,
+    adding, replaced, home,
     plan: computed(() => doc.plan),
     selected: computed(() => doc.selected),
     problems: computed(() => problemsOf(doc.plan)),

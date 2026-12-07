@@ -133,7 +133,7 @@ async function load(ctx: FlightContext, text: string): Promise<void> {
  * @param now when
  */
 function save(ctx: FlightContext, now = new Date()): void {
-  const { home } = ctx.vehicle.state.value
+  const home = ctx.vehicle.state.value.home ?? ctx.plan.home.value
   const at = home === null ? null : { lat: home.lat, lon: home.lon, alt: home.alt }
   ctx.files.save(`mission-${now.toISOString().slice(0, 10)}.waypoints`, formatWaypoints(ctx.plan.plan.value.items, at))
 }

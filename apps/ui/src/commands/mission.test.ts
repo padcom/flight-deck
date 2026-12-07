@@ -124,3 +124,14 @@ it('adds an item where the map is pressed, in the altitude mode of new ones', as
   ctx.areas.layer.value = 'fence'
   await expect(registry.invoke('mission.addHere', { command: 21 })).resolves.toMatchObject({ status: 'disabled' })
 })
+
+it('saves the home that is planned, when no vehicle says where it is', async () => {
+  const { ctx, registry } = await opened()
+  ctx.tools.ground.heights = () => Promise.resolve([123])
+  ctx.pressed.value = { lat: 50, lon: 20 }
+  await registry.invoke('mission.planHome')
+  expect(ctx.plan.home.value).toEqual({ lat: 50, lon: 20, alt: 123 })
+  ctx.vehicle.state.value = { ...heard(false), home: null }
+  await registry.invoke('mission.save')
+  expect(ctx.saved.at(-1)!.text.split('\n')[1]).toContain('\t50\t20\t')
+})

@@ -49,14 +49,17 @@ const run = useCommandRunner()
 const { profile } = useTools().ground
 const pressed = usePressed()
 /** What can be done where the map is pressed. */
-const everywhere = ['map.measure', 'vehicle.home.ask'].map(id => ({ id, label: t(`cmd.${id.replace('.ask', '')}`) }))
+const everywhere = ['map.measure', 'mission.planHome', 'vehicle.home.ask']
+  .map(id => ({ id, label: t(`cmd.${id.replace('.ask', '')}`) }))
 // The items the menu adds: waypoint, spline, loiter (for good, turns, time), takeoff, landing, return, jump, point of interest.
 const ITEMS = [16, 82, 17, 18, 19, 22, 21, 20, 177, 201].map(command => ({
   id: `add ${command}`, label: t('plan.map.addHere', { command: t(`plan.cmd.${definitionOf(command).id}`) }),
 }))
 const tiles = useTiles()
-const source = liveMapSource(useVehicle(), useTimestamp({ scheduler: everySecond }), useFrames())
-const { plan, pins, selected, adding, replaced, addAt } = usePlan()
+const live = liveMapSource(useVehicle(), useTimestamp({ scheduler: everySecond }), useFrames())
+const { home, plan, pins, selected, adding, replaced, addAt } = usePlan()
+/** (where home is planned, when no vehicle says) */
+const source = { ...live, home: computed(() => live.home.value ?? home.value) }
 const { layer, drawing, clickAt } = useAreas()
 const removal = computed(() => ({ id: 'mission.delete', label: t('cmd.mission.delete'), disabled: selected.value === null }))
 const menu = computed(() => (layer.value === 'mission' ? [...ITEMS, ...everywhere, removal.value] : everywhere))
@@ -112,6 +115,6 @@ function picked(at: LatLon): void {
 onBeforeUnmount(() => {
   adding.value = false
   drawing.value = null
-  source.stop()
+  live.stop()
 })
 </script>
