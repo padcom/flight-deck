@@ -263,6 +263,7 @@ function vehicleToolHandlers(
     'osd.slots': ({ screen }) => slots.read(screen),
     'osd.slot': slot => slots.set(slot),
     'esp.load': () => esp.load(),
+    'esp.reset': () => esp.reset(),
     'esp.save': settings => esp.save(settings),
   }
 }
@@ -662,6 +663,7 @@ keyof CalibrationHandlers | 'params.frames' | 'params.frame' | 'link.connect' | 
     'params.list': to => link.params(to?.system)?.list() ?? [],
     'params.set': ({ name, value, system }) => link.params(system)?.set(name, value)
       ?? Promise.resolve({ ok: false, reasonKey: 'vehicle.notConnected' }),
+    'params.read': ({ names, system }) => link.params(system)?.read(names) ?? 0,
     'params.metadata': to => vehicleMetadata(link, source, to?.system),
     'params.defaults': to => link.params(to?.system)?.defaults() ?? null,
   }

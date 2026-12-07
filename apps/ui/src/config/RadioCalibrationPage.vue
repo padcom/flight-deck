@@ -2,6 +2,7 @@
   <section class="cal-page" :aria-label="title" data-screen="ConfigRadioInput">
     <header class="head">
       <h2 class="title">{{ title }}</h2>
+      <CommandButton command="params.write" look="primary" icon-position="left" />
     </header>
     <p v-if="channels.length === 0" class="note" data-testid="radio-none">{{ t('setup.radio.noRc') }}</p>
     <ul v-else class="bars" data-testid="radio-bars">
@@ -31,6 +32,11 @@
         <span class="pulse" data-testid="radio-pulse">
           {{ bar.pulse > 0 ? t('setup.radio.pulse', { pulse: bar.pulse }) : '–' }}
         </span>
+        <Checkbox
+          v-if="params.has(reversal(bar.channel))" :model-value="shownValue(params.facts(reversal(bar.channel))) === 1"
+          :aria-label="t('setup.radio.reversedOf', { n: bar.channel })" :data-reversed="bar.channel"
+          @update:model-value="on => params.draft(reversal(bar.channel), on ? 1 : 0)"
+        >{{ t('setup.radio.reversed') }}</Checkbox>
       </li>
     </ul>
     <div class="block">
@@ -75,7 +81,8 @@
 // switch to its ends while the extremes are kept (marked on the bars), then centres the sticks with the throttle down for the
 // trims, then reviews RCn_MIN, MAX and TRIM and saves them, which writes each through the parameter store and reads it back
 // (the review then says how each went). The buttons are commands (commands/calibration.ts).
-import { statusOf } from '@flight-deck/param-metadata'
+import { Checkbox } from '@flight-deck/design'
+import { shownValue, statusOf } from '@flight-deck/param-metadata'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -103,6 +110,14 @@ const { t } = useI18n()
 const calibration = useCalibration()
 const params = useParams()
 const vehicle = useVehicle()
+
+/**
+ * The parameter that turns a channel round.
+ *
+ * @param channel the channel
+ * @returns its name
+ */
+const reversal = (channel: number): string => `RC${channel}_REVERSED`
 
 const radio = computed(() => calibration.radio.value)
 const channels = computed(() => vehicle.state.value.rc?.channels ?? [])
@@ -146,6 +161,12 @@ function percent(pulse: number): string {
   min-height: 0;
   padding: var(--space-4) var(--space-6);
   overflow: auto;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .title {
@@ -194,7 +215,7 @@ function percent(pulse: number): string {
 
 .bar-row {
   display: grid;
-  grid-template-columns: 12em minmax(0, 1fr) 6em;
+  grid-template-columns: 12em minmax(0, 1fr) 6em 8em;
   gap: var(--space-3);
   align-items: center;
 }

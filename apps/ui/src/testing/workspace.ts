@@ -26,7 +26,8 @@ afterEach(() => {
 const IDLE: Pick<Handlers<Requests>,
   'link.disconnect' | 'link.rates' | 'link.settings' | 'link.find' | 'traffic.source'
   | 'link.state' | 'link.ports' | 'vehicle.list' | 'vehicle.select' | 'vehicle.state' | 'vehicle.messages'
-  | 'params.download' | 'params.state' | 'params.list' | 'params.set' | 'params.metadata' | 'params.defaults'> = {
+  | 'params.download' | 'params.state' | 'params.list' | 'params.set' | 'params.metadata' | 'params.defaults'
+  | 'params.read'> = {
   'link.disconnect': () => ({ kind: 'disconnected' }),
   'link.rates': rates => rates,
   'traffic.source': () => null,
@@ -44,6 +45,7 @@ const IDLE: Pick<Handlers<Requests>,
   'params.set': ({ value }) => ({ ok: true, value }),
   'params.metadata': () => ({ kind: 'none', reasonKey: 'vehicle.notConnected' }),
   'params.defaults': () => null,
+  'params.read': ({ names }) => names.length,
 }
 
 /** The calibrations' requests. */
@@ -109,6 +111,7 @@ const DONE_REQUESTS = [
   'osd.slot',
   'sik.update',
   'esp.save',
+  'esp.reset',
   'sitl.start',
   'sitl.stop',
   'inspect.look',

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { alike, pairOf, slid, slidersOf } from './tuning'
+import { alike, isDoubled, pairOf, slid, slidersOf } from './tuning'
 
 it('moves the parameters that go with a slider', () => {
   const [rollPitch, climb] = slidersOf(name => ['ATC_RAT_RLL_P', 'PSC_ACCZ_P'].includes(name))
@@ -17,4 +17,9 @@ it('knows which of pitch goes with which of roll', () => {
 it('sees whether roll and pitch are alike', () => {
   expect(alike(new Map([['ATC_RAT_RLL_P', 1], ['ATC_RAT_PIT_P', 1], ['X', 2]]))).toBe(true)
   expect(alike(new Map([['ATC_RAT_RLL_P', 1], ['ATC_RAT_PIT_P', 2]]))).toBe(false)
+})
+
+it('knows what is about to be more than doubled', () => {
+  expect([isDoubled({ vehicle: 0.1, draft: 0.25 }), isDoubled({ vehicle: 0.1, draft: 0.2 })]).toEqual([true, false])
+  expect(isDoubled({ vehicle: 0.1, draft: null })).toBe(false)
 })

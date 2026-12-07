@@ -184,7 +184,7 @@ export class Esp {
    * @returns the reason's key, or null when they can
    */
   private objection(settings: EspSettings): string | null {
-    if (this.link.vehicle().heartbeat?.armed === true) {
+    if (this.armed()) {
       return 'esp.reason.armed'
     }
 
@@ -234,6 +234,34 @@ export class Esp {
     }
 
     return this.keep(at)
+  }
+
+  /**
+   * Whether the vehicle is armed.
+   *
+   * @returns true when it is
+   */
+  private armed(): boolean {
+    return this.link.vehicle().heartbeat?.armed === true
+  }
+
+  /**
+   * Gives the bridge the settings it was made with.
+   *
+   * @returns how it went
+   */
+  async reset(): Promise<ControlOutcome> {
+    const at = this.at()
+    if (at === null) {
+      return refusal('vehicle.notConnected')
+    }
+    if (this.armed()) {
+      return refusal('esp.reason.armed')
+    }
+    const call = new CommandCall(at.conn, at.target, this.waits)
+    const back = outcomeOfResult(await answerOf(() => call.run(MavCmd.PREFLIGHT_STORAGE, [2])))
+
+    return back.ok ? this.keep(at) : back
   }
 
   /**

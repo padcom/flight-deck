@@ -73,6 +73,8 @@ export interface ParamStore {
   drafted(): string[]
   /** Downloads every parameter, then reads their definitions. */
   download(): Promise<ParamsState>
+  /** Reads some of them again. Answers how many the vehicle gave. */
+  refresh(names: readonly string[]): Promise<number>
   /** Makes (or replaces) the draft of a parameter. */
   draft(name: string, value: number): void
   /** Drops the draft of a parameter (a write said before is forgotten with it). */
@@ -451,7 +453,6 @@ export function createParamStore(client: BackendClient, selected?: Readonly<Ref<
   }
   const off = [...follow(client, refs), ...selected === undefined ? [] : [followSelection(client, refs, selected)]]
   void catchUp(client, refs)
-  const write = (name: string) => writeOne(client, refs, name)
 
   return {
     ...refs,
@@ -462,10 +463,11 @@ export function createParamStore(client: BackendClient, selected?: Readonly<Ref<
 
       return refs.state.value
     },
+    refresh: names => client.request('params.read', { names }),
     draft: (name, value) => editOf(refs, name, old => drafted(old, value, refs.values.value.get(name)?.value)),
     discard: name => editOf(refs, name, () => UNTOUCHED),
     settle: (name, choice) => editOf(refs, name, old => settledEdit(old, choice, refs.values.value.get(name)?.value)),
-    write,
+    write: name => writeOne(client, refs, name),
     writeAll: () => writeEach(client, refs, enablesFirst(readers(refs).drafted())),
     frames: () => client.request('params.frames'),
     frame: name => client.request('params.frame', { name }),

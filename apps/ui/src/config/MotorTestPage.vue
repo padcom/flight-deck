@@ -7,7 +7,7 @@
       <span>{{ t(`motors.${field}`) }}</span>
       <NumberInput v-model="spin[field]" :data-motor-field="field" />
     </label>
-    <p class="note">{{ t('motors.order') }}</p>
+    <p v-if="!rover" class="note">{{ t('motors.order') }}</p>
     <div class="actions">
       <CommandButton
         v-for="motor in motors"
@@ -39,6 +39,7 @@ import { CommandButton } from '@flight-deck/ui-commands'
 import { computed, onBeforeUnmount, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
+import { useVehicle } from '../backend/vehicle'
 import ConfigPage from './ConfigPage.vue'
 import MotorLayout from './MotorLayout.vue'
 import type { PageDescriptor } from './descriptor'
@@ -49,16 +50,29 @@ defineProps<{
   title: string
 }>()
 
+/** The MAV_TYPEs of rovers and boats. */
+const ROVERS: readonly number[] = [10, 11]
+
+/** What a rover tests: the throttle, the steering, the left motor and the right one. */
+const ROVER_MOTORS = 4
+
 const FIELDS = ['throttle', 'seconds'] as const
 
 const { t } = useI18n()
 const params = useParams()
+const vehicle = useVehicle()
 const propsOff = usePropsOff()
 const spin = reactive<Record<typeof FIELDS[number], number | null>>({ throttle: 5, seconds: 1 })
 const frame = computed(() => ['FRAME_CLASS', 'Q_FRAME_CLASS'].map(name => params.facts(name).vehicle).find(v => v !== undefined))
 const type = computed(() => ['FRAME_TYPE', 'Q_FRAME_TYPE'].map(name => params.facts(name).vehicle).find(v => v !== undefined))
-const layout = computed(() => layoutOf(frame.value, type.value))
-const motors = computed(() => Array.from({ length: layout.value.length || motorCount(frame.value) }, (_, i) => i + 1))
+const rover = computed(() => ROVERS.includes(vehicle.state.value.heartbeat?.type ?? 0))
+const layout = computed(() => (rover.value ? [] : layoutOf(frame.value, type.value)))
+const motors = computed(() => {
+  const count = rover.value ? ROVER_MOTORS : motorCount(frame.value)
+
+  return Array.from({ length: layout.value.length || count }, (_, i) => i + 1)
+})
+
 /**
  * The name of a motor: its letter, its output, and which way it turns.
  *
@@ -68,6 +82,9 @@ const motors = computed(() => Array.from({ length: layout.value.length || motorC
 function nameOf(order: number): string {
   const laid = layout.value.find(one => one.order === order)
   const letter = letterOf(order)
+  if (rover.value) {
+    return t(`motors.rover.${order}`)
+  }
 
   return laid === undefined
     ? t('motors.name', { letter })

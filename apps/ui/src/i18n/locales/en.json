@@ -673,7 +673,9 @@
       "batteryScale": "Calibrate the battery monitor",
       "batteryScaleButton": "Calibrate",
       "frame": "Take a ready-made frame's parameters…",
-      "frameArg": "Frame"
+      "frameArg": "Frame",
+      "refresh": "Read a page's parameters again",
+      "refreshButton": "Refresh"
     },
     "cal": {
       "accel": {
@@ -895,7 +897,11 @@
       "save": "Write the WiFi bridge's settings",
       "saveButton": "Save settings",
       "saveTitle": "Write the WiFi bridge's settings?",
-      "saveBody": "The bridge restarts. If you are connected through it, you have to join its network again, with the new name and password."
+      "saveBody": "The bridge restarts. If you are connected through it, you have to join its network again, with the new name and password.",
+      "reset": "Give the WiFi bridge the settings it was made with",
+      "resetButton": "Reset settings",
+      "resetTitle": "Give the WiFi bridge the settings it was made with?",
+      "resetBody": "The bridge restarts. If you are connected through it, you have to join its network again, with its first name and password."
     },
     "cubeid": {
       "start": "Update the CubeID's firmware",
@@ -1452,7 +1458,8 @@
       "downloading": "Wait for the parameters being downloaded.",
       "noDrafts": "Nothing is changed: there is nothing to write.",
       "notShown": "This vehicle does not have this page.",
-      "noDraft": "That parameter has no change to take out."
+      "noDraft": "That parameter has no change to take out.",
+      "notRead": "The vehicle did not give every parameter: try again."
     },
     "search": "Search the pages",
     "noMatch": "No page has these words.",
@@ -1608,7 +1615,9 @@
         "rejected": "Rejected",
         "conflict": "Changed on the vehicle"
       },
-      "notWritten": "Not written (no movement found)"
+      "notWritten": "Not written (no movement found)",
+      "reversed": "Reversed",
+      "reversedOf": "Channel {n} reversed"
     },
     "table": {
       "position": "Now",
@@ -1626,7 +1635,8 @@
       "USE": "Use",
       "EXTERN": "External",
       "ORIENT": "Orientation",
-      "PRIO": "Priority: device id"
+      "PRIO": "Priority: device id",
+      "mavlink": "If a MAVLink sensor is at the port, consider “Don't forward MAVLink to/from” in its options (since ArduPilot 4.7 in MAVn_OPTIONS)."
     },
     "hwId": {
       "none": "The vehicle says nothing of its sensors.",
@@ -1693,6 +1703,42 @@
       "hoverHelp": "How much throttle keeps the copter at a steady height.",
       "climb": "Climbing",
       "climbHelp": "To the right to climb more briskly, to the left to climb more gently."
+    },
+    "doubled": "More than doubled: {names}. Check before you write it: a vehicle can become unstable.",
+    "section": {
+      "swash": "Swashplate",
+      "governor": "Governor",
+      "throttle": "Throttle of the rotor",
+      "other": "Others"
+    },
+    "range": {
+      "none": "No rangefinder reports a distance.",
+      "now": "Rangefinder {n}: {metres} m"
+    },
+    "pick": {
+      "none": "None",
+      "taken": "Output {n} (now {said})",
+      "parachute": "Output of the parachute",
+      "tilt": "Output of the gimbal's tilt",
+      "roll": "Output of the gimbal's roll",
+      "pan": "Output of the gimbal's pan",
+      "shutter": "Output of the camera's shutter"
+    },
+    "canGps": {
+      "none": "The vehicle found no GPS receiver on its CAN bus.",
+      "node": "Node",
+      "found": "Found as GPS",
+      "place": "Always GPS",
+      "make": "Make it GPS {n}"
+    },
+    "osdRates": {
+      "button": "Send what an OSD needs",
+      "help": "For an OSD that listens to the telemetry: its streams twice a second, on every port where they are slower."
+    },
+    "trackerServo": {
+      "yaw": "Yaw servo (µs)",
+      "pitch": "Pitch servo (µs)",
+      "test": "Move"
     }
   },
   "cal": {
@@ -2295,6 +2341,12 @@
       "CW": "clockwise",
       "CCW": "counter-clockwise",
       "none": "either way"
+    },
+    "rover": {
+      "1": "Throttle",
+      "2": "Steering",
+      "3": "Left motor",
+      "4": "Right motor"
     }
   },
   "sik": {
@@ -2656,7 +2708,8 @@
       "busy": "The vehicle is being asked.",
       "silent": "The vehicle did not answer. Its firmware may have no OSD.",
       "refused": "The vehicle did not take {name}: check its name."
-    }
+    },
+    "copyTo": "Copy to screen"
   },
   "ftp": {
     "help": "The files on the vehicle's card, and the ones ArduPilot makes. Double-click a folder to open it.",

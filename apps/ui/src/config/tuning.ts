@@ -52,6 +52,18 @@ export function slid(slider: Slider, value: number): [string, number][] {
   return all.map(([name, times]) => [name, Number((value * times).toFixed(6))])
 }
 
+/**
+ * Whether a value is about to be more than doubled.
+ *
+ * @param facts what is known of the parameter: its value, and the one to write
+ * @param facts.vehicle its value
+ * @param facts.draft the one to write
+ * @returns true when it is
+ */
+export function isDoubled({ vehicle, draft }: { vehicle?: number | undefined, draft: number | null }): boolean {
+  return draft !== null && vehicle !== undefined && draft > vehicle * 2
+}
+
 /** What is roll's in a name is pitch's in the other's. */
 const PAIRS: readonly (readonly [RegExp, string])[] = [
   [/_RLL_/u, '_PIT_'],

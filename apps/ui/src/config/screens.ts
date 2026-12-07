@@ -1,7 +1,7 @@
 // The Setup and Config pages that Mission Planner builds in code rather than in its designer, each with its own screen here,
 // by page id (specs/pages.json), the Full Parameter List among them. Any other page is a ConfigPage from its spec
 // (specs/config), or says it is not here yet.
-import type { Component } from 'vue'
+import { type Component, markRaw } from 'vue'
 import AccelCalibrationPage from './AccelCalibrationPage.vue'
 import AdvancedPage from './AdvancedPage.vue'
 import BatteryPage from './BatteryPage.vue'
@@ -11,6 +11,8 @@ import CompassMotPage from './CompassMotPage.vue'
 import CompassPage from './CompassPage.vue'
 import CubeIdPage from './CubeIdPage.vue'
 import EspPage from './EspPage.vue'
+import CanGps from './CanGps.vue'
+import ExtraPage from './ExtraPage.vue'
 import FailsafePage from './FailsafePage.vue'
 import FirmwarePage from './FirmwarePage.vue'
 import FlowPage from './FlowPage.vue'
@@ -21,14 +23,19 @@ import FullParamsPage from './FullParamsPage.vue'
 import HwIdPage from './HwIdPage.vue'
 import InitialTunePage from './InitialTunePage.vue'
 import MotorTestPage from './MotorTestPage.vue'
+import OsdRates from './OsdRates.vue'
+import OutputPick from './OutputPick.vue'
 import OsdPage from './OsdPage.vue'
+import ParamTable from './ParamTable.vue'
 import ParamTablePage from './ParamTablePage.vue'
 import PlannerPage from './PlannerPage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
+import RangeNow from './RangeNow.vue'
 import RtkPage from './RtkPage.vue'
 import SikPage from './SikPage.vue'
 import TerminalPage from './TerminalPage.vue'
 import TrackerPage from './TrackerPage.vue'
+import TrackerServos from './TrackerServos.vue'
 import TuningPage from './TuningPage.vue'
 import UserParamsPage from './UserParamsPage.vue'
 
@@ -40,6 +47,19 @@ export interface PageScreen {
   props?: Record<string, unknown>
   /** Whether it is shown before the parameters are downloaded (it says itself how the download stands). */
   always?: boolean
+}
+
+/**
+ * A page that is a form with something of its own over it.
+ *
+ * @param page the page
+ * @param screen Mission Planner's name of it
+ * @param extra what is over the form
+ * @param extraProps its props
+ * @returns the screen
+ */
+function formWith(page: string, screen: string, extra: Component, extraProps: Record<string, unknown> = {}): PageScreen {
+  return { component: ExtraPage, props: { page, screen, extra: markRaw(extra), extraProps } }
 }
 
 /** The pages with a screen of their own, by page id. */
@@ -60,6 +80,15 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.initial-tune-parameters': { component: InitialTunePage },
   'setup.battery-monitor': { component: BatteryPage, props: { battery: 1 } },
   'setup.battery-monitor-2': { component: BatteryPage, props: { battery: 2 } },
+  'setup.heli-setup': formWith('setup.heli-setup', 'ConfigTradHeli4', ParamTable, { name: 'servo' }),
+  'setup.range-finder': formWith('setup.range-finder', 'ConfigHWRangeFinder', RangeNow),
+  'setup.can-gps-order': formWith('setup.can-gps-order', 'ConfigGPSOrder', CanGps),
+  'setup.osd': formWith('setup.osd', 'ConfigHWOSD', OsdRates),
+  'setup.antenna-tracker': formWith('setup.antenna-tracker', 'ConfigAntennaTracker', TrackerServos),
+  'setup.parachute': formWith('setup.parachute', 'ConfigHWParachute', OutputPick, { functions: { parachute: 27 } }),
+  'setup.camera-gimbal': formWith('setup.camera-gimbal', 'ConfigMount', OutputPick, {
+    functions: { tilt: 7, roll: 8, pan: 6, shutter: 10 },
+  }),
   'setup.motor-test': { component: MotorTestPage },
   'setup.rtk-gps-inject': { component: RtkPage, always: true },
   'setup.compass-motor-calib': { component: CompassMotPage, always: true },

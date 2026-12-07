@@ -33,16 +33,10 @@ Map:
 - **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one; (L) node parameter files, passthrough,
   statistics, node ids
 - **Firmware:** DFU is there, but was never tried with a board; (L) AP_Periph, .dfu and other files
-- **Motor Test:** (L) Rover's motor count
-- **Radio:** (L) reverse boxes
-- **Serial Ports:** (L) recommended speeds
-- **Tuning:** (L) warnings, refreshing one page
 - **SiK Radio:** the firmware is replaced, but that was never tried with a radio; (L) lists, through the autopilot, files, presets, RSSI graph
-- **Onboard OSD:** (L) copying screens, telemetry button
-- **Antenna Tracker:** (L) finding by signal, servo test
+- **Antenna Tracker:** (L) finding by signal
 - (L) **Remote ID:** its state on the map. It is there, but was never tried with a transmitter
-- (L) Gimbal and parachute output pickers, live rangefinder, CAN GPS table, batch logging on FFT Setup, heli sections, MAVFtp checksums
-  and drag and drop, ADSB identification buttons, ESP8266 reset
+- (L) MAVFtp checksums and drag and drop
 
 ## Logs
 

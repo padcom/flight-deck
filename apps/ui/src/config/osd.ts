@@ -111,6 +111,22 @@ export function inside(place: Place, video: Video): Place {
   return { x: within(place.x, COLUMNS), y: within(place.y, ROWS[video]) }
 }
 
+/**
+ * What copies the things of a screen to another: the parameters, each with that of the other screen.
+ *
+ * @param from the screen
+ * @param to the other
+ * @param names the vehicle's parameters
+ * @returns the pairs
+ */
+export function copies(from: number, to: number, names: Iterable<string>): [string, string][] {
+  const all = new Set(names)
+
+  return itemsOf(from, all).flatMap(({ en, x, y }) => [en, x, y])
+    .map((name): [string, string] => [name, name.replace(`OSD${from}_`, `OSD${to}_`)])
+    .filter(([, name]) => all.has(name))
+}
+
 /** Where the arrow keys move a thing. */
 const STEPS: Readonly<Record<string, Place>> = {
   ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 }, ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 },

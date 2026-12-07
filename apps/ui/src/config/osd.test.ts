@@ -1,6 +1,6 @@
 // The onboard OSD's screens.
 import { expect, it } from 'vitest'
-import { inside, itemsOf, lookOf, moved, screensOf, settingsOf } from './osd'
+import { copies, inside, itemsOf, lookOf, moved, screensOf, settingsOf } from './osd'
 
 const NAMES = [
   'OSD_TYPE',
@@ -33,4 +33,9 @@ it('moves a thing by the arrow keys, inside the picture', () => {
   expect(moved('ArrowDown', { x: 3, y: 12 }, 'PAL')).toEqual({ x: 3, y: 13 })
   expect(moved('a', { x: 3, y: 4 }, 'PAL')).toBeNull()
   expect(inside({ x: -2, y: 40 }, 'PAL')).toEqual({ x: 0, y: 15 })
+})
+
+it('copies a screen to another that has the thing', () => {
+  const names = ['OSD1_RSSI_EN', 'OSD1_RSSI_X', 'OSD1_RSSI_Y', 'OSD2_RSSI_EN', 'OSD2_RSSI_X', 'OSD1_HOME_EN']
+  expect(copies(1, 2, names)).toEqual([['OSD1_RSSI_EN', 'OSD2_RSSI_EN'], ['OSD1_RSSI_X', 'OSD2_RSSI_X']])
 })

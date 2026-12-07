@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 47
+export const CONTRACT_VERSION = 48
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -1361,7 +1361,9 @@ export interface Requests {
   'tracker.trim': { params: { pan: number, tilt: number }, result: ControlOutcome }
   /** Reads the settings of the vehicle's ESP8266 WiFi bridge. */
   'esp.load': { params: undefined, result: EspResult }
-  /** Writes them, after they were read; the bridge restarts. Refused while armed. */
+  /** Gives the WiFi bridge the settings it was made with. */
+  'esp.reset': { params: undefined, result: ControlOutcome }
+  /** Writes them, keeps them and restarts it. */
   'esp.save': { params: EspSettings, result: ControlOutcome }
   /**
    * Follows a CAN bus of the vehicle's, or of an adapter on a serial port (SLCAN): its nodes come as `can.state` events.
@@ -1554,6 +1556,8 @@ export interface Requests {
   'params.list': { params: VehicleTarget | undefined, result: ParamEntry[] }
   /** Sets a parameter, and reads back what the vehicle took. */
   'params.set': { params: { name: string, value: number } & VehicleTarget, result: ParamSetOutcome }
+  /** Reads some of the parameters again; what changed is told. Answers how many were read. */
+  'params.read': { params: { names: readonly string[] } & VehicleTarget, result: number }
   /** ArduPilot's parameter definitions for the connected vehicle's kind and firmware version (fetched, or from the cache). */
   'params.metadata': { params: VehicleTarget | undefined, result: MetadataResult }
   /**

@@ -19,3 +19,10 @@ it('is for pages there are, and no others', () => {
   expect([isGroup('setup.adsb'), isGroup('setup.failsafe')]).toEqual([true, false])
   expect(groupPage('setup.failsafe', 'x', [])).toBeUndefined()
 })
+
+it("puts a helicopter's parameters in sections", () => {
+  const page = groupPage('setup.heli-setup', 'x', ['H_RSC_MODE', 'H_SW_TYPE', 'H_RSC_GOV_FF', 'H_COLYAW', 'IM_STB_COL_1'])
+  expect(page?.items.map(i => i.id)).toEqual([
+    'swash', 'H_SW_TYPE', 'governor', 'H_RSC_GOV_FF', 'throttle', 'H_RSC_MODE', 'other', 'H_COLYAW', 'IM_STB_COL_1',
+  ])
+})

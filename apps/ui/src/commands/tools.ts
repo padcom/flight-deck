@@ -207,6 +207,11 @@ function vehicleToolCommands(): Command<FlightContext>[] {
         degrees: { type: 'number', labelKey: 'cmd.tracker.degreesArg' },
       },
     },
+    asked(toolCommand('esp.reset', [linked, free, read, disarmed], async ctx => {
+      const outcome = await ctx.tools.esp.reset()
+
+      return outcome.ok ? ctx.tools.esp.load() : outcome
+    }), false),
     toolCommand('esp.load', [linked, free], ctx => ctx.tools.esp.load()),
     asked(toolCommand('esp.save', [linked, free, read, disarmed], ctx => ctx.tools.esp.save()), false),
   ]

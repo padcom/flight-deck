@@ -218,6 +218,34 @@ export function baroPairs(): Command<FlightContext>[] {
 }
 
 /**
+ * The command that reads some parameters again.
+ *
+ * @returns the command
+ */
+function refreshCommand(): Command<FlightContext> {
+  return {
+    id: 'params.refresh', labelKey: 'cmd.params.refresh', buttonLabelKey: 'cmd.params.refreshButton', groupKey: GROUP,
+    listed: false, args: { names: { type: 'string', labelKey: 'cmd.params.nameArg' } },
+    isEnabled: ctx => allOf(ctx, [linked, notDownloading]),
+    run: async (ctx, args) => {
+      const names = String(args.names).split(',')
+      if (await ctx.params.refresh(names) < names.length) {
+        report(ctx, { ok: false, reasonKey: 'setup.reason.notRead' })
+      }
+    },
+  }
+}
+
+/**
+ * The commands of single pages.
+ *
+ * @returns the commands
+ */
+function pageCommands(): Command<FlightContext>[] {
+  return [refreshCommand(), tuneCommand(), scaleCommand(), compassCommand()]
+}
+
+/**
  * The parameters' commands.
  *
  * @returns the commands
@@ -249,8 +277,6 @@ export function paramCommands(): Command<FlightContext>[] {
         return writeAll(ctx)
       },
     },
-    tuneCommand(),
-    scaleCommand(),
-    compassCommand(),
+    ...pageCommands(),
   ]
 }

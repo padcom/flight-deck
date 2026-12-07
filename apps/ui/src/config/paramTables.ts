@@ -86,6 +86,16 @@ export const TABLES = {
 export type TableName = keyof typeof TABLES
 
 /**
+ * What goes with a protocol of a serial port, as Mission Planner has it.
+ *
+ * @param protocol the protocol (SERIALn_PROTOCOL)
+ * @returns the port's other parameters, by the end of their names
+ */
+export function withProtocol(protocol: number): Readonly<Record<string, number>> {
+  return { 1: { BAUD: 115, OPTIONS: 0 }, 2: { OPTIONS: 0 } }[protocol] ?? {}
+}
+
+/**
  * The rows of a table the vehicle has.
  *
  * @param table the table

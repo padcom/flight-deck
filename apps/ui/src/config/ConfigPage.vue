@@ -2,8 +2,14 @@
   <section class="config-page" :aria-label="title" :data-screen="page.screen">
     <header class="head">
       <h2 class="title">{{ title }}</h2>
-      <CommandButton command="params.write" look="primary" icon-position="left" />
+      <div class="buttons">
+        <CommandButton v-if="names.length > 0" command="params.refresh" :args="{ names: names.join(',') }" icon-position="none" />
+        <CommandButton command="params.write" look="primary" icon-position="left" />
+      </div>
     </header>
+    <Banner v-if="doubled.length > 0" tone="warn" data-testid="doubled">
+      {{ t('setup.doubled', { names: doubled.join(', ') }) }}
+    </Banner>
     <p class="metadata" data-testid="metadata-state" role="status">{{ metadataWords }}</p>
     <slot />
     <PanelForm
@@ -27,13 +33,15 @@
 // and how it went; a change is a draft, and the Write command writes every draft (each read back from the vehicle). Over the
 // form, what the parameters' descriptions are (without them the fields are plain numbers, with the page's ranges); under it,
 // the page's buttons in Mission Planner, which are not here yet.
+import { Banner } from '@flight-deck/design'
 import { PanelForm } from '@flight-deck/ui-forms'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type MetadataState, type Rejection, useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
-import type { PageDescriptor } from './descriptor'
+import { type PageDescriptor, paramsOf } from './descriptor'
+import { isDoubled } from './tuning'
 import { formRows } from './rows'
 
 const props = defineProps<{
@@ -41,6 +49,8 @@ const props = defineProps<{
   page: PageDescriptor
   /** Its title. */
   title: string
+  /** Whether values that are more than doubled are pointed out (tuning). */
+  warn?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -103,6 +113,8 @@ function metadataText(state: MetadataState): string {
 /** Mission Planner's buttons that are not here (writing and reading the parameters is, by other buttons). */
 const missing = computed(() => props.page.actions.filter(({ id }) => !/^but_(?:write|refresh|rerequest)/iu.test(id)))
 
+const names = computed(() => paramsOf(props.page).map(({ id }) => id))
+const doubled = computed(() => (props.warn ? names.value.filter(name => isDoubled(params.facts(name))) : []))
 const metadataWords = computed(() => metadataText(params.metadata.value))
 
 const rows = computed(() => formRows(props.page, {
@@ -130,6 +142,11 @@ const rows = computed(() => formRows(props.page, {
   gap: var(--space-4);
   align-items: center;
   justify-content: space-between;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .title {

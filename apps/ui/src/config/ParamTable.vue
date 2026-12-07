@@ -27,7 +27,7 @@
             :rejection="rejected(param)"
             :disabled="off"
             compact
-            @draft="value => params.draft(param, value)"
+            @draft="value => change(param, value)"
             @keep="params.settle(param, 'keep')"
             @take="params.settle(param, 'take')"
           />
@@ -35,6 +35,7 @@
       </tr>
     </tbody>
   </table>
+  <p v-if="mavlink" class="note" data-testid="serial-note">{{ t('setup.table.mavlink') }}</p>
 </template>
 
 <script setup lang="ts">
@@ -47,7 +48,7 @@ import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useTools } from '../backend/tools'
 import { useVehicle } from '../backend/vehicle'
-import { type ParamTable, TABLES, type TableName, portNames, tableRows } from './paramTables'
+import { type ParamTable, TABLES, type TableName, portNames, tableRows, withProtocol } from './paramTables'
 
 const props = defineProps<{
   /** Which table. */
@@ -69,6 +70,23 @@ watch(() => props.name === 'serial' && !off.value, async wanted => {
   const text = wanted ? await ftp.text('@SYS/uarts.txt') : null
   ports.value = portNames(text ?? '')
 }, { immediate: true })
+
+/** Whether a port is about to talk MAVLink: there may be a sensor at it. */
+const mavlink = computed(() => params.drafted().some(name => /^SERIAL\d+_PROTOCOL$/u.test(name)
+  && [1, 2].includes(params.facts(name).draft ?? 0)))
+
+/**
+ * Changes a parameter, and with a serial port's protocol what goes with it.
+ *
+ * @param name the parameter
+ * @param value its value
+ */
+function change(name: string, value: number): void {
+  params.draft(name, value)
+  const port = /^(?<port>SERIAL\d+_)PROTOCOL$/u.exec(name)?.groups?.port
+  const others = Object.entries(port === undefined ? {} : withProtocol(value)).map(([end, to]) => [`${port}${end}`, to] as const)
+  others.filter(([other]) => params.has(other)).forEach(([other, to]) => params.draft(other, to))
+}
 
 /**
  * Why a write was rejected, in words.

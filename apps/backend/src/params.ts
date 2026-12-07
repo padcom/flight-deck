@@ -4,7 +4,7 @@
 import type { ParamDefault, ParamEntry, ParamSetOutcome, ParamsFallback, ParamsState } from '@flight-deck/contract'
 import { type AutopilotVersion, type MavLinkConnection, MavParamType, ParamValue, type Received } from '@flight-deck/mavlink'
 import {
-  AutopilotVersionRead, type Param, ParamDownload, type ParamDownloadResult, ParamEncoding, ParamWrite, type Target,
+  AutopilotVersionRead, type Param, ParamDownload, type ParamDownloadResult, ParamEncoding, ParamRead, ParamWrite, type Target,
   TypedParamValue, decodeParam, encodingOf,
 } from '@flight-deck/vehicle'
 
@@ -175,6 +175,19 @@ export class VehicleParams {
     } catch (error) {
       return { ok: false, reasonKey: 'params.notSet', reasonParams: { name, error: errorText(error) } }
     }
+  }
+
+  /**
+   * Reads some of the parameters again.
+   *
+   * @param names which
+   * @returns how many the vehicle gave
+   */
+  async read(names: readonly string[]): Promise<number> {
+    const reader = new ParamRead(this.conn, this.target, await this.encodingOfVehicle())
+    const reads = names.filter(name => this.values.has(name)).map(async name => this.remember(entryOf(await reader.run(name))))
+
+    return (await Promise.allSettled(reads)).filter(({ status }) => status === 'fulfilled').length
   }
 
   /**

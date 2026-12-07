@@ -320,6 +320,8 @@ export interface EspStore {
   load(): Promise<EspResult>
   /** Writes them. */
   save(): Promise<ControlOutcome>
+  /** Gives it the settings it was made with. */
+  reset(): Promise<ControlOutcome>
 }
 
 /**
@@ -351,5 +353,6 @@ export function createEspStore(client: ToolClient): EspStore {
       return result
     }),
     save: () => during(() => client.request('esp.save', settings.value!)),
+    reset: () => during(() => client.request('esp.reset')),
   }
 }

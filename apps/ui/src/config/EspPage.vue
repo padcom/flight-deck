@@ -28,7 +28,10 @@
         />
       </label>
       <p class="note">{{ t('esp.plain') }}</p>
-      <div class="actions"><CommandButton command="esp.save" icon-position="none" /></div>
+      <div class="actions">
+        <CommandButton command="esp.save" icon-position="none" />
+        <CommandButton command="esp.reset" icon-position="none" />
+      </div>
     </template>
   </ToolPage>
 </template>

@@ -23,7 +23,10 @@
         v-bind="screen.props"
         :title="titleOf(shown)"
       />
-      <ConfigPage v-else-if="screen === undefined && described !== undefined" :page="described" :title="titleOf(shown)" />
+      <ConfigPage
+        v-else-if="screen === undefined && described !== undefined"
+        :page="described" :title="titleOf(shown)" :warn="/tuning/u.test(shown.id)"
+      />
       <nav v-else-if="children.length > 0" class="children" :aria-label="titleOf(shown)">
         <h2>{{ titleOf(shown) }}</h2>
         <Button v-for="child in children" :key="child.id" :data-child="child.id" @click="run('nav.page', { page: child.id })">
@@ -54,8 +57,9 @@ import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
 import ConfigPage from './ConfigPage.vue'
-import { type PageDescriptor, describePage, paramsOf } from './descriptor'
-import { groupPage, isGroup } from './groups'
+import { type PageDescriptor, paramsOf } from './descriptor'
+import { pageForm } from './forms'
+import { isGroup } from './groups'
 import { type PageEntry, type View, navTree, shownPages, titleKey } from './pages'
 import { screenOf } from './screens'
 import { paramSpecOf } from './specs'
@@ -98,9 +102,7 @@ const children = computed(() => pages.value.filter(page => page.parent === shown
  * @returns the form, or undefined for a page that is none
  */
 function formOf(page: PageEntry): PageDescriptor | undefined {
-  const own = spec.value === undefined ? undefined : describePage(spec.value, name => params.has(name))
-
-  return groupPage(page.id, page.screen, params.values.value.keys()) ?? own
+  return pageForm(page.id, page.screen, params)
 }
 
 const described = computed(() => {

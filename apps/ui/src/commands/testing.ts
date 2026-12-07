@@ -98,7 +98,8 @@ function testFiles(
 }
 
 /** The files of frames. */
-const FRAMES: Pick<ParamStore, 'frames' | 'frame'> = {
+const FRAMES: Pick<ParamStore, 'frames' | 'frame' | 'refresh'> = {
+  refresh: (names: readonly string[]) => Promise.resolve(names.length),
   frames: () => Promise.resolve(['Frame.param']), frame: name => Promise.resolve(name === 'Frame.param' ? 'X,1' : null),
 }
 

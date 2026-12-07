@@ -19,6 +19,9 @@
             :model-value="video" :options="VIDEOS" data-testid="osd-video" @update:model-value="value => (video = value as Video)"
           />
         </label>
+        <label v-if="others.length > 0"><span>{{ t('osd.copyTo') }}</span>
+          <Select model-value="" :options="others" data-testid="osd-copy" @update:model-value="to => copy(Number(to))" />
+        </label>
         <Button :disabled="drafts.length === 0" data-testid="osd-discard" @click="discard">{{ t('osd.discard') }}</Button>
       </div>
       <Banner v-if="!isOn" tone="warn">{{ t('osd.screenOff', { name: `OSD${screen}_ENABLE` }) }}</Banner>
@@ -52,7 +55,7 @@ import ConfigPage from './ConfigPage.vue'
 import OsdPicture from './OsdPicture.vue'
 import OsdSlots from './OsdSlots.vue'
 import type { PageDescriptor } from './descriptor'
-import { type OsdItem, type Place, ROWS, type Video, itemsOf, screensOf, settingsOf } from './osd'
+import { type OsdItem, type Place, ROWS, type Video, copies, itemsOf, screensOf, settingsOf } from './osd'
 
 defineProps<{
   /** Its title. */
@@ -98,6 +101,7 @@ const names = computed(() => [...params.values.value.keys()])
 const screens = computed(() => screensOf(names.value))
 const screen = computed(() => screens.value.find(n => n === chosen.value) ?? screens.value[0] ?? 1)
 const screenOptions = computed(() => screens.value.map(n => ({ value: String(n), label: String(n) })))
+const others = computed(() => screenOptions.value.filter(({ value }) => value !== String(screen.value)))
 const items = computed(() => itemsOf(screen.value, names.value))
 const isOn = computed(() => valueOf(`OSD${screen.value}_ENABLE`) !== 0)
 const drafts = computed(() => params.drafted().filter(name => name.startsWith('OSD')))
@@ -139,6 +143,15 @@ function move(id: string, to: Place): void {
     change(item.x, to.x)
     change(item.y, to.y)
   }
+}
+
+/**
+ * Copies the things of this screen to another.
+ *
+ * @param to the other
+ */
+function copy(to: number): void {
+  copies(screen.value, to, names.value).forEach(([from, name]) => change(name, valueOf(from)))
 }
 
 /** Takes back what is changed of the OSD and not written. */

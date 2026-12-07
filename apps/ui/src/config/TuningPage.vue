@@ -1,5 +1,5 @@
 <template>
-  <ConfigPage :page="form" :title="title" @changed="follow">
+  <ConfigPage :page="form" :title="title" warn @changed="follow">
     <div v-if="sliders.length > 0" class="sliders" data-testid="tuning-sliders">
       <label v-for="slider in sliders" :key="slider.name" class="slider">
         <span class="name">{{ t(`setup.tuning.${slider.id}`) }}</span>
