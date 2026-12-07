@@ -368,7 +368,8 @@
       "page": "Go to a Setup or Config page",
       "pageArg": "Page",
       "pageOf": "{screen} › {page}",
-      "plan": "Flight Planner"
+      "plan": "Flight Planner",
+      "logs": "Logs"
     },
     "params": {
       "download": "Download the parameters",
@@ -698,6 +699,47 @@
       "remove": "Remove a check before flight",
       "tick": "Tick a check before flight",
       "untick": "Untick all checks"
+    },
+    "log": {
+      "open": "Open a log…",
+      "openButton": "Open a log…",
+      "close": "Close the log",
+      "closeButton": "Close",
+      "kml": "Save the flight as KML",
+      "kmlButton": "Save KML",
+      "matlab": "Save the log for MATLAB",
+      "matlabButton": "Save for MATLAB",
+      "csv": "Save a table as CSV",
+      "csvButton": "Save CSV",
+      "plot": "Graph an expression",
+      "plotButton": "Graph",
+      "unplot": "Take a graph away",
+      "unplotButton": "Take away",
+      "unplotAll": "Take all graphs away",
+      "unplotAllButton": "Clear",
+      "show": "Show a stretch of time",
+      "showButton": "Show",
+      "showAll": "Show all of the log",
+      "showAllButton": "Show all",
+      "expressionArg": "Expression",
+      "tableArg": "Table",
+      "fromArg": "From",
+      "toArg": "To"
+    },
+    "logs": {
+      "list": "List the logs on the vehicle",
+      "listButton": "List the logs on the vehicle",
+      "save": "Save a log of the vehicle",
+      "saveButton": "Save",
+      "open": "Open a log of the vehicle",
+      "openButton": "Open",
+      "erase": "Erase all logs on the vehicle",
+      "eraseButton": "Erase all",
+      "stop": "Stop the log download",
+      "stopButton": "Stop",
+      "idArg": "Log",
+      "eraseTitle": "Erase all logs on the vehicle?",
+      "eraseBody": "Every log on the vehicle is erased and cannot be had back. Save those you want to keep first."
     }
   },
   "params": {
@@ -1650,6 +1692,65 @@
     "reason": {
       "invalid": "That makes no sense to the vehicle: nothing was sent.",
       "armed": "Not while the vehicle is armed."
+    }
+  },
+  "logs": {
+    "label": "Log",
+    "search": "Search the fields",
+    "table": "Table",
+    "before": "Earlier",
+    "after": "Later",
+    "rows": "{from} to {to} of {count}",
+    "downloading": "Downloading log {id}",
+    "noneThere": "There are no logs on the vehicle.",
+    "number": "Log {id}",
+    "size": "{size} MB",
+    "opening": "Reading the log…",
+    "resize": "Resize the panes",
+    "expression": "GPS.Spd * 3.6",
+    "nothing": "Tick fields on the left, or type an expression. Drag across the graphs to look closer.",
+    "length": "{minutes} min {seconds} s",
+    "mode": "Mode: {mode}",
+    "noFindings": "This log has nothing that can be checked.",
+    "tab": {
+      "graph": "Graphs",
+      "data": "Data",
+      "messages": "Messages",
+      "params": "Parameters",
+      "analysis": "Analysis"
+    },
+    "standing": {
+      "good": "Good:",
+      "warning": "Look at this:",
+      "bad": "Bad:"
+    },
+    "finding": {
+      "vibration": "vibration {value} m/s² (30 is much, 60 too much)",
+      "clipping": "the accelerometers clipped {value} times",
+      "compass": "the magnetic field varied by {value} % (30 is much: calibrate the compass, or move it away from the wires)",
+      "satellites": "{value} satellites at worst (8 or more are wanted)",
+      "hdop": "HDOP {value} at worst (1.5 or less is wanted)",
+      "ekf": "EKF variance {value} at worst (0.8 is much)",
+      "power": "the board voltage varied by {value} V (0.15 is much)",
+      "errors": "{value} errors noted by the vehicle"
+    },
+    "reason": {
+      "none": "No log is open.",
+      "notLog": "{name} is not a log that can be read.",
+      "opening": "A log is being read.",
+      "noGraph": "There are no graphs.",
+      "armed": "Not while the vehicle is armed.",
+      "busy": "Something else is being done with the logs.",
+      "idle": "Nothing is being done with the logs.",
+      "noSuch": "There is no such log.",
+      "notErased": "The vehicle still has logs.",
+      "stopped": "Stopped.",
+      "failed": "It failed: {why}",
+      "syntax": "The expression is not understood at \"{at}\".",
+      "field": "The log has no field {at}.",
+      "function": "There is no function {at}, or it was given the wrong number of values.",
+      "empty": "The expression is empty or too long.",
+      "noField": "The expression mentions no field of the log."
     }
   }
 }

@@ -1,0 +1,190 @@
+// The commands of the logs: open one, graph its fields, save it for other programs, and those on the vehicle.
+import type { ControlOutcome, FtpData } from '@flight-deck/contract'
+import { type ArgsSchema, type Command } from '@flight-deck/commands'
+import { type Check, type FlightContext, allOf, isArmed, linked } from './context'
+import { asked, given, toolCommand } from './tools'
+
+/** The files that are logs. */
+export const LOG_FILES = '.bin,.BIN,.tlog,.rlog'
+
+/** The argument that is an expression. */
+const EXPRESSION_ARGS: ArgsSchema = { expression: { type: 'string', labelKey: 'cmd.log.expressionArg' } }
+
+/** The argument that names a log on the vehicle. */
+const ID_ARGS: ArgsSchema = { id: { type: 'number', labelKey: 'cmd.logs.idArg', integer: true, min: 0 } }
+
+const opened = given(ctx => ctx.tools.logs.log.value !== null, 'logs.reason.none')
+const free = given(ctx => !ctx.tools.logs.opening.value, 'logs.reason.opening')
+const plotted = given(ctx => ctx.tools.logs.graphs.value.length > 0, 'logs.reason.noGraph')
+const disarmed = given(ctx => !isArmed(ctx), 'logs.reason.armed')
+const idle = given(ctx => !ctx.tools.logs.busy.value, 'logs.reason.busy')
+
+/** The preconditions of what is done with the logs on the vehicle. */
+const THERE: readonly Check[] = [linked, disarmed, idle]
+
+/**
+ * Saves what came of something.
+ *
+ * @param ctx the context
+ * @param name the file's name
+ * @param result what came of it
+ * @returns how it went
+ */
+function saved(ctx: FlightContext, name: string, result: FtpData): ControlOutcome {
+  if (!result.ok) {
+    return result
+  }
+  ctx.files.saveBytes(name, result.data)
+
+  return { ok: true }
+}
+
+/**
+ * The name of the log that is open, without its extension.
+ *
+ * @param ctx the context
+ * @returns the name
+ */
+const baseName = (ctx: FlightContext): string => ctx.tools.logs.log.value!.name.replace(/\.\w+$/u, '')
+
+/**
+ * Shows the log browser.
+ *
+ * @param ctx the context
+ */
+function showLogs(ctx: FlightContext): void {
+  ctx.screen.value = 'logs'
+}
+
+/**
+ * A command that saves the log for another program.
+ *
+ * @param to the kind of file
+ * @param extension its extension
+ * @returns the command
+ */
+function exporting(to: 'kml' | 'matlab', extension: string): Command<FlightContext> {
+  return toolCommand(`log.${to}`, [opened], async ctx => {
+    const name = `${baseName(ctx)}.${extension}`
+
+    return saved(ctx, name, await ctx.tools.logs.export({ to }))
+  })
+}
+
+/**
+ * The commands of the log that is open.
+ *
+ * @returns the commands
+ */
+function hereCommands(): Command<FlightContext>[] {
+  const open = async (ctx: FlightContext): Promise<ControlOutcome> => {
+    const file = await ctx.files.openBytes(LOG_FILES)
+    if (file === null) {
+      return { ok: true }
+    }
+    showLogs(ctx)
+
+    return ctx.tools.logs.open(file.name, file.data)
+  }
+
+  return [
+    { ...toolCommand('log.open', [free], open), icon: 'folder', weight: 40 },
+    toolCommand('log.close', [opened], ctx => ctx.tools.logs.close()),
+    exporting('kml', 'kml'),
+    exporting('matlab', 'mat'),
+    {
+      ...toolCommand('log.csv', [opened], async (ctx, args) => saved(
+        ctx, `${baseName(ctx)}-${String(args.table)}.csv`, await ctx.tools.logs.export({ to: 'csv', table: String(args.table) }),
+      )),
+      listed: false, args: { table: { type: 'string', labelKey: 'cmd.log.tableArg' } },
+    },
+  ]
+}
+
+/**
+ * The commands of the graphs.
+ *
+ * @returns the commands
+ */
+function graphCommands(): Command<FlightContext>[] {
+  const ok: ControlOutcome = { ok: true }
+  const keep = (ctx: FlightContext, expressions: (expression: string) => boolean): Promise<ControlOutcome> => {
+    ctx.tools.logs.graphs.value = ctx.tools.logs.graphs.value.filter(graph => expressions(graph.expression))
+
+    return Promise.resolve(ok)
+  }
+  const show = async (ctx: FlightContext, stretch: { from: number, to: number } | null): Promise<ControlOutcome> => {
+    await ctx.tools.logs.show(stretch)
+
+    return ok
+  }
+
+  return [
+    {
+      ...toolCommand('log.unplot', [plotted], (ctx, args) => keep(ctx, one => one !== args.expression)),
+      listed: false, args: EXPRESSION_ARGS,
+    },
+    toolCommand('log.unplotAll', [plotted], ctx => keep(ctx, () => false)),
+    {
+      ...toolCommand('log.show', [plotted], (ctx, args) => show(ctx, { from: Number(args.from), to: Number(args.to) })),
+      listed: false, args: {
+        from: { type: 'number', labelKey: 'cmd.log.fromArg' }, to: { type: 'number', labelKey: 'cmd.log.toArg' },
+      },
+    },
+    toolCommand('log.showAll', [plotted], ctx => show(ctx, null)),
+  ]
+}
+
+/**
+ * Downloads a log of the vehicle's, and does something with it.
+ *
+ * @param use what
+ * @returns what a command runs
+ */
+function downloading(
+  use: (ctx: FlightContext, name: string, result: FtpData) => ControlOutcome | Promise<ControlOutcome>,
+): (ctx: FlightContext, args: Readonly<Record<string, unknown>>) => Promise<ControlOutcome> {
+  return async (ctx, args) => {
+    const log = ctx.tools.logs.there.value?.find(one => one.id === args.id)
+    if (log === undefined) {
+      return { ok: false, reasonKey: 'logs.reason.noSuch' }
+    }
+
+    return use(ctx, `log-${log.id}.bin`, await ctx.tools.logs.download(log))
+  }
+}
+
+/**
+ * The commands of the logs on the vehicle.
+ *
+ * @returns the commands
+ */
+function thereCommands(): Command<FlightContext>[] {
+  const opening = downloading((ctx, name, result) => (result.ok ? ctx.tools.logs.open(name, result.data) : result))
+
+  return [
+    toolCommand('logs.list', THERE, ctx => {
+      showLogs(ctx)
+
+      return ctx.tools.logs.list()
+    }),
+    { ...toolCommand('logs.save', THERE, downloading(saved)), listed: false, args: ID_ARGS },
+    { ...toolCommand('logs.open', [...THERE, free], opening), listed: false, args: ID_ARGS },
+    asked(toolCommand('logs.erase', THERE, ctx => ctx.tools.logs.erase()), true),
+    toolCommand('logs.stop', [given(ctx => ctx.tools.logs.busy.value, 'logs.reason.idle')], ctx => ctx.tools.logs.stop()),
+  ]
+}
+
+/**
+ * The commands of the logs.
+ *
+ * @returns the commands, and those to be registered as pairs
+ */
+export function logCommands(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
+  const plot: Command<FlightContext> = {
+    ...toolCommand('log.plot', [opened], (ctx, args) => ctx.tools.logs.plot(String(args.expression))), args: EXPRESSION_ARGS,
+    isEnabled: ctx => allOf(ctx, [opened]),
+  }
+
+  return { commands: [...hereCommands(), ...graphCommands(), ...thereCommands()], pairs: [plot] }
+}

@@ -80,7 +80,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 }
 
 /** Setup's tools. */
-type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+type Tool = 'log' | 'logs' | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
   | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** Their requests. */
@@ -99,6 +99,9 @@ const DONE_REQUESTS = [
   'tracker.start',
   'tracker.stop',
   'esp.save',
+  'log.close',
+  'logs.erase',
+  'logs.stop',
   'ftp.write',
   'ftp.remove',
   'ftp.mkdir',
@@ -133,6 +136,12 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'rtk.state': () => ({ phase: 'off', bytes: 0, dropped: 0, messages: {} }),
     'terminal.state': () => ({ path: null }),
     'esp.load': () => ({ ok: false, reasonKey: 'esp.reason.none' }),
+    'log.open': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+    'log.graph': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+    'log.rows': () => [],
+    'log.export': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+    'logs.list': () => ({ ok: true, logs: [] }),
+    'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'ftp.list': () => ({ ok: true, entries: [] }),
     'ftp.read': () => ({ ok: true, data: new Uint8Array(0) }),
     'can.params': () => ({ ok: true, params: [] }),

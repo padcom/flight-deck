@@ -1,0 +1,13 @@
+{
+  "name": "@flight-deck/logs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Flight logs (DataFlash and tlog) as tables of columns: reading, expressions over them, checks, and export.",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . && tsc -p tsconfig.test.json" },
+  "dependencies": { "@flight-deck/mavlink": "workspace:*", "@flight-deck/vehicle": "workspace:*" },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

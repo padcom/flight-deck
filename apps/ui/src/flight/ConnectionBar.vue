@@ -5,6 +5,7 @@
       <CommandButton command="nav.plan" look="plain" icon-position="left" />
       <CommandButton command="nav.setup" look="plain" icon-position="left" />
       <CommandButton command="nav.config" look="plain" icon-position="left" />
+      <CommandButton command="nav.logs" look="plain" icon-position="left" />
     </nav>
     <span class="link" :class="link.kind" data-testid="link-state" role="status">{{ t(linkKey(link), linkParams(link)) }}</span>
     <label v-if="vehicles.length > 1" class="vehicles">

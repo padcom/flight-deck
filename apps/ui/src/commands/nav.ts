@@ -98,6 +98,7 @@ export function navCommands(): Command<FlightContext>[] {
     goTo('plan', 'cmd.nav.plan', 'route'),
     goTo('setup', 'cmd.nav.setup', 'wrench'),
     goTo('config', 'cmd.nav.config', 'sliders'),
+    goTo('logs', 'cmd.nav.logs', 'activity'),
     goToPage(),
   ]
 }

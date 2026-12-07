@@ -229,6 +229,9 @@ importers:
       '@flight-deck/ipc':
         specifier: workspace:*
         version: link:../../packages/ipc
+      '@flight-deck/logs':
+        specifier: workspace:*
+        version: link:../../packages/logs
       '@flight-deck/mavlink':
         specifier: workspace:*
         version: link:../../packages/mavlink
@@ -349,6 +352,9 @@ importers:
       '@flight-deck/mission':
         specifier: workspace:*
         version: link:../../packages/mission
+      '@flight-deck/numbers':
+        specifier: workspace:*
+        version: link:../../packages/numbers
       '@flight-deck/param-metadata':
         specifier: workspace:*
         version: link:../../packages/param-metadata
@@ -367,6 +373,9 @@ importers:
       '@flight-deck/ui-map':
         specifier: workspace:*
         version: link:../../packages/ui-map
+      uplot:
+        specifier: 1.6.32
+        version: 1.6.32
       vue:
         specifier: 3.5.47
         version: 3.5.47(typescript@5.9.3)
@@ -474,6 +483,19 @@ importers:
         version: link:../config
 
   packages/ipc:
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../config
+
+  packages/logs:
+    dependencies:
+      '@flight-deck/mavlink':
+        specifier: workspace:*
+        version: link:../mavlink
+      '@flight-deck/vehicle':
+        specifier: workspace:*
+        version: link:../vehicle
     devDependencies:
       '@flight-deck/config':
         specifier: workspace:*
@@ -2633,6 +2655,9 @@ packages:
       webpack:
         optional: true
 
+  uplot@1.6.32:
+    resolution: {integrity: sha512-KIMVnG68zvu5XXUbC4LQEPnhwOxBuLyW1AHtpm6IKTXImkbLgkMy+jabjLgSLMasNuGGzQm/ep3tOkyTxpiQIw==}
+
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
@@ -4707,6 +4732,8 @@ snapshots:
       esbuild: 0.28.2
       rolldown: 1.3.4
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
+
+  uplot@1.6.32: {}
 
   uri-js@4.4.1:
     dependencies:

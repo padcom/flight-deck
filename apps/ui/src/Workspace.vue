@@ -4,6 +4,7 @@
     <!-- Kept while another screen is shown: its panels may be in windows of their own. -->
     <FlightData v-show="screen === 'flight'" />
     <FlightPlanner v-if="screen === 'plan'" :progress="mission.progress.value" />
+    <LogBrowser v-else-if="screen === 'logs'" />
     <ConfigView v-else-if="screen !== 'flight'" :key="screen" :view="screen" :page="page" />
   </div>
   <CommandPalette />
@@ -27,7 +28,7 @@ import { ToastHost, useToasts } from '@flight-deck/design'
 import {
   CommandDialogs, CommandKeys, CommandPalette, createCommandDialogs, createPaletteState, createRecentList, provideCommands,
 } from '@flight-deck/ui-commands'
-import { computed, onBeforeUnmount, provide, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CALIBRATION, type CalibrationStore, createCalibrationStore } from './backend/calibration'
 import type { BackendClient } from './backend/client'
@@ -121,6 +122,8 @@ const screen = ref<Screen>('flight')
 const page = ref<string | null>(null)
 const paramList = createParamListState(localStorage)
 provide(PARAM_LIST, paramList)
+/** (Only when it is shown: it brings the library that draws the graphs.) */
+const LogBrowser = defineAsyncComponent(() => import('./logs/LogBrowser.vue'))
 const dock = createDockState(localStorage)
 provide(DOCK, dock)
 const quick = createQuickState(localStorage)

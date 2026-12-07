@@ -1,0 +1,63 @@
+<template>
+  <section class="vehicle-logs">
+    <div class="bar">
+      <CommandButton command="logs.list" icon-position="none" />
+      <CommandButton command="logs.stop" icon-position="none" />
+      <CommandButton command="logs.erase" icon-position="none" />
+    </div>
+    <ProgressBar
+      v-if="logs.progress.value" :label="t('logs.downloading', { id: logs.progress.value.id })"
+      :value="logs.progress.value.bytes" :max="Math.max(1, logs.progress.value.size)"
+    />
+    <p v-if="logs.there.value?.length === 0">{{ t('logs.noneThere') }}</p>
+    <ul class="list">
+      <li v-for="log in logs.there.value ?? []" :key="log.id" :data-vehicle-log="log.id">
+        <span>{{ t('logs.number', { id: log.id }) }}</span>
+        <span>{{ t('logs.size', { size: (log.size / 1e6).toFixed(2) }) }}</span>
+        <span>{{ log.time === 0 ? '' : new Date(log.time * 1000).toLocaleString('en-GB') }}</span>
+        <CommandButton command="logs.save" :args="{ id: log.id }" icon-position="none" />
+        <CommandButton command="logs.open" :args="{ id: log.id }" icon-position="none" />
+      </li>
+    </ul>
+  </section>
+</template>
+
+<script setup lang="ts">
+// The logs on the vehicle.
+import { ProgressBar } from '@flight-deck/design'
+import { CommandButton } from '@flight-deck/ui-commands'
+import { useI18n } from 'vue-i18n'
+import { useTools } from '../backend/tools'
+
+const { t } = useI18n()
+const { logs } = useTools()
+</script>
+
+<style lang="postcss" scoped>
+.vehicle-logs {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-3);
+}
+
+.bar {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 6em 8em 1fr auto auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+</style>

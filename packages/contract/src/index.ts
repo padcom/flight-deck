@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 22
+export const CONTRACT_VERSION = 23
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -581,6 +581,87 @@ export interface FirmwareState {
   reasonParams?: Record<string, string | number>
 }
 
+/** Something in a log, and when (seconds from its beginning). */
+export interface LogStamp {
+  /** When. */
+  time: number
+  /** What. */
+  text: string
+}
+
+/** A table of a log: the messages of a kind. */
+export interface LogTableInfo {
+  /** Its name: `ATT`, or `IMU[1]` for the second of several. */
+  name: string
+  /** How many messages. */
+  count: number
+  /** Their fields. */
+  fields: { name: string, unit: string, text: boolean }[]
+}
+
+/** Something a log shows that can be looked at, and how it stands. */
+export interface LogFinding {
+  /** What. */
+  id: 'vibration' | 'clipping' | 'compass' | 'satellites' | 'hdop' | 'ekf' | 'power' | 'errors'
+  /** How it stands. */
+  standing: 'good' | 'warning' | 'bad'
+  /** The number it stands by. */
+  value: number
+}
+
+/** The log that is open. */
+export interface OpenLog {
+  /** The file's name. */
+  name: string
+  /** How long it is (s). */
+  seconds: number
+  /** When it begins (seconds since 1970), or null when it does not say. */
+  beginsAt: number | null
+  /** How many bytes of it could not be read. */
+  skipped: number
+  /** Its tables, by name. */
+  tables: LogTableInfo[]
+  /** The modes flown, and when each began. */
+  modes: LogStamp[]
+  /** What the vehicle said. */
+  texts: LogStamp[]
+  /** The vehicle's parameters. */
+  params: { name: string, value: number }[]
+  /** Where it flew. */
+  track: { time: number, lat: number, lon: number, alt: number }[]
+  /** What it shows that can be looked at. */
+  findings: LogFinding[]
+}
+
+/** The log opened, or why not. */
+export type LogOpened = { ok: true, log: OpenLog } | Extract<ControlOutcome, { ok: false }>
+
+/** A graph of a log, or why there is none. */
+export type LogGraph = { ok: true, time: Float64Array, values: Float64Array } | Extract<ControlOutcome, { ok: false }>
+
+/** A log on the vehicle. */
+export interface VehicleLog {
+  /** Its number. */
+  id: number
+  /** How many bytes. */
+  size: number
+  /** When it was made (seconds since 1970; 0 when it does not say). */
+  time: number
+}
+
+/** The logs on the vehicle, or why they could not be listed. */
+export type VehicleLogList = { ok: true, logs: VehicleLog[] } | Extract<ControlOutcome, { ok: false }>
+
+/** How far the download of a log is. */
+export interface LogProgress {
+  /** The log. */
+  id: number
+  /** The bytes so far. */
+  bytes: number
+  /** The bytes in all. */
+  size: number
+}
+
 /** Something to be done by the vehicle. Each is sent to it once. */
 export type VehicleAction
   /** Starts the mission (in AUTO). */
@@ -744,6 +825,24 @@ export interface Requests {
   'can.write': { params: { node: number, params: readonly CanParam[] }, result: ControlOutcome }
   /** Restarts a node. Refused while armed. */
   'can.restart': { params: { node: number }, result: ControlOutcome }
+  /** Opens a log (a DataFlash log or a tlog), in place of the one that was. */
+  'log.open': { params: { name: string, data: Uint8Array }, result: LogOpened }
+  /** Closes it. */
+  'log.close': { params: undefined, result: ControlOutcome }
+  /** An expression over the log's fields, between two times, as a graph of not too many points. */
+  'log.graph': { params: { expression: string, from: number, to: number }, result: LogGraph }
+  /** Rows of a table of the log, as texts (the time first). */
+  'log.rows': { params: { table: string, from: number, count: number }, result: string[][] }
+  /** The log for other programs. */
+  'log.export': { params: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }, result: FtpData }
+  /** The logs on the vehicle. Refused while it is armed, as all that follow. */
+  'logs.list': { params: undefined, result: VehicleLogList }
+  /** Downloads one; how far it is comes as `logs.progress` events. */
+  'logs.download': { params: { id: number, size: number }, result: FtpData }
+  /** Erases all of them. */
+  'logs.erase': { params: undefined, result: ControlOutcome }
+  /** Stops what is done with them. */
+  'logs.stop': { params: undefined, result: ControlOutcome }
   /** Lists a directory of the vehicle's. */
   'ftp.list': { params: { path: string }, result: FtpList }
   /** Reads a file of the vehicle's; how far it is comes as `ftp.progress` events. */
@@ -837,6 +936,8 @@ export interface Events {
   'tracker.state': TrackerState
   /** The nodes of the CAN bus that is followed. */
   'can.state': CanState
+  /** How far the download of a log is; null once it is over. */
+  'logs.progress': LogProgress | null
   /** How far the transfer of a file is; null once it is over. */
   'ftp.progress': FtpProgress | null
   /** The update of a CubeID went on. */

@@ -10,6 +10,7 @@ import type { FlightContext } from './context'
 import { firmwareCommands } from './firmware'
 import { ftpCommands } from './ftp'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
+import { logCommands } from './logs'
 import { missionCommands } from './mission'
 import { motorCommands } from './motors'
 import { navCommands } from './nav'
@@ -59,9 +60,7 @@ function planCommands(): Command<FlightContext>[] {
 export function registerCatalogue(registry: CommandRegistry<FlightContext>, palette: PaletteToggle): () => void {
   const link = linkCommands()
   const vehicle = vehicleCommands()
-  const actions = actionCommands()
-  const quick = quickCommands()
-  const ftp = ftpCommands()
+  const [actions, logs, quick, ftp] = [actionCommands(), logCommands(), quickCommands(), ftpCommands()]
   const off = [
     ...[...appCommands(palette),
       ...settingsCommands(id => registry.get(id)),
@@ -77,11 +76,12 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...sikCommands(),
       ...toolCommands(),
       ...ftp.commands,
+      ...logs.commands,
       ...viewCommands(),
       ...quick.commands,
       ...planCommands()]
       .map(command => registry.register(command)),
-    ...[...link.pairs, ...vehicle.pairs, ...actions.pairs, ...quick.pairs, ...ftp.pairs, ...surveyPairs()]
+    ...[...link.pairs, ...vehicle.pairs, ...actions.pairs, ...quick.pairs, ...ftp.pairs, ...logs.pairs, ...surveyPairs()]
       .map(command => registry.registerPair(command)),
   ]
 

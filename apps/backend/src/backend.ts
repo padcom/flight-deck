@@ -12,6 +12,7 @@ import { Firmware, type FirmwareParts } from './firmware'
 import type { FirmwareWaits } from './firmwareBoard'
 import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
 import { type LinkListener, type LinkOptions, VehicleLink } from './link'
+import { Logs } from './logs'
 import { Missions } from './missions'
 import { Motors } from './motors'
 import { CompassMot } from './compassMot'
@@ -20,6 +21,7 @@ import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion 
 import { type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
 import { VehicleFiles } from './vehicleFiles'
+import { VehicleLogs } from './vehicleLogs'
 import { CanNodes } from './canNodes'
 import { CubeId } from './cubeid'
 import { Esp } from './esp'
@@ -162,7 +164,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 }
 
 /** The tools. */
-type Tool = 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+type Tool = 'log' | 'logs' | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
   | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** The tools' requests. */
@@ -284,6 +286,34 @@ function canHandlers(
 }
 
 /**
+ * The handlers of the logs: the one that is open, and those on the vehicle.
+ *
+ * @param link the link to the vehicle
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function logHandlers(
+  link: VehicleLink,
+  events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `${'log' | 'logs'}.${string}` & keyof VehicleHandlers> {
+  const logs = new Logs()
+  const there = new VehicleLogs(link, progress => events.server?.emit('logs.progress', progress))
+
+  return {
+    'log.open': ({ name, data }) => logs.load(name, data),
+    'log.close': () => logs.close(),
+    'log.graph': ({ expression, from, to }) => logs.graph(expression, from, to),
+    'log.rows': ({ table, from, count }) => logs.rows(table, from, count),
+    'log.export': what => logs.export(what),
+    'logs.list': () => there.list(),
+    'logs.download': ({ id, size }) => there.download(id, size),
+    'logs.erase': () => there.erase(),
+    'logs.stop': () => there.stop(),
+  }
+}
+
+/**
  * The handlers of the devices that are connected by themselves: a CubeID and a PX4Flow.
  *
  * @param ports opens their ports
@@ -339,7 +369,7 @@ function toolHandlers(
 
   return {
     ...terminalHandlers(ports, events), ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
-    ...canHandlers(link, events),
+    ...canHandlers(link, events), ...logHandlers(link, events),
     'scripting.stop': ({ restart }) => stopScripts(link, restart),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),

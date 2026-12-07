@@ -1,0 +1,167 @@
+// The log browser's log: read into tables here, so that the UI gets only what it draws.
+import type { ControlOutcome, FtpData, LogGraph, LogOpened, OpenLog } from '@flight-deck/contract'
+import {
+  ExpressionError, type Log, type LogTable, evaluate, findings, modesOf, paramsOf, parseExpression, readDataFlash, readTlog,
+  reduced, textsOf, toCsv, toKml, toMatlab, trackOf,
+} from '@flight-deck/logs'
+import { setImmediate } from 'node:timers/promises'
+import { DONE, refusal } from './outcomes'
+
+/** A refusal. */
+type Refused = Extract<ControlOutcome, { ok: false }>
+
+/** About how many points a graph has at most. */
+const POINTS = 4000
+
+/** The most rows given at a time. */
+const ROWS = 2000
+
+/** Lets the rest of the backend run. */
+const pause = async (): Promise<void> => {
+  await setImmediate()
+}
+
+/**
+ * When the last message of a log was.
+ *
+ * @param log the log
+ * @returns seconds
+ */
+function lengthOf(log: Log): number {
+  return [...log.tables.values()].reduce((last, table) => Math.max(last, table.time.at(-1) ?? 0), 0)
+}
+
+/**
+ * A log as the UI hears of it.
+ *
+ * @param name the file's name
+ * @param log the log
+ * @returns what is said of it
+ */
+function described(name: string, log: Log): OpenLog {
+  return {
+    name, seconds: lengthOf(log), beginsAt: log.beginsAt, skipped: log.skipped,
+    tables: [...log.tables.values()].map(table => ({
+      name: table.name, count: table.time.length,
+      fields: table.columns.map(column => ({ name: column.name, unit: column.unit, text: column.texts !== undefined })),
+    })),
+    modes: modesOf(log), texts: textsOf(log), track: trackOf(log), findings: findings(log),
+    params: [...paramsOf(log)].map(([key, value]) => ({ name: key, value })),
+  }
+}
+
+/**
+ * A row of a table, as texts.
+ *
+ * @param table the table
+ * @param i which
+ * @returns the texts, the time first
+ */
+function rowOf(table: LogTable, i: number): string[] {
+  return [table.time[i]!.toFixed(3), ...table.columns.map(column => column.texts?.[i] ?? String(column.values[i]))]
+}
+
+/** The log that is open. */
+export class Logs {
+  private open: { name: string, log: Log } | null = null
+
+  /**
+   * Opens a log.
+   *
+   * @param name the file's name
+   * @param data what it holds
+   * @returns what is said of it, or why not
+   */
+  async load(name: string, data: Uint8Array): Promise<LogOpened> {
+    const log = await (/\.r?tlog$/iu.test(name) ? readTlog : readDataFlash)(data, pause)
+    if (log.tables.size === 0) {
+      return refusal('logs.reason.notLog', { name }) as Refused
+    }
+    this.open = { name, log }
+
+    return { ok: true, log: described(name, log) }
+  }
+
+  /**
+   * Closes it.
+   *
+   * @returns done
+   */
+  close(): ControlOutcome {
+    this.open = null
+
+    return DONE
+  }
+
+  /**
+   * A graph of an expression.
+   *
+   * @param expression the expression
+   * @param from the first time (s)
+   * @param to the last
+   * @returns the graph, or what is wrong with the expression
+   */
+  graph(expression: string, from: number, to: number): LogGraph {
+    if (this.open === null) {
+      return refusal('logs.reason.none') as Refused
+    }
+
+    try {
+      return { ok: true, ...reduced(evaluate(this.open.log, parseExpression(expression)), { from, to }, POINTS) }
+    } catch (error) {
+      if (error instanceof ExpressionError) {
+        return refusal(`logs.reason.${error.code}`, { at: error.at }) as Refused
+      }
+      throw error
+    }
+  }
+
+  /**
+   * Rows of a table.
+   *
+   * @param name the table
+   * @param from the first
+   * @param count how many
+   * @returns the rows
+   */
+  rows(name: string, from: number, count: number): string[][] {
+    const table = this.open?.log.tables.get(name)
+    if (table === undefined) {
+      return []
+    }
+    const many = Math.max(0, Math.min(ROWS, count, table.time.length - from))
+
+    return Array.from({ length: many }, (_, i) => rowOf(table, from + i))
+  }
+
+  /**
+   * The log for other programs.
+   *
+   * @param what the kind of file, and the table of one that holds a table
+   * @returns the file, or why not
+   */
+  export(what: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }): FtpData {
+    if (this.open === null) {
+      return refusal('logs.reason.none') as Refused
+    }
+    const { name, log } = this.open
+    if (what.to === 'matlab') {
+      return { ok: true, data: toMatlab(log) }
+    }
+    const text = 'table' in what ? this.csv(what.table) : toKml(log, name)
+
+    return { ok: true, data: new TextEncoder().encode(text) }
+  }
+
+  /**
+   * A table as CSV.
+   *
+   * @param name the table
+   * @returns the text ('' when there is none)
+   */
+  private csv(name: string): string {
+    const table = this.open?.log.tables.get(name)
+
+    return table === undefined ? '' : toCsv(table)
+  }
+}
