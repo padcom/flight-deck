@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 23
+export const CONTRACT_VERSION = 24
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -60,6 +60,7 @@ export type LinkTarget
     | { kind: 'udpout', host: string, port: number }
     | { kind: 'tcp', host: string, port: number }
     | { kind: 'serial', path: string, baud: number }
+    | { kind: 'replay', name: string }
 
 /** A serial port of the computer the backend runs on. */
 export interface SerialPortInfo {
@@ -652,6 +653,28 @@ export interface VehicleLog {
 /** The logs on the vehicle, or why they could not be listed. */
 export type VehicleLogList = { ok: true, logs: VehicleLog[] } | Extract<ControlOutcome, { ok: false }>
 
+/** A recording that is played. */
+export interface ReplayState {
+  /** Its name. */
+  name: string
+  /** Where it is (s from its beginning). */
+  position: number
+  /** How long it is (s). */
+  duration: number
+  /** How fast it plays (1: as it was; 0: it is paused). */
+  speed: number
+}
+
+/** A recording of a link, on this computer. */
+export interface Recording {
+  /** The file's name. */
+  name: string
+  /** How many bytes. */
+  size: number
+  /** When it was last written (ms since 1970). */
+  time: number
+}
+
 /** How far the download of a log is. */
 export interface LogProgress {
   /** The log. */
@@ -835,6 +858,16 @@ export interface Requests {
   'log.rows': { params: { table: string, from: number, count: number }, result: string[][] }
   /** The log for other programs. */
   'log.export': { params: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }, result: FtpData }
+  /** Takes a recording to play (a tlog): the link is then connected to `replay`. */
+  'replay.load': { params: { name: string, data: Uint8Array }, result: ControlOutcome }
+  /** Plays it at a speed (0 pauses it). */
+  'replay.play': { params: { speed: number }, result: ControlOutcome }
+  /** Goes to a place in it (s). */
+  'replay.seek': { params: { position: number }, result: ControlOutcome }
+  /** The recordings of links on this computer, the newest first. */
+  'recordings.list': { params: undefined, result: Recording[] }
+  /** Reads one. */
+  'recordings.read': { params: { name: string }, result: FtpData }
   /** The logs on the vehicle. Refused while it is armed, as all that follow. */
   'logs.list': { params: undefined, result: VehicleLogList }
   /** Downloads one; how far it is comes as `logs.progress` events. */
@@ -936,6 +969,8 @@ export interface Events {
   'tracker.state': TrackerState
   /** The nodes of the CAN bus that is followed. */
   'can.state': CanState
+  /** Where the recording that is played is; null once none is. */
+  'replay.state': ReplayState | null
   /** How far the download of a log is; null once it is over. */
   'logs.progress': LogProgress | null
   /** How far the transfer of a file is; null once it is over. */

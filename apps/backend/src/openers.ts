@@ -15,6 +15,8 @@ export const ANY_ADDRESS = '0.0.0.0'
 export interface OpenerParts {
   /** How a serial port is made (default: `serialport`'s). */
   serialPort?: SerialPortClass | undefined
+  /** Opens the recording that is to be played. */
+  replay?: () => Promise<ByteStream>
 }
 
 /** A target of one kind. */
@@ -43,6 +45,7 @@ export function openerWith(sim: (target: SimTarget) => Promise<ByteStream>, part
       return new UdpStream(socket, target.port, target.host)
     },
     tcp: async target => new TcpStream(await connect(target.port, target.host)),
+    replay: () => parts.replay?.() ?? Promise.reject(new Error('There is no recording to play')),
     serial: target => openSerial(target.path, target.baud, parts.serialPort),
   }
 

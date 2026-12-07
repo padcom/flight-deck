@@ -740,6 +740,26 @@
       "idArg": "Log",
       "eraseTitle": "Erase all logs on the vehicle?",
       "eraseBody": "Every log on the vehicle is erased and cannot be had back. Save those you want to keep first."
+    },
+    "replay": {
+      "open": "Play a recording (tlog)…",
+      "openButton": "Play a recording…",
+      "list": "List the recordings on this computer",
+      "listButton": "List the recordings on this computer",
+      "start": "Play a recording of this computer",
+      "startButton": "Play",
+      "look": "Look through a recording of this computer",
+      "lookButton": "Open",
+      "pause": "Pause the recording",
+      "pauseButton": "Pause",
+      "play": "Play the recording",
+      "playButton": "Play",
+      "seek": "Go to a place in the recording",
+      "seekButton": "Go",
+      "nameArg": "Recording",
+      "speedArg": "Speed",
+      "positionArg": "Place (s)",
+      "playAt": "Play the recording at {speed}×"
     }
   },
   "params": {
@@ -1751,6 +1771,16 @@
       "function": "There is no function {at}, or it was given the wrong number of values.",
       "empty": "The expression is empty or too long.",
       "noField": "The expression mentions no field of the log."
+    }
+  },
+  "replay": {
+    "label": "Recording",
+    "playing": "Playing {name}",
+    "position": "Place in the recording",
+    "noneHere": "No links have been recorded yet.",
+    "reason": {
+      "none": "No recording is being played.",
+      "failed": "It could not be played: {error}"
     }
   }
 }

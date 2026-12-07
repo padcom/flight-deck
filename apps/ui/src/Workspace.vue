@@ -1,6 +1,9 @@
 <template>
   <div class="workspace">
-    <ConnectionBar :info="info" />
+    <div>
+      <ConnectionBar :info="info" />
+      <ReplayBar />
+    </div>
     <!-- Kept while another screen is shown: its panels may be in windows of their own. -->
     <FlightData v-show="screen === 'flight'" />
     <FlightPlanner v-if="screen === 'plan'" :progress="mission.progress.value" />
@@ -47,6 +50,7 @@ import { PROPS_OFF } from './config/motors'
 import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import FlightData from './flight/FlightData.vue'
+import ReplayBar from './flight/ReplayBar.vue'
 import { DOCK, createDockState } from './flight/dock'
 import { PREFLIGHT, createPreflightList } from './flight/preflightList'
 import { PRESSED } from './flight/pressed'

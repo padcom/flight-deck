@@ -6,6 +6,7 @@ import { type DeviceStores, createDeviceStores } from './devices'
 import { type FtpStore, createFtpStore } from './ftp'
 import { type JoystickStore, createJoystickStore } from './joystick'
 import { type LogStore, createLogStore } from './logs'
+import { type ReplayStore, createReplayStore } from './replay'
 import { type SikStore, createSikStore } from './sik'
 import {
   type BluetoothStore, type CompassMotStore, type EspStore, type RtkStore, type TerminalStore, type ToolClient, type TrackerStore,
@@ -14,6 +15,8 @@ import {
 
 /** The tools. */
 export interface ToolsStore extends DeviceStores {
+  /** The recordings of links. */
+  replay: ReplayStore
   /** The logs. */
   logs: LogStore
   /** The vehicle's files. */
@@ -70,6 +73,7 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     ...createDeviceStores(client, offs),
     ftp: createFtpStore(client, offs),
     logs: createLogStore(client, offs),
+    replay: createReplayStore(client, offs),
     can: createCanStore(client, offs),
     dispose: () => offs.forEach(off => off()),
   }

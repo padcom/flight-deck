@@ -80,7 +80,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 }
 
 /** Setup's tools. */
-type Tool = 'log' | 'logs' | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+type Tool = 'log' | 'logs' | 'replay' | 'recordings' | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
   | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** Their requests. */
@@ -99,6 +99,9 @@ const DONE_REQUESTS = [
   'tracker.start',
   'tracker.stop',
   'esp.save',
+  'replay.load',
+  'replay.play',
+  'replay.seek',
   'log.close',
   'logs.erase',
   'logs.stop',
@@ -140,6 +143,8 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'log.graph': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'log.rows': () => [],
     'log.export': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+    'recordings.list': () => [],
+    'recordings.read': () => ({ ok: false, reasonKey: 'logs.reason.noSuch' }),
     'logs.list': () => ({ ok: true, logs: [] }),
     'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'ftp.list': () => ({ ok: true, entries: [] }),

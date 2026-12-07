@@ -66,6 +66,7 @@ parentPort.once('message', ({ ports }) => {
     arch: process.arch,
   }, {
     cacheDir: process.env.FLIGHT_DECK_CACHE,
+    logsDir: process.env.FLIGHT_DECK_LOGS,
     metadata: { server: process.env.FLIGHT_DECK_METADATA_URL },
     frames: started(frames),
   })

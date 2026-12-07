@@ -174,6 +174,7 @@ const TARGET_TEXT: { [K in LinkTarget['kind']]: (target: Extract<LinkTarget, { k
   udp: target => `UDP ${target.host ?? ''}:${target.port}`,
   udpout: target => `UDP → ${target.host}:${target.port}`,
   tcp: target => `TCP ${target.host}:${target.port}`,
+  replay: target => target.name,
   serial: target => `${target.path} @ ${target.baud}`,
 }
 

@@ -18,6 +18,7 @@ import { paramFileCommands } from './paramFiles'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
 import { preflightCommands } from './preflight'
+import { replayCommands } from './replay'
 import { quickCommands } from './quick'
 import { settingsCommands } from './settings'
 import { sikCommands } from './sik'
@@ -77,6 +78,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...toolCommands(),
       ...ftp.commands,
       ...logs.commands,
+      ...replayCommands(),
       ...viewCommands(),
       ...quick.commands,
       ...planCommands()]

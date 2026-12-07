@@ -11,7 +11,7 @@ import { type CalibrationOptions, Calibrations } from './calibration'
 import { Firmware, type FirmwareParts } from './firmware'
 import type { FirmwareWaits } from './firmwareBoard'
 import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
-import { type LinkListener, type LinkOptions, VehicleLink } from './link'
+import { type LinkListener, type LinkOptions, type StreamOpener, VehicleLink } from './link'
 import { Logs } from './logs'
 import { Missions } from './missions'
 import { Motors } from './motors'
@@ -28,6 +28,8 @@ import { Esp } from './esp'
 import { Flow } from './flow'
 import { stopScripts } from './scripting'
 import { Joystick } from './joystick'
+import { Recordings } from './recordings'
+import { Replay } from './replay'
 import { Rtk } from './rtk'
 import { Tracker } from './tracker'
 import { Sik } from './sik'
@@ -58,6 +60,8 @@ export interface BackendParts {
   link?: LinkOptions
   /** The folder of the user's cache, where ArduPilot's parameter definitions are kept (none: nothing is kept). */
   cacheDir?: string | undefined
+  /** The folder of the recordings of the links (none: nothing is recorded). */
+  logsDir?: string | undefined
   /** How the parameter definitions are fetched (tests give a fake fetch and clock). */
   metadata?: Omit<MetadataOptions, 'cacheDir' | 'userAgent'>
   /** How the firmware is fetched (tests give a fake fetch). */
@@ -164,7 +168,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 }
 
 /** The tools. */
-type Tool = 'log' | 'logs' | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+type Tool = 'log' | 'logs' | 'replay' | 'recordings' | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
   | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** The tools' requests. */
@@ -353,7 +357,7 @@ function toolHandlers(
   firmware: Firmware,
   parts: BackendParts,
   events: { server: Server<Requests, Events> | null },
-): Omit<ToolHandlers, `ftp.${string}`> {
+): Omit<ToolHandlers, `${'ftp' | 'replay' | 'recordings'}.${string}`> {
   const ports = new ToolPorts({
     link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openSerial(path, baud, parts.serialPort),
   })
@@ -471,6 +475,49 @@ function linkListener(
 }
 
 /**
+ * The compass/motor calibration.
+ *
+ * @param link the link
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns it
+ */
+function compassMotOf(link: VehicleLink, events: { server: Server<Requests, Events> | null }): CompassMot {
+  return new CompassMot(link, state => events.server?.emit('cal.compassmot', state))
+}
+
+/** The handlers of the recordings. */
+type RecordingHandlers = Pick<VehicleHandlers, `${'replay' | 'recordings'}.${string}` & keyof VehicleHandlers>
+
+/**
+ * What opens the links, records them, and plays the recordings.
+ *
+ * @param parts what the backend is built with
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns what opens them, and the handlers of the recordings
+ */
+function recording(
+  parts: BackendParts,
+  events: { server: Server<Requests, Events> | null },
+): { open: StreamOpener, handlers: RecordingHandlers } {
+  const replay = new Replay(state => events.server?.emit('replay.state', state))
+  const recordings = new Recordings(parts.logsDir ?? null)
+  const open = openerWith(parts.openSim ?? simOpener(), { serialPort: parts.serialPort, replay: () => replay.open() })
+
+  return {
+    open: recordings.recorded(open),
+    handlers: {
+      'replay.load': ({ name, data }) => replay.load(name, data),
+      'replay.play': ({ speed }) => replay.play(speed),
+      'replay.seek': ({ position }) => replay.seek(position),
+      'recordings.list': () => recordings.list(),
+      'recordings.read': ({ name }) => recordings.read(name),
+    },
+  }
+}
+
+/**
  * Starts answering the UI on a port.
  *
  * @param port the UI's end of the channel
@@ -482,7 +529,8 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const info: AppInfo = { name: 'Flight Deck', contract: CONTRACT_VERSION, ...environment }
   const events: { server: Server<Requests, Events> | null } = { server: null }
   const cal: { calibrations: Calibrations | null } = { calibrations: null }
-  const link = new VehicleLink(openerWith(parts.openSim ?? simOpener(), { serialPort: parts.serialPort }), linkListener(events, {
+  const { open, handlers: recorded } = recording(parts, events)
+  const link = new VehicleLink(open, linkListener(events, {
     linkChanged: state => cal.calibrations?.linkChanged(state),
     frames: parts.frames,
   }), parts.link)
@@ -500,10 +548,8 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const handlers = {
     ...firmwareHandlers(firmware, link),
     ...vehicleHandlers(link, source, parts.listPorts),
-    ...calibrationHandlers(
-      cal.calibrations, new Motors(link), new CompassMot(link, state => events.server?.emit('cal.compassmot', state)),
-    ),
-    ...missionHandlers(missions),
+    ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
+    ...missionHandlers(missions), ...recorded,
     ...toolHandlers(link, firmware, parts, events), ...fileHandlers(link, events),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })

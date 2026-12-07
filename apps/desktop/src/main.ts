@@ -41,6 +41,8 @@ function startBackend(): UtilityProcess {
       ...process.env,
       FLIGHT_DECK_VERSION: app.getVersion(),
       // The user's cache folder: ArduPilot's parameter definitions (GPL data, fetched at run time) are kept there.
+      // Where the links to the vehicles are recorded.
+      FLIGHT_DECK_LOGS: path.join(app.getPath('userData'), 'logs'),
       FLIGHT_DECK_CACHE: path.join(app.getPath('sessionData'), 'cache'),
     },
   })

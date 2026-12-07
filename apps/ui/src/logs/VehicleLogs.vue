@@ -19,18 +19,31 @@
         <CommandButton command="logs.open" :args="{ id: log.id }" icon-position="none" />
       </li>
     </ul>
+    <div class="bar">
+      <CommandButton command="replay.list" icon-position="none" />
+      <CommandButton command="replay.open" icon-position="none" />
+    </div>
+    <p v-if="recordings?.length === 0">{{ t('replay.noneHere') }}</p>
+    <ul class="list">
+      <li v-for="one in recordings ?? []" :key="one.name">
+        <span class="wide">{{ one.name }}</span>
+        <span>{{ t('logs.size', { size: (one.size / 1e6).toFixed(2) }) }}</span>
+        <CommandButton command="replay.look" :args="{ name: one.name }" icon-position="none" />
+        <CommandButton command="replay.start" :args="{ name: one.name }" icon-position="none" />
+      </li>
+    </ul>
   </section>
 </template>
 
 <script setup lang="ts">
-// The logs on the vehicle.
+// The logs on the vehicle, and the recordings of links on this computer.
 import { ProgressBar } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
 import { useTools } from '../backend/tools'
 
 const { t } = useI18n()
-const { logs } = useTools()
+const { logs, replay: { recordings } } = useTools()
 </script>
 
 <style lang="postcss" scoped>
@@ -59,5 +72,8 @@ const { logs } = useTools()
   align-items: center;
   padding: var(--space-1) 0;
   border-bottom: 1px solid var(--color-border);
+}
+.wide {
+  grid-column: 1 / span 2;
 }
 </style>
