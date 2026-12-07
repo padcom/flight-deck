@@ -12,7 +12,7 @@ it('knows nothing of a vehicle never heard from', () => {
 })
 
 it('says what is good and what is not', () => {
-  const gps = { fix: 3, satellites: 5, hdop: 0.9, at: 0 }
+  const gps = { fix: 3, satellites: 5, hdop: 0.9, geoid: null, at: 0 }
   const state = {
     ...heard(false), gps, battery: { voltage: 12, current: null, remaining: 80, at: 0 },
     values: { ekfVelocity: 0.1, ekfCompass: 0.9 },

@@ -149,6 +149,17 @@ function transferCommands(): Command<FlightContext>[] {
     command('write', [linked, idle, some, sound], {
       icon: 'upload', weight: 65, dangerous: true, confirmation: writeQuestion, run: write,
     }),
+    command('clearVehicle', [linked, idle], {
+      dangerous: true,
+      confirmation: ctx => ({
+        titleKey: 'mission.confirm.clearTitle', bodyKey: 'mission.confirm.clearBody', hold: isArmed(ctx),
+      }),
+      run: async ctx => {
+        if (report(ctx, await ctx.mission.write([])).ok) {
+          ctx.toasts.push({ id: 'mission.cleared', severity: 'success', text: ctx.say('mission.cleared') })
+        }
+      },
+    }),
     command('load', [], {
       icon: 'folder', weight: 50,
       run: async ctx => {
@@ -211,4 +222,18 @@ function editCommands(): Command<FlightContext>[] {
  */
 export function missionCommands(): Command<FlightContext>[] {
   return [...transferCommands(), ...editCommands()]
+}
+
+/**
+ * The Flight Planner's commands that ask for something.
+ *
+ * @returns the commands, to be registered as pairs
+ */
+export function missionPairs(): Command<FlightContext>[] {
+  return [
+    command('addNumber', [shown, room], {
+      args: { command: { type: 'number', labelKey: 'cmd.mission.numberArg', min: 1, max: 65535, integer: true } },
+      run: (ctx, args) => ctx.plan.add(Number(args.command)),
+    }),
+  ]
 }

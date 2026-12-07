@@ -1,7 +1,9 @@
 // What is wrong with a plan, the distances and picture of a route from the places alone, and what the vehicle keeps of what is
 // typed.
 import { describe, expect, it } from 'vitest'
-import { COMMANDS, definitionOf, freshItem, keptAltitude, keptValue } from './catalog'
+import { commandsOf, definitionOf, freshItem, isFor, keptAltitude, keptValue } from './catalog'
+import type { VehicleFamily } from './commandTypes'
+import { COMMANDS } from './commands'
 import { distanceBetween, pinsOf, statsOf } from './geometry'
 import { MAX_ITEMS, type Plan, type PlanItem, emptyPlan } from './model'
 import { problemsOf } from './validate'
@@ -184,9 +186,25 @@ describe('what the vehicle keeps of a loiter', () => {
   })
 
   it('has a field for every parameter the vehicle keeps and none for one it drops', () => {
-    // a waypoint keeps only its first parameter; a change of speed no place
-    expect(definitionOf(16)!.fields).toHaveLength(1)
+    const cellsOf = (family: VehicleFamily): string[] => definitionOf(16).fields
+      .filter(field => isFor(field, family)).map(field => field.id)
+
+    // a waypoint keeps its first parameter, and Plane's the next two; a change of speed no place
+    expect(cellsOf('copter')).toEqual(['holdTime'])
+    expect(cellsOf('plane')).toEqual(['acceptance', 'passBy'])
     expect(definitionOf(178)!.place).toBe('none')
     expect(COMMANDS.every(def => def.fields.every(field => field.labelKey.startsWith('plan.field.')))).toBe(true)
   })
+})
+
+it('has the commands of each kind of vehicle', () => {
+  const of = (family: VehicleFamily | null): number[] => commandsOf(family).map(def => def.command)
+
+  expect(of(null)).toHaveLength(COMMANDS.length)
+  expect(of('copter')).toEqual(expect.arrayContaining([16, 82, 93, 115, 42600]))
+  expect(of('copter')).not.toContain(3000)
+  expect(of('plane')).toEqual(expect.arrayContaining([31, 84, 85, 3000]))
+  expect(of('plane')).not.toContain(82)
+  expect(of('rover')).toEqual(expect.arrayContaining([194, 213]))
+  expect(of('rover')).not.toContain(22)
 })

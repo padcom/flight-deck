@@ -90,3 +90,14 @@ it('does one transfer at a time, and none without a vehicle', async () => {
   await client.request('link.disconnect')
   expect(await client.request('mission.read')).toEqual({ ok: false, reasonKey: 'vehicle.notConnected' })
 })
+
+it('clears what the vehicle holds when there is nothing to write', async () => {
+  const { client, sim } = await rig()
+  await client.request('mission.write', { items: ITEMS })
+  expect(await client.request('mission.write', { items: [] })).toEqual({ ok: true })
+  expect(sim.missions.held(MavMissionType.MISSION).length).toBeLessThanOrEqual(1)
+  const at = { ...BASE, command: 5100, frame: 3, x: 522297000, y: 210122000, z: 20 }
+  await client.request('mission.write', { items: [at], kind: 'rally' })
+  expect(await client.request('mission.write', { items: [], kind: 'rally' })).toEqual({ ok: true })
+  expect(sim.missions.held(MavMissionType.RALLY)).toEqual([])
+})

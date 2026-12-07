@@ -4,6 +4,10 @@ export * from './areas'
 
 export * from './catalog'
 
+export { COMMANDS } from './commands'
+
+export * from './commandTypes'
+
 export * from './edit'
 
 export * from './geometry'

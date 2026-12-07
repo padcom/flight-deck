@@ -1,26 +1,11 @@
 # What Flight Deck lacks compared with Mission Planner
 
 Compared on 2026-12-07: Flight Deck `c686ac9` with Mission Planner `adbcb309d`, both by reading their source, screen by screen.
-Nothing was run for it. The bugs and a sample of the important gaps were checked a second time; the rest were not, so check an entry
+Nothing was run for it. A sample of the important gaps was checked a second time; the rest was not, so check an entry
 against the code before starting work on it.
 
-**(H)** matters for ordinary flying or setup, **(M)** matters to some users, **(L)** is rarely used. "Partly" means that some of it
+**(H)** matters for ordinary flying or setup, **(M)** matters to some users, **(L)** is rarely used. What is done is taken out of the list. "Partly" means that some of it
 exists.
-
-## Bugs found on the way
-
-1. **Mission "Set home" is reversed.** "The place given here" sends param1 = 1, which Copter takes as "where the vehicle is now", and
-   the other way round (`packages/mission/src/catalog.ts`, `HOME_FROM`; ArduCopter `mode_auto.cpp`, `do_set_home`). RTL may go to the
-   wrong place.
-2. **GCS failsafe never works over a normal link.** Flight Deck sends as system 254; ArduPilot only counts heartbeats of
-   `MAV_GCS_SYSID` (255 by default), and does nothing if it never heard one.
-3. **Home is unknown after connecting late.** Flight Deck never asks for `HOME_POSITION`, which Copter does not stream.
-4. **Fences and rally points can't be cleared on the vehicle**: an empty upload is always refused (`packages/vehicle/src/mission.ts`,
-   `checkItems`). Nor can a mission.
-5. **Mission "Wait" does not stop the vehicle**: it is CONDITION_DELAY, not NAV_DELAY.
-6. **Mission "Camera control" can't take a picture**: the shutter is its fifth parameter, which is not offered.
-7. **A fence circle around home is lost** when a fence with one is read and written back.
-8. **Cursor on Target height is off by the geoid**: the height above the sea is sent as the height above the ellipsoid.
 
 ## Flight Data
 
@@ -75,16 +60,6 @@ Map:
 
 ## Flight Planner
 
-Commands and items:
-- (H) Mission commands: partly, 17 for every vehicle, where Mission Planner has 50 for Copter, 54 for Plane, 42 for Rover
-  - Flying: NAV_DELAY, GUIDED_ENABLE, PAYLOAD_PLACE, ARC_WAYPOINT, ATTITUDE_TIME, SCRIPT_TIME, script message
-  - Conditions and jumps: CONDITION_YAW, CONDITION_DISTANCE, tags, DO_LAND_START, DO_RETURN_PATH_START, resume distance
-  - Pointing and cameras: ROI location and none, mount and gimbal control, picture, video, zoom, focus, source
-  - Devices: gripper, winch, sprayer, parachute, engine, auxiliary function, repeat servo and relay, guided limits
-  - Plane, VTOL, Rover: LOITER_TO_ALT, CONTINUE_AND_CHANGE_ALT, VTOL take off, land and transition, ALTITUDE_WAIT, fence and autotune
-    enable, inverted, yaw and speed, reverse; take-off pitch, abort height, radii
-- (M) Any command by its number
-
 Editing:
 - (H) A planned home without a vehicle
 - (H) A default altitude mode (above home, sea, terrain) for new items
@@ -96,7 +71,7 @@ Editing:
 - (L) Spline by default, fast write, write by MAVFTP, stopping a transfer, tracker home, waypoints as text, spline circle, circle survey
 
 Fences and polygons:
-- (M) Fence and rally files; fence circle around home; inserting a corner, changing inclusion and exclusion
+- (M) Fence and rally files; inserting a corner, changing inclusion and exclusion
 - (L) Fence return point, growing a polygon, polygon of the waypoints
 
 Survey:

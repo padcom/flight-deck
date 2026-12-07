@@ -39,6 +39,34 @@ function angleText(angle: number, digits: number, letters: string): string {
   return `${String(degrees).padStart(digits, '0')}${minutes.toFixed(5).padStart(8, '0')},${letters[angle < 0 ? 1 : 0]}`
 }
 
+/** What is said of a GPS that does not say it itself. */
+const USUAL = { satellites: 10, hdop: 1, geoid: 0 }
+
+/**
+ * What the vehicle's GPS says, with what is usual for what it does not say.
+ *
+ * @param state the vehicle's state
+ * @returns the GPS
+ */
+function gpsOf(state: VehicleState): typeof USUAL {
+  const known = Object.entries(state.gps ?? {}).filter(([, value]) => value !== null)
+
+  return { ...USUAL, ...Object.fromEntries(known) }
+}
+
+/**
+ * How high a vehicle is over the ellipsoid, as Cursor on Target says it. Where the geoid is not known it is the height over the
+ * sea, off by an amount that is not known (9999999).
+ *
+ * @param state the vehicle's state
+ * @returns the attributes
+ */
+function heightOf(state: VehicleState): string {
+  const height = state.position!.altMsl + gpsOf(state).geoid
+
+  return `hae="${height.toFixed(1)}" ce="10" le="${typeof state.gps?.geoid === 'number' ? 10 : 9_999_999}"`
+}
+
 /**
  * Where a vehicle is, as a GPS would say it.
  *
@@ -47,7 +75,7 @@ function angleText(angle: number, digits: number, letters: string): string {
  * @returns the sentences, or none while it is not known
  */
 export function nmeaOf(state: VehicleState, now: Date): string {
-  const { position, gps } = state
+  const { position } = state
   if (position === null) {
     return ''
   }
@@ -57,11 +85,10 @@ export function nmeaOf(state: VehicleState, now: Date): string {
   const place = `${angleText(position.lat, 2, 'NS')},${angleText(position.lon, 3, 'EW')}`
   const speed = Math.hypot(position.vn, position.ve) * KNOTS
   const course = (Math.atan2(position.ve, position.vn) * 180 / Math.PI + 360) % 360
-  const fixed = { satellites: 10, hdop: 1, ...gps }
+  const fixed = gpsOf(state)
+  const quality = `1,${fixed.satellites},${fixed.hdop.toFixed(1)}`
 
-  const quality = `1,${fixed.satellites ?? 10},${(fixed.hdop ?? 1).toFixed(1)}`
-
-  return sentence(`GPGGA,${time},${place},${quality},${position.altMsl.toFixed(2)},M,0.0,M,,`)
+  return sentence(`GPGGA,${time},${place},${quality},${position.altMsl.toFixed(2)},M,${fixed.geoid.toFixed(1)},M,,`)
     + sentence(`GPRMC,${time},A,${place},${speed.toFixed(2)},${course.toFixed(1)},${day},,`)
 }
 
@@ -83,7 +110,7 @@ export function cotOf(state: VehicleState, system: number, now: Date): string {
 
   return `<?xml version="1.0" encoding="UTF-8"?><event version="2.0" uid="FlightDeck-${system}" type="a-f-A-M-H-Q" how="m-g" `
     + `time="${time}" start="${time}" stale="${stale}"><point lat="${position.lat.toFixed(7)}" lon="${position.lon.toFixed(7)}" `
-    + `hae="${position.altMsl.toFixed(1)}" ce="10" le="10"/><detail><contact callsign="UAV-${system}"/>`
+    + `${heightOf(state)}/><detail><contact callsign="UAV-${system}"/>`
     + `<track course="${(position.heading ?? 0).toFixed(1)}" speed="${speed}"/></detail></event>`
 }
 

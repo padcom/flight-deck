@@ -6,6 +6,7 @@
         <section v-if="layer === 'mission'" class="plan-grid" :aria-label="t('plan.table.label')">
           <div class="plan-grid-bar">
             <CommandButton command="mission.add" icon-position="left" />
+            <CommandButton command="mission.addNumber.ask" icon-position="none" />
             <CommandButton command="mission.delete" icon-position="left" />
             <CommandButton command="mission.moveUp" icon-position="left" />
             <CommandButton command="mission.moveDown" icon-position="left" />

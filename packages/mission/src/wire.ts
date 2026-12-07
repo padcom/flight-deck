@@ -44,13 +44,17 @@ export function usualFrame(frame: number): number {
 }
 
 /**
- * What x and y are in a frame: 1e7 to the degree in a global one, else plain numbers.
+ * What a place of an item is multiplied by on the wire: 1e7 for degrees, and 1 for the numbers a command without a place keeps
+ * there.
  *
- * @param frame the MAV_FRAME, by its usual name
- * @returns how many to the unit
+ * @param command the command
+ * @param frame the frame
+ * @returns the scale
  */
-function scaleOf(frame: number): number {
-  return [FRAME_ABSOLUTE, FRAME_ABOVE_HOME, FRAME_TERRAIN].includes(frame) ? 1e7 : 1
+function scaleOf(command: number, frame: number): number {
+  const degrees = [FRAME_ABSOLUTE, FRAME_ABOVE_HOME, FRAME_TERRAIN].includes(frame)
+
+  return degrees && definitionOf(command).place !== 'none' ? 1e7 : 1
 }
 
 /** An item's place and altitude, as plain numbers: 0 for what is not given. */
@@ -87,7 +91,7 @@ export function placeFields(command: number, at: Placed): Pick<PlanItem, 'lat' |
 export function fromWire(wire: WireItem): BareItem {
   const { command, p1, p2, p3, p4, x, y, z, autocontinue } = wire
   const frame = usualFrame(wire.frame)
-  const scale = scaleOf(frame)
+  const scale = scaleOf(command, frame)
 
   return {
     command, frame, p1, p2, p3, p4, autocontinue, ...placeFields(command, { lat: x / scale, lon: y / scale, alt: z }),
@@ -102,7 +106,7 @@ export function fromWire(wire: WireItem): BareItem {
  */
 export function toWire(item: BareItem): WireItem {
   const { command, frame, p1, p2, p3, p4, autocontinue } = item
-  const scale = scaleOf(frame)
+  const scale = scaleOf(command, frame)
   const whole = (value: number | null): number => Math.round((value ?? 0) * scale)
 
   return { command, frame, p1, p2, p3, p4, x: whole(item.lat), y: whole(item.lon), z: item.alt ?? 0, autocontinue }

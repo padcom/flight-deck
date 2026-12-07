@@ -8,7 +8,8 @@
 import type { ControlOutcome, LinkState, LinkTarget, TelemetryRates, VehicleList, VehicleMessage } from '@flight-deck/contract'
 import { STATE_HZ } from '@flight-deck/contract'
 import {
-  Attitude, type ByteStream, GlobalPositionInt, Heartbeat, MavAutopilot, MavLinkConnection, MavType, type Received, VfrHud,
+  Attitude, type ByteStream, GlobalPositionInt, Heartbeat, MavAutopilot, MavLinkConnection,
+  MavLinkProtocolV2, MavType, type Received, VfrHud,
 } from '@flight-deck/mavlink'
 import { FRAME_HZ, type FramePart, FrameWriter } from '@flight-deck/telemetry'
 import {
@@ -17,6 +18,10 @@ import {
 } from '@flight-deck/vehicle'
 import type { ParamsListener, VehicleParams } from './params'
 import { ATTITUDE_HZ, VehicleSession } from './session'
+
+/** What Flight Deck sends as: the ground station ArduPilot listens to unless told otherwise (MAV_GCS_SYSID), for its failsafe. */
+const GCS_SYSTEM = 255
+const GCS_COMPONENT = 190
 
 /** Opens a byte stream to a target. */
 export type StreamOpener = (target: LinkTarget) => Promise<ByteStream>
@@ -234,7 +239,9 @@ export class VehicleLink {
     this.change({ kind: 'connecting', target })
 
     try {
-      const conn = new MavLinkConnection(await this.open(target))
+      const conn = new MavLinkConnection(await this.open(target), {
+        protocol: new MavLinkProtocolV2(GCS_SYSTEM, GCS_COMPONENT),
+      })
 
       return await this.listen(conn, target)
     } catch (error) {

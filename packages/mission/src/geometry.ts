@@ -31,7 +31,7 @@ function isNav(item: PlanItem): boolean {
  * @returns whether it is
  */
 export function isFlyTo(item: PlanItem): boolean {
-  return [16, 17, 18, 19, 82].includes(item.command)
+  return [16, 17, 18, 19, 31, 36, 82].includes(item.command)
 }
 
 /**
@@ -51,7 +51,10 @@ function isNull(place: Position): boolean {
  * @returns its place, or null while it is not set
  */
 function positionOf(item: PlanItem): Position | null {
-  return item.lat === null || item.lon === null ? null : { lat: item.lat, lon: item.lon }
+  const { lat, lon } = item
+  const none = lat === null || lon === null || definitionOf(item.command).place === 'none'
+
+  return none ? null : { lat, lon }
 }
 
 /**

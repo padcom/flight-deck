@@ -117,6 +117,8 @@ export interface GpsState {
   satellites: number | null
   /** Horizontal dilution of precision, or null when unknown. */
   hdop: number | null
+  /** How much higher the sea's level is there than the ellipsoid (m), or null when the vehicle does not say. */
+  geoid: number | null
   /** When it arrived. */
   at: number
 }
@@ -248,7 +250,8 @@ const UPDATES = new Map<number, Update>([
   })],
   [GpsRawInt.MSG_ID, (m: GpsRawInt, at: number) => ({
     gps: {
-      fix: m.fixType, satellites: known(m.satellitesVisible, 255), hdop: known(m.eph, 65_535, 0.01), at,
+      fix: m.fixType, satellites: known(m.satellitesVisible, 255), hdop: known(m.eph, 65_535, 0.01),
+      geoid: m.altEllipsoid === 0 ? null : (m.altEllipsoid - m.alt) / 1000, at,
     },
   })],
   [HomePosition.MSG_ID, (m: HomePosition, at: number) => ({

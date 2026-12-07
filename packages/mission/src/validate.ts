@@ -1,7 +1,8 @@
 // What is wrong with a plan, as a list the page shows (the design's validity header) and the write will refuse on: a problem is
 // an error (the vehicle would be given something that is no good) or a warning (a plan that works but is worth a look). Each
 // names the item it is about and the message that says it: `plan.problem.<key>`.
-import { type CommandDef, type Field, definitionOf, isNamed, placeNeeded } from './catalog'
+import { definitionOf, isNamed, placeNeeded } from './catalog'
+import type { CommandDef, Field } from './commandTypes'
 import { isFlyTo } from './geometry'
 import { FRAME_ABOVE_HOME, MAX_ALTITUDE, MAX_ITEMS, type Plan, type PlanItem } from './model'
 
@@ -18,7 +19,7 @@ export interface Problem {
 }
 
 /** The commands whose fourth parameter (the yaw) may be left out: ArduPilot takes a NaN there. */
-const YAW_MAY_BE_LEFT = new Set([16, 17, 21, 22])
+const YAW_MAY_BE_LEFT = new Set([16, 17, 21, 22, 36, 84, 85])
 
 /** MAV_CMD_NAV_TAKEOFF and MAV_CMD_DO_JUMP. */
 const TAKEOFF = 22
@@ -123,6 +124,10 @@ function noPlace(item: PlanItem, def: CommandDef): Found | null {
  * @returns the problem, or null
  */
 function offGlobe(item: PlanItem): Found | null {
+  if (definitionOf(item.command).place === 'none') {
+    return null
+  }
+
   return offTheGlobe(item.lat, 90) || offTheGlobe(item.lon, 180) ? error('offGlobe') : null
 }
 

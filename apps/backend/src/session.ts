@@ -3,11 +3,25 @@
 // values to the frame path.
 import type { TelemetryRates } from '@flight-deck/contract'
 import {
-  ArdupilotmegaMavCmd, Attitude, CommandLong, type MavLinkConnection, type MavLinkData, MavCmd, MavDataStream, RequestDataStream,
+  ArdupilotmegaMavCmd, Attitude, CommandLong, Heartbeat, HomePosition,
+  type MavLinkConnection, type MavLinkData, MavCmd, MavDataStream, RequestDataStream,
 } from '@flight-deck/mavlink'
 import { type Target, VehicleControl, type VehicleState, applyMessage, emptyState } from '@flight-deck/vehicle'
 import { type ParamsListener, VehicleParams } from './params'
 import { HeartbeatWatchdog } from './watchdog'
+
+/**
+ * Whether a vehicle is armed.
+ *
+ * @param state its state
+ * @returns whether it is, or undefined when that is not known
+ */
+function armedOf(state: VehicleState): boolean | undefined {
+  return state.heartbeat?.armed
+}
+
+/** How often a home that is not known is asked for (ms). */
+const HOME_EVERY_MS = 10_000
 
 /** How often the vehicle is asked for ATTITUDE (the frame path's HUD): 50 Hz, the budget's rate. */
 export const ATTITUDE_HZ = 50
@@ -90,6 +104,8 @@ export class VehicleSession {
   private known: VehicleState = emptyState()
   private changed = false
   private lostAt = 0
+  /** When its home was asked for (ms). */
+  private homeAskedAt = -Infinity
   private readonly watchdog: HeartbeatWatchdog
 
   /**
@@ -160,10 +176,44 @@ export class VehicleSession {
    */
   apply(message: MavLinkData): VehicleState {
     const next = applyMessage(this.known, message, this.options.clock())
+    const before = this.known
     this.changed ||= next !== this.known
     this.known = next
 
+    if (message instanceof Heartbeat) {
+      void this.seekHome(before)
+    }
+
     return next
+  }
+
+  /**
+   * Asks for the vehicle's home, which it sends by itself only when it is set: when it was armed or disarmed, and now and then
+   * while it is not known.
+   *
+   * @param before its state before the heartbeat that came
+   */
+  private async seekHome(before: VehicleState): Promise<void> {
+    const { home } = this.known
+    const time = this.options.clock()
+    const due = home === null && time - this.homeAskedAt >= HOME_EVERY_MS
+    if (due || armedOf(this.known) !== armedOf(before)) {
+      this.homeAskedAt = time
+      await this.tell(commandTo(this.target(), MavCmd.REQUEST_MESSAGE, [HomePosition.MSG_ID]))
+    }
+  }
+
+  /**
+   * Sends a command whose answer nobody waits for.
+   *
+   * @param command the command
+   */
+  private async tell(command: CommandLong): Promise<void> {
+    try {
+      await this.conn.send(command)
+    } catch {
+      // the connection closed: there is nobody to tell
+    }
   }
 
   /**

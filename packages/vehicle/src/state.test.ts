@@ -48,7 +48,7 @@ it('reads the HUD, battery, GPS and home, with the unknown markers as null', () 
   state = applyMessage(state, made(new HomePosition(), { latitude: 515_000_000, longitude: 0, altitude: 100_000 }), 1)
   expect(state.hud).toMatchObject({ groundspeed: 4, climb: 0.5, heading: 90, throttle: 40 })
   expect(state.battery).toEqual({ voltage: 12.6, current: null, remaining: 80, at: 1 })
-  expect(state.gps).toEqual({ fix: 3, satellites: null, hdop: 1.2, at: 1 })
+  expect(state.gps).toEqual({ fix: 3, satellites: null, hdop: 1.2, geoid: null, at: 1 })
   expect(state.home).toEqual({ lat: 51.5, lon: 0, alt: 100, at: 1 })
 })
 

@@ -39,7 +39,7 @@ function planOf(...items: PlanItem[]): Plan {
 
 describe('which cells an item has', () => {
   it('has a place, an altitude, its frame and the fields of the command, and no more', () => {
-    expect(columnsOf(itemOf(16))).toEqual(['lat', 'lon', 'alt', 'frame', 's1'])
+    expect(columnsOf(itemOf(16))).toEqual(['lat', 'lon', 'alt', 'frame', 's1', 's2', 's3'])
     expect(columnsOf(itemOf(18))).toEqual(['lat', 'lon', 'alt', 'frame', 's1', 's2', 's3', 's4'])
   })
 
@@ -53,7 +53,7 @@ describe('which cells an item has', () => {
   })
 
   it('has every cell for a command the catalog does not name', () => {
-    expect(columnsOf(itemOf(16, { command: 999 }))).toEqual(EDIT_COLUMNS)
+    expect(columnsOf(itemOf(16, { command: 999 }))).toEqual(EDIT_COLUMNS.slice(0, 8))
   })
 })
 

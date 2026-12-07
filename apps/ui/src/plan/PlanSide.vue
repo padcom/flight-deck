@@ -7,6 +7,7 @@
     <div v-if="kind !== null" class="plan-side-group">
       <CommandButton :command="`${kind}.write`" look="primary" icon-position="left" />
       <CommandButton :command="`${kind}.read`" icon-position="left" />
+      <CommandButton v-if="kind === 'mission'" command="mission.clearVehicle" icon-position="none" />
     </div>
     <div class="plan-side-group">
       <CommandButton command="mission.load" icon-position="left" />

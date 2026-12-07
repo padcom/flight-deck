@@ -101,3 +101,13 @@ it('makes an item another command where it is', async () => {
   ctx.plan.undo()
   expect(items()[1]).toMatchObject({ command: 16, p1: 0 })
 })
+
+it('clears the vehicle\'s mission once it is confirmed, and adds a command by its number', async () => {
+  const { ctx, registry, asked, items } = await opened()
+  await registry.invoke('mission.clearVehicle')
+  expect(asked).toHaveLength(1)
+  expect(ctx.calls.at(-1)).toEqual({ name: 'missionWrite', param: [] })
+  expect(items()).toHaveLength(2)
+  await registry.invoke('mission.addNumber', { command: 42000 })
+  expect(items().at(-1)).toMatchObject({ command: 42000 })
+})

@@ -15,7 +15,7 @@ const FLYING: VehicleState = {
   position: { lat: 52.2297, lon: 21.0122, altMsl: 130, altRel: 20, vn: 0, ve: 0, vd: 0, heading: null, at: 500 },
   hud: { airspeed: 0, groundspeed: 3.5, heading: 92, throttle: 40, climb: 0.2, at: 1000 },
   battery: { voltage: 12.4, current: 10, remaining: 80, at: 1000 },
-  gps: { fix: 3, satellites: 14, hdop: 0.8, at: 1000 },
+  gps: { fix: 3, satellites: 14, hdop: 0.8, geoid: null, at: 1000 },
   home: { lat: 52.2297, lon: 21.0112, alt: 110, at: 100 },
   rc: null,
   values: {},

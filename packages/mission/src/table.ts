@@ -1,15 +1,16 @@
 // The mission as a table: what a cell of an item is, for the columns that can be edited. It is the same model as the
 // form has (the catalog's fields read and write the same parameters, with the same rules), so what is typed in a cell is the edit
 // the form would make, and the plan's problems say which cell is wrong by the same keys and field ids.
-import { type Field, type CommandDef, definitionOf, keepsFrame } from './catalog'
+import { definitionOf, isFor, keepsFrame } from './catalog'
+import type { CommandDef, Field, VehicleFamily } from './commandTypes'
 import { FRAME_ABOVE_HOME, FRAME_ABSOLUTE, FRAME_TERRAIN, type PlanItem } from './model'
 import type { Problem } from './validate'
 
 /** The columns that can be edited: the place, the altitude and its frame, and the (up to four) fields of the item's command. */
-export type EditColumn = 'lat' | 'lon' | 'alt' | 'frame' | 's1' | 's2' | 's3' | 's4'
+export type EditColumn = 'lat' | 'lon' | 'alt' | 'frame' | 's1' | 's2' | 's3' | 's4' | 's5' | 's6'
 
 /** The editable columns, left to right. */
-export const EDIT_COLUMNS: readonly EditColumn[] = ['lat', 'lon', 'alt', 'frame', 's1', 's2', 's3', 's4']
+export const EDIT_COLUMNS: readonly EditColumn[] = ['lat', 'lon', 'alt', 'frame', 's1', 's2', 's3', 's4', 's5', 's6']
 
 /** How tall a row is (px): the kit's table draws only the rows that are in view, so every row is the same height. */
 export const ROW_PX = 52
@@ -146,17 +147,22 @@ const CELLS: Record<EditColumn, (item: PlanItem, def: CommandDef) => CellSpec | 
   s2: setting(1),
   s3: setting(2),
   s4: setting(3),
+  s5: setting(4),
+  s6: setting(5),
 }
 
 /**
- * The cell of an item in a column.
+ * What a cell of an item is.
  *
  * @param item the item
  * @param column the column
- * @returns the cell, or null when the item's command has nothing there
+ * @param family the kind of vehicle the mission is for (null: not known, so that every field is there)
+ * @returns the cell, or null when the item's command has nothing in this column
  */
-export function cellOf(item: PlanItem, column: EditColumn): CellSpec | null {
-  return CELLS[column](item, definitionOf(item.command))
+export function cellOf(item: PlanItem, column: EditColumn, family: VehicleFamily | null = null): CellSpec | null {
+  const def = definitionOf(item.command)
+
+  return CELLS[column](item, { ...def, fields: def.fields.filter(field => isFor(field, family)) })
 }
 
 /**

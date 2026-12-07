@@ -2,7 +2,8 @@
 // of range or below home, a takeoff that does not go up, a set home or a ROI that names a place and has none, and a plan that
 // is too long; and what the sketch and the numbers do not take for a place or a comparison.
 import { describe, expect, it } from 'vitest'
-import { COMMANDS, definitionOf, freshItem, placeNeeded } from './catalog'
+import { definitionOf, freshItem, placeNeeded } from './catalog'
+import { COMMANDS } from './commands'
 import { pinsOf, statsOf } from './geometry'
 import { FRAME_ABSOLUTE, MAX_ALTITUDE, MAX_ITEMS, type Plan, type PlanItem, emptyPlan } from './model'
 import { problemsOf } from './validate'
@@ -119,7 +120,7 @@ describe('an item that names a place', () => {
 
   it('does not need one where the vehicle is asked for where it is, and has no choice of an item for a ROI', () => {
     const home = planOf(179)
-    change(home, { lat: null, lon: null, p1: 0 })
+    change(home, { lat: null, lon: null, p1: 1 })
     const roi = definitionOf(201)!.fields[0]!
 
     expect(keys(home)).toEqual([])
@@ -151,6 +152,8 @@ describe('the numbers of the plan', () => {
   })
 
   it('keep the catalog complete: the commands that fly to a place are the waypoints and loiters', () => {
-    expect(COMMANDS.filter(def => def.nav && def.place === 'required').map(def => def.command)).toEqual([16, 82, 17, 18, 19])
+    const flown = COMMANDS.filter(def => def.nav && def.place === 'required').map(def => def.command)
+
+    expect(flown).toEqual([16, 82, 36, 17, 18, 19, 31])
   })
 })

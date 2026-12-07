@@ -13,7 +13,7 @@ import { groundCommands } from './ground'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
 import { linkToolCommands } from './linkTools'
 import { logCommands } from './logs'
-import { missionCommands } from './mission'
+import { missionCommands, missionPairs } from './mission'
 import { motorCommands } from './motors'
 import { navCommands } from './nav'
 import { paramFileCommands } from './paramFiles'
@@ -62,7 +62,7 @@ function planCommands(): Command<FlightContext>[] {
  * @returns the commands, to be registered as pairs
  */
 function planPairs(): Command<FlightContext>[] {
-  return [...surveyPairs(), ...groundCommands().pairs]
+  return [...missionPairs(), ...surveyPairs(), ...groundCommands().pairs]
 }
 
 /**

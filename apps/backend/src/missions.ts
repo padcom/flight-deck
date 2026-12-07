@@ -192,6 +192,9 @@ export class Missions {
    * @returns how it ended
    */
   write(items: readonly MissionItem[], kind: MissionKind = 'mission', system?: number): Promise<ControlOutcome> {
+    if (items.length === 0) {
+      return this.clear(kind, system)
+    }
     const home = new MissionEntry(MavCmd.NAV_WAYPOINT, { frame: 0, x: 0, y: 0, z: 0 })
     const entries = [home].slice(0, firstOf(kind)).concat(items.map(entryOf))
 
@@ -202,6 +205,22 @@ export class Missions {
       return wrong < 0
         ? DONE
         : { ok: false, reasonKey: 'mission.differs', reasonParams: { number: wrong + 1 - firstOf(kind) } }
+    })
+  }
+
+  /**
+   * Clears what a vehicle holds (an empty upload would cut a mission that is being flown: a clear is refused then).
+   *
+   * @param kind what
+   * @param system the vehicle (default: the selected one)
+   * @returns how it went
+   */
+  private clear(kind: MissionKind, system?: number): Promise<ControlOutcome> {
+    return this.alone<ControlOutcome>(system, async transfer => {
+      await transfer('write').clear(TYPES[kind])
+      const held = await transfer('verify').download(TYPES[kind])
+
+      return held.length <= firstOf(kind) ? DONE : { ok: false, reasonKey: 'mission.differs', reasonParams: { number: 1 } }
     })
   }
 

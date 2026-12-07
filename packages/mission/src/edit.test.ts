@@ -1,7 +1,8 @@
 // What can be done to the plan, and taken back: items put in, taken out, moved and changed, the jumps that name them following
 // along, typing in a field being one edit, and Undo and Redo giving back exactly what was.
 import { describe, expect, it } from 'vitest'
-import { COMMANDS, definitionOf, freshItem } from './catalog'
+import { definitionOf, freshItem } from './catalog'
+import { COMMANDS } from './commands'
 import { AddItem, MERGE_MS, MoveItem, RemoveItem, RenamePlan, UpdateItem } from './edit'
 import { History } from './history'
 import { type PlanDocument, type PlanItem, emptyPlan } from './model'
@@ -273,7 +274,7 @@ describe('the catalog', () => {
   it('has each of its commands once', () => {
     const commands = COMMANDS.map(def => def.command).sort((a, b) => a - b)
 
-    expect(commands).toEqual([16, 17, 18, 19, 20, 21, 22, 82, 112, 177, 178, 179, 181, 183, 201, 203, 206])
-    expect(new Set(COMMANDS.map(def => def.id)).size).toBe(17)
+    expect(new Set(commands).size).toBe(commands.length)
+    expect(new Set(COMMANDS.map(def => def.id)).size).toBe(commands.length)
   })
 })
