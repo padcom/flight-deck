@@ -17,10 +17,10 @@ import { logCommands } from './logs'
 import { missionCommands, missionPairs, placeNow } from './mission'
 import { motorCommands } from './motors'
 import { navCommands } from './nav'
-import { paramFileCommands } from './paramFiles'
+import { FRAME_CHOICES, framePair, paramFileCommands } from './paramFiles'
 import { selectCommand } from './paramPalette'
 import { paramListCommands } from './paramList'
-import { paramCommands } from './params'
+import { baroPairs, paramCommands } from './params'
 import { HUD_CHOICES, hudCommands } from './hud'
 import { LAYER_CHOICES, layerCommands } from './layers'
 import { MAP_CHOICES, mapCommands } from './maps'
@@ -97,7 +97,7 @@ function flightCommands(): ReturnType<typeof moreTools> {
 
   return {
     commands: groups.flatMap(({ commands }) => commands),
-    pairs: [...groups.flatMap(({ pairs }) => pairs), ...hudCommands(), ...preflightPairs()],
+    pairs: [...groups.flatMap(({ pairs }) => pairs), ...hudCommands(), ...preflightPairs(), ...baroPairs(), framePair()],
   }
 }
 
@@ -146,6 +146,8 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
   ...SURVEY_DEFAULTS,
   ...ACTION_DEFAULTS,
   'link.connect': CONNECT_DEFAULTS,
+  'vehicle.qnh': { pressure: 1013.25 },
+  'vehicle.baroHeight': { metres: 0 },
   'warning.add': { side: 'over', field2: 'none', side2: 'over', limit2: 0, repeat: 0, tone: 'error' },
   'mission.overGround': { altitude: 30 },
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
@@ -158,6 +160,7 @@ const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoice
   ...POINT_CHOICES,
   ...LAYER_CHOICES,
   ...MAP_CHOICES,
+  ...FRAME_CHOICES,
   'vehicle.aux': ctx => Promise.resolve(auxChoices(ctx)),
 }
 

@@ -49,7 +49,6 @@ Survey:
 - (L) Spiral, camera turned, façades, simple grid
 
 Files and terrain:
-- (M) The ground's heights for Rover and Sub: their simulators got none from Flight Deck (why is not known)
 - (L) DXF in UTM, network KML, SRTM3, axes of the elevation graph, terrain files for the card
 - (L) Geotagging: shutter delay, the pictures on the map, KML, the second GPS
 
@@ -58,22 +57,17 @@ Maps:
 
 ## Setup and Config
 
-- (M) **Compass:** priority list
-- (M) **Battery Monitor:** board presets, refresh after enabling
-- (M) **Parameters:** "needs a reboot" after writing, ready-made frame files, restore in the right order;
-  (L) commit, editing a file without a vehicle, ENABLE written last
+- **Parameters:** (L) commit, editing a file without a vehicle
 - **RTK:** u-blox bases are there, but were never tried with one; (M) changing a u-blox's speed, Septentrio and Unicore bases, base status; (L) UDP, recording, message choice
 - **DroneCAN:** a node's firmware is replaced from a file, but that was never tried with a node; (M) finding the firmware online, inspector, SLCAN adapters, nodes' messages; (L) node parameter files, passthrough,
   statistics, node ids
 - (M) **Firmware:** bootloader update, DFU; (L) AP_Periph and other files
-- (M) **Motor Test:** all and in sequence, motor numbers and directions; (L) Rover's motor count
-- (M) **Radio:** Spektrum bind; (L) reverse boxes
-- (M) **Serial Ports:** hardware names of the ports; (L) recommended speeds
-- (M) **FailSafe:** live values
+- **Motor Test:** (L) Rover's motor count
+- **Radio:** (L) reverse boxes
+- **Serial Ports:** (L) recommended speeds
 - (M) **Tuning:** roll and pitch together, sliders of Basic Tuning; (L) warnings, refreshing one page
 - (M) **SiK Radio:** firmware, encryption key; (L) lists, through the autopilot, files, presets, RSSI graph
 - (M) **Onboard OSD:** parameter screens 5 and 6; (L) copying screens, telemetry button
-- (M) QNH and barometer height
 - (M) **Antenna Tracker:** trimming while tracking; (L) finding by signal, servo test
 - (L) **Remote ID:** its state on the map. It is there, but was never tried with a transmitter
 - (L) Gimbal and parachute output pickers, live rangefinder, CAN GPS table, batch logging on FFT Setup, heli sections, MAVFtp checksums

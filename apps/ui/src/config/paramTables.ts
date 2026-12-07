@@ -99,3 +99,15 @@ export function tableRows(table: ParamTable, has: (name: string) => boolean): Ta
     .map(n => ({ n, params: table.columns.map(column => column.names(n).find(has) ?? null) }))
     .filter(row => row.params.some(name => name !== null))
 }
+
+/**
+ * What a board calls its serial ports, as ArduPilot's `@SYS/uarts.txt` says (`SERIAL1 USART2 TX =...`).
+ *
+ * @param text the file
+ * @returns the names by the ports' numbers
+ */
+export function portNames(text: string): Record<number, string> {
+  const found = text.matchAll(/^SERIAL(?<n>\d+)\s+(?<name>\S+)/gmu)
+
+  return Object.fromEntries([...found].map(({ groups }) => [Number(groups!.n), groups!.name!]))
+}

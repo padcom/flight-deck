@@ -10,7 +10,7 @@
     </thead>
     <tbody>
       <tr v-for="row in rows" :key="row.n" :data-row="row.n">
-        <th scope="row">{{ t(table.rowKey, { n: row.n }) }}</th>
+        <th scope="row">{{ t(table.rowKey, { n: row.n }) }}<span v-if="ports[row.n]" class="port">{{ ports[row.n] }}</span></th>
         <td v-if="table.live !== undefined" class="live" :data-live="row.n">{{ pulseOf(table.live(row.n)) }}</td>
         <td
           v-for="(param, i) in row.params"
@@ -42,11 +42,12 @@
 // command writes the drafts. A row may show a value of the vehicle's live (a servo's pulse).
 import { controlOf } from '@flight-deck/param-metadata'
 import { PanelField } from '@flight-deck/ui-forms'
-import { computed } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
+import { useTools } from '../backend/tools'
 import { useVehicle } from '../backend/vehicle'
-import { type ParamTable, TABLES, type TableName, tableRows } from './paramTables'
+import { type ParamTable, TABLES, type TableName, portNames, tableRows } from './paramTables'
 
 const props = defineProps<{
   /** Which table. */
@@ -59,6 +60,15 @@ const vehicle = useVehicle()
 const table = computed<ParamTable>(() => TABLES[props.name])
 const rows = computed(() => tableRows(table.value, name => params.has(name)))
 const off = computed(() => vehicle.link.value.kind !== 'connected')
+
+/** What the board calls its serial ports, by number: the vehicle says so in a file. */
+const ports = shallowRef<Readonly<Record<number, string>>>({})
+const { ftp } = useTools()
+
+watch(() => props.name === 'serial' && !off.value, async wanted => {
+  const text = wanted ? await ftp.text('@SYS/uarts.txt') : null
+  ports.value = portNames(text ?? '')
+}, { immediate: true })
 
 /**
  * Why a write was rejected, in words.
@@ -148,6 +158,11 @@ function pulseOf(value: string): string {
   min-width: 5em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.port {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
 }
 
 .note {

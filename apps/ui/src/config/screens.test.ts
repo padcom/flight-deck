@@ -7,7 +7,7 @@ it('gives Flight Modes and both Frame Type pages a screen of their own, and othe
   expect(ids.map(id => pageById(id)?.screen)).toEqual(['ConfigFlightModes', 'ConfigFrameClassType', 'ConfigFrameType'])
   expect(ids.every(id => screenOf(id) !== undefined)).toBe(true)
   expect(screenOf('setup.frame-type-legacy')?.props).toEqual({ legacy: true })
-  expect(screenOf('setup.failsafe')).toBeUndefined()
+  expect(screenOf('setup.adsb')).toBeUndefined()
 })
 
 it('gives the Full Parameter List its screen, shown before the download', () => {

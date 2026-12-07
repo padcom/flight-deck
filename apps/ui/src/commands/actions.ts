@@ -164,6 +164,15 @@ function rarePairs(): Command<FlightContext>[] {
     acting('vehicle.compassFromHeading', args => ({ do: 'compassFromHeading', heading: Number(args.heading) }), {
       checks: [disarmed], args: { heading: { type: 'number', labelKey: 'cmd.act.heading', min: 0, max: 360, unit: '°' } },
     }),
+    acting('vehicle.bind', args => ({ do: 'bind', kind: Number(args.kind) }), {
+      checks: [disarmed], args: {
+        kind: {
+          type: 'enum', labelKey: 'cmd.act.receiver',
+          options: ['DSM2', 'DSMX', 'DSMX8']
+            .map((name, value) => ({ value: String(value), labelKey: `cmd.act.receivers.${name}` })),
+        },
+      },
+    }),
     acting('vehicle.jumpTag', args => ({ do: 'jumpTag', tag: Number(args.tag) }), {
       ask: 'armed', args: { tag: { type: 'number', labelKey: 'cmd.act.tag', integer: true, min: 1, max: 65_535 } },
     }),

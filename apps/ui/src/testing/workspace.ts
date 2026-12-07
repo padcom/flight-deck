@@ -92,7 +92,7 @@ type Tool
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** Their requests. */
-type ToolRequests = Extract<keyof Requests, `${Tool}.${string}`>
+type ToolRequests = Extract<keyof Requests, `${Tool}.${string}` | 'params.frames' | 'params.frame'>
 
 /** The requests that are noted and done. */
 const DONE_REQUESTS = [
@@ -168,6 +168,8 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'map.tile': () => ({ ok: false, code: 'UNAVAILABLE' }),
     'terrain.heights': () => [],
     'map.find': () => [],
+    'params.frames': () => [],
+    'params.frame': () => null,
     'map.layers': () => [],
     'map.picture': () => null,
     'log.spectrum': () => ({ ok: false, reasonKey: 'logs.reason.none' }),

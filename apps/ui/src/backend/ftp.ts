@@ -17,6 +17,8 @@ export interface FtpStore {
   busy: ShallowRef<boolean>
   /** Shows a directory. */
   open(path: string): Promise<ControlOutcome>
+  /** Reads a file by its path, whatever is shown: its text, or null when it can't be had. */
+  text(path: string): Promise<string | null>
   /** Reads the one chosen. */
   read(): Promise<FtpData>
   /** Writes a file into the directory. */
@@ -154,6 +156,11 @@ export function createFtpStore(client: ToolClient, offs: (() => void)[]): FtpSto
   return {
     ...state,
     open: directory => during(() => list(directory)),
+    text: async file => {
+      const result = await client.request('ftp.read', { path: file })
+
+      return result.ok ? new TextDecoder().decode(result.data) : null
+    },
     read: () => during(() => client.request('ftp.read', { path: here() })),
     write: (name, data) => changing(() => client.request('ftp.write', { path: at(name), data })),
     remove: () => changing(() => client.request('ftp.remove', { path: here(), directory: chosen.value!.directory })),

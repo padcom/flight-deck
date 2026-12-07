@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { TABLES, tableRows } from './paramTables'
+import { TABLES, portNames, tableRows } from './paramTables'
 
 it('has a row for each port the vehicle has, with the parameters it has', () => {
   const has = new Set(['SERIAL0_BAUD', 'SERIAL0_PROTOCOL', 'SERIAL2_BAUD', 'SERIAL2_PROTOCOL', 'SERIAL2_OPTIONS'])
@@ -19,4 +19,8 @@ it('finds the compasses\' parameters by their old names and their new ones', () 
 
 it('shows the servos\' pulses live', () => {
   expect(TABLES.servo.live(3)).toBe('servo3')
+})
+
+it('knows what a board calls its ports', () => {
+  expect(portNames('UARTV1\nSERIAL0 OTG1  TX*=1\nSERIAL3 USART1 TX = 2\n')).toEqual({ 0: 'OTG1', 3: 'USART1' })
 })

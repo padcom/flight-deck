@@ -596,7 +596,13 @@
       "homeThereBody": "The vehicle returns there (RTL), and its altitudes are counted from the ground there.",
       "origin": "Set the EKF origin here",
       "originTitle": "Set the EKF origin there?",
-      "originBody": "For a vehicle without a GPS: it takes that for the place its movement is counted from. It can be set once after a start."
+      "originBody": "For a vehicle without a GPS: it takes that for the place its movement is counted from. It can be set once after a start.",
+      "bind": "Bind a Spektrum receiver…",
+      "qnh": "Set the pressure at sea level (QNH)…",
+      "qnhTitle": "Set the pressure at sea level?",
+      "baroHeight": "Correct the barometer's height…",
+      "baroHeightTitle": "Correct the barometer's height?",
+      "baroBody": "The vehicle's height changes at once."
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -641,7 +647,9 @@
       "own": "Add a parameter to User Params, or take it out",
       "select": "Show a parameter",
       "batteryScale": "Calibrate the battery monitor",
-      "batteryScaleButton": "Calibrate"
+      "batteryScaleButton": "Calibrate",
+      "frame": "Take a ready-made frame's parameters…",
+      "frameArg": "Frame"
     },
     "cal": {
       "accel": {
@@ -784,7 +792,8 @@
       "testTitle": "Spin the motor?",
       "testBody": "The motor turns for a moment. Take the propellers off and keep clear.",
       "stop": "Stop the motor test",
-      "stopButton": "Stop"
+      "stopButton": "Stop",
+      "sequence": "One after the other"
     },
     "sik": {
       "load": "Read the telemetry radios' settings",
@@ -1024,7 +1033,15 @@
       "speeds": {
         "ground": "Over the ground",
         "air": "Through the air"
-      }
+      },
+      "receiver": "Receiver",
+      "receivers": {
+        "DSM2": "DSM2",
+        "DSMX": "DSMX",
+        "DSMX8": "DSMX, eight channels or more"
+      },
+      "qnh": "Pressure",
+      "metres": "Higher by"
     },
     "preflight": {
       "nameArg": "Check",
@@ -1227,6 +1244,11 @@
       "remove": "Take a layer off the map",
       "arg": "Layer",
       "picture": "Show a picture of the ground (GeoTIFF)"
+    },
+    "compass": {
+      "place": "Move a compass",
+      "idArg": "Compass",
+      "toArg": "Place"
     }
   },
   "params": {
@@ -1246,7 +1268,8 @@
     "reason": {
       "notShown": "Open the Full Parameter List first.",
       "noParams": "Download the parameters first.",
-      "noDefaults": "The vehicle did not give its default values."
+      "noDefaults": "The vehicle did not give its default values.",
+      "noFrame": "That file could not be had from ArduPilot."
     }
   },
   "setup": {
@@ -1397,7 +1420,17 @@
       "rebootNeeded": "Reboot the vehicle to use the new calibration.",
       "settings": "Compasses",
       "headingTitle": "From a known heading",
-      "headingHelp": "For a vehicle too large to turn round: point it at a heading you know, with a GPS fix, and say which."
+      "headingHelp": "For a vehicle too large to turn round: point it at a heading you know, with a GPS fix, and say which.",
+      "place": "{n}.",
+      "unplaced": "Not used",
+      "on": "{bus} {n}, address {address}",
+      "missing": "Not found",
+      "move": {
+        "up": "Up",
+        "down": "Down",
+        "out": "Take out",
+        "add": "Use"
+      }
     },
     "radio": {
       "noRc": "The vehicle reports no RC channels: switch the transmitter on, and check the receiver.",
@@ -1497,7 +1530,16 @@
       "parameter": "Parameter",
       "said": "The vehicle says",
       "measuredLabel": "Measured",
-      "cannot": "That cannot be worked out: the vehicle must say a value, and what is measured must be more than 0."
+      "cannot": "That cannot be worked out: the vehicle must say a value, and what is measured must be more than 0.",
+      "board": "Autopilot (the pins)"
+    },
+    "rebootNeeded": "Reboot the vehicle for this to take effect: {names}",
+    "failsafe": {
+      "mode": "Mode: {mode}",
+      "armed": "Armed",
+      "disarmed": "Disarmed",
+      "radio": "Radio (1 to 8)",
+      "outputs": "Outputs (1 to 8)"
     }
   },
   "cal": {
@@ -2067,7 +2109,15 @@
     "reason": {
       "armed": "Disarm the motors first.",
       "limits": "At most 20 % of the throttle, for at most 2 seconds.",
-      "busy": "Another motor is being tested: wait until it stops."
+      "busy": "Another motor is being tested: wait until it stops.",
+      "propellers": "Say above that the propellers are off first."
+    },
+    "layout": "The motors from above, front up: the letter in the test, the output, and the direction",
+    "nameOf": "Motor {letter}: output {motor}, {turn}",
+    "turn": {
+      "CW": "clockwise",
+      "CCW": "counter-clockwise",
+      "none": "either way"
     }
   },
   "sik": {

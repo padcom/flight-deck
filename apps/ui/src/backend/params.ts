@@ -83,9 +83,16 @@ export interface ParamStore {
   write(name: string): Promise<ParamSetOutcome | null>
   /** Writes every draft, one after the other. */
   writeAll(): Promise<void>
+  /** The parameter files of ready-made frames there are. */
+  frames(): Promise<string[]>
+  /** One of them, or null when it can't be had. */
+  frame(name: string): Promise<string | null>
   /** Stops following the backend. */
   dispose(): void
 }
+
+/** What switches others on: it is written first. */
+export const ENABLES = /_(?:ENABLE|EN|MONITOR)$/u
 
 /** No draft, no write. */
 const UNTOUCHED: Edit = { draft: null, basis: undefined, write: 'idle' }
@@ -340,6 +347,16 @@ async function writeEach(client: BackendClient, refs: Refs, names: readonly stri
 }
 
 /**
+ * Parameters in the order they are written: those that switch others on first.
+ *
+ * @param names the parameters
+ * @returns them in order
+ */
+function enablesFirst(names: readonly string[]): string[] {
+  return [...names].sort((a, b) => Number(ENABLES.test(b)) - Number(ENABLES.test(a)))
+}
+
+/**
  * Fills the refs with what the backend knows now, and reads the definitions when the list is there already.
  *
  * @param client the backend client
@@ -449,7 +466,9 @@ export function createParamStore(client: BackendClient, selected?: Readonly<Ref<
     discard: name => editOf(refs, name, () => UNTOUCHED),
     settle: (name, choice) => editOf(refs, name, old => settledEdit(old, choice, refs.values.value.get(name)?.value)),
     write,
-    writeAll: () => writeEach(client, refs, readers(refs).drafted()),
+    writeAll: () => writeEach(client, refs, enablesFirst(readers(refs).drafted())),
+    frames: () => client.request('params.frames'),
+    frame: name => client.request('params.frame', { name }),
     dispose: () => off.forEach(f => f()),
   }
 }

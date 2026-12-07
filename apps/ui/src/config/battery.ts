@@ -22,6 +22,33 @@ export const POWER_MODULES: Readonly<Record<string, BatteryScale>> = {
   'Holybro Power Module': { volts: 18.182, amps: 36.364 },
 }
 
+/** The pins a battery is measured on. */
+export interface BatteryPins {
+  /** Volts (BATTn_VOLT_PIN). */
+  volts: number
+  /** Amps (BATTn_CURR_PIN). */
+  amps: number
+}
+
+// The boards Mission Planner knows that ArduPilot still has.
+export const BOARDS: Readonly<Record<string, BatteryPins>> = {
+  'CubeOrange': { volts: 14, amps: 15 }, 'Cube or Pixhawk': { volts: 2, amps: 3 }, 'CUAV V5 or Pixhawk 4': { volts: 0, amps: 1 },
+  'Durandal or Zealot H743': { volts: 16, amps: 17 }, 'Pixhawk 6C or Pix32 v6': { volts: 8, amps: 4 },
+  'Zealot F427': { volts: 13, amps: 12 }, 'PX4': { volts: 100, amps: 101 }, 'VR Brain 5': { volts: 10, amps: 11 },
+}
+
+/**
+ * The names of the parameters of a battery's pins.
+ *
+ * @param battery the battery, from 1
+ * @returns the names
+ */
+export function pinNames(battery: number): Record<keyof BatteryPins, string> {
+  const prefix = battery === 1 ? 'BATT' : `BATT${battery}`
+
+  return { volts: `${prefix}_VOLT_PIN`, amps: `${prefix}_CURR_PIN` }
+}
+
 /**
  * The names of the parameters of a battery's scales.
  *

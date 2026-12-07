@@ -2,9 +2,11 @@
 // parameter list, which first settles what is typed in its value field). Through the parameter store,
 // which asks the backend; why a write was refused is said by its field.
 import { type ArgSpec, type Args, type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
+import { ENABLES } from '../backend/params'
+import { moved, PRIORITIES, priorityRows } from '../config/compassPriority'
 import { rescaled } from '../config/battery'
 import { initialTune } from '../config/initialTune'
-import { type FlightContext, allOf, linked, report } from './context'
+import { type Check, type FlightContext, allOf, linked, report } from './context'
 import { PARAMS_SCOPE } from './paramList'
 
 /** The group of the parameters' commands. */
@@ -118,6 +120,104 @@ function scaleCommand(): Command<FlightContext> {
 }
 
 /**
+ * Says that the vehicle has to be rebooted for what was written.
+ *
+ * @param ctx the context
+ * @param names what was written
+ */
+function tellReboot(ctx: FlightContext, names: readonly string[]): void {
+  const waiting = names.filter(name => ctx.params.meta(name)?.rebootRequired === true)
+  if (waiting.length > 0) {
+    const text = ctx.say('setup.rebootNeeded', { names: waiting.join(', ') })
+    ctx.toasts.push({ id: 'params.reboot', severity: 'warning', text })
+  }
+}
+
+/**
+ * Writes every draft; then says when the vehicle has to be rebooted for them, and asks for the parameters again when one that
+ * switches others on was written.
+ *
+ * @param ctx the context
+ */
+async function writeAll(ctx: FlightContext): Promise<void> {
+  const names = ctx.params.drafted()
+  const off = new Set(names.filter(name => ENABLES.test(name) && ctx.params.facts(name).vehicle === 0))
+  await ctx.params.writeAll()
+  const written = names.filter(name => ctx.params.facts(name).write === 'verified')
+  tellReboot(ctx, written)
+
+  if (written.some(name => off.has(name) && ctx.params.facts(name).vehicle !== 0)) {
+    await ctx.params.download()
+  }
+}
+
+/**
+ * The command that moves a compass in the order they are used in.
+ *
+ * @returns the command
+ */
+function compassCommand(): Command<FlightContext> {
+  return {
+    id: 'compass.place', labelKey: 'cmd.compass.place', groupKey: GROUP, listed: false,
+    args: {
+      id: { type: 'number', labelKey: 'cmd.compass.idArg', integer: true },
+      to: { type: 'number', labelKey: 'cmd.compass.toArg', integer: true, min: -1, max: 2 },
+    },
+    isEnabled: ctx => allOf(ctx, [linked, notDownloading]),
+    run: (ctx, args) => {
+      const { rows, placed } = priorityRows(name => ctx.params.facts(name).draft ?? ctx.params.facts(name).vehicle)
+      const ids = moved(rows.slice(0, placed).map(({ id }) => id), Number(args.id), Number(args.to))
+      PRIORITIES.forEach((name, i) => ctx.params.draft(name, ids[i]!))
+    },
+  }
+}
+
+/** The pressure on the ground. */
+const GROUND = 'BARO1_GND_PRESS'
+
+/** How much the pressure changes in a metre, near the ground (Pa), as Mission Planner has it. */
+const PASCALS = 11.1
+
+/**
+ * Has the barometer take another pressure for the ground's.
+ *
+ * @param ctx the context
+ * @param change the pressure (Pa), of the one there is
+ */
+async function setGround(ctx: FlightContext, change: (now: number) => number): Promise<void> {
+  const now = ctx.params.facts(GROUND).vehicle ?? 0
+  ctx.params.draft(GROUND, change(now))
+  await ctx.params.write(GROUND)
+  const rejection = ctx.params.rejection(GROUND)
+  if (rejection !== undefined) {
+    report(ctx, { ok: false, reasonKey: rejection.key, reasonParams: rejection.params })
+  }
+}
+
+/**
+ * The commands of the barometer that ask for a number.
+ *
+ * @returns the commands, to be registered as pairs
+ */
+export function baroPairs(): Command<FlightContext>[] {
+  const known: Check = ctx => (ctx.params.has(GROUND) ? ENABLED : disabled('params.reason.noParams'))
+  const base = (id: string) => ({
+    id, labelKey: `cmd.${id}`, groupKey: 'cmd.group.vehicle', dangerous: true,
+    confirmation: () => ({ titleKey: `cmd.${id}Title`, bodyKey: 'cmd.vehicle.baroBody' }),
+    isEnabled: (ctx: FlightContext) => allOf(ctx, [linked, known]),
+  })
+
+  return [{
+    ...base('vehicle.qnh'), args: { pressure: { type: 'number', labelKey: 'cmd.act.qnh', min: 850, max: 1090, unit: 'hPa' } },
+    run: (ctx, args) => setGround(ctx, () => Number(args.pressure) * 100),
+  }, {
+    ...base('vehicle.baroHeight'),
+    args: { metres: { type: 'number', labelKey: 'cmd.act.metres', min: -500, max: 500, unit: 'm' } },
+    run: (ctx, args) => setGround(ctx, now => now + Number(args.metres) * PASCALS),
+  }]
+}
+
+/**
  * The parameters' commands.
  *
  * @returns the commands
@@ -125,9 +225,7 @@ function scaleCommand(): Command<FlightContext> {
 export function paramCommands(): Command<FlightContext>[] {
   return [
     {
-      id: 'params.download',
-      labelKey: 'cmd.params.download',
-      buttonLabelKey: 'cmd.params.downloadButton',
+      id: 'params.download', labelKey: 'cmd.params.download', buttonLabelKey: 'cmd.params.downloadButton',
       groupKey: GROUP,
       icon: 'download',
       weight: 70,
@@ -147,10 +245,11 @@ export function paramCommands(): Command<FlightContext>[] {
         // What is typed in the parameter list's value field is a draft first, as leaving the field would make it.
         ctx.paramList.panes.value?.settle()
 
-        return ctx.params.writeAll()
+        return writeAll(ctx)
       },
     },
     tuneCommand(),
     scaleCommand(),
+    compassCommand(),
   ]
 }

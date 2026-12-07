@@ -43,6 +43,7 @@
         <CommandButton command="cal.radio.next" look="flight" icon-position="none" />
         <CommandButton command="cal.radio.save" icon-position="none" />
         <CommandButton command="cal.radio.cancel" icon-position="none" />
+        <CommandButton command="vehicle.bind.ask" icon-position="none" />
       </div>
     </div>
     <table v-if="reviewed" class="review" data-testid="radio-review">

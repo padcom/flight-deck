@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 32
+export const CONTRACT_VERSION = 33
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -920,6 +920,8 @@ export type VehicleAction
     | { do: 'trustCalibration', what: 'accel' | 'compass' }
     /** Puts every parameter back to the firmware's default, from the next reboot; refused while armed. */
     | { do: 'resetParams' }
+    /** Has a Spektrum receiver bind (0 DSM2, 1 DSMX, 2 DSMX of eight channels or more); refused while armed. */
+    | { do: 'bind', kind: number }
     /** Runs the checks before arming (what fails comes as messages). */
     | { do: 'prearm' }
     /** Arms whatever the checks say. */
@@ -1180,6 +1182,10 @@ export interface Requests {
   'remoteId.stop': { params: undefined, result: ControlOutcome }
   /** Declares an emergency in it, or takes that back. */
   'remoteId.emergency': { params: { on: boolean }, result: ControlOutcome }
+  /** The parameter files of ready-made frames ArduPilot has. */
+  'params.frames': { params: undefined, result: string[] }
+  /** One of them, or null when it can't be had. */
+  'params.frame': { params: { name: string }, result: string | null }
   /** A tile of a map, by its address: of the cache when it is there, and then only of it when offline. */
   'map.tile': { params: { url: string, offline: boolean }, result: TileResult }
   /** Looks up where a place is by its name. */

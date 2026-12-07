@@ -1,5 +1,5 @@
 // The motor test's commands.
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { connectTo, heard, testContext, testRegistry } from './testing'
 
 const SPIN = { motor: 1, throttle: 5, seconds: 1 }
@@ -32,4 +32,22 @@ it('stops', async () => {
   connectTo(ctx, heard(true))
   await testRegistry(ctx).registry.invoke('motor.stop')
   expect(ctx.calls).toEqual([{ name: 'stopMotor' }])
+})
+
+it('spins one motor after the other, until it is stopped', async () => {
+  vi.useFakeTimers()
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  connectTo(ctx, heard(false))
+  const all = { count: 4, throttle: 5, seconds: 1 }
+  expect(await registry.invoke('motor.sequence', all)).toMatchObject({ status: 'disabled' })
+  ctx.propsOff.value = true
+  const running = registry.invoke('motor.sequence', all)
+  await vi.advanceTimersByTimeAsync(2300)
+  expect(ctx.calls.map(({ param }) => param)).toEqual([SPIN, { ...SPIN, motor: 2 }])
+  await registry.invoke('motor.stop')
+  await vi.advanceTimersByTimeAsync(10_000)
+  await running
+  expect(ctx.calls.map(({ name }) => name)).toEqual(['testMotor', 'testMotor', 'stopMotor'])
+  vi.useRealTimers()
 })

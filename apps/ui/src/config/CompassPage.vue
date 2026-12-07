@@ -60,6 +60,7 @@
       <div class="actions">
         <CommandButton command="params.write" icon-position="left" />
       </div>
+      <CompassPriority v-if="!legacy" />
       <ParamTable name="compass" />
     </div>
   </section>
@@ -78,6 +79,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCalibration } from '../backend/calibration'
 import { useParams } from '../backend/params'
+import CompassPriority from './CompassPriority.vue'
 import ParamTable from './ParamTable.vue'
 import { type ReportRow, compassProgress, reportRow } from './compassCal'
 

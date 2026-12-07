@@ -4,8 +4,15 @@
       <h3 class="label">{{ t('setup.battery.title') }}</h3>
       <p class="note">{{ t('setup.battery.help') }}</p>
       <label class="field">
+        <span>{{ t('setup.battery.board') }}</span>
+        <Select
+          model-value="" :options="boards" data-testid="battery-board"
+          @update:model-value="name => take(BOARDS[name], pinNames(battery))"
+        />
+      </label>
+      <label class="field">
         <span>{{ t('setup.battery.module') }}</span>
-        <Select model-value="" :options="modules" @update:model-value="name => take(POWER_MODULES[name])" />
+        <Select model-value="" :options="modules" @update:model-value="name => take(POWER_MODULES[name], names)" />
       </label>
       <div v-for="kind in KINDS" :key="kind" class="field">
         <span>{{ t(`setup.battery.${kind}`, { value: said[kind] === null ? '—' : formatNumber(said[kind], 2) }) }}</span>
@@ -32,7 +39,7 @@ import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
 import ConfigPage from './ConfigPage.vue'
-import { type BatteryScale, POWER_MODULES, scaleNames } from './battery'
+import { BOARDS, type BatteryScale, POWER_MODULES, pinNames, scaleNames } from './battery'
 import { groupPage } from './groups'
 
 const props = defineProps<{
@@ -56,6 +63,10 @@ const modules = computed(() => [
   { value: '', label: t('setup.battery.choose') }, ...Object.keys(POWER_MODULES).map(value => ({ value, label: value })),
 ])
 
+const boards = computed(() => [
+  { value: '', label: t('setup.battery.choose') }, ...Object.keys(BOARDS).map(value => ({ value, label: value })),
+])
+
 /** What the vehicle says of the battery. */
 const own = computed(() => {
   const { battery, values } = state.value
@@ -69,13 +80,13 @@ const said = computed(() => {
 })
 
 /**
- * Takes a power module's scales.
+ * Takes a power module's scales, or a board's pins.
  *
- * @param scale the scales (none: none chosen)
+ * @param scale them (none: none chosen)
+ * @param into the parameters they are
  */
-function take(scale: BatteryScale | undefined): void {
-  KINDS.filter(kind => scale !== undefined && params.has(names.value[kind]))
-    .forEach(kind => params.draft(names.value[kind], scale![kind]))
+function take(scale: BatteryScale | undefined, into: Record<keyof BatteryScale, string>): void {
+  KINDS.filter(kind => scale !== undefined && params.has(into[kind])).forEach(kind => params.draft(into[kind], scale![kind]))
 }
 </script>
 

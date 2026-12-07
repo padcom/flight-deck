@@ -35,6 +35,7 @@ import { Sitl } from './sitl'
 import { Shots } from './shots'
 import { Traffic } from './traffic'
 import { Terrain } from './terrain'
+import { FrameFiles } from './frameFiles'
 import { groundPicture } from './groundPicture'
 import { MapServices } from './mapServices'
 import { TerrainAnswers } from './terrainAnswers'
@@ -540,7 +541,7 @@ function vehicleHandlers(
   source: MetadataSource,
   ports?: () => Promise<SerialPortInfo[]>,
 ): Omit<VehicleHandlers,
-keyof CalibrationHandlers | 'link.connect' | 'link.settings' | 'link.find'
+keyof CalibrationHandlers | 'params.frames' | 'params.frame' | 'link.connect' | 'link.settings' | 'link.find'
 | `mission.${string}` | `firmware.${string}` | 'params.download' | ToolRequests> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
@@ -608,7 +609,9 @@ function compassMotOf(link: VehicleLink, events: { server: Server<Requests, Even
 }
 
 /** The handlers of the maps. */
-type MapHandlers = Pick<VehicleHandlers, `map.${string}` & keyof VehicleHandlers | 'terrain.heights'>
+type MapHandlers = Pick<
+  VehicleHandlers, 'params.frames' | 'params.frame' | `map.${string}` & keyof VehicleHandlers | 'terrain.heights'
+>
 
 /**
  * The handlers of the maps: their tiles, and the ground's heights.
@@ -621,10 +624,13 @@ type MapHandlers = Pick<VehicleHandlers, `map.${string}` & keyof VehicleHandlers
 function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string): { handlers: MapHandlers, terrain: Terrain } {
   const options = { cacheDir: parts.cacheDir ?? null, userAgent, fetch: parts.fetch }
   const [tiles, terrain] = [new Tiles(options), new Terrain(options)]
+  const frames = new FrameFiles(userAgent, parts.fetch)
   const services = new MapServices({ userAgent, fetch: parts.fetch })
   new TerrainAnswers(link, terrain).follow()
 
   const handlers: MapHandlers = {
+    'params.frames': () => frames.list(),
+    'params.frame': ({ name }) => frames.read(name),
     'map.find': ({ name }) => services.find(name),
     'map.picture': ({ data }) => groundPicture(data),
     'map.layers': ({ url }) => services.layers(url),

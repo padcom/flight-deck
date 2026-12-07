@@ -96,6 +96,11 @@ function testFiles(
   }
 }
 
+/** The files of frames. */
+const FRAMES: Pick<ParamStore, 'frames' | 'frame'> = {
+  frames: () => Promise.resolve(['Frame.param']), frame: name => Promise.resolve(name === 'Frame.param' ? 'X,1' : null),
+}
+
 /**
  * A parameter store whose requests are noted: nothing known, the drafts the test lists.
  *
@@ -131,6 +136,7 @@ function testParams(calls: TestContext['calls'], drafts: string[]): ParamStore {
     settle: note('settle'),
     write: () => Promise.resolve(null),
     writeAll: () => Promise.resolve(note('writeAll')()),
+    ...FRAMES,
     dispose: () => undefined,
   }
 }

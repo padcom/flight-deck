@@ -6,10 +6,11 @@ import { type Availability, type Command, ENABLED, disabled } from '@flight-deck
 import {
   EXTENSIONS, PARAM_FILE_FORMATS, type ParamFileFormat, formatParamFile, listParams, saveSnapshot,
 } from '@flight-deck/param-metadata'
+import type { ArgChoices } from '@flight-deck/ui-commands'
 import { listEntries } from '../backend/params'
 import { FULL_LIST_PAGE, type Review } from '../config/paramList'
 import { vehicleInfoOf } from '../config/vehicleInfo'
-import { type FlightContext, allOf, linked } from './context'
+import { type FlightContext, allOf, linked, report } from './context'
 
 /** The group of the parameters' commands. */
 const GROUP = 'cmd.group.params'
@@ -97,6 +98,36 @@ async function openFile(ctx: FlightContext, as: 'load' | 'compare'): Promise<Rev
   }
 
   return review(ctx, as === 'load' ? { kind: 'load', text } : { kind: 'compare', other: { kind: 'file', text } })
+}
+
+/** What the dialog of the frames' files offers. */
+export const FRAME_CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoices>>> = {
+  'params.frame': async ctx => {
+    const names = await ctx.params.frames()
+
+    return { file: names.map(value => ({ value, label: value.replace(/\.param$/u, '') })) }
+  },
+}
+
+/**
+ * The command that takes a ready-made frame's parameters, to be reviewed as a file's.
+ *
+ * @returns the command, to be registered as a pair
+ */
+export function framePair(): Command<FlightContext> {
+  return {
+    id: 'params.frame', labelKey: 'cmd.params.frame', groupKey: GROUP, weight: 30,
+    args: { file: { type: 'string', labelKey: 'cmd.params.frameArg' } },
+    isEnabled: ctx => allOf(ctx, [linked, haveParams]),
+    run: async (ctx, args) => {
+      const text = await ctx.params.frame(String(args.file))
+      if (text === null) {
+        report(ctx, { ok: false, reasonKey: 'params.reason.noFrame' })
+      } else {
+        await review(ctx, { kind: 'load', text })
+      }
+    },
+  }
 }
 
 /**

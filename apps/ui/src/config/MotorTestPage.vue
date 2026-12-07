@@ -14,12 +14,18 @@
         :key="motor"
         command="motor.test"
         :args="{ motor, throttle: Number(spin.throttle), seconds: Number(spin.seconds) }"
-        :label="t('motors.name', { letter: letterOf(motor) })"
+        :label="nameOf(motor)"
         :data-motor="motor"
+        icon-position="none"
+      />
+      <CommandButton
+        command="motor.sequence"
+        :args="{ count: motors.length, throttle: Number(spin.throttle), seconds: Number(spin.seconds) }"
         icon-position="none"
       />
       <CommandButton command="motor.stop" look="primary" icon-position="none" />
     </div>
+    <MotorLayout v-if="layout.length > 0" :motors="layout" />
     <ConfigPage v-if="page.items.length > 0" class="spin" :page="page" :title="t('motors.spin')" />
   </section>
 </template>
@@ -34,8 +40,9 @@ import { computed, onBeforeUnmount, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import ConfigPage from './ConfigPage.vue'
+import MotorLayout from './MotorLayout.vue'
 import type { PageDescriptor } from './descriptor'
-import { usePropsOff, letterOf, motorCount } from './motors'
+import { usePropsOff, layoutOf, letterOf, motorCount } from './motors'
 
 defineProps<{
   /** Its title. */
@@ -49,7 +56,24 @@ const params = useParams()
 const propsOff = usePropsOff()
 const spin = reactive<Record<typeof FIELDS[number], number | null>>({ throttle: 5, seconds: 1 })
 const frame = computed(() => ['FRAME_CLASS', 'Q_FRAME_CLASS'].map(name => params.facts(name).vehicle).find(v => v !== undefined))
-const motors = computed(() => Array.from({ length: motorCount(frame.value) }, (_, i) => i + 1))
+const type = computed(() => ['FRAME_TYPE', 'Q_FRAME_TYPE'].map(name => params.facts(name).vehicle).find(v => v !== undefined))
+const layout = computed(() => layoutOf(frame.value, type.value))
+const motors = computed(() => Array.from({ length: layout.value.length || motorCount(frame.value) }, (_, i) => i + 1))
+/**
+ * The name of a motor: its letter, its output, and which way it turns.
+ *
+ * @param order its place in the test's order
+ * @returns the words
+ */
+function nameOf(order: number): string {
+  const laid = layout.value.find(one => one.order === order)
+  const letter = letterOf(order)
+
+  return laid === undefined
+    ? t('motors.name', { letter })
+    : t('motors.nameOf', { letter, motor: laid.motor, turn: t(`motors.turn.${laid.turn === '?' ? 'none' : laid.turn}`) })
+}
+
 const page = computed<PageDescriptor>(() => ({
   screen: 'ConfigMotorTest', actions: [],
   items: ['MOT_SPIN_ARM', 'MOT_SPIN_MIN', 'Q_M_SPIN_ARM', 'Q_M_SPIN_MIN'].filter(name => params.has(name))

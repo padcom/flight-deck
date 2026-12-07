@@ -54,6 +54,8 @@ const COMMANDS: By<[], [command: number, params: number[]]> = {
   compassFromHeading: ({ heading }) => [MavCmd.FIXED_MAG_CAL_YAW, [heading]],
   // (76: ArduPilot's word for it)
   trustCalibration: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'accel' ? [0, 0, 0, 0, 76] : [0, 76]],
+  // (0: Spektrum)
+  bind: ({ kind }) => [MavCmd.START_RX_PAIR, [0, kind]],
   resetParams: () => [MavCmd.PREFLIGHT_STORAGE, [2]],
   calibrate: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'gyro' ? [1] : [0, 0, 1]],
 }
@@ -82,7 +84,7 @@ const MESSAGES: By<[number], MavLinkData> = {
 
 /** What is refused while armed. */
 const GROUNDED: ReadonlySet<VehicleAction['do']> = new Set([
-  'calibrate', 'formatCard', 'compassFromHeading', 'trustCalibration', 'resetParams',
+  'calibrate', 'formatCard', 'compassFromHeading', 'trustCalibration', 'resetParams', 'bind',
 ])
 
 /**

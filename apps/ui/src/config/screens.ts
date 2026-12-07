@@ -11,6 +11,7 @@ import CompassMotPage from './CompassMotPage.vue'
 import CompassPage from './CompassPage.vue'
 import CubeIdPage from './CubeIdPage.vue'
 import EspPage from './EspPage.vue'
+import FailsafePage from './FailsafePage.vue'
 import FirmwarePage from './FirmwarePage.vue'
 import FlowPage from './FlowPage.vue'
 import FlightModesPage from './FlightModesPage.vue'
@@ -51,6 +52,7 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.accel-calibration': { component: AccelCalibrationPage, always: true },
   'setup.compass': { component: CompassPage, always: true },
   'setup.compass-legacy': { component: CompassPage, props: { legacy: true }, always: true },
+  'setup.failsafe': { component: FailsafePage },
   'setup.radio-calibration': { component: RadioCalibrationPage },
   'setup.servo-output': { component: ParamTablePage, props: { table: 'servo' } },
   'setup.serial-ports': { component: ParamTablePage, props: { table: 'serial' } },
