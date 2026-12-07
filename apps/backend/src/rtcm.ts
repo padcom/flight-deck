@@ -43,6 +43,22 @@ export function rtcmKind(frame: Uint8Array): number {
   return (frame[3]! << 4) | (frame[4]! >> 4)
 }
 
+/** The bit at which a message about satellites (MSM) says which. */
+const MASK_AT = HEAD * 8 + 73
+
+/**
+ * How many satellites a message is about.
+ *
+ * @param frame the message, whole
+ * @returns how many, or undefined for a message of another kind
+ */
+export function satellitesOf(frame: Uint8Array): number | undefined {
+  const msm = /^1(?:0[7-9]|1[0-3])[1-7]$/u.test(String(rtcmKind(frame)))
+  const bits = Array.from({ length: 64 }, (_, i) => (frame[(MASK_AT + i) >> 3]! >> (7 - ((MASK_AT + i) & 7))) & 1)
+
+  return msm && frame.length > HEAD + 25 ? bits.reduce((sum, bit) => sum + bit, 0) : undefined
+}
+
 /**
  * Whether a frame's CRC is right.
  *

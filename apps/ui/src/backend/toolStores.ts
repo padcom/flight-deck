@@ -1,6 +1,7 @@
 // The stores of Setup's smaller tools: the RTK corrections, the compass/motor calibration, the terminal and the Bluetooth module.
 import type {
-  BluetoothSetup, CompassMotState, ControlOutcome, EspResult, EspSettings, RtkBase, RtkSource, RtkState, TerminalState, ToolPort,
+  BluetoothSetup, CompassMotState, ControlOutcome, EspResult, EspSettings, RtkBase, RtkReceiver, RtkSource, RtkState,
+  TerminalState, ToolPort,
   TrackerSetup, TrackerState,
 } from '@flight-deck/contract'
 import { type Ref, type ShallowRef, shallowRef } from 'vue'
@@ -18,6 +19,10 @@ export interface RtkForm {
   serial: ToolPort
   /** What the GPS on it is set up as. */
   base: 'none' | 'survey' | 'fixed'
+  /** Whose GPS it is. */
+  receiver: RtkReceiver
+  /** Whether a u-blox is given the port's speed. */
+  setSpeed: boolean
   /** How long it finds out where it is at least (s), and to how many metres. */
   seconds: number
   /**
@@ -154,7 +159,7 @@ export function rtkSource(form: RtkForm): RtkSource | null {
     return null
   }
 
-  return { kind: 'serial', ...form.serial, ...base }
+  return { kind: 'serial', ...form.serial, ...base, receiver: form.receiver, setSpeed: form.setSpeed }
 }
 
 /**
@@ -166,11 +171,12 @@ export function rtkSource(form: RtkForm): RtkSource | null {
  */
 export function createRtkStore(client: ToolClient, offs: (() => void)[]): RtkStore {
   const form = shallowRef<RtkForm>({
-    kind: 'serial', serial: { path: '', baud: 115_200 }, base: 'none', seconds: 60, accuracy: 2, lat: 0, lon: 0, alt: 0,
+    kind: 'serial', serial: { path: '', baud: 115_200 }, base: 'none', receiver: 'ublox', setSpeed: false,
+    seconds: 60, accuracy: 2, lat: 0, lon: 0, alt: 0,
     host: '', port: 2101, mount: '', user: '', password: '',
     sendPosition: false,
   })
-  const state = shallowRef<RtkState>({ phase: 'off', bytes: 0, dropped: 0, messages: {} })
+  const state = shallowRef<RtkState>({ phase: 'off', bytes: 0, dropped: 0, messages: {}, heard: {}, satellites: {} })
   offs.push(client.on('rtk.state', now => {
     state.value = now
   }))

@@ -120,6 +120,16 @@ function ports(baud: number): Uint8Array[] {
 }
 
 /**
+ * What gives a GPS another speed: it is first woken by two letters that help it find the speed.
+ *
+ * @param baud the speed
+ * @returns the bytes
+ */
+export function speedSetup(baud: number): Uint8Array {
+  return Uint8Array.of(0x55, 0x55, ...ports(baud)[1]!)
+}
+
+/**
  * The messages that make a GPS a base.
  *
  * @param base what it is to be

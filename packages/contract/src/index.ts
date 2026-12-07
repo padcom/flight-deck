@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 34
+export const CONTRACT_VERSION = 35
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -173,12 +173,16 @@ export type RtkBase
   = | { kind: 'survey', seconds: number, accuracy: number }
     | { kind: 'fixed', lat: number, lon: number, alt: number }
 
+/** Whose GPS receiver a base is. */
+export type RtkReceiver = 'ublox' | 'septentrio' | 'unicore'
+
 /**
- * Where RTK corrections come from. `base`: what the GPS is set up as first.
+ * Where RTK corrections come from. `base`: what the GPS is set up as first, `receiver`: whose it is (default: u-blox's), and
+ * `setSpeed`: whether a u-blox is given the port's speed, whichever it has.
  * `sendPosition`: the caster is told where the vehicle is (some need it).
  */
 export type RtkSource
-  = | ({ kind: 'serial', base?: RtkBase } & ToolPort)
+  = | ({ kind: 'serial', base?: RtkBase, receiver?: RtkReceiver, setSpeed?: boolean } & ToolPort)
     | { kind: 'tcp', host: string, port: number }
     | { kind: 'ntrip', host: string, port: number, mount: string, user: string, password: string, sendPosition: boolean }
 
@@ -192,6 +196,10 @@ export interface RtkState {
   dropped: number
   /** How many messages came, by RTCM kind. */
   messages: Record<string, number>
+  /** When each last came (ms since 1970), by RTCM kind. */
+  heard: Record<string, number>
+  /** How many satellites the last of each was about, where it says so. */
+  satellites: Record<string, number>
   /** Where the base says it is (the height in metres above the ellipsoid). */
   base?: { lat: number, lon: number, alt: number } | undefined
   /** How a u-blox base finds out where it is: for how long (s), to how many metres, whether it is done, and still at it. */

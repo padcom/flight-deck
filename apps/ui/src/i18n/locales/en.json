@@ -2199,7 +2199,7 @@
     }
   },
   "rtk": {
-    "help": "Sends the corrections (RTCM 3) of a GPS base station on to the vehicle, so that its RTK receiver knows where it is to the centimetre. Flight Deck can set up a u-blox M8P or F9P as the base; any other has to send RTCM already.",
+    "help": "Sends the corrections (RTCM 3) of a GPS base station on to the vehicle, so that its RTK receiver knows where it is to the centimetre. Flight Deck can set up a u-blox M8P or F9P, a Septentrio or a Unicore as the base; any other has to send RTCM already.",
     "source": "Source",
     "kind": {
       "serial": "Base station on a serial port",
@@ -2238,21 +2238,38 @@
     "base": "Base station",
     "bases": {
       "none": "Is set up already",
-      "survey": "u-blox: find out where it is (survey-in)",
-      "fixed": "u-blox: at a place already known"
+      "survey": "Finds out where it is (survey-in)",
+      "fixed": "At a place already known"
     },
     "seconds": "For at least (s)",
     "accuracy": "Until known to (m)",
     "lat": "Latitude",
     "lon": "Longitude",
     "alt": "Height above the ellipsoid (m)",
-    "baseNote": "The base must not move. It is set up each time, and nothing is saved in it. Use the speed the GPS already has: it is not changed.",
+    "baseNote": "The base must not move. It is set up each time, and nothing is saved in it.",
     "surveying": "The base is finding out where it is: {seconds} s so far, known to {accuracy} m. The corrections are no use until it is done.",
     "surveyed": "The base knows where it is, to {accuracy} m (after {seconds} s).",
     "place": "The base is at {lat}, {lon}, {alt} m above the ellipsoid.",
     "savedPlace": "{lat}, {lon}, {alt} m",
     "baseName": "Save this place as",
-    "saved": "Saved bases"
+    "saved": "Saved bases",
+    "receiver": "Receiver",
+    "receivers": {
+      "ublox": "u-blox M8P or F9P",
+      "septentrio": "Septentrio",
+      "unicore": "Unicore UM980 or UM982"
+    },
+    "setSpeed": "Give the GPS the speed chosen above first, whichever it has",
+    "heard": {
+      "place": "Its place",
+      "gps": "GPS",
+      "glonass": "GLONASS",
+      "galileo": "Galileo",
+      "beidou": "BeiDou"
+    },
+    "heardNow": "heard",
+    "heardNot": "not heard",
+    "satellites": "({n} satellites)"
   },
   "compassmot": {
     "warning": "Dangerous: the motors run with the propellers on. The throttle stick drives them directly and the radio failsafe is off until you press Stop.",

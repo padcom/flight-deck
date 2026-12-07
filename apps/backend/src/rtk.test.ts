@@ -7,7 +7,8 @@ import { ggaOf, ntripAnswer, ntripRequest } from './ntrip'
 import { ToolPorts } from './ports'
 import { Rtk } from './rtk'
 import { ubx } from './ubx'
-import { RtcmSplitter, crc24q, rtcmKind, rtcmParts } from './rtcm'
+import { RtcmSplitter, crc24q, rtcmKind, rtcmParts, satellitesOf } from './rtcm'
+import { septentrioSetup, unicoreSetup } from './textBases'
 
 /**
  * A message.
@@ -141,4 +142,31 @@ it('makes a u-blox GPS a base, shows how that goes, and gives up on one that can
   await vi.waitFor(() => expect(rtk.state().survey).toMatchObject({ seconds: 12, valid: false }))
   await ends[0]!.write(ubx([0x05, 0x00], [0x06, 0x71]))
   await vi.waitFor(() => expect(rtk.state()).toMatchObject({ phase: 'failed', reasonKey: 'rtk.reason.noBase' }))
+})
+
+it('counts the satellites of a message about them', () => {
+  // All bits of the mask but the first and the last byte of it are those of the counting bytes.
+  const about = frame(1077, 60)
+  about.fill(0, 12, 21)
+  about[14] = 0b1010_0000
+  expect([satellitesOf(about), satellitesOf(frame(1005))]).toEqual([2, undefined])
+})
+
+it('makes other receivers bases', () => {
+  const fixed = { kind: 'fixed', lat: 52.5, lon: 21, alt: 100 } as const
+  expect(septentrioSetup(fixed).slice(0, 2)).toEqual([
+    'setStaticPosGeodetic,Geodetic1,52.500000000,21.000000000,100.0000,WGS84', 'setPVTMode,Static,All,Geodetic1',
+  ])
+  expect(septentrioSetup({ kind: 'survey', seconds: 60, accuracy: 2 })[0]).toBe('setPVTMode,Static,All,Auto')
+  expect(unicoreSetup({ kind: 'survey', seconds: 60, accuracy: 2 })[0]).toBe('mode base time 60 2 2.5')
+  expect(unicoreSetup(fixed).slice(0, 2)).toEqual(['mode base 52.500000000 21.000000000 100.0000', 'rtcm1006 1'])
+})
+
+it('gives a u-blox the speed of the port, whichever it has', async () => {
+  const { rtk, ends } = rig()
+  const base = { kind: 'survey', seconds: 60, accuracy: 2 } as const
+  rtk.start({ kind: 'serial', path: 'A', baud: 115_200, base, setSpeed: true })
+  await vi.waitFor(() => expect(ends).toHaveLength(6), { timeout: 3000 })
+  expect([...(await ends[0]!.read())!.subarray(0, 4)]).toEqual([0x55, 0x55, 0xB5, 0x62])
+  rtk.stop()
 })

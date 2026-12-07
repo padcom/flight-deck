@@ -7,6 +7,21 @@
         @update:model-value="base => edit({ base: base as RtkForm['base'] })"
       />
     </label>
+    <template v-if="form.base !== 'none'">
+      <label class="field">
+        <span>{{ t('rtk.receiver') }}</span>
+        <Select
+          :model-value="form.receiver" :options="receivers" :disabled="running" data-testid="rtk-receiver"
+          @update:model-value="receiver => edit({ receiver: receiver as RtkForm['receiver'] })"
+        />
+      </label>
+      <Checkbox
+        v-if="form.receiver === 'ublox'" :model-value="form.setSpeed" :disabled="running"
+        @update:model-value="setSpeed => edit({ setSpeed })"
+      >
+        {{ t('rtk.setSpeed') }}
+      </Checkbox>
+    </template>
     <label v-for="name in fields" :key="name" class="field">
       <span>{{ t(`rtk.${name}`) }}</span>
       <NumberInput
@@ -40,7 +55,7 @@
 
 <script setup lang="ts">
 // The base of RTK: what a u-blox GPS is set up as, how it gets on, and the places saved.
-import { NumberInput, Select, TextInput } from '@flight-deck/design'
+import { Checkbox, NumberInput, Select, TextInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -58,6 +73,7 @@ const FIELDS = { none: [], survey: ['seconds', 'accuracy'], fixed: ['lat', 'lon'
 const { t } = useI18n()
 const { form, state, bases, baseName } = useTools().rtk
 const kinds = (['none', 'survey', 'fixed'] as const).map(value => ({ value, label: t(`rtk.bases.${value}`) }))
+const receivers = (['ublox', 'septentrio', 'unicore'] as const).map(value => ({ value, label: t(`rtk.receivers.${value}`) }))
 const fields = computed(() => FIELDS[form.value.base])
 const survey = computed(() => {
   const now = state.value.survey ?? { seconds: 0, accuracy: 0, valid: false }

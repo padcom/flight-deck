@@ -58,7 +58,7 @@ Maps:
 ## Setup and Config
 
 - **Parameters:** (L) commit, editing a file without a vehicle
-- **RTK:** u-blox bases are there, but were never tried with one; (M) changing a u-blox's speed, Septentrio and Unicore bases, base status; (L) UDP, recording, message choice
+- **RTK:** u-blox, Septentrio and Unicore bases are there, but were never tried with one; (L) UDP, recording, message choice
 - **DroneCAN:** a node's firmware is replaced from a file, but that was never tried with a node; (M) finding the firmware online, inspector, SLCAN adapters, nodes' messages; (L) node parameter files, passthrough,
   statistics, node ids
 - (M) **Firmware:** bootloader update, DFU; (L) AP_Periph and other files

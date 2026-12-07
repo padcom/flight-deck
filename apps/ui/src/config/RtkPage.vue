@@ -43,6 +43,12 @@
     <p v-if="state.bytes > 0" class="note" data-testid="rtk-counts">
       {{ t('rtk.counts', { bytes: state.bytes, messages: messages }) }}
     </p>
+    <ul v-if="running" class="heard" data-testid="rtk-heard">
+      <li v-for="one in heard" :key="one.id" :data-heard="one.id" :class="{ now: one.now }">
+        {{ t(`rtk.heard.${one.id}`) }}: {{ t(one.now ? 'rtk.heardNow' : 'rtk.heardNot') }}
+        <template v-if="one.now && one.satellites > 0">{{ t('rtk.satellites', { n: one.satellites }) }}</template>
+      </li>
+    </ul>
     <p v-if="running && !connected" class="note">{{ t('rtk.noVehicle') }}</p>
   </ToolPage>
 </template>
@@ -51,11 +57,14 @@
 // Mission Planner's RTK/GPS Inject: a base station's corrections, sent on to the vehicle's GPS.
 import { Checkbox, NumberInput, Select, TextInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
+import { useTimestamp } from '@vueuse/core'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RtkForm } from '../backend/toolStores'
 import { useTools } from '../backend/tools'
 import { useVehicle } from '../backend/vehicle'
+import { everySecond } from '../flight/clock'
+import { baseStatus } from './rtkStatus'
 import PortFields from './PortFields.vue'
 import RtkBase from './RtkBase.vue'
 import ToolPage from './ToolPage.vue'
@@ -76,6 +85,8 @@ const names = computed<('host' | 'mount' | 'user' | 'password')[]>(() => (
   form.value.kind === 'tcp' ? ['host'] : ['host', 'mount', 'user', 'password']
 ))
 const messages = computed(() => Object.entries(state.value.messages).map(([kind, count]) => `${kind} × ${count}`).join(', '))
+const now = useTimestamp({ scheduler: everySecond })
+const heard = computed(() => baseStatus(state.value, now.value))
 const status = computed(() => {
   const { phase, reasonKey, reasonParams } = state.value
   const why = reasonKey === undefined ? '' : t(reasonKey, reasonParams ?? {})
@@ -92,3 +103,19 @@ function edit(change: Partial<RtkForm>): void {
   form.value = { ...form.value, ...change }
 }
 </script>
+
+<style lang="postcss" scoped>
+.heard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  margin: 0;
+  color: var(--color-danger);
+  list-style: none;
+}
+
+.heard .now {
+  color: var(--color-success);
+}
+</style>

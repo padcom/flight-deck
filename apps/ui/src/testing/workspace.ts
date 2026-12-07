@@ -159,7 +159,7 @@ type Done = Record<typeof DONE_REQUESTS[number], () => { ok: true }>
 function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers<Requests>, ToolRequests> {
   return {
     ...Object.fromEntries(DONE_REQUESTS.map(method => [method, ok(method)])) as Done,
-    'rtk.state': () => ({ phase: 'off', bytes: 0, dropped: 0, messages: {} }),
+    'rtk.state': () => ({ phase: 'off', bytes: 0, dropped: 0, messages: {}, heard: {}, satellites: {} }),
     'terminal.state': () => ({ path: null }),
     'esp.load': () => ({ ok: false, reasonKey: 'esp.reason.none' }),
     'log.open': () => ({ ok: false, reasonKey: 'logs.reason.none' }),

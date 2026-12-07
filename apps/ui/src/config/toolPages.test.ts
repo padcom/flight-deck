@@ -26,7 +26,7 @@ it('shows the RTK corrections that come', async () => {
   const { wrapper, server } = await on('rtk-gps-inject')
   await pick(wrapper, '[data-testid="rtk-kind"]', /NTRIP/u)
   expect(wrapper.find('[data-rtk="password"]').attributes('type')).toBe('password')
-  server.emit('rtk.state', { phase: 'on', bytes: 250, dropped: 0, messages: { 1005: 2 } })
+  server.emit('rtk.state', { phase: 'on', bytes: 250, dropped: 0, messages: { 1005: 2 }, heard: {}, satellites: {} })
   await flushPromises()
   expect(wrapper.find('[data-testid="rtk-counts"]').text()).toContain('1005 × 2')
   expect(wrapper.find('[data-page]').text()).toContain('No vehicle is connected')

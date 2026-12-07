@@ -1,13 +1,14 @@
 // RTK corrections for the vehicle's GPS (Mission Planner's RTK/GPS Inject): a base station's RTCM 3 messages, from a serial port,
 // a TCP connection or an NTRIP caster, sent on to the vehicle. A source that ends is opened again until the user stops it; one
 // that says no (a wrong password) is not. A u-blox GPS on a serial port is made a base first, when the user wants that.
-import type { ControlOutcome, RtkSource, RtkState, VehicleState } from '@flight-deck/contract'
+import type { ControlOutcome, RtkBase, RtkReceiver, RtkSource, RtkState, VehicleState } from '@flight-deck/contract'
 import { type ByteStream, type GpsRtcmData, chunks, delay } from '@flight-deck/mavlink'
 import { type NtripSource, ggaOf, ntripAnswer, ntripRequest } from './ntrip'
 import { DONE, refusal } from './outcomes'
 import type { ToolPorts } from './ports'
-import { RtcmSplitter, basePlace, rtcmKind, rtcmParts } from './rtcm'
-import { UbxSplitter, baseSetup, refusesBase, surveyOf } from './ubx'
+import { RtcmSplitter, basePlace, rtcmKind, rtcmParts, satellitesOf } from './rtcm'
+import { septentrioSetup, unicoreSetup } from './textBases'
+import { UbxSplitter, baseSetup, refusesBase, speedSetup, surveyOf } from './ubx'
 
 /** What the corrections work with. */
 export interface RtkParts {
@@ -31,8 +32,17 @@ const WAITS = { retry: 5000, tell: 1000, gga: 10_000 }
 /** How long a GPS is given for each message that sets it up (ms). */
 const SETTLE_MS = 20
 
+/** The texts' receivers answer each command: the time they are given (ms). */
+const TEXT_MS = 200
+
+/** The speeds a u-blox may have. */
+const SPEEDS = [9600, 38_400, 57_600, 115_200, 230_400, 460_800]
+
+/** How long a u-blox is given to take its speed (ms). */
+const SPEED_MS = 100
+
 /** Nothing sent. */
-const OFF: RtkState = { phase: 'off', bytes: 0, dropped: 0, messages: {} }
+const OFF: RtkState = { phase: 'off', bytes: 0, dropped: 0, messages: {}, heard: {}, satellites: {} }
 
 /** A source that will not do, however often it is asked. */
 class Refused extends Error {}
@@ -47,7 +57,49 @@ interface Opened { stream: ByteStream, release: () => void }
  * @returns them: none for one that is left as it is
  */
 function setupOf(source: RtkSource): Uint8Array[] {
-  return source.kind === 'serial' && source.base !== undefined ? baseSetup(source.base, source.baud) : []
+  if (source.kind !== 'serial' || source.base === undefined) {
+    return []
+  }
+  const lines = (texts: string[]): Uint8Array[] => texts.map(text => new TextEncoder().encode(`${text}\r\n`))
+  const setups: Record<RtkReceiver, (base: RtkBase) => Uint8Array[]> = {
+    ublox: base => baseSetup(base, source.baud),
+    septentrio: base => lines(septentrioSetup(base)),
+    unicore: base => lines(unicoreSetup(base)),
+  }
+
+  return setups[source.receiver ?? 'ublox'](source.base)
+}
+
+/**
+ * Whether a source is a u-blox that is made a base.
+ *
+ * @param source the source
+ * @returns true when it is
+ */
+function isUblox(source: RtkSource): boolean {
+  return source.kind === 'serial' && source.base !== undefined && (source.receiver ?? 'ublox') === 'ublox'
+}
+
+/**
+ * The speeds a u-blox may have that is to be given another.
+ *
+ * @param source the source
+ * @returns the speeds: none when it is not to
+ */
+function speedsOf(source: RtkSource & { kind: 'serial' }): number[] {
+  return isUblox(source) && source.setSpeed === true ? SPEEDS.filter(baud => baud !== source.baud) : []
+}
+
+/**
+ * How many satellites a message is about, by its kind.
+ *
+ * @param frame the message
+ * @returns that, or nothing for a message that says nothing of them
+ */
+function countOf(frame: Uint8Array): Record<string, number> {
+  const count = satellitesOf(frame)
+
+  return count === undefined ? {} : { [rtcmKind(frame)]: count }
 }
 
 /** The corrections. */
@@ -187,6 +239,25 @@ export class Rtk {
   }
 
   /**
+   * Gives a u-blox the port's speed, whichever it has, when the source says so.
+   *
+   * @param source the source
+   */
+  private async setSpeed(source: RtkSource & { kind: 'serial' }): Promise<void> {
+    for (const baud of speedsOf(source)) {
+      // eslint-disable-next-line no-await-in-loop -- one after the other
+      const opened = await this.parts.ports.open({ path: source.path, baud })
+      if (opened.ok) {
+        // eslint-disable-next-line no-await-in-loop -- one after the other
+        await opened.stream.write(speedSetup(source.baud))
+        // eslint-disable-next-line no-await-in-loop -- one after the other
+        await delay(SPEED_MS)
+        opened.release()
+      }
+    }
+  }
+
+  /**
    * Opens a source.
    *
    * @param source the source
@@ -198,6 +269,7 @@ export class Rtk {
 
       return { stream, release: () => stream.close() }
     }
+    await this.setSpeed(source)
     const opened = await this.parts.ports.open(source)
     if (opened.ok) {
       return opened
@@ -244,7 +316,7 @@ export class Rtk {
       // eslint-disable-next-line no-await-in-loop -- in their order, with time for each
       await stream.write(message)
       // eslint-disable-next-line no-await-in-loop -- in their order, with time for each
-      await delay(SETTLE_MS)
+      await delay(isUblox(source) ? SETTLE_MS : TEXT_MS)
     }
   }
 
@@ -257,7 +329,7 @@ export class Rtk {
   private listener(source: RtkSource): (bytes: Uint8Array) => void {
     const ubx = new UbxSplitter()
 
-    return setupOf(source).length > 0 ? bytes => this.hear(ubx.push(bytes)) : () => undefined
+    return isUblox(source) ? bytes => this.hear(ubx.push(bytes)) : () => undefined
   }
 
   /**
@@ -375,11 +447,13 @@ export class Rtk {
     const parts = rtcmParts(frame, this.sequence)
     const kind = rtcmKind(frame)
     this.place(frame)
-    const { messages, dropped } = this.now
+    const { messages, dropped, heard, satellites } = this.now
     this.sequence = (this.sequence + 1) % 32
     this.now = {
       ...this.now,
       messages: { ...messages, [kind]: (messages[kind] ?? 0) + 1 },
+      heard: { ...heard, [kind]: Date.now() },
+      satellites: { ...satellites, ...countOf(frame) },
       dropped: dropped + (parts.length === 0 ? 1 : 0),
     }
 
