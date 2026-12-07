@@ -27,6 +27,7 @@
             </FlightMap>
           </ContextMenu>
           <MapReadout />
+          <MissionProgress />
         </section>
       </template>
       <template #tab="{ panel }">
@@ -69,6 +70,7 @@ import GaugesTab from './GaugesTab.vue'
 import FlightMarks from './FlightMarks.vue'
 import HudPane from './HudPane.vue'
 import MapReadout from './MapReadout.vue'
+import MissionProgress from './MissionProgress.vue'
 import MessagesTab from './MessagesTab.vue'
 import PayloadTab from './PayloadTab.vue'
 import PreFlightTab from './PreFlightTab.vue'
@@ -79,6 +81,7 @@ import TrafficMarks from './TrafficMarks.vue'
 import TuningTab from './TuningTab.vue'
 import { flightPanels, useDock } from './dock'
 import { liveMapSource } from './mapSource'
+import { usePreferences } from '../preferences'
 import { usePressed } from './pressed'
 import { useCleared } from './track'
 
@@ -92,7 +95,9 @@ const layout = useTemplateRef<InstanceType<typeof DockLayout>>('layout')
 const panels = computed(() => flightPanels(panel => t(`flight.panel.${panel}`)))
 const vehicle = useVehicle()
 const now = useTimestamp({ scheduler: everySecond })
-const source = liveMapSource(vehicle, now, useFrames(), useCleared())
+const live = liveMapSource(vehicle, now, useFrames(), useCleared())
+const { trackLength } = usePreferences().settings
+const source = { ...live, trail: computed(() => live.trail.value.slice(-trackLength.value)) }
 const tiles = useTiles()
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')
 const pressed = usePressed()

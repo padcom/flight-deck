@@ -1,6 +1,6 @@
 // What the settings do by themselves.
 import { flushPromises } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { connectTo, heard, testContext } from './commands/testing'
 import { followPreferences } from './followPreferences'
 
@@ -37,4 +37,26 @@ it('reads the parameters and the mission on connecting, the mission into an empt
   connectTo(ctx, heard(false))
   await flushPromises()
   expect(ctx.plan.plan.value.items).toHaveLength(1)
+})
+
+it('reads the mission again when another ground station wrote it', async () => {
+  vi.useFakeTimers()
+  const ctx = testContext()
+  const stop = followPreferences(ctx, () => undefined)
+  connectTo(ctx, heard(false))
+  await vi.advanceTimersByTimeAsync(100)
+  ctx.mission.held.value = { ...ctx.mission.held.value, mission: [] }
+  ctx.calls.length = 0
+
+  const says = async (missionTotal: number): Promise<void> => {
+    const state = ctx.vehicle.state.value
+    ctx.vehicle.state.value = { ...state, values: { ...state.values, missionTotal } }
+    await vi.advanceTimersByTimeAsync(3500)
+  }
+  await says(0)
+  expect(ctx.calls).toEqual([])
+  await says(4)
+  expect(ctx.calls.map(call => call.name)).toEqual(['missionRead'])
+  stop()
+  vi.useRealTimers()
 })

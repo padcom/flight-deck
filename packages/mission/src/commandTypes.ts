@@ -2,7 +2,7 @@
 import type { PlanItem } from './model'
 
 /** The kinds of vehicles whose missions differ. */
-export type VehicleFamily = 'copter' | 'plane' | 'rover' | 'sub'
+export type VehicleFamily = 'copter' | 'plane' | 'rover' | 'sub' | 'tracker' | 'blimp'
 
 /** What a field is. */
 export type FieldKind = 'number' | 'choice'

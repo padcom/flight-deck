@@ -1,8 +1,8 @@
-// ArduPilot's flight modes by vehicle (the custom_mode of HEARTBEAT: ArduCopter's, ArduPlane's, Rover's and ArduSub's mode
-// numbers, as MAVLink's ardupilotmega.xml COPTER_MODE, PLANE_MODE, ROVER_MODE and SUB_MODE name them; modes.test.ts holds them
-// to the generated dialect). Plain data with no imports, so the renderer may have it through the contract
-// (`@flight-deck/vehicle/modes`) without the MAVLink packages: the Flight Modes page's choices when the parameters' own
-// descriptions are not there.
+// ArduPilot's flight modes by vehicle (the custom_mode of HEARTBEAT: ArduCopter's, ArduPlane's, Rover's, ArduSub's, Antenna
+// Tracker's and Blimp's mode numbers, as MAVLink's ardupilotmega.xml COPTER_MODE, PLANE_MODE, ROVER_MODE, SUB_MODE and
+// TRACKER_MODE name them; modes.test.ts holds them to the generated dialect, which doesn't have Blimp's). Plain data with no
+// imports, so the renderer may have it through the contract (`@flight-deck/vehicle/modes`) without the MAVLink packages: the
+// Flight Modes page's choices when the parameters' own descriptions are not there.
 
 /** A flight mode: its number and its name (`LOITER`). */
 export interface ModeOption {
@@ -13,7 +13,7 @@ export interface ModeOption {
 }
 
 /** Which mode table a vehicle uses. */
-export type ModeFamily = 'copter' | 'plane' | 'rover' | 'sub'
+export type ModeFamily = 'copter' | 'plane' | 'rover' | 'sub' | 'tracker' | 'blimp'
 
 /** ArduCopter's modes (COPTER_MODE). */
 const COPTER: Readonly<Record<number, string>> = {
@@ -109,30 +109,46 @@ const SUB: Readonly<Record<number, string>> = {
   21: 'SURFTRAK',
 }
 
-/** The tables, by family. */
-const TABLES: Readonly<Record<ModeFamily, Readonly<Record<number, string>>>> = {
-  copter: COPTER, plane: PLANE, rover: ROVER, sub: SUB,
+/** Antenna Tracker's modes (TRACKER_MODE). */
+const TRACKER: Readonly<Record<number, string>> = {
+  0: 'MANUAL',
+  1: 'STOP',
+  2: 'SCAN',
+  3: 'SERVO_TEST',
+  4: 'GUIDED',
+  10: 'AUTO',
+  16: 'INITIALIZING',
 }
 
-/** The MAV_TYPEs of the planes (FIXED_WING and the VTOLs) and of the rovers (GROUND_ROVER, SURFACE_BOAT); SUBMARINE is 12. */
+/** Blimp's modes. */
+const BLIMP: Readonly<Record<number, string>> = {
+  0: 'LAND',
+  1: 'MANUAL',
+  2: 'VELOCITY',
+  3: 'LOITER',
+  4: 'RTL',
+}
+
+/** The tables, by family. */
+const TABLES: Readonly<Record<ModeFamily, Readonly<Record<number, string>>>> = {
+  copter: COPTER, plane: PLANE, rover: ROVER, sub: SUB, tracker: TRACKER, blimp: BLIMP,
+}
+
+/** The MAV_TYPEs of the planes (FIXED_WING and the VTOLs). */
 const PLANES = new Set([1, 19, 20, 21, 22, 23, 24, 25])
-const ROVERS = new Set([10, 11])
+
+/** The families of the other MAV_TYPEs: ANTENNA_TRACKER, AIRSHIP, GROUND_ROVER, SURFACE_BOAT, SUBMARINE. */
+const OTHERS: Readonly<Record<number, ModeFamily>> = { 5: 'tracker', 7: 'blimp', 10: 'rover', 11: 'rover', 12: 'sub' }
 
 /**
- * The mode table a vehicle uses: Plane's, Rover's, Sub's, else Copter's (every multirotor, the helicopter, anything else).
+ * The mode table a vehicle uses: Plane's, Rover's, Sub's, Antenna Tracker's or Blimp's, else Copter's (every multirotor, the
+ * helicopter, anything else).
  *
  * @param type the vehicle's MAV_TYPE
  * @returns its family
  */
 export function modeFamilyOf(type: number): ModeFamily {
-  if (PLANES.has(type)) {
-    return 'plane'
-  }
-  if (ROVERS.has(type)) {
-    return 'rover'
-  }
-
-  return type === 12 ? 'sub' : 'copter'
+  return PLANES.has(type) ? 'plane' : OTHERS[type] ?? 'copter'
 }
 
 /**

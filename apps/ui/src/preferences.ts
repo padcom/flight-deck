@@ -66,6 +66,8 @@ export interface Preferences {
   readonly elevationFolder: Ref<string>
   /** Whether a newer firmware is said on connecting. */
   readonly checkFirmware: Ref<boolean>
+  /** How many places of the way flown the map shows (0 for all). */
+  readonly trackLength: Ref<number>
 }
 
 /** The name of a setting. */
@@ -153,6 +155,7 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   logFolder: anyText,
   elevationFolder: anyText,
   checkFirmware: yesNo,
+  trackLength: wholeNumber(0, 5000),
 }
 
 /**
@@ -187,6 +190,7 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     waitSeconds: kept('waitSeconds', 10), autoConnect: kept('autoConnect', false), readOnly: kept('readOnly', false),
     dtr: kept('dtr', true), rts: kept('rts', true), logFolder: kept('logFolder', ''),
     elevationFolder: kept('elevationFolder', ''), checkFirmware: kept('checkFirmware', true),
+    trackLength: kept('trackLength', 0),
   }
 
   return {

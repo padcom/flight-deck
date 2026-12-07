@@ -92,7 +92,9 @@ const GROUPS: readonly Group[] = [
     settings: [{ name: 'waitSeconds', values: [5, 10, 30, 60, 120] }], texts: ['logFolder'],
   },
   {
-    id: 'map', checks: ['mapOffline'], settings: [{ name: 'mapSource', values: PROVIDER_IDS }],
+    id: 'map', checks: ['mapOffline'], settings: [
+      { name: 'mapSource', values: PROVIDER_IDS }, { name: 'trackLength', values: [0, 100, 200, 500, 1000, 2000] },
+    ],
     texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'elevationFolder'],
     commands: ['map.service.ask', 'map.layer.ask'],
   },
@@ -111,6 +113,7 @@ const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
   coordinates: (id: string) => t(`planner.coordinatesAs.${id}`),
   allHz: (value: number) => t('planner.hz', { value }),
   ...Object.fromEntries((['attitudeHz', 'positionHz', 'statusHz', 'rcHz', 'sensorsHz'] as const).map(name => [name, rate])),
+  trackLength: (value: number) => t(value === 0 ? 'planner.wholeTrack' : 'planner.places', { value }),
   waitSeconds: (value: number) => t('planner.seconds', { value }),
   severity: (value: number) => t(value === 7 ? 'planner.allMessages' : 'planner.andWorse', { name: t(severityOf(value).key) }),
 }

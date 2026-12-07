@@ -53,7 +53,7 @@
       "isOut": "The panel is in a window of its own.",
       "notOut": "The panel is not in a window of its own.",
       "noCell": "The Quick view has no such cell or value.",
-      "noMode": "This vehicle has no such mode.",
+      "noMode": "This kind of vehicle has no such mode.",
       "noPosition": "The vehicle has not said lately where it is.",
       "noCheck": "There is no such check.",
       "closed": "The panel is closed. Open it from the Window menu.",
@@ -453,7 +453,9 @@
       "wind": "Wind {speed} {unit} from {from}°"
     },
     "marks": "What is marked on the map",
-    "trafficMarks": "Aircraft nearby"
+    "trafficMarks": "Aircraft nearby",
+    "missionProgress": "{done} of {total} {unit} of the mission",
+    "missionProgressLabel": "How far along the mission"
   },
   "cmd": {
     "group": {
@@ -2736,7 +2738,10 @@
       "mgrs": "MGRS"
     },
     "services": "The server has {count} maps: choose one.",
-    "elevationFolder": "Folder of your own heights of the ground (GeoTIFF, DTED, .hgt)"
+    "elevationFolder": "Folder of your own heights of the ground (GeoTIFF, DTED, .hgt)",
+    "trackLength": "The way flown",
+    "wholeTrack": "All of it",
+    "places": "The last {value} places"
   },
   "action": {
     "reason": {

@@ -5,7 +5,7 @@ import { resumed } from '../plan/resume'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
 /** AUTO's number, by the kind of vehicle. */
-const AUTO: Readonly<Record<string, number>> = { copter: 3, plane: 10, rover: 10, sub: 3 }
+const AUTO: Readonly<Record<string, number>> = { copter: 3, plane: 10, rover: 10, sub: 3, tracker: 10 }
 
 /** The parameters that are the radius of a loiter (Plane's, Rover's). */
 const RADII = ['WP_LOITER_RAD', 'LOIT_RADIUS']
@@ -35,7 +35,8 @@ async function begin(ctx: FlightContext): Promise<void> {
     return
   }
   if (isArmed(ctx)) {
-    report(ctx, await ctx.vehicle.setMode(AUTO[modeFamilyOf(heartbeat!.type)]!))
+    const auto = AUTO[modeFamilyOf(heartbeat!.type)]
+    report(ctx, auto === undefined ? { ok: false, reasonKey: 'flight.reason.noMode' } : await ctx.vehicle.setMode(auto))
   } else {
     ctx.toasts.push({ id: 'mission.resume', severity: 'info', long: true, text: ctx.say('mission.resumeReady') })
   }

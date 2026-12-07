@@ -19,8 +19,8 @@ Values and tabs:
 - (L) Transponder tab; choosing the tabs; Quick in a window of its own; playback keys
 
 Map:
-- (L) What the vehicle holds is read on connecting, not again when another ground station changes it
-- (L) Airports, ships, obstacles the vehicle knows, moving base; map turning with the vehicle; track length; mission progress bar;
+- (L) Another ground station's change of the fences, the rally points, or a mission with as many items isn't noticed
+- (L) Airports, ships, obstacles the vehicle knows, moving base; map turning with the vehicle;
   radio range; take off and picture in the menu; icons per kind of vehicle
 
 ## Connecting and the application
@@ -30,7 +30,6 @@ Map:
 - **Bluetooth LE** is there (Nordic's UART service), but was never tried with a device
 - (L) mDNS; command line; raw log; HTTP and KML server; speed remembered per port; a component other than the autopilot
 - (L) Keys F2 to F12 and those of the tabs; separate units of height and distance; simple and advanced layout; password; K-index
-- (L) Antenna Tracker's and Blimp's mode names
 
 ## Flight Planner
 

@@ -4,7 +4,7 @@ import { modeFamilyOf } from '@flight-deck/contract'
 import { type FlightContext, report } from './context'
 
 /** The mode's number, by the kind of vehicle. */
-const GUIDED: Readonly<Record<string, number>> = { copter: 4, plane: 15, rover: 15, sub: 4 }
+const GUIDED: Readonly<Record<string, number>> = { copter: 4, plane: 15, rover: 15, sub: 4, tracker: 4 }
 
 /** MAV_TYPE_QUADROTOR, until the vehicle has said what it is. */
 const QUADROTOR = 2
@@ -46,5 +46,10 @@ export function inGuided(ctx: FlightContext): boolean {
  * @returns whether it is in it
  */
 export async function takeGuided(ctx: FlightContext): Promise<boolean> {
-  return inGuided(ctx) || report(ctx, await ctx.vehicle.setMode(GUIDED[familyOf(ctx)]!)).ok
+  const mode = GUIDED[familyOf(ctx)]
+  if (mode === undefined) {
+    return report(ctx, { ok: false, reasonKey: 'flight.reason.noMode' }).ok
+  }
+
+  return inGuided(ctx) || report(ctx, await ctx.vehicle.setMode(mode)).ok
 }

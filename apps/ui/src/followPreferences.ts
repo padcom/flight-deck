@@ -3,6 +3,7 @@
 // for Flight Data's map; the settings say whether the mission goes to the Flight Planner too.
 import type { TelemetryRates } from '@flight-deck/contract'
 import { type BareItem, fromWire } from '@flight-deck/mission'
+import { watchDebounced } from '@vueuse/core'
 import { computed, watch } from 'vue'
 import type { FlightContext } from './commands'
 
@@ -58,6 +59,25 @@ async function after(before: Promise<void>, ctx: FlightContext): Promise<void> {
 }
 
 /**
+ * Reads the mission again when the vehicle says it has another number of items than were read: another ground station wrote it.
+ *
+ * @param ctx the context
+ * @param before what is still read
+ */
+async function readAgain(ctx: FlightContext, before: Promise<void>): Promise<void> {
+  await before
+  const [total, held] = [ctx.vehicle.state.value.values.missionTotal, ctx.mission.held.value.mission]
+  const counts = [total, held?.length].filter(count => typeof count === 'number')
+
+  if (new Set(counts).size === 2 && ctx.mission.progress.value === null) {
+    await ctx.mission.read()
+  }
+}
+
+/** How long the number of the mission's items stays the same once it is written (ms). */
+const WRITTEN_MS = 3000
+
+/**
  * Follows the settings.
  *
  * @param ctx the context
@@ -69,6 +89,9 @@ export function followPreferences(ctx: FlightContext, tell: (rates: TelemetryRat
     && ctx.vehicle.state.value.heartbeat !== null)
   let reading = Promise.resolve()
   const stops = [
+    watchDebounced(() => ctx.vehicle.state.value.values.missionTotal, () => {
+      reading = readAgain(ctx, reading)
+    }, { debounce: WRITTEN_MS }),
     watch(ctx.preferences.rates, rates => void tell(rates), { immediate: true }),
     watch([up, ctx.vehicle.selected], ([now]) => {
       ctx.mission.forget()

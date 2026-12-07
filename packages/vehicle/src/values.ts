@@ -117,7 +117,10 @@ const READS = new Map<number, Read>([
     wpDist: m.wpDist, wpBearing: m.targetBearing, navBearing: m.navBearing, navRoll: m.navRoll, navPitch: m.navPitch,
     altError: m.altError, speedError: m.aspdError / 100, xtrackError: m.xtrackError,
   })],
-  [MissionCurrent.MSG_ID, (m: MissionCurrent) => ({ wpNumber: m.seq })],
+  [MissionCurrent.MSG_ID, (m: MissionCurrent) => ({
+    // (0: the vehicle doesn't say; the largest: it has none)
+    wpNumber: m.seq, missionTotal: m.total === U16 ? 0 : known(m.total, 0),
+  })],
   [Vibration.MSG_ID, (m: Vibration) => ({
     vibeX: m.vibrationX, vibeY: m.vibrationY, vibeZ: m.vibrationZ, clip1: m.clipping0, clip2: m.clipping1, clip3: m.clipping2,
   })],
