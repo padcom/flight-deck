@@ -34,6 +34,7 @@
         <p class="note">{{ t('rtk.plain') }}</p>
       </template>
     </template>
+    <RtkBase :running="running" />
     <div class="actions">
       <CommandButton command="rtk.start" look="primary" icon-position="none" />
       <CommandButton command="rtk.stop" icon-position="none" />
@@ -56,6 +57,7 @@ import type { RtkForm } from '../backend/toolStores'
 import { useTools } from '../backend/tools'
 import { useVehicle } from '../backend/vehicle'
 import PortFields from './PortFields.vue'
+import RtkBase from './RtkBase.vue'
 import ToolPage from './ToolPage.vue'
 
 defineProps<{

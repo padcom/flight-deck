@@ -58,3 +58,22 @@ it('sets up a Bluetooth module and says so', async () => {
   await registry.invoke('bluetooth.setup')
   expect(ctx.pushed).toMatchObject([{ severity: 'success' }])
 })
+
+it('saves where the RTK base is, uses it again, and forgets it', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  const { form, state, bases, baseName } = ctx.tools.rtk
+  baseName.value = 'Field'
+  expect(await registry.invoke('rtk.baseSave')).toMatchObject({ status: 'disabled' })
+  state.value = { ...state.value, base: { lat: 52, lon: 21, alt: 130 } }
+  await registry.invoke('rtk.baseSave')
+  expect(bases.value).toEqual([{ name: 'Field', lat: 52, lon: 21, alt: 130 }])
+  await registry.invoke('rtk.baseUse', { index: 0 })
+  form.value = { ...form.value, serial: { path: 'A', baud: 9600 } }
+  await registry.invoke('rtk.start')
+  expect(ctx.calls.at(-1)!.param).toEqual({
+    kind: 'serial', path: 'A', baud: 9600, base: { kind: 'fixed', lat: 52, lon: 21, alt: 130 },
+  })
+  await registry.invoke('rtk.baseRemove', { index: 0 })
+  expect(bases.value).toEqual([])
+})

@@ -6,6 +6,7 @@ import { unknownState } from './firmware.testdata'
 import { ggaOf, ntripAnswer, ntripRequest } from './ntrip'
 import { ToolPorts } from './ports'
 import { Rtk } from './rtk'
+import { ubx } from './ubx'
 import { RtcmSplitter, crc24q, rtcmKind, rtcmParts } from './rtcm'
 
 /**
@@ -128,4 +129,16 @@ it('does not ask a caster again that says no', async () => {
   await vi.waitFor(() => expect(rtk.state()).toMatchObject({ phase: 'failed', reasonKey: 'rtk.reason.password' }))
   expect(rtk.start(CASTER)).toEqual({ ok: true })
   rtk.stop()
+})
+
+it('makes a u-blox GPS a base, shows how that goes, and gives up on one that can\'t be', async () => {
+  const { rtk, ends } = rig()
+  rtk.start({ kind: 'serial', path: 'A', baud: 1, base: { kind: 'survey', seconds: 60, accuracy: 2 } })
+  await vi.waitFor(() => expect(rtk.state().phase).toBe('on'), 3000)
+  const svin = new Uint8Array(40)
+  svin[8] = 12
+  await ends[0]!.write(ubx([0x01, 0x3B], svin))
+  await vi.waitFor(() => expect(rtk.state().survey).toMatchObject({ seconds: 12, valid: false }))
+  await ends[0]!.write(ubx([0x05, 0x00], [0x06, 0x71]))
+  await vi.waitFor(() => expect(rtk.state()).toMatchObject({ phase: 'failed', reasonKey: 'rtk.reason.noBase' }))
 })

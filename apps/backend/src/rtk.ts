@@ -1,12 +1,13 @@
 // RTK corrections for the vehicle's GPS (Mission Planner's RTK/GPS Inject): a base station's RTCM 3 messages, from a serial port,
 // a TCP connection or an NTRIP caster, sent on to the vehicle. A source that ends is opened again until the user stops it; one
-// that says no (a wrong password) is not.
+// that says no (a wrong password) is not. A u-blox GPS on a serial port is made a base first, when the user wants that.
 import type { ControlOutcome, RtkSource, RtkState, VehicleState } from '@flight-deck/contract'
 import { type ByteStream, type GpsRtcmData, chunks, delay } from '@flight-deck/mavlink'
 import { type NtripSource, ggaOf, ntripAnswer, ntripRequest } from './ntrip'
 import { DONE, refusal } from './outcomes'
 import type { ToolPorts } from './ports'
-import { RtcmSplitter, rtcmKind, rtcmParts } from './rtcm'
+import { RtcmSplitter, basePlace, rtcmKind, rtcmParts } from './rtcm'
+import { UbxSplitter, baseSetup, refusesBase, surveyOf } from './ubx'
 
 /** What the corrections work with. */
 export interface RtkParts {
@@ -27,6 +28,9 @@ export interface RtkParts {
 /** The waits. */
 const WAITS = { retry: 5000, tell: 1000, gga: 10_000 }
 
+/** How long a GPS is given for each message that sets it up (ms). */
+const SETTLE_MS = 20
+
 /** Nothing sent. */
 const OFF: RtkState = { phase: 'off', bytes: 0, dropped: 0, messages: {} }
 
@@ -35,6 +39,16 @@ class Refused extends Error {}
 
 /** An open source. */
 interface Opened { stream: ByteStream, release: () => void }
+
+/**
+ * The messages that set a source up.
+ *
+ * @param source the source
+ * @returns them: none for one that is left as it is
+ */
+function setupOf(source: RtkSource): Uint8Array[] {
+  return source.kind === 'serial' && source.base !== undefined ? baseSetup(source.base, source.baud) : []
+}
 
 /** The corrections. */
 export class Rtk {
@@ -208,12 +222,55 @@ export class Rtk {
     this.run.opened = opened
     const stopAsking = source.kind === 'ntrip' ? await this.ask(opened.stream, source) : () => undefined
     try {
+      await this.setUp(opened.stream, source)
       this.accept(source)
-      await this.forward(opened.stream, source.kind === 'ntrip')
+      await this.forward(opened.stream, source)
     } finally {
       stopAsking()
       opened.release()
     }
+  }
+
+  /**
+   * Makes a u-blox GPS a base, when the source says so.
+   *
+   * @param stream its port
+   * @param source the source
+   */
+  private async setUp(stream: ByteStream, source: RtkSource): Promise<void> {
+    this.now = { ...this.now, base: undefined, survey: undefined }
+
+    for (const message of setupOf(source)) {
+      // eslint-disable-next-line no-await-in-loop -- in their order, with time for each
+      await stream.write(message)
+      // eslint-disable-next-line no-await-in-loop -- in their order, with time for each
+      await delay(SETTLE_MS)
+    }
+  }
+
+  /**
+   * What hears a u-blox GPS that was made a base.
+   *
+   * @param source the source
+   * @returns what takes its bytes
+   */
+  private listener(source: RtkSource): (bytes: Uint8Array) => void {
+    const ubx = new UbxSplitter()
+
+    return setupOf(source).length > 0 ? bytes => this.hear(ubx.push(bytes)) : () => undefined
+  }
+
+  /**
+   * Hears what a u-blox GPS says of being a base.
+   *
+   * @param frames what it said
+   */
+  private hear(frames: ReturnType<UbxSplitter['push']>): void {
+    if (frames.some(frame => refusesBase(frame))) {
+      throw new Refused('rtk.reason.noBase')
+    }
+    const survey = frames.map(frame => surveyOf(frame)).findLast(one => one !== undefined)
+    this.now = { ...this.now, survey: survey ?? this.now.survey }
   }
 
   /**
@@ -263,15 +320,18 @@ export class Rtk {
   /**
    * Sends what comes on to the vehicle.
    *
-   * @param stream the source
-   * @param answers whether its first line is an answer (a caster's)
+   * @param stream the source's bytes
+   * @param source the source
    */
-  private async forward(stream: ByteStream, answers: boolean): Promise<void> {
+  private async forward(stream: ByteStream, source: RtkSource): Promise<void> {
     const splitter = new RtcmSplitter()
-    let head: string | null = answers ? '' : null
+    const hear = this.listener(source)
+    // A caster's first line is an answer.
+    let head: string | null = source.kind === 'ntrip' ? '' : null
 
     for await (const bytes of chunks(stream)) {
       head = head === null ? null : this.answered(head + new TextDecoder('latin1').decode(bytes))
+      hear(bytes)
       const frames = splitter.push(bytes)
       this.now = { ...this.now, bytes: this.now.bytes + bytes.length }
       await Promise.all(frames.map(frame => this.pass(frame)))
@@ -298,6 +358,15 @@ export class Rtk {
   }
 
   /**
+   * Keeps where the base says it is.
+   *
+   * @param frame a message
+   */
+  private place(frame: Uint8Array): void {
+    this.now = { ...this.now, base: basePlace(frame) ?? this.now.base }
+  }
+
+  /**
    * Sends a message to the vehicle.
    *
    * @param frame the message
@@ -305,6 +374,7 @@ export class Rtk {
   private async pass(frame: Uint8Array): Promise<void> {
     const parts = rtcmParts(frame, this.sequence)
     const kind = rtcmKind(frame)
+    this.place(frame)
     const { messages, dropped } = this.now
     this.sequence = (this.sequence + 1) % 32
     this.now = {

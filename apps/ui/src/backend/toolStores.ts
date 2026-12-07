@@ -1,10 +1,11 @@
 // The stores of Setup's smaller tools: the RTK corrections, the compass/motor calibration, the terminal and the Bluetooth module.
 import type {
-  BluetoothSetup, CompassMotState, ControlOutcome, EspResult, EspSettings, RtkSource, RtkState, TerminalState, ToolPort,
+  BluetoothSetup, CompassMotState, ControlOutcome, EspResult, EspSettings, RtkBase, RtkSource, RtkState, TerminalState, ToolPort,
   TrackerSetup, TrackerState,
 } from '@flight-deck/contract'
-import { type ShallowRef, shallowRef } from 'vue'
+import { type Ref, type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from './client'
+import { type SavedBase, savedBases } from './rtkBases'
 
 /** What the stores need of the backend client. */
 export type ToolClient = Pick<BackendClient, 'request' | 'on'>
@@ -15,6 +16,24 @@ export interface RtkForm {
   kind: RtkSource['kind']
   /** The serial port. */
   serial: ToolPort
+  /** What the GPS on it is set up as. */
+  base: 'none' | 'survey' | 'fixed'
+  /** How long it finds out where it is at least (s), and to how many metres. */
+  seconds: number
+  /**
+   *
+   */
+  accuracy: number
+  /** Where it is (the height in metres above the ellipsoid). */
+  lat: number
+  /**
+   *
+   */
+  lon: number
+  /**
+   *
+   */
+  alt: number
   /** The computer or caster. */
   host: string
   /** Its port. */
@@ -35,6 +54,10 @@ export interface RtkStore {
   form: ShallowRef<RtkForm>
   /** How they go. */
   state: ShallowRef<RtkState>
+  /** The places of bases that are saved. */
+  bases: Ref<SavedBase[]>
+  /** The name the next gets. */
+  baseName: ShallowRef<string>
   /** Starts them. */
   start(): Promise<ControlOutcome>
   /** Stops them. */
@@ -100,6 +123,22 @@ function networkSource(form: RtkForm): RtkSource | null {
 }
 
 /**
+ * What the GPS on the serial port is set up as.
+ *
+ * @param form what was typed
+ * @returns it (nothing: it is left as it is), or null when something is missing
+ */
+function baseOf(form: RtkForm): { base?: RtkBase } | null {
+  const { seconds, accuracy, lat, lon, alt } = form
+  const bases: Record<RtkForm['base'], { base?: RtkBase }> = {
+    none: {}, survey: { base: { kind: 'survey', seconds, accuracy } }, fixed: { base: { kind: 'fixed', lat, lon, alt } },
+  }
+  const whole = { none: true, survey: Math.min(seconds, accuracy) > 0, fixed: Math.hypot(lat, lon) > 0 }
+
+  return whole[form.base] ? bases[form.base] : null
+}
+
+/**
  * Where the corrections come from.
  *
  * @param form what was typed
@@ -110,7 +149,12 @@ export function rtkSource(form: RtkForm): RtkSource | null {
     return networkSource(form)
   }
 
-  return form.serial.path === '' ? null : { kind: 'serial', ...form.serial }
+  const base = baseOf(form)
+  if (form.serial.path === '' || base === null) {
+    return null
+  }
+
+  return { kind: 'serial', ...form.serial, ...base }
 }
 
 /**
@@ -122,7 +166,8 @@ export function rtkSource(form: RtkForm): RtkSource | null {
  */
 export function createRtkStore(client: ToolClient, offs: (() => void)[]): RtkStore {
   const form = shallowRef<RtkForm>({
-    kind: 'serial', serial: { path: '', baud: 115_200 }, host: '', port: 2101, mount: '', user: '', password: '',
+    kind: 'serial', serial: { path: '', baud: 115_200 }, base: 'none', seconds: 60, accuracy: 2, lat: 0, lon: 0, alt: 0,
+    host: '', port: 2101, mount: '', user: '', password: '',
     sendPosition: false,
   })
   const state = shallowRef<RtkState>({ phase: 'off', bytes: 0, dropped: 0, messages: {} })
@@ -133,6 +178,8 @@ export function createRtkStore(client: ToolClient, offs: (() => void)[]): RtkSto
   return {
     form,
     state,
+    bases: savedBases(),
+    baseName: shallowRef(''),
     start: () => {
       const source = rtkSource(form.value)
 

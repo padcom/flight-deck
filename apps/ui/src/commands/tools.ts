@@ -2,7 +2,8 @@
 // confirm), the terminal and the Bluetooth module.
 import type { ControlOutcome } from '@flight-deck/contract'
 import { type Args, type Command, ENABLED, disabled } from '@flight-deck/commands'
-import { rtkSource } from '../backend/toolStores'
+import type { SavedBase } from '../backend/rtkBases'
+import { type RtkStore, rtkSource } from '../backend/toolStores'
 import { calibrating } from './calibration'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
@@ -54,6 +55,55 @@ export function asked(command: Command<FlightContext>, hold: boolean): Command<F
 /** The phases in which the RTK corrections run. */
 const SENDING = new Set(['opening', 'on'])
 
+/**
+ * A command of a saved base.
+ *
+ * @param id its id
+ * @param checks its preconditions, but that there is the base
+ * @param run what it does with the base
+ * @returns the command
+ */
+function savedBaseCommand(
+  id: string, checks: readonly Check[], run: (rtk: RtkStore, base: SavedBase) => void,
+): Command<FlightContext> {
+  const baseAt = ({ tools }: FlightContext, args: Args): SavedBase | undefined => tools.rtk.bases.value[Number(args.index)]
+
+  return {
+    id, labelKey: `cmd.${id}`, buttonLabelKey: `cmd.${id}Button`, groupKey: 'cmd.group.tools', listed: false,
+    args: { index: { type: 'number', labelKey: 'cmd.rtk.indexArg', integer: true, min: 0 } },
+    isEnabled: (ctx, args) => (baseAt(ctx, args) === undefined ? disabled('rtk.reason.noSaved') : allOf(ctx, checks)),
+    run: (ctx, args) => run(ctx.tools.rtk, baseAt(ctx, args)!),
+  }
+}
+
+/**
+ * The commands of the saved bases.
+ *
+ * @param idle checks that no corrections are sent
+ * @returns the commands
+ */
+function baseCommands(idle: Check): Command<FlightContext>[] {
+  const known = given(ctx => ctx.tools.rtk.state.value.base !== undefined, 'rtk.reason.noPlace')
+  const named = given(ctx => ctx.tools.rtk.baseName.value.trim() !== '', 'rtk.reason.noName')
+
+  return [
+    {
+      id: 'rtk.baseSave', labelKey: 'cmd.rtk.baseSave', buttonLabelKey: 'cmd.rtk.baseSaveButton', groupKey: 'cmd.group.tools',
+      isEnabled: ctx => allOf(ctx, [known, named]),
+      run: ({ tools: { rtk } }) => {
+        rtk.bases.value = [...rtk.bases.value, { name: rtk.baseName.value.trim(), ...rtk.state.value.base! }]
+        rtk.baseName.value = ''
+      },
+    },
+    savedBaseCommand('rtk.baseUse', [idle], (rtk, { lat, lon, alt }) => {
+      rtk.form.value = { ...rtk.form.value, kind: 'serial', base: 'fixed', lat, lon, alt }
+    }),
+    asked(savedBaseCommand('rtk.baseRemove', [], (rtk, base) => {
+      rtk.bases.value = rtk.bases.value.filter(one => one !== base)
+    }), false),
+  ]
+}
+
 /** The phases in which the motors may be turning. */
 const TURNING = new Set(['starting', 'running', 'stopping'])
 
@@ -79,6 +129,7 @@ function rtkCommands(): Command<FlightContext>[] {
       given(ctx => rtkSource(ctx.tools.rtk.form.value) !== null, 'rtk.reason.missing'),
     ], ctx => ctx.tools.rtk.start()),
     toolCommand('rtk.stop', [given(sending, 'rtk.reason.notRunning')], ctx => ctx.tools.rtk.stop()),
+    ...baseCommands(given(ctx => !sending(ctx), 'rtk.reason.running')),
   ]
 }
 

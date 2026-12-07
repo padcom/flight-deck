@@ -35,8 +35,6 @@ export * from './rates'
 
 export * from './rcchannels'
 
-export * from './rcoverride'
-
 export * from './ready'
 
 export * from './serialcontrol'

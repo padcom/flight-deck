@@ -749,7 +749,16 @@
       "start": "Send RTK corrections to the vehicle",
       "startButton": "Start",
       "stop": "Stop sending RTK corrections",
-      "stopButton": "Stop"
+      "stopButton": "Stop",
+      "indexArg": "Base",
+      "baseSave": "Save the RTK base's place",
+      "baseSaveButton": "Save",
+      "baseUse": "Use a saved RTK base",
+      "baseUseButton": "Use",
+      "baseRemove": "Delete a saved RTK base",
+      "baseRemoveButton": "Delete",
+      "baseRemoveTitle": "Delete this base?",
+      "baseRemoveBody": "Its place is forgotten."
     },
     "terminal": {
       "open": "Open the terminal",
@@ -1902,7 +1911,7 @@
     }
   },
   "rtk": {
-    "help": "Sends the corrections (RTCM 3) of a GPS base station on to the vehicle, so that its RTK receiver knows where it is to the centimetre. The base station has to be set up to send RTCM already: Flight Deck does not configure it.",
+    "help": "Sends the corrections (RTCM 3) of a GPS base station on to the vehicle, so that its RTK receiver knows where it is to the centimetre. Flight Deck can set up a u-blox M8P or F9P as the base; any other has to send RTCM already.",
     "source": "Source",
     "kind": {
       "serial": "Base station on a serial port",
@@ -1932,8 +1941,30 @@
       "failed": "{why}",
       "password": "The caster refused the user name or the password.",
       "mount": "The caster has no such mount point.",
-      "caster": "The caster's answer was not understood."
-    }
+      "caster": "The caster's answer was not understood.",
+      "noBase": "This GPS can’t be a base: that takes a u-blox M8P or F9P.",
+      "noSaved": "There is no such base.",
+      "noPlace": "The base has not said where it is yet.",
+      "noName": "Give the place a name."
+    },
+    "base": "Base station",
+    "bases": {
+      "none": "Is set up already",
+      "survey": "u-blox: find out where it is (survey-in)",
+      "fixed": "u-blox: at a place already known"
+    },
+    "seconds": "For at least (s)",
+    "accuracy": "Until known to (m)",
+    "lat": "Latitude",
+    "lon": "Longitude",
+    "alt": "Height above the ellipsoid (m)",
+    "baseNote": "The base must not move. It is set up each time, and nothing is saved in it. Use the speed the GPS already has: it is not changed.",
+    "surveying": "The base is finding out where it is: {seconds} s so far, known to {accuracy} m. The corrections are no use until it is done.",
+    "surveyed": "The base knows where it is, to {accuracy} m (after {seconds} s).",
+    "place": "The base is at {lat}, {lon}, {alt} m above the ellipsoid.",
+    "savedPlace": "{lat}, {lon}, {alt} m",
+    "baseName": "Save this place as",
+    "saved": "Saved bases"
   },
   "compassmot": {
     "warning": "Dangerous: the motors run with the propellers on. The throttle stick drives them directly and the radio failsafe is off until you press Stop.",

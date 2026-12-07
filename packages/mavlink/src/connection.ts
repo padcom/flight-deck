@@ -141,7 +141,7 @@ export class MavLinkConnection {
   private nextHook = 0
   private shutting: Promise<void> | null = null
   /**
-   * Whether `close()` or `shutdown()` has begun: a sender that holds something on the vehicle (RcOverride) sends nothing
+   * Whether `close()` or `shutdown()` has begun: a sender that holds something on the vehicle sends nothing
    * new from then on, only what lets go.
    */
   closing = false

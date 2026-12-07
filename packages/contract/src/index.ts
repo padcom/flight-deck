@@ -122,9 +122,20 @@ export interface SikSave extends ToolPort {
   remote: SikSettings
 }
 
-/** Where RTK corrections come from. `sendPosition`: the caster is told where the vehicle is (some need it). */
+/**
+ * What a u-blox GPS is set up as to be a base: it finds out where it is (for so long at least, and until it knows to so many
+ * metres), or is at a place already known (the height in metres above the ellipsoid).
+ */
+export type RtkBase
+  = | { kind: 'survey', seconds: number, accuracy: number }
+    | { kind: 'fixed', lat: number, lon: number, alt: number }
+
+/**
+ * Where RTK corrections come from. `base`: what the GPS is set up as first.
+ * `sendPosition`: the caster is told where the vehicle is (some need it).
+ */
 export type RtkSource
-  = | ({ kind: 'serial' } & ToolPort)
+  = | ({ kind: 'serial', base?: RtkBase } & ToolPort)
     | { kind: 'tcp', host: string, port: number }
     | { kind: 'ntrip', host: string, port: number, mount: string, user: string, password: string, sendPosition: boolean }
 
@@ -138,6 +149,10 @@ export interface RtkState {
   dropped: number
   /** How many messages came, by RTCM kind. */
   messages: Record<string, number>
+  /** Where the base says it is (the height in metres above the ellipsoid). */
+  base?: { lat: number, lon: number, alt: number } | undefined
+  /** How a u-blox base finds out where it is: for how long (s), to how many metres, whether it is done, and still at it. */
+  survey?: { seconds: number, accuracy: number, valid: boolean, active: boolean } | undefined
   /** Why it failed or ended, as a message key. */
   reasonKey?: string | undefined
   /** The reason's parameters. */

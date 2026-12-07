@@ -85,7 +85,7 @@ Maps:
 - (M) **Battery Monitor:** board presets, refresh after enabling
 - (M) **Parameters:** "needs a reboot" after writing, ready-made frame files, restore in the right order;
   (L) commit, editing a file without a vehicle, ENABLE written last
-- (H) **RTK:** u-blox survey-in and saved bases; (M) Septentrio and Unicore bases, base status; (L) UDP, recording, message choice
+- **RTK:** u-blox bases are there, but were never tried with one; (M) changing a u-blox's speed, Septentrio and Unicore bases, base status; (L) UDP, recording, message choice
 - (H) **DroneCAN:** firmware of nodes; (M) inspector, SLCAN adapters, nodes' messages; (L) node parameter files, passthrough,
   statistics, node ids
 - (M) **Firmware:** bootloader update, DFU; (L) AP_Periph and other files

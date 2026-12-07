@@ -8,7 +8,7 @@
 //    other value is the pulse. Channels 17 and 18 (the MAVLink 2 extension) are not read.
 //  - an override lasts `overrideTimeMs` (RC_OVERRIDE_TIME, 3 s by default) from the frame that set it, PER CHANNEL: a
 //    frame that leaves a channel as it is does not renew it. 0 turns every override off; a negative time is "never
-//    expires" (a vehicle that must never be left like that: the helper refuses to be used with one, see rcoverride.ts).
+//    expires" (a vehicle that must never be left like that).
 //  - `pulses()` is what RC_CHANNELS says: the override of a channel while it lasts, else the radio's own pulse (`base`).
 // What a test reads: `frames` (frames of a sender the vehicle takes), `refused`, `releases` (frames that released at
 // least one channel and set none), `lastFrameAt`.
