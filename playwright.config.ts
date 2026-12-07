@@ -1,5 +1,9 @@
 import { defineConfig } from '@playwright/test'
 
+// The app's windows are not seen, so that they don't take the focus from whoever works on the same computer; FLIGHT_DECK_UNSEEN=0
+// shows them.
+process.env.FLIGHT_DECK_UNSEEN ??= process.env.CI === undefined ? '1' : '0'
+
 // End-to-end tests drive the built desktop app (pnpm build first) through Playwright's Electron support.
 export default defineConfig({
   testDir: 'e2e',

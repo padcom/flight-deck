@@ -10,6 +10,7 @@ import { autoUpdater } from 'electron-updater'
 import { CHOSEN_MESSAGE, MENU_MESSAGE, PORT_MESSAGE, SECRET_MESSAGE, UPDATE_ASK_MESSAGE, UPDATE_MESSAGE } from './channel'
 import { type WindowMenu, appMenu, readMenu } from './menu'
 import { secret } from './secrets'
+import { UNSEEN, hideAll, show } from './unseen'
 import { type Updater, Updates } from './updates'
 import { UI_ORIGIN, UI_SCHEME, uiFile } from './ui'
 
@@ -24,6 +25,8 @@ const POPOUT_URL = new URL('popout.html', UI_URL).href
 const RELEASES_URL = 'https://github.com/padcom/flight-deck/releases/latest'
 
 const BACKGROUND = '#0a0f14'
+
+hideAll()
 
 // The built UI has an address of its own rather than file:, which has no origin: a panel's own window must be of the page's.
 protocol.registerSchemesAsPrivileged([{ scheme: UI_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } }])
@@ -90,7 +93,9 @@ function createWindow(): BrowserWindow {
 function limitWindows(window: BrowserWindow): void {
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (url === POPOUT_URL) {
-      return { action: 'allow', overrideBrowserWindowOptions: { backgroundColor: BACKGROUND, autoHideMenuBar: true } }
+      const overrideBrowserWindowOptions = { backgroundColor: BACKGROUND, autoHideMenuBar: true, show: !UNSEEN }
+
+      return { action: 'allow', overrideBrowserWindowOptions }
     }
 
     if (url.startsWith('https://')) {
@@ -203,7 +208,7 @@ function open(): void {
   window.webContents.once('did-finish-load', () => {
     window.webContents.postMessage(PORT_MESSAGE, null, [contract.port2, frames.port2])
   })
-  window.once('ready-to-show', () => window.show())
+  window.once('ready-to-show', () => show(window))
   window.on('closed', () => {
     backend.kill()
     BrowserWindow.getAllWindows().forEach(other => other.close())

@@ -6,7 +6,8 @@ changing behaviour.
 
 ## Commands
 
-- `pnpm dev`: the app with the UI hot-reloading. `pnpm build`, then `pnpm e2e` (Playwright on Electron).
+- `pnpm dev`: the app with the UI hot-reloading. `pnpm build`, then `pnpm e2e` (Playwright on Electron; its
+  windows are unseen and never take the focus, `FLIGHT_DECK_UNSEEN=0` shows them).
 - `FLIGHT_DECK_SITL=<an ArduPilot built for SITL> pnpm e2e sitl`: Copter, Plane, QuadPlane, Rover and Sub, simulated by ArduPilot,
   each fly a mission through the app. Skipped without it.
 - `pnpm check`: lint, typecheck, dependency rules (`.dependency-cruiser.cjs`), licence rules
