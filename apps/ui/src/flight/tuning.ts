@@ -6,6 +6,22 @@ import type { QuickField } from './fields'
 export type Series = [times: number[], ...values: (number | null)[][]]
 
 /**
+ * Values over time, with those of another time.
+ *
+ * @param series the values so far
+ * @param values the values now
+ * @param time when that is (s)
+ * @param keep how long values are kept (s)
+ * @returns the values
+ */
+export function withValues(series: Series, values: readonly (number | null)[], time: number, keep: number): Series {
+  const from = Math.max(0, series[0].findIndex(one => one >= time - keep))
+  const columns = values.map((value, i) => [...(series[i + 1] ?? []).slice(from), value])
+
+  return [[...series[0].slice(from), time], ...columns]
+}
+
+/**
  * Adds the values of a moment, and forgets those that are too old.
  *
  * @param series the values before
@@ -19,8 +35,5 @@ export type Series = [times: number[], ...values: (number | null)[][]]
 export function withMoment(
   series: Series, fields: readonly QuickField[], now: { state: VehicleState, time: number, keep: number },
 ): Series {
-  const from = Math.max(0, series[0].findIndex(time => time >= now.time - now.keep))
-  const columns = fields.map((field, i) => [...(series[i + 1] ?? []).slice(from), field.read(now.state) ?? null])
-
-  return [[...series[0].slice(from), now.time], ...columns]
+  return withValues(series, fields.map(field => field.read(now.state) ?? null), now.time, now.keep)
 }

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 40
+export const CONTRACT_VERSION = 41
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -879,6 +879,8 @@ export interface HeardMessage {
   system: number
   /** The component. */
   component: number
+  /** Whether it is one Flight Deck sends. */
+  sent: boolean
   /** Its number. */
   id: number
   /** Its name. */
@@ -895,6 +897,16 @@ export interface HeardMessage {
 
 /** What is sent on: the link itself, or where the vehicle is (as a GPS, or for ATAK). */
 export type OutputKind = 'mavlink' | 'nmea' | 'cot'
+
+/** How a vehicle is said for ATAK (Cursor on Target). */
+export interface CotSetup {
+  /** What it is called ('': by its number). */
+  callsign: string
+  /** What it is, as a Cursor on Target type (a-f-A-M-H-Q: a friendly military helicopter drone). */
+  type: string
+  /** How often it is said (s). */
+  seconds: number
+}
 
 /** The ways of a link that something can be sent on by. */
 type OutputLink = 'udp' | 'udpout' | 'tcp' | 'serial'
@@ -1311,7 +1323,7 @@ export interface Requests {
   /** Asks the vehicle for a message so many times a second (0: as it likes; -1: not at all). */
   'inspect.rate': { params: { id: number, hz: number }, result: ControlOutcome }
   /** Sends something on. */
-  'output.start': { params: { what: OutputKind, target: OutputTarget, control: boolean }, result: ControlOutcome }
+  'output.start': { params: { what: OutputKind, target: OutputTarget, control: boolean, cot?: CotSetup }, result: ControlOutcome }
   /** Stops sending it. */
   'output.stop': { params: { id: number }, result: ControlOutcome }
   /** Signs what is sent on this link with a passphrase ('' no more). */

@@ -147,6 +147,7 @@ export class MavLinkConnection {
   closing = false
   private readonly listeners = new Map<number, (r: Received) => void>()
   private nextListener = 0
+  private readonly sentListeners = new Set<(message: MavLinkData, bytes: number) => void>()
 
   /**
    * A connection over a byte stream.
@@ -220,8 +221,21 @@ export class MavLinkConnection {
   async send(message: MavLinkData): Promise<number> {
     const frame = this.frame(message)
     await this.stream.write(frame)
+    this.sentListeners.forEach(hear => hear(message, frame.length))
 
     return frame.length
+  }
+
+  /**
+   * Calls `handler` with every message that is sent (unsigned, or signed by the policy).
+   *
+   * @param handler the handler
+   * @returns what stops it
+   */
+  onSent(handler: (message: MavLinkData, bytes: number) => void): () => void {
+    this.sentListeners.add(handler)
+
+    return () => this.sentListeners.delete(handler)
   }
 
   /**

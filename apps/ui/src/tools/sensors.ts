@@ -1,5 +1,6 @@
 // How well the vehicle's sensors do, from the messages of the link: how sure its position estimate (EKF) is, and how it shakes.
 import type { HeardMessage } from '@flight-deck/contract'
+import { textIn } from './fieldGraph'
 
 /** A value as a bar. */
 export interface Bar {
@@ -74,4 +75,48 @@ export function barsOf(messages: readonly HeardMessage[], drawn: Drawn): Bar[] {
 
     return { name, value, part: Math.min(1, Math.max(0, value / drawn.limits[2])), standing: standingOf(value, drawn.limits) }
   })
+}
+
+/** A flag of the EKF's. */
+export interface Flag {
+  /** Which. */
+  id: string
+  /** Whether it is set. */
+  on: boolean
+  /** Whether that is bad. */
+  bad: boolean
+}
+
+/** The EKF's flags (EKF_STATUS_FLAGS), by their bits; those that are bad when they are set at the end. */
+const FLAGS: readonly [id: string, bit: number, bad: boolean][] = [
+  ['attitude', 1, false],
+  ['velocityHorizontal', 2, false],
+  ['velocityVertical', 4, false],
+  ['positionRelative', 8, false],
+  ['positionAbsolute', 16, false],
+  ['altitude', 32, false],
+  ['aboveGround', 64, false],
+  ['willRelative', 256, false],
+  ['willAbsolute', 512, false],
+  ['constant', 128, true],
+  ['uninitialized', 1024, true],
+  ['glitching', 32_768, true],
+]
+
+/**
+ * The EKF's flags.
+ *
+ * @param messages the messages of the link
+ * @returns the flags; none while the vehicle does not say
+ */
+export function flagsOf(messages: readonly HeardMessage[]): Flag[] {
+  const value = textIn(messages.find(({ name }) => name === EKF.message), 'flags')
+
+  return value === ''
+    ? []
+    : FLAGS.map(([id, bit, worse]) => {
+      const on = (Number(value) & bit) !== 0
+
+      return { id, on, bad: on && worse }
+    })
 }

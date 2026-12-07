@@ -4,22 +4,21 @@
       <TextInput v-model="query" :placeholder="t('inspector.search')" :aria-label="t('inspector.search')" />
       <span class="note">{{ t('inspector.total', { count: link.messages.value.length, rate: total }) }}</span>
     </div>
+    <FieldGraph v-model="picks" />
     <p v-if="link.messages.value.length === 0" class="note">{{ t('inspector.none') }}</p>
     <ul class="list" data-testid="inspector">
       <li v-for="one in shown" :key="keyOf(one)">
         <button type="button" class="head"
-          :aria-expanded="open.has(keyOf(one))" :data-message="one.name" @click="turn(keyOf(one))"
+          :aria-expanded="open.has(keyOf(one))" :data-message="one.sent ? `sent ${one.name}` : one.name" @click="turn(keyOf(one))"
         >
           <span class="from">{{ one.system }}.{{ one.component }}</span>
-          <strong>{{ one.name }}</strong>
+          <strong>{{ one.sent ? t('inspector.sent', { name: one.name }) : one.name }}</strong>
           <span>{{ t('inspector.rate', { hz: one.hz.toFixed(1) }) }}</span>
           <span class="note">{{ t('inspector.count', { count: one.count }) }}</span>
         </button>
         <div v-if="open.has(keyOf(one))" class="open">
-          <CommandButton command="inspect.rate.ask" :args="{ id: one.id }" icon-position="none" />
-          <dl>
-            <div v-for="[name, value, unit] in one.fields" :key="name"><dt>{{ name }}</dt><dd>{{ value }} {{ unit }}</dd></div>
-          </dl>
+          <CommandButton v-if="!one.sent" command="inspect.rate.ask" :args="{ id: one.id }" icon-position="none" />
+          <FieldList v-model="picks" :message="one" />
         </div>
       </li>
     </ul>
@@ -28,28 +27,23 @@
 
 <script setup lang="ts">
 // Mission Planner's MAVLink Inspector: the messages of the link, how often each comes, and what the last one says.
-import type { HeardMessage } from '@flight-deck/contract'
 import { TextInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTools } from '../backend/tools'
+import { type Pick, keyOf } from './fieldGraph'
+import FieldGraph from './FieldGraph.vue'
+import FieldList from './FieldList.vue'
 
 const { t } = useI18n()
 const { link } = useTools()
 const query = ref('')
+const picks = ref<Pick[]>([])
 const open = ref(new Set<string>())
 const wanted = computed(() => query.value.trim().toUpperCase())
 const shown = computed(() => link.messages.value.filter(({ name }) => name.includes(wanted.value)))
 const total = computed(() => (link.messages.value.reduce((sum, { bytes }) => sum + bytes, 0) / 1000).toFixed(1))
-
-/**
- * What names a kind of message.
- *
- * @param one the kind
- * @returns its name
- */
-const keyOf = (one: HeardMessage): string => `${one.system}.${one.component}.${one.id}`
 
 /**
  * Shows what a message says, or hides it.
@@ -103,33 +97,11 @@ onBeforeUnmount(() => link.look(false))
   border-bottom: 1px solid var(--color-border);
 }
 
-.from,
-dd {
+.from {
   font-family: var(--font-mono);
 }
 
 .open {
   padding: var(--space-3) var(--space-5);
-}
-
-dl {
-  columns: 320px auto;
-  margin: var(--space-2) 0 0;
-}
-
-dl div {
-  display: flex;
-  gap: var(--space-3);
-  justify-content: space-between;
-  break-inside: avoid;
-}
-
-dt {
-  color: var(--color-text-muted);
-}
-
-dd {
-  margin: 0;
-  overflow-wrap: anywhere;
 }
 </style>

@@ -1,9 +1,12 @@
 // The tools of the link as the UI has them: its messages, what is sent on, signing, and following a GPS.
 import type {
-  Aircraft, ControlOutcome, Shot, FollowState, HeardMessage, Output, OutputKind, OutputTarget, SitlSetup, SitlState, ToolPort,
+  Aircraft, ControlOutcome, CotSetup, Shot, FollowState,
+  HeardMessage, Output, OutputKind, OutputTarget, SitlSetup, SitlState, ToolPort,
 } from '@flight-deck/contract'
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import { type SettingReader, persisted } from '../settings'
+import { type Moment, momentOf } from '../tools/recording'
+import { type KeyStore, createKeys } from './keys'
 import type { ToolClient } from './toolStores'
 
 /** What is to be sent on, as it is typed. */
@@ -20,6 +23,8 @@ export interface OutputForm {
   serial: ToolPort
   /** Whether what comes back goes to the vehicle. */
   control: boolean
+  /** How the vehicle is said for ATAK. */
+  cot: CotSetup
 }
 
 /** The tools. */
@@ -40,6 +45,10 @@ export interface LinkToolStore {
   sitlForm: ShallowRef<SitlSetup>
   /** The passphrase as it is typed: kept nowhere. */
   passphrase: Ref<string>
+  /** The passphrases that are kept, sealed. */
+  keys: KeyStore
+  /** What is recorded of the sensors, or null while nothing is. */
+  recorded: ShallowRef<readonly Moment[] | null>
   /** The vehicle that follows a GPS. */
   follow: ShallowRef<FollowState>
   /** The GPS it is to follow, and how high. */
@@ -84,6 +93,7 @@ export function outputTarget(form: OutputForm): OutputTarget | null {
 /** What is to be sent on at first. */
 const FORM: OutputForm = {
   what: 'mavlink', kind: 'udpout', host: '127.0.0.1', port: 14_551, serial: { path: '', baud: 57_600 }, control: false,
+  cot: { callsign: '', type: 'a-f-A-M-H-Q', seconds: 1 },
 }
 
 /**
@@ -96,7 +106,9 @@ export const readForm: SettingReader<OutputForm> = raw => {
   const form = { ...FORM, ...Object(raw) as Partial<OutputForm>, control: false }
   const sound = Object.entries(FORM).every(([name, value]) => typeof form[name as keyof OutputForm] === typeof value)
 
-  return sound && form.serial !== null && outputTarget(form) !== undefined ? form : undefined
+  const whole = sound && ![form.serial, form.cot].includes(null as never)
+
+  return whole && outputTarget(form) !== undefined ? form : undefined
 }
 
 /**
@@ -114,9 +126,11 @@ function requestsOf(
     setSitl: on => (on ? client.request('sitl.start', refs.sitlForm.value) : client.request('sitl.stop')),
     rate: (id, hz) => client.request('inspect.rate', { id, hz }),
     send: () => {
-      const { what, control } = refs.form.value
+      const { what, control, cot } = refs.form.value
 
-      return client.request('output.start', { what, control, target: outputTarget(refs.form.value)! })
+      return client.request('output.start', {
+        what, control, target: outputTarget(refs.form.value)!, ...what === 'cot' && { cot },
+      })
     },
     stopSending: id => client.request('output.stop', { id }),
     sign: on => client.request('signing.use', { passphrase: on ? refs.passphrase.value : '' }),
@@ -136,7 +150,8 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
   const refs = {
     messages: shallowRef<readonly HeardMessage[]>([]), outputs: shallowRef<readonly Output[]>([]),
     form: persisted(localStorage, 'flight-deck:output', FORM, readForm),
-    passphrase: ref(''), traffic: shallowRef<readonly Aircraft[]>([]), shots: shallowRef<readonly Shot[]>([]),
+    passphrase: ref(''), keys: createKeys(), recorded: shallowRef<readonly Moment[] | null>(null),
+    traffic: shallowRef<readonly Aircraft[]>([]), shots: shallowRef<readonly Shot[]>([]),
     sitl: shallowRef<SitlState>({ running: false, lines: [] }),
     sitlForm: shallowRef({ program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }),
     follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),
@@ -146,7 +161,10 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     to.value = now
   }
   offs.push(
-    client.on('inspect.messages', follow(refs.messages)),
+    client.on('inspect.messages', now => {
+      refs.messages.value = now
+      refs.recorded.value &&= [...refs.recorded.value, momentOf(now)]
+    }),
     client.on('output.list', follow(refs.outputs)),
     client.on('traffic.list', follow(refs.traffic)),
     client.on('shots.list', follow(refs.shots)),

@@ -4,11 +4,12 @@
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
-  app, BrowserWindow, ipcMain, Menu, MessageChannelMain, net, protocol, shell, utilityProcess, type UtilityProcess,
+  app, BrowserWindow, ipcMain, Menu, MessageChannelMain, net, protocol, safeStorage, shell, utilityProcess, type UtilityProcess,
 } from 'electron'
 import { autoUpdater } from 'electron-updater'
-import { CHOSEN_MESSAGE, MENU_MESSAGE, PORT_MESSAGE, UPDATE_ASK_MESSAGE, UPDATE_MESSAGE } from './channel'
+import { CHOSEN_MESSAGE, MENU_MESSAGE, PORT_MESSAGE, SECRET_MESSAGE, UPDATE_ASK_MESSAGE, UPDATE_MESSAGE } from './channel'
 import { type WindowMenu, appMenu, readMenu } from './menu'
+import { secret } from './secrets'
 import { type Updater, Updates } from './updates'
 import { UI_ORIGIN, UI_SCHEME, uiFile } from './ui'
 
@@ -194,6 +195,8 @@ function open(): void {
   allowDfu(window)
   followMenu(window)
   followUpdates(window)
+  ipcMain.handle(SECRET_MESSAGE, (event, raw: unknown) => (
+    event.sender === window.webContents ? secret(safeStorage, raw) : null))
   const contract = new MessageChannelMain()
   const frames = new MessageChannelMain()
   backend.postMessage(null, [contract.port1, frames.port1])

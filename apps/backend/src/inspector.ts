@@ -1,21 +1,29 @@
 // The messages of the link (Mission Planner's MAVLink Inspector): which come, how often, and what the last of each says.
 import type { ControlOutcome, HeardMessage } from '@flight-deck/contract'
-import { MavCmd, type MavLinkPacketField, type Received } from '@flight-deck/mavlink'
+import { MavCmd, type MavLinkData, type MavLinkPacketField, type Received } from '@flight-deck/mavlink'
 import { CommandCall } from '@flight-deck/vehicle'
 import type { VehicleLink } from './link'
 import { DONE, answerOf, outcomeOfResult, refusal } from './outcomes'
 import { Tap } from './tap'
 
 /** How often they are told (ms). */
-const TELL_MS = 500
+const TELL_MS = 250
 
-/** How much the last half second counts in the rate. */
-const SHARE = 0.3
+/** How much the last quarter of a second counts in the rate. */
+const SHARE = 0.16
 
 /** One kind of message. */
 interface Kind {
-  /** The last one. */
-  last: Received
+  /** Who sent it. */
+  system: number
+  /** Which part of them. */
+  component: number
+  /** Its number. */
+  id: number
+  /** Whether it is sent to the vehicle. */
+  sent: boolean
+  /** The last one; null when it is not known. */
+  message: MavLinkData | null
   /** How many came. */
   count: number
   /** How many came since they were told. */
@@ -67,7 +75,7 @@ export class Inspector {
   constructor(
     private readonly link: Pick<VehicleLink, 'connection'>, private readonly tell: (messages: HeardMessage[]) => void,
   ) {
-    this.tap = new Tap(link, r => this.hear(r))
+    this.tap = new Tap(link, r => this.hear(r), (message, bytes) => this.hearSent(message, bytes))
   }
 
   /**
@@ -115,10 +123,30 @@ export class Inspector {
    * @param r the message
    */
   private hear(r: Received): void {
-    const { sysid, compid, msgid } = r.packet.header
-    const key = `${sysid}.${compid}.${msgid}`
+    const { sysid: system, compid: component, msgid: id } = r.packet.header
+    this.take({ system, component, id, message: r.message, size: r.packet.buffer.length, sent: false })
+  }
+
+  /**
+   * Hears a message that is sent.
+   *
+   * @param message the message
+   * @param size how long it is (bytes)
+   */
+  private hearSent(message: MavLinkData, size: number): void {
+    const { sysid: system, compid: component } = this.tap.conn!.protocol
+    this.take({ system, component, id: message.info().id, message, size, sent: true })
+  }
+
+  /**
+   * Counts a message.
+   *
+   * @param last the message
+   */
+  private take(last: Omit<Kind, 'count' | 'fresh' | 'hz'>): void {
+    const key = [last.sent, last.system, last.component, last.id].join('.')
     const { count, fresh, hz } = this.kinds.get(key) ?? { count: 0, fresh: 0, hz: 0 }
-    this.kinds.set(key, { last: r, count: count + 1, fresh: fresh + 1, hz, size: r.packet.buffer.length })
+    this.kinds.set(key, { ...last, count: count + 1, fresh: fresh + 1, hz })
   }
 
   /** Tells the messages. */
@@ -135,7 +163,7 @@ export class Inspector {
       kind.fresh = 0
     })
     this.tell([...this.kinds.values()].map(kind => this.said(kind)).sort((a, b) => (
-      a.system - b.system || a.component - b.component || a.name.localeCompare(b.name)
+      Number(a.sent) - Number(b.sent) || a.system - b.system || a.component - b.component || a.name.localeCompare(b.name)
     )))
   }
 
@@ -146,13 +174,10 @@ export class Inspector {
    * @returns it
    */
   private said(kind: Kind): HeardMessage {
-    const { packet: { header }, message } = kind.last
-    const info = this.tap.conn!.registry.get(header.msgid)
-    const [name, fields] = info === null ? [`#${header.msgid}`, []] : [info.name, fieldsOf(message!, info.fields)]
+    const { system, component, id, sent, message, count, hz } = kind
+    const info = this.tap.conn!.registry.get(id)
+    const [name, fields] = info === null ? [`#${id}`, []] : [info.name, fieldsOf(message!, info.fields)]
 
-    return {
-      system: header.sysid, component: header.compid, id: header.msgid, name, count: kind.count, hz: kind.hz,
-      bytes: kind.hz * kind.size, fields,
-    }
+    return { system, component, id, sent, name, count, hz, bytes: hz * kind.size, fields }
   }
 }

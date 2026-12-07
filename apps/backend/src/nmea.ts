@@ -1,5 +1,5 @@
 // What a GPS says (NMEA 0183), said and understood; and where a vehicle is, as ATAK wants it (Cursor on Target).
-import type { VehicleState } from '@flight-deck/contract'
+import type { CotSetup, VehicleState } from '@flight-deck/contract'
 
 /** A place. */
 interface Place {
@@ -92,26 +92,61 @@ export function nmeaOf(state: VehicleState, now: Date): string {
     + sentence(`GPRMC,${time},A,${place},${speed.toFixed(2)},${course.toFixed(1)},${day},,`)
 }
 
+/** How a vehicle is said when nothing else is asked for. */
+export const COT: CotSetup = { callsign: '', type: 'a-f-A-M-H-Q', seconds: 1 }
+
+/** The types there can be. */
+const COT_TYPE = /^[a-z](?:-[A-Za-z\d]+)+$/u
+
+/** How long what is said holds (ms), at least. */
+const HOLDS_MS = 10_000
+
+/**
+ * How a vehicle is said, as it can be.
+ *
+ * @param setup as it is asked for
+ * @returns as it is
+ */
+export function cotSetup(setup: CotSetup): CotSetup {
+  return {
+    callsign: setup.callsign.trim(), type: COT_TYPE.test(setup.type) ? setup.type : COT.type,
+    seconds: Math.min(60, Math.max(0.2, setup.seconds || 1)),
+  }
+}
+
+/**
+ * A text in XML.
+ *
+ * @param text the text
+ * @returns it, its signs written out
+ */
+function escaped(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+}
+
 /**
  * Where a vehicle is, as ATAK wants it.
  *
  * @param state the vehicle
  * @param system its number
  * @param now the time
+ * @param setup how it is said
  * @returns the XML, or none while it is not known
  */
-export function cotOf(state: VehicleState, system: number, now: Date): string {
+export function cotOf(state: VehicleState, system: number, now: Date, setup = COT): string {
   const { position } = state
   if (position === null) {
     return ''
   }
-  const [time, stale] = [now, new Date(now.getTime() + 10_000)].map(one => one.toISOString())
+  const callsign = setup.callsign === '' ? `UAV-${system}` : escaped(setup.callsign)
+  const holds = Math.max(HOLDS_MS, setup.seconds * 3000)
+  const [time, stale] = [now, new Date(now.getTime() + holds)].map(one => one.toISOString())
   const speed = Math.hypot(position.vn, position.ve).toFixed(2)
 
-  return `<?xml version="1.0" encoding="UTF-8"?><event version="2.0" uid="FlightDeck-${system}" type="a-f-A-M-H-Q" how="m-g" `
+  return `<?xml version="1.0" encoding="UTF-8"?><event version="2.0" uid="FlightDeck-${system}" type="${setup.type}" how="m-g" `
     + `time="${time}" start="${time}" stale="${stale}"><point lat="${position.lat.toFixed(7)}" lon="${position.lon.toFixed(7)}" `
-    + `${heightOf(state)}/><detail><contact callsign="UAV-${system}"/>`
-    + `<track course="${(position.heading ?? 0).toFixed(1)}" speed="${speed}"/></detail></event>`
+    + `${heightOf(state)}/><detail><contact callsign="${callsign}"/>`
+    + `<track course="${Number(position.heading).toFixed(1)}" speed="${speed}"/></detail></event>`
 }
 
 /**

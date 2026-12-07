@@ -1,5 +1,5 @@
 // Listens to the link, whichever connection it has.
-import type { ByteStream, MavLinkConnection, Received } from '@flight-deck/mavlink'
+import type { ByteStream, MavLinkConnection, MavLinkData, Received } from '@flight-deck/mavlink'
 import type { VehicleLink } from './link'
 
 /**
@@ -26,8 +26,13 @@ export class Tap {
    *
    * @param link the link
    * @param hear hears the messages
+   * @param hearSent hears what is sent on it
    */
-  constructor(private readonly link: Pick<VehicleLink, 'connection'>, private readonly hear: (r: Received) => void) {}
+  constructor(
+    private readonly link: Pick<VehicleLink, 'connection'>,
+    private readonly hear: (r: Received) => void,
+    private readonly hearSent?: (message: MavLinkData, bytes: number) => void,
+  ) {}
 
   /**
    * Listens to the connection the link has now.
@@ -62,7 +67,11 @@ export class Tap {
 
     if (conn !== null) {
       const id = conn.on(this.hear)
-      this.off = () => conn.off(id)
+      const offSent = this.hearSent === undefined ? undefined : conn.onSent(this.hearSent)
+      this.off = () => {
+        conn.off(id)
+        offSent?.()
+      }
     }
   }
 }

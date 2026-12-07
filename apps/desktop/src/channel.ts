@@ -10,3 +10,6 @@ export const CHOSEN_MESSAGE = 'flight-deck:window-menu-chosen'
 export const UPDATE_ASK_MESSAGE = 'flight-deck:update-ask'
 
 export const UPDATE_MESSAGE = 'flight-deck:update'
+
+/** The message that has a secret sealed, or opened again. */
+export const SECRET_MESSAGE = 'flight-deck:secret'

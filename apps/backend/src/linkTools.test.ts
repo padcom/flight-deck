@@ -6,7 +6,7 @@ import { unknownState } from './firmware.testdata'
 import { Follow } from './follow'
 import { Inspector } from './inspector'
 import { useSigning } from './linkSigning'
-import { cotOf, nmeaOf, placeOfLine, sentence } from './nmea'
+import { COT, cotOf, cotSetup, nmeaOf, placeOfLine, sentence } from './nmea'
 import { Outputs } from './outputs'
 
 const AT: VehicleState = {
@@ -44,6 +44,8 @@ it('tells the messages of the link', async () => {
   await vi.waitFor(() => expect(told.at(-1)).toMatchObject([{ name: 'ATTITUDE', count: 1 }, { name: 'HEARTBEAT', count: 2 }]))
   expect(told.at(-1)![0]!.fields).toContainEqual(['roll', '0.1234568', 'rad'])
   expect(told.at(-1)![1]!.hz).toBeGreaterThan(1)
+  await link.connection().conn.send(new Heartbeat())
+  await vi.waitFor(() => expect(told.at(-1)![2]).toMatchObject({ name: 'HEARTBEAT', sent: true, count: 1 }))
 })
 
 it('sends the link on, and what comes back only if it may', async () => {
@@ -84,6 +86,9 @@ it('says where the vehicle is as a GPS and for ATAK', () => {
   expect(placeOfLine(sentence('GPGGA,1,,,,,0,,,,,,,,').trim())).toBeNull()
   expect(placeOfLine('$GPGGA,1,5230.0,N,02115.0,W,1*00')).toBeUndefined()
   expect(cotOf(AT, 3, NOW)).toMatch(/uid="FlightDeck-3".*stale="2026-01-02T03:04:15.600Z".*lat="52.5000000"/u)
+  const named = cotSetup({ callsign: ' A&B ', type: '"', seconds: 0 })
+  expect(named).toEqual({ callsign: 'A&B', type: COT.type, seconds: 1 })
+  expect(cotOf(AT, 3, NOW, { ...named, type: 'a-f-A-C-F' })).toMatch(/type="a-f-A-C-F".*callsign="A&amp;B"/u)
   expect([nmeaOf(unknownState(), NOW), cotOf(unknownState(), 1, NOW)]).toEqual(['', ''])
 })
 

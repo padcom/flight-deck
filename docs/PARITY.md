@@ -82,8 +82,6 @@ Maps:
 - (L) **Send on:** starting by itself with the app
 - (M) **Proximity** view, **3D map**, **moving base**
 - (M) **GPS passthrough** (u-center)
-- (M) **Inspector:** graph of a field, what is sent. **Sensors:** graphs, recording, EKF flags
-- (M) **Signing:** saved keys. **Cursor on Target:** names, kinds, intervals
 - (L) NMEA sentences and rates, MicroDrone, support proxy entry, follow rate, register read, APJ tool, DFU mode, variometer, generator
 
 ## Left out by decision

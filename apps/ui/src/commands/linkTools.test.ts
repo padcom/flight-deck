@@ -29,6 +29,22 @@ it('sends the link on, signs it, and has the vehicle follow a GPS', async () => 
   expect(outputTarget({ ...link.form.value, kind: 'serial' })).toBeNull()
 })
 
+it('records the sensors, and keeps no passphrase where nothing can seal it', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  connectTo(ctx, heard(false))
+  await registry.invoke('sensors.record')
+  expect(ctx.tools.link.recorded.value).toEqual([])
+  await registry.invoke('sensors.save')
+  expect(ctx.saved).toHaveLength(1)
+  expect(ctx.tools.link.recorded.value).toBeNull()
+  ctx.tools.link.passphrase.value = 'secret'
+  await registry.invoke('signing.keep', { name: 'mine' })
+  await registry.invoke('signing.load', { name: 'mine' })
+  await registry.invoke('signing.forget', { name: 'mine' })
+  expect(ctx.tools.link.keys.kept.value).toEqual({})
+})
+
 it('warns once when a value goes beyond its limit', async () => {
   const ctx = testContext()
   const { registry } = testRegistry(ctx)
@@ -47,7 +63,10 @@ it('warns once when a value goes beyond its limit', async () => {
 })
 
 it('remembers where the link is sent on, but not that what comes back may control the vehicle', () => {
-  const kept = { what: 'mavlink', kind: 'tcpserver', host: '', port: 5760, serial: { path: '', baud: 9600 }, control: true }
+  const kept = {
+    what: 'mavlink', kind: 'tcpserver', host: '', port: 5760, serial: { path: '', baud: 9600 }, control: true,
+    cot: { callsign: 'A', type: 'a-f-G', seconds: 2 },
+  }
   expect(readForm(kept)).toEqual({ ...kept, control: false });
   [{ kind: 'nonsense' }, { port: 'x' }, { serial: null }].forEach(raw => expect(readForm(raw)).toBeUndefined())
 })

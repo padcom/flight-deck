@@ -1,14 +1,14 @@
 // What is sent on (Mission Planner's MAVLink mirror, NMEA and Cursor on Target outputs): the link itself to another ground
 // station, or where the vehicle is.
-import type { ControlOutcome, Output, OutputKind, OutputTarget, VehicleState } from '@flight-deck/contract'
+import type { ControlOutcome, CotSetup, Output, OutputKind, OutputTarget, VehicleState } from '@flight-deck/contract'
 import type { ByteStream } from '@flight-deck/mavlink'
 import type { VehicleLink } from './link'
-import { cotOf, nmeaOf } from './nmea'
+import { cotOf, cotSetup, nmeaOf } from './nmea'
 import { DONE, refusal } from './outcomes'
 import { Tap, chunksOf } from './tap'
 
-/** How often a place is sent (ms). */
-const EVERY: Readonly<Record<Exclude<OutputKind, 'mavlink'>, number>> = { nmea: 200, cot: 1000 }
+/** How often a place is sent, or the link is looked for (ms). */
+const EVERY: Readonly<Record<OutputKind, number>> = { mavlink: 500, nmea: 200, cot: 1000 }
 
 /** How often the list is told (ms). */
 const TELL_MS = 1000
@@ -30,7 +30,17 @@ export interface OutputParts {
 }
 
 /** What is sent on, and where. */
-type What = Pick<Output, 'what' | 'target' | 'control'>
+type What = Pick<Output, 'what' | 'target' | 'control'> & { cot?: CotSetup }
+
+/**
+ * What is sent on, as it can be.
+ *
+ * @param what as it is asked for
+ * @returns as it is
+ */
+function sound(what: What): What {
+  return { ...what, control: what.control && what.what === 'mavlink', ...what.cot && { cot: cotSetup(what.cot) } }
+}
 
 /** Something that is sent on. */
 class Sending {
@@ -55,7 +65,8 @@ class Sending {
     private readonly parts: Pick<OutputParts, 'link' | 'open'>,
   ) {
     this.tap = new Tap(parts.link, r => void this.send(r.packet.buffer))
-    this.timer = setInterval(() => this.round(), what.what === 'mavlink' ? 500 : EVERY[what.what])
+    const every = what.what === 'cot' && what.cot !== undefined ? what.cot.seconds * 1000 : EVERY[what.what]
+    this.timer = setInterval(() => this.round(), every)
     this.round()
     void this.hear(stream)
   }
@@ -66,7 +77,9 @@ class Sending {
    * @returns it
    */
   said(): Output {
-    return { id: this.id, ...this.what, sent: this.sent, error: this.error }
+    const { what, target, control } = this.what
+
+    return { id: this.id, what, target, control, sent: this.sent, error: this.error }
   }
 
   /** Ends it. */
@@ -142,7 +155,7 @@ class Sending {
     }
     const [state, now] = [this.parts.link.vehicle(), new Date()]
 
-    return this.what.what === 'nmea' ? nmeaOf(state, now) : cotOf(state, at.target.system, now)
+    return this.what.what === 'nmea' ? nmeaOf(state, now) : cotOf(state, at.target.system, now, this.what.cot)
   }
 
   /**
@@ -228,7 +241,7 @@ export class Outputs {
       const stream = await this.parts.open(what.target)
       const id = this.next
       this.next += 1
-      this.all.set(id, new Sending(id, { ...what, control: what.control && what.what === 'mavlink' }, stream, this.parts))
+      this.all.set(id, new Sending(id, sound(what), stream, this.parts))
     } catch (error) {
       return refusal('ports.reason.failed', { why: String(error) })
     }

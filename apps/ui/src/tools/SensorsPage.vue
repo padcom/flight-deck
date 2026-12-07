@@ -1,5 +1,19 @@
 <template>
   <section class="sensors" :aria-label="t('tools.tab.sensors')" data-testid="sensors">
+    <div class="actions">
+      <CommandButton command="sensors.record" icon-position="none" />
+      <CommandButton command="sensors.save" icon-position="none" />
+      <span role="status">{{ recorded === null ? '' : t('sensors.recorded', { count: recorded.length }) }}</span>
+    </div>
+    <FieldGraph v-model="picks" />
+    <section v-if="flags.length > 0" data-group="flags">
+      <h3>{{ t('sensors.flags') }}</h3>
+      <ul class="flags">
+        <li v-for="flag in flags" :key="flag.id" :data-flag="flag.id" :class="{ on: flag.on, bad: flag.bad }">
+          {{ t('sensors.flag', { name: t(`sensors.ekfFlags.${flag.id}`), on: t(flag.on ? 'sensors.yes' : 'sensors.no') }) }}
+        </li>
+      </ul>
+    </section>
     <section v-for="group in groups" :key="group.id" :data-group="group.id">
       <h3>{{ t(`sensors.${group.id}`) }}</h3>
       <p v-if="group.bars.length === 0" class="note">{{ t('sensors.silent') }}</p>
@@ -11,22 +25,27 @@
     </section>
     <section v-for="one in raw" :key="`${one.system}.${one.component}.${one.name}`">
       <h3>{{ one.name }}</h3>
-      <dl>
-        <div v-for="[name, value, unit] in one.fields" :key="name"><dt>{{ name }}</dt><dd>{{ value }} {{ unit }}</dd></div>
-      </dl>
+      <FieldList v-model="picks" :message="one" />
     </section>
   </section>
 </template>
 
 <script setup lang="ts">
 // Mission Planner's EKF, vibration and raw sensor windows.
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { CommandButton } from '@flight-deck/ui-commands'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTools } from '../backend/tools'
-import { CLIPPING, EKF, RAW, VIBRATION, barsOf } from './sensors'
+import type { Pick } from './fieldGraph'
+import FieldGraph from './FieldGraph.vue'
+import FieldList from './FieldList.vue'
+import { CLIPPING, EKF, RAW, VIBRATION, barsOf, flagsOf } from './sensors'
 
 const { t } = useI18n()
 const { link } = useTools()
+const { recorded } = link
+const picks = ref<Pick[]>([])
+const flags = computed(() => flagsOf(link.messages.value))
 const groups = computed(() => Object.entries({ ekf: EKF, vibration: VIBRATION, clipping: CLIPPING })
   .map(([id, drawn]) => ({ id, bars: barsOf(link.messages.value, drawn) })))
 const raw = computed(() => link.messages.value.filter(({ name }) => RAW.includes(name)))
@@ -73,18 +92,28 @@ onBeforeUnmount(() => link.look(false))
   background: #ff6b6b;
 }
 
-dl {
-  columns: 220px auto;
-  margin: 0;
-}
-
-dl div {
+.actions {
   display: flex;
-  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
 }
 
-dd {
+.flags {
+  columns: 260px auto;
+  padding: 0;
   margin: 0;
-  font-family: var(--font-mono);
+  list-style: none;
+}
+
+.flags li {
+  color: var(--color-text-muted);
+}
+
+.flags .on {
+  color: #62e3a6;
+}
+
+.flags .bad {
+  color: #ff6b6b;
 }
 </style>

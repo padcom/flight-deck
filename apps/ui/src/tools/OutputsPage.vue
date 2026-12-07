@@ -25,6 +25,26 @@
     <Checkbox v-if="form.what === 'mavlink'" :model-value="form.control" @update:model-value="control => edit({ control })">
       {{ t('outputs.control') }}
     </Checkbox>
+    <template v-if="form.what === 'cot'">
+      <label class="field">
+        <span>{{ t('outputs.callsign') }}</span>
+        <TextInput :model-value="form.cot.callsign" data-testid="cot-callsign"
+          @update:model-value="callsign => edit({ cot: { ...form.cot, callsign } })" />
+      </label>
+      <label class="field">
+        <span>{{ t('outputs.cotType') }}</span>
+        <TextInput :model-value="form.cot.type" list="cot-types" data-testid="cot-type"
+          @update:model-value="type => edit({ cot: { ...form.cot, type } })" />
+        <datalist id="cot-types">
+          <option v-for="type in COT_TYPES" :key="type" :value="type">{{ t(`outputs.cotTypes.${type}`) }}</option>
+        </datalist>
+      </label>
+      <label class="field">
+        <span>{{ t('outputs.seconds') }}</span>
+        <NumberInput :model-value="form.cot.seconds"
+          @update:model-value="seconds => edit({ cot: { ...form.cot, seconds: seconds ?? 1 } })" />
+      </label>
+    </template>
     <div class="actions"><CommandButton command="output.start" look="primary" icon-position="none" /></div>
     <ul class="list" data-testid="outputs">
       <li v-for="one in link.outputs.value" :key="one.id">
@@ -56,6 +76,7 @@ type Edit = Partial<OutputForm>
 const { t } = useI18n()
 const { link } = useTools()
 const { form } = link
+const COT_TYPES = ['a-f-A-M-H-Q', 'a-f-A-M-F-Q', 'a-f-A-C-H', 'a-f-A-C-F', 'a-f-G-E-V', 'a-f-S']
 const whats = ['mavlink', 'nmea', 'cot'].map(value => ({ value, label: t(`outputs.whats.${value}`) }))
 const kinds = ['udpout', 'udp', 'tcp', 'tcpserver', 'serial'].map(value => ({ value, label: t(`outputs.hows.${value}`) }))
 

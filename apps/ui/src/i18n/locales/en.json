@@ -1182,11 +1182,18 @@
       "give": "Give the vehicle the passphrase",
       "giveButton": "Give it to the vehicle",
       "giveTitle": "Give the vehicle this passphrase?",
-      "giveBody": "From then on it answers only what is signed with it, except on its USB. Keep the passphrase: Flight Deck does not.",
+      "giveBody": "From then on it answers only what is signed with it, except on its USB. Keep the passphrase: without it the vehicle answers only on its USB.",
       "takeAway": "Take the vehicle's passphrase away",
       "takeAwayButton": "Take the vehicle's away",
       "takeAwayTitle": "Take the vehicle's passphrase away?",
-      "takeAwayBody": "From then on it answers everyone again."
+      "takeAwayBody": "From then on it answers everyone again.",
+      "keep": "Keep the passphrase on this computer",
+      "keepButton": "Keep it…",
+      "load": "Load a passphrase that is kept",
+      "loadButton": "Load",
+      "forget": "Forget a passphrase that is kept",
+      "forgetButton": "Forget",
+      "nameArg": "Name"
     },
     "output": {
       "start": "Send the link on",
@@ -1299,6 +1306,12 @@
       "minArg": "Least",
       "maxArg": "Most",
       "incrementArg": "Step"
+    },
+    "sensors": {
+      "record": "Record the sensors",
+      "recordButton": "Record",
+      "save": "Stop recording the sensors and save it",
+      "saveButton": "Stop and save…"
     }
   },
   "params": {
@@ -3014,7 +3027,10 @@
     "total": "{count} messages, {rate} kB/s",
     "none": "Nothing is heard: connect to a vehicle.",
     "rate": "{hz} Hz",
-    "count": "{count} heard"
+    "count": "{count} heard",
+    "graph": "Graph",
+    "draw": "Draw {name}",
+    "sent": "{name} (sent)"
   },
   "outputs": {
     "help": "Send the link on to another ground station, or where the vehicle is to a program that wants a GPS or shows it on a map (ATAK).",
@@ -3034,6 +3050,17 @@
       "tcp": "TCP, to a computer",
       "serial": "A serial port",
       "tcpserver": "TCP server: other ground stations connect to this computer"
+    },
+    "callsign": "Callsign (empty: UAV and its number)",
+    "cotType": "Kind (Cursor on Target type)",
+    "seconds": "Every (s)",
+    "cotTypes": {
+      "a-f-A-M-H-Q": "Friendly drone, rotary wing",
+      "a-f-A-M-F-Q": "Friendly drone, fixed wing",
+      "a-f-A-C-H": "Friendly civilian helicopter",
+      "a-f-A-C-F": "Friendly civilian aeroplane",
+      "a-f-G-E-V": "Friendly ground vehicle",
+      "a-f-S": "Friendly, on the water"
     }
   },
   "follow": {
@@ -3056,8 +3083,11 @@
     "reason": {
       "none": "Type the passphrase first.",
       "notConfirmed": "The vehicle did not confirm it.",
-      "failed": "It could not be done: {error}"
-    }
+      "failed": "It could not be done: {error}",
+      "unsafe": "This computer has nothing that keeps secrets safely: the passphrase was not kept.",
+      "sealed": "It could not be opened."
+    },
+    "keptHelp": "Kept on this computer, sealed by the system's own keeper of secrets. Load one to sign with it."
   },
   "warnings": {
     "help": "What is said when a value of the vehicle is beyond a limit. In metres, metres a second and degrees, whatever the units shown.",
@@ -3117,7 +3147,30 @@
     "value": "{value} ({standing})",
     "good": "good",
     "doubtful": "doubtful",
-    "bad": "bad"
+    "bad": "bad",
+    "flags": "Position estimate's flags",
+    "flag": "{name}: {on}",
+    "yes": "yes",
+    "no": "no",
+    "recorded": "{count} moments recorded",
+    "ekfFlags": {
+      "attitude": "Attitude",
+      "velocityHorizontal": "Horizontal speed",
+      "velocityVertical": "Vertical speed",
+      "positionRelative": "Position, relative",
+      "positionAbsolute": "Position, absolute",
+      "altitude": "Altitude",
+      "aboveGround": "Height above the ground",
+      "willRelative": "Relative position expected in flight",
+      "willAbsolute": "Absolute position expected in flight",
+      "constant": "No position (constant position mode)",
+      "uninitialized": "Not started yet",
+      "glitching": "GPS glitching"
+    },
+    "reason": {
+      "recording": "It is being recorded.",
+      "not": "Nothing is being recorded."
+    }
   },
   "remoteId": {
     "help": "Some countries want a drone to send who flies it and where they are, for all to hear. Flight Deck tells this to the vehicle's Remote ID transmitter; what must be sent, and from which kind of place, is for your country's law to say.",
