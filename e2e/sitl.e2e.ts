@@ -90,6 +90,24 @@ async function missingPages(window: Page, view: 'setup' | 'config'): Promise<str
 }
 
 /**
+ * Opens the list of a field of bits that has others under it: a click on one of its rows that another field would take fails.
+ *
+ * @param window the window
+ */
+async function listOverFields(window: Page): Promise<void> {
+  await window.locator('[data-command-button="nav.setup"]').click()
+  await window.locator('[data-nav-item="setup.serial-ports"]').click()
+  const field = window.locator('[data-param="SERIAL1_OPTIONS"] .bit-field')
+  await field.locator('input').click()
+  await window.screenshot({ path: `${SHOTS}bits.png` })
+  const row = field.getByRole('option').nth(1)
+  await row.click()
+  await expect(row).toHaveAttribute('aria-selected', 'true')
+  await row.click()
+  await window.keyboard.press('Escape')
+}
+
+/**
  * Answers what is asked before a command, if anything is: holds, or clicks.
  *
  * @param window the window
@@ -232,6 +250,7 @@ async function tryOut(vehicle: typeof VEHICLES[number], instance: number): Promi
     const missing = [...await missingPages(window, 'setup'), ...await missingPages(window, 'config')]
     // (what has no parameters on a vehicle that does not fly)
     expect(missing.filter(id => !['setup.adsb', 'setup.parachute'].includes(id))).toEqual([])
+    await listOverFields(window)
     await fly(window, vehicle)
     expect(errors).toEqual([])
   } finally {

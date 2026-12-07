@@ -26,14 +26,16 @@
       @blur="onBlur"
     >
     <span :id="`${listId}-summary`" class="bit-summary" :title="fullSummary">{{ summary }}</span>
-    <span class="chevron-hit" aria-hidden="true" @mousedown.prevent @click="toggleList">
+    <span class="chevron-hit" aria-hidden="true" @mousedown.prevent @click.prevent="toggleList">
       <Icon class="chevron" name="chevron-down" />
     </span>
     <div
       v-if="open"
       :id="listId"
+      ref="list"
       class="listbox"
       role="listbox"
+      popover="manual"
       aria-multiselectable="true"
       :aria-label="label"
       @mousedown.prevent
@@ -67,7 +69,7 @@
 // left, and a row toggles that one bit and leaves every other (the bits that have no name here as well). The number changes
 // as the boxes are toggled, and the change is settled (queued by the screen) when the list is closed: Enter, leaving the field,
 // or a click away; never in the middle of a series of toggles. Escape closes the list and keeps the value as it is.
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type BitOption, fitsType, hexOf, isSet, namesLine, setOptions, unknownBits, withBit } from '@flight-deck/param-metadata'
 import { moved, rowsPerPage } from '@flight-deck/design'
@@ -110,6 +112,7 @@ const { t } = useI18n()
 const listId = useId()
 const open = ref(false)
 const input = ref<HTMLInputElement | null>(null)
+const list = useTemplateRef<HTMLElement>('list')
 const active = ref(-1)
 /** What was done last, for a screen reader ("GPS on"). */
 const announced = ref('')
@@ -128,6 +131,9 @@ const describedBy = computed(() => {
 
   return ids.length > 0 ? ids.join(' ') : undefined
 })
+
+// The list is over everything, by the field wherever that is (as the kit's EnumField, whose stylesheet places it).
+watch(list, element => element?.showPopover?.())
 
 /** Closes the list (what was done is settled by the caller). */
 function close(): void {
@@ -225,10 +231,9 @@ function onBlur(): void {
  * @returns the rows that fit, and at least one
  */
 function pageRows(): number {
-  const list = document.getElementById(listId)
-  const row = list?.querySelector<HTMLElement>('[role="option"]')
+  const row = list.value?.querySelector<HTMLElement>('[role="option"]')
 
-  return rowsPerPage(list, row, FALLBACK_PAGE)
+  return rowsPerPage(list.value, row, FALLBACK_PAGE)
 }
 
 /**
@@ -245,7 +250,7 @@ function arrow(event: KeyboardEvent): void {
 // The highlighted row is always in view, whichever key moved it.
 watch(active, async index => {
   await nextTick()
-  document.getElementById(`${listId}-${index}`)?.scrollIntoView?.({ block: 'nearest' })
+  list.value?.querySelector(`#${listId}-${index}`)?.scrollIntoView?.({ block: 'nearest' })
 })
 
 /**
