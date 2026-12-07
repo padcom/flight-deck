@@ -1,0 +1,86 @@
+<template>
+  <ToolPage :title="t('tools.tab.outputs')" screen="Outputs">
+    <p class="note">{{ t('outputs.help') }}</p>
+    <label class="field">
+      <span>{{ t('outputs.what') }}</span>
+      <Select :model-value="form.what" :options="whats" data-testid="output-what"
+        @update:model-value="what => edit({ what } as Edit)" />
+    </label>
+    <label class="field">
+      <span>{{ t('outputs.how') }}</span>
+      <Select :model-value="form.kind" :options="kinds" data-testid="output-kind"
+        @update:model-value="kind => edit({ kind } as Edit)" />
+    </label>
+    <PortFields v-if="form.kind === 'serial'" :port="form.serial" @update:port="serial => edit({ serial })" />
+    <template v-else>
+      <label v-if="form.kind !== 'udp'" class="field">
+        <span>{{ t('outputs.host') }}</span>
+        <TextInput :model-value="form.host" @update:model-value="host => edit({ host })" />
+      </label>
+      <label class="field">
+        <span>{{ t('cmd.link.port') }}</span>
+        <NumberInput :model-value="form.port" data-testid="output-port" @update:model-value="port => edit({ port: port ?? 0 })" />
+      </label>
+    </template>
+    <Checkbox v-if="form.what === 'mavlink'" :model-value="form.control" @update:model-value="control => edit({ control })">
+      {{ t('outputs.control') }}
+    </Checkbox>
+    <div class="actions"><CommandButton command="output.start" look="primary" icon-position="none" /></div>
+    <ul class="list" data-testid="outputs">
+      <li v-for="one in link.outputs.value" :key="one.id">
+        <span>{{ t(`outputs.whats.${one.what}`) }}</span>
+        <span>{{ targetText(one.target) }}</span>
+        <span :data-sent="one.sent">
+          {{ one.error === null ? t('outputs.sent', { size: (one.sent / 1000).toFixed(1) }) : one.error }}
+        </span>
+        <CommandButton command="output.stop" :args="{ id: one.id }" icon-position="none" />
+      </li>
+    </ul>
+  </ToolPage>
+</template>
+
+<script setup lang="ts">
+// What is sent on: the link itself to another ground station, or where the vehicle is.
+import { Checkbox, NumberInput, Select, TextInput } from '@flight-deck/design'
+import { CommandButton } from '@flight-deck/ui-commands'
+import { useI18n } from 'vue-i18n'
+import type { OutputForm } from '../backend/linkTools'
+import { useTools } from '../backend/tools'
+import PortFields from '../config/PortFields.vue'
+import ToolPage from '../config/ToolPage.vue'
+import { targetText } from '../flight/model'
+
+/** A change of the form. */
+type Edit = Partial<OutputForm>
+
+const { t } = useI18n()
+const { link } = useTools()
+const { form } = link
+const whats = ['mavlink', 'nmea', 'cot'].map(value => ({ value, label: t(`outputs.whats.${value}`) }))
+const kinds = ['udpout', 'udp', 'tcp', 'serial'].map(value => ({ value, label: t(`outputs.hows.${value}`) }))
+
+/**
+ * Changes the form.
+ *
+ * @param change what changes
+ */
+function edit(change: Edit): void {
+  form.value = { ...form.value, ...change }
+}
+</script>
+
+<style lang="postcss" scoped>
+.list {
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+</style>

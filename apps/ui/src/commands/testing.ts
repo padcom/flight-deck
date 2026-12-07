@@ -21,6 +21,7 @@ import { createDockState } from '../flight/dock'
 import { createPreflightList } from '../flight/preflightList'
 import { createQuickState } from '../flight/quick'
 import type { SettingsStorage } from '../settings'
+import { createWarnings } from '../flight/warnings'
 import { createTiles } from '../map/tiles'
 import { createPreferences } from '../preferences'
 import { createShortcuts } from '../shortcuts'
@@ -282,6 +283,7 @@ function storedParts(storage: SettingsStorage) {
 
   return {
     preflight: createPreflightList(storage, []), quick: createQuickState(storage), preferences, tiles,
+    warnings: createWarnings(storage),
     shortcuts: createShortcuts(storage, false),
   }
 }

@@ -7,6 +7,7 @@
     <!-- Kept while another screen is shown: its panels may be in windows of their own. -->
     <FlightData v-show="screen === 'flight'" />
     <FlightPlanner v-if="screen === 'plan'" :progress="mission.progress.value" />
+    <ToolsScreen v-else-if="screen === 'tools'" />
     <LogBrowser v-else-if="screen === 'logs'" />
     <ConfigView v-else-if="screen !== 'flight'" :key="screen" :view="screen" :page="page" />
   </div>
@@ -31,7 +32,7 @@ import { ToastHost, useToasts } from '@flight-deck/design'
 import {
   CommandDialogs, CommandKeys, CommandPalette, createCommandDialogs, createPaletteState, createRecentList, provideCommands,
 } from '@flight-deck/ui-commands'
-import { computed, defineAsyncComponent, onBeforeUnmount, provide, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CALIBRATION, type CalibrationStore, createCalibrationStore } from './backend/calibration'
 import type { BackendClient } from './backend/client'
@@ -59,6 +60,8 @@ import FlightPlanner from './plan/FlightPlanner.vue'
 import { AREAS, createAreasState } from './plan/areas'
 import { PLAN, createPlanState } from './plan/state'
 import { followPreferences } from './followPreferences'
+import ToolsScreen from './tools/ToolsScreen.vue'
+import { WARNINGS, createWarnings, warner } from './flight/warnings'
 import { TILES, createTiles } from './map/tiles'
 import { PREFERENCES, createPreferences } from './preferences'
 import { SHORTCUTS, createShortcuts } from './shortcuts'
@@ -148,6 +151,8 @@ const preferences = createPreferences(localStorage)
  */
 const clientParts = (): Pick<BackendClient, 'request'> => props.client
 provide(PREFERENCES, preferences)
+const warnings = createWarnings(localStorage)
+provide(WARNINGS, warnings)
 const tiles = createTiles(clientParts(), preferences.settings)
 provide(TILES, tiles)
 const mac = navigator.userAgent.includes('Mac')
@@ -161,7 +166,7 @@ const areas = createAreasState()
 provide(AREAS, areas)
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
-  screen, page, pressed, preflight, preferences, tiles, shortcuts, propsOff, toasts: useToasts(), say,
+  screen, page, pressed, preflight, preferences, tiles, warnings, shortcuts, propsOff, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [
@@ -182,6 +187,9 @@ const stopFollowing = followPreferences(context, rates => props.client.request('
 provideCommands<FlightContext>({
   registry, context: () => context, say, recent, palette, bindings, mac,
 })
+
+const warn = warner(({ text }) => context.toasts.push({ id: `warning.${text}`, severity: 'error', text }))
+watch(vehicle.state, state => warn(warnings.value, state))
 
 onBeforeUnmount(() => {
   stopFollowing()

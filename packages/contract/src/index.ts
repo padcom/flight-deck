@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 25
+export const CONTRACT_VERSION = 26
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -653,6 +653,62 @@ export interface VehicleLog {
 /** The logs on the vehicle, or why they could not be listed. */
 export type VehicleLogList = { ok: true, logs: VehicleLog[] } | Extract<ControlOutcome, { ok: false }>
 
+/** A kind of message heard on the link. */
+export interface HeardMessage {
+  /** The system and the component it comes from. */
+  system: number
+  /** The component. */
+  component: number
+  /** Its number. */
+  id: number
+  /** Its name. */
+  name: string
+  /** How many were heard. */
+  count: number
+  /** How many come a second. */
+  hz: number
+  /** How many bytes come a second. */
+  bytes: number
+  /** The last one: its fields' names, values and units. */
+  fields: [name: string, value: string, unit: string][]
+}
+
+/** What is sent on: the link itself, or where the vehicle is (as a GPS, or for ATAK). */
+export type OutputKind = 'mavlink' | 'nmea' | 'cot'
+
+/** Where it is sent. */
+export type OutputTarget = Extract<LinkTarget, { /**
+                                                  *
+                                                  */
+  kind: 'udp' | 'udpout' | 'tcp' | 'serial'
+}>
+
+/** Something that is sent on. */
+export interface Output {
+  /** Its number. */
+  id: number
+  /** What is sent. */
+  what: OutputKind
+  /** Where to. */
+  target: OutputTarget
+  /** Whether what comes back is sent to the vehicle (the link itself only). */
+  control: boolean
+  /** How many bytes were sent. */
+  sent: number
+  /** Why it stopped, once it did. */
+  error: string | null
+}
+
+/** The vehicle that follows this computer's GPS. */
+export interface FollowState {
+  /** Whether it is told to. */
+  on: boolean
+  /** Where the GPS is, or null when it doesn't know. */
+  place: { lat: number, lon: number } | null
+  /** Why the vehicle is not told now (a message key), or null. */
+  waiting: string | null
+}
+
 /** A tile of a map, or why there is none (a code of the map's: `NOT_FOUND`, `OFFLINE_MISS`, `UNAVAILABLE`…). */
 export type TileResult = { ok: true, data: Uint8Array, type: string } | { ok: false, code: string }
 
@@ -863,6 +919,22 @@ export interface Requests {
   'log.rows': { params: { table: string, from: number, count: number }, result: string[][] }
   /** The log for other programs. */
   'log.export': { params: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }, result: FtpData }
+  /** Looks at the messages of the link, or no more: they come as `inspect.messages`. */
+  'inspect.look': { params: { on: boolean }, result: ControlOutcome }
+  /** Asks the vehicle for a message so many times a second (0: as it likes; -1: not at all). */
+  'inspect.rate': { params: { id: number, hz: number }, result: ControlOutcome }
+  /** Sends something on. */
+  'output.start': { params: { what: OutputKind, target: OutputTarget, control: boolean }, result: ControlOutcome }
+  /** Stops sending it. */
+  'output.stop': { params: { id: number }, result: ControlOutcome }
+  /** Signs what is sent on this link with a passphrase ('' no more). */
+  'signing.use': { params: { passphrase: string }, result: ControlOutcome }
+  /** Gives the vehicle a passphrase to sign with ('' takes its own away). */
+  'signing.give': { params: { passphrase: string }, result: ControlOutcome }
+  /** Has the vehicle follow a GPS of this computer's, so high above home. */
+  'follow.start': { params: ToolPort & { alt: number }, result: ControlOutcome }
+  /** Stops it. */
+  'follow.stop': { params: undefined, result: ControlOutcome }
   /** A tile of a map, by its address: of the cache when it is there, and then only of it when offline. */
   'map.tile': { params: { url: string, offline: boolean }, result: TileResult }
   /** How high the ground is at places (m above the sea; null: not known). */
@@ -978,6 +1050,12 @@ export interface Events {
   'tracker.state': TrackerState
   /** The nodes of the CAN bus that is followed. */
   'can.state': CanState
+  /** The messages of the link, while they are looked at. */
+  'inspect.messages': HeardMessage[]
+  /** What is sent on. */
+  'output.list': Output[]
+  /** The vehicle that follows this computer's GPS. */
+  'follow.state': FollowState
   /** Where the recording that is played is; null once none is. */
   'replay.state': ReplayState | null
   /** How far the download of a log is; null once it is over. */

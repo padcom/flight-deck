@@ -6,6 +6,7 @@ import { type DeviceStores, createDeviceStores } from './devices'
 import { type FtpStore, createFtpStore } from './ftp'
 import { type GroundStore, createGroundStore } from './ground'
 import { type JoystickStore, createJoystickStore } from './joystick'
+import { type LinkToolStore, createLinkToolStore } from './linkTools'
 import { type LogStore, createLogStore } from './logs'
 import { type ReplayStore, createReplayStore } from './replay'
 import { type SikStore, createSikStore } from './sik'
@@ -16,6 +17,8 @@ import {
 
 /** The tools. */
 export interface ToolsStore extends DeviceStores {
+  /** The tools of the link. */
+  link: LinkToolStore
   /** The ground under missions. */
   ground: GroundStore
   /** The recordings of links. */
@@ -76,6 +79,7 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     ...createDeviceStores(client, offs),
     ftp: createFtpStore(client, offs),
     logs: createLogStore(client, offs),
+    link: createLinkToolStore(client, offs),
     ground: createGroundStore(client),
     replay: createReplayStore(client, offs),
     can: createCanStore(client, offs),

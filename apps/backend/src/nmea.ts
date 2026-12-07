@@ -1,0 +1,133 @@
+// What a GPS says (NMEA 0183), said and understood; and where a vehicle is, as ATAK wants it (Cursor on Target).
+import type { VehicleState } from '@flight-deck/contract'
+
+/** A place. */
+interface Place {
+  /** Its latitude (°). */
+  lat: number
+  /** Its longitude (°). */
+  lon: number
+}
+
+/** Knots in a metre per second. */
+const KNOTS = 1.943844
+
+/**
+ * A sentence, with its checksum.
+ *
+ * @param body what is said
+ * @returns the sentence
+ */
+export function sentence(body: string): string {
+  const sum = [...body].reduce((x, c) => x ^ c.charCodeAt(0), 0)
+
+  return `$${body}*${sum.toString(16).toUpperCase().padStart(2, '0')}\r\n`
+}
+
+/**
+ * An angle as a GPS says it.
+ *
+ * @param angle the angle (°)
+ * @param digits how many digits the degrees have
+ * @param letters what the angle is called over and under zero
+ * @returns degrees and minutes, and the letter
+ */
+function angleText(angle: number, digits: number, letters: string): string {
+  const tiny = Math.round(Math.abs(angle) * 60 * 1e5)
+  const [degrees, minutes] = [Math.floor(tiny / 6e6), tiny % 6e6 / 1e5]
+
+  return `${String(degrees).padStart(digits, '0')}${minutes.toFixed(5).padStart(8, '0')},${letters[angle < 0 ? 1 : 0]}`
+}
+
+/**
+ * Where a vehicle is, as a GPS would say it.
+ *
+ * @param state the vehicle
+ * @param now the time
+ * @returns the sentences, or none while it is not known
+ */
+export function nmeaOf(state: VehicleState, now: Date): string {
+  const { position, gps } = state
+  if (position === null) {
+    return ''
+  }
+  const iso = now.toISOString()
+  const time = `${iso.slice(11, 19).replaceAll(':', '')}.${iso.slice(20, 22)}`
+  const day = `${iso.slice(8, 10)}${iso.slice(5, 7)}${iso.slice(2, 4)}`
+  const place = `${angleText(position.lat, 2, 'NS')},${angleText(position.lon, 3, 'EW')}`
+  const speed = Math.hypot(position.vn, position.ve) * KNOTS
+  const course = (Math.atan2(position.ve, position.vn) * 180 / Math.PI + 360) % 360
+  const fixed = { satellites: 10, hdop: 1, ...gps }
+
+  const quality = `1,${fixed.satellites ?? 10},${(fixed.hdop ?? 1).toFixed(1)}`
+
+  return sentence(`GPGGA,${time},${place},${quality},${position.altMsl.toFixed(2)},M,0.0,M,,`)
+    + sentence(`GPRMC,${time},A,${place},${speed.toFixed(2)},${course.toFixed(1)},${day},,`)
+}
+
+/**
+ * Where a vehicle is, as ATAK wants it.
+ *
+ * @param state the vehicle
+ * @param system its number
+ * @param now the time
+ * @returns the XML, or none while it is not known
+ */
+export function cotOf(state: VehicleState, system: number, now: Date): string {
+  const { position } = state
+  if (position === null) {
+    return ''
+  }
+  const [time, stale] = [now, new Date(now.getTime() + 10_000)].map(one => one.toISOString())
+  const speed = Math.hypot(position.vn, position.ve).toFixed(2)
+
+  return `<?xml version="1.0" encoding="UTF-8"?><event version="2.0" uid="FlightDeck-${system}" type="a-f-A-M-H-Q" how="m-g" `
+    + `time="${time}" start="${time}" stale="${stale}"><point lat="${position.lat.toFixed(7)}" lon="${position.lon.toFixed(7)}" `
+    + `hae="${position.altMsl.toFixed(1)}" ce="10" le="10"/><detail><contact callsign="UAV-${system}"/>`
+    + `<track course="${(position.heading ?? 0).toFixed(1)}" speed="${speed}"/></detail></event>`
+}
+
+/**
+ * An angle a GPS says.
+ *
+ * @param text its degrees and minutes
+ * @param letter its letter
+ * @returns the angle (°)
+ */
+function angleOf(text: string, letter: string): number {
+  const value = Number(text)
+  const degrees = Math.floor(value / 100)
+
+  return (degrees + (value - degrees * 100) / 60) * ('SW'.includes(letter) ? -1 : 1)
+}
+
+/** A GGA: where a GPS is. */
+const GGA = /^\$G[A-Z]GGA,[^*]*\*[\dA-F]{2}$/u
+
+/** What a GGA says: latitude, longitude, and how good the fix is. */
+const FIX = /^\w+,[^,]*,(?<lat>[\d.]+),(?<ns>[NS]),(?<lon>[\d.]+),(?<ew>[EW]),[1-9]/u
+
+/**
+ * Where a GGA says a GPS is.
+ *
+ * @param body what it says
+ * @returns the place, or null when it doesn't know
+ */
+function fixOf(body: string): Place | null {
+  const fix = FIX.exec(body)?.groups
+
+  return fix === undefined ? null : { lat: angleOf(fix.lat!, fix.ns!), lon: angleOf(fix.lon!, fix.ew!) }
+}
+
+/**
+ * Where a GPS says it is.
+ *
+ * @param line what it says
+ * @returns the place; null when it doesn't know; undefined when it says something else, or it was garbled
+ */
+export function placeOfLine(line: string): Place | null | undefined {
+  const text = line.trim().toUpperCase()
+  const body = text.slice(1, -3)
+
+  return GGA.test(text) && sentence(body).trim() === text ? fixOf(body) : undefined
+}

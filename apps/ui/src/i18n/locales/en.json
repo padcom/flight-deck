@@ -372,7 +372,8 @@
       "pageArg": "Page",
       "pageOf": "{screen} › {page}",
       "plan": "Flight Planner",
-      "logs": "Logs"
+      "logs": "Logs",
+      "tools": "Tools"
     },
     "params": {
       "download": "Download the parameters",
@@ -779,6 +780,52 @@
       "mapArg": "Map",
       "keep": "Keep the map of the mission's area",
       "measure": "Measure the distance"
+    },
+    "signing": {
+      "use": "Sign what is sent on this link",
+      "useButton": "Sign this link",
+      "stop": "Stop signing what is sent on this link",
+      "stopButton": "Stop signing",
+      "give": "Give the vehicle the passphrase",
+      "giveButton": "Give it to the vehicle",
+      "giveTitle": "Give the vehicle this passphrase?",
+      "giveBody": "From then on it answers only what is signed with it, except on its USB. Keep the passphrase: Flight Deck does not.",
+      "takeAway": "Take the vehicle's passphrase away",
+      "takeAwayButton": "Take the vehicle's away",
+      "takeAwayTitle": "Take the vehicle's passphrase away?",
+      "takeAwayBody": "From then on it answers everyone again."
+    },
+    "output": {
+      "start": "Send the link on",
+      "startButton": "Start sending",
+      "stop": "Stop sending",
+      "stopButton": "Stop",
+      "idArg": "Number"
+    },
+    "follow": {
+      "start": "Have the vehicle follow a GPS of this computer",
+      "startButton": "Start",
+      "startTitle": "Have the vehicle follow the GPS?",
+      "startBody": "While it is armed and in GUIDED it flies to wherever the GPS is, at the altitude set. Change its mode to end that.",
+      "stop": "Stop following the GPS",
+      "stopButton": "Stop"
+    },
+    "inspect": {
+      "rate": "Set how often a message comes",
+      "rateButton": "How often…",
+      "idArg": "Message",
+      "hzArg": "Times a second (0: as the vehicle likes, -1: not at all)"
+    },
+    "warning": {
+      "add": "Add a warning",
+      "addButton": "Add a warning…",
+      "remove": "Remove a warning",
+      "removeButton": "Remove",
+      "fieldArg": "Value",
+      "sideArg": "When it is",
+      "limitArg": "Limit",
+      "textArg": "What is said",
+      "indexArg": "Number"
     }
   },
   "params": {
@@ -1837,5 +1884,71 @@
       "none": "No recording is being played.",
       "failed": "It could not be played: {error}"
     }
+  },
+  "tools": {
+    "label": "Tools",
+    "tab": {
+      "inspector": "MAVLink inspector",
+      "outputs": "Send on",
+      "follow": "Follow me",
+      "signing": "Signing",
+      "warnings": "Warnings"
+    }
+  },
+  "inspector": {
+    "search": "Search the messages",
+    "total": "{count} messages, {rate} kB/s",
+    "none": "Nothing is heard: connect to a vehicle.",
+    "rate": "{hz} Hz",
+    "count": "{count} heard"
+  },
+  "outputs": {
+    "help": "Send the link on to another ground station, or where the vehicle is to a program that wants a GPS or shows it on a map (ATAK).",
+    "what": "What",
+    "how": "How",
+    "control": "What comes back may control the vehicle",
+    "whats": {
+      "mavlink": "The link itself (MAVLink)",
+      "nmea": "Where the vehicle is, as a GPS (NMEA)",
+      "cot": "Where the vehicle is, for ATAK (Cursor on Target)"
+    },
+    "sent": "{size} kB sent",
+    "host": "Computer",
+    "hows": {
+      "udpout": "UDP, to a computer",
+      "udp": "UDP, to whoever asks on this port",
+      "tcp": "TCP, to a computer",
+      "serial": "A serial port"
+    }
+  },
+  "follow": {
+    "help": "Connect a GPS that speaks NMEA to this computer. The vehicle follows it while it is armed and in GUIDED; any other mode ends that at once.",
+    "going": "The vehicle is following.",
+    "waiting": {
+      "gps": "The GPS doesn't know where it is.",
+      "armed": "Waiting for the vehicle to be armed.",
+      "guided": "Waiting for GUIDED."
+    },
+    "reason": {
+      "running": "It is following already.",
+      "not": "It is not following."
+    }
+  },
+  "signing": {
+    "help": "Messages signed with a passphrase can't be forged. The vehicle must have the same passphrase.",
+    "passphrase": "Passphrase",
+    "giveHelp": "A vehicle that has a passphrase answers only what is signed with it, except on its USB. Do this on USB, with the vehicle disarmed.",
+    "reason": {
+      "none": "Type the passphrase first.",
+      "notConfirmed": "The vehicle did not confirm it.",
+      "failed": "It could not be done: {error}"
+    }
+  },
+  "warnings": {
+    "help": "What is said when a value of the vehicle goes over or under a limit. In metres, metres a second and degrees, whatever the units shown.",
+    "over": "over",
+    "under": "under",
+    "rule": "{name} is {side} {limit}",
+    "none": "There is no such warning."
   }
 }

@@ -1,6 +1,7 @@
 // What the app's commands run in (the registry's context): the vehicle and parameter stores, through which they reach the
 // backend, the screen and page shown, the toasts they tell the user with, and the interface's words. Helpers the catalogue's
 // areas share: the preconditions and how a request's outcome is told.
+import type { Warning } from '../flight/warnings'
 import type { AppTiles } from '../map/tiles'
 import type { ControlOutcome } from '@flight-deck/contract'
 import { type Availability, ENABLED, disabled } from '@flight-deck/commands'
@@ -23,7 +24,7 @@ import type { AreasState } from '../plan/areas'
 import type { PlanState } from '../plan/state'
 
 /** The screens of the workspace, in Mission Planner's order: Flight Data, Flight Planner, Setup, Config (Config/Tuning). */
-export type Screen = 'flight' | 'plan' | 'setup' | 'config' | 'logs'
+export type Screen = 'flight' | 'plan' | 'setup' | 'config' | 'logs' | 'tools'
 
 /** The context of the app's commands. */
 export interface FlightContext {
@@ -59,6 +60,8 @@ export interface FlightContext {
   readonly preflight: PreflightList
   /** Where Flight Data's map was pressed last (for a menu), or null. */
   readonly pressed: Ref<{ lat: number, lon: number } | null>
+  /** The user's own warnings. */
+  readonly warnings: Ref<Warning[]>
   /** The user's settings. */
   readonly preferences: PreferencesState
   /** The keyboard shortcuts. */

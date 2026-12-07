@@ -1,0 +1,124 @@
+// The tools of the link as the UI has them: its messages, what is sent on, signing, and following a GPS.
+import type {
+  ControlOutcome, FollowState, HeardMessage, Output, OutputKind, OutputTarget, ToolPort,
+} from '@flight-deck/contract'
+import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
+import type { ToolClient } from './toolStores'
+
+/** What is to be sent on, as it is typed. */
+export interface OutputForm {
+  /** What. */
+  what: OutputKind
+  /** How. */
+  kind: OutputTarget['kind']
+  /** The computer. */
+  host: string
+  /** Its port. */
+  port: number
+  /** The serial port. */
+  serial: ToolPort
+  /** Whether what comes back goes to the vehicle. */
+  control: boolean
+}
+
+/** The tools. */
+export interface LinkToolStore {
+  /** The messages of the link. */
+  messages: ShallowRef<readonly HeardMessage[]>
+  /** What is sent on. */
+  outputs: ShallowRef<readonly Output[]>
+  /** What is to be sent on. */
+  form: ShallowRef<OutputForm>
+  /** The passphrase as it is typed: kept nowhere. */
+  passphrase: Ref<string>
+  /** The vehicle that follows a GPS. */
+  follow: ShallowRef<FollowState>
+  /** The GPS it is to follow, and how high. */
+  followForm: ShallowRef<ToolPort & { alt: number }>
+  /** Looks at the messages, or no more. */
+  look(on: boolean): Promise<ControlOutcome>
+  /** Asks for a message so many times a second. */
+  rate(id: number, hz: number): Promise<ControlOutcome>
+  /** Sends on what the form says. */
+  send(): Promise<ControlOutcome>
+  /** Stops sending something. */
+  stopSending(id: number): Promise<ControlOutcome>
+  /** Signs what is sent with the passphrase, or no more. */
+  sign(on: boolean): Promise<ControlOutcome>
+  /** Gives the vehicle the passphrase, or takes its own away. */
+  giveKey(on: boolean): Promise<ControlOutcome>
+  /** Has the vehicle follow the GPS, or no more. */
+  setFollow(on: boolean): Promise<ControlOutcome>
+}
+
+/**
+ * Where a form sends to.
+ *
+ * @param form the form
+ * @returns the place, or null when something is missing
+ */
+export function outputTarget(form: OutputForm): OutputTarget | null {
+  const { kind, host, port, serial } = form
+  const target: Record<OutputTarget['kind'], OutputTarget | null> = {
+    udp: { kind: 'udp', port },
+    udpout: host === '' ? null : { kind: 'udpout', host, port },
+    tcp: host === '' ? null : { kind: 'tcp', host, port },
+    serial: serial.path === '' ? null : { kind: 'serial', ...serial },
+  }
+
+  return target[kind]
+}
+
+/**
+ * What is asked of the backend.
+ *
+ * @param client the client
+ * @param refs what the user typed
+ * @returns the requests
+ */
+function requestsOf(
+  client: ToolClient, refs: Pick<LinkToolStore, 'form' | 'passphrase' | 'followForm'>,
+): Pick<LinkToolStore, 'look' | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'> {
+  return {
+    look: on => client.request('inspect.look', { on }),
+    rate: (id, hz) => client.request('inspect.rate', { id, hz }),
+    send: () => {
+      const { what, control } = refs.form.value
+
+      return client.request('output.start', { what, control, target: outputTarget(refs.form.value)! })
+    },
+    stopSending: id => client.request('output.stop', { id }),
+    sign: on => client.request('signing.use', { passphrase: on ? refs.passphrase.value : '' }),
+    giveKey: on => client.request('signing.give', { passphrase: on ? refs.passphrase.value : '' }),
+    setFollow: on => (on ? client.request('follow.start', refs.followForm.value) : client.request('follow.stop')),
+  }
+}
+
+/**
+ * The tools over a backend client.
+ *
+ * @param client the client
+ * @param offs takes what stops following it
+ * @returns the store
+ */
+export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): LinkToolStore {
+  const refs = {
+    messages: shallowRef<readonly HeardMessage[]>([]), outputs: shallowRef<readonly Output[]>([]),
+    form: shallowRef<OutputForm>({
+      what: 'mavlink', kind: 'udpout', host: '127.0.0.1', port: 14_551, serial: { path: '', baud: 57_600 }, control: false,
+    }),
+    passphrase: ref(''),
+    follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),
+    followForm: shallowRef({ path: '', baud: 9600, alt: 10 }),
+  }
+  const follow = <T>(to: ShallowRef<T>) => (now: T): void => {
+    to.value = now
+  }
+  offs.push(
+    client.on('inspect.messages', follow(refs.messages)),
+    client.on('output.list', follow(refs.outputs)),
+    client.on('follow.state', follow(refs.follow)),
+  )
+
+  return { ...refs, ...requestsOf(client, refs) }
+}

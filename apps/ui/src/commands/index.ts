@@ -11,6 +11,7 @@ import { firmwareCommands } from './firmware'
 import { ftpCommands } from './ftp'
 import { groundCommands } from './ground'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
+import { linkToolCommands } from './linkTools'
 import { logCommands } from './logs'
 import { missionCommands } from './mission'
 import { motorCommands } from './motors'
@@ -25,6 +26,7 @@ import { settingsCommands } from './settings'
 import { sikCommands } from './sik'
 import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
 import { toolCommands } from './tools'
+import { ADD_WARNING, REMOVE_WARNING } from './warnings'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 import { viewCommands } from './view'
 
@@ -62,6 +64,17 @@ function planPairs(): Command<FlightContext>[] {
 }
 
 /**
+ * The commands of the tools.
+ *
+ * @returns the commands, and those to be registered as pairs
+ */
+function moreTools(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
+  const link = linkToolCommands()
+
+  return { commands: [...toolCommands(), ...link.commands, REMOVE_WARNING], pairs: [...link.pairs, ADD_WARNING] }
+}
+
+/**
  * Registers every command of the app.
  *
  * @param registry the registry
@@ -71,7 +84,7 @@ function planPairs(): Command<FlightContext>[] {
 export function registerCatalogue(registry: CommandRegistry<FlightContext>, palette: PaletteToggle): () => void {
   const link = linkCommands()
   const vehicle = vehicleCommands()
-  const [actions, logs, quick, ftp] = [actionCommands(), logCommands(), quickCommands(), ftpCommands()]
+  const [actions, logs, quick, ftp, tools] = [actionCommands(), logCommands(), quickCommands(), ftpCommands(), moreTools()]
   const off = [
     ...[...appCommands(palette),
       ...settingsCommands(id => registry.get(id)),
@@ -85,15 +98,15 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...firmwareCommands(),
       ...motorCommands(),
       ...sikCommands(),
-      ...toolCommands(),
       ...ftp.commands,
+      ...tools.commands,
       ...logs.commands,
       ...replayCommands(),
       ...viewCommands(),
       ...quick.commands,
       ...planCommands()]
       .map(command => registry.register(command)),
-    ...[...link.pairs, ...vehicle.pairs, ...actions.pairs, ...quick.pairs, ...ftp.pairs, ...logs.pairs, ...planPairs()]
+    ...[link, vehicle, actions, quick, ftp, logs, tools].flatMap(({ pairs }) => pairs).concat(planPairs())
       .map(command => registry.registerPair(command)),
   ]
 

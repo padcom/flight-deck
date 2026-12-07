@@ -30,6 +30,10 @@ import { stopScripts } from './scripting'
 import { Joystick } from './joystick'
 import { Terrain } from './terrain'
 import { Tiles } from './tiles'
+import { Follow } from './follow'
+import { Inspector } from './inspector'
+import { giveSigning, useSigning } from './linkSigning'
+import { Outputs } from './outputs'
 import { Recordings } from './recordings'
 import { Replay } from './replay'
 import { Rtk } from './rtk'
@@ -173,7 +177,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 
 /** The tools. */
 type Tool
-  = 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
+  = 'inspect' | 'output' | 'signing' | 'follow' | 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
@@ -348,6 +352,42 @@ function deviceHandlers(
   }
 }
 
+/** The handlers of the link's tools. */
+type LinkToolHandlers = Pick<VehicleHandlers, `${'inspect' | 'output' | 'signing' | 'follow'}.${string}` & keyof VehicleHandlers>
+
+/**
+ * The handlers of the link's tools: its messages, what is sent on, signing, and following a GPS.
+ *
+ * @param link the link
+ * @param ports opens the tools' ports
+ * @param parts what the backend is built with
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function linkToolHandlers(
+  link: VehicleLink, ports: ToolPorts, parts: BackendParts, events: { server: Server<Requests, Events> | null },
+): LinkToolHandlers {
+  const inspector = new Inspector(link, messages => events.server?.emit('inspect.messages', messages))
+  const open = openerWith(() => Promise.reject(new Error('not a place to send to')), { serialPort: parts.serialPort })
+  const outputs = new Outputs({ link, open, tell: list => events.server?.emit('output.list', list) })
+  const follow = new Follow({
+    ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('follow.state', state),
+    go: (lat, lon, alt) => link.control(control => control.reposition(lat, lon, alt)),
+  })
+
+  return {
+    'inspect.look': ({ on }) => inspector.look(on),
+    'inspect.rate': ({ id, hz }) => inspector.rate(id, hz),
+    'output.start': what => outputs.start(what),
+    'output.stop': ({ id }) => outputs.stop(id),
+    'signing.use': ({ passphrase }) => useSigning(link, passphrase),
+    'signing.give': ({ passphrase }) => giveSigning(link, passphrase),
+    'follow.start': setup => follow.start(setup),
+    'follow.stop': () => follow.stop(),
+  }
+}
+
 /**
  * The handlers of the tools that open a serial port of their own.
  *
@@ -379,7 +419,7 @@ function toolHandlers(
 
   return {
     ...terminalHandlers(ports, events), ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
-    ...canHandlers(link, events), ...logHandlers(link, events),
+    ...canHandlers(link, events), ...logHandlers(link, events), ...linkToolHandlers(link, ports, parts, events),
     'scripting.stop': ({ restart }) => stopScripts(link, restart),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),
