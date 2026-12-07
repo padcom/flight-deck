@@ -10,14 +10,12 @@ exists.
 ## Flight Data
 
 HUD:
-- (L) Angle of attack and sideslip; "Russian" HUD; low speed in red; volts per cell
+- (L) "Russian" HUD; low speed in red; volts per cell
 
 Actions:
 - (L) Set home altitude, mass storage
-- (L) Servo and relay: names, repeat, limits per output. Confirming a mode change in a failsafe
 
 Values and tabs:
-- (L) mAh per km
 - (L) Transponder tab; choosing the tabs; Quick in a window of its own; playback keys
 
 Map:

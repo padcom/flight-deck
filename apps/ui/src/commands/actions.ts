@@ -2,6 +2,7 @@
 // the vehicle and its gimbal look, pictures, servos and relays, calibrations on the ground, and the emergency stop.
 import type { VehicleAction } from '@flight-deck/contract'
 import { type Args, type ArgsSchema, type Command, type Confirmation, ENABLED, disabled } from '@flight-deck/commands'
+import { promiseTimeout } from '@vueuse/core'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 import { inGuided, isPlane, takeGuided } from './guided'
 
@@ -198,6 +199,70 @@ function groundedCommands(): Command<FlightContext>[] {
   ]
 }
 
+/** A pulse of an output (µs). */
+const PULSE: ArgsSchema[string] = { type: 'number', labelKey: 'cmd.act.pulse', integer: true, min: 500, max: 2500, unit: 'µs' }
+
+/** An output, and a relay. */
+const CHANNEL: ArgsSchema[string] = { type: 'number', labelKey: 'cmd.act.channel', integer: true, min: 1, max: 32 }
+const RELAY: ArgsSchema[string] = { type: 'number', labelKey: 'cmd.act.relay', integer: true, min: 0, max: 15 }
+
+/** How long an output that is repeated stays where it is put (ms). */
+const REPEAT_MS = 200
+
+/**
+ * A command that has the vehicle do something, its opposite, and the first again.
+ *
+ * @param id its id
+ * @param args its arguments
+ * @param actions what is done, given its arguments
+ * @returns the command
+ */
+function repeating(
+  id: string, args: ArgsSchema, actions: (given: Args) => [VehicleAction, VehicleAction],
+): Command<FlightContext> {
+  return {
+    ...acting(id, given => actions(given)[0], { args, listed: false }),
+    run: async (ctx, given) => {
+      const [one, other] = actions(given)
+
+      for (const action of [one, other, one]) {
+        /* eslint-disable no-await-in-loop -- one after the other */
+        if (!report(ctx, await ctx.vehicle.act(action)).ok) {
+          return
+        }
+        await promiseTimeout(REPEAT_MS)
+        /* eslint-enable no-await-in-loop */
+      }
+    },
+  }
+}
+
+/**
+ * The commands of outputs and relays.
+ *
+ * @returns the commands
+ */
+function outputCommands(): Command<FlightContext>[] {
+  return [
+    acting('vehicle.servo', args => ({ do: 'servo', channel: Number(args.channel), pulse: Number(args.pulse) }), {
+      listed: false, args: { channel: CHANNEL, pulse: PULSE },
+    }),
+    acting('vehicle.relay', args => ({ do: 'relay', relay: Number(args.relay), on: args.on === true }), {
+      listed: false, args: { relay: RELAY, on: { type: 'boolean', labelKey: 'cmd.act.on' } },
+    }),
+    repeating('vehicle.servoRepeat', { channel: CHANNEL, low: PULSE, high: PULSE }, ({ channel, low, high }) => {
+      const to = (pulse: unknown): VehicleAction => ({ do: 'servo', channel: Number(channel), pulse: Number(pulse) })
+
+      return [to(low), to(high)]
+    }),
+    repeating('vehicle.relayRepeat', { relay: RELAY }, ({ relay }) => {
+      const to = (on: boolean): VehicleAction => ({ do: 'relay', relay: Number(relay), on })
+
+      return [to(false), to(true)]
+    }),
+  ]
+}
+
 /**
  * The commands that need no numbers asked for.
  *
@@ -219,18 +284,7 @@ function plainCommands(): Command<FlightContext>[] {
     acting('vehicle.safetyOff', () => ({ do: 'safety', on: false }), { ask: 'always' }),
     ...rareCommands(),
     ...groundedCommands(),
-    acting('vehicle.servo', args => ({ do: 'servo', channel: Number(args.channel), pulse: Number(args.pulse) }), {
-      listed: false, args: {
-        channel: { type: 'number', labelKey: 'cmd.act.channel', integer: true, min: 1, max: 32 },
-        pulse: { type: 'number', labelKey: 'cmd.act.pulse', integer: true, min: 500, max: 2500, unit: 'µs' },
-      },
-    }),
-    acting('vehicle.relay', args => ({ do: 'relay', relay: Number(args.relay), on: args.on === true }), {
-      listed: false, args: {
-        relay: { type: 'number', labelKey: 'cmd.act.relay', integer: true, min: 0, max: 15 },
-        on: { type: 'boolean', labelKey: 'cmd.act.on' },
-      },
-    }),
+    ...outputCommands(),
   ]
 }
 

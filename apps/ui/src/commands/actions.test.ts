@@ -73,3 +73,13 @@ it('starts the place asked for where the map was pressed', () => {
   ctx.pressed.value = { lat: 52.123456789, lon: 21 }
   expect(pressedPlace(ctx)).toEqual({ lat: 52.1234568, lon: 21 })
 })
+
+it('moves an output to and fro, and stops when the vehicle refuses', async () => {
+  const { ctx, registry } = connected(false)
+  await registry.invoke('vehicle.servoRepeat', { channel: 9, low: 1000, high: 2000 })
+  expect(ctx.calls.map(({ param }) => (param as { pulse?: number }).pulse)).toEqual([1000, 2000, 1000])
+  ctx.calls.length = 0
+  ctx.outcome.value = { ok: false, reasonKey: 'vehicle.refused' }
+  await registry.invoke('vehicle.relayRepeat', { relay: 1 })
+  expect(ctx.calls).toHaveLength(1)
+})

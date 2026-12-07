@@ -80,3 +80,12 @@ it('selects a vehicle heard on the link, one palette entry per vehicle, and no o
     .resolves.toEqual({ status: 'disabled', reasonKey: 'flight.reason.unknownVehicle', reasonParams: { system: 3 } })
   expect(ctx.calls).toEqual([{ name: 'select', param: 2 }])
 })
+
+it('asks before the mode is changed in a failsafe', async () => {
+  const ctx = testContext()
+  const { registry, asked } = testRegistry(ctx)
+  const state = heard(true)
+  connectTo(ctx, { ...state, heartbeat: { ...state.heartbeat!, systemStatus: 5 } })
+  await registry.invoke('vehicle.mode', { mode: 5 })
+  expect(asked).toHaveLength(1)
+})

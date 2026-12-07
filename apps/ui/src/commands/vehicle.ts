@@ -174,6 +174,19 @@ function modeEntries(ctx: FlightContext): Entry[] {
   }))
 }
 
+/** MAV_STATE_CRITICAL: what ArduPilot says in a failsafe. */
+const CRITICAL = 5
+
+/**
+ * Whether the vehicle is in a failsafe.
+ *
+ * @param ctx the context
+ * @returns true when it says so
+ */
+function inFailsafe(ctx: FlightContext): boolean {
+  return ctx.vehicle.state.value.heartbeat?.systemStatus === CRITICAL
+}
+
 /**
  * Arm and disarm.
  *
@@ -202,6 +215,9 @@ export function vehicleCommands(): { commands: Command<FlightContext>[], pairs: 
   const mode: Command<FlightContext> = {
     id: 'vehicle.mode', labelKey: 'cmd.vehicle.mode', groupKey: GROUP, weight: 80, args: MODE_ARGS, entries: modeEntries,
     isEnabled: (ctx, args) => allOf(ctx, [linked, () => (args.mode === undefined ? ENABLED : hasMode(ctx, args.mode))]),
+    // The vehicle does what is safe in a failsafe: whoever takes it out of that is asked.
+    dangerous: true,
+    confirmation: ctx => (inFailsafe(ctx) ? { titleKey: 'cmd.vehicle.modeTitle', bodyKey: 'cmd.vehicle.modeBody' } : null),
     run: async (ctx, args) => report(ctx, await ctx.vehicle.setMode(Number(args.mode))),
   }
   const takeoff: Command<FlightContext> = {

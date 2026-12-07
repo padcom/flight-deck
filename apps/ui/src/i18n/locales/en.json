@@ -354,7 +354,12 @@
       "channel": "Output {channel}",
       "relay": "Relay {relay}",
       "on": "On",
-      "off": "Off"
+      "off": "Off",
+      "name": "Name",
+      "nameOf": "Name of {label}",
+      "lowOf": "Low of {label} (µs)",
+      "highOf": "High of {label} (µs)",
+      "repeat": "Repeat"
     },
     "payload": {
       "point": "Point there",
@@ -608,7 +613,11 @@
       "baroBody": "The vehicle's height changes at once.",
       "bootloader": "Update the bootloader",
       "bootloaderTitle": "Replace the bootloader?",
-      "bootloaderBody": "The flight controller's bootloader is replaced by the one its firmware has. It may take some seconds, and losing power meanwhile leaves a board that only DFU can bring back."
+      "bootloaderBody": "The flight controller's bootloader is replaced by the one its firmware has. It may take some seconds, and losing power meanwhile leaves a board that only DFU can bring back.",
+      "servoRepeat": "Move a servo to and fro",
+      "relayRepeat": "Switch a relay on and off",
+      "modeTitle": "Change the mode in a failsafe?",
+      "modeBody": "The vehicle is in a failsafe and does what it was set up to do then. Another mode ends that."
     },
     "mode": {
       "stabilize": "Stabilize",
