@@ -80,7 +80,6 @@ Maps:
 ## Tools
 
 - (L) **Send on:** starting by itself with the app
-- (M) **3D map**
 - (L) NMEA sentences and rates, MicroDrone, support proxy entry, follow rate, register read, APJ tool, DFU mode, variometer, generator
 
 ## Left out by decision

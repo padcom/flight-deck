@@ -6,6 +6,7 @@
     <template #outputs><OutputsPage v-if="tab === 'outputs'" /></template>
     <template #follow><FollowPage v-if="tab === 'follow'" /></template>
     <template #base><BasePage v-if="tab === 'base'" /></template>
+    <template #map3d><Map3dPage v-if="tab === 'map3d'" /></template>
     <template #proximity><ProximityPage v-if="tab === 'proximity'" /></template>
     <template #passthrough><PassthroughPage v-if="tab === 'passthrough'" /></template>
     <template #remoteId><RemoteIdPage v-if="tab === 'remoteId'" /></template>
@@ -19,6 +20,7 @@
 import { Tabs } from '@flight-deck/design'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import Map3dPage from '../map3d/Map3dPage.vue'
 import BasePage from './BasePage.vue'
 import FollowPage from './FollowPage.vue'
 import InspectorPage from './InspectorPage.vue'
@@ -37,6 +39,7 @@ const TABS = [
   'inspector',
   'sensors',
   'proximity',
+  'map3d',
   'simulation',
   'outputs',
   'follow',

@@ -3038,7 +3038,8 @@
       "remoteId": "Remote ID",
       "proximity": "Proximity",
       "passthrough": "GPS passthrough",
-      "base": "Moving base"
+      "base": "Moving base",
+      "map3d": "3D map"
     }
   },
   "inspector": {
@@ -3337,5 +3338,11 @@
       "running": "It is being followed already.",
       "not": "It isn't being followed."
     }
+  },
+  "map3d": {
+    "none": "Connect a vehicle that knows where it is, or plan a mission, to see it in 3D.",
+    "failed": "This computer's graphics can't draw the 3D map.",
+    "behind": "Turn with the vehicle",
+    "help": "Drag or use the arrow keys to turn, the wheel or + and − to come closer"
   }
 }
