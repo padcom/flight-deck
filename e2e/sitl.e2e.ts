@@ -167,6 +167,20 @@ async function arm(window: Page): Promise<void> {
 }
 
 /**
+ * Waits for a vehicle that flies to know how high the ground is, which it has from this app.
+ *
+ * @param window the window
+ * @param flies whether it flies
+ */
+async function ground(window: Page, flies: boolean): Promise<void> {
+  await window.getByRole('tab', { name: 'Status' }).click()
+
+  if (flies) {
+    await expect(window.locator('[data-status="groundAlt"] dd')).toHaveText(/\d/u, { timeout: 60_000 })
+  }
+}
+
+/**
  * Has a vehicle fly its mission, and come home.
  *
  * @param window the window
@@ -177,6 +191,7 @@ async function fly(window: Page, vehicle: typeof VEHICLES[number]): Promise<void
   await window.getByRole('tab', { name: 'Actions' }).click()
   await expect(window.locator('.hud-cells')).toContainText(/3D|RTK/u, { timeout: 60_000 })
   await expect(window.locator('.flight-data .map')).toHaveAttribute('data-zoom', '16', { timeout: 60_000 })
+  await ground(window, !['rover', 'sub'].includes(vehicle.name))
   await plan(window, !['rover', 'sub'].includes(vehicle.name), vehicle.name === 'sub' ? '-5' : null)
   await window.locator('[data-command-button="nav.flight"]').click()
   await window.getByRole('tab', { name: 'Actions' }).click()

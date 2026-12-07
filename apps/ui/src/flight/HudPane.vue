@@ -169,9 +169,9 @@ const cells = computed(() => healthCells(state.value).map(({ id, says, tone }) =
 
 .hud-alarms {
   position: absolute;
-  inset: 22% 0 auto;
+  inset: auto 0 var(--space-1);
   display: grid;
-  gap: var(--space-1);
+  gap: 1px;
   justify-items: center;
   margin: 0;
   padding: 0;
@@ -181,6 +181,8 @@ const cells = computed(() => healthCells(state.value).map(({ id, says, tone }) =
 
 .hud-alarms li {
   padding: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
   font-weight: 600;
   color: var(--color-error);
   background: var(--color-error-soft);

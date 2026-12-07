@@ -31,6 +31,7 @@ import { Joystick } from './joystick'
 import { Sitl } from './sitl'
 import { Traffic } from './traffic'
 import { Terrain } from './terrain'
+import { TerrainAnswers } from './terrainAnswers'
 import { Tiles } from './tiles'
 import { Follow } from './follow'
 import { Inspector } from './inspector'
@@ -573,13 +574,15 @@ type MapHandlers = Pick<VehicleHandlers, 'map.tile' | 'terrain.heights'>
 /**
  * The handlers of the maps: their tiles, and the ground's heights.
  *
+ * @param link the link, whose vehicles are given the heights they ask for
  * @param parts what the backend is built with
  * @param userAgent what the servers are told of us
  * @returns the handlers
  */
-function mapHandlers(parts: BackendParts, userAgent: string): MapHandlers {
+function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string): MapHandlers {
   const options = { cacheDir: parts.cacheDir ?? null, userAgent, fetch: parts.fetch }
   const [tiles, terrain] = [new Tiles(options), new Terrain(options)]
+  new TerrainAnswers(link, terrain).follow()
 
   return {
     'map.tile': ({ url, offline }) => tiles.tile(url, offline),
@@ -647,7 +650,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     ...firmwareHandlers(firmware, link),
     ...vehicleHandlers(link, source, parts.listPorts),
     ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
-    ...missionHandlers(missions), ...recorded, ...mapHandlers(parts, userAgent),
+    ...missionHandlers(missions), ...recorded, ...mapHandlers(link, parts, userAgent),
     ...toolHandlers(link, firmware, parts, events), ...fileHandlers(link, events),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })

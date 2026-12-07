@@ -69,7 +69,7 @@ Survey:
 - (L) Spiral, camera turned, façades, simple grid
 
 Files and terrain:
-- (H) Answering the vehicle's terrain requests: without it, terrain following needs the data on the card
+- (M) The ground's heights for Rover and Sub: their simulators got none from Flight Deck (why is not known)
 - (M) QGroundControl `.plan`; load and append; KML heights and points; SHP in other coordinates; KML as a layer of the map
 - (M) Elevation of the user's own (GeoTIFF, DTED)
 - (L) DXF in UTM, network KML, SRTM3, axes of the elevation graph, terrain files for the card
