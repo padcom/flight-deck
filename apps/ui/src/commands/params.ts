@@ -225,7 +225,8 @@ export function baroPairs(): Command<FlightContext>[] {
 export function paramCommands(): Command<FlightContext>[] {
   return [
     {
-      id: 'params.download', labelKey: 'cmd.params.download', buttonLabelKey: 'cmd.params.downloadButton',
+      id: 'params.download', keys: [{ chord: 'F5' }],
+      labelKey: 'cmd.params.download', buttonLabelKey: 'cmd.params.downloadButton',
       groupKey: GROUP,
       icon: 'download',
       weight: 70,

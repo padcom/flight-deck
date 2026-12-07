@@ -16,6 +16,7 @@
             v-model="values[field.name] as string"
             :options="field.options"
             :aria-describedby="field.problemId"
+            @update:model-value="adopt(field.name)"
           />
           <NumberInput
             v-else-if="field.spec.type === 'number'"
@@ -81,15 +82,37 @@ const uid = useId()
 const formId = `${uid}-form`
 const schema = computed(() => props.command.args ?? {})
 /**
+ * What the value chosen for an argument sets.
+ *
+ * @param name the argument
+ * @param fields the fields
+ * @returns other fields
+ */
+function setBy(name: string, fields: FieldValues): FieldValues {
+  return { ...props.choices[name]?.find(({ value }) => value === fields[name])?.sets }
+}
+
+/**
  * The fields as the dialog opens: a new question is a new dialog, so they are made once.
  *
  * @returns the fields, prefilled
  */
 function initial(): FieldValues {
-  return initialFields(props.command.args ?? {}, props.prefill)
+  const fields = initialFields(props.command.args ?? {}, props.prefill)
+
+  return Object.assign(fields, ...Object.keys(props.choices).map(name => setBy(name, fields))) as FieldValues
 }
 
 const values = ref(initial())
+
+/**
+ * Sets what the value chosen for an argument sets.
+ *
+ * @param name the argument
+ */
+function adopt(name: string): void {
+  Object.assign(values.value, setBy(name, values.value))
+}
 const tried = ref(false)
 const problems = computed(() => fieldProblems(schema.value, argsOf(schema.value, values.value)))
 /** What the command would be confirmed with: here it is not asked again, so it is said. */

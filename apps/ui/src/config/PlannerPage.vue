@@ -38,7 +38,7 @@ import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
 import { severityOf } from '../flight/model'
 import { PROVIDER_IDS, type ProviderKey } from '../map/providers'
-import { LENGTH_UNITS, type PreferenceName, SPEED_UNITS, usePreferences } from '../preferences'
+import { HEIGHT_UNITS, LENGTH_UNITS, type PreferenceName, SPEED_UNITS, usePreferences } from '../preferences'
 import ShortcutList from './ShortcutList.vue'
 
 defineProps<{
@@ -49,7 +49,7 @@ defineProps<{
 /** A setting that is yes or no. */
 type Check
   = 'mapGrid' | 'airports' | 'hudFixed' | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
-    | 'dtr' | 'rts' | 'checkFirmware'
+    | 'rawLog' | 'kmlServer' | 'dtr' | 'rts' | 'checkFirmware'
 
 /** A setting that is a text. */
 type Text = ProviderKey | 'trafficAddress' | 'logFolder' | 'elevationFolder'
@@ -79,6 +79,7 @@ interface Group {
 const GROUPS: readonly Group[] = [
   {
     id: 'units', checks: [], settings: [{ name: 'length', values: LENGTH_UNITS },
+      { name: 'height', values: HEIGHT_UNITS },
       { name: 'speed', values: SPEED_UNITS },
       { name: 'coordinates', values: COORDINATE_FORMATS }],
   },
@@ -90,7 +91,15 @@ const GROUPS: readonly Group[] = [
       ...(['positionHz', 'statusHz', 'rcHz', 'sensorsHz'] as const).map(name => ({ name, values: [0, 1, 2, 3, 5, 10, 20] }))],
   },
   {
-    id: 'connecting', checks: ['autoConnect', 'loadParams', 'loadMission', 'checkFirmware', 'readOnly', 'dtr', 'rts'],
+    id: 'connecting', checks: ['autoConnect',
+      'loadParams',
+      'loadMission',
+      'checkFirmware',
+      'readOnly',
+      'dtr',
+      'rts',
+      'rawLog',
+      'kmlServer'],
     settings: [{ name: 'waitSeconds', values: [5, 10, 30, 60, 120] }], texts: ['logFolder'],
   },
   {
@@ -114,6 +123,7 @@ const rate = (value: number): string => (value === 0 ? t('planner.asAll') : t('p
 /** What each value of a setting is called, when it is not itself. */
 const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
   mapSource: (id: string) => t(`planner.map.${id}`),
+  height: (unit: string) => (unit === 'same' ? t('planner.sameUnit') : unit),
   coordinates: (id: string) => t(`planner.coordinatesAs.${id}`),
   allHz: (value: number) => t('planner.hz', { value }),
   ...Object.fromEntries((['attitudeHz', 'positionHz', 'statusHz', 'rcHz', 'sensorsHz'] as const).map(name => [name, rate])),

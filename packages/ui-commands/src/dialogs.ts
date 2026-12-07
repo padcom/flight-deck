@@ -4,12 +4,22 @@
 import type { Args, Command, Confirmation } from '@flight-deck/commands'
 import { type ShallowRef, shallowRef } from 'vue'
 
+/** A value an argument may be given. */
+export interface ArgChoice {
+  /** The value. */
+  value: string
+  /** What it is called. */
+  label: string
+  /** What other fields are set to once it is chosen. */
+  sets?: Readonly<Record<string, string>>
+}
+
 /**
  * What some arguments may be chosen from, known only when the dialog opens (the serial ports there are now), by argument
  * name: each choice is the field's text and its label. An argument with choices is picked from a list; with none (or an
  * empty list), it is typed.
  */
-export type ArgChoices = Readonly<Record<string, readonly { value: string, label: string }[]>>
+export type ArgChoices = Readonly<Record<string, readonly ArgChoice[]>>
 
 /** The question that is open. */
 export type DialogRequest

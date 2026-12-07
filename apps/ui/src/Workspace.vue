@@ -49,7 +49,7 @@ import { provideParams } from './backend/params'
 import { provideTools } from './backend/tools'
 import { provideVehicle } from './backend/vehicle'
 import {
-  type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, choicesOf, currentOf, prefillOf, registerCatalogue,
+  type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, REPLAY_SCOPE, choicesOf, currentOf, prefillOf, registerCatalogue,
 } from './commands'
 import { provideParamList } from './config/paramList'
 import { providePropsOff } from './config/motors'
@@ -68,7 +68,7 @@ import { provideCleared } from './flight/track'
 import { provideQuick } from './flight/quick'
 import { provideAreas } from './plan/areas'
 import { providePlan } from './plan/state'
-import { followConnections } from './connecting'
+import { askedTarget, followConnections } from './connecting'
 import { followPreferences } from './followPreferences'
 import { provideWarnings, warner } from './flight/warnings'
 import { provideTiles } from './map/tiles'
@@ -138,7 +138,9 @@ const context: FlightContext = {
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [
-  ...paramList.panes.value === null ? [] : [PARAMS_SCOPE], ...navigation.screen.value === 'plan' ? [PLAN_SCOPE] : [],
+  ...paramList.panes.value === null ? [] : [PARAMS_SCOPE],
+  ...navigation.screen.value === 'plan' ? [PLAN_SCOPE] : [],
+  ...tools.replay.state.value === null ? [] : [REPLAY_SCOPE],
 ])
 const dialogs = createCommandDialogs<FlightContext>({
   prefill: (command, last, choices) => prefillOf(command, { ...last, ...currentOf(command, context) }, choices),
@@ -158,7 +160,9 @@ watchImmediate([preferences.settings.trafficAddress, preferences.settings.traffi
   void client.request('traffic.source', { address, send })
 })
 const stopFollowing = [
-  followPreferences(context, rates => client.request('link.rates', rates)), followConnections(context, client, localStorage),
+  followPreferences(context, rates => client.request('link.rates', rates)), followConnections(
+    context, client, localStorage, askedTarget(window.location.search),
+  ),
 ]
 const providers = [paramProvider(context)]
 provideCommands<FlightContext>({

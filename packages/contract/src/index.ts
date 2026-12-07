@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 45
+export const CONTRACT_VERSION = 46
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -1210,6 +1210,10 @@ export interface LinkSettings {
   logFolder: string
   /** The folder of the user's own files of the ground's heights ('' for none). */
   elevationFolder: string
+  /** Whether what comes is kept as it comes, too (.rlog). */
+  rawLog?: boolean
+  /** Whether the vehicle is told of to Google Earth (a server for this computer alone). */
+  kmlServer?: boolean
 }
 
 /** A place that was looked up. */

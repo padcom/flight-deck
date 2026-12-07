@@ -50,7 +50,7 @@ const { layout, cells, choosing } = useQuick()
 const at = ref(0)
 const menu = computed(() => ['choose', 'size', 'reset'].map(id => ({ id, label: t(`flight.quick.${id}`) })))
 const shown = computed(() => cells.value.map(field => {
-  const { label, factor } = labelled(t(field.labelKey, { number: field.number }), units.value)
+  const { label, factor } = labelled(t(field.labelKey, { number: field.number }), units.value, field.id)
 
   return { id: field.id, label, text: fieldText(field, state.value, factor) }
 }))

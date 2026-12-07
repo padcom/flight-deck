@@ -46,7 +46,7 @@ function placed(gauge: Gauge): { value: number, angle: number, x: number, y: num
 
 const gauges = computed(() => GAUGES.map(base => {
   const field = quickField(base.id)!
-  const { label, factor } = labelled(t(field.labelKey), units.value)
+  const { label, factor } = labelled(t(field.labelKey), units.value, field.id)
   const value = field.read(state.value)
   const known = typeof value === 'number' ? value * factor : null
   const gauge = stretched(base, known ?? 0)

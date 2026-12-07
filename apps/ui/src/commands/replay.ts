@@ -7,6 +7,9 @@ import { given, toolCommand } from './tools'
 /** The speeds it plays at. */
 export const SPEEDS = [0.25, 0.5, 1, 2, 5, 10, 20]
 
+/** The scope of the keys of a recording that is played. */
+export const REPLAY_SCOPE = 'replay'
+
 /** The argument that names a recording. */
 const NAME_ARGS: ArgsSchema = { name: { type: 'string', labelKey: 'cmd.replay.nameArg' } }
 
@@ -75,6 +78,38 @@ async function list(ctx: FlightContext): Promise<ControlOutcome> {
 }
 
 /**
+ * The speed next to the one a recording plays at.
+ *
+ * @param ctx the context
+ * @param step 1 for the faster one, -1 for the slower
+ * @returns how it went
+ */
+function atNext(ctx: FlightContext, step: 1 | -1): Promise<ControlOutcome> {
+  const now = ctx.tools.replay.state.value?.speed || 1
+  const [next] = SPEEDS.filter(speed => (speed - now) * step > 0).sort((a, b) => (a - b) * step)
+
+  return ctx.tools.replay.play(next ?? now)
+}
+
+/**
+ * The commands of the keys of a recording that is played.
+ *
+ * @returns the commands
+ */
+function keyed(): Command<FlightContext>[] {
+  const keys = (...chords: string[]) => chords.map(chord => ({ chord, scope: REPLAY_SCOPE }))
+
+  return [
+    {
+      ...toolCommand('replay.toggle', [playing], ctx => ctx.tools.replay.play(ctx.tools.replay.state.value!.speed > 0 ? 0 : 1)),
+      keys: keys('Mod+P'),
+    },
+    { ...toolCommand('replay.faster', [playing], ctx => atNext(ctx, 1)), keys: keys('Plus', 'Shift+Plus') },
+    { ...toolCommand('replay.slower', [playing], ctx => atNext(ctx, -1)), keys: keys('-') },
+  ]
+}
+
+/**
  * The commands of the recordings.
  *
  * @returns the commands
@@ -94,6 +129,7 @@ export function replayCommands(): Command<FlightContext>[] {
       ...toolCommand('replay.look', [], reading((ctx, name, data) => ctx.tools.logs.open(name, data))), listed: false,
       args: NAME_ARGS,
     },
+    ...keyed(),
     toolCommand('replay.pause', [playing], ctx => ctx.tools.replay.play(0)),
     {
       ...toolCommand('replay.play', [playing], (ctx, args) => ctx.tools.replay.play(Number(args.speed))),

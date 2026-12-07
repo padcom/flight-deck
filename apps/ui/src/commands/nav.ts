@@ -19,6 +19,9 @@ export const PAGE_ARGS: ArgsSchema = {
   },
 }
 
+/** The screens' keys (Mission Planner's). */
+const KEYS: Partial<Record<Screen, string>> = { flight: 'F2', plan: 'F3', config: 'F4' }
+
 /**
  * The command that goes to a screen.
  *
@@ -34,6 +37,7 @@ function goTo(screen: Screen, labelKey: string, icon: string): Command<FlightCon
     groupKey: GROUP,
     icon,
     weight: 80,
+    ...KEYS[screen] === undefined ? {} : { keys: [{ chord: KEYS[screen] }] },
     isActive: ctx => ctx.screen.value === screen,
     isEnabled: () => ENABLED,
     run: ctx => ctx.go(screen),

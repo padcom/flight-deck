@@ -27,6 +27,10 @@ const POPOUT_URL = new URL('popout.html', UI_URL).href
 /** Where the releases are. */
 const RELEASES_URL = 'https://github.com/padcom/flight-deck/releases/latest'
 
+/** What the command line has the app connect to (`--connect=udp:14550`), for the UI. */
+const CONNECT = app.commandLine.getSwitchValue('connect')
+const START = CONNECT === '' ? '' : `?${new URLSearchParams({ connect: CONNECT }).toString()}`
+
 const BACKGROUND = '#0a0f14'
 
 hideAll()
@@ -236,7 +240,7 @@ function open(): void {
     BrowserWindow.getAllWindows().forEach(other => other.close())
   })
 
-  void window.loadURL(UI_URL)
+  void window.loadURL(`${UI_URL}${START}`)
 }
 
 app.on('window-all-closed', () => app.quit())

@@ -27,7 +27,7 @@ const query = ref('')
 const named = computed(() => fieldsOf(state.value).map(field => {
   const label = t(field.labelKey, { number: field.number })
 
-  return { field, ...labelled(label, units.value) }
+  return { field, ...labelled(label, units.value, field.id) }
 }))
 const rows = computed(() => named.value
   .filter(({ label }) => label.toLowerCase().includes(query.value.trim().toLowerCase()))

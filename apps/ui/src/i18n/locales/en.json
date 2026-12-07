@@ -501,7 +501,8 @@
       "find": "Find the vehicle on the serial ports",
       "disconnectTitle": "Disconnect from an armed vehicle?",
       "disconnectBody": "It goes on by itself: it can be neither followed nor commanded from here, and its failsafe may act.",
-      "kindBle": "Bluetooth (a radio or bridge with Nordic's UART service)"
+      "kindBle": "Bluetooth (a radio or bridge with Nordic's UART service)",
+      "toggle": "Connect or disconnect"
     },
     "vehicle": {
       "arm": "Arm the motors",
@@ -1194,7 +1195,10 @@
       "nameArg": "Recording",
       "speedArg": "Speed",
       "positionArg": "Place (s)",
-      "playAt": "Play the recording at {speed}×"
+      "playAt": "Play the recording at {speed}×",
+      "toggle": "Pause or go on with the recording",
+      "faster": "Play the recording faster",
+      "slower": "Play the recording slower"
     },
     "map": {
       "use": "Choose the map",
@@ -2720,7 +2724,7 @@
       "traffic": "Other aircraft (ADS-B)",
       "hud": "HUD"
     },
-    "length": "Heights and distances",
+    "length": "Distances",
     "speed": "Speeds",
     "allHz": "Everything",
     "attitudeHz": "Attitude",
@@ -2799,7 +2803,11 @@
     "noCircle": "None",
     "hudFixed": "The horizon stays level, the aircraft rolls",
     "batteryCells": "Cells of the battery",
-    "noCells": "Not shown"
+    "noCells": "Not shown",
+    "height": "Heights",
+    "sameUnit": "As distances",
+    "rawLog": "Keep what comes as it comes, too (.rlog)",
+    "kmlServer": "Tell Google Earth where the vehicle is (http://127.0.0.1:56781/network.kml)"
   },
   "action": {
     "reason": {

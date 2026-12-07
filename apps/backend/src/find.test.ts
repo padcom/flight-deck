@@ -30,8 +30,20 @@ function open(target: LinkTarget): Promise<MemoryStream> {
   return Promise.resolve(near)
 }
 
+/**
+ * A network that tells of nothing.
+ *
+ * @returns no links
+ */
+const none = (): Promise<LinkTarget[]> => Promise.resolve([])
+
 it('finds the port and the speed of a vehicle', async () => {
-  expect(await findVehicle(open, PORTS, 30)).toEqual(VEHICLE)
-  expect(await findVehicle(open, PORTS.slice(0, 2), 10)).toBeNull()
+  expect(await findVehicle(open, PORTS, 30, none)).toEqual(VEHICLE)
+  expect(await findVehicle(open, PORTS.slice(0, 2), 10, none)).toBeNull()
   expect(opened.some(one => one.includes('/dev/own'))).toBe(false)
+})
+
+it('finds one the network tells of', async () => {
+  const network = (): Promise<LinkTarget[]> => Promise.resolve([{ kind: 'tcp', host: 'silent', port: 1 }, VEHICLE])
+  expect(await findVehicle(open, [], 30, network)).toEqual(VEHICLE)
 })

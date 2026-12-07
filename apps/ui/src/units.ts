@@ -8,8 +8,10 @@ export type SpeedUnit = 'm/s' | 'km/h' | 'mph' | 'kn'
 
 /** The units chosen. */
 export interface Units {
-  /** The unit of heights and distances. */
+  /** The unit of distances. */
   length: LengthUnit
+  /** The unit of heights. */
+  height: LengthUnit
   /** The unit of speeds. */
   speed: SpeedUnit
 }
@@ -21,7 +23,7 @@ export const LENGTHS: Readonly<Record<LengthUnit, number>> = { m: 1, ft: 1 / 0.3
 export const SPEEDS: Readonly<Record<SpeedUnit, number>> = { 'm/s': 1, 'km/h': 3.6, 'mph': 3600 / 1609.344, 'kn': 3600 / 1852 }
 
 /** The vehicle's units. */
-export const METRIC: Units = { length: 'm', speed: 'm/s' }
+export const METRIC: Units = { length: 'm', height: 'm', speed: 'm/s' }
 
 /**
  * A length in the unit chosen.
@@ -33,6 +35,22 @@ export const METRIC: Units = { length: 'm', speed: 'm/s' }
 export function inLength<T extends number | undefined>(metres: T, units: Units): T {
   return (metres === undefined ? undefined : metres * LENGTHS[units.length]) as T
 }
+
+/**
+ * A height in the unit chosen.
+ *
+ * @param metres the height (m)
+ * @param units the units
+ * @returns the height
+ */
+export function inHeight<T extends number | undefined>(metres: T, units: Units): T {
+  return (metres === undefined ? undefined : metres * LENGTHS[units.height]) as T
+}
+
+/** The values that are heights, by name; every other length is a distance. */
+const HEIGHTS = new Set([
+  'altitude', 'altitudeMsl', 'terrainAlt', 'groundAlt', 'rangefinder', 'gpsAlt', 'gpsAltAccuracy', 'altError', 'ahrs2Altitude',
+])
 
 /**
  * A speed in the unit chosen.
@@ -55,15 +73,29 @@ const CHOICES: Readonly<Record<string, (units: Units) => { name: string, factor:
 }
 
 /**
- * The factor and the label of a value in the units chosen, by the unit its label says.
+ * The units of a value.
  *
- * @param label the label, with the vehicle's unit in brackets at its end
- * @param units the units
- * @returns the label with the unit chosen, and what the value is multiplied by
+ * @param units the units chosen
+ * @param id the value's name
+ * @returns the units, its lengths in the unit of heights when it is one
  */
-export function labelled(label: string, units: Units): { label: string, factor: number } {
-  const { unit } = { unit: '', ...UNIT.exec(label)?.groups }
-  const choice = CHOICES[unit]?.(units)
+function unitsOf(units: Units, id: string | undefined): Units {
+  return HEIGHTS.has(String(id)) ? { ...units, length: units.height } : units
+}
 
-  return choice === undefined ? { label, factor: 1 } : { label: label.replace(UNIT, `(${choice.name})`), factor: choice.factor }
+/**
+ * A value's label and how it is made of the vehicle's, in the units chosen.
+ *
+ * @param text the label, in the vehicle's units
+ * @param units the units
+ * @param id the value's name
+ * @returns the label, and what the value is multiplied by
+ */
+export function labelled(text: string, units: Units, id?: string): { label: string, factor: number } {
+  const { unit } = { unit: '', ...UNIT.exec(text)?.groups }
+  const choice = CHOICES[unit]?.(unitsOf(units, id))
+
+  return choice === undefined
+    ? { label: text, factor: 1 }
+    : { label: text.replace(UNIT, `(${choice.name})`), factor: choice.factor }
 }

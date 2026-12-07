@@ -15,7 +15,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTools } from '../backend/tools'
 import { usePreferences } from '../preferences'
-import { inLength } from '../units'
+import { inHeight, inLength } from '../units'
 import { usePlan } from './state'
 
 const props = defineProps<{
@@ -34,7 +34,9 @@ const { heights } = useTools().ground
 const { pins, selected } = usePlan()
 const ground = ref<number | null>(null)
 const length = (metres: number): string => `${inLength(metres, units.value).toFixed(0)} ${units.value.length}`
-const height = computed(() => t('plan.cursor.ground', { height: length(ground.value ?? 0) }))
+const height = computed(() => t('plan.cursor.ground', {
+  height: `${inHeight(ground.value ?? 0, units.value).toFixed(0)} ${units.value.height}`,
+}))
 const leg = computed(() => {
   const from = pins.value.find(({ id }) => id === selected.value) ?? props.home
 

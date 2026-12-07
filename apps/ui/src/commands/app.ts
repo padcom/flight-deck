@@ -10,10 +10,17 @@ const GROUP = 'cmd.group.app'
  * The application's commands.
  *
  * @param palette the palette's state
+ * @param invoke runs a command
  * @returns the commands
  */
-export function appCommands(palette: PaletteToggle): Command<FlightContext>[] {
+export function appCommands(
+  palette: PaletteToggle, invoke: (id: string) => Promise<unknown>,
+): Command<FlightContext>[] {
   return [{
+    id: 'link.toggle', labelKey: 'cmd.link.toggle', groupKey: 'cmd.group.link', icon: 'connect', listed: false,
+    keys: [{ chord: 'F12' }], isEnabled: () => ENABLED,
+    run: ctx => invoke(['disconnected', 'failed'].includes(ctx.vehicle.link.value.kind) ? 'link.connect.ask' : 'link.disconnect'),
+  }, {
     id: 'app.palette',
     labelKey: 'cmd.app.palette',
     buttonLabelKey: 'cmd.app.paletteButton',

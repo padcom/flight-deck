@@ -23,18 +23,18 @@
       <div><dt>{{ t('plan.stats.highest') }}</dt><dd>{{ metres(stats.highest) }}</dd></div>
     </dl>
     <label class="plan-side-field">
-      <span>{{ t('plan.defaultAlt', { unit: units.length }) }}</span>
+      <span>{{ t('plan.defaultAlt', { unit: units.height }) }}</span>
       <NumberInput
         data-testid="plan-default-alt"
-        :model-value="round(inLength(plan.defaults.alt, units))"
+        :model-value="round(inHeight(plan.defaults.alt, units))"
         @update:model-value="setAltitude"
       />
     </label>
     <label class="plan-side-field">
-      <span>{{ t('plan.lowAlt', { unit: units.length }) }}</span>
+      <span>{{ t('plan.lowAlt', { unit: units.height }) }}</span>
       <NumberInput
-        data-testid="plan-low-alt" :model-value="inLength(plan.defaults.low, units)"
-        @update:model-value="value => plan.defaults.low = (value ?? 0) / LENGTHS[units.length]"
+        data-testid="plan-low-alt" :model-value="inHeight(plan.defaults.low, units)"
+        @update:model-value="value => plan.defaults.low = (value ?? 0) / LENGTHS[units.height]"
       />
     </label>
     <div class="plan-side-field">
@@ -81,7 +81,7 @@ import CommandMenu from './CommandMenu.vue'
 import PlanValidity from './PlanValidity.vue'
 import { LAYERS, useAreas } from './areas'
 import { usePreferences } from '../preferences'
-import { LENGTHS, inLength } from '../units'
+import { LENGTHS, inHeight, inLength } from '../units'
 import { type Radius, useRadius } from './radii'
 import { usePlan } from './state'
 
@@ -142,7 +142,7 @@ function setRadius(radius: Radius, value: number | null): void {
  */
 function setAltitude(value: number | null): void {
   if (value !== null) {
-    plan.value.defaults.alt = value / LENGTHS[units.value.length]
+    plan.value.defaults.alt = value / LENGTHS[units.value.height]
   }
 }
 </script>

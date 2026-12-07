@@ -1,10 +1,10 @@
 // What is done about connections without the user's asking: the last one is made again at the start, and a firmware newer than
 // the vehicle's is said; both when the settings say so.
-import type { FirmwareVehicle, LinkTarget } from '@flight-deck/contract'
+import type { FirmwareVehicle, LinkState, LinkTarget } from '@flight-deck/contract'
 import { watch } from 'vue'
 import type { BackendClient } from './backend/client'
 import type { FlightContext } from './commands'
-import { connect } from './commands/link'
+import { CONNECT_DEFAULTS, connect, targetOf } from './commands/link'
 import { type SettingsStorage, persisted } from './settings'
 
 /** Where the last connection is kept. */
@@ -109,28 +109,72 @@ function followFirmware(ctx: FlightContext, client: Pick<BackendClient, 'request
   })
 }
 
+/** A connection on the command line: a kind, and where (`udp:14550`, `tcp:192.168.4.1:5760`, `serial:COM3:57600`). */
+const ASKED = /^(?<kind>sim|udp|udpout|tcp|serial)(?:(?::(?<host>.+))?:(?<number>\d+))?$/u
+
+/**
+ * The connection the command line asks for.
+ *
+ * @param search the window's query
+ * @returns the connection, or null when there is none, or none that can be made
+ */
+export function askedTarget(search: string): LinkTarget | null {
+  const text = new URLSearchParams(search).get('connect') ?? ''
+  // (what is none of the kinds may be a WebSocket's address)
+  const { kind, host, number } = { kind: 'ws', host: text, number: CONNECT_DEFAULTS.port, ...ASKED.exec(text)?.groups }
+  const place = host === undefined ? {} : { host, path: host }
+
+  return targetOf({ kind, port: Number(number), baud: Number(number), ...place })
+}
+
+/**
+ * Makes the connection there is to be at the start.
+ *
+ * @param ctx the context
+ * @param target the connection, if any
+ */
+function connectFirst(ctx: FlightContext, target: LinkTarget | null): void {
+  if (target !== null) {
+    void connect(ctx, target)
+  }
+}
+
+/**
+ * Notes the speed a serial port is used at.
+ *
+ * @param ctx the context
+ * @param link the link
+ */
+function noteSpeed(ctx: FlightContext, link: LinkState): void {
+  if (link.kind === 'connected' && link.target.kind === 'serial') {
+    const { portSpeeds } = ctx.preferences
+    portSpeeds.value = { ...portSpeeds.value, [link.target.path]: link.target.baud }
+  }
+}
+
 /**
  * Does what is done about connections.
  *
  * @param ctx the context
  * @param client the backend client
  * @param storage where the last one is kept
+ * @param asked the connection the command line asks for
  * @returns what stops it
  */
 export function followConnections(
   ctx: FlightContext, client: Pick<BackendClient, 'request'>, storage: SettingsStorage,
+  asked?: LinkTarget | null,
 ): () => void {
   const last = persisted<LinkTarget | null>(storage, KEY, null, readTarget)
   const stops = [
     watch(ctx.vehicle.link, link => {
       last.value = link.kind === 'connected' ? readTarget(link.target) ?? last.value : last.value
+      noteSpeed(ctx, link)
     }),
     watch(ctx.preferences.link, settings => void client.request('link.settings', settings), { immediate: true }),
     followFirmware(ctx, client),
   ]
-  if (ctx.preferences.settings.autoConnect.value && last.value !== null) {
-    void connect(ctx, last.value)
-  }
+  connectFirst(ctx, asked ?? (ctx.preferences.settings.autoConnect.value ? last.value : null))
 
   return () => stops.forEach(stop => stop())
 }

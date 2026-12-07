@@ -3,6 +3,7 @@
 import type { FtpData, LinkTarget, Recording } from '@flight-deck/contract'
 import { type ByteStream, Heartbeat, TlogReader, type TlogRecord, TlogTap, defaultRegistry } from '@flight-deck/mavlink'
 import { createTlog } from '@flight-deck/transports'
+import { type WriteStream, createWriteStream } from 'node:fs'
 import { mkdir, open as openFile, readFile, readdir, stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import type { StreamOpener } from './link'
@@ -127,10 +128,57 @@ class RecordedStream extends TlogTap {
   }
 }
 
+/** A stream whose incoming bytes are kept as they come. */
+class RawStream implements ByteStream {
+  /**
+   * A stream.
+   *
+   * @param stream the stream it passes the bytes to and from
+   * @param file where they are kept
+   */
+  constructor(private readonly stream: ByteStream, private readonly file: WriteStream) {
+    // (a file that can't be written must not break the link)
+    file.on('error', () => undefined)
+  }
+
+  /**
+   * The next bytes.
+   *
+   * @returns the bytes, or null once the stream has ended
+   */
+  async read(): Promise<Uint8Array | null> {
+    const bytes = await this.stream.read()
+    if (bytes !== null) {
+      this.file.write(Uint8Array.from(bytes))
+    }
+
+    return bytes
+  }
+
+  /**
+   * Writes to the stream.
+   *
+   * @param bytes the bytes
+   * @returns once they are written
+   */
+  async write(bytes: Uint8Array): Promise<void> {
+    await this.stream.write(bytes)
+  }
+
+  /** Closes the stream and the file. */
+  close(): void {
+    this.stream.close()
+    this.file.end()
+  }
+}
+
 /** The recordings. */
 export class Recordings {
   /** Where they are. */
   private folder: string | null
+
+  /** Whether what comes is kept as it comes, too. */
+  private raw = false
 
   /**
    * The recordings.
@@ -145,8 +193,10 @@ export class Recordings {
    * Keeps them in another folder.
    *
    * @param folder the folder ('' for the app's own; anything but a whole path too)
+   * @param raw whether what comes is kept as it comes, too
    */
-  use(folder: string): void {
+  use(folder: string, raw = false): void {
+    this.raw = raw
     this.folder = isAbsolute(folder) && this.own !== null ? folder : this.own
   }
 
@@ -221,7 +271,10 @@ export class Recordings {
     try {
       await mkdir(folder, { recursive: true })
 
-      return new RecordedStream(stream, await createTlog(join(folder, nameOf(new Date()))))
+      const path = join(folder, nameOf(new Date()))
+      const inner = this.raw ? new RawStream(stream, createWriteStream(path.replace(/tlog$/u, 'rlog'))) : stream
+
+      return new RecordedStream(inner, await createTlog(path))
     } catch {
       return stream
     }

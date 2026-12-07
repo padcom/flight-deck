@@ -43,6 +43,8 @@ import { viewCommands } from './view'
 
 export type { FlightContext } from './context'
 
+export { REPLAY_SCOPE } from './replay'
+
 export { PLAN_SCOPE } from './mission'
 
 export { PARAMS_SCOPE } from './paramList'
@@ -119,7 +121,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
   const vehicle = vehicleCommands()
   const [actions, logs, quick, ftp, tools] = [flightCommands(), logCommands(), quickCommands(), ftpCommands(), moreTools()]
   const off = [
-    ...[...appCommands(palette),
+    ...[...appCommands(palette, id => registry.invoke(id)),
       ...updateCommands(),
       ...settingsCommands(id => registry.get(id)),
       ...navCommands(),

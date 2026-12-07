@@ -72,7 +72,7 @@ import { useVehicle } from '../backend/vehicle'
 import PlanTableCell from './PlanTableCell.vue'
 import { problemWords } from './problemWords'
 import { usePreferences } from '../preferences'
-import { LENGTHS, inLength } from '../units'
+import { LENGTHS, type LengthUnit, inLength } from '../units'
 import { usePlan } from './state'
 
 /** A row of the table: the item, its place in the plan, its problems, and the words of those that are no cell's. */
@@ -189,17 +189,26 @@ const family = computed(() => {
 const { units } = usePreferences()
 
 /**
+ * The unit of a column's lengths.
+ *
+ * @param id the column
+ * @returns its unit
+ */
+const unitOf = (id: string): LengthUnit => units.value[id === 'alt' ? 'height' : 'length']
+
+/**
  * A cell in another unit.
  *
  * @param cell the cell
- * @param factor how many of the unit are one of the cell's
+ * @param unit the unit
  * @returns the cell
  */
-function scaled(cell: CellSpec, factor: number): CellSpec {
+function scaled(cell: CellSpec, unit: LengthUnit): CellSpec {
+  const factor = LENGTHS[unit]
   const times = (value: number | null, by: number): number | null => (value === null ? null : value * by)
 
   return {
-    ...cell, unit: units.value.length, value: cell.value === null ? null : Math.round(cell.value * factor * 100) / 100,
+    ...cell, unit, value: cell.value === null ? null : Math.round(cell.value * factor * 100) / 100,
     write: value => cell.write(times(value, 1 / factor)),
   }
 }
@@ -208,12 +217,13 @@ function scaled(cell: CellSpec, factor: number): CellSpec {
  * A cell with its metres in the unit chosen.
  *
  * @param cell the cell
+ * @param id its column
  * @returns the cell
  */
-function inUnits(cell: CellSpec | null): CellSpec | null {
-  const factor = LENGTHS[units.value.length]
+function inUnits(cell: CellSpec | null, id: EditColumn): CellSpec | null {
+  const unit = unitOf(id)
 
-  return cell?.unit === 'm' && factor !== 1 ? scaled(cell, factor) : cell
+  return cell?.unit === 'm' && unit !== 'm' ? scaled(cell, unit) : cell
 }
 
 /**
@@ -224,7 +234,7 @@ function inUnits(cell: CellSpec | null): CellSpec | null {
  * @returns the cell, or null for none
  */
 function cellFor(item: PlanItem, id: EditColumn): CellSpec | null {
-  return inUnits(cellOf(item, id, family.value))
+  return inUnits(cellOf(item, id, family.value), id)
 }
 
 /** The columns that say what is between an item and the one before it. */
@@ -280,7 +290,7 @@ const shownColumns = computed(() => EDIT_COLUMNS.filter(id => !LAST_COLUMNS.incl
 function headed(id: EditColumn): Column<PlanRow> {
   const header = id.startsWith('s')
     ? t('plan.table.col.setting', { number: Number(id.slice(1)) })
-    : t(`plan.table.col.${id}`, { unit: units.value.length })
+    : t(`plan.table.col.${id}`, { unit: unitOf(id) })
 
   return column(id, { header })
 }

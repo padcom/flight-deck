@@ -43,7 +43,7 @@ import { useFrames } from '../backend/frames'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
 import { usePreferences } from '../preferences'
-import { inLength, inSpeed, labelled } from '../units'
+import { inHeight, inSpeed, labelled } from '../units'
 import { fieldText, quickField } from './fields'
 import { batteryTone, healthCells, messageAlarms, stateAlarms } from './health'
 import { hudMoreOf, isSlow } from './hudMore'
@@ -63,7 +63,7 @@ const { link, state, selected, messages } = useVehicle()
 const params = useParams()
 const frames = useFrames()
 const { units, settings: { hudFixed, batteryCells } } = usePreferences()
-const hudUnits = computed(() => ({ speed: units.value.speed, altitude: units.value.length }))
+const hudUnits = computed(() => ({ speed: units.value.speed, altitude: units.value.height }))
 
 /**
  * A frame or a model with its numbers in the units chosen.
@@ -74,7 +74,7 @@ const hudUnits = computed(() => ({ speed: units.value.speed, altitude: units.val
 function inUnits(shown: HudFrame | null): HudFrame | null {
   return shown === null
     ? null
-    : { ...shown, speed: inSpeed(shown.speed, units.value), altitude: inLength(shown.altitude, units.value) }
+    : { ...shown, speed: inSpeed(shown.speed, units.value), altitude: inHeight(shown.altitude, units.value) }
 }
 
 const live = (): HudFrame | null => inUnits(hudFrameOf(frames.reader.vehicle(selected.value ?? 0)))
@@ -88,7 +88,7 @@ const model = computed(() => {
   return {
     ...metric.value,
     speed: { ...speed, value: inSpeed(speed.value, units.value) },
-    altitude: { ...altitude, value: inLength(altitude.value, units.value) },
+    altitude: { ...altitude, value: inHeight(altitude.value, units.value) },
   }
 })
 
@@ -136,7 +136,7 @@ const fields = computed(() => chosen.value.flatMap(id => {
   if (field === undefined) {
     return []
   }
-  const { label, factor } = labelled(t(field.labelKey, { number: field.number }), units.value)
+  const { label, factor } = labelled(t(field.labelKey, { number: field.number }), units.value, field.id)
 
   return [{ id, label, text: fieldText(field, state.value, factor) }]
 }))

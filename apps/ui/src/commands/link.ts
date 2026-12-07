@@ -220,7 +220,11 @@ export async function connectChoices(ctx: FlightContext): Promise<ArgChoices> {
   const ports = await ctx.vehicle.ports().catch((): SerialPortInfo[] => [])
 
   return {
-    path: ports.map(port => ({ value: port.path, label: portLabel(port) })),
+    path: ports.map(port => {
+      const speed = ctx.preferences.portSpeeds.value[port.path]
+
+      return { value: port.path, label: portLabel(port), ...speed === undefined ? {} : { sets: { baud: String(speed) } } }
+    }),
     baud: BAUD_RATES.map(baud => ({ value: String(baud), label: String(baud) })),
   }
 }

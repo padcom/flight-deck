@@ -12,6 +12,12 @@ import { LENGTHS, type LengthUnit, SPEEDS, type SpeedUnit, type Units } from './
 export interface Preferences {
   /** The unit of heights and distances. */
   readonly length: Ref<LengthUnit>
+  /** The unit of heights ('same': that of distances). */
+  readonly height: Ref<LengthUnit | 'same'>
+  /** Whether what comes on a link is kept as it comes, too. */
+  readonly rawLog: Ref<boolean>
+  /** Whether Google Earth may ask where the vehicle is. */
+  readonly kmlServer: Ref<boolean>
   /** The unit of speeds. */
   readonly speed: Ref<SpeedUnit>
   /** How places are written. */
@@ -87,6 +93,8 @@ export type PreferenceName = keyof Preferences
 export interface PreferencesState {
   /** The settings. */
   readonly settings: Preferences
+  /** The speed each serial port was last used at. */
+  readonly portSpeeds: Ref<Readonly<Record<string, number>>>
   /** The units. */
   readonly units: ComputedRef<Units>
   /** The telemetry rates. */
@@ -97,6 +105,9 @@ export interface PreferencesState {
 
 /** The units of length to choose from. */
 export const LENGTH_UNITS = Object.keys(LENGTHS) as LengthUnit[]
+
+/** The units of height to choose from. */
+export const HEIGHT_UNITS = ['same', ...LENGTH_UNITS] as const
 
 /** The units of speed to choose from. */
 export const SPEED_UNITS = Object.keys(SPEEDS) as SpeedUnit[]
@@ -138,6 +149,9 @@ export const TEXT_SETTINGS = [
 /** What each setting is at first. */
 const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   length: 'm',
+  height: 'same',
+  rawLog: false,
+  kmlServer: false,
   speed: 'm/s',
   coordinates: 'degrees',
   allHz: 10,
@@ -176,6 +190,9 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
 /** What each setting may be. */
 const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> } = {
   length: oneOfSetting(LENGTH_UNITS),
+  height: oneOfSetting(HEIGHT_UNITS),
+  rawLog: yesNo,
+  kmlServer: yesNo,
   speed: oneOfSetting(SPEED_UNITS),
   coordinates: oneOfSetting(COORDINATE_FORMATS),
   allHz: wholeNumber(1, 50),
@@ -223,6 +240,30 @@ export function isPreference(name: string, value: unknown): name is PreferenceNa
 }
 
 /**
+ * Reads the speeds of the serial ports.
+ *
+ * @param raw what was stored
+ * @returns the speeds, or undefined
+ */
+const portSpeeds: SettingReader<Readonly<Record<string, number>>> = raw => {
+  const speeds = Object(raw) as Record<string, number>
+
+  return Object.values(speeds).every(speed => typeof speed === 'number') ? speeds : undefined
+}
+
+/**
+ * The units chosen.
+ *
+ * @param settings the settings
+ * @returns the units
+ */
+function unitsOf(settings: Preferences): Units {
+  const { length, height, speed } = settings
+
+  return { length: length.value, height: height.value === 'same' ? length.value : height.value, speed: speed.value }
+}
+
+/**
  * The settings, read from the storage.
  *
  * @param storage the storage
@@ -236,7 +277,8 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
 
   return {
     settings,
-    units: computed(() => ({ length: settings.length.value, speed: settings.speed.value })),
+    portSpeeds: persisted(storage, 'flight-deck:port-speeds', {}, portSpeeds),
+    units: computed(() => unitsOf(settings)),
     rates: computed(() => ({
       all: settings.allHz.value, attitude: settings.attitudeHz.value, position: settings.positionHz.value,
       status: settings.statusHz.value, rc: settings.rcHz.value, sensors: settings.sensorsHz.value,
@@ -244,6 +286,7 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     link: computed(() => ({
       waitSeconds: settings.waitSeconds.value, readOnly: settings.readOnly.value, dtr: settings.dtr.value,
       rts: settings.rts.value, logFolder: settings.logFolder.value, elevationFolder: settings.elevationFolder.value,
+      rawLog: settings.rawLog.value, kmlServer: settings.kmlServer.value,
     })),
   }
 }

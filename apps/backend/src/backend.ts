@@ -27,6 +27,8 @@ import { CompassMot } from './compassMot'
 import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { Airports } from './airports'
+import { KmlServer } from './kmlServer'
+import { askNetwork } from './mdns'
 import { Ble } from './ble'
 import { ANY_ADDRESS, type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
@@ -768,10 +770,10 @@ function recording(
   return {
     open: recordings.recorded(open),
     plain: open,
-    configure: ({ dtr, rts, logFolder }) => {
+    configure: ({ dtr, rts, logFolder, rawLog }) => {
       // (both on is how the system has them)
       set.lines = dtr && rts ? undefined : { dtr, rts }
-      recordings.use(logFolder)
+      recordings.use(logFolder, rawLog)
     },
     handlers: {
       'ble.heard': ({ id, data }) => ble.heard(id, data),
@@ -801,6 +803,9 @@ interface SetupParts extends Pick<ReturnType<typeof recording>, 'plain' | 'confi
  */
 function setupHandlers(parts: SetupParts): Pick<VehicleHandlers, 'link.settings' | 'link.find'> {
   const { link, firmware } = parts
+  const kml = new KmlServer(() => link.vehicle())
+  // (a link nothing is sent on greets no vehicle on the network)
+  let network: typeof askNetwork = askNetwork
   const free = (): boolean => ['disconnected', 'failed'].includes(link.state().kind) && !firmware.busy()
 
   return {
@@ -808,10 +813,12 @@ function setupHandlers(parts: SetupParts): Pick<VehicleHandlers, 'link.settings'
       link.configure(settings)
       parts.configure(settings)
       parts.terrain.use(settings.elevationFolder)
+      kml.use(settings.kmlServer === true)
+      network = settings.readOnly ? () => Promise.resolve([]) : askNetwork
 
       return null
     },
-    'link.find': async () => (free() ? findVehicle(parts.plain, await (parts.ports ?? listPorts)()) : null),
+    'link.find': async () => (free() ? findVehicle(parts.plain, await (parts.ports ?? listPorts)(), undefined, network) : null),
   }
 }
 

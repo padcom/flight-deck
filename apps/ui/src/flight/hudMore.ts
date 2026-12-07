@@ -1,7 +1,7 @@
 // What Flight Data's HUD draws besides its model: what the vehicle makes for, how it turns, how far it is beside its course.
 import { type VehicleState, modeFamilyOf } from '@flight-deck/contract'
 import type { HudMore } from '@flight-deck/ui-instruments'
-import { type Units, inLength, inSpeed } from '../units'
+import { type Units, inHeight, inLength, inSpeed } from '../units'
 
 /** The modes a vehicle makes for something of its own accord in. */
 const GUIDED_MODES = new Set(['AUTO', 'GUIDED', 'RTL', 'QRTL', 'SMART_RTL', 'LOITER', 'CRUISE', 'AUTO_RTL', 'CIRCLE', 'TAKEOFF'])
@@ -32,7 +32,7 @@ function targetsOf(s: VehicleState, units: Units): HudMore['targets'] {
   const { altRel, groundspeed } = { ...s.position, ...s.hud }
 
   return {
-    altitude: inLength(target(altRel, altError), units),
+    altitude: inHeight(target(altRel, altError), units),
     // (0: a vehicle that steers by no air speed)
     speed: inSpeed(target(groundspeed, speedError === 0 ? null : speedError), units),
     heading: navBearing ?? undefined,

@@ -3,7 +3,7 @@
 // keyboard's way to do what dragging the bars does), and put every panel back where Mission Planner has it.
 import { type ArgsSchema, type Availability, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
 import { DOCK_RESIZES, type DockResize } from '@flight-deck/design'
-import { type DockHandle, FLIGHT_PANELS } from '../flight/dock'
+import { type DockHandle, FLIGHT_PANELS, TABS } from '../flight/dock'
 import { type Check, type FlightContext, allOf } from './context'
 import { nextTick } from 'vue'
 
@@ -130,7 +130,8 @@ async function popOut(ctx: FlightContext, panel: string): Promise<void> {
 function openCommands(): Command<FlightContext>[] {
   return [
     {
-      id: 'view.show', labelKey: 'cmd.view.show', groupKey: GROUP, weight: 30, args: PANEL_ARGS,
+      id: 'view.show', keys: TABS.map((panel, i) => ({ chord: `Ctrl+${i + 1}`, args: { panel } })),
+      labelKey: 'cmd.view.show', groupKey: GROUP, weight: 30, args: PANEL_ARGS,
       entries: panelEntries('view.show'), isEnabled: () => ENABLED, run: (ctx, args) => showPanel(ctx, String(args.panel)),
     },
     {

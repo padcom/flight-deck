@@ -17,7 +17,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
 import { usePreferences } from '../preferences'
-import { inLength, inSpeed } from '../units'
+import { inHeight, inSpeed } from '../units'
 
 const { t } = useI18n()
 const { state } = useVehicle()
@@ -28,8 +28,8 @@ const position = computed(() => {
   return at === null
     ? null
     : {
-      lat: at.lat.toFixed(6), lon: at.lon.toFixed(6), alt: formatNumber(inLength(at.altMsl, units.value), 1),
-      unit: units.value.length,
+      lat: at.lat.toFixed(6), lon: at.lon.toFixed(6), alt: formatNumber(inHeight(at.altMsl, units.value), 1),
+      unit: units.value.height,
     }
 })
 const wind = computed(() => {

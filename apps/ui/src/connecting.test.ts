@@ -2,7 +2,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { expect, it, vi } from 'vitest'
 import { connectTo, heard, testContext } from './commands/testing'
-import { firmwareOf, followConnections, isNewer } from './connecting'
+import { askedTarget, firmwareOf, followConnections, isNewer } from './connecting'
 
 const TARGET = { kind: 'udp', port: 14_550 } as const
 
@@ -30,6 +30,29 @@ it('makes the last connection again when the settings say so', async () => {
   ctx.preferences.settings.autoConnect.value = true
   followConnections(ctx, { request }, storage)
   expect(ctx.calls).toEqual([{ name: 'connect', param: TARGET }])
+})
+
+it('reads the connection of the command line', () => {
+  expect(['sim', 'udp:14551', 'tcp:192.168.4.1:5760', 'serial:/dev/ttyACM0:57600', 'ws://host:80/x', 'tcp', ''].map(text => (
+    askedTarget(`?${new URLSearchParams({ connect: text }).toString()}`)))).toEqual([
+    { kind: 'sim' },
+    { kind: 'udp', port: 14_551 },
+    { kind: 'tcp', host: '192.168.4.1', port: 5760 },
+    { kind: 'serial', path: '/dev/ttyACM0', baud: 57_600 },
+    { kind: 'ws', url: 'ws://host:80/x' },
+    null,
+    null,
+  ])
+})
+
+it('remembers the speed of a serial port', async () => {
+  const ctx = testContext()
+  followConnections(ctx, { request: vi.fn(() => Promise.resolve(null)) as never }, {
+    getItem: () => null, setItem: () => undefined, removeItem: () => undefined,
+  })
+  ctx.vehicle.link.value = { kind: 'connected', target: { kind: 'serial', path: 'COM3', baud: 57_600 }, system: 1 }
+  await flushPromises()
+  expect(ctx.preferences.portSpeeds.value).toEqual({ COM3: 57_600 })
 })
 
 it('says a newer firmware once', async () => {
