@@ -70,7 +70,11 @@ it('sends the link on, and what comes back only if it may', async () => {
   await vi.waitFor(() => expect(written.mock.calls).toEqual([[Uint8Array.of(2)]]))
   others[0]!.close()
   await vi.waitFor(() => expect(told.at(-1)![0]!.error).toBe('closed'), 3000)
-})
+  await vi.waitFor(() => expect(others).toHaveLength(3), 5000)
+  await vi.waitFor(() => expect(told.at(-1)![0]!.error).toBeNull(), 3000)
+  await vehicle.send(new Heartbeat())
+  expect((await others[2]!.read())!.length).toBeGreaterThan(10)
+}, 15_000)
 
 it('says where the vehicle is as a GPS and for ATAK', () => {
   const said = nmeaOf(AT, NOW)

@@ -1,4 +1,5 @@
 // The commands of the link's tools, and the user's own warnings.
+import { readForm } from '../backend/linkTools'
 import { expect, it } from 'vitest'
 import { outputTarget } from '../backend/linkTools'
 import { type Warning, warner } from '../flight/warnings'
@@ -43,4 +44,10 @@ it('warns once when a value goes beyond its limit', async () => {
   expect(said.map(({ text }) => text)).toEqual(['too high', 'too high'])
   await registry.invoke('warning.remove', { index: 0 })
   expect(ctx.warnings.value).toEqual([])
+})
+
+it('remembers where the link is sent on, but not that what comes back may control the vehicle', () => {
+  const kept = { what: 'mavlink', kind: 'tcpserver', host: '', port: 5760, serial: { path: '', baud: 9600 }, control: true }
+  expect(readForm(kept)).toEqual({ ...kept, control: false });
+  [{ kind: 'nonsense' }, { port: 'x' }, { serial: null }].forEach(raw => expect(readForm(raw)).toBeUndefined())
 })

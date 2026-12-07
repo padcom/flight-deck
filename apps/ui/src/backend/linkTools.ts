@@ -3,6 +3,7 @@ import type {
   Aircraft, ControlOutcome, FollowState, HeardMessage, Output, OutputKind, OutputTarget, SitlSetup, SitlState, ToolPort,
 } from '@flight-deck/contract'
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
+import { type SettingReader, persisted } from '../settings'
 import type { ToolClient } from './toolStores'
 
 /** What is to be sent on, as it is typed. */
@@ -27,8 +28,8 @@ export interface LinkToolStore {
   messages: ShallowRef<readonly HeardMessage[]>
   /** What is sent on. */
   outputs: ShallowRef<readonly Output[]>
-  /** What is to be sent on. */
-  form: ShallowRef<OutputForm>
+  /** What is to be sent on: kept for the next start, but whether what comes back goes to the vehicle. */
+  form: Ref<OutputForm>
   /** The other aircraft that are heard. */
   traffic: ShallowRef<readonly Aircraft[]>
   /** How the simulation goes. */
@@ -69,12 +70,31 @@ export function outputTarget(form: OutputForm): OutputTarget | null {
   const { kind, host, port, serial } = form
   const target: Record<OutputTarget['kind'], OutputTarget | null> = {
     udp: { kind: 'udp', port },
+    tcpserver: { kind: 'tcpserver', port },
     udpout: host === '' ? null : { kind: 'udpout', host, port },
     tcp: host === '' ? null : { kind: 'tcp', host, port },
     serial: serial.path === '' ? null : { kind: 'serial', ...serial },
   }
 
   return target[kind]
+}
+
+/** What is to be sent on at first. */
+const FORM: OutputForm = {
+  what: 'mavlink', kind: 'udpout', host: '127.0.0.1', port: 14_551, serial: { path: '', baud: 57_600 }, control: false,
+}
+
+/**
+ * Reads what was to be sent on.
+ *
+ * @param raw the stored value
+ * @returns the form, or undefined when it is not one
+ */
+export const readForm: SettingReader<OutputForm> = raw => {
+  const form = { ...FORM, ...Object(raw) as Partial<OutputForm>, control: false }
+  const sound = Object.entries(FORM).every(([name, value]) => typeof form[name as keyof OutputForm] === typeof value)
+
+  return sound && form.serial !== null && outputTarget(form) !== undefined ? form : undefined
 }
 
 /**
@@ -113,9 +133,7 @@ function requestsOf(
 export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): LinkToolStore {
   const refs = {
     messages: shallowRef<readonly HeardMessage[]>([]), outputs: shallowRef<readonly Output[]>([]),
-    form: shallowRef<OutputForm>({
-      what: 'mavlink', kind: 'udpout', host: '127.0.0.1', port: 14_551, serial: { path: '', baud: 57_600 }, control: false,
-    }),
+    form: persisted(localStorage, 'flight-deck:output', FORM, readForm),
     passphrase: ref(''), traffic: shallowRef<readonly Aircraft[]>([]), sitl: shallowRef<SitlState>({ running: false, lines: [] }),
     sitlForm: shallowRef({ program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }),
     follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),

@@ -1,10 +1,10 @@
 import {
   CONTRACT_VERSION, type AppInfo, type Events, type LinkState, type MetadataResult, type ParamsState, type Requests,
-  type SerialPortInfo,
+  type OutputTarget, type SerialPortInfo,
 } from '@flight-deck/contract'
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
-import { type SerialPortClass, TcpStream, connect, listPorts, openSerial } from '@flight-deck/transports'
+import { type SerialPortClass, TcpStream, connect, listPorts, listenTcp, openSerial } from '@flight-deck/transports'
 import { AccelCalKind, type MissionOptions } from '@flight-deck/vehicle'
 import { act } from './actions'
 import { type CalibrationOptions, Calibrations } from './calibration'
@@ -18,7 +18,7 @@ import { Motors } from './motors'
 import { CompassMot } from './compassMot'
 import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
-import { type SimTarget, openerWith } from './openers'
+import { ANY_ADDRESS, type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
 import { VehicleFiles } from './vehicleFiles'
 import { VehicleLogs } from './vehicleLogs'
@@ -399,7 +399,9 @@ function linkToolHandlers(
   watchTraffic(link, events)
   const inspector = new Inspector(link, messages => events.server?.emit('inspect.messages', messages))
   const open = openerWith(() => Promise.reject(new Error('not a place to send to')), { serialPort: parts.serialPort })
-  const outputs = new Outputs({ link, open, tell: list => events.server?.emit('output.list', list) })
+  const openOutput = (target: OutputTarget): Promise<ByteStream> => (
+    target.kind === 'tcpserver' ? listenTcp(target.port, ANY_ADDRESS) : open(target))
+  const outputs = new Outputs({ link, open: openOutput, tell: list => events.server?.emit('output.list', list) })
   const follow = new Follow({
     ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('follow.state', state),
     go: (lat, lon, alt) => link.control(control => control.reposition(lat, lon, alt)),

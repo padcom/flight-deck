@@ -2509,7 +2509,8 @@
       "udpout": "UDP, to a computer",
       "udp": "UDP, to whoever asks on this port",
       "tcp": "TCP, to a computer",
-      "serial": "A serial port"
+      "serial": "A serial port",
+      "tcpserver": "TCP server: other ground stations connect to this computer"
     }
   },
   "follow": {

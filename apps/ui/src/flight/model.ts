@@ -2,7 +2,7 @@
 // map. Pure functions of the state and the time, so the screens stay thin and this is tested
 // alone. Ages are worked out from `at` (the backend's clock; it runs on the same machine). The frame path's values (a vehicle's
 // slot of the telemetry frame) are made into what the HUD and the map draw at every animation frame here too.
-import type { LinkState, LinkTarget, VehicleInfo, VehicleState } from '@flight-deck/contract'
+import type { LinkState, LinkTarget, OutputTarget, VehicleInfo, VehicleState } from '@flight-deck/contract'
 import type { VehicleFrame } from '@flight-deck/telemetry'
 import type { HudFrame, HudInput } from '@flight-deck/ui-instruments'
 import type { LatLon, MapFrame, PositionLike } from '@flight-deck/ui-map'
@@ -186,7 +186,11 @@ const TARGET_TEXT: { [K in LinkTarget['kind']]: (target: Extract<LinkTarget, { k
  * @returns its words (`UDP 0.0.0.0:14550`, `UDP → 192.168.4.1:14550`, `/dev/cu.usbmodem1101 @ 115200`); none for the
  * simulator, whose messages are their own
  */
-export function targetText(target: LinkTarget): string {
+export function targetText(target: LinkTarget | OutputTarget): string {
+  if (target.kind === 'tcpserver') {
+    return `TCP :${target.port}`
+  }
+
   return (TARGET_TEXT[target.kind] as (target: LinkTarget) => string)(target)
 }
 

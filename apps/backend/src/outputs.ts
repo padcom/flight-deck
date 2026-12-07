@@ -16,6 +16,9 @@ const TELL_MS = 1000
 /** The most that may wait to be sent to one that takes nothing. */
 const MOST_WAITING = 200
 
+/** How long it is before one that failed is tried again (ms). */
+const RETRY_MS = 3000
+
 /** What it needs of the app. */
 export interface OutputParts {
   /** The link. */
@@ -26,11 +29,16 @@ export interface OutputParts {
   tell(outputs: Output[]): void
 }
 
+/** What is sent on, and where. */
+type What = Pick<Output, 'what' | 'target' | 'control'>
+
 /** Something that is sent on. */
 class Sending {
   private readonly tap: Tap
   private waiting = 0
   private readonly timer: NodeJS.Timeout
+  private retry: NodeJS.Timeout | undefined
+  private stopped = false
   sent = 0
   error: string | null = null
 
@@ -40,16 +48,16 @@ class Sending {
    * @param id its number
    * @param what what is sent, and where
    * @param stream where it is sent
-   * @param link the link
+   * @param parts what it needs of the app
    */
   constructor(
-    readonly id: number, readonly what: Pick<Output, 'what' | 'target' | 'control'>, private readonly stream: ByteStream,
-    private readonly link: OutputParts['link'],
+    readonly id: number, readonly what: What, private stream: ByteStream,
+    private readonly parts: Pick<OutputParts, 'link' | 'open'>,
   ) {
-    this.tap = new Tap(link, r => void this.send(r.packet.buffer))
+    this.tap = new Tap(parts.link, r => void this.send(r.packet.buffer))
     this.timer = setInterval(() => this.round(), what.what === 'mavlink' ? 500 : EVERY[what.what])
     this.round()
-    void this.hear()
+    void this.hear(stream)
   }
 
   /**
@@ -61,16 +69,56 @@ class Sending {
     return { id: this.id, ...this.what, sent: this.sent, error: this.error }
   }
 
-  /**
-   * Ends it.
-   *
-   * @param error why, unless the user wants it
-   */
-  stop(error: string | null = null): void {
-    this.error ??= error
+  /** Ends it. */
+  stop(): void {
+    this.stopped = true
     clearInterval(this.timer)
+    clearTimeout(this.retry)
     this.tap.stop()
     this.stream.close()
+  }
+
+  /**
+   * Takes that a stream failed: another is tried in a while.
+   *
+   * @param stream the stream
+   * @param error why
+   */
+  private fail(stream: ByteStream, error: string): void {
+    if (this.stopped || stream !== this.stream || this.error !== null) {
+      return
+    }
+    this.error = error
+    stream.close()
+    this.retry = setTimeout(() => void this.again(), RETRY_MS)
+  }
+
+  /** Tries another stream. */
+  private async again(): Promise<void> {
+    try {
+      this.take(await this.parts.open(this.what.target))
+    } catch (error) {
+      if (!this.stopped) {
+        this.error = String(error)
+        this.retry = setTimeout(() => void this.again(), RETRY_MS)
+      }
+    }
+  }
+
+  /**
+   * Sends to another stream from now on.
+   *
+   * @param stream the stream
+   */
+  private take(stream: ByteStream): void {
+    if (this.stopped) {
+      stream.close()
+
+      return
+    }
+    this.stream = stream
+    this.error = null
+    void this.hear(stream)
   }
 
   /** Sends where the vehicle is; the link itself is listened to. */
@@ -88,13 +136,22 @@ class Sending {
    * @returns it, as it is to be said ('' while there is none)
    */
   private place(): string {
-    const at = this.link.connection()
+    const at = this.parts.link.connection()
     if (at === null) {
       return ''
     }
-    const [state, now] = [this.link.vehicle(), new Date()]
+    const [state, now] = [this.parts.link.vehicle(), new Date()]
 
     return this.what.what === 'nmea' ? nmeaOf(state, now) : cotOf(state, at.target.system, now)
+  }
+
+  /**
+   * Whether more can be sent now.
+   *
+   * @returns true when it can
+   */
+  private ready(): boolean {
+    return this.error === null && this.waiting < MOST_WAITING
   }
 
   /**
@@ -103,29 +160,34 @@ class Sending {
    * @param bytes the bytes
    */
   private async send(bytes: Uint8Array): Promise<void> {
-    if (bytes.length === 0 || this.waiting >= MOST_WAITING) {
+    if (bytes.length === 0 || !this.ready()) {
       return
     }
+    const { stream } = this
     this.waiting += 1
 
     try {
-      await this.stream.write(bytes)
+      await stream.write(bytes)
       this.sent += bytes.length
     } catch (error) {
-      this.stop(String(error))
+      this.fail(stream, String(error))
     }
     this.waiting -= 1
   }
 
-  /** Hears what comes back: it goes to the vehicle only if the user lets it. */
-  private async hear(): Promise<void> {
+  /**
+   * Hears what comes back: it goes to the vehicle only if the user lets it.
+   *
+   * @param stream where it comes from
+   */
+  private async hear(stream: ByteStream): Promise<void> {
     try {
-      for await (const bytes of chunksOf(this.stream)) {
+      for await (const bytes of chunksOf(stream)) {
         await this.back(bytes)
       }
-      this.stop('closed')
+      this.fail(stream, 'closed')
     } catch (error) {
-      this.stop(String(error))
+      this.fail(stream, String(error))
     }
   }
 
@@ -161,12 +223,12 @@ export class Outputs {
    * @param what what, and where
    * @returns how it went
    */
-  async start(what: Pick<Output, 'what' | 'target' | 'control'>): Promise<ControlOutcome> {
+  async start(what: What): Promise<ControlOutcome> {
     try {
       const stream = await this.parts.open(what.target)
       const id = this.next
       this.next += 1
-      this.all.set(id, new Sending(id, { ...what, control: what.control && what.what === 'mavlink' }, stream, this.parts.link))
+      this.all.set(id, new Sending(id, { ...what, control: what.control && what.what === 'mavlink' }, stream, this.parts))
     } catch (error) {
       return refusal('ports.reason.failed', { why: String(error) })
     }

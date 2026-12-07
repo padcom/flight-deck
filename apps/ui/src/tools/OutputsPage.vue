@@ -13,7 +13,7 @@
     </label>
     <PortFields v-if="form.kind === 'serial'" :port="form.serial" @update:port="serial => edit({ serial })" />
     <template v-else>
-      <label v-if="form.kind !== 'udp'" class="field">
+      <label v-if="form.kind === 'udpout' || form.kind === 'tcp'" class="field">
         <span>{{ t('outputs.host') }}</span>
         <TextInput :model-value="form.host" @update:model-value="host => edit({ host })" />
       </label>
@@ -57,7 +57,7 @@ const { t } = useI18n()
 const { link } = useTools()
 const { form } = link
 const whats = ['mavlink', 'nmea', 'cot'].map(value => ({ value, label: t(`outputs.whats.${value}`) }))
-const kinds = ['udpout', 'udp', 'tcp', 'serial'].map(value => ({ value, label: t(`outputs.hows.${value}`) }))
+const kinds = ['udpout', 'udp', 'tcp', 'tcpserver', 'serial'].map(value => ({ value, label: t(`outputs.hows.${value}`) }))
 
 /**
  * Changes the form.

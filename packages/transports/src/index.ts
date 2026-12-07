@@ -12,3 +12,5 @@ export {
 export { FileSource, FileStream } from './file'
 
 export { TlogFileSink, createTlog, openTlog } from './tlogfile'
+
+export { TcpServerStream, listenTcp } from './tcpServer'

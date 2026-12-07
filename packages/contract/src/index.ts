@@ -718,12 +718,11 @@ export interface HeardMessage {
 /** What is sent on: the link itself, or where the vehicle is (as a GPS, or for ATAK). */
 export type OutputKind = 'mavlink' | 'nmea' | 'cot'
 
-/** Where it is sent. */
-export type OutputTarget = Extract<LinkTarget, { /**
-                                                  *
-                                                  */
-  kind: 'udp' | 'udpout' | 'tcp' | 'serial'
-}>
+/** The ways of a link that something can be sent on by. */
+type OutputLink = 'udp' | 'udpout' | 'tcp' | 'serial'
+
+/** Where it is sent: as a link, or to all who connect to a port of this computer's. */
+export type OutputTarget = Extract<LinkTarget, Record<'kind', OutputLink>> | Record<'kind', 'tcpserver'> & Record<'port', number>
 
 /** Something that is sent on. */
 export interface Output {
@@ -737,7 +736,7 @@ export interface Output {
   control: boolean
   /** How many bytes were sent. */
   sent: number
-  /** Why it stopped, once it did. */
+  /** Why nothing is sent now (it is tried again), or null. */
   error: string | null
 }
 

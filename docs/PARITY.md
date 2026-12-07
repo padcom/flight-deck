@@ -112,7 +112,7 @@ Maps:
 
 ## Tools
 
-- (M; H with a second ground station) **Send on:** a TCP server, reconnecting, remembering
+- (L) **Send on:** starting by itself with the app
 - (M) **Proximity** view, **3D map**, **moving base**
 - (M) **GPS passthrough** (u-center)
 - (M) **Warnings:** other comparisons, several conditions, repeating, colours
