@@ -1,14 +1,17 @@
 import {
-  CONTRACT_VERSION, type AppInfo, type Events, type LinkState, type MetadataResult, type ParamsState, type Requests,
-  type OutputTarget, type SerialPortInfo,
+  CONTRACT_VERSION, type AppInfo, type Events, type LinkSettings, type LinkState, type MetadataResult, type ParamsState,
+  type OutputTarget, type Requests, type SerialPortInfo,
 } from '@flight-deck/contract'
 import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
-import { type SerialPortClass, TcpStream, connect, listPorts, listenTcp, openSerial } from '@flight-deck/transports'
+import {
+  type SerialLines, type SerialPortClass, TcpStream, connect, listPorts, listenTcp, openSerial,
+} from '@flight-deck/transports'
 import { AccelCalKind, type MissionOptions } from '@flight-deck/vehicle'
 import { setTimeout } from 'node:timers/promises'
 import { act } from './actions'
 import { type CalibrationOptions, Calibrations } from './calibration'
+import { findVehicle } from './find'
 import { Firmware, type FirmwareParts } from './firmware'
 import type { FirmwareWaits } from './firmwareBoard'
 import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
@@ -535,7 +538,8 @@ function vehicleHandlers(
   source: MetadataSource,
   ports?: () => Promise<SerialPortInfo[]>,
 ): Omit<VehicleHandlers,
-  keyof CalibrationHandlers | 'link.connect' | `mission.${string}` | `firmware.${string}` | 'params.download' | ToolRequests> {
+keyof CalibrationHandlers | 'link.connect' | 'link.settings' | 'link.find'
+| `mission.${string}` | `firmware.${string}` | 'params.download' | ToolRequests> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
     'link.rates': rates => link.setRates(rates),
@@ -637,13 +641,22 @@ type RecordingHandlers = Pick<VehicleHandlers, `${'replay' | 'recordings'}.${str
 function recording(
   parts: BackendParts,
   events: { server: Server<Requests, Events> | null },
-): { open: StreamOpener, handlers: RecordingHandlers } {
+): { open: StreamOpener, plain: StreamOpener, configure: (settings: LinkSettings) => void, handlers: RecordingHandlers } {
   const replay = new Replay(state => events.server?.emit('replay.state', state))
   const recordings = new Recordings(parts.logsDir ?? null)
-  const open = openerWith(parts.openSim ?? simOpener(), { serialPort: parts.serialPort, replay: () => replay.open() })
+  const set: { lines?: SerialLines | undefined } = {}
+  const open = openerWith(parts.openSim ?? simOpener(), {
+    serialPort: parts.serialPort, replay: () => replay.open(), lines: () => set.lines,
+  })
 
   return {
     open: recordings.recorded(open),
+    plain: open,
+    configure: ({ dtr, rts, logFolder }) => {
+      // (both on is how the system has them)
+      set.lines = dtr && rts ? undefined : { dtr, rts }
+      recordings.use(logFolder)
+    },
     handlers: {
       'replay.load': ({ name, data }) => replay.load(name, data),
       'replay.play': ({ speed }) => replay.play(speed),
@@ -651,6 +664,34 @@ function recording(
       'recordings.list': () => recordings.list(),
       'recordings.read': ({ name }) => recordings.read(name),
     },
+  }
+}
+
+/** What sets how links are made. */
+interface SetupParts extends Pick<ReturnType<typeof recording>, 'plain' | 'configure'> {
+  link: VehicleLink
+  firmware: Firmware
+  ports: BackendParts['listPorts']
+}
+
+/**
+ * The handlers of how links are made.
+ *
+ * @param parts what sets it
+ * @returns the handlers
+ */
+function setupHandlers(parts: SetupParts): Pick<VehicleHandlers, 'link.settings' | 'link.find'> {
+  const { link, firmware } = parts
+  const free = (): boolean => ['disconnected', 'failed'].includes(link.state().kind) && !firmware.busy()
+
+  return {
+    'link.settings': settings => {
+      link.configure(settings)
+      parts.configure(settings)
+
+      return null
+    },
+    'link.find': async () => (free() ? findVehicle(parts.plain, await (parts.ports ?? listPorts)()) : null),
   }
 }
 
@@ -666,7 +707,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const info: AppInfo = { name: 'Flight Deck', contract: CONTRACT_VERSION, ...environment }
   const events: { server: Server<Requests, Events> | null } = { server: null }
   const cal: { calibrations: Calibrations | null } = { calibrations: null }
-  const { open, handlers: recorded } = recording(parts, events)
+  const { open, plain, configure, handlers: recorded } = recording(parts, events)
   const link = new VehicleLink(open, linkListener(events, {
     linkChanged: state => cal.calibrations?.linkChanged(state),
     frames: parts.frames,
@@ -680,7 +721,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const missions = new Missions(link, progress => events.server?.emit('mission.progress', progress), parts.mission)
   const firmware = firmwareOf(link, parts, state => events.server?.emit('firmware.state', state))
   const handlers = {
-    ...firmwareHandlers(firmware, link),
+    ...firmwareHandlers(firmware, link), ...setupHandlers({ link, firmware, plain, configure, ports: parts.listPorts }),
     ...vehicleHandlers(link, source, parts.listPorts),
     ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
     ...missionHandlers(missions), ...recorded, ...mapHandlers(link, parts, userAgent),

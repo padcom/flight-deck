@@ -11,7 +11,7 @@ it('tells the backend the rates, and again when they change', async () => {
   ctx.preferences.settings.allHz.value = 4
   await flushPromises()
   stop()
-  expect(told).toEqual([{ all: 10, attitude: 50 }, { all: 4, attitude: 50 }])
+  expect(told).toMatchObject([{ all: 10, attitude: 50 }, { all: 4, attitude: 50, position: 0 }])
 })
 
 it('reads only what the vehicle holds on connecting unless the settings say more', async () => {

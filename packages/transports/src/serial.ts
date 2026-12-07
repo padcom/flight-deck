@@ -24,6 +24,8 @@ export interface SerialPortLike {
   readonly isOpen: boolean
   /** Opens it. */
   open(callback: (error: Error | null) => void): void
+  /** Sets its lines. */
+  set(lines: SerialLines, callback: (error: Error | null) => void): void
   /** Writes bytes (the callback once they are handed to the system). */
   write(data: Uint8Array, callback: (error: Error | null | undefined) => void): boolean
   /** Closes it. */
@@ -34,6 +36,14 @@ export interface SerialPortLike {
   on(event: 'close', listener: () => void): this
   /** The port failed. */
   on(event: 'error', listener: (error: Error) => void): this
+}
+
+/** A serial port's lines: whether this computer says it is ready (DTR), and asks to send (RTS). */
+export interface SerialLines {
+  /** Ready. */
+  dtr: boolean
+  /** Asks to send. */
+  rts: boolean
 }
 
 /** How a port is made: `serialport`'s SerialPort, or a test's SerialPortMock. */
@@ -110,13 +120,23 @@ export class SerialStream implements ByteStream {
  * @param path where it is (`/dev/cu.usbmodem1101`, `COM3`)
  * @param baudRate its speed (115200 for USB; 57600 for SiK radios)
  * @param Port how a port is made (tests give SerialPortMock)
+ * @param lines how its lines are set (none: as the system has them)
  * @returns the stream, once the port is open
  */
-export async function openSerial(path: string, baudRate: number, Port: SerialPortClass = SerialPort): Promise<SerialStream> {
+export async function openSerial(
+  path: string, baudRate: number, Port: SerialPortClass = SerialPort, lines?: SerialLines,
+): Promise<SerialStream> {
   const port = new Port({ path, baudRate, autoOpen: false })
   await new Promise<void>((resolve, reject) => {
     port.open(error => (error ? reject(error) : resolve()))
   })
+
+  if (lines !== undefined) {
+    // (a port without such lines works all the same)
+    await new Promise<void>(resolve => {
+      port.set(lines, () => resolve())
+    })
+  }
 
   return new SerialStream(port)
 }

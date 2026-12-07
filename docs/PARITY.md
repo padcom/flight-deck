@@ -30,10 +30,7 @@ Map:
 
 - (M) **Installers and updates:** they are there, but no release was published yet, so no update was ever installed; not signed (R8c);
   macOS's updates are fetched by hand
-- (M) Finding the port and speed; connecting by itself at the start; Bluetooth LE
-- (M) Warning on disconnecting in flight; connection statistics; read-only mode; newer firmware notice
-- (M) Waiting longer than 5 s for a slow vehicle; DTR and RTS of a serial port
-- (M) Telemetry rates: partly, only "everything" and attitude. Choosing the log folder
+- (M) Bluetooth LE
 - (L) mDNS; command line; raw log; HTTP and KML server; speed remembered per port; a component other than the autopilot
 - (L) Keys F2 to F12 and those of the tabs; separate units of height and distance; simple and advanced layout; password; K-index
 - (L) Antenna Tracker's and Blimp's mode names

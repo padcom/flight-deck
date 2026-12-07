@@ -59,6 +59,7 @@ const IDS = [
   'link.connect-sim',
   'link.connect.ask',
   'link.disconnect',
+  'link.find',
   'link.ports',
   'log.close',
   'log.csv',

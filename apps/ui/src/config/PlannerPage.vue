@@ -43,10 +43,11 @@ defineProps<{
 }>()
 
 /** A setting that is yes or no. */
-type Check = 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend'
+type Check
+  = 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly' | 'dtr' | 'rts' | 'checkFirmware'
 
 /** A setting that is a text. */
-type Text = ProviderKey | 'trafficAddress'
+type Text = ProviderKey | 'trafficAddress' | 'logFolder'
 
 /** A setting that is chosen from a few values. */
 interface Choice {
@@ -73,9 +74,13 @@ const GROUPS: readonly Group[] = [
   {
     id: 'telemetry', checks: [],
     settings: [{ name: 'allHz', values: [1, 2, 3, 4, 5, 8, 10, 20, 50] },
-      { name: 'attitudeHz', values: [0, 2, 5, 10, 20, 50, 100] }],
+      { name: 'attitudeHz', values: [0, 2, 5, 10, 20, 50, 100] },
+      ...(['positionHz', 'statusHz', 'rcHz', 'sensorsHz'] as const).map(name => ({ name, values: [0, 1, 2, 3, 5, 10, 20] }))],
   },
-  { id: 'connecting', checks: ['loadParams', 'loadMission'], settings: [] },
+  {
+    id: 'connecting', checks: ['autoConnect', 'loadParams', 'loadMission', 'checkFirmware', 'readOnly', 'dtr', 'rts'],
+    settings: [{ name: 'waitSeconds', values: [5, 10, 30, 60, 120] }], texts: ['logFolder'],
+  },
   {
     id: 'map', checks: ['mapOffline'], settings: [{ name: 'mapSource', values: PROVIDER_IDS }],
     texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl'],
@@ -87,11 +92,14 @@ const { t } = useI18n()
 const run = useCommandRunner()
 const { settings } = usePreferences()
 
+const rate = (value: number): string => (value === 0 ? t('planner.asAll') : t('planner.hz', { value }))
+
 /** What each value of a setting is called, when it is not itself. */
 const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
   mapSource: (id: string) => t(`planner.map.${id}`),
   allHz: (value: number) => t('planner.hz', { value }),
-  attitudeHz: (value: number) => (value === 0 ? t('planner.asAll') : t('planner.hz', { value })),
+  ...Object.fromEntries((['attitudeHz', 'positionHz', 'statusHz', 'rcHz', 'sensorsHz'] as const).map(name => [name, rate])),
+  waitSeconds: (value: number) => t('planner.seconds', { value }),
   severity: (value: number) => t(value === 7 ? 'planner.allMessages' : 'planner.andWorse', { name: t(severityOf(value).key) }),
 }
 

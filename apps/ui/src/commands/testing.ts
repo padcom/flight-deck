@@ -167,6 +167,7 @@ function testVehicle(request: Requester, answers: Pick<TestContext, 'outcome' | 
     connect: request('connect', () => linkAfter.value) as (target: LinkTarget) => Promise<LinkState>,
     disconnect: request('disconnect', (): LinkState => ({ kind: 'disconnected' })),
     ports: request('ports', () => serialPorts.value),
+    find: request('find', (): LinkTarget | null => null),
     arm: request('arm', () => outcome.value),
     disarm: request('disarm', () => outcome.value),
     setMode: request('setMode', () => outcome.value),

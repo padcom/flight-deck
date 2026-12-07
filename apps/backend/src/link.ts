@@ -5,7 +5,10 @@
 // selected vehicle: `lost` when that one stops being heard), the vehicles heard, each vehicle's state at most `STATE_HZ` times a
 // second (the reactive path), every message as it arrives, and the frame of the frame path (attitude, position and HUD of
 // every vehicle, as ATTITUDE, GLOBAL_POSITION_INT and VFR_HUD arrive, sent at most FRAME_HZ times a second).
-import type { ControlOutcome, LinkState, LinkTarget, TelemetryRates, VehicleList, VehicleMessage } from '@flight-deck/contract'
+import type {
+  ControlOutcome, LinkSettings, LinkState, LinkTarget, TelemetryRates, VehicleList, VehicleMessage,
+} from '@flight-deck/contract'
+import { CountedStream } from './countedStream'
 import { STATE_HZ } from '@flight-deck/contract'
 import {
   Attitude, type ByteStream, GlobalPositionInt, Heartbeat, MavAutopilot, MavLinkConnection,
@@ -58,6 +61,9 @@ export interface LinkOptions {
 
 /** A parameters listener that hears nothing. */
 const QUIET_PARAMS: ParamsListener = { state: () => undefined, changed: () => undefined }
+
+/** How often what comes and goes is counted (ms). */
+const MEASURE_MS = 2000
 
 /** How many messages are kept per vehicle. */
 export const MESSAGES_KEPT = 500
@@ -143,6 +149,7 @@ export class VehicleLink {
   private readonly frames: FrameWriter
   private readonly options: Required<LinkOptions>
   private readonly rates: TelemetryRates
+  private readOnly = false
 
   /**
    * A link, not connected.
@@ -167,14 +174,28 @@ export class VehicleLink {
    */
   setRates(rates: TelemetryRates): TelemetryRates {
     const before = JSON.stringify(this.rates)
-    this.rates.all = Math.min(50, Math.max(1, Math.round(rates.all)))
-    this.rates.attitude = Math.min(100, Math.max(0, Math.round(rates.attitude)))
+    const { all, attitude, ...others } = rates
+    this.rates.all = Math.min(50, Math.max(1, Math.round(all)))
+    this.rates.attitude = Math.min(100, Math.max(0, Math.round(attitude)))
+    Object.entries(others).forEach(([name, hz]) => {
+      this.rates[name as keyof typeof others] = Math.min(50, Math.max(0, Math.round(hz)))
+    })
 
     if (JSON.stringify(this.rates) !== before) {
       this.sessions.forEach(session => void session.start(false))
     }
 
     return { ...this.rates }
+  }
+
+  /**
+   * Sets how links are made.
+   *
+   * @param settings how
+   */
+  configure(settings: Pick<LinkSettings, 'waitSeconds' | 'readOnly'>): void {
+    this.readOnly = settings.readOnly
+    this.options.heardWithinMs = Math.min(300, Math.max(1, settings.waitSeconds)) * 1000
   }
 
   /**
@@ -249,11 +270,12 @@ export class VehicleLink {
     this.change({ kind: 'connecting', target })
 
     try {
-      const conn = new MavLinkConnection(await this.open(target), {
+      const stream = new CountedStream(await this.open(target), () => this.readOnly)
+      const conn = new MavLinkConnection(stream, {
         protocol: new MavLinkProtocolV2(GCS_SYSTEM, GCS_COMPONENT),
       })
 
-      return await this.listen(conn, target)
+      return await this.listen(conn, target, stream)
     } catch (error) {
       return this.change({ kind: 'failed', target, error: errorText(error) })
     }
@@ -307,8 +329,8 @@ export class VehicleLink {
    */
   async control(command: (control: VehicleControl) => Promise<ControlResult>, system?: number): Promise<ControlOutcome> {
     const session = this.session(system)
-    if (session === null) {
-      return { ok: false, reasonKey: 'vehicle.notConnected' }
+    if (session === null || this.readOnly) {
+      return { ok: false, reasonKey: session === null ? 'vehicle.notConnected' : 'vehicle.readOnly' }
     }
 
     return outcomeOf(await command(session.control))
@@ -329,11 +351,12 @@ export class VehicleLink {
    *
    * @param conn the connection
    * @param target where it goes
+   * @param stream its stream
    * @returns the link
    */
-  private async listen(conn: MavLinkConnection, target: LinkTarget): Promise<LinkState> {
+  private async listen(conn: MavLinkConnection, target: LinkTarget, stream: CountedStream): Promise<LinkState> {
     const done = conn.run()
-    const running = this.start(conn, target)
+    const running = this.start(conn, target, stream)
     const first = await conn.waitFor(vehicleHeartbeat, this.options.heardWithinMs)
     if (this.running !== running) {
       return this.current
@@ -362,9 +385,11 @@ export class VehicleLink {
    *
    * @param conn the connection
    * @param target where it goes
+   * @param stream its stream
    * @returns what runs
    */
-  private start(conn: MavLinkConnection, target: LinkTarget): Running {
+  private start(conn: MavLinkConnection, target: LinkTarget, stream: CountedStream): Running {
+    const since = this.options.clock()
     const beats = new HeartbeatSender(conn)
     beats.start()
     const texts = new StatusTextReader(conn)
@@ -373,6 +398,7 @@ export class VehicleLink {
     const timers = [
       setInterval(() => this.sendStates(), 1000 / STATE_HZ),
       setInterval(() => this.sendFrame(), 1000 / FRAME_HZ),
+      setInterval(() => this.measure(stream, since), MEASURE_MS),
     ]
     this.running = { conn, target, beats, texts, listener, timers }
 
@@ -544,6 +570,21 @@ export class VehicleLink {
     if (frame !== null) {
       this.listener.frame?.(frame)
     }
+  }
+
+  /**
+   * Notes how much comes and goes, for the selected vehicle.
+   *
+   * @param stream the link's stream
+   * @param since when the link was made (ms)
+   */
+  private measure(stream: CountedStream, since: number): void {
+    const rate = 1000 / MEASURE_MS
+    this.session()?.note({
+      linkIn: stream.came * rate, linkOut: stream.sent * rate, linkTime: Math.round((this.options.clock() - since) / 1000),
+    })
+    stream.came = 0
+    stream.sent = 0
   }
 
   /** Tells the vehicles heard, and the selected one. */

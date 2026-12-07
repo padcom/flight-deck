@@ -9,7 +9,7 @@ it('changes a setting, and refuses a value it can\'t have', async () => {
   await registry.invoke('settings.set', { name: 'allHz', value: '4' })
   await registry.invoke('settings.set', { name: 'loadParams', value: 'true' })
   expect(ctx.preferences.units.value.length).toBe('ft')
-  expect(ctx.preferences.rates.value).toEqual({ all: 4, attitude: 50 })
+  expect(ctx.preferences.rates.value).toMatchObject({ all: 4, attitude: 50 })
   expect(ctx.preferences.settings.loadParams.value).toBe(true)
 
   for (const [name, value] of [['length', 'inch'], ['allHz', '0'], ['loadParams', 'maybe'], ['toString', 'x']] as const) {

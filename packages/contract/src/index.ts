@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 29
+export const CONTRACT_VERSION = 30
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -961,6 +961,28 @@ export interface TelemetryRates {
   all: number
   /** The attitude, which moves the HUD (Hz, 0 to 100; 0: as often as everything). */
   attitude: number
+  /** The position (Hz, 0 to 50; 0: as often as everything), and so on. */
+  position?: number
+  /** The status: the mode's, the GPS's, the mission's. */
+  status?: number
+  /** The radio's channels and the outputs. */
+  rc?: number
+  /** The sensors. */
+  sensors?: number
+}
+
+/** How links are made. */
+export interface LinkSettings {
+  /** How long a vehicle is waited for (s, 1 to 300). */
+  waitSeconds: number
+  /** Whether nothing at all is sent to it. */
+  readOnly: boolean
+  /** Whether a serial port's line that says this computer is ready is on. */
+  dtr: boolean
+  /** Whether the one that asks to send is. */
+  rts: boolean
+  /** The folder of the links' recordings ('' for the app's own). */
+  logFolder: string
 }
 
 /** Every request: its name, what it takes and what it gives back. */
@@ -976,6 +998,10 @@ export interface Requests {
   'link.ports': { params: undefined, result: SerialPortInfo[] }
   /** Sets how often the vehicles are asked for their telemetry, those heard already too. Numbers out of range are limited. */
   'link.rates': { params: TelemetryRates, result: TelemetryRates }
+  /** Sets how links are made from now on (whether anything is sent: at once). */
+  'link.settings': { params: LinkSettings, result: null }
+  /** Looks for a vehicle on the serial ports, at the usual speeds; null when there is none, or while there is a link. */
+  'link.find': { params: undefined, result: LinkTarget | null }
   /** Hears the other aircraft on the network too: a receiver's `host:port`, or the address of a service ('' for none). */
   'traffic.source': { params: TrafficSource, result: null }
   /** Drops the link. */

@@ -5,7 +5,9 @@
 // in the backend itself.
 import type { LinkTarget } from '@flight-deck/contract'
 import type { ByteStream } from '@flight-deck/mavlink'
-import { type SerialPortClass, TcpStream, UdpStream, bind, connect, connectWs, openSerial } from '@flight-deck/transports'
+import {
+  type SerialLines, type SerialPortClass, TcpStream, UdpStream, bind, connect, connectWs, openSerial,
+} from '@flight-deck/transports'
 import type { StreamOpener } from './link'
 
 /** Every interface of this computer: where a listening link waits for its vehicle. */
@@ -15,6 +17,8 @@ export const ANY_ADDRESS = '0.0.0.0'
 export interface OpenerParts {
   /** How a serial port is made (default: `serialport`'s). */
   serialPort?: SerialPortClass | undefined
+  /** How a serial port's lines are set (none: as the system has them). */
+  lines?: () => SerialLines | undefined
   /** Opens the recording that is to be played. */
   replay?: () => Promise<ByteStream>
 }
@@ -47,7 +51,7 @@ export function openerWith(sim: (target: SimTarget) => Promise<ByteStream>, part
     tcp: async target => new TcpStream(await connect(target.port, target.host)),
     replay: () => parts.replay?.() ?? Promise.reject(new Error('There is no recording to play')),
     ws: target => connectWs(target.url),
-    serial: target => openSerial(target.path, target.baud, parts.serialPort),
+    serial: target => openSerial(target.path, target.baud, parts.serialPort, parts.lines?.()),
   }
 
   return target => (openers[target.kind] as (target: LinkTarget) => Promise<ByteStream>)(target)

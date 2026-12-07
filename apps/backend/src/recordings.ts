@@ -4,7 +4,7 @@ import type { FtpData, LinkTarget, Recording } from '@flight-deck/contract'
 import { type ByteStream, TlogTap } from '@flight-deck/mavlink'
 import { createTlog } from '@flight-deck/transports'
 import { mkdir, readFile, readdir, stat } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { basename, isAbsolute, join } from 'node:path'
 import type { StreamOpener } from './link'
 import { refusal } from './outcomes'
 
@@ -44,12 +44,26 @@ class RecordedStream extends TlogTap {
 
 /** The recordings. */
 export class Recordings {
+  /** Where they are. */
+  private folder: string | null
+
   /**
    * The recordings.
    *
-   * @param folder where they are (null: nothing is recorded)
+   * @param own the app's own folder of them (null: nothing is recorded)
    */
-  constructor(private readonly folder: string | null) {}
+  constructor(private readonly own: string | null) {
+    this.folder = own
+  }
+
+  /**
+   * Keeps them in another folder.
+   *
+   * @param folder the folder ('' for the app's own; anything but a whole path too)
+   */
+  use(folder: string): void {
+    this.folder = isAbsolute(folder) && this.own !== null ? folder : this.own
+  }
 
   /**
    * An opener whose links are recorded.

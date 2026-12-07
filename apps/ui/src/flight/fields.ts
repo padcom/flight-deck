@@ -226,7 +226,8 @@ const GROUPS: Readonly<Record<string, readonly Row[]>> = {
   ],
   radio: [
     ['rssi', 0, s => (s.rc === null || s.rc.rssi < 0 ? null : s.rc.rssi)],
-    ...plain(0, 'linkQuality', 'radioRssi', 'radioRemRssi', 'radioNoise', 'radioRemNoise', 'radioBuffer', 'radioErrors'),
+    ...plain(0, 'linkQuality', 'packetsHeard', 'packetsLost', 'linkIn', 'linkOut'),
+    ...plain(0, 'radioRssi', 'radioRemRssi', 'radioNoise', 'radioRemNoise', 'radioBuffer', 'radioErrors'),
     ...numbered('rc', 16, (s, i) => s.rc?.channels[i]),
   ],
   outputs: numbered('servo', 32),

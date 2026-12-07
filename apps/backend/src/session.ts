@@ -66,18 +66,40 @@ function commandTo(target: Target, command: number, params: number[] = []): Comm
 }
 
 /**
- * Asks the vehicle for its telemetry, all streams at one rate, as Mission Planner does when it connects.
+ * What asks the vehicle for a stream.
  *
- * @param conn the connection
  * @param target the vehicle
+ * @param stream the stream
  * @param hz the rate
+ * @returns the message
  */
-async function requestStreams(conn: MavLinkConnection, target: Target, hz: number): Promise<void> {
-  const request = Object.assign(new RequestDataStream(), {
-    targetSystem: target.system, targetComponent: target.component, reqStreamId: MavDataStream.ALL, reqMessageRate: hz,
-    startStop: 1,
+function streamRequest(target: Target, stream: number, hz: number): RequestDataStream {
+  return Object.assign(new RequestDataStream(), {
+    targetSystem: target.system, targetComponent: target.component, reqStreamId: stream, reqMessageRate: hz, startStop: 1,
   })
-  await conn.send(request)
+}
+
+/** The streams that may have a rate of their own. */
+const STREAMS = [
+  ['position', MavDataStream.POSITION],
+  ['status', MavDataStream.EXTENDED_STATUS],
+  ['rc', MavDataStream.RC_CHANNELS],
+  ['sensors', MavDataStream.RAW_SENSORS],
+  ['sensors', MavDataStream.EXTRA3],
+] as const
+
+/**
+ * What asks the vehicle for its telemetry: all streams at one rate, as Mission Planner does when it connects, then those with a
+ * rate of their own.
+ *
+ * @param target the vehicle
+ * @param rates the rates
+ * @returns the messages
+ */
+function streamRequests(target: Target, rates: Readonly<TelemetryRates>): RequestDataStream[] {
+  const own = STREAMS.map(([name, stream]) => [stream, rates[name] ?? 0] as const).filter(([, hz]) => hz > 0)
+
+  return [[MavDataStream.ALL, rates.all] as const, ...own].map(([stream, hz]) => streamRequest(target, stream, hz))
 }
 
 /** A session's parts, made by the link. */
@@ -200,9 +222,18 @@ export class VehicleSession {
   count(header: { compid: number, seq: number }): void {
     const linkQuality = header.compid === this.target().component ? this.quality.add(header.seq) : null
     if (linkQuality !== null) {
-      this.known = { ...this.known, values: { ...this.known.values, linkQuality } }
-      this.changed = true
+      this.note({ linkQuality, packetsHeard: this.quality.heard, packetsLost: this.quality.lost })
     }
+  }
+
+  /**
+   * Notes values that are not of a message.
+   *
+   * @param values the values
+   */
+  note(values: Readonly<Record<string, number>>): void {
+    this.known = { ...this.known, values: { ...this.known.values, ...values } }
+    this.changed = true
   }
 
   /**
@@ -255,11 +286,8 @@ export class VehicleSession {
    */
   async start(banner = true): Promise<void> {
     const target = this.target()
-    const { all } = this.options.rates
-    const asks = this.asks(target, banner)
+    const asks = [...streamRequests(target, this.options.rates), ...this.asks(target, banner)]
     try {
-      await requestStreams(this.conn, target, all)
-
       for (const ask of asks) {
         // eslint-disable-next-line no-await-in-loop -- one after the other, in this order
         await this.conn.send(ask)

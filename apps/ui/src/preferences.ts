@@ -1,7 +1,7 @@
 // The user's settings of Flight Deck (Mission Planner's Planner page), kept in this window's storage: the units values are shown
 // in, how often the vehicles are asked for their telemetry, what is done on connecting, and which messages are shown.
 import { injectable } from './injectable'
-import type { TelemetryRates } from '@flight-deck/contract'
+import type { LinkSettings, TelemetryRates } from '@flight-deck/contract'
 import { type ComputedRef, type Ref, computed } from 'vue'
 import { PROVIDER_IDS } from './map/providers'
 import { type SettingReader, type SettingsStorage, oneOfSetting, persisted } from './settings'
@@ -39,6 +39,28 @@ export interface Preferences {
   readonly trafficAddress: Ref<string>
   /** Whether the vehicle is told of them. */
   readonly trafficSend: Ref<boolean>
+  /** How often the position, the status, the radio's channels and the sensors are asked for (Hz; 0: as everything). */
+  readonly positionHz: Ref<number>
+  /** The status. */
+  readonly statusHz: Ref<number>
+  /** The radio's channels. */
+  readonly rcHz: Ref<number>
+  /** The sensors. */
+  readonly sensorsHz: Ref<number>
+  /** How long a vehicle is waited for (s). */
+  readonly waitSeconds: Ref<number>
+  /** Whether the last connection is made again at the start. */
+  readonly autoConnect: Ref<boolean>
+  /** Whether nothing is sent to the vehicle. */
+  readonly readOnly: Ref<boolean>
+  /** Whether a serial port's DTR line is on. */
+  readonly dtr: Ref<boolean>
+  /** Whether its RTS line is on. */
+  readonly rts: Ref<boolean>
+  /** The folder of the recordings ('' for the app's own). */
+  readonly logFolder: Ref<string>
+  /** Whether a newer firmware is said on connecting. */
+  readonly checkFirmware: Ref<boolean>
 }
 
 /** The name of a setting. */
@@ -52,6 +74,8 @@ export interface PreferencesState {
   readonly units: ComputedRef<Units>
   /** The telemetry rates. */
   readonly rates: ComputedRef<TelemetryRates>
+  /** How links are made. */
+  readonly link: ComputedRef<LinkSettings>
 }
 
 /** The units of length to choose from. */
@@ -90,7 +114,7 @@ const yesNo: SettingReader<boolean> = raw => (typeof raw === 'boolean' ? raw : u
 const anyText: SettingReader<string> = raw => (typeof raw === 'string' ? raw : undefined)
 
 /** The settings that are texts, whatever they look like. */
-export const TEXT_SETTINGS = ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'trafficAddress'] as const
+export const TEXT_SETTINGS = ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'trafficAddress', 'logFolder'] as const
 
 /** What each setting may be. */
 const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> } = {
@@ -109,6 +133,17 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   mapUrl: anyText,
   trafficAddress: anyText,
   trafficSend: yesNo,
+  positionHz: wholeNumber(0, 50),
+  statusHz: wholeNumber(0, 50),
+  rcHz: wholeNumber(0, 50),
+  sensorsHz: wholeNumber(0, 50),
+  waitSeconds: wholeNumber(1, 300),
+  autoConnect: yesNo,
+  readOnly: yesNo,
+  dtr: yesNo,
+  rts: yesNo,
+  logFolder: anyText,
+  checkFirmware: yesNo,
 }
 
 /**
@@ -138,12 +173,22 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     mapSource: kept('mapSource', 'osm'), mapOffline: kept('mapOffline', false), mapboxKey: kept('mapboxKey', ''),
     maptilerKey: kept('maptilerKey', ''), thunderforestKey: kept('thunderforestKey', ''), mapUrl: kept('mapUrl', ''),
     trafficAddress: kept('trafficAddress', ''), trafficSend: kept('trafficSend', false),
+    positionHz: kept('positionHz', 0), statusHz: kept('statusHz', 0), rcHz: kept('rcHz', 0), sensorsHz: kept('sensorsHz', 0),
+    waitSeconds: kept('waitSeconds', 10), autoConnect: kept('autoConnect', false), readOnly: kept('readOnly', false),
+    dtr: kept('dtr', true), rts: kept('rts', true), logFolder: kept('logFolder', ''), checkFirmware: kept('checkFirmware', true),
   }
 
   return {
     settings,
     units: computed(() => ({ length: settings.length.value, speed: settings.speed.value })),
-    rates: computed(() => ({ all: settings.allHz.value, attitude: settings.attitudeHz.value })),
+    rates: computed(() => ({
+      all: settings.allHz.value, attitude: settings.attitudeHz.value, position: settings.positionHz.value,
+      status: settings.statusHz.value, rc: settings.rcHz.value, sensors: settings.sensorsHz.value,
+    })),
+    link: computed(() => ({
+      waitSeconds: settings.waitSeconds.value, readOnly: settings.readOnly.value, dtr: settings.dtr.value,
+      rts: settings.rts.value, logFolder: settings.logFolder.value,
+    })),
   }
 }
 

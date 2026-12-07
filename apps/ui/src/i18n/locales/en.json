@@ -10,7 +10,8 @@
   "vehicle": {
     "refused": "The vehicle refused the command ({result}).",
     "notConnected": "Connect to a vehicle first.",
-    "unknown": "No vehicle {system} is heard on this link."
+    "unknown": "No vehicle {system} is heard on this link.",
+    "readOnly": "Nothing is sent to the vehicle: read only is on (Config, Planner)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot has no parameter descriptions for this vehicle. Its parameters are shown without them.",
@@ -35,7 +36,10 @@
       "connectFailed": "Could not connect: {error}. Check the address and that the vehicle is on, then try again.",
       "ports": "Serial ports: {ports}",
       "noPorts": "No serial ports found. Plug in the flight controller or the telemetry radio, then try again.",
-      "popOutFailed": "The window did not open. The panel stays where it is."
+      "popOutFailed": "The window did not open. The panel stays where it is.",
+      "finding": "Looking for a vehicle on the serial ports…",
+      "notFound": "No vehicle was heard on any serial port.",
+      "newerFirmware": "A newer firmware was released: {newest}. The vehicle has {has}."
     },
     "reason": {
       "connecting": "Wait for the connection being made.",
@@ -57,7 +61,8 @@
       "radius": "The vehicle did not take the radius.",
       "noHudValue": "There is no value under the HUD.",
       "noPoints": "There are no points of interest.",
-      "noPointsFile": "That file has no points: a line has a latitude, a longitude and a name, with tabs between."
+      "noPointsFile": "That file has no points: a line has a latitude, a longitude and a name, with tabs between.",
+      "linked": "Disconnect first."
     },
     "hud": {
       "label": "HUD",
@@ -332,7 +337,11 @@
       "pidLandingP": "PID Landing P",
       "pidLandingI": "PID Landing I",
       "pidLandingD": "PID Landing D",
-      "pidLandingFf": "PID Landing FF"
+      "pidLandingFf": "PID Landing FF",
+      "packetsHeard": "Packets heard",
+      "packetsLost": "Packets lost",
+      "linkIn": "Received (bytes/s)",
+      "linkOut": "Sent (bytes/s)"
     },
     "status": {
       "search": "Search the values"
@@ -476,7 +485,10 @@
       "port": "Port",
       "ports": "List serial ports",
       "vehicles": "Simulated vehicles (the simulator only)",
-      "kindWs": "WebSocket (the address, ws://…, as the host)"
+      "kindWs": "WebSocket (the address, ws://…, as the host)",
+      "find": "Find the vehicle on the serial ports",
+      "disconnectTitle": "Disconnect from an armed vehicle?",
+      "disconnectBody": "It goes on by itself: it can be neither followed nor commanded from here, and its failsafe may act."
     },
     "vehicle": {
       "arm": "Arm the motors",
@@ -2364,7 +2376,19 @@
       "notAllowed": "Only a map of your own can be kept ahead: the others don't allow it. What you look at is kept."
     },
     "trafficAddress": "Receiver or service",
-    "trafficSend": "Tell the vehicle of them"
+    "trafficSend": "Tell the vehicle of them",
+    "positionHz": "Position",
+    "statusHz": "Status",
+    "rcHz": "Radio and outputs",
+    "sensorsHz": "Sensors",
+    "waitSeconds": "Wait for the vehicle",
+    "seconds": "{value} seconds",
+    "autoConnect": "Make the last connection again at the start",
+    "readOnly": "Read only: send nothing to the vehicle",
+    "dtr": "Serial ports: DTR on",
+    "rts": "Serial ports: RTS on",
+    "logFolder": "Folder of the recordings (empty: the app's own)",
+    "checkFirmware": "Say when there is a newer firmware"
   },
   "action": {
     "reason": {

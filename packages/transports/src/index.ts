@@ -6,7 +6,8 @@ export { WsStream, connectWs } from './ws'
 export { TcpStream, connect } from './tcp'
 
 export {
-  type SerialPortClass, type SerialPortInfo, type SerialPortLike, SerialStream, listPorts, openSerial, preferredPath,
+  type SerialLines, type SerialPortClass, type SerialPortInfo, type SerialPortLike, SerialStream, listPorts, openSerial,
+  preferredPath,
 } from './serial'
 
 export { FileSource, FileStream } from './file'

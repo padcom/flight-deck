@@ -7,6 +7,10 @@ const PACKETS = 50
 export class LinkQuality {
   /** The last number. */
   private last: number | null = null
+  /** All the packets that came. */
+  heard = 0
+  /** All that were lost. */
+  lost = 0
   /** The packets that came, and those that were sent, since the last figure. */
   private came = 0
   private sent = 0
@@ -18,8 +22,11 @@ export class LinkQuality {
    * @returns the packets that came, in percent, once there are enough to say; else null
    */
   add(seq: number): number | null {
-    this.sent += this.last === null ? 1 : ((seq - this.last - 1 + 256) % 256) + 1
+    const gap = this.last === null ? 0 : (seq - this.last - 1 + 256) % 256
+    this.sent += gap + 1
     this.came += 1
+    this.lost += gap
+    this.heard += 1
     this.last = seq
 
     if (this.sent < PACKETS) {

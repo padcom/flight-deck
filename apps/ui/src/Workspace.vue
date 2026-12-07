@@ -64,6 +64,7 @@ import { provideCleared } from './flight/track'
 import { provideQuick } from './flight/quick'
 import { provideAreas } from './plan/areas'
 import { providePlan } from './plan/state'
+import { followConnections } from './connecting'
 import { followPreferences } from './followPreferences'
 import { provideWarnings, warner } from './flight/warnings'
 import { provideTiles } from './map/tiles'
@@ -150,7 +151,9 @@ const bindings = (): readonly Binding[] => (shortcuts.capturing.value === null ?
 watchImmediate([preferences.settings.trafficAddress, preferences.settings.trafficSend], ([address, send]) => {
   void client.request('traffic.source', { address, send })
 })
-const stopFollowing = followPreferences(context, rates => client.request('link.rates', rates))
+const stopFollowing = [
+  followPreferences(context, rates => client.request('link.rates', rates)), followConnections(context, client, localStorage),
+]
 const providers = [paramProvider(context)]
 provideCommands<FlightContext>({
   registry, context: () => context, say, recent, palette, bindings, mac, providers: () => providers,
@@ -172,7 +175,7 @@ const warn = warner(({ text, tone = 'error' }) => context.toasts.push({ id: `war
 watch(vehicle.state, state => warn(warnings.value, state))
 
 onBeforeUnmount(() => {
-  stopFollowing()
+  stopFollowing.forEach(stop => stop())
   vehicle.dispose()
   params.dispose()
   calibration.dispose()

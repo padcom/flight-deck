@@ -1,7 +1,7 @@
 // The link's commands: connect to the simulator, connect to a target given (a pair), disconnect.
 import { expect, it } from 'vitest'
 import { connectChoices, targetOf } from './link'
-import { testContext, testRegistry } from './testing'
+import { connectTo, heard, testContext, testRegistry } from './testing'
 
 it('connects to the simulator', async () => {
   const ctx = testContext()
@@ -109,4 +109,25 @@ it('disconnects only when there is a link', async () => {
   ctx.vehicle.link.value = { kind: 'failed', target: { kind: 'sim' }, error: 'gone' }
   await registry.invoke('link.disconnect')
   expect(ctx.calls).toEqual([{ name: 'disconnect' }])
+})
+
+it('finds a vehicle and connects to it, or says there is none', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  await registry.invoke('link.find')
+  expect(ctx.pushed.at(-1)).toMatchObject({ severity: 'error', text: 'flight.toast.notFound' })
+  ctx.vehicle.find = () => Promise.resolve({ kind: 'serial', path: '/dev/a', baud: 57_600 })
+  await registry.invoke('link.find')
+  expect(ctx.calls.at(-1)).toEqual({ name: 'connect', param: { kind: 'serial', path: '/dev/a', baud: 57_600 } })
+})
+
+it('asks before the link to an armed vehicle is dropped', async () => {
+  const ctx = testContext()
+  const { registry, asked } = testRegistry(ctx, false)
+  connectTo(ctx, heard(true))
+  await registry.invoke('link.disconnect')
+  expect([asked.length, ctx.calls.length]).toEqual([1, 0])
+  connectTo(ctx, heard(false))
+  await registry.invoke('link.disconnect')
+  expect([asked.length, ctx.calls.length]).toEqual([1, 1])
 })

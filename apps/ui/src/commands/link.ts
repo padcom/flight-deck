@@ -4,7 +4,7 @@
 import type { LinkState, LinkTarget, SerialPortInfo } from '@flight-deck/contract'
 import { type Args, type ArgsSchema, type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { ArgChoices } from '@flight-deck/ui-commands'
-import { type FlightContext, allOf } from './context'
+import { type FlightContext, allOf, isArmed } from './context'
 
 /** The group of the link's commands. */
 const GROUP = 'cmd.group.link'
@@ -137,7 +137,7 @@ function idle(ctx: FlightContext): Availability {
  * @param target where to
  * @returns the link
  */
-async function connect(ctx: FlightContext, target: LinkTarget): Promise<LinkState> {
+export async function connect(ctx: FlightContext, target: LinkTarget): Promise<LinkState> {
   const link = await ctx.vehicle.connect(target)
   if (link.kind === 'failed') {
     ctx.toasts.push({ id: 'link-failed', severity: 'error', text: ctx.say('flight.toast.connectFailed', { error: link.error }) })
@@ -198,6 +198,30 @@ async function showPorts(ctx: FlightContext): Promise<SerialPortInfo[]> {
 }
 
 /**
+ * Looks for a vehicle on the serial ports, and connects to it.
+ *
+ * @param ctx the context
+ */
+async function findAndConnect(ctx: FlightContext): Promise<void> {
+  ctx.toasts.push({ id: 'link-find', severity: 'info', text: ctx.say('flight.toast.finding') })
+  const target = await ctx.vehicle.find()
+  if (target === null) {
+    ctx.toasts.push({ id: 'link-find', severity: 'error', text: ctx.say('flight.toast.notFound') })
+  } else {
+    await connect(ctx, target)
+  }
+}
+
+/** The command that finds the vehicle. */
+const FIND: Command<FlightContext> = {
+  id: 'link.find', labelKey: 'cmd.link.find', groupKey: GROUP, icon: 'connect', weight: 70,
+  isEnabled: ctx => (['disconnected', 'failed'].includes(ctx.vehicle.link.value.kind)
+    ? ENABLED
+    : disabled('flight.reason.linked')),
+  run: findAndConnect,
+}
+
+/**
  * The link's commands.
  *
  * @returns the commands (`link.connect` is to be registered as a pair)
@@ -210,6 +234,9 @@ export function linkCommands(): { commands: Command<FlightContext>[], pairs: Com
   const disconnect: Command<FlightContext> = {
     id: 'link.disconnect', labelKey: 'cmd.link.disconnect', groupKey: GROUP, icon: 'disconnect', weight: 60,
     isEnabled: ctx => (ctx.vehicle.link.value.kind === 'disconnected' ? disabled('flight.reason.notLinked') : ENABLED),
+    // A vehicle that flies can't be commanded, nor followed, without its link.
+    dangerous: true,
+    confirmation: ctx => (isArmed(ctx) ? { titleKey: 'cmd.link.disconnectTitle', bodyKey: 'cmd.link.disconnectBody' } : null),
     run: ctx => ctx.vehicle.disconnect(),
   }
   const ports: Command<FlightContext> = {
@@ -223,5 +250,5 @@ export function linkCommands(): { commands: Command<FlightContext>[], pairs: Com
     run: (ctx, args) => connect(ctx, targetOf(args)!),
   }
 
-  return { commands: [sim, disconnect, ports], pairs: [to] }
+  return { commands: [sim, disconnect, ports, FIND], pairs: [to] }
 }

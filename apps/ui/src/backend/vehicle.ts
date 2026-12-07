@@ -30,6 +30,8 @@ export interface VehicleStore {
   disconnect(): Promise<LinkState>
   /** The serial ports of the computer the backend runs on. */
   ports(): Promise<SerialPortInfo[]>
+  /** Looks for a vehicle on them; null when there is none. */
+  find(): Promise<LinkTarget | null>
   /** Arms the motors. */
   arm(): Promise<ControlOutcome>
   /** Disarms the motors. */
@@ -218,6 +220,7 @@ export function createVehicleStore(client: BackendClient): VehicleStore {
     connect: target => client.request('link.connect', target),
     disconnect: () => client.request('link.disconnect'),
     ports: () => client.request('link.ports'),
+    find: () => client.request('link.find'),
     arm: () => client.request('vehicle.arm'),
     disarm: () => client.request('vehicle.disarm'),
     setMode: mode => client.request('vehicle.setMode', { mode }),
