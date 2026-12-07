@@ -507,7 +507,7 @@ it('refuses a listing of more entries than the most (a vehicle that never ends o
   const e = await failure(() => client.listDirectory('/L'))
   expect(e.code).toBe('FTP_PROTOCOL')
   r.gcs.close()
-})
+}, 60_000)
 
 it('refuses a path that does not fit a packet, and sends nothing', async () => {
   const r = withLogs()

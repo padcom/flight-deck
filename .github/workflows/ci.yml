@@ -45,6 +45,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Electron 45 downloads its binary when it is first started: before the tests, which start several at once.
+      - name: Electron's binary
+        run: node node_modules/electron/install.js
+        working-directory: apps/desktop
       - run: pnpm test
       - run: pnpm build
       - name: End-to-end (Linux, in a virtual display)

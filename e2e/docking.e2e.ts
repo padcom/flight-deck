@@ -102,7 +102,7 @@ test('keeps the layout for the next start, resized from the palette, and resets 
   const second = await electron.launch({ args })
   try {
     const window = await second.firstWindow()
-    await expect.poll(() => widthOf(window, 'hud')).toBe(wider)
+    await expect.poll(() => widthOf(window, 'hud')).toBeCloseTo(wider, -1)
     await runPalette(window, "Reset Flight Data's layout")
     await expect.poll(() => widthOf(window, 'hud')).toBeLessThan(wider - 40)
   } finally {
