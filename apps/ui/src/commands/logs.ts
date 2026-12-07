@@ -78,6 +78,32 @@ function exporting(to: 'kml' | 'matlab' | 'waypoints', extension: string): Comma
 }
 
 /**
+ * The commands that save something of a log.
+ *
+ * @returns the commands
+ */
+function savingCommands(): Command<FlightContext>[] {
+  return [
+    exporting('kml', 'kml'),
+    exporting('matlab', 'mat'),
+    exporting('waypoints', 'waypoints'),
+    toolCommand('log.anonymize', [], async ctx => {
+      const file = await ctx.files.openBytes(LOG_FILES)
+
+      return file === null
+        ? { ok: true }
+        : saved(ctx, `anonymous-${file.name}`, await ctx.tools.logs.anonymize(file.name, file.data))
+    }),
+    toolCommand('log.params', [opened], ctx => {
+      const lines = ctx.tools.logs.log.value!.params.map(({ name, value }) => `${name},${numberText(value)}\n`)
+      ctx.files.save(`${baseName(ctx)}.param`, lines.join(''))
+
+      return Promise.resolve({ ok: true })
+    }),
+  ]
+}
+
+/**
  * The commands of the log that is open.
  *
  * @returns the commands
@@ -96,15 +122,6 @@ function hereCommands(): Command<FlightContext>[] {
   return [
     { ...toolCommand('log.open', [free], open), icon: 'folder', weight: 40 },
     toolCommand('log.close', [opened], ctx => ctx.tools.logs.close()),
-    exporting('kml', 'kml'),
-    exporting('matlab', 'mat'),
-    exporting('waypoints', 'waypoints'),
-    toolCommand('log.params', [opened], ctx => {
-      const lines = ctx.tools.logs.log.value!.params.map(({ name, value }) => `${name},${numberText(value)}\n`)
-      ctx.files.save(`${baseName(ctx)}.param`, lines.join(''))
-
-      return Promise.resolve({ ok: true })
-    }),
     {
       ...toolCommand('log.csv', [opened], async (ctx, args) => saved(
         ctx, `${baseName(ctx)}-${String(args.table)}.csv`, await ctx.tools.logs.export({ to: 'csv', table: String(args.table) }),
@@ -299,5 +316,5 @@ export function logCommands(): { commands: Command<FlightContext>[], pairs: Comm
     isEnabled: ctx => allOf(ctx, [opened]),
   }
 
-  return { commands: [...hereCommands(), ...graphCommands(), ...thereCommands()], pairs: [plot] }
+  return { commands: [...hereCommands(), ...savingCommands(), ...graphCommands(), ...thereCommands()], pairs: [plot] }
 }

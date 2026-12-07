@@ -1115,7 +1115,9 @@
       "paramsButton": "Save the parameters",
       "axis": "Choose a graph's axis",
       "axisButton": "Axis",
-      "axisArg": "Axis"
+      "axisArg": "Axis",
+      "anonymize": "Save a log without where it was flown…",
+      "anonymizeButton": "Anonymize a log…"
     },
     "logs": {
       "list": "List the logs on the vehicle",
@@ -2950,6 +2952,30 @@
     "reason": {
       "none": "No recording is being played.",
       "failed": "It could not be played: {error}"
+    },
+    "search": "Search the recordings",
+    "kind": {
+      "1": "Plane",
+      "2": "Quadcopter",
+      "3": "Coaxial helicopter",
+      "4": "Helicopter",
+      "5": "Antenna tracker",
+      "7": "Airship",
+      "10": "Rover",
+      "11": "Boat",
+      "12": "Submarine",
+      "13": "Hexacopter",
+      "14": "Octocopter",
+      "15": "Tricopter",
+      "19": "VTOL",
+      "20": "VTOL",
+      "21": "VTOL",
+      "22": "VTOL",
+      "23": "VTOL",
+      "24": "VTOL",
+      "25": "VTOL",
+      "29": "Dodecacopter",
+      "35": "Decacopter"
     }
   },
   "tools": {

@@ -1,12 +1,97 @@
 // The recordings of the links (tlogs, as Mission Planner makes): each link to a vehicle is recorded, from its beginning to its
 // end, in a folder of this computer's. The simulator and recordings that are played are not.
 import type { FtpData, LinkTarget, Recording } from '@flight-deck/contract'
-import { type ByteStream, TlogTap } from '@flight-deck/mavlink'
+import { type ByteStream, Heartbeat, TlogReader, type TlogRecord, TlogTap, defaultRegistry } from '@flight-deck/mavlink'
 import { createTlog } from '@flight-deck/transports'
-import { mkdir, readFile, readdir, stat } from 'node:fs/promises'
-import { basename, isAbsolute, join } from 'node:path'
+import { mkdir, open as openFile, readFile, readdir, stat } from 'node:fs/promises'
+import { isAbsolute, join } from 'node:path'
 import type { StreamOpener } from './link'
 import { refusal } from './outcomes'
+
+/** The files that are logs. */
+const LOG = /\.(?:r?tlog|bin)$/iu
+
+/** How many, the newest of all, are looked into. */
+const LOOKED = 200
+
+/** How much of a recording's beginning and end is read to tell how long it is, and of what. */
+const ENDS = 65_536
+
+/** A log that was not looked into. */
+const UNKNOWN: Pick<Recording, 'seconds' | 'vehicle'> = { seconds: null, vehicle: null }
+
+/**
+ * The records in a part of a recording.
+ *
+ * @param bytes the part
+ * @returns the records
+ */
+function recordsIn(bytes: Uint8Array): TlogRecord[] {
+  const reader = new TlogReader()
+  reader.push(bytes)
+  reader.finish()
+  const records: TlogRecord[] = []
+  for (let record = reader.next(); record !== null; record = reader.next()) {
+    records.push(record)
+  }
+
+  return records
+}
+
+/**
+ * The beginning and the end of a file.
+ *
+ * @param path the file
+ * @param size its size
+ * @returns the bytes of both
+ */
+async function endsOf(path: string, size: number): Promise<[Uint8Array, Uint8Array]> {
+  const file = await openFile(path)
+
+  try {
+    const [first, last] = [new Uint8Array(Math.min(ENDS, size)), new Uint8Array(Math.min(ENDS, size))]
+    await file.read(first, 0, first.length, 0)
+    await file.read(last, 0, last.length, size - last.length)
+
+    return [first, last]
+  } finally {
+    await file.close()
+  }
+}
+
+/**
+ * The vehicle of records.
+ *
+ * @param records the records
+ * @returns its MAV_TYPE; null when they do not say
+ */
+function vehicleIn(records: readonly TlogRecord[]): number | null {
+  const beats = records.filter(record => record.msgid === Heartbeat.MSG_ID && record.compid === 1)
+  const [first] = beats.map(record => defaultRegistry().get(record.msgid)!.decode(record.payload()))
+
+  return first instanceof Heartbeat ? first.type : null
+}
+
+/**
+ * How long a recording is, and of what vehicle.
+ *
+ * @param path the file
+ * @param size its size
+ * @returns what is known
+ */
+async function lookedInto(path: string, size: number): Promise<typeof UNKNOWN> {
+  if (!/\.r?tlog$/iu.test(path)) {
+    return UNKNOWN
+  }
+
+  try {
+    const [first, last] = (await endsOf(path, size)).map(recordsIn) as [TlogRecord[], TlogRecord[]]
+
+    return { seconds: (last.at(-1)!.timeUs - first[0]!.timeUs) / 1e6, vehicle: vehicleIn(first) }
+  } catch {
+    return UNKNOWN
+  }
+}
 
 /** The links that are recorded. */
 const RECORDED = new Set<LinkTarget['kind']>(['udp', 'udpout', 'tcp', 'serial', 'ws'])
@@ -91,8 +176,10 @@ export class Recordings {
 
       return { name, size, time: mtimeMs }
     }))
+    const newest = all.sort((a, b) => b.time - a.time)
+    const known = await Promise.all(newest.slice(0, LOOKED).map(({ name, size }) => lookedInto(join(this.folder!, name), size)))
 
-    return all.sort((a, b) => b.time - a.time)
+    return newest.map((one, i) => ({ ...one, ...known[i] ?? UNKNOWN }))
   }
 
   /**
@@ -107,7 +194,7 @@ export class Recordings {
       return refusal('logs.reason.noSuch') as Extract<FtpData, { ok: false }>
     }
 
-    return { ok: true, data: new Uint8Array(await readFile(join(this.folder!, basename(name)))) }
+    return { ok: true, data: new Uint8Array(await readFile(join(this.folder!, name))) }
   }
 
   /**
@@ -117,7 +204,7 @@ export class Recordings {
    */
   private async names(): Promise<string[]> {
     try {
-      return this.folder === null ? [] : (await readdir(this.folder)).filter(name => name.endsWith('.tlog'))
+      return this.folder === null ? [] : (await readdir(this.folder, { recursive: true })).filter(name => LOG.test(name))
     } catch {
       return []
     }

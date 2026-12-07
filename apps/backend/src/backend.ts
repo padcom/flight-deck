@@ -16,7 +16,8 @@ import { Firmware, type FirmwareParts } from './firmware'
 import type { FirmwareWaits } from './firmwareBoard'
 import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
 import { type LinkListener, type LinkOptions, type StreamOpener, VehicleLink } from './link'
-import { Logs } from './logs'
+import { Logs, anonymized } from './logs'
+import { LogWordsSource } from './logWords'
 import { Missions } from './missions'
 import { Motors } from './motors'
 import { CompassMot } from './compassMot'
@@ -367,15 +368,18 @@ function canHandlers(
  * The handlers of the logs: the one that is open, and those on the vehicle.
  *
  * @param link the link to the vehicle
+ * @param parts where the fields' descriptions come from
  * @param events where the server will be
  * @param events.server the server, once made
  * @returns the handlers
  */
 function logHandlers(
   link: VehicleLink,
+  parts: Pick<BackendParts, 'cacheDir' | 'fetch'>,
   events: { server: Server<Requests, Events> | null },
 ): Pick<VehicleHandlers, `${'log' | 'logs'}.${string}` & keyof VehicleHandlers> {
   const logs = new Logs()
+  const words = new LogWordsSource({ cacheDir: parts.cacheDir ?? null, fetch: parts.fetch })
   const there = new VehicleLogs(link, progress => events.server?.emit('logs.progress', progress))
 
   return {
@@ -387,6 +391,8 @@ function logHandlers(
     'log.rows': ({ table, from, count }) => logs.rows(table, from, count),
     'log.places': of => logs.places(of),
     'log.export': what => logs.export(what),
+    'log.describe': () => words.of(logs.vehicle() ?? Number.NaN),
+    'log.anonymize': ({ name, data }) => anonymized(name, data),
     'logs.list': () => there.list(),
     'logs.download': ({ id, size }) => there.download(id, size),
     'logs.erase': () => there.erase(),
@@ -549,7 +555,8 @@ function toolHandlers(
   return {
     ...sikHandlers(link, ports, parts, events), ...terminalHandlers(ports, events),
     ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
-    ...canHandlers(link, ports, parts, events), ...logHandlers(link, events), ...linkToolHandlers(link, ports, parts, events),
+    ...canHandlers(link, ports, parts, events), ...logHandlers(link, parts, events),
+    ...linkToolHandlers(link, ports, parts, events),
     'scripting.stop': ({ restart }) => stopScripts(link, restart),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),

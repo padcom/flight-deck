@@ -3,13 +3,18 @@
     <TextInput v-model="query" :placeholder="t('logs.search')" :aria-label="t('logs.search')" />
     <div class="tables">
       <details v-for="table in found" :key="table.name" :open="query.trim() !== ''" :data-log-table="table.name">
-        <summary>{{ table.name }} <span class="count">{{ table.count }}</span></summary>
-        <label v-for="field in table.fields" :key="field.name" class="field">
+        <summary :title="wordsOf(table.name)?.about">{{ table.name }} <span class="count">{{ table.count }}</span></summary>
+        <p v-if="wordsOf(table.name)" class="about">{{ wordsOf(table.name)!.about }}</p>
+        <label
+          v-for="field in table.fields" :key="field.name" class="field"
+          :title="wordsOf(table.name)?.fields[field.name]"
+        >
           <input
             type="checkbox" :checked="plotted.has(`${table.name}.${field.name}`)" :data-log-field="`${table.name}.${field.name}`"
             @change="toggle(`${table.name}.${field.name}`)"
           >
           <span>{{ field.name }}</span><span class="count">{{ field.unit }}</span>
+          <span class="count what">{{ wordsOf(table.name)?.fields[field.name] }}</span>
         </label>
       </details>
     </div>
@@ -18,7 +23,7 @@
 
 <script setup lang="ts">
 // The tables of a log and their fields, each to be ticked to graph it.
-import type { LogTableInfo } from '@flight-deck/contract'
+import type { LogTableInfo, LogWords } from '@flight-deck/contract'
 import { TextInput } from '@flight-deck/design'
 import { useCommandRunner } from '@flight-deck/ui-commands'
 import { computed, ref } from 'vue'
@@ -29,6 +34,8 @@ const props = defineProps<{
   tables: readonly LogTableInfo[]
   /** The expressions that are graphed. */
   expressions: readonly string[]
+  /** What the fields mean. */
+  words: LogWords
 }>()
 
 const { t } = useI18n()
@@ -53,6 +60,16 @@ const found = computed(() => {
 
   return props.tables.map(table => narrowed(table, wanted)).filter(table => table.fields.length > 0)
 })
+
+/**
+ * What a table's fields mean.
+ *
+ * @param table the table's name
+ * @returns it, when it is known
+ */
+function wordsOf(table: string): LogWords[string] | undefined {
+  return props.words[table.replace(/\[\d+\]$/u, '')]
+}
 
 /**
  * Graphs a field, or takes its graph away.
@@ -80,6 +97,17 @@ function toggle(expression: string): void {
 summary {
   padding: var(--space-1) 0;
   cursor: pointer;
+}
+
+.about {
+  margin: 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .field {

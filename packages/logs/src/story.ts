@@ -92,7 +92,7 @@ function changesOf(all: readonly Stamped[]): Stamped[] {
  * @param log the log
  * @returns the type
  */
-function typeOf(log: Log): number {
+export function typeOf(log: Log): number {
   const said = textsOf(log).map(one => one.text).join(' ')
 
   return TYPES.find(([name]) => name.test(said))?.[1] ?? COPTER

@@ -11,13 +11,15 @@ export { type Graph, type MoreFunctions, evaluate, reduced } from './evaluate'
 
 export { type Spectrogram, type Spectrum, spectrogramOf, spectrumOf } from './spectrum'
 
-export { type Note, type Place, type Stamped, modesOf, notesOf, paramsOf, textsOf, trackOf, tracksOf } from './story'
+export { type Note, type Place, type Stamped, modesOf, notesOf, paramsOf, textsOf, trackOf, tracksOf, typeOf } from './story'
 
 export { type Finding, findings } from './findings'
 
 export { type Shot, placesAt, shotsOf } from './shots'
 
 export { toCsv, toKml, toWaypoints } from './exports'
+
+export { type Move, anonymous } from './anonymize'
 
 export { toMatlab } from './matlab'
 

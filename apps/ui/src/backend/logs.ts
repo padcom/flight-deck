@@ -1,6 +1,6 @@
 // Logs as the UI has them: the one that is open, its graphs, and those on the vehicle.
 import type {
-  ControlOutcome, FtpData, LogProgress, LogSpectrogram, LogSpectrum, OpenLog, VehicleLog,
+  ControlOutcome, FtpData, LogProgress, LogSpectrogram, LogSpectrum, LogWords, OpenLog, VehicleLog,
 } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
@@ -30,6 +30,8 @@ export interface Stretch {
 export interface LogStore {
   /** The log that is open, or null. */
   log: ShallowRef<OpenLog | null>
+  /** What its fields mean. */
+  words: ShallowRef<LogWords>
   /** Whether one is being read. */
   opening: ShallowRef<boolean>
   /** Its graphs. */
@@ -66,6 +68,8 @@ export interface LogStore {
   rows(table: string, from: number, count: number): Promise<string[][]>
   /** The log for other programs. */
   export(what: { to: 'kml' | 'matlab' | 'waypoints' } | { to: 'csv', table: string }): Promise<FtpData>
+  /** A log without where it was flown. */
+  anonymize(name: string, data: Uint8Array): Promise<FtpData>
   /** Lists the logs on the vehicle. */
   list(): Promise<ControlOutcome>
   /** Downloads one. */
@@ -77,10 +81,14 @@ export interface LogStore {
 }
 
 /** The parts that hold something. */
-type State = Pick<LogStore, 'log' | 'opening' | 'graphs' | 'axes' | 'ready' | 'shown' | 'there' | 'ticked' | 'progress' | 'busy'>
+type State = Pick<LogStore,
+  'log' | 'words' | 'opening' | 'graphs' | 'axes' | 'ready' | 'shown' | 'there' | 'ticked' | 'progress' | 'busy'>
 
 /** The parts that do something. */
-type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'plotAll' | 'show' | 'rows' | 'spectrum' | 'spectrogram' | 'export'>
+type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'plotAll' | 'show' | 'spectrum' | 'spectrogram' | keyof Files>
+
+/** The parts that have files and rows made. */
+type Files = Pick<LogStore, 'rows' | 'export' | 'anonymize'>
 
 /**
  * What says that something is being done while it is.
@@ -196,6 +204,31 @@ function spectra(client: ToolClient, state: State): Pick<LogStore, 'spectrogram'
 }
 
 /**
+ * Asks what the fields of the open log mean.
+ *
+ * @param client the client
+ * @param state the refs
+ */
+async function describe(client: ToolClient, state: State): Promise<void> {
+  state.words.value = {}
+  state.words.value = await client.request('log.describe')
+}
+
+/**
+ * What has files and rows made of logs.
+ *
+ * @param client the client
+ * @returns it
+ */
+function fileMakers(client: ToolClient): Files {
+  return {
+    rows: (table, from, count) => client.request('log.rows', { table, from, count }),
+    export: what => client.request('log.export', what),
+    anonymize: (name, data) => client.request('log.anonymize', { name, data }),
+  }
+}
+
+/**
  * What is done with the log that is open.
  *
  * @param client the client
@@ -217,6 +250,7 @@ function here(client: ToolClient, state: State): Here {
       }
       clear()
       state.log.value = result.log
+      void describe(client, state)
 
       return { ok: true }
     }),
@@ -230,8 +264,7 @@ function here(client: ToolClient, state: State): Here {
     plotAll: allPlotter(client, state),
     show: shower(client, state),
     ...spectra(client, state),
-    rows: (table, from, count) => client.request('log.rows', { table, from, count }),
-    export: what => client.request('log.export', what),
+    ...fileMakers(client),
   }
 }
 
@@ -242,7 +275,7 @@ function here(client: ToolClient, state: State): Here {
  */
 function emptyState(): State {
   return {
-    log: shallowRef(null), opening: shallowRef(false), graphs: shallowRef([]), axes: shallowRef(new Map()),
+    log: shallowRef(null), words: shallowRef({}), opening: shallowRef(false), graphs: shallowRef([]), axes: shallowRef(new Map()),
     ready: shallowRef(''), shown: shallowRef(null),
     there: shallowRef(null), ticked: shallowRef([]), progress: shallowRef(null), busy: shallowRef(false),
   }

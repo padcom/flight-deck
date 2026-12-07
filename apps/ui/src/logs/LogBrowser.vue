@@ -2,6 +2,7 @@
   <div class="log-browser">
     <header class="bar">
       <CommandButton command="log.open" icon-position="left" />
+      <CommandButton v-if="!log" command="log.anonymize" icon-position="none" />
       <template v-if="log">
         <strong data-testid="log-name">{{ log.name }}</strong>
         <span class="muted">{{ about }}</span>
@@ -14,7 +15,7 @@
     </header>
     <VehicleLogs v-if="log === null" />
     <SplitPane v-else v-model="split" class="panes" :label="t('logs.resize')">
-      <template #first><LogTree :tables="log.tables" :expressions="expressions" /></template>
+      <template #first><LogTree :tables="log.tables" :expressions="expressions" :words="logs.words.value" /></template>
       <template #second>
         <Tabs v-model="tab" class="log-tabs" :label="t('logs.label')" :tabs="tabs">
           <template #graph>

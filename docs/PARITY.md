@@ -76,8 +76,6 @@ Maps:
 ## Logs
 
 - (M) Compass fit from a log; ArduPilot's own log analysis
-- (M) Field descriptions; library of logs
-- (M) Anonymizing a log
 - (L) Text `.log` files; GPX; whole tlog to CSV or text; several files; files inside logs; sorting, splitting; DashWare; one table of all
 
 ## Tools

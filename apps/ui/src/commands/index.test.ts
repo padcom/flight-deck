@@ -72,6 +72,7 @@ const IDS = [
   'link.disconnect',
   'link.find',
   'link.ports',
+  'log.anonymize',
   'log.axis',
   'log.close',
   'log.csv',

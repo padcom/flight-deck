@@ -152,6 +152,19 @@ const DONE_REQUESTS = [
 /** Their handlers. */
 type Done = Record<typeof DONE_REQUESTS[number], () => { ok: true }>
 
+/** No log is open. */
+const NO_LOGS = {
+  'log.open': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+  'log.graph': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+  'log.rows': () => [],
+  'log.places': () => [],
+  'log.describe': () => ({}),
+  'log.anonymize': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+  'log.export': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+  'log.spectrogram': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+  'log.spectrum': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+} satisfies Partial<Handlers<Requests>>
+
 /**
  * The tools of a backend where none runs, and whose commands are noted and done.
  *
@@ -164,11 +177,7 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'rtk.state': () => ({ phase: 'off', bytes: 0, dropped: 0, messages: {}, heard: {}, satellites: {} }),
     'terminal.state': () => ({ path: null }),
     'esp.load': () => ({ ok: false, reasonKey: 'esp.reason.none' }),
-    'log.open': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
-    'log.graph': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
-    'log.rows': () => [],
-    'log.places': () => [],
-    'log.export': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
+    ...NO_LOGS,
     'recordings.list': () => [],
     'recordings.read': () => ({ ok: false, reasonKey: 'logs.reason.noSuch' }),
     'map.tile': () => ({ ok: false, code: 'UNAVAILABLE' }),
@@ -178,8 +187,6 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'params.frame': () => null,
     'map.layers': () => [],
     'map.picture': () => null,
-    'log.spectrogram': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
-    'log.spectrum': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'logs.list': () => ({ ok: true, logs: [] }),
     'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'ftp.list': () => ({ ok: true, entries: [] }),

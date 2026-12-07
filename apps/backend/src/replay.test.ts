@@ -54,6 +54,7 @@ it('records the links to vehicles, and reads the recordings', async () => {
   await vi.waitFor(async () => expect((await recordings.list())[0]?.size).toBeGreaterThan(20))
   const { name } = (await recordings.list())[0]!
   expect(await recordings.read(name)).toMatchObject({ ok: true })
+  expect((await recordings.list())[0]).toMatchObject({ vehicle: expect.any(Number) as number, seconds: 0 })
   expect(await recordings.read('../x.tlog')).toMatchObject({ ok: false })
   await rm(folder, { recursive: true })
 })

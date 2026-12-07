@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 38
+export const CONTRACT_VERSION = 39
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -968,7 +968,21 @@ export interface Recording {
   size: number
   /** When it was last written (ms since 1970). */
   time: number
+  /** How long it is (s); null when that is not known without reading all of it. */
+  seconds: number | null
+  /** The vehicle's MAV_TYPE; null when that is not known either. */
+  vehicle: number | null
 }
+
+/** What the fields of a log mean, by the table. */
+export type LogWords = Record<string, { /**
+                                         *
+                                         */
+  about: string /**
+                 *
+                 */
+  fields: Record<string, string>
+}>
 
 /** How far the download of a log is. */
 export interface LogProgress {
@@ -1269,6 +1283,10 @@ export interface Requests {
   'log.rows': { params: { table: string, from: number, count: number }, result: string[][] }
   /** Where pictures were taken: those a camera's table (CAM, TRIG) notes, or where the vehicle was at times (null: unknown). */
   'log.places': { params: { table: string } | { times: readonly number[] }, result: (LogPlace | null)[] }
+  /** What the fields of the open log mean, as ArduPilot's server says; empty when that cannot be known. */
+  'log.describe': { params: undefined, result: LogWords }
+  /** A log without where it was flown. */
+  'log.anonymize': { params: { name: string, data: Uint8Array }, result: FtpData }
   /** The log for other programs. */
   'log.export': { params: { to: 'kml' | 'matlab' | 'waypoints' } | { to: 'csv', table: string }, result: FtpData }
   /** Looks at the messages of the link, or no more: they come as `inspect.messages`. */

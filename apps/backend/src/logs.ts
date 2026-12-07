@@ -3,9 +3,9 @@ import type {
   ControlOutcome, FtpData, LogGraph, LogOpened, LogPlace, LogSpectrogram, LogSpectrum, OpenLog,
 } from '@flight-deck/contract'
 import {
-  ExpressionError, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf,
+  ExpressionError, anonymous, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf,
   parseExpression, placesAt, readDataFlash, readTlog, reduced, shotsOf, spectrogramOf, spectrumOf, textsOf,
-  toCsv, toKml, toMatlab, toWaypoints, trackOf, tracksOf,
+  toCsv, toKml, toMatlab, toWaypoints, trackOf, tracksOf, typeOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
 import { FIELD_FUNCTIONS } from './earthField'
@@ -79,6 +79,20 @@ function filed(text: string | null): FtpData {
   return text === null ? refusal('logs.reason.noMission') as Refused : { ok: true, data: new TextEncoder().encode(text) }
 }
 
+/**
+ * A log without where it was flown: moved some degrees, nobody knows how many.
+ *
+ * @param name the file's name
+ * @param data what it holds
+ * @returns the log, or why not
+ */
+export async function anonymized(name: string, data: Uint8Array): Promise<FtpData> {
+  const far = (least: number, most: number): number => (least + Math.random() * (most - least)) * (Math.random() < 0.5 ? -1 : 1)
+  const moved = await anonymous(name, data, { lat: far(2, 10), lon: far(10, 90) }, pause)
+
+  return moved.length === 0 ? refusal('logs.reason.notLog', { name }) as Refused : { ok: true, data: moved }
+}
+
 /** What writes a log as a text. */
 const WRITERS = { kml: toKml, waypoints: toWaypoints }
 
@@ -101,6 +115,15 @@ export class Logs {
     this.open = { name, log }
 
     return { ok: true, log: described(name, log) }
+  }
+
+  /**
+   * The vehicle of the open log.
+   *
+   * @returns its MAV_TYPE; null when no DataFlash log is open
+   */
+  vehicle(): number | null {
+    return this.open?.log.kind === 'dataflash' ? typeOf(this.open.log) : null
   }
 
   /**
