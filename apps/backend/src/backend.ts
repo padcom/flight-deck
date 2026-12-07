@@ -26,7 +26,9 @@ import { ANY_ADDRESS, type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
 import { VehicleFiles } from './vehicleFiles'
 import { VehicleLogs } from './vehicleLogs'
+import { CanInspector } from './canInspector'
 import { CanNodes } from './canNodes'
+import { CanUpdates } from './canUpdates'
 import { CubeId } from './cubeid'
 import { Esp } from './esp'
 import { Flow } from './flow'
@@ -325,23 +327,39 @@ function fileHandlers(
  * The handlers of the DroneCAN nodes.
  *
  * @param link the link to the vehicle
+ * @param ports opens an adapter's port
+ * @param parts where firmware comes from
  * @param events where the server will be
  * @param events.server the server, once made
  * @returns the handlers
  */
 function canHandlers(
   link: VehicleLink,
+  ports: ToolPorts,
+  parts: Pick<BackendParts, 'firmware'>,
   events: { server: Server<Requests, Events> | null },
 ): Pick<VehicleHandlers, `can.${string}` & keyof VehicleHandlers> {
-  const nodes = new CanNodes(link, state => events.server?.emit('can.state', state))
+  const inspector = new CanInspector({
+    messages: list => events.server?.emit('can.messages', list), log: log => events.server?.emit('can.log', log),
+  })
+  const nodes = new CanNodes(link, state => events.server?.emit('can.state', state), undefined, { ports, inspector })
+  const updates = new CanUpdates(nodes, new FirmwareSource(parts.firmware), outcome => {
+    events.server?.emit('can.updated', outcome)
+  })
 
   return {
-    'can.start': ({ bus }) => nodes.start(bus),
+    'can.start': ({ bus, adapter }) => nodes.start(bus, adapter),
     'can.stop': () => nodes.stop(),
     'can.params': ({ node }) => nodes.params(node),
     'can.write': ({ node, params }) => nodes.write(node, params),
     'can.restart': ({ node }) => nodes.restart(node),
-    'can.update': ({ node, data }) => nodes.replace(node, data),
+    'can.update': ({ node, data }) => updates.file(node, data),
+    'can.updateOnline': ({ node }) => updates.online(node),
+    'can.look': ({ on }) => {
+      inspector.look(on)
+
+      return { ok: true }
+    },
   }
 }
 
@@ -530,7 +548,7 @@ function toolHandlers(
   return {
     ...sikHandlers(link, ports, parts, events), ...terminalHandlers(ports, events),
     ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
-    ...canHandlers(link, events), ...logHandlers(link, events), ...linkToolHandlers(link, ports, parts, events),
+    ...canHandlers(link, ports, parts, events), ...logHandlers(link, events), ...linkToolHandlers(link, ports, parts, events),
     'scripting.stop': ({ restart }) => stopScripts(link, restart),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),

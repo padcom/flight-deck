@@ -164,6 +164,41 @@ export function readManifest(text: string): FirmwareBuild[] {
   return firmware.flatMap(buildOf)
 }
 
+/** A build for a device on a vehicle's CAN bus (an AP_Periph). */
+export interface PeripheralBuild {
+  /** The device's name (`MatekL431-GPS`). */
+  platform: string
+  /** The version. */
+  version: string
+  /** Where it is. */
+  url: string
+}
+
+/**
+ * The official builds of a manifest for devices on the CAN bus.
+ *
+ * @param text the manifest
+ * @returns the builds
+ */
+export function readPeripherals(text: string): PeripheralBuild[] {
+  const { firmware = [] } = JSON.parse(text) as { firmware?: RawBuild[] }
+
+  return firmware
+    .filter(raw => `${raw.vehicletype} ${raw.format} ${raw['mav-firmware-version-type']}` === 'AP_Periph bin OFFICIAL')
+    .map(raw => ({ platform: raw.platform, version: String(raw['mav-firmware-version']), url: raw.url }))
+}
+
+/**
+ * The build for a device.
+ *
+ * @param builds every build
+ * @param name the device's name, as it says it (`org.ardupilot.MatekL431-GPS`)
+ * @returns the build, or undefined when there is none
+ */
+export function peripheralOf(builds: readonly PeripheralBuild[], name: string): PeripheralBuild | undefined {
+  return builds.find(({ platform }) => name.split('.').at(-1) === platform)
+}
+
 /** The channels, the most finished first. */
 const CHANNELS: readonly FirmwareChannel[] = ['stable', 'beta', 'dev']
 

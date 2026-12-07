@@ -1,15 +1,19 @@
 // The DroneCAN nodes on a bus of the vehicle's (Mission Planner's DroneCAN/UAVCAN): the vehicle forwards the bus's frames over
 // MAVLink for as long as it is asked to every few seconds. Nodes say every second that they are there; each is asked what it is.
 import type { CanNode, CanParam, CanParamsResult, CanState, ControlOutcome } from '@flight-deck/contract'
-import { CanFrame, MavCmd, type MavLinkConnection, delay } from '@flight-deck/mavlink'
+import { type ByteStream, CanFrame, MavCmd, type MavLinkConnection, delay } from '@flight-deck/mavlink'
 import { CommandCall, type Target } from '@flight-deck/vehicle'
 import type { CalibrationLink } from './calibration'
+import type { CanInspector } from './canInspector'
 import { CanUpdate, UPDATE_WAITS, type UpdateWaits } from './canUpdate'
 import {
   Assembler, type Frame, RESTART_REQUEST, SAVE_REQUEST, SERVICES, type Service, type Transfer, infoOf, paramOf, readRequest,
   requestFrames, statusOf, writeRequest,
 } from './dronecan'
 import { DONE, answerOf, outcomeOfResult, refusal } from './outcomes'
+import type { OpenedPort, PortChoice, ToolPorts } from './ports'
+import { SLCAN_CLOSE, SLCAN_OPEN, SlcanReader, slcanLine } from './slcan'
+import { chunksOf } from './tap'
 
 /** A refusal. */
 type Refused = Extract<ControlOutcome, { ok: false }>
@@ -41,13 +45,39 @@ function took(answer: Uint8Array | null, param: CanParam): boolean {
   return got?.value === wanted
 }
 
+/**
+ * A frame as the vehicle is given it.
+ *
+ * @param frame the frame
+ * @param target the vehicle
+ * @param bus its bus
+ * @returns the message
+ */
+function messageOf(frame: Frame, target: Target, bus: number): CanFrame {
+  return Object.assign(new CanFrame(), {
+    targetSystem: target.system, targetComponent: target.component, bus: bus - 1, len: frame.data.length,
+    id: (frame.id | EXTENDED) >>> 0, data: [...frame.data, ...new Uint8Array(8 - frame.data.length)],
+  })
+}
+
 /** A bus that is followed. */
 interface Run {
-  conn: MavLinkConnection
-  target: Target
   bus: number
   stopper: AbortController
+  /** Hears it no more. */
   undo: () => void
+  /** Sends a frame on it. */
+  send: (frame: Frame) => Promise<unknown>
+  /** Has it come (the vehicle forwards it only for a while), or no more. */
+  forward: (bus: number) => Promise<unknown>
+}
+
+/** What is wanted besides the vehicle's link. */
+export interface CanParts {
+  /** Opens an adapter's port. */
+  ports?: Pick<ToolPorts, 'open'>
+  /** Hears what is said on the bus. */
+  inspector?: CanInspector
 }
 
 /** The nodes. */
@@ -57,6 +87,7 @@ export class CanNodes {
   private readonly waiters = new Map<string, (payload: Uint8Array) => void>()
   private transfer = 0
   private starting = false
+  private adapter: PortChoice | undefined
   private update: { node: number, done: number, work: CanUpdate } | null = null
 
   /**
@@ -65,11 +96,13 @@ export class CanNodes {
    * @param link the link to the vehicle
    * @param tell hears which there are
    * @param waits how long it waits
+   * @param parts what is wanted besides
    */
   constructor(
     private readonly link: CalibrationLink,
     private readonly tell: (state: CanState) => void,
     private readonly waits: Waits = WAITS,
+    private readonly parts: CanParts = {},
   ) {}
 
   /** Tells which nodes there are. */
@@ -84,7 +117,9 @@ export class CanNodes {
    * @returns true when it is
    */
   private disarmed(): boolean {
-    return this.link.vehicle().heartbeat?.armed === false
+    const { armed = this.adapter === undefined } = { ...this.link.vehicle().heartbeat }
+
+    return !armed
   }
 
   /**
@@ -104,11 +139,16 @@ export class CanNodes {
    * Follows a bus.
    *
    * @param bus the bus (1 or 2)
+   * @param adapter the adapter it is on; undefined for the vehicle's
    * @returns how it went
    */
-  async start(bus: number): Promise<ControlOutcome> {
+  async start(bus: number, adapter?: PortChoice): Promise<ControlOutcome> {
+    const { adapter: before } = this
+    this.adapter = adapter
     const why = this.unable()
     if (why !== null) {
+      this.adapter = before
+
       return refusal(why)
     }
     this.starting = true
@@ -116,7 +156,7 @@ export class CanNodes {
     try {
       await this.stop()
 
-      return await this.begin(bus)
+      return await (adapter === undefined ? this.begin(bus) : this.beginAdapter(adapter))
     } finally {
       this.starting = false
     }
@@ -150,12 +190,11 @@ export class CanNodes {
    * @param bus the bus
    */
   private follow(conn: MavLinkConnection, target: Target, bus: number): void {
-    const assembler = new Assembler()
-    const stopper = new AbortController()
+    const hear = this.ear()
     const listener = conn.on(({ message, packet }) => {
       if (message instanceof CanFrame && packet.header.sysid === target.system && message.bus === bus - 1) {
         const data = Uint8Array.from(message.data.slice(0, message.len))
-        this.hear(assembler.add({ id: message.id & 0x1fffffff, data }))
+        hear({ id: message.id & 0x1fffffff, data })
       }
     })
     const unhook = conn.onClose(() => {
@@ -163,13 +202,105 @@ export class CanNodes {
 
       return Promise.resolve()
     })
-    const undo = (): void => {
-      conn.off(listener)
-      unhook()
+    const call = new CommandCall(conn, target)
+    this.begun({
+      bus,
+      undo: () => {
+        conn.off(listener)
+        unhook()
+      },
+      send: frame => conn.send(messageOf(frame, target, bus)),
+      forward: on => answerOf(() => call.run(MavCmd.CAN_FORWARD, [on])),
+    })
+  }
+
+  /**
+   * What hears the frames of a bus.
+   *
+   * @returns it
+   */
+  private ear(): (frame: Frame) => void {
+    const assembler = new Assembler()
+    this.parts.inspector?.clear()
+
+    return frame => {
+      this.parts.inspector?.hear(frame)
+      this.hear(assembler.add(frame))
     }
-    this.run = { conn, target, bus, stopper, undo }
+  }
+
+  /**
+   * Follows a bus.
+   *
+   * @param how how it is heard and spoken on
+   */
+  private begun(how: Omit<Run, 'stopper'>): void {
+    this.run = { ...how, stopper: new AbortController() }
     this.say()
     void this.keep(this.run)
+  }
+
+  /**
+   * Follows the bus an adapter is on.
+   *
+   * @param adapter the adapter's port
+   * @returns how it went
+   */
+  private async beginAdapter(adapter: PortChoice): Promise<ControlOutcome> {
+    const opened = await this.parts.ports?.open(adapter) ?? refusal('ports.reason.none')
+    if (!opened.ok) {
+      return opened
+    }
+    const { stream, release } = opened as Extract<OpenedPort, { ok: true }>
+    const say = (text: string): Promise<void> => stream.write(new TextEncoder().encode(text))
+    await say(SLCAN_OPEN)
+    this.begun({
+      bus: 1, send: frame => say(slcanLine(frame)), forward: () => Promise.resolve(),
+      undo: () => {
+        void this.closeAdapter(say, release)
+      },
+    })
+    void this.listen(stream, this.run!)
+
+    return DONE
+  }
+
+  /**
+   * Closes an adapter: the bus, then the port.
+   *
+   * @param say tells it something
+   * @param release closes the port
+   */
+  private async closeAdapter(say: (text: string) => Promise<void>, release: () => void): Promise<void> {
+    try {
+      await say(SLCAN_CLOSE)
+    } catch {
+      // It was unplugged.
+    }
+    release()
+  }
+
+  /**
+   * Hears an adapter, until it is gone.
+   *
+   * @param stream its port
+   * @param run the bus
+   */
+  private async listen(stream: ByteStream, run: Run): Promise<void> {
+    const reader = new SlcanReader()
+    const hear = this.ear()
+
+    try {
+      for await (const bytes of chunksOf(stream)) {
+        reader.push(bytes).forEach(hear)
+      }
+    } catch {
+      // It was unplugged: the bus is followed no more.
+    }
+
+    if (this.run === run) {
+      this.end()
+    }
   }
 
   /**
@@ -178,18 +309,16 @@ export class CanNodes {
    * @param run the bus
    */
   private async keep(run: Run): Promise<void> {
-    const call = new CommandCall(run.conn, run.target)
-
     while (!run.stopper.signal.aborted) {
       // eslint-disable-next-line no-await-in-loop -- one after the other
       await delay(this.waits.between, run.stopper.signal).catch(() => undefined)
 
       if (!run.stopper.signal.aborted) {
         // eslint-disable-next-line no-await-in-loop -- one after the other
-        await Promise.all([answerOf(() => call.run(MavCmd.CAN_FORWARD, [run.bus])), this.askNames()])
+        await Promise.all([run.forward(run.bus), this.askNames()])
       }
     }
-    await answerOf(() => call.run(MavCmd.CAN_FORWARD, [0]))
+    await run.forward(0)
   }
 
   /** Asks the nodes without a name what they are. */
@@ -292,12 +421,8 @@ export class CanNodes {
    */
   private async send(run: Run, frames: Frame[]): Promise<void> {
     for (const frame of frames) {
-      const message = Object.assign(new CanFrame(), {
-        targetSystem: run.target.system, targetComponent: run.target.component, bus: run.bus - 1, len: frame.data.length,
-        id: (frame.id | EXTENDED) >>> 0, data: [...frame.data, ...new Uint8Array(8 - frame.data.length)],
-      })
       // eslint-disable-next-line no-await-in-loop -- in their order
-      await run.conn.send(message).catch(() => undefined)
+      await run.send(frame).catch(() => undefined)
     }
   }
 
@@ -396,6 +521,16 @@ export class CanNodes {
 
     // It may restart before it answers.
     return answer?.[0] === 0 ? refusal('can.reason.noRestart') : DONE
+  }
+
+  /**
+   * The name of a node.
+   *
+   * @param node the node
+   * @returns the name; empty when it did not say
+   */
+  nameOf(node: number): string {
+    return this.nodes.get(node)?.name ?? ''
   }
 
   /**

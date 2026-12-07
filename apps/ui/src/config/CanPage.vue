@@ -2,6 +2,17 @@
   <ToolPage :title="title" screen="ConfigDroneCAN">
     <p class="note">{{ t('can.help') }}</p>
     <label class="field">
+      <span>{{ t('can.via') }}</span>
+      <Select
+        :model-value="can.via.value" :options="ways" :disabled="on !== null" data-testid="can-via"
+        @update:model-value="via => (can.via.value = via as 'vehicle' | 'adapter')"
+      />
+    </label>
+    <PortFields
+      v-if="can.via.value === 'adapter'" :port="can.adapter.value" :disabled="on !== null"
+      @update:port="port => (can.adapter.value = port)"
+    />
+    <label v-else class="field">
       <span>{{ t('can.bus') }}</span>
       <Select
         :model-value="String(can.bus.value)" :options="BUSES" :disabled="on !== null"
@@ -41,6 +52,7 @@
         <CommandButton command="can.read" icon-position="none" />
         <CommandButton command="can.write" icon-position="none" />
         <CommandButton command="can.restart" icon-position="none" />
+        <CommandButton command="can.updateOnline" icon-position="none" />
         <CommandButton command="can.update" icon-position="none" />
         <span class="note" role="status">{{ busy ? t('can.reason.busy') : '' }}</span>
       </div>
@@ -57,6 +69,7 @@
         />
       </label>
     </template>
+    <CanSaid v-if="on !== null" />
     <ConfigPage v-if="own.items.length > 0" :page="own" :title="t('can.own')" />
   </ToolPage>
 </template>
@@ -71,7 +84,9 @@ import { computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useTools } from '../backend/tools'
+import CanSaid from './CanSaid.vue'
 import ConfigPage from './ConfigPage.vue'
+import PortFields from './PortFields.vue'
 import ToolPage from './ToolPage.vue'
 import { groupPage } from './groups'
 
@@ -83,6 +98,7 @@ defineProps<{
 const HEADS = ['id', 'name', 'health', 'mode', 'uptime', 'software', 'hardware'] as const
 const BUSES = ['1', '2'].map(value => ({ value, label: value }))
 const { t } = useI18n()
+const ways = (['vehicle', 'adapter'] as const).map(value => ({ value, label: t(`can.ways.${value}`) }))
 const vehicle = useParams()
 const { can } = useTools()
 const { on, nodes, node, params, busy, updating } = can

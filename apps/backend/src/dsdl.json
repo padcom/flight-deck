@@ -1,0 +1,1465 @@
+{
+"ardupilot.indication.SafetyState": {
+"id": 20000,
+"lines": [
+"uint8 status"
+]
+},
+"ardupilot.indication.Button": {
+"id": 20001,
+"lines": [
+"uint8 button",
+"uint8 press_time"
+]
+},
+"ardupilot.indication.NotifyState": {
+"id": 20007,
+"lines": [
+"uint8 aux_data_type",
+"uint8[<=255] aux_data",
+"uint64 vehicle_state"
+]
+},
+"ardupilot.gnss.Heading": {
+"id": 20002,
+"lines": [
+"bool heading_valid",
+"bool heading_accuracy_valid",
+"float16 heading_rad",
+"float16 heading_accuracy_rad"
+]
+},
+"ardupilot.gnss.Status": {
+"id": 20003,
+"lines": [
+"uint32 error_codes",
+"bool healthy",
+"uint23 status"
+]
+},
+"ardupilot.gnss.MovingBaselineData": {
+"id": 20005,
+"lines": [
+"uint8[<=300] data"
+]
+},
+"ardupilot.gnss.RelPosHeading": {
+"id": 20006,
+"lines": [
+"uavcan.Timestamp timestamp",
+"bool reported_heading_acc_available",
+"float32 reported_heading_deg",
+"float32 reported_heading_acc_deg",
+"float16 relative_distance_m",
+"float16 relative_down_pos_m"
+]
+},
+"ardupilot.equipment.power.BatteryInfoAux": {
+"id": 20004,
+"lines": [
+"uavcan.Timestamp timestamp",
+"float16[<=255] voltage_cell",
+"uint16 cycle_count",
+"uint16 over_discharge_count",
+"float16 max_current",
+"float16 nominal_voltage",
+"bool is_powering_off",
+"uint8 battery_id"
+]
+},
+"ardupilot.equipment.power.BatteryContinuous": {
+"id": 20010,
+"lines": [
+"float16 temperature_cells",
+"float16 temperature_pcb",
+"float16 temperature_other",
+"float32 current",
+"float32 voltage",
+"float16 state_of_charge",
+"uint8 slot_id",
+"float32 capacity_consumed",
+"uint32 status_flags"
+]
+},
+"ardupilot.equipment.power.BatteryPeriodic": {
+"id": 20011,
+"lines": [
+"uint8[<=50] name",
+"uint8[<=32] serial_number",
+"uint8[<=9] manufacture_date",
+"float32 design_capacity",
+"uint8 cells_in_series",
+"float16 nominal_voltage",
+"float16 discharge_minimum_voltage",
+"float16 charging_minimum_voltage",
+"float16 charging_maximum_voltage",
+"float32 charging_maximum_current",
+"float32 discharge_maximum_current",
+"float32 discharge_maximum_burst_current",
+"float32 full_charge_capacity",
+"uint16 cycle_count",
+"uint8 state_of_health"
+]
+},
+"ardupilot.equipment.power.BatteryCells": {
+"id": 20012,
+"lines": [
+"float16[<=24] voltages",
+"uint16 index"
+]
+},
+"ardupilot.equipment.power.BatteryTag": {
+"id": 20500,
+"lines": [
+"uint32 serial_number",
+"uint32 num_cycles",
+"float32 armed_hours",
+"uint32 battery_capacity_mAh",
+"uint32 first_use_mins",
+"uint32 last_arm_time_mins"
+]
+},
+"ardupilot.equipment.proximity_sensor.Proximity": {
+"id": 21910,
+"lines": [
+"uint8 sensor_id",
+"uint3 reading_type",
+"uint5 flags",
+"float16 yaw",
+"float16 pitch",
+"float16 distance"
+]
+},
+"ardupilot.equipment.trafficmonitor.TrafficReport": {
+"id": 20790,
+"lines": [
+"uavcan.Timestamp timestamp",
+"uint32 icao_address",
+"uint16 tslc",
+"int32 latitude_deg_1e7",
+"int32 longitude_deg_1e7",
+"float32 alt_m",
+"float16 heading",
+"float16[3] velocity",
+"uint16 squawk",
+"uint8[9] callsign",
+"uint3 source",
+"uint5 traffic_type",
+"uint7 alt_type",
+"bool lat_lon_valid",
+"bool heading_valid",
+"bool velocity_valid",
+"bool callsign_valid",
+"bool ident_valid",
+"bool simulated_report",
+"bool vertical_velocity_valid",
+"bool baro_valid"
+]
+},
+"com.xacti.GnssStatus": {
+"id": 20305,
+"lines": [
+"uint8 gps_status",
+"uint8 order",
+"uint8 remain_buffer",
+"uint16 utc_year",
+"uint8 utc_month",
+"uint8 utc_day",
+"uint8 utc_hour",
+"uint8 utc_minute",
+"float32 utc_seconds",
+"float64 latitude",
+"float64 longitude",
+"float32 altitude"
+]
+},
+"com.xacti.GnssStatusReq": {
+"id": 20306,
+"lines": [
+"uint8 requirement"
+]
+},
+"com.xacti.GimbalAttitudeStatus": {
+"id": 20402,
+"lines": [
+"int16 gimbal_roll",
+"int16 gimbal_pitch",
+"int16 gimbal_yaw",
+"int16 magneticencoder_roll",
+"int16 magneticencoder_pitch",
+"int16 magneticencoder_yaw"
+]
+},
+"com.xacti.CopterAttStatus": {
+"id": 20407,
+"lines": [
+"int16[4] quaternion_wxyz_e4",
+"float16[<=2] reserved"
+]
+},
+"com.xacti.GimbalControlData": {
+"id": 20554,
+"lines": [
+"uint8 pitch_cmd_type",
+"uint8 yaw_cmd_type",
+"uint16 pitch_cmd_value",
+"uint16 yaw_cmd_value"
+]
+},
+"com.hex.equipment.flow.Measurement": {
+"id": 20200,
+"lines": [
+"float32 integration_interval",
+"float32[2] rate_gyro_integral",
+"float32[2] flow_integral",
+"uint8 quality"
+]
+},
+"com.tmotor.esc.ParamCfg": {
+"id": 1033,
+"lines": [
+"uint8 esc_index",
+"uint32 esc_uuid",
+"uint16 esc_id_set",
+"uint16 esc_ov_threshold",
+"uint16 esc_oc_threshold",
+"uint16 esc_ot_threshold",
+"uint16 esc_acc_threshold",
+"uint16 esc_dacc_threshold",
+"int16 esc_rotate_dir",
+"uint8 esc_timing",
+"uint8 esc_signal_priority",
+"uint16 esc_led_mode",
+"uint8 esc_can_rate",
+"uint16 esc_fdb_rate",
+"uint8 esc_save_option"
+]
+},
+"com.tmotor.esc.FocCtrl": {
+"id": 1035,
+"lines": [
+"uint8 esc_index",
+"uint8 esc_mode",
+"uint8 esc_fdb_rate",
+"uint8 esc_cmd",
+"int32 esc_cmd_val"
+]
+},
+"com.tmotor.esc.PUSHSCI": {
+"id": 1038,
+"lines": [
+"uint32 data_sequence",
+"uint8[<=255] data"
+]
+},
+"com.tmotor.esc.PUSHCAN": {
+"id": 1039,
+"lines": [
+"uint32 data_sequence",
+"uint8[<=255] data"
+]
+},
+"com.tmotor.esc.ParamGet": {
+"id": 1332,
+"lines": [
+"uint8 esc_index",
+"uint32 esc_uuid",
+"uint16 esc_id_req",
+"uint16 esc_ov_threshold",
+"uint16 esc_oc_threshold",
+"uint16 esc_ot_threshold",
+"uint16 esc_acc_threshold",
+"uint16 esc_dacc_threshold",
+"int16 esc_rotate_dir",
+"uint8 esc_timing",
+"uint16 esc_startup_times",
+"uint32 esc_startup_duration",
+"uint32 esc_product_date",
+"uint32 esc_error_count",
+"uint8 esc_signal_priority",
+"uint16 esc_led_mode",
+"uint8 esc_can_rate",
+"uint16 esc_fdb_rate",
+"uint8 esc_save_option",
+"uint8[<=32] rsvd"
+]
+},
+"com.himark.servo.ServoCmd": {
+"id": 2018,
+"lines": [
+"uint10[<=17] cmd"
+]
+},
+"com.himark.servo.ServoInfo": {
+"id": 2019,
+"lines": [
+"uint5 servo_id",
+"uint12 pwm_input",
+"int16 pos_cmd",
+"int16 pos_sensor",
+"uint12 voltage",
+"uint10 current",
+"uint10 pcb_temp",
+"uint10 motor_temp",
+"uint5 error_status"
+]
+},
+"com.hobbywing.esc.GetEscID": {
+"id": 20013,
+"lines": [
+"uint8[<=3] payload"
+]
+},
+"com.hobbywing.esc.StatusMsg1": {
+"id": 20050,
+"lines": [
+"uint16 rpm",
+"uint16 pwm",
+"uint16 status"
+]
+},
+"com.hobbywing.esc.StatusMsg2": {
+"id": 20051,
+"lines": [
+"int16 input_voltage",
+"int16 current",
+"uint8 temperature"
+]
+},
+"com.hobbywing.esc.StatusMsg3": {
+"id": 20052,
+"lines": [
+"uint8 MOS_T",
+"uint8 CAP_T",
+"uint8 Motor_T"
+]
+},
+"com.hobbywing.esc.RawCommand": {
+"id": 20100,
+"lines": [
+"int14[<=8] command"
+]
+},
+"com.hobbywing.esc.SetID": {
+"id": 210,
+"lines": [
+"uint8 node_id",
+"uint8 throttle_channel",
+"---",
+"uint8 node_id",
+"uint8 throttle_channel"
+]
+},
+"com.hobbywing.esc.SetBaud": {
+"id": 211,
+"lines": [
+"uint8 baud",
+"---"
+]
+},
+"com.hobbywing.esc.SetLED": {
+"id": 212,
+"lines": [
+"uint8 option",
+"uint8 color",
+"uint8 blink",
+"---",
+"uint8 option",
+"uint8 color",
+"uint8 blink"
+]
+},
+"com.hobbywing.esc.SetDirection": {
+"id": 213,
+"lines": [
+"uint8 direction",
+"---",
+"uint8 direction"
+]
+},
+"com.hobbywing.esc.SetReportingFrequency": {
+"id": 214,
+"lines": [
+"uint8 option",
+"uint16 MSG_ID",
+"uint8 rate",
+"---",
+"uint8 option",
+"uint16 MSG_ID",
+"uint8 rate"
+]
+},
+"com.hobbywing.esc.SetThrottleSource": {
+"id": 215,
+"lines": [
+"uint8 source",
+"---",
+"uint8 source"
+]
+},
+"com.hobbywing.esc.SelfTest": {
+"id": 216,
+"lines": [
+"---",
+"uint8 status"
+]
+},
+"com.hobbywing.esc.SetAngle": {
+"id": 217,
+"lines": [
+"uint8 option",
+"uint16 angle",
+"---",
+"uint8 option",
+"uint16[<=2] angle"
+]
+},
+"com.hobbywing.esc.GetMaintenanceInformation": {
+"id": 241,
+"lines": [
+"uint8 option",
+"---",
+"uint32 total_rotation_time_min",
+"uint24 time_since_maintainence_min"
+]
+},
+"com.hobbywing.esc.GetMajorConfig": {
+"id": 242,
+"lines": [
+"uint8 option",
+"---",
+"bool direction",
+"bool throttle_source",
+"uint6 throttle_channel",
+"uint5 led_status",
+"uint3 led_color",
+"uint4 MSG2_rate",
+"uint4 MSG1_rate",
+"uint16 positioning_angle",
+"uint8[2] reserved"
+]
+},
+"com.volz.servo.ActuatorStatus": {
+"id": 20020,
+"lines": [
+"uint8 actuator_id",
+"float16 actual_position",
+"uint8 current",
+"uint8 voltage",
+"uint8 motor_pwm",
+"uint8 motor_temperature"
+]
+},
+"cuav.equipment.power.CBAT": {
+"id": 20300,
+"lines": [
+"float32 temperature",
+"float32 voltage",
+"float32[<=15] voltage_cell",
+"uint8 cell_count",
+"float32 current",
+"float32 average_current",
+"float32 average_power",
+"float32 available_energy",
+"float32 remaining_capacity",
+"float32 full_charge_capacity",
+"float32 design_capacity",
+"uint16 average_time_to_empty",
+"uint16 average_time_to_full",
+"uint7 state_of_health",
+"uint7 state_of_charge",
+"uint7 max_error",
+"uint16 serial_number",
+"uint16 manufacture_date",
+"uint16 cycle_count",
+"uint16 over_discharge_count",
+"float32 passed_charge",
+"float32 nominal_voltage",
+"bool is_powering_off",
+"uint16 interface_error",
+"uint11 status_flags"
+]
+},
+"dronecan.sensors.hygrometer.Hygrometer": {
+"id": 1032,
+"lines": [
+"float16 temperature",
+"float16 humidity",
+"uint8 id"
+]
+},
+"dronecan.sensors.magnetometer.MagneticFieldStrengthHiRes": {
+"id": 1043,
+"lines": [
+"uint8 sensor_id",
+"float32[3] magnetic_field_ga"
+]
+},
+"dronecan.sensors.rpm.RPM": {
+"id": 1045,
+"lines": [
+"uint8 sensor_id",
+"uint16 flags",
+"float32 rpm"
+]
+},
+"dronecan.sensors.rc.RCInput": {
+"id": 1140,
+"lines": [
+"uint16 status",
+"uint8 quality",
+"uint4 id",
+"uint12[<=32] rcin"
+]
+},
+"dronecan.protocol.FlexDebug": {
+"id": 16371,
+"lines": [
+"uint16 id",
+"uint8[<=255] u8"
+]
+},
+"dronecan.protocol.Stats": {
+"id": 342,
+"lines": [
+"uint32 tx_frames",
+"uint16 tx_errors",
+"uint32 rx_frames",
+"uint16 rx_error_oom",
+"uint16 rx_error_internal",
+"uint16 rx_error_missed_start",
+"uint16 rx_error_wrong_toggle",
+"uint16 rx_error_short_frame",
+"uint16 rx_error_bad_crc",
+"uint16 rx_ignored_wrong_address",
+"uint16 rx_ignored_not_wanted",
+"uint16 rx_ignored_unexpected_tid"
+]
+},
+"dronecan.protocol.CanStats": {
+"id": 343,
+"lines": [
+"uint8 interface",
+"uint32 tx_requests",
+"uint16 tx_rejected",
+"uint16 tx_overflow",
+"uint16 tx_success",
+"uint16 tx_timedout",
+"uint16 tx_abort",
+"uint32 rx_received",
+"uint16 rx_overflow",
+"uint16 rx_errors",
+"uint16 busoff_errors"
+]
+},
+"dronecan.protocol.GlobalTime": {
+"id": 344,
+"lines": [
+"uavcan.Timestamp timestamp"
+]
+},
+"dronecan.remoteid.BasicID": {
+"id": 20030,
+"lines": [
+"uint8[<=20] id_or_mac",
+"uint8 id_type",
+"uint8 ua_type",
+"uint8[<=20] uas_id"
+]
+},
+"dronecan.remoteid.Location": {
+"id": 20031,
+"lines": [
+"uint8[<=20] id_or_mac",
+"uint8 status",
+"uint16 direction",
+"uint16 speed_horizontal",
+"int16 speed_vertical",
+"int32 latitude",
+"int32 longitude",
+"float32 altitude_barometric",
+"float32 altitude_geodetic",
+"uint8 height_reference",
+"float32 height",
+"uint8 horizontal_accuracy",
+"uint8 vertical_accuracy",
+"uint8 barometer_accuracy",
+"uint8 speed_accuracy",
+"float32 timestamp",
+"uint8 timestamp_accuracy"
+]
+},
+"dronecan.remoteid.SelfID": {
+"id": 20032,
+"lines": [
+"uint8[<=20] id_or_mac",
+"uint8 description_type",
+"uint8[<=23] description"
+]
+},
+"dronecan.remoteid.System": {
+"id": 20033,
+"lines": [
+"uint8[<=20] id_or_mac",
+"uint8 operator_location_type",
+"uint8 classification_type",
+"int32 operator_latitude",
+"int32 operator_longitude",
+"uint16 area_count",
+"uint16 area_radius",
+"float32 area_ceiling",
+"float32 area_floor",
+"uint8 category_eu",
+"uint8 class_eu",
+"float32 operator_altitude_geo",
+"uint32 timestamp"
+]
+},
+"dronecan.remoteid.OperatorID": {
+"id": 20034,
+"lines": [
+"uint8[<=20] id_or_mac",
+"uint8 operator_id_type",
+"uint8[<=20] operator_id"
+]
+},
+"dronecan.remoteid.ArmStatus": {
+"id": 20035,
+"lines": [
+"uint8 status",
+"uint8[<=50] error"
+]
+},
+"dronecan.remoteid.SecureCommand": {
+"id": 64,
+"lines": [
+"uint32 sequence",
+"uint32 operation",
+"uint8 sig_length",
+"uint8[<=220] data",
+"---",
+"uint32 sequence",
+"uint32 operation",
+"uint8 result",
+"uint8[<=220] data"
+]
+},
+"mppt.Stream": {
+"id": 20009,
+"lines": [
+"uint8 fault_flags",
+"int8 temperature",
+"float16 input_voltage",
+"float16 input_current",
+"float16 input_power",
+"float16 output_voltage",
+"float16 output_current",
+"float16 output_power"
+]
+},
+"mppt.OutputEnable": {
+"id": 240,
+"lines": [
+"void6",
+"bool enable",
+"bool disable",
+"---",
+"void7",
+"bool enabled"
+]
+},
+"uavcan.CoarseOrientation": {
+"lines": [
+"int5[3] fixed_axis_roll_pitch_yaw",
+"bool orientation_defined"
+]
+},
+"uavcan.Timestamp": {
+"lines": [
+"truncated uint56 usec"
+]
+},
+"uavcan.navigation.GlobalNavigationSolution": {
+"id": 2000,
+"lines": [
+"uavcan.Timestamp timestamp",
+"float64 longitude",
+"float64 latitude",
+"float32 height_ellipsoid",
+"float32 height_msl",
+"float32 height_agl",
+"float32 height_baro",
+"float16 qnh_hpa",
+"float32[4] orientation_xyzw",
+"float16[<=36] pose_covariance",
+"float32[3] linear_velocity_body",
+"float32[3] angular_velocity_body",
+"float16[3] linear_acceleration_body",
+"float16[<=36] velocity_covariance"
+]
+},
+"uavcan.protocol.GetNodeInfo": {
+"id": 1,
+"lines": [
+"---",
+"NodeStatus status",
+"SoftwareVersion software_version",
+"HardwareVersion hardware_version",
+"uint8[<=80] name"
+]
+},
+"uavcan.protocol.GetDataTypeInfo": {
+"id": 2,
+"lines": [
+"uint16 id",
+"DataTypeKind kind",
+"uint8[<=80] name",
+"---",
+"uint64 signature",
+"uint16 id",
+"DataTypeKind kind",
+"uint8 flags",
+"uint8[<=80] name"
+]
+},
+"uavcan.protocol.NodeStatus": {
+"id": 341,
+"lines": [
+"uint32 uptime_sec",
+"uint2 health",
+"uint3 mode",
+"uint3 sub_mode",
+"uint16 vendor_specific_status_code"
+]
+},
+"uavcan.protocol.GetTransportStats": {
+"id": 4,
+"lines": [
+"---",
+"uint48 transfers_tx",
+"uint48 transfers_rx",
+"uint48 transfer_errors",
+"CANIfaceStats[<=3] can_iface_stats"
+]
+},
+"uavcan.protocol.GlobalTimeSync": {
+"id": 4,
+"lines": [
+"truncated uint56 previous_transmission_timestamp_usec"
+]
+},
+"uavcan.protocol.Panic": {
+"id": 5,
+"lines": [
+"uint8[<=7] reason_text"
+]
+},
+"uavcan.protocol.RestartNode": {
+"id": 5,
+"lines": [
+"uint40 magic_number",
+"---",
+"bool ok"
+]
+},
+"uavcan.protocol.AccessCommandShell": {
+"id": 6,
+"lines": [
+"uint8 flags",
+"uint8[<=128] input",
+"---",
+"int32 last_exit_status",
+"uint8 flags",
+"uint8[<=256] output"
+]
+},
+"uavcan.protocol.CANIfaceStats": {
+"lines": [
+"uint48 frames_tx",
+"uint48 frames_rx",
+"uint48 errors"
+]
+},
+"uavcan.protocol.DataTypeKind": {
+"lines": [
+"uint8 value"
+]
+},
+"uavcan.protocol.HardwareVersion": {
+"lines": [
+"uint8 major",
+"uint8 minor",
+"uint8[16] unique_id",
+"uint8[<=255] certificate_of_authenticity"
+]
+},
+"uavcan.protocol.SoftwareVersion": {
+"lines": [
+"uint8 major",
+"uint8 minor",
+"uint8 optional_field_flags",
+"uint32 vcs_commit",
+"uint64 image_crc"
+]
+},
+"uavcan.protocol.file.BeginFirmwareUpdate": {
+"id": 40,
+"lines": [
+"uint8 source_node_id",
+"Path image_file_remote_path",
+"---",
+"uint8 error",
+"uint8[<128] optional_error_message"
+]
+},
+"uavcan.protocol.file.GetInfo": {
+"id": 45,
+"lines": [
+"Path path",
+"---",
+"uint40 size",
+"Error error",
+"EntryType entry_type"
+]
+},
+"uavcan.protocol.file.GetDirectoryEntryInfo": {
+"id": 46,
+"lines": [
+"uint32 entry_index",
+"Path directory_path",
+"---",
+"Error error",
+"EntryType entry_type",
+"Path entry_full_path"
+]
+},
+"uavcan.protocol.file.Delete": {
+"id": 47,
+"lines": [
+"Path path",
+"---",
+"Error error"
+]
+},
+"uavcan.protocol.file.Read": {
+"id": 48,
+"lines": [
+"uint40 offset",
+"Path path",
+"---",
+"Error error",
+"uint8[<=256] data"
+]
+},
+"uavcan.protocol.file.Write": {
+"id": 49,
+"lines": [
+"uint40 offset",
+"Path path",
+"uint8[<=192] data",
+"---",
+"Error error"
+]
+},
+"uavcan.protocol.file.EntryType": {
+"lines": [
+"uint8 flags"
+]
+},
+"uavcan.protocol.file.Error": {
+"lines": [
+"int16 value"
+]
+},
+"uavcan.protocol.file.Path": {
+"lines": [
+"uint8[<=200] path"
+]
+},
+"uavcan.protocol.dynamic_node_id.Allocation": {
+"id": 1,
+"lines": [
+"uint7 node_id",
+"bool first_part_of_unique_id",
+"uint8[<=16] unique_id"
+]
+},
+"uavcan.protocol.dynamic_node_id.server.AppendEntries": {
+"id": 30,
+"lines": [
+"uint32 term",
+"uint32 prev_log_term",
+"uint8 prev_log_index",
+"uint8 leader_commit",
+"Entry[<=1] entries",
+"---",
+"uint32 term",
+"bool success"
+]
+},
+"uavcan.protocol.dynamic_node_id.server.RequestVote": {
+"id": 31,
+"lines": [
+"uint32 term",
+"uint32 last_log_term",
+"uint8 last_log_index",
+"---",
+"uint32 term",
+"bool vote_granted"
+]
+},
+"uavcan.protocol.dynamic_node_id.server.Discovery": {
+"id": 390,
+"lines": [
+"uint8 configured_cluster_size",
+"uint8[<=5] known_nodes"
+]
+},
+"uavcan.protocol.dynamic_node_id.server.Entry": {
+"lines": [
+"uint32 term",
+"uint8[16] unique_id",
+"void1",
+"uint7 node_id"
+]
+},
+"uavcan.protocol.enumeration.Begin": {
+"id": 15,
+"lines": [
+"uint16 timeout_sec",
+"uint8[<=92] parameter_name",
+"---",
+"uint8 error"
+]
+},
+"uavcan.protocol.enumeration.Indication": {
+"id": 380,
+"lines": [
+"void6",
+"uavcan.protocol.param.NumericValue value",
+"uint8[<=92] parameter_name"
+]
+},
+"uavcan.protocol.param.ExecuteOpcode": {
+"id": 10,
+"lines": [
+"uint8 opcode",
+"int48 argument",
+"---",
+"int48 argument",
+"bool ok"
+]
+},
+"uavcan.protocol.param.GetSet": {
+"id": 11,
+"lines": [
+"uint13 index",
+"Value value",
+"uint8[<=92] name",
+"---",
+"void5",
+"Value value",
+"void5",
+"Value default_value",
+"void6",
+"NumericValue max_value",
+"void6",
+"NumericValue min_value",
+"uint8[<=92] name"
+]
+},
+"uavcan.protocol.param.Empty": {
+"lines": []
+},
+"uavcan.protocol.param.NumericValue": {
+"lines": [
+"@union",
+"Empty empty",
+"int64 integer_value",
+"float32 real_value"
+]
+},
+"uavcan.protocol.param.Value": {
+"lines": [
+"@union",
+"Empty empty",
+"int64 integer_value",
+"float32 real_value",
+"uint8 boolean_value",
+"uint8[<=128] string_value"
+]
+},
+"uavcan.protocol.debug.KeyValue": {
+"id": 16370,
+"lines": [
+"float32 value",
+"uint8[<=58] key"
+]
+},
+"uavcan.protocol.debug.LogMessage": {
+"id": 16383,
+"lines": [
+"LogLevel level",
+"uint8[<=31] source",
+"uint8[<=90] text"
+]
+},
+"uavcan.protocol.debug.LogLevel": {
+"lines": [
+"uint3 value"
+]
+},
+"uavcan.tunnel.Broadcast": {
+"id": 2010,
+"lines": [
+"Protocol protocol",
+"uint8 channel_id",
+"uint8[<=60] buffer"
+]
+},
+"uavcan.tunnel.SerialConfig": {
+"id": 2011,
+"lines": [
+"uint8 channel_id",
+"uint32 baud",
+"uint24 options"
+]
+},
+"uavcan.tunnel.Targetted": {
+"id": 3001,
+"lines": [
+"Protocol protocol",
+"uint7 target_node",
+"int5 serial_id",
+"uint4 options",
+"uint24 baudrate",
+"uint8[<=120] buffer"
+]
+},
+"uavcan.tunnel.Call": {
+"id": 63,
+"lines": [
+"Protocol protocol",
+"uint8 channel_id",
+"uint8[<=60] buffer",
+"---",
+"uint8[<=60] buffer"
+]
+},
+"uavcan.tunnel.Protocol": {
+"lines": [
+"uint8 protocol"
+]
+},
+"uavcan.equipment.power.PrimaryPowerSupplyStatus": {
+"id": 1090,
+"lines": [
+"float16 hours_to_empty_at_10sec_avg_power",
+"float16 hours_to_empty_at_10sec_avg_power_variance",
+"bool external_power_available",
+"uint7 remaining_energy_pct",
+"uint7 remaining_energy_pct_stdev"
+]
+},
+"uavcan.equipment.power.CircuitStatus": {
+"id": 1091,
+"lines": [
+"uint16 circuit_id",
+"float16 voltage",
+"float16 current",
+"uint8 error_flags"
+]
+},
+"uavcan.equipment.power.BatteryInfo": {
+"id": 1092,
+"lines": [
+"float16 temperature",
+"float16 voltage",
+"float16 current",
+"float16 average_power_10sec",
+"float16 remaining_capacity_wh",
+"float16 full_charge_capacity_wh",
+"float16 hours_to_full_charge",
+"uint11 status_flags",
+"uint7 state_of_health_pct",
+"uint7 state_of_charge_pct",
+"uint7 state_of_charge_pct_stdev",
+"uint8 battery_id",
+"uint32 model_instance_id",
+"uint8[<32] model_name"
+]
+},
+"uavcan.equipment.ahrs.Solution": {
+"id": 1000,
+"lines": [
+"uavcan.Timestamp timestamp",
+"float16[4] orientation_xyzw",
+"void4",
+"float16[<=9] orientation_covariance",
+"float16[3] angular_velocity",
+"void4",
+"float16[<=9] angular_velocity_covariance",
+"float16[3] linear_acceleration",
+"float16[<=9] linear_acceleration_covariance"
+]
+},
+"uavcan.equipment.ahrs.MagneticFieldStrength": {
+"id": 1001,
+"lines": [
+"float16[3] magnetic_field_ga",
+"float16[<=9] magnetic_field_covariance"
+]
+},
+"uavcan.equipment.ahrs.MagneticFieldStrength2": {
+"id": 1002,
+"lines": [
+"uint8 sensor_id",
+"float16[3] magnetic_field_ga",
+"float16[<=9] magnetic_field_covariance"
+]
+},
+"uavcan.equipment.ahrs.RawIMU": {
+"id": 1003,
+"lines": [
+"uavcan.Timestamp timestamp",
+"float32 integration_interval",
+"float16[3] rate_gyro_latest",
+"float32[3] rate_gyro_integral",
+"float16[3] accelerometer_latest",
+"float32[3] accelerometer_integral",
+"float16[<=36] covariance"
+]
+},
+"uavcan.equipment.esc.RawCommand": {
+"id": 1030,
+"lines": [
+"int14[<=20] cmd"
+]
+},
+"uavcan.equipment.esc.RPMCommand": {
+"id": 1031,
+"lines": [
+"int18[<=20] rpm"
+]
+},
+"uavcan.equipment.esc.Status": {
+"id": 1034,
+"lines": [
+"uint32 error_count",
+"float16 voltage",
+"float16 current",
+"float16 temperature",
+"int18 rpm",
+"uint7 power_rating_pct",
+"uint5 esc_index"
+]
+},
+"uavcan.equipment.esc.StatusExtended": {
+"id": 1036,
+"lines": [
+"uint7 input_pct",
+"uint7 output_pct",
+"int9 motor_temperature_degC",
+"uint9 motor_angle",
+"uint19 status_flags",
+"uint5 esc_index"
+]
+},
+"uavcan.equipment.range_sensor.Measurement": {
+"id": 1050,
+"lines": [
+"uavcan.Timestamp timestamp",
+"uint8 sensor_id",
+"uavcan.CoarseOrientation beam_orientation_in_body_frame",
+"float16 field_of_view",
+"uint5 sensor_type",
+"uint3 reading_type",
+"float16 range"
+]
+},
+"uavcan.equipment.hardpoint.Command": {
+"id": 1070,
+"lines": [
+"uint8 hardpoint_id",
+"uint16 command"
+]
+},
+"uavcan.equipment.hardpoint.Status": {
+"id": 1071,
+"lines": [
+"uint8 hardpoint_id",
+"float16 payload_weight",
+"float16 payload_weight_variance",
+"uint16 status"
+]
+},
+"uavcan.equipment.camera_gimbal.AngularCommand": {
+"id": 1040,
+"lines": [
+"uint8 gimbal_id",
+"Mode mode",
+"float16[4] quaternion_xyzw"
+]
+},
+"uavcan.equipment.camera_gimbal.GEOPOICommand": {
+"id": 1041,
+"lines": [
+"uint8 gimbal_id",
+"Mode mode",
+"int32 longitude_deg_1e7",
+"int32 latitude_deg_1e7",
+"int22 height_cm",
+"uint2 height_reference"
+]
+},
+"uavcan.equipment.camera_gimbal.Status": {
+"id": 1044,
+"lines": [
+"uint8 gimbal_id",
+"Mode mode",
+"float16[4] camera_orientation_in_body_frame_xyzw",
+"float16[<=9] camera_orientation_in_body_frame_covariance"
+]
+},
+"uavcan.equipment.camera_gimbal.Mode": {
+"lines": [
+"uint8 command_mode"
+]
+},
+"uavcan.equipment.ice.FuelTankStatus": {
+"id": 1129,
+"lines": [
+"void9",
+"uint7 available_fuel_volume_percent",
+"float32 available_fuel_volume_cm3",
+"float32 fuel_consumption_rate_cm3pm",
+"float16 fuel_temperature",
+"uint8 fuel_tank_id"
+]
+},
+"uavcan.equipment.ice.reciprocating.Status": {
+"id": 1120,
+"lines": [
+"uint2 state",
+"uint30 flags",
+"void16",
+"uint7 engine_load_percent",
+"uint17 engine_speed_rpm",
+"float16 spark_dwell_time_ms",
+"float16 atmospheric_pressure_kpa",
+"float16 intake_manifold_pressure_kpa",
+"float16 intake_manifold_temperature",
+"float16 coolant_temperature",
+"float16 oil_pressure",
+"float16 oil_temperature",
+"float16 fuel_pressure",
+"float32 fuel_consumption_rate_cm3pm",
+"float32 estimated_consumed_fuel_volume_cm3",
+"uint7 throttle_position_percent",
+"uint6 ecu_index",
+"uint3 spark_plug_usage",
+"CylinderStatus[<=16] cylinder_status"
+]
+},
+"uavcan.equipment.ice.reciprocating.CylinderStatus": {
+"lines": [
+"float16 ignition_timing_deg",
+"float16 injection_time_ms",
+"float16 cylinder_head_temperature",
+"float16 exhaust_gas_temperature",
+"float16 lambda_coefficient"
+]
+},
+"uavcan.equipment.indication.BeepCommand": {
+"id": 1080,
+"lines": [
+"float16 frequency",
+"float16 duration"
+]
+},
+"uavcan.equipment.indication.LightsCommand": {
+"id": 1081,
+"lines": [
+"SingleLightCommand[<=20] commands"
+]
+},
+"uavcan.equipment.indication.RGB565": {
+"lines": [
+"uint5 red",
+"uint6 green",
+"uint5 blue"
+]
+},
+"uavcan.equipment.indication.SingleLightCommand": {
+"lines": [
+"uint8 light_id",
+"RGB565 color"
+]
+},
+"uavcan.equipment.safety.ArmingStatus": {
+"id": 1100,
+"lines": [
+"uint8 status"
+]
+},
+"uavcan.equipment.gnss.Fix": {
+"id": 1060,
+"lines": [
+"uavcan.Timestamp timestamp",
+"uavcan.Timestamp gnss_timestamp",
+"uint3 gnss_time_standard",
+"void5",
+"uint8 num_leap_seconds",
+"int37 longitude_deg_1e8",
+"int37 latitude_deg_1e8",
+"int27 height_ellipsoid_mm",
+"int27 height_msl_mm",
+"float16[3] ned_velocity",
+"uint6 sats_used",
+"uint2 status",
+"float16 pdop",
+"void4",
+"float16[<=9] position_covariance",
+"float16[<=9] velocity_covariance"
+]
+},
+"uavcan.equipment.gnss.Auxiliary": {
+"id": 1061,
+"lines": [
+"float16 gdop",
+"float16 pdop",
+"float16 hdop",
+"float16 vdop",
+"float16 tdop",
+"float16 ndop",
+"float16 edop",
+"uint7 sats_visible",
+"uint6 sats_used"
+]
+},
+"uavcan.equipment.gnss.RTCMStream": {
+"id": 1062,
+"lines": [
+"uint8 protocol_id",
+"uint8[<=128] data"
+]
+},
+"uavcan.equipment.gnss.Fix2": {
+"id": 1063,
+"lines": [
+"uavcan.Timestamp timestamp",
+"uavcan.Timestamp gnss_timestamp",
+"uint3 gnss_time_standard",
+"void13",
+"uint8 num_leap_seconds",
+"int37 longitude_deg_1e8",
+"int37 latitude_deg_1e8",
+"int27 height_ellipsoid_mm",
+"int27 height_msl_mm",
+"float32[3] ned_velocity",
+"uint6 sats_used",
+"uint2 status",
+"uint4 mode",
+"uint6 sub_mode",
+"float16[<=36] covariance",
+"float16 pdop",
+"ECEFPositionVelocity[<=1] ecef_position_velocity"
+]
+},
+"uavcan.equipment.gnss.ECEFPositionVelocity": {
+"lines": [
+"float32[3] velocity_xyz",
+"int36[3] position_xyz_mm",
+"void6",
+"float16[<=36] covariance"
+]
+},
+"uavcan.equipment.actuator.ArrayCommand": {
+"id": 1010,
+"lines": [
+"Command[<=15] commands"
+]
+},
+"uavcan.equipment.actuator.Status": {
+"id": 1011,
+"lines": [
+"uint8 actuator_id",
+"float16 position",
+"float16 force",
+"float16 speed",
+"void1",
+"uint7 power_rating_pct"
+]
+},
+"uavcan.equipment.actuator.Command": {
+"lines": [
+"uint8 actuator_id",
+"uint8 command_type",
+"float16 command_value"
+]
+},
+"uavcan.equipment.device.Temperature": {
+"id": 1110,
+"lines": [
+"uint16 device_id",
+"float16 temperature",
+"uint8 error_flags"
+]
+},
+"uavcan.equipment.air_data.TrueAirspeed": {
+"id": 1020,
+"lines": [
+"float16 true_airspeed",
+"float16 true_airspeed_variance"
+]
+},
+"uavcan.equipment.air_data.IndicatedAirspeed": {
+"id": 1021,
+"lines": [
+"float16 indicated_airspeed",
+"float16 indicated_airspeed_variance"
+]
+},
+"uavcan.equipment.air_data.AngleOfAttack": {
+"id": 1025,
+"lines": [
+"uint8 sensor_id",
+"float16 aoa",
+"float16 aoa_variance"
+]
+},
+"uavcan.equipment.air_data.Sideslip": {
+"id": 1026,
+"lines": [
+"float16 sideslip_angle",
+"float16 sideslip_angle_variance"
+]
+},
+"uavcan.equipment.air_data.RawAirData": {
+"id": 1027,
+"lines": [
+"uint8 flags",
+"float32 static_pressure",
+"float32 differential_pressure",
+"float16 static_pressure_sensor_temperature",
+"float16 differential_pressure_sensor_temperature",
+"float16 static_air_temperature",
+"float16 pitot_temperature",
+"float16[<=16] covariance"
+]
+},
+"uavcan.equipment.air_data.StaticPressure": {
+"id": 1028,
+"lines": [
+"float32 static_pressure",
+"float16 static_pressure_variance"
+]
+},
+"uavcan.equipment.air_data.StaticTemperature": {
+"id": 1029,
+"lines": [
+"float16 static_temperature",
+"float16 static_temperature_variance"
+]
+}
+}

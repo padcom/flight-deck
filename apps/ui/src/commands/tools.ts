@@ -239,6 +239,21 @@ function deviceCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * Says when a node's firmware was replaced.
+ *
+ * @param ctx the context
+ * @param outcome how it went
+ * @returns the same
+ */
+function told(ctx: FlightContext, outcome: ControlOutcome): ControlOutcome {
+  if (outcome.ok) {
+    ctx.toasts.push({ id: 'can-updated', severity: 'success', text: ctx.say('can.updated') })
+  }
+
+  return outcome
+}
+
+/**
  * Asks for a firmware, and gives it to the DroneCAN node chosen.
  *
  * @param ctx the context
@@ -246,15 +261,8 @@ function deviceCommands(): Command<FlightContext>[] {
  */
 async function replaceFirmware(ctx: FlightContext): Promise<ControlOutcome> {
   const file = await ctx.files.openBytes('.bin')
-  if (file === null) {
-    return { ok: true }
-  }
-  const outcome = await ctx.tools.can.update(file.data)
-  if (outcome.ok) {
-    ctx.toasts.push({ id: 'can-updated', severity: 'success', text: ctx.say('can.updated') })
-  }
 
-  return outcome
+  return file === null ? { ok: true } : told(ctx, await ctx.tools.can.update(file.data))
 }
 
 /**
@@ -265,15 +273,19 @@ async function replaceFirmware(ctx: FlightContext): Promise<ControlOutcome> {
 function canCommands(): Command<FlightContext>[] {
   const following = given(ctx => ctx.tools.can.on.value !== null, 'can.reason.off')
   const disarmed = given(ctx => !isArmed(ctx), 'can.reason.armed')
+  const reached: Check = ctx => (ctx.tools.can.via.value === 'vehicle' ? linked(ctx) : ENABLED)
   const chosen = [
-    linked,
     given(ctx => ctx.tools.can.node.value !== null, 'can.reason.node'),
     given(ctx => !ctx.tools.can.busy.value, 'can.reason.busy'),
   ]
   const differs = given(ctx => ctx.tools.can.changed.value.length > 0, 'can.reason.same')
 
   return [
-    toolCommand('can.start', [linked, disarmed], ctx => ctx.tools.can.start()),
+    toolCommand('can.start', [reached, disarmed], ctx => ctx.tools.can.start()),
+    toolCommand('can.look', [], ctx => ctx.tools.can.look(!ctx.tools.can.looking.value)),
+    asked(toolCommand('can.updateOnline', [...chosen, disarmed], async ctx => (
+      told(ctx, await ctx.tools.can.updateOnline())
+    )), true),
     toolCommand('can.stop', [following], ctx => ctx.tools.can.stop()),
     toolCommand('can.read', chosen, ctx => ctx.tools.can.read()),
     asked(toolCommand('can.write', [...chosen, disarmed, differs], ctx => ctx.tools.can.write()), false),

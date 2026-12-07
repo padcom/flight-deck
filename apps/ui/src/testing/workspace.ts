@@ -136,6 +136,8 @@ const DONE_REQUESTS = [
   'can.write',
   'can.restart',
   'can.update',
+  'can.updateOnline',
+  'can.look',
   'cubeid.start',
   'cubeid.stop',
   'flow.start',

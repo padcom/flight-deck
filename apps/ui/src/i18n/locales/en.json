@@ -905,7 +905,13 @@
       "update": "Replace the DroneCAN node's firmware",
       "updateButton": "Update firmware…",
       "updateTitle": "Replace the node's firmware?",
-      "updateBody": "You choose a .bin file made for exactly this device. Do not switch anything off until it is done. If it fails, the node waits in its bootloader, and the vehicle must not be flown until it has a firmware again."
+      "updateBody": "You choose a .bin file made for exactly this device. Do not switch anything off until it is done. If it fails, the node waits in its bootloader, and the vehicle must not be flown until it has a firmware again.",
+      "look": "Look at what is said on the CAN bus, or no more",
+      "lookButton": "Inspector",
+      "updateOnline": "Replace the DroneCAN node's firmware by ArduPilot's",
+      "updateOnlineButton": "Update from ArduPilot…",
+      "updateOnlineTitle": "Replace the node's firmware by ArduPilot's?",
+      "updateOnlineBody": "The newest official firmware for this device is downloaded. Do not switch anything off until it is done. If it fails, the node waits in its bootloader, and the vehicle must not be flown until it has a firmware again."
     },
     "ftp": {
       "open": "Show a directory of the vehicle",
@@ -2452,10 +2458,33 @@
       "notTaken": "The node refuses to have its firmware replaced.",
       "stalled": "The node stopped reading the firmware. It may wait in its bootloader: try again.",
       "rejected": "The node did not accept the firmware: it may be for another device. It waits in its bootloader for the right one.",
-      "empty": "The file is empty."
+      "empty": "The file is empty.",
+      "noFirmware": "ArduPilot has no firmware for {name}.",
+      "failed": "{why}"
     },
     "updating": "Replacing the firmware of node {id}",
-    "updated": "The node runs the new firmware."
+    "updated": "The node runs the new firmware.",
+    "via": "The bus of",
+    "ways": {
+      "vehicle": "The vehicle",
+      "adapter": "An adapter on a serial port (SLCAN)"
+    },
+    "look": "Inspect what is said on the bus",
+    "lookNot": "Close the inspector",
+    "search": "Search the messages",
+    "message": "{node}: {name}, {rate} a second, {count} in all",
+    "logged": "What the nodes say",
+    "log": "Node {node}, {level}: {source} {text}",
+    "levels": {
+      "0": "debug",
+      "1": "info",
+      "2": "warning",
+      "3": "error",
+      "4": "?",
+      "5": "?",
+      "6": "?",
+      "7": "?"
+    }
   },
   "osd": {
     "help": "What ArduPilot draws over the analog video, with the AT7456E or MAX7456 chip of most boards. Drag things in the picture, or move them with the arrow keys. The letters only show about how much room each takes.",

@@ -2,7 +2,7 @@
 // a file the manifest has is ever fetched.
 import { gunzip } from 'node:zlib'
 import { promisify } from 'node:util'
-import { type FirmwareBuild, readManifest } from '@flight-deck/firmware'
+import { type FirmwareBuild, type PeripheralBuild, peripheralOf, readManifest, readPeripherals } from '@flight-deck/firmware'
 
 /** ArduPilot's firmware server. */
 export const FIRMWARE_SERVER = 'https://firmware.ardupilot.org/'
@@ -29,7 +29,7 @@ export interface FirmwareSourceOptions {
 /** ArduPilot's firmware, from its server. */
 export class FirmwareSource {
   private readonly options: Required<FirmwareSourceOptions> & { server: string }
-  private kept: { builds: FirmwareBuild[], at: number } | null = null
+  private kept: { builds: FirmwareBuild[], peripherals: PeripheralBuild[], at: number } | null = null
 
   /**
    * A source.
@@ -50,7 +50,8 @@ export class FirmwareSource {
     if (this.kept === null || this.options.clock() - this.kept.at > KEEP_MS) {
       const packed = await this.get(`${this.options.server}manifest.json.gz`)
       const text = await promisify(gunzip)(packed, { maxOutputLength: MAX_BYTES })
-      this.kept = { builds: readManifest(text.toString('utf8')), at: this.options.clock() }
+      const manifest = text.toString('utf8')
+      this.kept = { builds: readManifest(manifest), peripherals: readPeripherals(manifest), at: this.options.clock() }
     }
 
     return this.kept.builds
@@ -68,6 +69,19 @@ export class FirmwareSource {
     }
 
     return (await this.get(url)).toString('utf8')
+  }
+
+  /**
+   * The firmware of a device on the CAN bus; throws when the server does not give it.
+   *
+   * @param name the device's name
+   * @returns the firmware, or null when there is none for it
+   */
+  async peripheral(name: string): Promise<Uint8Array | null> {
+    await this.builds()
+    const build = peripheralOf(this.kept!.peripherals, name)
+
+    return build === undefined ? null : new Uint8Array(await this.get(build.url))
   }
 
   /**

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 35
+export const CONTRACT_VERSION = 36
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -315,6 +315,34 @@ export interface CanState {
   nodes: readonly CanNode[]
   /** The node whose firmware is replaced, and how much of it is there (0 to 1). */
   update?: { node: number, done: number } | undefined
+}
+
+/** A message on the CAN bus: who says it, how often, and what it says. */
+export interface CanMessage {
+  /** The node. */
+  source: number
+  /** The message's number. */
+  id: number
+  /** Its name, or its number. */
+  name: string
+  /** How many came. */
+  count: number
+  /** How many a second. */
+  rate: number
+  /** What the last says: names and texts (the bytes, without a name, when they are not understood). */
+  fields: [string, string][]
+}
+
+/** Words a DroneCAN node logs. */
+export interface CanLog {
+  /** The node. */
+  node: number
+  /** How bad it is: 0 not at all, 1 to be known, 2 a warning, 3 an error. */
+  level: number
+  /** The part of the node that says it. */
+  source: string
+  /** The words. */
+  text: string
 }
 
 /** A parameter of a DroneCAN node. */
@@ -1183,8 +1211,11 @@ export interface Requests {
   'esp.load': { params: undefined, result: EspResult }
   /** Writes them, after they were read; the bridge restarts. Refused while armed. */
   'esp.save': { params: EspSettings, result: ControlOutcome }
-  /** Follows a CAN bus of the vehicle's: its nodes come as `can.state` events. Refused while armed. */
-  'can.start': { params: { bus: number }, result: ControlOutcome }
+  /**
+   * Follows a CAN bus of the vehicle's, or of an adapter on a serial port (SLCAN): its nodes come as `can.state` events.
+   * Refused while armed.
+   */
+  'can.start': { params: { bus: number, adapter?: ToolPort | undefined }, result: ControlOutcome }
   /** Follows it no more. */
   'can.stop': { params: undefined, result: ControlOutcome }
   /** Reads a node's parameters. */
@@ -1193,8 +1224,12 @@ export interface Requests {
   'can.write': { params: { node: number, params: readonly CanParam[] }, result: ControlOutcome }
   /** Restarts a node. Refused while armed. */
   'can.restart': { params: { node: number }, result: ControlOutcome }
-  /** Replaces a node's firmware (a .bin file's bytes). Refused while armed. */
+  /** Begins replacing a node's firmware by a .bin file's bytes; how it went comes as `can.updated`. Refused while armed. */
   'can.update': { params: { node: number, data: Uint8Array }, result: ControlOutcome }
+  /** The same, by ArduPilot's for the node (an AP_Periph). */
+  'can.updateOnline': { params: { node: number }, result: ControlOutcome }
+  /** Looks at what is said on the bus, as `can.messages` events, or no more. */
+  'can.look': { params: { on: boolean }, result: ControlOutcome }
   /** Opens a log (a DataFlash log or a tlog), in place of the one that was. */
   'log.open': { params: { name: string, data: Uint8Array }, result: LogOpened }
   /** Closes it. */
@@ -1368,6 +1403,12 @@ export interface Events {
   'sik.updating': SikUpdateState
   /** The nodes of the CAN bus that is followed. */
   'can.state': CanState
+  /** What is said on the CAN bus, while it is looked at. */
+  'can.messages': CanMessage[]
+  /** A node of the CAN bus logs something. */
+  'can.log': CanLog
+  /** The firmware of a node was replaced, or could not be. */
+  'can.updated': ControlOutcome
   /** The other aircraft that are heard. */
   'traffic.list': Aircraft[]
   /** The pictures the vehicle has taken since it was connected to. */
