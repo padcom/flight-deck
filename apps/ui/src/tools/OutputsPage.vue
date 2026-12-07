@@ -45,7 +45,26 @@
           @update:model-value="seconds => edit({ cot: { ...form.cot, seconds: seconds ?? 1 } })" />
       </label>
     </template>
-    <div class="actions"><CommandButton command="output.start" look="primary" icon-position="none" /></div>
+    <template v-if="form.what === 'nmea'">
+      <fieldset class="sentences">
+        <legend>{{ t('outputs.sentences') }}</legend>
+        <Checkbox
+          v-for="name in NMEA_SENTENCES" :key="name" :model-value="form.nmea.sentences.includes(name)" :data-sentence="name"
+          @update:model-value="on => choose(name, on)"
+        >{{ t(`outputs.sentence.${name}`) }}</Checkbox>
+      </fieldset>
+      <label class="field">
+        <span>{{ t('outputs.hz') }}</span>
+        <NumberInput :model-value="form.nmea.hz" @update:model-value="hz => edit({ nmea: { ...form.nmea, hz: hz ?? 5 } })" />
+      </label>
+    </template>
+    <Checkbox :model-value="form.atStart" data-testid="output-at-start" @update:model-value="atStart => edit({ atStart })">
+      {{ t('outputs.atStart') }}
+    </Checkbox>
+    <div class="actions">
+      <CommandButton command="output.start" look="primary" icon-position="none" />
+      <CommandButton command="output.support.ask" icon-position="none" />
+    </div>
     <ul class="list" data-testid="outputs">
       <li v-for="one in link.outputs.value" :key="one.id">
         <span>{{ t(`outputs.whats.${one.what}`) }}</span>
@@ -61,6 +80,7 @@
 
 <script setup lang="ts">
 // What is sent on: the link itself to another ground station, or where the vehicle is.
+import { NMEA_SENTENCES, type NmeaSentence } from '@flight-deck/contract'
 import { Checkbox, NumberInput, Select, TextInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
@@ -88,9 +108,28 @@ const kinds = ['udpout', 'udp', 'tcp', 'tcpserver', 'serial'].map(value => ({ va
 function edit(change: Edit): void {
   form.value = { ...form.value, ...change }
 }
+
+/**
+ * Chooses a sentence, or not.
+ *
+ * @param name the sentence
+ * @param on whether it is said
+ */
+function choose(name: NmeaSentence, on: boolean): void {
+  const sentences = NMEA_SENTENCES.filter(one => (one === name ? on : form.value.nmea.sentences.includes(one)))
+  edit({ nmea: { ...form.value.nmea, sentences } })
+}
 </script>
 
 <style lang="postcss" scoped>
+.sentences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+}
+
 .list {
   padding: 0;
   list-style: none;

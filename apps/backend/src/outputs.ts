@@ -1,9 +1,9 @@
 // What is sent on (Mission Planner's MAVLink mirror, NMEA and Cursor on Target outputs): the link itself to another ground
 // station, or where the vehicle is.
-import type { ControlOutcome, CotSetup, Output, OutputKind, OutputTarget, VehicleState } from '@flight-deck/contract'
+import type { ControlOutcome, CotSetup, NmeaSetup, Output, OutputKind, OutputTarget, VehicleState } from '@flight-deck/contract'
 import type { ByteStream } from '@flight-deck/mavlink'
 import type { VehicleLink } from './link'
-import { cotOf, cotSetup, nmeaOf } from './nmea'
+import { cotOf, cotSetup, nmeaOf, nmeaSetup } from './nmea'
 import { DONE, refusal } from './outcomes'
 import { Tap, chunksOf } from './tap'
 
@@ -30,7 +30,19 @@ export interface OutputParts {
 }
 
 /** What is sent on, and where. */
-type What = Pick<Output, 'what' | 'target' | 'control'> & { cot?: CotSetup }
+type What = Pick<Output, 'what' | 'target' | 'control'> & { cot?: CotSetup, nmea?: NmeaSetup }
+
+/**
+ * How often something is sent (ms).
+ *
+ * @param what what it is
+ * @returns the time between
+ */
+function everyOf(what: What): number {
+  const asked = { mavlink: undefined, cot: what.cot?.seconds, nmea: what.nmea && 1 / what.nmea.hz }[what.what]
+
+  return asked === undefined ? EVERY[what.what] : asked * 1000
+}
 
 /**
  * What is sent on, as it can be.
@@ -39,7 +51,10 @@ type What = Pick<Output, 'what' | 'target' | 'control'> & { cot?: CotSetup }
  * @returns as it is
  */
 function sound(what: What): What {
-  return { ...what, control: what.control && what.what === 'mavlink', ...what.cot && { cot: cotSetup(what.cot) } }
+  return {
+    ...what, control: what.control && what.what === 'mavlink', ...what.cot && { cot: cotSetup(what.cot) },
+    ...what.nmea && { nmea: nmeaSetup(what.nmea) },
+  }
 }
 
 /** Something that is sent on. */
@@ -65,8 +80,7 @@ class Sending {
     private readonly parts: Pick<OutputParts, 'link' | 'open'>,
   ) {
     this.tap = new Tap(parts.link, r => void this.send(r.packet.buffer))
-    const every = what.what === 'cot' && what.cot !== undefined ? what.cot.seconds * 1000 : EVERY[what.what]
-    this.timer = setInterval(() => this.round(), every)
+    this.timer = setInterval(() => this.round(), everyOf(what))
     this.round()
     void this.hear(stream)
   }
@@ -155,7 +169,7 @@ class Sending {
     }
     const [state, now] = [this.parts.link.vehicle(), new Date()]
 
-    return this.what.what === 'nmea' ? nmeaOf(state, now) : cotOf(state, at.target.system, now, this.what.cot)
+    return this.what.what === 'nmea' ? nmeaOf(state, now, this.what.nmea) : cotOf(state, at.target.system, now, this.what.cot)
   }
 
   /**

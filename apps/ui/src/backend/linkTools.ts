@@ -1,7 +1,7 @@
 // The tools of the link as the UI has them: its messages, what is sent on, signing, and following a GPS.
 import type {
   Aircraft, ControlOutcome, CotSetup, Shot, FollowState,
-  HeardMessage, Output, OutputKind, OutputTarget, SitlSetup, SitlState, ToolPort,
+  HeardMessage, NmeaSetup, Output, OutputKind, OutputTarget, RegisterRead, Registers, SitlSetup, SitlState, ToolPort,
 } from '@flight-deck/contract'
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import { type SettingReader, persisted } from '../settings'
@@ -25,6 +25,10 @@ export interface OutputForm {
   control: boolean
   /** How the vehicle is said for ATAK. */
   cot: CotSetup
+  /** What is said as a GPS. */
+  nmea: NmeaSetup
+  /** Whether it is sent on as soon as the app starts. */
+  atStart: boolean
 }
 
 /** The tools. */
@@ -52,11 +56,13 @@ export interface LinkToolStore {
   /** The vehicle that follows a GPS. */
   follow: ShallowRef<FollowState>
   /** The GPS it is to follow, and how high. */
-  followForm: ShallowRef<ToolPort & { alt: number }>
+  followForm: ShallowRef<ToolPort & { alt: number, hz: number }>
   /** Looks at the messages, or no more. */
   look(on: boolean): Promise<ControlOutcome>
   /** Starts the simulation, or stops it. */
   setSitl(on: boolean): Promise<ControlOutcome>
+  /** Reads registers of a device on a bus of the vehicle's. */
+  registers(read: RegisterRead): Promise<Registers>
   /** Asks for a message so many times a second. */
   rate(id: number, hz: number): Promise<ControlOutcome>
   /** Sends on what the form says. */
@@ -93,7 +99,7 @@ export function outputTarget(form: OutputForm): OutputTarget | null {
 /** What is to be sent on at first. */
 const FORM: OutputForm = {
   what: 'mavlink', kind: 'udpout', host: '127.0.0.1', port: 14_551, serial: { path: '', baud: 57_600 }, control: false,
-  cot: { callsign: '', type: 'a-f-A-M-H-Q', seconds: 1 },
+  cot: { callsign: '', type: 'a-f-A-M-H-Q', seconds: 1 }, nmea: { sentences: ['GGA', 'RMC'], hz: 5 }, atStart: false,
 }
 
 /**
@@ -105,8 +111,8 @@ const FORM: OutputForm = {
 export const readForm: SettingReader<OutputForm> = raw => {
   const form = { ...FORM, ...Object(raw) as Partial<OutputForm>, control: false }
   const sound = Object.entries(FORM).every(([name, value]) => typeof form[name as keyof OutputForm] === typeof value)
-
-  const whole = sound && ![form.serial, form.cot].includes(null as never)
+  const parts = [form.serial, form.cot, form.nmea, Object(form.nmea).sentences as unknown]
+  const whole = sound && parts.every(part => typeof part === 'object' && part !== null)
 
   return whole && outputTarget(form) !== undefined ? form : undefined
 }
@@ -120,16 +126,17 @@ export const readForm: SettingReader<OutputForm> = raw => {
  */
 function requestsOf(
   client: ToolClient, refs: Pick<LinkToolStore, 'form' | 'passphrase' | 'followForm' | 'sitlForm'>,
-): Pick<LinkToolStore, 'look' | 'setSitl' | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'> {
+): Pick<LinkToolStore, 'look' | 'setSitl' | 'registers' | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'> {
   return {
     look: on => client.request('inspect.look', { on }),
     setSitl: on => (on ? client.request('sitl.start', refs.sitlForm.value) : client.request('sitl.stop')),
+    registers: read => client.request('device.read', read),
     rate: (id, hz) => client.request('inspect.rate', { id, hz }),
     send: () => {
-      const { what, control, cot } = refs.form.value
+      const { what, control, cot, nmea } = refs.form.value
 
       return client.request('output.start', {
-        what, control, target: outputTarget(refs.form.value)!, ...what === 'cot' && { cot },
+        what, control, target: outputTarget(refs.form.value)!, ...what === 'cot' && { cot }, ...what === 'nmea' && { nmea },
       })
     },
     stopSending: id => client.request('output.stop', { id }),
@@ -137,6 +144,20 @@ function requestsOf(
     giveKey: on => client.request('signing.give', { passphrase: on ? refs.passphrase.value : '' }),
     setFollow: on => (on ? client.request('follow.start', refs.followForm.value) : client.request('follow.stop')),
   }
+}
+
+/**
+ * Sends on at once what is to be sent on as soon as the app starts.
+ *
+ * @param store the tools
+ * @returns the same
+ */
+function begun(store: LinkToolStore): LinkToolStore {
+  if (store.form.value.atStart && outputTarget(store.form.value) !== null) {
+    void store.send()
+  }
+
+  return store
 }
 
 /**
@@ -155,7 +176,7 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     sitl: shallowRef<SitlState>({ running: false, lines: [] }),
     sitlForm: shallowRef({ program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }),
     follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),
-    followForm: shallowRef({ path: '', baud: 9600, alt: 10 }),
+    followForm: shallowRef({ path: '', baud: 9600, alt: 10, hz: 1 }),
   }
   const follow = <T>(to: ShallowRef<T>) => (now: T): void => {
     to.value = now
@@ -172,5 +193,5 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     client.on('follow.state', follow(refs.follow)),
   )
 
-  return { ...refs, ...requestsOf(client, refs) }
+  return begun({ ...refs, ...requestsOf(client, refs) })
 }

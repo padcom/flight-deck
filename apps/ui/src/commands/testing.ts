@@ -240,6 +240,7 @@ function testFirmware(request: Requester, outcome: TestContext['outcome']): Firm
     busy: () => !['idle', 'done', 'failed'].includes(state.value.phase),
     flash: request('firmwareFlash', () => outcome.value),
     dfu: request('firmwareDfu', () => undefined),
+    defaults: request('firmwareDefaults', () => ({ ok: true, data: new TextEncoder().encode('apj') })),
     cancel: request('firmwareCancel', () => outcome.value),
     dispose: () => undefined,
   }

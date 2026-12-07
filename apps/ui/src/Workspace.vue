@@ -71,6 +71,7 @@ import { provideAreas } from './plan/areas'
 import { providePlan } from './plan/state'
 import { askedTarget, followConnections } from './connecting'
 import { followPreferences } from './followPreferences'
+import { followVario } from './flight/vario'
 import { provideWarnings, warner } from './flight/warnings'
 import { provideTiles } from './map/tiles'
 import { providePreferences } from './preferences'
@@ -162,7 +163,9 @@ watchImmediate([preferences.settings.trafficAddress, preferences.settings.traffi
   void client.request('traffic.source', { address, send })
 })
 const stopFollowing = [
-  followPreferences(context, rates => client.request('link.rates', rates)), followConnections(
+  followVario(() => context.preferences.settings.vario.value, () => context.vehicle.state.value.hud?.climb ?? null),
+  followPreferences(context, rates => client.request('link.rates', rates)),
+  followConnections(
     context, client, localStorage, askedTarget(window.location.search),
   ),
 ]

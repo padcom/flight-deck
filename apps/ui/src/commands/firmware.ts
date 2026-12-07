@@ -22,6 +22,7 @@ const resting = given(ctx => !ctx.firmware.busy(), 'firmware.reason.busy')
 const running = given(ctx => ctx.firmware.busy(), 'firmware.reason.notRunning')
 const stoppable = given(ctx => STOPPABLE.has(ctx.firmware.state.value.phase), 'firmware.reason.tooLate')
 const notAsking = given(ctx => !ctx.firmware.loading.value, 'firmware.loading')
+const filed = given(ctx => ctx.firmware.chosen.value.file !== null, 'firmware.reason.noFile')
 const chosen = given(ctx => {
   const { file, url } = ctx.firmware.chosen.value
 
@@ -55,6 +56,24 @@ async function chooseFile(ctx: FlightContext): Promise<void> {
   if (text !== null) {
     await ctx.firmware.choose({ file: { text, summary: summaryOf(text) } })
   }
+}
+
+/**
+ * Puts a parameter file into the firmware file that is chosen, and saves that.
+ *
+ * @param ctx the context
+ */
+async function saveDefaults(ctx: FlightContext): Promise<void> {
+  const params = await ctx.files.open('.param,.parm')
+  if (params === null) {
+    return
+  }
+  const made = await ctx.firmware.defaults(params)
+
+  if (made.ok) {
+    ctx.files.saveBytes('with-parameters.apj', made.data)
+  }
+  report(ctx, made.ok ? { ok: true } : made)
 }
 
 /**
@@ -104,6 +123,7 @@ export function firmwareCommands(): Command<FlightContext>[] {
       ...firmwareCommand('firmware.dfu', [resting], writeDfuFile), dangerous: true,
       confirmation: () => ({ titleKey: 'cmd.firmware.dfuTitle', bodyKey: 'cmd.firmware.dfuBody', hold: true }),
     },
+    firmwareCommand('firmware.defaults', [resting, filed], saveDefaults),
     firmwareCommand('firmware.cancel', [running, stoppable], async ctx => report(ctx, await ctx.firmware.cancel())),
   ]
 }

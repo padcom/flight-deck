@@ -61,7 +61,10 @@
     <details>
       <summary>{{ t('firmware.rare') }}</summary>
       <p class="note">{{ t('firmware.dfuHelp') }}</p>
+      <CommandButton command="vehicle.dfu" icon-position="none" />
       <CommandButton command="firmware.dfu" icon-position="none" />
+      <p class="note">{{ t('firmware.defaultsHelp') }}</p>
+      <CommandButton command="firmware.defaults" icon-position="none" />
       <p class="note">{{ t('firmware.bootloaderHelp') }}</p>
       <CommandButton command="vehicle.bootloader" icon-position="none" />
     </details>

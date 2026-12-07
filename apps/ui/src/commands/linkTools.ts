@@ -10,6 +10,9 @@ import { asked, given, toolCommand } from './tools'
 /** The argument that names a passphrase that is kept. */
 const NAME_ARGS: ArgsSchema = { name: { type: 'string', labelKey: 'cmd.signing.nameArg' } }
 
+/** ArduPilot's support proxy. */
+const SUPPORT = 'support.ardupilot.org'
+
 const disarmed = given(ctx => !isArmed(ctx), 'flight.reason.armed')
 const passphrase = given(ctx => ctx.tools.link.passphrase.value !== '', 'signing.reason.none')
 const following = given(ctx => ctx.tools.link.follow.value.on, 'follow.reason.not')
@@ -97,6 +100,59 @@ function sensorCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * Reads registers of a device on a bus of the vehicle's.
+ *
+ * @returns the command, to be registered as a pair
+ */
+function registerPair(): Command<FlightContext> {
+  const byte = (name: string): ArgsSchema => ({
+    [name]: { type: 'number', labelKey: `cmd.device.${name}Arg`, integer: true, min: 0, max: 255 },
+  })
+
+  return {
+    ...toolCommand('device.read', [linked], async (ctx, args) => {
+      const [bus, address, register, count] = ['bus', 'address', 'register', 'count'].map(name => Number(args[name] ?? 0))
+      const name = String(args.device ?? '')
+      const result = await ctx.tools.link.registers({
+        kind: name === '' ? 'i2c' : 'spi', name, bus: bus!, address: address!, register: register!, count: count!,
+      })
+      if (!result.ok) {
+        return result
+      }
+      const data = result.data.map(value => value.toString(16).padStart(2, '0')).join(' ')
+      const text = ctx.say('device.read', { register: register!, data })
+      ctx.toasts.push({ id: 'device.read', severity: 'info', long: true, text })
+
+      return { ok: true }
+    }),
+    args: {
+      device: { type: 'string', labelKey: 'cmd.device.deviceArg', optional: true },
+      ...byte('bus'), ...byte('address'), ...byte('register'),
+      count: { type: 'number', labelKey: 'cmd.device.countArg', integer: true, min: 1, max: 128 },
+    },
+  }
+}
+
+/**
+ * Gives the link to ArduPilot's support proxy, where someone who helps can reach the vehicle.
+ *
+ * @returns the command, to be registered as a pair
+ */
+function supportPair(): Command<FlightContext> {
+  return {
+    ...toolCommand('output.support', [linked], ({ tools: { link } }, args) => {
+      link.form.value = {
+        ...link.form.value, what: 'mavlink', kind: 'udpout', host: SUPPORT, port: Number(args.port), control: true,
+        atStart: false,
+      }
+
+      return link.send()
+    }),
+    args: { port: { type: 'number', labelKey: 'cmd.output.supportArg', integer: true, min: 1, max: 65_535 } },
+  }
+}
+
+/**
  * The commands of the link's tools.
  *
  * @returns the commands, and those to be registered as pairs
@@ -116,7 +172,7 @@ export function linkToolCommands(): { commands: Command<FlightContext>[], pairs:
       asked(toolCommand('follow.start', [linked, standing, gps], ctx => ctx.tools.link.setFollow(true)), true),
       toolCommand('follow.stop', [following], ctx => ctx.tools.link.setFollow(false)),
     ],
-    pairs: [{
+    pairs: [supportPair(), registerPair(), {
       ...toolCommand('signing.keep', [passphrase], async (ctx, args) => (
         await ctx.tools.link.keys.keep(String(args.name), ctx.tools.link.passphrase.value)
           ? { ok: true }

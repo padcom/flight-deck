@@ -65,10 +65,10 @@ it('warns once when a value goes beyond its limit', async () => {
 it('remembers where the link is sent on, but not that what comes back may control the vehicle', () => {
   const kept = {
     what: 'mavlink', kind: 'tcpserver', host: '', port: 5760, serial: { path: '', baud: 9600 }, control: true,
-    cot: { callsign: 'A', type: 'a-f-G', seconds: 2 },
+    cot: { callsign: 'A', type: 'a-f-G', seconds: 2 }, nmea: { sentences: ['VTG'], hz: 1 }, atStart: true,
   }
   expect(readForm(kept)).toEqual({ ...kept, control: false });
-  [{ kind: 'nonsense' }, { port: 'x' }, { serial: null }].forEach(raw => expect(readForm(raw)).toBeUndefined())
+  [{ kind: 'nonsense' }, { port: 'x' }, { serial: null }, { nmea: {} }].forEach(raw => expect(readForm(raw)).toBeUndefined())
 })
 
 it('starts Remote ID once it knows who flies and from where, and declares an emergency only while held', async () => {
@@ -83,4 +83,15 @@ it('starts Remote ID once it knows who flies and from where, and declares an eme
   await registry.invoke('remoteId.emergency')
   expect(asked.at(-1)).toMatchObject({ hold: true })
   expect(ctx.calls.at(-1)!.param).toEqual({ on: true })
+})
+
+it('reads registers, and gives the link to who helps', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  connectTo(ctx, heard(false))
+  Object.assign(ctx.tools.link, { registers: () => Promise.resolve({ ok: true, data: [0x98, 1] }) })
+  await registry.invoke('device.read', { device: 'icm', bus: 0, address: 0, register: 117, count: 2 })
+  expect(ctx.pushed.at(-1)!.text).toContain('98 01')
+  await registry.invoke('output.support', { port: 10_001 })
+  expect(ctx.tools.link.form.value).toMatchObject({ kind: 'udpout', host: 'support.ardupilot.org', port: 10_001, control: true })
 })

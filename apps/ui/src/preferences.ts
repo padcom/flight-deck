@@ -76,6 +76,8 @@ export interface Preferences {
   readonly trackLength: Ref<number>
   /** Whether the maps show the lines of the coordinates. */
   readonly mapGrid: Ref<boolean>
+  /** Whether beeps say how fast the vehicle climbs. */
+  readonly vario: Ref<boolean>
   /** Whether they show the airports. */
   readonly airports: Ref<boolean>
   /** How far from home Flight Data's map has a circle (m; 0: none). */
@@ -183,6 +185,7 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   checkFirmware: true,
   trackLength: 0,
   mapGrid: false,
+  vario: false,
   airports: false,
   rangeCircle: 0,
   hudFixed: false,
@@ -225,6 +228,7 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   checkFirmware: yesNo,
   trackLength: wholeNumber(0, 5000),
   mapGrid: yesNo,
+  vario: yesNo,
   airports: yesNo,
   rangeCircle: wholeNumber(0, 50_000),
   hudFixed: yesNo,

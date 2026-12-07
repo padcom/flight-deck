@@ -9,6 +9,12 @@
         @update:model-value="alt => edit({ alt: alt ?? 0 })"
       />
     </label>
+    <label class="field">
+      <span>{{ t('follow.hz') }}</span>
+      <NumberInput
+        :model-value="form.hz" :disabled="state.on" data-testid="follow-hz" @update:model-value="hz => edit({ hz: hz ?? 1 })"
+      />
+    </label>
     <div class="actions">
       <CommandButton command="follow.start" look="primary" icon-position="none" />
       <CommandButton command="follow.stop" icon-position="none" />

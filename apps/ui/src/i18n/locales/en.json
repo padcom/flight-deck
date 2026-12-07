@@ -626,7 +626,11 @@
       "modeBody": "The vehicle is in a failsafe and does what it was set up to do then. Another mode ends that.",
       "massStorage": "Restart as a USB drive",
       "massStorageTitle": "Restart as a USB drive?",
-      "massStorageBody": "The flight controller restarts with its card as a drive of this computer, when its firmware can do that. The link is lost; unplug the board to have it fly again."
+      "massStorageBody": "The flight controller restarts with its card as a drive of this computer, when its firmware can do that. The link is lost; unplug the board to have it fly again.",
+      "dfu": "Restart the board in its DFU mode",
+      "dfuButton": "DFU mode…",
+      "dfuTitle": "Restart the board in its DFU mode?",
+      "dfuBody": "The vehicle does not fly until a firmware is written, or it is unplugged and plugged in again."
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -818,7 +822,9 @@
       "dfu": "Write a firmware over DFU…",
       "dfuButton": "Write over DFU…",
       "dfuTitle": "Write a firmware over DFU?",
-      "dfuBody": "The board's flash is erased where the file has something, and the file written. A file for another board leaves it without a working firmware. Take the propellers off, and do not unplug it until it is done."
+      "dfuBody": "The board's flash is erased where the file has something, and the file written. A file for another board leaves it without a working firmware. Take the propellers off, and do not unplug it until it is done.",
+      "defaults": "Put parameters into the firmware file…",
+      "defaultsButton": "Put parameters into it…"
     },
     "motor": {
       "test": "Test a motor",
@@ -1288,7 +1294,10 @@
       "startButton": "Start sending",
       "stop": "Stop sending",
       "stopButton": "Stop",
-      "idArg": "Number"
+      "idArg": "Number",
+      "support": "Let ArduPilot's support reach the vehicle…",
+      "supportButton": "ArduPilot support…",
+      "supportArg": "Port you were given by who helps you (they can control the vehicle)"
     },
     "follow": {
       "start": "Have the vehicle follow a GPS of this computer",
@@ -1434,6 +1443,15 @@
     },
     "terrain": {
       "card": "Save terrain files for the vehicle's card"
+    },
+    "device": {
+      "read": "Read registers of a device on the vehicle…",
+      "readButton": "Read…",
+      "deviceArg": "Device on SPI (empty: on I²C)",
+      "busArg": "I²C bus",
+      "addressArg": "Address on I²C",
+      "registerArg": "First register",
+      "countArg": "How many"
     }
   },
   "params": {
@@ -2345,7 +2363,10 @@
       "refused": "The bootloader refused.",
       "garbled": "The bootloader's answer was not understood.",
       "mismatch": "What was written is not what was sent.",
-      "other": "{why}"
+      "other": "{why}",
+      "noRoom": "This firmware has no room for parameters.",
+      "tooLong": "There are more parameters than this firmware has room for.",
+      "noFile": "Choose a firmware file first."
     },
     "rare": "Bootloader and DFU",
     "dfuHelp": "A new board, or one without a working bootloader, takes a firmware in its DFU mode: hold its boot button while plugging it in. ArduPilot's files for that end in _with_bl.hex.",
@@ -2357,7 +2378,8 @@
       "refused": "The board refused.",
       "mismatch": "What was written is not what was sent.",
       "protected": "The board's memory is protected."
-    }
+    },
+    "defaultsHelp": "A firmware file that you chose can have a parameter file put into it: every vehicle it is written to then has those as its defaults."
   },
   "motors": {
     "warning": "A motor spins as soon as you press its button. Take the propellers off and hold the vehicle down. The failsafes are off during a test.",
@@ -2948,7 +2970,8 @@
     "sameUnit": "As distances",
     "rawLog": "Keep what comes as it comes, too (.rlog)",
     "kmlServer": "Tell Google Earth where the vehicle is (http://127.0.0.1:56781/network.kml)",
-    "fastMission": "Write missions as a file (faster, MAVLink FTP)"
+    "fastMission": "Write missions as a file (faster, MAVLink FTP)",
+    "vario": "Beep as the vehicle climbs and sinks (variometer)"
   },
   "action": {
     "reason": {
@@ -3324,6 +3347,18 @@
       "a-f-A-C-F": "Friendly civilian aeroplane",
       "a-f-G-E-V": "Friendly ground vehicle",
       "a-f-S": "Friendly, on the water"
+    },
+    "sentences": "Sentences",
+    "hz": "Times a second",
+    "atStart": "Start this whenever Flight Deck starts",
+    "sentence": {
+      "GGA": "Place (GGA)",
+      "RMC": "Place and course (RMC)",
+      "GLL": "Place only (GLL)",
+      "HDG": "Heading (HDG)",
+      "VTG": "Course and speed (VTG)",
+      "HOM": "Home (HOM)",
+      "RPY": "Attitude (RPY)"
     }
   },
   "follow": {
@@ -3337,7 +3372,8 @@
     "reason": {
       "running": "It is following already.",
       "not": "It is not following."
-    }
+    },
+    "hz": "Sent on (times a second)"
   },
   "signing": {
     "help": "Messages signed with a passphrase can't be forged. The vehicle must have the same passphrase.",
@@ -3600,5 +3636,12 @@
     "reason": {
       "not": "No device is being chosen."
     }
+  },
+  "device": {
+    "reason": {
+      "silent": "The vehicle did not answer.",
+      "refused": "The device could not be read (code {code})."
+    },
+    "read": "Registers from {register}: {data}"
   }
 }

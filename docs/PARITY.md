@@ -37,8 +37,7 @@ Map:
 
 ## Tools
 
-- (L) **Send on:** starting by itself with the app
-- (L) NMEA sentences and rates, MicroDrone, support proxy entry, follow rate, register read, APJ tool, DFU mode, variometer, generator
+- (L) MicroDrone
 
 ## Left out by decision
 

@@ -60,6 +60,8 @@ const COMMANDS: By<[], [command: number, params: number[]]> = {
   bind: ({ kind }) => [MavCmd.START_RX_PAIR, [0, kind]],
   // (its word, without which it does nothing)
   bootloader: () => [ArdupilotmegaMavCmd.FLASH_BOOTLOADER, [0, 0, 0, 0, 290_876]],
+  // (its words: 42, 24, 71, and 99 for the bootloader of the chip's ROM)
+  dfu: () => [MavCmd.PREFLIGHT_REBOOT_SHUTDOWN, [42, 24, 71, 99]],
   resetParams: () => [MavCmd.PREFLIGHT_STORAGE, [2]],
   calibrate: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'gyro' ? [1] : [0, 0, 1]],
 }
@@ -93,6 +95,7 @@ const GROUNDED: ReadonlySet<VehicleAction['do']> = new Set([
   'compassFromHeading',
   'trustCalibration',
   'resetParams',
+  'dfu',
   'bind',
   'bootloader',
   'massStorage',

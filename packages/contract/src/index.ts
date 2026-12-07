@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 52
+export const CONTRACT_VERSION = 53
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -171,6 +171,29 @@ export interface OsdSlotSet extends OsdSlot {
   /** The screen. */
   screen: number
 }
+
+/** Registers of a device on a bus of the vehicle's. */
+export interface RegisterRead {
+  /** The kind of bus. */
+  kind: 'i2c' | 'spi'
+  /** The device's name (on SPI). */
+  name: string
+  /** The bus, and the device's address there (on I2C). */
+  bus: number
+  /**
+   *
+   */
+  address: number
+  /** The first register, and how many. */
+  register: number
+  /**
+   *
+   */
+  count: number
+}
+
+/** What they hold, or why that is not known. */
+export type Registers = { ok: true, data: number[] } | Extract<ControlOutcome, { ok: false }>
 
 /** The rows of a screen, or why they could not be read. */
 export type OsdSlots = { ok: true, slots: OsdSlot[] } | Extract<ControlOutcome, { ok: false }>
@@ -962,6 +985,20 @@ export interface HeardMessage {
 /** What is sent on: the link itself, or where the vehicle is (as a GPS, or for ATAK). */
 export type OutputKind = 'mavlink' | 'nmea' | 'cot'
 
+/** What can be said as a GPS. */
+export const NMEA_SENTENCES = ['GGA', 'RMC', 'GLL', 'HDG', 'VTG', 'HOM', 'RPY'] as const
+
+/** A sentence of a GPS. */
+export type NmeaSentence = typeof NMEA_SENTENCES[number]
+
+/** What is said as a GPS. */
+export interface NmeaSetup {
+  /** The sentences. */
+  sentences: readonly NmeaSentence[]
+  /** How often (times a second). */
+  hz: number
+}
+
 /** How a vehicle is said for ATAK (Cursor on Target). */
 export interface CotSetup {
   /** What it is called ('': by its number). */
@@ -1175,6 +1212,7 @@ export type VehicleAction
     | { do: 'trustCalibration', what: 'accel' | 'compass' }
     /** Puts every parameter back to the firmware's default, from the next reboot; refused while armed. */
     | { do: 'resetParams' }
+    | { do: 'dfu' }
     /** Replaces the board's bootloader by the one its firmware has; refused while armed. */
     | { do: 'bootloader' }
     /** Restarts with its card as a drive of this computer (USB); refused while armed. */
@@ -1368,6 +1406,8 @@ export interface Requests {
    * the board the firmware is for. No link can be made meanwhile.
    */
   'firmware.flash': { params: { firmware: FirmwareChoice, port: string | null }, result: ControlOutcome }
+  /** A firmware file (.apj) with parameters put into it, as the defaults of the vehicle it is written to. */
+  'firmware.defaults': { params: { file: string, params: string }, result: FtpData }
   /** Stops before anything is erased; refused after. */
   'firmware.cancel': { params: undefined, result: ControlOutcome }
   /** Where the writing of a firmware is. */
@@ -1461,15 +1501,18 @@ export interface Requests {
   /** Asks the vehicle for a message so many times a second (0: as it likes; -1: not at all). */
   'inspect.rate': { params: { id: number, hz: number }, result: ControlOutcome }
   /** Sends something on. */
-  'output.start': { params: { what: OutputKind, target: OutputTarget, control: boolean, cot?: CotSetup }, result: ControlOutcome }
+  'output.start': {
+    params: { what: OutputKind, target: OutputTarget, control: boolean, cot?: CotSetup, nmea?: NmeaSetup }
+    result: ControlOutcome
+  }
   /** Stops sending it. */
   'output.stop': { params: { id: number }, result: ControlOutcome }
   /** Signs what is sent on this link with a passphrase ('' no more). */
   'signing.use': { params: { passphrase: string }, result: ControlOutcome }
   /** Gives the vehicle a passphrase to sign with ('' takes its own away). */
   'signing.give': { params: { passphrase: string }, result: ControlOutcome }
-  /** Has the vehicle follow a GPS of this computer's, so high above home. */
-  'follow.start': { params: ToolPort & { alt: number }, result: ControlOutcome }
+  /** Has the vehicle follow a GPS of this computer's, so high above home; it is sent so often (default: once a second). */
+  'follow.start': { params: ToolPort & { alt: number, hz?: number }, result: ControlOutcome }
   /** Stops it. */
   'follow.stop': { params: undefined, result: ControlOutcome }
   /** Looks around the vehicle, or no more: what its sensors see comes as `around.readings`. */
@@ -1585,6 +1628,8 @@ export interface Requests {
   'sik.key': { params: ToolPort & { remote: boolean, key: string }, result: ControlOutcome }
   /** Begins giving the radio on a port a new firmware; how it goes comes as `sik.updating`. Refused while armed. */
   'sik.update': { params: SikUpdate, result: ControlOutcome }
+  /** Reads registers of a device on a bus of the vehicle's. */
+  'device.read': { params: RegisterRead, result: Registers }
   /** Reads which parameters a screen of the OSD lets the sticks change (screens 5 and 6). */
   'osd.slots': { params: { screen: number }, result: OsdSlots }
   /** Gives a row of such a screen its parameter. */

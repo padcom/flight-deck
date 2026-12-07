@@ -195,6 +195,7 @@ function groundedCommands(): Command<FlightContext>[] {
     acting('vehicle.trustAccel', () => ({ do: 'trustCalibration', what: 'accel' }), { checks: [disarmed], ask: 'hold' }),
     acting('vehicle.trustCompass', () => ({ do: 'trustCalibration', what: 'compass' }), { checks: [disarmed], ask: 'hold' }),
     acting('vehicle.bootloader', () => ({ do: 'bootloader' }), { checks: [disarmed], ask: 'hold' }),
+    acting('vehicle.dfu', () => ({ do: 'dfu' }), { checks: [disarmed], ask: 'hold' }),
     acting('vehicle.massStorage', () => ({ do: 'massStorage' }), { checks: [disarmed], ask: 'always' }),
     acting('vehicle.resetParams', () => ({ do: 'resetParams' }), { checks: [disarmed], ask: 'hold' }),
   ]

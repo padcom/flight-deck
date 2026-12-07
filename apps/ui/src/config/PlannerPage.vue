@@ -48,7 +48,7 @@ defineProps<{
 
 /** A setting that is yes or no. */
 type Check
-  = 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
+  = 'vario' | 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
     | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
     | 'rawLog' | 'kmlServer' | 'dtr' | 'rts' | 'checkFirmware'
 
@@ -84,7 +84,10 @@ const GROUPS: readonly Group[] = [
       { name: 'speed', values: SPEED_UNITS },
       { name: 'coordinates', values: COORDINATE_FORMATS }],
   },
-  { id: 'hud', checks: ['hudFixed'], settings: [{ name: 'batteryCells', values: Array.from({ length: 15 }, (_, i) => i) }] },
+  {
+    id: 'hud', checks: ['hudFixed', 'vario'],
+    settings: [{ name: 'batteryCells', values: Array.from({ length: 15 }, (_, i) => i) }],
+  },
   {
     id: 'telemetry', checks: [],
     settings: [{ name: 'allHz', values: [1, 2, 3, 4, 5, 8, 10, 20, 50] },

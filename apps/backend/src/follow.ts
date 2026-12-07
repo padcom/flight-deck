@@ -1,5 +1,6 @@
-// The vehicle follows a GPS of this computer's (Mission Planner's Follow Me): while it is armed and in GUIDED it is sent to where
-// the GPS is, once a second. Another mode, set by the pilot, ends that at once; this never changes the mode.
+// The vehicle follows a GPS of this computer's (Mission Planner's Follow Me): while it is armed and in GUIDED it is sent to
+// where the GPS is, once a second or as often as is asked. Another mode, set by the pilot, ends that at once; this never
+// changes the mode.
 import type { ControlOutcome, FollowState, ToolPort, VehicleState } from '@flight-deck/contract'
 import type { ByteStream } from '@flight-deck/mavlink'
 import { placeOfLine } from './nmea'
@@ -9,6 +10,9 @@ import { chunksOf } from './tap'
 
 /** GUIDED's number for a Copter and for a Plane or Rover. */
 const GUIDED = [4, 15]
+
+/** The most often it is sent (times a second). */
+const MOST_HZ = 10
 
 /** How old a place may be (ms). */
 const FRESH_MS = 3000
@@ -23,8 +27,16 @@ export interface FollowParts {
   go(lat: number, lon: number, alt: number): Promise<unknown>
   /** Hears how it goes. */
   tell(state: FollowState): void
-  /** How often it is sent (ms). */
-  every?: number
+}
+
+/**
+ * How often the vehicle is sent (ms).
+ *
+ * @param hz times a second
+ * @returns the time between
+ */
+function everyOf(hz = 1): number {
+  return 1000 / Math.min(MOST_HZ, Math.max(0.1, hz))
 }
 
 /**
@@ -63,7 +75,7 @@ export class Follow {
    * @param setup the GPS's port, and how high above home
    * @returns how it went
    */
-  async start(setup: ToolPort & { alt: number }): Promise<ControlOutcome> {
+  async start(setup: ToolPort & { alt: number, hz?: number }): Promise<ControlOutcome> {
     const why = this.objection(setup.alt)
     if (why !== null) {
       return refusal(why)
@@ -75,7 +87,7 @@ export class Follow {
     if (!opened.ok) {
       return opened
     }
-    const timer = setInterval(() => void this.go(setup.alt), this.parts.every ?? 1000)
+    const timer = setInterval(() => void this.go(setup.alt), everyOf(setup.hz))
     this.run = { release: opened.release, timer }
     this.place = null
     void this.hear(opened.stream)

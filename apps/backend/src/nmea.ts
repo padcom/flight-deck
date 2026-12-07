@@ -1,5 +1,7 @@
 // What a GPS says (NMEA 0183), said and understood; and where a vehicle is, as ATAK wants it (Cursor on Target).
-import type { CotSetup, VehicleState } from '@flight-deck/contract'
+import {
+  type CotSetup, NMEA_SENTENCES, type NmeaSentence, type NmeaSetup, type PositionState, type VehicleState,
+} from '@flight-deck/contract'
 
 /** A place. */
 interface Place {
@@ -67,29 +69,101 @@ function heightOf(state: VehicleState): string {
   return `hae="${height.toFixed(1)}" ce="10" le="${typeof state.gps?.geoid === 'number' ? 10 : 9_999_999}"`
 }
 
+/** What a sentence is made of. */
+interface Said {
+  /** The vehicle. */
+  state: VehicleState
+  /** Where it is. */
+  position: PositionState
+  /** Where, as said. */
+  place: string
+  /** The time, and the day. */
+  time: string
+  day: string
+  /** Which way it goes (°), and how fast (m/s). */
+  course: number
+  speed: number
+}
+
 /**
- * Where a vehicle is, as a GPS would say it.
+ * The time of day, as a GPS says it.
+ *
+ * @param now the time
+ * @returns the text
+ */
+function timeText(now: Date): string {
+  const iso = now.toISOString()
+
+  return `${iso.slice(11, 19).replaceAll(':', '')}.${iso.slice(20, 22)}`
+}
+
+/**
+ * Where something is, as a GPS says it.
+ *
+ * @param at the place
+ * @returns the text
+ */
+function placeText(at: Place): string {
+  return `${angleText(at.lat, 2, 'NS')},${angleText(at.lon, 3, 'EW')}`
+}
+
+/** Each sentence. */
+const SENTENCES: Readonly<Record<NmeaSentence, (said: Said) => string>> = {
+  GGA: ({ state, position, place, time }) => {
+    const { satellites, hdop, geoid } = gpsOf(state)
+
+    return `GPGGA,${time},${place},1,${satellites},${hdop.toFixed(1)},${position.altMsl.toFixed(2)},M,${geoid.toFixed(1)},M,,`
+  },
+  RMC: ({ place, time, day, course, speed }) => (
+    `GPRMC,${time},A,${place},${(speed * KNOTS).toFixed(2)},${course.toFixed(1)},${day},,`),
+  GLL: ({ place, time }) => `GPGLL,${place},${time},A,A`,
+  HDG: ({ state }) => (state.attitude === null ? '' : `GPHDG,${state.attitude.yaw.toFixed(1)},0,E,0,E`),
+  VTG: ({ course, speed }) => (
+    `GPVTG,${course.toFixed(1)},T,,M,${(speed * KNOTS).toFixed(2)},N,${(speed * 3.6).toFixed(2)},K`),
+  // (Mission Planner's own: home, and the attitude)
+  HOM: ({ state, time }) => (state.home === null ? '' : `GPHOM,${time},${placeText(state.home)},${state.home.alt.toFixed(2)},M,`),
+  RPY: ({ state: { attitude } }) => (
+    attitude === null ? '' : `GPRPY,${[attitude.roll, attitude.pitch, attitude.yaw].map(angle => angle.toFixed(5)).join(',')},`),
+}
+
+/** The sentences that are said when no others are chosen. */
+export const NMEA: NmeaSetup = { sentences: ['GGA', 'RMC'], hz: 5 }
+
+/**
+ * Where a vehicle is, as a GPS says it.
  *
  * @param state the vehicle
  * @param now the time
- * @returns the sentences, or none while it is not known
+ * @param setup what is said
+ * @param setup.sentences the sentences
+ * @returns the sentences ('' when it isn't known)
  */
-export function nmeaOf(state: VehicleState, now: Date): string {
+export function nmeaOf(state: VehicleState, now: Date, { sentences } = NMEA): string {
   const { position } = state
   if (position === null) {
     return ''
   }
   const iso = now.toISOString()
-  const time = `${iso.slice(11, 19).replaceAll(':', '')}.${iso.slice(20, 22)}`
-  const day = `${iso.slice(8, 10)}${iso.slice(5, 7)}${iso.slice(2, 4)}`
-  const place = `${angleText(position.lat, 2, 'NS')},${angleText(position.lon, 3, 'EW')}`
-  const speed = Math.hypot(position.vn, position.ve) * KNOTS
-  const course = (Math.atan2(position.ve, position.vn) * 180 / Math.PI + 360) % 360
-  const fixed = gpsOf(state)
-  const quality = `1,${fixed.satellites},${fixed.hdop.toFixed(1)}`
+  const said: Said = {
+    state, position, place: placeText(position), time: timeText(now),
+    day: `${iso.slice(8, 10)}${iso.slice(5, 7)}${iso.slice(2, 4)}`,
+    speed: Math.hypot(position.vn, position.ve), course: (Math.atan2(position.ve, position.vn) * 180 / Math.PI + 360) % 360,
+  }
 
-  return sentence(`GPGGA,${time},${place},${quality},${position.altMsl.toFixed(2)},M,${fixed.geoid.toFixed(1)},M,,`)
-    + sentence(`GPRMC,${time},A,${place},${speed.toFixed(2)},${course.toFixed(1)},${day},,`)
+  return sentences.map(name => SENTENCES[name](said)).filter(body => body !== '').map(sentence).join('')
+}
+
+/**
+ * What is said as a GPS, made sound.
+ *
+ * @param setup what is asked for
+ * @returns the same, with nothing that can't be
+ */
+export function nmeaSetup(setup: NmeaSetup): NmeaSetup {
+  return {
+    sentences: NMEA_SENTENCES.filter(name => setup.sentences.includes(name)),
+    hz: Math.min(20, Math.max(0.1, setup.hz || NMEA.hz)),
+  }
 }
 
 /** How a vehicle is said when nothing else is asked for. */

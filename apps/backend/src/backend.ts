@@ -12,6 +12,7 @@ import { setTimeout } from 'node:timers/promises'
 import { act } from './actions'
 import { type CalibrationOptions, Calibrations } from './calibration'
 import { findVehicle } from './find'
+import { firmwareWithDefaults } from './firmwareDefaults'
 import { Firmware, type FirmwareParts } from './firmware'
 import type { FirmwareWaits } from './firmwareBoard'
 import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
@@ -61,6 +62,7 @@ import { Recordings } from './recordings'
 import { Replay } from './replay'
 import { Rtk } from './rtk'
 import { OsdSlots } from './osdSlots'
+import { readRegisters } from './registers'
 import { Tracker } from './tracker'
 import { Sik } from './sik'
 import type { SikWaits } from './sikTalk'
@@ -177,6 +179,7 @@ function firmwareHandlers(
     'firmware.catalog': () => firmware.catalog(),
     'firmware.releases': ({ platform, vehicle }) => firmware.releases(platform, vehicle),
     'firmware.flash': ({ firmware: choice, port }) => firmware.flash(choice, port),
+    'firmware.defaults': ({ file, params }) => firmwareWithDefaults(file, params),
     'firmware.cancel': () => firmware.cancel(),
     'firmware.state': () => firmware.state(),
   }
@@ -206,7 +209,7 @@ type Tool
   = 'traffic' | 'sitl' | 'inspect' | 'output' | 'signing'
     | 'follow' | 'around' | 'passthrough' | 'base' | 'ble' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
-    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd'
+    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd' | 'device'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** The tools' requests. */
@@ -252,7 +255,7 @@ function vehicleToolHandlers(
   link: VehicleLink,
   ports: ToolPorts,
   events: { server: Server<Requests, Events> | null },
-): Pick<VehicleHandlers, `${'tracker' | 'esp' | 'osd'}.${string}` & keyof VehicleHandlers> {
+): Pick<VehicleHandlers, `${'tracker' | 'esp' | 'osd' | 'device'}.${string}` & keyof VehicleHandlers> {
   const tracker = new Tracker(ports, () => link.vehicle(), state => events.server?.emit('tracker.state', state))
   const esp = new Esp(link)
   const slots = new OsdSlots(link)
@@ -261,6 +264,7 @@ function vehicleToolHandlers(
     'tracker.start': setup => tracker.start(setup),
     'tracker.stop': () => tracker.stop(),
     'tracker.trim': to => tracker.trim(to),
+    'device.read': read => readRegisters(link, read),
     'osd.slots': ({ screen }) => slots.read(screen),
     'osd.slot': slot => slots.set(slot),
     'esp.load': () => esp.load(),

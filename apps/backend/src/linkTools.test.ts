@@ -1,12 +1,12 @@
 // The tools of the link: its messages, what is sent on, signing, and following a GPS.
-import type { FollowState, HeardMessage, Output, VehicleState } from '@flight-deck/contract'
+import { type FollowState, type HeardMessage, NMEA_SENTENCES, type Output, type VehicleState } from '@flight-deck/contract'
 import { Attitude, Heartbeat, MavLinkConnection, MemoryStream } from '@flight-deck/mavlink'
 import { afterEach, expect, it, vi } from 'vitest'
 import { unknownState } from './firmware.testdata'
 import { Follow } from './follow'
 import { Inspector } from './inspector'
 import { useSigning } from './linkSigning'
-import { COT, cotOf, cotSetup, nmeaOf, placeOfLine, sentence } from './nmea'
+import { COT, cotOf, cotSetup, nmeaOf, nmeaSetup, placeOfLine, sentence } from './nmea'
 import { Outputs } from './outputs'
 
 const AT: VehicleState = {
@@ -89,6 +89,11 @@ it('says where the vehicle is as a GPS and for ATAK', () => {
   const named = cotSetup({ callsign: ' A&B ', type: '"', seconds: 0 })
   expect(named).toEqual({ callsign: 'A&B', type: COT.type, seconds: 1 })
   expect(cotOf(AT, 3, NOW, { ...named, type: 'a-f-A-C-F' })).toMatch(/type="a-f-A-C-F".*callsign="A&amp;B"/u)
+  const more = nmeaOf({ ...AT, attitude: { roll: 1, pitch: -2, yaw: 30 } as never }, NOW, {
+    sentences: NMEA_SENTENCES, hz: 1,
+  }).split('\r\n').map(line => line.slice(1, 6))
+  expect(more).toEqual(['GPGGA', 'GPRMC', 'GPGLL', 'GPHDG', 'GPVTG', 'GPRPY', ''])
+  expect(nmeaSetup({ sentences: ['VTG', 'X' as never], hz: 0 })).toEqual({ sentences: ['VTG'], hz: 5 })
   expect([nmeaOf(unknownState(), NOW), cotOf(unknownState(), 1, NOW)]).toEqual(['', ''])
 })
 
@@ -107,11 +112,11 @@ it('follows a GPS only while it is armed and in GUIDED', async () => {
   const states: FollowState[] = []
   const go = vi.fn(() => Promise.resolve())
   const follow = new Follow({
-    ports: { open: () => Promise.resolve({ ok: true, stream: near, release: () => near.close() }) }, every: 10,
+    ports: { open: () => Promise.resolve({ ok: true, stream: near, release: () => near.close() }) },
     vehicle: () => ({ ...AT, heartbeat }), go, tell: state => states.push(state),
   })
   ends.push(() => follow.stop())
-  await follow.start({ path: 'a', baud: 9600, alt: 15 })
+  await follow.start({ path: 'a', baud: 9600, alt: 15, hz: 100 })
   await far.write(new TextEncoder().encode(nmeaOf(AT, NOW)))
   await vi.waitFor(() => expect(states.at(-1)).toMatchObject({ on: true, waiting: 'follow.waiting.guided' }))
   expect(go).not.toHaveBeenCalled()

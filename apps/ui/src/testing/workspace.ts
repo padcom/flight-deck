@@ -76,6 +76,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
     'firmware.catalog': () => ({ ok: true, boards: [], likely: [], sure: null }),
     'firmware.releases': () => [],
     'firmware.flash': ok('firmware.flash'),
+    'firmware.defaults': () => ({ ok: true, data: new Uint8Array(0) }),
     'firmware.cancel': ok('firmware.cancel'),
     'firmware.state': () => ({ phase: 'idle', progress: 0, erased: false }),
     'cal.compassmot.start': ok('cal.compassmot.start'),
@@ -92,7 +93,7 @@ type Tool
   = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'around' | 'passthrough' | 'base' | 'ble'
     | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
-    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd'
+    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd' | 'device'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** Their requests. */
@@ -109,6 +110,7 @@ const DONE_REQUESTS = [
   'tracker.stop',
   'tracker.trim',
   'osd.slot',
+  'device.read',
   'sik.update',
   'esp.save',
   'esp.reset',
@@ -216,6 +218,7 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'ftp.sum': () => ({ ok: true, sum: 0x1a2b }),
     'ftp.read': () => ({ ok: true, data: new Uint8Array(0) }),
     'can.params': () => ({ ok: true, params: [] }),
+    'device.read': () => ({ ok: true, data: [1] }),
     'osd.slots': () => ({ ok: true, slots: [] }),
     'sik.load': () => ({ ok: false, reasonKey: 'sik.reason.noRadio' }),
   }

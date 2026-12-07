@@ -2,7 +2,7 @@
 // (or a file of the user's), and where the writing is, which the backend does (firmware.*).
 import { injectable } from '../injectable'
 import type {
-  ControlOutcome, FirmwareCatalog, FirmwareRelease, FirmwareState, FirmwareVehicle,
+  ControlOutcome, FirmwareCatalog, FirmwareRelease, FirmwareState, FirmwareVehicle, FtpData,
 } from '@flight-deck/contract'
 import { DfuError, type DfuPhase, writeDfu } from '@flight-deck/dfu'
 import { promiseTimeout } from '@vueuse/core'
@@ -58,6 +58,8 @@ export interface FirmwareStore {
   flash(port: string | null): Promise<ControlOutcome>
   /** Writes a file (.hex or .bin) to the chip that is plugged in in its DFU mode. */
   dfu(name: string, data: Uint8Array): Promise<void>
+  /** The file that is chosen, with parameters put into it. */
+  defaults(params: string): Promise<FtpData>
   /** Stops the writing. */
   cancel(): Promise<ControlOutcome>
   /** Stops following the backend. */
@@ -231,6 +233,7 @@ export function createFirmwareStore(client: BackendClient, usb: Usb = webUsb()):
       return client.request('firmware.flash', { firmware: file === null ? { url } : { file: file.text }, port })
     },
     dfu: (name, data) => dfu(state, usb, { name, data }),
+    defaults: params => client.request('firmware.defaults', { file: refs.chosen.value.file!.text, params }),
     cancel: () => client.request('firmware.cancel'),
     dispose: off,
   }

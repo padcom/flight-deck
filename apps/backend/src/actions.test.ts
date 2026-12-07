@@ -21,7 +21,7 @@ function rig(armed = false, result: number = MavResult.ACCEPTED) {
   const sent: number[][] = []
   vehicle.on(({ message: m }) => {
     if (m instanceof CommandLong || m instanceof CommandInt) {
-      sent.push([m.command, m.param1, m.param2, m.param3, m.param5, m.param6, m.param7])
+      sent.push([m.command, m.param1, m.param2, m.param3, m.param5, m.param6, m.param7, ...(m.param4 > 0 ? [m.param4] : [])])
       void vehicle.send(Object.assign(new CommandAck(), { command: m.command, result }))
     }
   })
@@ -51,6 +51,7 @@ it.each<[VehicleAction, number[]]>([
   [{ do: 'trustCalibration', what: 'compass' }, [241, 0, 76, 0, 0, 0, 0]],
   [{ do: 'bootloader' }, [42_650, 0, 0, 0, 290_876, 0, 0]],
   [{ do: 'resetParams' }, [245, 2, 0, 0, 0, 0, 0]],
+  [{ do: 'dfu' }, [246, 42, 24, 71, 0, 0, 0, 99]],
   [{ do: 'prearm' }, [401, 0, 0, 0, 0, 0, 0]],
   [{ do: 'forceArm' }, [400, 1, 2989, 0, 0, 0, 0]],
   [{ do: 'altitude', alt: 80 }, [186, 80, 3, 0, 0, 0, 0]],
