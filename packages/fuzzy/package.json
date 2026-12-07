@@ -1,0 +1,12 @@
+{
+  "name": "@flight-deck/fuzzy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Fuzzy matching: how well letters typed are found, in order, in a name (fencrad in FENCE_RADIUS).",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . && tsc -p tsconfig.test.json" },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

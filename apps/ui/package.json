@@ -20,6 +20,7 @@
     "@flight-deck/ipc": "workspace:*",
     "@flight-deck/mission": "workspace:*",
     "@flight-deck/numbers": "workspace:*",
+    "@flight-deck/fuzzy": "workspace:*",
     "@flight-deck/param-metadata": "workspace:*",
     "@flight-deck/telemetry": "workspace:*",
     "@flight-deck/ui-commands": "workspace:*",

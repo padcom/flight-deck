@@ -19,6 +19,12 @@
       />
       <CommandButton command="vehicle.lookAhead" icon-position="none" />
       <CommandButton command="vehicle.picture" icon-position="none" />
+      <CommandButton command="vehicle.recordStart" icon-position="none" />
+      <CommandButton command="vehicle.recordStop" icon-position="none" />
+      <CommandButton
+        v-for="(mode, i) in MODES" :key="mode" command="vehicle.mountMode" :args="{ mode: String(i) }"
+        :label="t(`cmd.act.mount.${mode}`)" icon-position="none"
+      />
     </div>
   </div>
 </template>
@@ -30,6 +36,8 @@ import { reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const AXES = [{ name: 'pitch', min: -90, max: 45 }, { name: 'yaw', min: -180, max: 180 }] as const
+/** What the mount does, by MAV_MOUNT_MODE. */
+const MODES = ['retract', 'neutral', 'aimed', 'radio', 'place', 'vehicle', 'home']
 const { t } = useI18n()
 const angles = reactive({ pitch: 0, yaw: 0 })
 </script>

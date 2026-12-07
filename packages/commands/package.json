@@ -8,5 +8,6 @@
   "flightDeck": { "environment": "pure" },
   "exports": { ".": "./src/index.ts" },
   "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": { "@flight-deck/fuzzy": "workspace:*" },
   "devDependencies": { "@flight-deck/config": "workspace:*" }
 }

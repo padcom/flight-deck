@@ -58,7 +58,31 @@ const GROUPS = [
       'vehicle.continue'],
   },
   { id: 'flying', commands: ['vehicle.altitude.ask', 'vehicle.speed.ask', 'vehicle.goto.ask', 'vehicle.homeHere'] },
-  { id: 'ground', commands: ['vehicle.calibrateGyro', 'vehicle.calibrateBaro', 'vehicle.reboot', 'vehicle.emergencyStop'] },
+  {
+    id: 'ground',
+    commands: ['vehicle.prearm', 'vehicle.calibrateGyro', 'vehicle.calibrateBaro', 'vehicle.reboot', 'vehicle.emergencyStop'],
+  },
+  {
+    id: 'more',
+    commands: [
+      'vehicle.safetyOn',
+      'vehicle.safetyOff',
+      'vehicle.aux.ask',
+      'vehicle.forceArm',
+      'vehicle.batteryReset',
+      'vehicle.jumpTag.ask',
+      'vehicle.abortLanding',
+      'vehicle.engineStart',
+      'vehicle.engineStop',
+      'vehicle.parachute',
+      'vehicle.terminate',
+      'vehicle.note.ask',
+      'vehicle.clock',
+      'vehicle.highLatencyOn',
+      'vehicle.highLatencyOff',
+      'vehicle.formatCard',
+    ],
+  },
 ]
 const { t } = useI18n()
 const vehicle = useVehicle()

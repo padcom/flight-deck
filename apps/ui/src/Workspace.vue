@@ -26,6 +26,7 @@
 // (kept in this window's storage), the questions the registry asks (a confirmation, an asking command's dialog), the toasts, and
 // the screen. The frames of the frame path (attitude, position, HUD) are taken off their own port for the HUD and the map to
 // draw from.
+import { paramProvider } from './commands/paramPalette'
 import type { AppInfo } from '@flight-deck/contract'
 import type { Port } from '@flight-deck/ipc'
 import { type Binding, type Command, CommandRegistry } from '@flight-deck/commands'
@@ -186,8 +187,9 @@ shortcuts.use(registry.list() as Command<unknown>[])
 // No key runs anything while the new keys of a shortcut are waited for.
 const bindings = (): readonly Binding[] => (shortcuts.capturing.value === null ? shortcuts.bindings.value : [])
 const stopFollowing = followPreferences(context, rates => props.client.request('link.rates', rates))
+const providers = [paramProvider(context)]
 provideCommands<FlightContext>({
-  registry, context: () => context, say, recent, palette, bindings, mac,
+  registry, context: () => context, say, recent, palette, bindings, mac, providers: () => providers,
 })
 
 const warn = warner(({ text }) => context.toasts.push({ id: `warning.${text}`, severity: 'error', text }))

@@ -15,6 +15,7 @@
     "typecheck": "tsc -p . && tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@flight-deck/fuzzy": "workspace:*",
     "@flight-deck/numbers": "workspace:*"
   },
   "devDependencies": {

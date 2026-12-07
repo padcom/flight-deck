@@ -822,6 +822,38 @@ export type VehicleAction
     | { do: 'relay', relay: number, on: boolean }
     /** Calibrates the gyroscopes, or the barometer, on the ground; refused while armed. */
     | { do: 'calibrate', what: 'gyro' | 'baro' }
+    /** Runs the checks before arming (what fails comes as messages). */
+    | { do: 'prearm' }
+    /** Arms whatever the checks say. */
+    | { do: 'forceArm' }
+    /** Holds the outputs safe (the safety switch), or lets them go. */
+    | { do: 'safety', on: boolean }
+    /** Gives up a landing (Plane). */
+    | { do: 'abortLanding' }
+    /** Flies at another altitude above home, wherever it is going (Plane). */
+    | { do: 'altitude', alt: number }
+    /** Releases the parachute, or ends the flight. */
+    | { do: 'parachute' | 'terminate' }
+    /** Starts or stops an engine. */
+    | { do: 'engine', on: boolean }
+    /** Takes every battery to be full. */
+    | { do: 'batteryReset' }
+    /** An auxiliary function, as a switch at 0 (low), 1 or 2 (high) would do it. */
+    | { do: 'aux', function: number, position: number }
+    /** What the mount does (MAV_MOUNT_MODE). */
+    | { do: 'mountMode', mode: number }
+    /** Starts or stops the camera's recording. */
+    | { do: 'record', on: boolean }
+    /** Sets the vehicle's clock to the computer's. */
+    | { do: 'clock' }
+    /** Empties the vehicle's card. */
+    | { do: 'formatCard' }
+    /** Switches a high-latency link. */
+    | { do: 'highLatency', on: boolean }
+    /** Goes on with the mission from a tag. */
+    | { do: 'jumpTag', tag: number }
+    /** Puts words in the vehicle's log. */
+    | { do: 'note', text: string }
     /** Stops the motors whatever the vehicle is doing: one that flies falls. */
     | { do: 'emergencyStop' }
 

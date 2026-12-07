@@ -65,3 +65,9 @@ it('lists parameters only for a query of two characters or more, below every com
 it('skips a recent entry that no longer exists', () => {
   expect(labels([{ id: 'params.select', args: { name: 'GONE' } }], '')[0]).toBe('Connect')
 })
+
+it('finds a label by its letters in their order, after the labels that have the words, the recent first', () => {
+  expect(labels([], 'calcomp')).toEqual(['Calibrate compass'])
+  expect(labels([{ id: 'params.select', args: { name: 'ARMING_CHECK' } }], 'armchk')).toEqual(['ARMING_CHECK'])
+  expect(labels([], 'cnect')).toEqual(['Connect'])
+})

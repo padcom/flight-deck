@@ -309,6 +309,36 @@ function flownSince(state: VehicleState, at: number): number {
 }
 
 /**
+ * The seconds armed between two heartbeats.
+ *
+ * @param state the state at the first
+ * @param at when the second arrived
+ * @returns the seconds
+ */
+function armedSince(state: VehicleState, at: number): number {
+  const { heartbeat } = state
+
+  return heartbeat?.armed === true ? Math.min(at - heartbeat.at, LONGEST_BEAT) / 1000 : 0
+}
+
+/**
+ * What is counted from one heartbeat to the next: the time flown, the time armed and the way gone.
+ *
+ * @param state the state at the first
+ * @param at when the second arrived
+ * @returns the values
+ */
+function countedSince(state: VehicleState, at: number): Values {
+  const before = { timeInAir: 0, timeArmed: 0, wayGone: 0, ...state.values }
+  const flown = flownSince(state, at)
+  const gone = state.hud === null ? 0 : flown * state.hud.groundspeed
+
+  return {
+    timeInAir: before.timeInAir! + flown, timeArmed: before.timeArmed! + armedSince(state, at), wayGone: before.wayGone! + gone,
+  }
+}
+
+/**
  * The values a message gives: the time flown, at a heartbeat, else what values.ts reads.
  *
  * @param state the state before
@@ -317,9 +347,7 @@ function flownSince(state: VehicleState, at: number): number {
  * @returns the values, or undefined when it gives none
  */
 function valuesFrom(state: VehicleState, message: MavLinkData, at: number): Values | undefined {
-  return message.info().id === Heartbeat.MSG_ID
-    ? { timeInAir: (state.values.timeInAir ?? 0) + flownSince(state, at) }
-    : valuesOf(message)
+  return message.info().id === Heartbeat.MSG_ID ? countedSince(state, at) : valuesOf(message)
 }
 
 /**

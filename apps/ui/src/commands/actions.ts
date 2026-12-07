@@ -3,12 +3,12 @@
 import type { VehicleAction } from '@flight-deck/contract'
 import { type Args, type ArgsSchema, type Command, type Confirmation, ENABLED, disabled } from '@flight-deck/commands'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
+import { isPlane, takeGuided } from './guided'
 
 /** The group of the commands. */
 const GROUP = 'cmd.group.vehicle'
 
 /** GUIDED's number for a Copter and for a Plane or Rover. */
-const GUIDED = [4, 15]
 
 /** A place. */
 const PLACE_ARGS: ArgsSchema = {
@@ -21,9 +21,6 @@ const ALTITUDE_ARGS: ArgsSchema = { alt: { type: 'number', labelKey: 'cmd.act.al
 
 const disarmed: Check = ctx => (isArmed(ctx) ? disabled('flight.reason.armed') : ENABLED)
 const armed: Check = ctx => (isArmed(ctx) ? ENABLED : disabled('flight.reason.disarmed'))
-const guided: Check = ctx => (GUIDED.includes(ctx.vehicle.state.value.heartbeat?.mode ?? -1)
-  ? ENABLED
-  : disabled('flight.reason.notGuided'))
 
 /** How old the vehicle's position may be for it to be flown to (ms). */
 const FRESH_MS = 2000
@@ -44,6 +41,8 @@ const placed: Check = ctx => (freshPlace(ctx) === null ? disabled('flight.reason
 
 /** What a command has besides its action. */
 interface Own {
+  /** Whether it is done in GUIDED, which the vehicle is put in first. */
+  guided?: boolean
   /** Its arguments. */
   args?: ArgsSchema
   /** Its preconditions besides a link. */
@@ -78,13 +77,17 @@ function question(id: string, ask: Own['ask']): (ctx: FlightContext) => Confirma
 function acting(
   id: string, action: (args: Args, ctx: FlightContext) => VehicleAction, own: Own = {},
 ): Command<FlightContext> {
-  const { checks = [], ask, ...rest } = own
+  const { checks = [], ask, guided, ...rest } = own
   const danger = ask === undefined ? {} : { dangerous: true, confirmation: question(id, ask) }
 
   return {
     id, labelKey: `cmd.${id}`, groupKey: GROUP, weight: 40, ...rest, ...danger,
     isEnabled: ctx => allOf(ctx, [linked, ...checks]),
-    run: async (ctx, given) => report(ctx, await ctx.vehicle.act(action(given, ctx))),
+    run: async (ctx, given) => {
+      if (guided !== true || await takeGuided(ctx)) {
+        report(ctx, await ctx.vehicle.act(action(given, ctx)))
+      }
+    },
   }
 }
 
@@ -95,6 +98,62 @@ function acting(
  * @returns the number of a name
  */
 const numbers = (args: Args) => (name: string): number => Number(args[name])
+
+/**
+ * The commands few vehicles need.
+ *
+ * @returns the commands
+ */
+function rareCommands(): Command<FlightContext>[] {
+  return [
+    acting('vehicle.abortLanding', () => ({ do: 'abortLanding' }), { checks: [armed] }),
+    acting('vehicle.parachute', () => ({ do: 'parachute' }), { ask: 'hold' }),
+    acting('vehicle.terminate', () => ({ do: 'terminate' }), { ask: 'hold' }),
+    acting('vehicle.engineStart', () => ({ do: 'engine', on: true }), { ask: 'always' }),
+    acting('vehicle.engineStop', () => ({ do: 'engine', on: false }), { ask: 'always' }),
+    acting('vehicle.batteryReset', () => ({ do: 'batteryReset' }), { checks: [disarmed] }),
+    acting('vehicle.recordStart', () => ({ do: 'record', on: true })),
+    acting('vehicle.recordStop', () => ({ do: 'record', on: false })),
+    acting('vehicle.clock', () => ({ do: 'clock' })),
+    acting('vehicle.formatCard', () => ({ do: 'formatCard' }), { checks: [disarmed], ask: 'hold' }),
+    acting('vehicle.highLatencyOn', () => ({ do: 'highLatency', on: true })),
+    acting('vehicle.highLatencyOff', () => ({ do: 'highLatency', on: false })),
+    acting('vehicle.mountMode', args => ({ do: 'mountMode', mode: Number(args.mode) }), {
+      listed: false, args: {
+        mode: {
+          type: 'enum', labelKey: 'cmd.act.mountMode',
+          options: ['retract', 'neutral', 'aimed', 'radio', 'place', 'vehicle', 'home']
+            .map((name, value) => ({ value: String(value), labelKey: `cmd.act.mount.${name}` })),
+        },
+      },
+    }),
+  ]
+}
+
+/**
+ * The commands few vehicles need that ask for something.
+ *
+ * @returns the commands, to be registered as pairs
+ */
+function rarePairs(): Command<FlightContext>[] {
+  const positions = ['low', 'middle', 'high']
+    .map((name, value) => ({ value: String(value), labelKey: `cmd.act.position.${name}` }))
+
+  return [
+    acting('vehicle.aux', args => ({ do: 'aux', function: Number(args.function), position: Number(args.position) }), {
+      ask: 'armed', args: {
+        function: { type: 'number', labelKey: 'cmd.act.function', integer: true, min: 1, max: 65_535 },
+        position: { type: 'enum', labelKey: 'cmd.act.positionArg', options: positions },
+      },
+    }),
+    acting('vehicle.jumpTag', args => ({ do: 'jumpTag', tag: Number(args.tag) }), {
+      ask: 'armed', args: { tag: { type: 'number', labelKey: 'cmd.act.tag', integer: true, min: 1, max: 65_535 } },
+    }),
+    acting('vehicle.note', args => ({ do: 'note', text: String(args.text) }), {
+      args: { text: { type: 'string', labelKey: 'cmd.act.text' } },
+    }),
+  ]
+}
 
 /**
  * The commands that need no numbers asked for.
@@ -113,6 +172,11 @@ function plainCommands(): Command<FlightContext>[] {
     acting('vehicle.calibrateGyro', () => ({ do: 'calibrate', what: 'gyro' }), { checks: [disarmed] }),
     acting('vehicle.calibrateBaro', () => ({ do: 'calibrate', what: 'baro' }), { checks: [disarmed] }),
     acting('vehicle.emergencyStop', () => ({ do: 'emergencyStop' }), { ask: 'hold' }),
+    acting('vehicle.prearm', () => ({ do: 'prearm' }), { checks: [disarmed] }),
+    acting('vehicle.forceArm', () => ({ do: 'forceArm' }), { checks: [disarmed], ask: 'hold' }),
+    acting('vehicle.safetyOn', () => ({ do: 'safety', on: true }), { ask: 'armed' }),
+    acting('vehicle.safetyOff', () => ({ do: 'safety', on: false }), { ask: 'always' }),
+    ...rareCommands(),
     acting('vehicle.servo', args => ({ do: 'servo', channel: Number(args.channel), pulse: Number(args.pulse) }), {
       listed: false, args: {
         channel: { type: 'number', labelKey: 'cmd.act.channel', integer: true, min: 1, max: 32 },
@@ -142,12 +206,14 @@ function askingCommands(): Command<FlightContext>[] {
       const n = numbers(args)
 
       return { do: 'goto', lat: n('lat'), lon: n('lon'), alt: n('alt') }
-    }, { args: { ...PLACE_ARGS, ...ALTITUDE_ARGS }, checks: [armed, guided] }),
-    acting('vehicle.altitude', (args, ctx) => ({ do: 'goto', ...freshPlace(ctx)!, alt: Number(args.alt) }), {
-      args: ALTITUDE_ARGS, checks: [armed, guided, placed],
+    }, { args: { ...PLACE_ARGS, ...ALTITUDE_ARGS }, checks: [armed], guided: true }),
+    acting('vehicle.altitude', (args, ctx) => (isPlane(ctx)
+      ? { do: 'altitude', alt: Number(args.alt) }
+      : { do: 'goto', ...freshPlace(ctx)!, alt: Number(args.alt) }), {
+      args: ALTITUDE_ARGS, checks: [armed, placed], guided: true,
     }),
     acting('vehicle.speed', args => ({ do: 'speed', speed: Number(args.speed) }), {
-      args: { speed: { type: 'number', labelKey: 'cmd.act.speed', min: 0.5, max: 30, unit: 'm/s' } },
+      args: { speed: { type: 'number', labelKey: 'cmd.act.speed', min: 0.5, max: 100, unit: 'm/s' } },
     }),
     acting('vehicle.look', args => {
       const n = numbers(args)
@@ -186,6 +252,7 @@ export const ACTION_DEFAULTS: Readonly<Record<string, Args>> = {
   'vehicle.speed': { speed: 5 },
   'vehicle.look': { height: 0 },
   'vehicle.gimbal': { pitch: -90, yaw: 0 },
+  'vehicle.aux': { position: '2' },
 }
 
 /**
@@ -206,5 +273,5 @@ export function pressedPlace(ctx: FlightContext): Args {
  * @returns the commands, and those to be registered as pairs
  */
 export function actionCommands(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
-  return { commands: plainCommands(), pairs: [...askingCommands(), homeCommand()] }
+  return { commands: plainCommands(), pairs: [...askingCommands(), ...rarePairs(), homeCommand()] }
 }

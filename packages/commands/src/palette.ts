@@ -4,8 +4,9 @@
 // 3. parameters (a provider's entries), only once at least two characters are typed, starred first, then by how well they
 //    match, and never more than `PROVIDED_MAX`.
 // With a query, how well a row matches comes first (the label starts with it, a word starts with it, it contains it, a
-// keyword or the group or the detail matches); within the same quality the order above applies. Unavailable commands stay in
-// their place with the reason.
+// keyword or the group or the detail matches, the label has the letters typed in their order: calcomp,
+// Calibrate compass); within the same quality the order above applies. Unavailable commands stay in their place with the reason.
+import { fuzzyCost } from '@flight-deck/fuzzy'
 import type { Args, Availability, Command, Entry } from './command'
 import { type RecentEntry, entryKey } from './recent'
 import type { CommandRegistry } from './registry'
@@ -92,7 +93,7 @@ function tokensOf(query: string): string[] {
 }
 
 /** How well a row matches: lower is better. */
-const RANK = { starts: 0, word: 1, contains: 2, other: 3 } as const
+const RANK = { starts: 0, word: 1, contains: 2, other: 3, fuzzy: 4 } as const
 
 /**
  * Whether a word of the text starts with the token.
@@ -125,6 +126,40 @@ function rankInLabels(labels: string[], query: string, tokens: string[]): number
 }
 
 /**
+ * How well the labels match a query by its letters in their order.
+ *
+ * @param labels the folded labels
+ * @param query the query
+ * @returns the rank, or null when none does
+ */
+function fuzzyRank(labels: string[], query: string): number | null {
+  const cost = Math.min(...labels.map(label => fuzzyCost(query, label) ?? Infinity))
+
+  return cost === Infinity ? null : RANK.fuzzy + cost
+}
+
+/**
+ * The rows in order: the commands that match, those that do so only by their letters among the provider's entries, each before
+ * the first entry that matches worse.
+ *
+ * @param ranked the commands with their ranks, best first
+ * @param provided the provider's entries, in its order
+ * @param query the query
+ * @returns the rows
+ */
+function merged(ranked: { c: Candidate, rank: number }[], provided: Candidate[], query: string): Candidate[] {
+  const rest = [...ranked]
+  const rows = provided.flatMap(entry => {
+    const rank = fuzzyRank(entry.texts.labels, query) ?? Infinity
+    const worse = rest.findIndex(hit => hit.rank >= RANK.fuzzy && hit.rank > rank)
+
+    return [...rest.splice(0, worse < 0 ? rest.length : worse).map(hit => hit.c), entry]
+  })
+
+  return [...rows, ...rest.map(hit => hit.c)]
+}
+
+/**
  * How well a row matches a query.
  *
  * @param texts what it can be found by
@@ -139,7 +174,7 @@ function rankOf(texts: Candidate['texts'], query: string, tokens: string[]): num
   }
   const everywhere = [...texts.labels, ...texts.others]
 
-  return tokens.every(token => everywhere.some(text => text.includes(token))) ? RANK.other : null
+  return tokens.every(token => everywhere.some(text => text.includes(token))) ? RANK.other : fuzzyRank(texts.labels, query)
 }
 
 /**
@@ -265,12 +300,12 @@ export function paletteRows<C>(source: PaletteSource<C>, query: string): Palette
   }
   const typed = tokens.join(' ')
 
-  // A provider has matched its entries already, in its own order (starred first): they keep it, below every command.
+  // A provider has matched its entries already, in its own order (starred first): they keep it, below every command but
+  // those that match by their letters alone.
   const ranked = fixed
     .map(c => ({ c, rank: rankOf(c.texts, typed, tokens) }))
     .filter((hit): hit is { c: Candidate, rank: number } => hit.rank !== null)
     .toSorted((a, b) => a.rank - b.rank || preferred(a.c, b.c))
-    .map(hit => hit.c)
 
-  return [...ranked, ...provided].map(c => c.row)
+  return merged(ranked, provided, typed).map(c => c.row)
 }

@@ -1,10 +1,12 @@
 // What the vehicle is asked to do besides arming, modes and taking off (Mission Planner's Actions, Payload and Servo tabs). Each
 // command is sent once: one that is lost is told to the user, not sent again behind their back.
 import type { ControlOutcome, VehicleAction } from '@flight-deck/contract'
-import { MavCmd, MavFrame, MavLinkError } from '@flight-deck/mavlink'
+import {
+  ArdupilotmegaMavCmd, MavCmd, MavFrame, type MavLinkData, MavLinkError, MavModeFlag, SetMode, StatusText, SystemTime,
+} from '@flight-deck/mavlink'
 import { CommandCall, type ControlResult, VehicleControl } from '@flight-deck/vehicle'
 import { type VehicleLink, outcomeOf } from './link'
-import { answerOf, outcomeOfResult, refusal } from './outcomes'
+import { DONE, answerOf, outcomeOfResult, refusal } from './outcomes'
 
 /** The actions of a name. */
 type Of<D> = Extract<VehicleAction, { do: D }> extends never ? Named<D> : Extract<VehicleAction, { do: D }>
@@ -31,6 +33,20 @@ const COMMANDS: By<[], [command: number, params: number[]]> = {
   picture: () => [MavCmd.DO_DIGICAM_CONTROL, [0, 0, 0, 0, 1]],
   servo: ({ channel, pulse }) => [MavCmd.DO_SET_SERVO, [channel, pulse]],
   relay: ({ relay, on }) => [MavCmd.DO_SET_RELAY, [relay, Number(on)]],
+  // (the checks are passed over: 2989)
+  forceArm: () => [MavCmd.COMPONENT_ARM_DISARM, [1, 2989]],
+  abortLanding: () => [MavCmd.DO_GO_AROUND, []],
+  altitude: ({ alt }) => [MavCmd.DO_CHANGE_ALTITUDE, [alt, MavFrame.GLOBAL_RELATIVE_ALT]],
+  parachute: () => [MavCmd.DO_PARACHUTE, [2]],
+  terminate: () => [MavCmd.DO_FLIGHTTERMINATION, [1]],
+  engine: ({ on }) => [MavCmd.DO_ENGINE_CONTROL, [Number(on)]],
+  batteryReset: () => [ArdupilotmegaMavCmd.BATTERY_RESET, [0xFFFF, 100]],
+  aux: ({ function: what, position }) => [ArdupilotmegaMavCmd.DO_AUX_FUNCTION, [what, position]],
+  mountMode: ({ mode }) => [MavCmd.DO_MOUNT_CONTROL, [0, 0, 0, 0, 0, 0, mode]],
+  record: ({ on }) => [on ? MavCmd.VIDEO_START_CAPTURE : MavCmd.VIDEO_STOP_CAPTURE, []],
+  formatCard: () => [MavCmd.STORAGE_FORMAT, [1, 1]],
+  highLatency: ({ on }) => [MavCmd.CONTROL_HIGH_LATENCY, [Number(on)]],
+  jumpTag: ({ tag }) => [MavCmd.DO_JUMP_TAG, [tag]],
   calibrate: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'gyro' ? [1] : [0, 0, 1]],
 }
 
@@ -39,8 +55,22 @@ const CONTROLS: By<[VehicleControl], Promise<ControlResult>> = {
   goto: ({ lat, lon, alt }, c) => c.reposition(lat, lon, alt),
   home: ({ lat, lon, alt }, c) => c.setHome(lat, lon, alt),
   speed: ({ speed }, c) => c.setSpeed(speed),
+  prearm: (_, c) => c.runPrearmChecks(),
   emergencyStop: (_, c) => c.emergencyStopRetrying(),
 }
+
+// What is said to the vehicle with a message it does not answer.
+const MESSAGES: By<[number], MavLinkData> = {
+  // ArduPilot's safety switch is a mode: 1 holds the outputs safe
+  safety: ({ on }, targetSystem) => Object.assign(new SetMode(), {
+    targetSystem, baseMode: MavModeFlag.SAFETY_ARMED, customMode: Number(on),
+  }),
+  clock: () => Object.assign(new SystemTime(), { timeUnixUsec: BigInt(Date.now()) * 1000n }),
+  note: ({ text }) => Object.assign(new StatusText(), { severity: 6, text: text.slice(0, 50) }),
+}
+
+/** What is refused while armed. */
+const GROUNDED: ReadonlySet<VehicleAction['do']> = new Set(['calibrate', 'formatCard'])
 
 /**
  * Runs a control, its refusal to send what makes no sense told as one.
@@ -68,7 +98,7 @@ async function controlled(work: () => Promise<ControlResult>): Promise<ControlOu
  * @returns true when it may not
  */
 function refused(link: Rig, action: VehicleAction, system: number | undefined): boolean {
-  return action.do === 'calibrate' && link.vehicle(system).heartbeat?.armed !== false
+  return GROUNDED.has(action.do) && link.vehicle(system).heartbeat?.armed !== false
 }
 
 /**
@@ -90,20 +120,20 @@ function run(call: CommandCall, action: VehicleAction): Promise<number> {
 }
 
 /**
- * Has a vehicle do something.
+ * Does an action.
  *
- * @param link the link
- * @param action what
- * @param system the vehicle (default: the selected one)
+ * @param to the vehicle
+ * @param to.conn the connection to it
+ * @param to.target its address
+ * @param action what to do
  * @returns how it went
  */
-export async function act(link: Rig, action: VehicleAction, system?: number): Promise<ControlOutcome> {
-  const to = link.connection(system)
-  if (to === null) {
-    return refusal('vehicle.notConnected')
-  }
-  if (refused(link, action, system)) {
-    return refusal('action.reason.armed')
+async function perform(to: NonNullable<ReturnType<Rig['connection']>>, action: VehicleAction): Promise<ControlOutcome> {
+  const message = MESSAGES[action.do] as ((a: VehicleAction, system: number) => MavLinkData) | undefined
+  if (message !== undefined) {
+    await to.conn.send(message(action, to.target.system))
+
+    return DONE
   }
   const control = CONTROLS[action.do] as ((a: VehicleAction, c: VehicleControl) => Promise<ControlResult>) | undefined
   const call = new CommandCall(to.conn, to.target, { timeoutMs: 2000, retries: 0 })
@@ -111,4 +141,24 @@ export async function act(link: Rig, action: VehicleAction, system?: number): Pr
   return control === undefined
     ? outcomeOfResult(await answerOf(() => run(call, action)))
     : controlled(() => control(action, new VehicleControl(to.conn, to.target)))
+}
+
+/**
+ * Has a vehicle do something.
+ *
+ * @param link the link
+ * @param action what
+ * @param system the vehicle (default: the selected one)
+ * @returns how it went
+ */
+export function act(link: Rig, action: VehicleAction, system?: number): Promise<ControlOutcome> {
+  const to = link.connection(system)
+  if (to === null) {
+    return Promise.resolve(refusal('vehicle.notConnected'))
+  }
+  if (refused(link, action, system)) {
+    return Promise.resolve(refusal('action.reason.armed'))
+  }
+
+  return perform(to, action)
 }

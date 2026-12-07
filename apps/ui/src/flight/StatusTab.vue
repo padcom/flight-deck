@@ -18,13 +18,13 @@ import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
 import { usePreferences } from '../preferences'
 import { labelled } from '../units'
-import { QUICK_FIELDS, fieldText } from './fields'
+import { fieldText, fieldsOf } from './fields'
 
 const { t } = useI18n()
 const { state } = useVehicle()
 const { units } = usePreferences()
 const query = ref('')
-const named = computed(() => QUICK_FIELDS.map(field => {
+const named = computed(() => fieldsOf(state.value).map(field => {
   const label = t(field.labelKey, { number: field.number })
 
   return { field, ...labelled(label, units.value) }

@@ -24,7 +24,7 @@ import { computed, defineAsyncComponent, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
 import { colourOf } from '../logs/colours'
-import { QUICK_FIELDS, type QuickField } from './fields'
+import { type QuickField, fieldsOf, quickField } from './fields'
 import { useQuick } from './quick'
 import { type Series, withMoment } from './tuning'
 
@@ -39,7 +39,7 @@ const run = useCommandRunner()
 const { state } = useVehicle()
 const { tuning } = useQuick()
 const series = shallowRef<Series>([[]])
-const fields = computed(() => QUICK_FIELDS.filter(({ id }) => tuning.value.includes(id)))
+const fields = computed(() => tuning.value.flatMap(id => quickField(id) ?? []))
 /**
  * What a value is called.
  *
@@ -52,7 +52,8 @@ function nameOf(field: QuickField): string {
 
 const options = computed(() => [
   { value: '', label: t('flight.tuning.add') },
-  ...QUICK_FIELDS.filter(({ id }) => !tuning.value.includes(id)).map(field => ({ value: field.id, label: nameOf(field) })),
+  ...fieldsOf(state.value).filter(({ id }) => !tuning.value.includes(id))
+    .map(field => ({ value: field.id, label: nameOf(field) })),
 ])
 
 /**

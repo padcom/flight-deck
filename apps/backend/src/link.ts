@@ -9,7 +9,7 @@ import type { ControlOutcome, LinkState, LinkTarget, TelemetryRates, VehicleList
 import { STATE_HZ } from '@flight-deck/contract'
 import {
   Attitude, type ByteStream, GlobalPositionInt, Heartbeat, MavAutopilot, MavLinkConnection,
-  MavLinkProtocolV2, MavType, type Received, VfrHud,
+  MavLinkProtocolV2, MavType, Radio, RadioStatus, type Received, VfrHud,
 } from '@flight-deck/mavlink'
 import { FRAME_HZ, type FramePart, FrameWriter } from '@flight-deck/telemetry'
 import {
@@ -75,6 +75,16 @@ interface Running {
   texts: StatusTextReader
   listener: number
   timers: ReturnType<typeof setInterval>[]
+}
+
+/**
+ * Whether a message is a radio's own (it speaks for itself: what it says is of the link to the selected vehicle).
+ *
+ * @param r the message received
+ * @returns true when it is
+ */
+function isRadio(r: Received): boolean {
+  return r.message instanceof RadioStatus || r.message instanceof Radio
 }
 
 /**
@@ -416,9 +426,26 @@ export class VehicleLink {
    * @param r the message received
    */
   private received(r: Received): void {
-    const session = this.sessions.get(r.packet.header.sysid) ?? this.discover(r)
-    if (session !== null && r.message !== null) {
-      this.toFrame(session.system, session.apply(r.message), FRAME_PARTS.get(r.packet.header.msgid))
+    const { header } = r.packet
+    const session = isRadio(r) ? this.session() : this.sessions.get(header.sysid) ?? this.discover(r)
+    if (session !== null) {
+      this.take(session, r)
+    }
+  }
+
+  /**
+   * Takes a message of a vehicle's, or of the radio to it.
+   *
+   * @param session the vehicle's session
+   * @param r the message received
+   */
+  private take(session: VehicleSession, r: Received): void {
+    const { header } = r.packet
+    if (header.sysid === session.system) {
+      session.count(header)
+    }
+    if (r.message !== null) {
+      this.toFrame(session.system, session.apply(r.message), FRAME_PARTS.get(header.msgid))
     }
   }
 

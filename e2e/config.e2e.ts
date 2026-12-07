@@ -66,6 +66,35 @@ test('opens Setup with the Copter\'s pages, finds one by searching, and shows th
   }
 })
 
+// A few letters of a name find a parameter, in the palette and in the list's own search.
+test('finds FENCE_RADIUS by "fencrad" in the palette and in the list, and lists it first once used', async () => {
+  const app = await electron.launch({ args: [DESKTOP] })
+  try {
+    const window = await app.firstWindow()
+    await window.locator('[data-command-button="link.connect-sim"]').click()
+    await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
+    await window.locator('[data-command-button="nav.config"]').click()
+    await window.locator('[data-command-button="params.download"]').click()
+    await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded/u)
+    await window.locator('[data-nav-item="config.full-parameter-list"]').click()
+    const search = window.locator('.param-search input')
+    await search.fill('fencrad')
+    const row = window.locator('tr.selected')
+    await expect(row).toContainText('FENCE_RADIUS')
+    await search.fill('rtl')
+    await window.locator('[data-command-button="app.palette"]').click()
+    await window.keyboard.type('fencrad')
+    await expect(window.locator('.palette-row').first()).toContainText('FENCE_RADIUS')
+    await window.keyboard.press('Enter')
+    await expect(row).toContainText('FENCE_RADIUS')
+    await expect(search).toHaveValue('')
+    await window.locator('[data-command-button="app.palette"]').click()
+    await expect(window.locator('.palette-row').first()).toContainText('FENCE_RADIUS')
+  } finally {
+    await app.close()
+  }
+})
+
 // Flight Modes is a page Mission Planner builds in code: the six modes of the switch, its channel's pulse live from RC_CHANNELS
 // (the simulator's channel 5 at 1000 µs: the first row), and a mode changed, written and read back. Frame Type shows the class
 // and type as MP's pictures.

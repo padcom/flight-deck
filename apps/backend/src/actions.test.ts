@@ -3,7 +3,7 @@ import type { VehicleAction } from '@flight-deck/contract'
 import {
   CommandAck, CommandInt, CommandLong, MavLinkConnection, MavLinkProtocolV2, MavResult, MemoryStream,
 } from '@flight-deck/mavlink'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { act } from './actions'
 import { unknownState } from './firmware.testdata'
 
@@ -42,6 +42,14 @@ it.each<[VehicleAction, number[]]>([
   [{ do: 'servo', channel: 9, pulse: 1100 }, [183, 9, 1100, 0, 0, 0, 0]],
   [{ do: 'relay', relay: 1, on: true }, [181, 1, 1, 0, 0, 0, 0]],
   [{ do: 'calibrate', what: 'baro' }, [241, 0, 0, 1, 0, 0, 0]],
+  [{ do: 'prearm' }, [401, 0, 0, 0, 0, 0, 0]],
+  [{ do: 'forceArm' }, [400, 1, 2989, 0, 0, 0, 0]],
+  [{ do: 'altitude', alt: 80 }, [186, 80, 3, 0, 0, 0, 0]],
+  [{ do: 'parachute' }, [208, 2, 0, 0, 0, 0, 0]],
+  [{ do: 'terminate' }, [185, 1, 0, 0, 0, 0, 0]],
+  [{ do: 'aux', function: 22, position: 2 }, [218, 22, 2, 0, 0, 0, 0]],
+  [{ do: 'mountMode', mode: 0 }, [205, 0, 0, 0, 0, 0, 0]],
+  [{ do: 'record', on: false }, [2501, 0, 0, 0, 0, 0, 0]],
   [{ do: 'emergencyStop' }, [400, 0, 21_196, 0, 0, 0, 0]],
 ])('sends %o', async (action, command) => {
   const { sent, done } = rig()
@@ -62,4 +70,20 @@ it('calibrates no sensor of an armed vehicle, and nothing without one', async ()
   expect(sent).toEqual([])
   expect(await act({ connection: () => null, vehicle: () => unknownState(false) }, { do: 'picture' }))
     .toMatchObject({ reasonKey: 'vehicle.notConnected' })
+})
+
+it('switches the safety, sets the clock and puts words in the log with messages', async () => {
+  const [near, far] = MemoryStream.pair()
+  const [conn, vehicle] = [new MavLinkConnection(near), new MavLinkConnection(far)]
+  const heard: unknown[] = []
+  vehicle.on(({ message }) => heard.push(message))
+  void vehicle.run()
+  const link = { connection: () => ({ conn, target: { system: 1, component: 1 } }), vehicle: () => unknownState(true) }
+  expect(await act(link, { do: 'safety', on: true })).toEqual({ ok: true })
+  await act(link, { do: 'clock' })
+  await act(link, { do: 'note', text: 'here' })
+  expect(await act(link, { do: 'formatCard' })).toMatchObject({ reasonKey: 'action.reason.armed' })
+  await vi.waitFor(() => expect(heard).toMatchObject([
+    { targetSystem: 1, baseMode: 128, customMode: 1 }, { timeBootMs: 0 }, { severity: 6, text: 'here' },
+  ]))
 })

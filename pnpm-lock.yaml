@@ -346,6 +346,9 @@ importers:
       '@flight-deck/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@flight-deck/fuzzy':
+        specifier: workspace:*
+        version: link:../../packages/fuzzy
       '@flight-deck/ipc':
         specifier: workspace:*
         version: link:../../packages/ipc
@@ -406,6 +409,10 @@ importers:
         version: 3.3.14(typescript@5.9.3)
 
   packages/commands:
+    dependencies:
+      '@flight-deck/fuzzy':
+        specifier: workspace:*
+        version: link:../fuzzy
     devDependencies:
       '@flight-deck/config':
         specifier: workspace:*
@@ -482,6 +489,12 @@ importers:
         specifier: workspace:*
         version: link:../config
 
+  packages/fuzzy:
+    devDependencies:
+      '@flight-deck/config':
+        specifier: workspace:*
+        version: link:../config
+
   packages/ipc:
     devDependencies:
       '@flight-deck/config':
@@ -531,6 +544,9 @@ importers:
 
   packages/param-metadata:
     dependencies:
+      '@flight-deck/fuzzy':
+        specifier: workspace:*
+        version: link:../fuzzy
       '@flight-deck/numbers':
         specifier: workspace:*
         version: link:../numbers

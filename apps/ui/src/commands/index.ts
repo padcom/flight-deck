@@ -17,6 +17,7 @@ import { missionCommands, missionPairs } from './mission'
 import { motorCommands } from './motors'
 import { navCommands } from './nav'
 import { paramFileCommands } from './paramFiles'
+import { selectCommand } from './paramPalette'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
 import { preflightCommands } from './preflight'
@@ -44,7 +45,7 @@ export { PARAMS_SCOPE } from './paramList'
  * @returns the commands
  */
 function allParamCommands(): Command<FlightContext>[] {
-  return [...paramCommands(), ...paramListCommands(), ...paramFileCommands()]
+  return [...paramCommands(), ...paramListCommands(), selectCommand(), ...paramFileCommands()]
 }
 
 /**

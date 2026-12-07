@@ -42,7 +42,7 @@ import { Button, Dialog, TextInput } from '@flight-deck/design'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
-import { QUICK_FIELDS, fieldText } from './fields'
+import { fieldText, fieldsOf } from './fields'
 
 defineProps<{
   /** The value the cell shows now. */
@@ -59,7 +59,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { state } = useVehicle()
 const query = ref('')
-const all = QUICK_FIELDS.map(field => ({ field, label: t(field.labelKey, { number: field.number }) }))
+const all = fieldsOf(state.value).map(field => ({ field, label: t(field.labelKey, { number: field.number }) }))
 const words = computed(() => query.value.toLowerCase().split(/\s+/u))
 
 /**

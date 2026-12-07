@@ -1,11 +1,13 @@
 // Searching the parameters by name and by what they do (from the metadata's descriptions, and the everyday words this project
 // ships, everydayWords.ts), from plain values (no DOM). A query is split into words at spaces and underscores, in any order, and
 // every word must be in the parameter's name or description. The results are in ranks: the exact name, a name that starts with
-// the query, a name that has all the words, name and description together, the description alone; then the parameters whose
-// everyday words have the rest of the words; and, when there are few of those, a "close match": every word is found or is a typo
+// the query, a name that has all the words, (when there are few of those) a name with the letters typed in their order, as
+// fencrad is in FENCE_RADIUS, name and description together, the description alone; then the parameters whose everyday
+// words have the rest of the words; and, when there are few of those, a "close match": every word is found or is a typo
 // away (one edit) from a word of the name, the description or the everyday words. The text that is searched is made once for a
 // list of parameters and its metadata (the index), not for each key typed, and does not depend on the values (a telemetry tick or
 // a write does not rebuild it).
+import { fuzzyCost } from '@flight-deck/fuzzy'
 import type { ParamMeta } from './metadata'
 
 /** What is searched of one parameter, in lower case. */
@@ -423,6 +425,31 @@ function strictHits(index: SearchIndex, tokens: string[]): SearchHit[] {
 }
 
 /**
+ * The results with, when few names have the words, the names that have the letters typed in their order: after those names.
+ *
+ * @param index the index
+ * @param tokens the words
+ * @param hits the strict results
+ * @returns the results
+ */
+function withFuzzy(index: SearchIndex, tokens: string[], hits: SearchHit[]): SearchHit[] {
+  const names = hits.filter(hit => hit.reason === 'name')
+  if (names.length >= CLOSE_BELOW) {
+    return hits
+  }
+  const query = tokens.join('')
+  const found = new Set(names.map(hit => hit.id))
+  const fuzzy = index.entries.filter(entry => !found.has(entry.id))
+    .map(({ id }) => ({ id, cost: fuzzyCost(query, id) ?? Infinity }))
+    .filter(({ cost }) => cost < Infinity)
+    .toSorted((a, b) => a.cost - b.cost)
+    .map(({ id }): SearchHit => ({ id, reason: 'name' }))
+  const ids = new Set(fuzzy.map(hit => hit.id))
+
+  return [...names, ...fuzzy, ...hits.filter(hit => hit.reason !== 'name' && !ids.has(hit.id))]
+}
+
+/**
  * The parameters that match a query, best first.
  *
  * @param index the index of the list
@@ -435,7 +462,7 @@ export function search(index: SearchIndex, query: string): SearchHit[] {
   if (tokens.length === 0) {
     return []
   }
-  const hits = strictHits(index, tokens)
+  const hits = withFuzzy(index, tokens, strictHits(index, tokens))
   if (hits.length >= CLOSE_BELOW) {
     return hits
   }

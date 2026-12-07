@@ -15,25 +15,23 @@ HUD:
 - (H) Ready to arm or not, and what fails
 - (H) Battery volts and amps, low and critical colours, the second battery, volts per cell
 - (H) GPS fix state, GPS 2
-- (M) Link quality and time; airspeed, climb rate, distance to the waypoint (H for Plane)
+- (M) Link quality and time on the HUD; airspeed, climb rate, distance to the waypoint (H for Plane)
 - (M) Roll scale; speed, height and heading tapes with their targets; crosstrack and turn rate
 - (M) EKF and vibration lamps; values of the user's choice on the HUD
 - (L) Angle of attack and sideslip; "Russian" HUD; low speed in red
 
 Actions:
-- (H) Fly here: partly, the vehicle must be armed and in GUIDED already
-- (M) Safety switch; force arm; resume mission; abort landing; loiter radius
-- (M) Mount mode, yaw lock, retract, neutral; start and stop recording; gimbal roll
-- (M) Parachute release, terminate flight, engine start and stop, battery reset
-- (M) Auxiliary functions tab (low, middle, high)
+- (M) Resume mission; loiter radius
+- (M) Gimbal yaw lock and roll
+- (M) Auxiliary functions: partly, by number; no list of names
 - (M) Clear the track
-- (M) Change altitude: partly, it stops a moving vehicle. Change speed: partly, ground speed up to 30 m/s. Take off: partly, not QuadPlane
-- (L) Set home altitude, message to the vehicle's log, set the clock, format the card, mass storage, high latency, jump to tag
+- (M) Change altitude: partly, it stops a moving vehicle other than a plane. Change speed: partly, ground speed only. Take off: partly, not
+  QuadPlane
+- (L) Set home altitude, mass storage
 - (L) Servo and relay: names, repeat, limits per output. Confirming a mode change in a failsafe
 
 Values and tabs:
-- (H) Many values of Status, Quick and Tuning: the PID controllers' (live tuning), radio signal, named values, batteries 3 to 9 and cells,
-  ESC 5 to 16, outputs 17 to 32, more rangefinders, IMU 2 and 3, EFI, generator, mAh per km, time since arming, EKF flags, fence
+- (L) mAh per km
 - (M) PreFlight: partly, no checks of the user's own on a value or a parameter
 - (L) Transponder tab; choosing the tabs; Quick in a window of its own; playback keys
 

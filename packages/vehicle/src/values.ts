@@ -6,6 +6,7 @@ import {
   McuStatus, MemInfo, MissionCurrent, NavControllerOutput, PowerStatus, RawImu, Rpm, ScaledPressure, ServoOutputRaw, SysStatus,
   SystemTime, TerrainReport, Vibration, Wind,
 } from '@flight-deck/mavlink'
+import { MORE_READS, healthOf } from './moreValues'
 
 /** Values by name; null for one that is unknown. */
 export type Values = Readonly<Record<string, number | null>>
@@ -51,6 +52,33 @@ function voltsOf(cells: readonly number[]): number | null {
 }
 
 /**
+ * The volts of the lowest cell.
+ *
+ * @param cells the cells' millivolts, as BATTERY_STATUS has them
+ * @returns the volts, or null when the cells are not measured (one number is the whole battery's)
+ */
+function lowestCell(cells: readonly number[]): number | null {
+  const there = cells.filter(mv => mv !== U16 && mv > 0)
+
+  return there.length < 2 ? null : Math.min(...there) / 1000
+}
+
+/**
+ * The values of the third battery and those after it.
+ *
+ * @param m the message
+ * @returns the values, named by its number
+ */
+function laterBattery(m: BatteryStatus): Values {
+  const n = m.id + 1
+
+  return {
+    [`batVoltage${n}`]: voltsOf(m.voltages), [`batCurrent${n}`]: known(m.currentBattery, -1, 0.01),
+    [`batRemaining${n}`]: known(m.batteryRemaining, -1),
+  }
+}
+
+/**
  * A battery: what the first has used, or all there is of the second (the first's volts and amps are SYS_STATUS's).
  *
  * @param m the message
@@ -59,14 +87,14 @@ function voltsOf(cells: readonly number[]): number | null {
 function battery(m: BatteryStatus): Values {
   const first = {
     consumed: known(m.currentConsumed, -1), batteryTemp: known(m.temperature, I16, 0.01),
-    batteryTime: known(m.timeRemaining, 0),
+    batteryTime: known(m.timeRemaining, 0), cellLowest: lowestCell(m.voltages),
   }
   const second = {
     battery2Voltage: voltsOf(m.voltages), battery2Current: known(m.currentBattery, -1, 0.01),
     battery2Remaining: known(m.batteryRemaining, -1), battery2Consumed: known(m.currentConsumed, -1),
   }
 
-  return [first, second][m.id] ?? {}
+  return [first, second][m.id] ?? laterBattery(m)
 }
 
 /**
@@ -78,7 +106,7 @@ function battery(m: BatteryStatus): Values {
 function servos(m: ServoOutputRaw): Values {
   const pulses = Array.from({ length: 16 }, (_, i) => Number(m[`servo${i + 1}Raw` as keyof ServoOutputRaw]))
 
-  return m.port === 0 ? numbered('servo', pulses) : {}
+  return m.port === 0 ? numbered('servo', pulses) : Object.fromEntries(pulses.map((us, i) => [`servo${i + 17}`, us]))
 }
 
 /** How each message gives values. */
@@ -96,12 +124,13 @@ const READS = new Map<number, Read>([
   [PowerStatus.MSG_ID, (m: PowerStatus) => ({ boardVoltage: m.Vcc / 1000, servoVoltage: m.Vservo / 1000 })],
   [BatteryStatus.MSG_ID, battery],
   [Wind.MSG_ID, (m: Wind) => ({ windDirection: ((m.direction % 360) + 360) % 360, windSpeed: m.speed })],
-  [DistanceSensor.MSG_ID, (m: DistanceSensor): Values => (m.orientation === Number(MavSensorOrientation.PITCH_270)
-    ? { rangefinder: m.currentDistance / 100 }
-    : {})],
+  [DistanceSensor.MSG_ID, (m: DistanceSensor): Values => ({
+    [`range${m.id + 1}`]: m.currentDistance / 100,
+    ...m.orientation === Number(MavSensorOrientation.PITCH_270) ? { rangefinder: m.currentDistance / 100 } : {},
+  })],
   [EkfStatusReport.MSG_ID, (m: EkfStatusReport) => ({
     ekfVelocity: m.velocityVariance, ekfHorizontal: m.posHorizVariance, ekfVertical: m.posVertVariance,
-    ekfCompass: m.compassVariance, ekfTerrain: m.terrainAltVariance,
+    ekfCompass: m.compassVariance, ekfTerrain: m.terrainAltVariance, ekfFlags: m.flags,
   })],
   [ServoOutputRaw.MSG_ID, servos],
   [ScaledPressure.MSG_ID, (m: ScaledPressure) => ({ pressure: m.pressAbs, baroTemp: m.temperature / 100 })],
@@ -120,12 +149,13 @@ const READS = new Map<number, Read>([
   [Gps2Raw.MSG_ID, (m: Gps2Raw) => ({
     gps2Fix: m.fixType, gps2Satellites: known(m.satellitesVisible, 255), gps2Hdop: known(m.eph, U16, 0.01),
   })],
-  [SysStatus.MSG_ID, (m: SysStatus) => ({ load: m.load / 10, dropRate: m.dropRateComm / 100 })],
+  [SysStatus.MSG_ID, (m: SysStatus) => ({ ...healthOf(m), load: m.load / 10, dropRate: m.dropRateComm / 100 })],
   [McuStatus.MSG_ID, (m: McuStatus) => ({ mcuTemp: m.MCUTemperature / 100, mcuVoltage: m.MCUVoltage / 1000 })],
   [EscTelemetry1To4.MSG_ID, (m: EscTelemetry1To4) => ({
     ...numbered('escRpm', m.rpm), ...numbered('escTemp', m.temperature), ...numbered('escCurrent', m.current, 0.01),
   })],
   [Rpm.MSG_ID, (m: Rpm) => ({ rpm1: m.rpm1, rpm2: m.rpm2 })],
+  ...MORE_READS,
   [SystemTime.MSG_ID, (m: SystemTime) => ({ bootTime: m.timeBootMs / 1000 })],
 ] as [number, Read][])
 

@@ -53,19 +53,16 @@ it('lists one entry per mode, the common Copter ones first, and sets the mode by
   await expect(registry.invoke('vehicle.mode', { mode: 8 })).resolves.toMatchObject({ reasonKey: 'flight.reason.noMode' })
 })
 
-it('takes off only armed in GUIDED, to an altitude from 1 to 120 m', async () => {
+it('takes off only armed, put in GUIDED first, to an altitude from 1 to 120 m', async () => {
   const ctx = testContext()
   const { registry } = testRegistry(ctx)
   connectTo(ctx, heard(false, 4))
   await expect(registry.invoke('vehicle.takeoff', { altitude: 20 }))
     .resolves.toEqual({ status: 'disabled', reasonKey: 'flight.reason.disarmed' })
   connectTo(ctx, heard(true, 5))
-  await expect(registry.invoke('vehicle.takeoff', { altitude: 20 }))
-    .resolves.toEqual({ status: 'disabled', reasonKey: 'flight.reason.notGuided' })
-  connectTo(ctx, heard(true, 4))
   await expect(registry.invoke('vehicle.takeoff', { altitude: 200 })).resolves.toMatchObject({ status: 'invalid' })
   await registry.invoke('vehicle.takeoff', { altitude: 20 })
-  expect(ctx.calls).toEqual([{ name: 'takeoff', param: 20 }])
+  expect(ctx.calls).toEqual([{ name: 'setMode', param: 4 }, { name: 'takeoff', param: 20 }])
   expect(registry.get('vehicle.takeoff.ask')?.listed).toBe(true)
 })
 

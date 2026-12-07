@@ -4,6 +4,7 @@
 // `vehicle.select` chooses the one the others act on (one palette entry per vehicle heard; the connection bar's selector).
 import { type ArgsSchema, type Availability, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
 import { modeFamilyOf, modeOptions } from '@flight-deck/contract'
+import { takeGuided } from './guided'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
 /** The group of the vehicle's commands. */
@@ -29,9 +30,6 @@ export const COPTER_MODES: readonly FlightMode[] = [
   { number: 6, name: 'RTL', labelKey: 'cmd.mode.rtl' },
   { number: 9, name: 'LAND', labelKey: 'cmd.mode.land' },
 ]
-
-/** GUIDED's number: takeoff needs it. */
-const GUIDED = 4
 
 /** The argument of `vehicle.mode`. */
 export const MODE_ARGS: ArgsSchema = {
@@ -154,8 +152,6 @@ const disarmed: Check = ctx => (isArmed(ctx) ? disabled('flight.reason.armed') :
  * @param ctx the context
  * @returns the availability
  */
-const guided: Check = ctx => (ctx.vehicle.state.value.heartbeat?.mode === GUIDED ? ENABLED : disabled('flight.reason.notGuided'))
-
 /**
  * The preconditions as a command's `isEnabled`.
  *
@@ -211,8 +207,12 @@ export function vehicleCommands(): { commands: Command<FlightContext>[], pairs: 
   const takeoff: Command<FlightContext> = {
     id: 'vehicle.takeoff', labelKey: 'cmd.vehicle.takeoff', buttonLabelKey: 'cmd.vehicle.takeoffButton', groupKey: GROUP,
     weight: 70, args: TAKEOFF_ARGS,
-    isEnabled: when(linked, armed, guided),
-    run: async (ctx, args) => report(ctx, await ctx.vehicle.takeoff(Number(args.altitude))),
+    isEnabled: when(linked, armed),
+    run: async (ctx, args) => {
+      if (await takeGuided(ctx)) {
+        report(ctx, await ctx.vehicle.takeoff(Number(args.altitude)))
+      }
+    },
   }
 
   return { commands: [...armingCommands(), mode, selectCommand()], pairs: [takeoff] }

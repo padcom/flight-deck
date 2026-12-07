@@ -8,6 +8,7 @@ import {
 } from '@flight-deck/mavlink'
 import { type Target, VehicleControl, type VehicleState, applyMessage, emptyState } from '@flight-deck/vehicle'
 import { type ParamsListener, VehicleParams } from './params'
+import { LinkQuality } from './linkQuality'
 import { HeartbeatWatchdog } from './watchdog'
 
 /**
@@ -104,6 +105,8 @@ export class VehicleSession {
   private known: VehicleState = emptyState()
   private changed = false
   private lostAt = 0
+  /** How much of what it sends arrives. */
+  private readonly quality = new LinkQuality()
   /** When its home was asked for (ms). */
   private homeAskedAt = -Infinity
   private readonly watchdog: HeartbeatWatchdog
@@ -185,6 +188,21 @@ export class VehicleSession {
     }
 
     return next
+  }
+
+  /**
+   * Counts a packet of the vehicle's.
+   *
+   * @param header its header
+   * @param header.compid who sent it
+   * @param header.seq its number
+   */
+  count(header: { compid: number, seq: number }): void {
+    const linkQuality = header.compid === this.target().component ? this.quality.add(header.seq) : null
+    if (linkQuality !== null) {
+      this.known = { ...this.known, values: { ...this.known.values, linkQuality } }
+      this.changed = true
+    }
   }
 
   /**

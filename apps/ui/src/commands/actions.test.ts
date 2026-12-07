@@ -17,10 +17,12 @@ function connected(armed: boolean, mode = 5) {
   return { ctx, ...testRegistry(ctx) }
 }
 
-it('flies to a place only armed and in GUIDED', async () => {
+it('flies to a place only armed, put in GUIDED first', async () => {
   const place = { lat: 52, lon: 21, alt: 20 }
   expect(connected(false, 4).registry.availability('vehicle.goto', place)).toMatchObject({ reasonKey: 'flight.reason.disarmed' })
-  expect(connected(true, 5).registry.availability('vehicle.goto', place)).toMatchObject({ reasonKey: 'flight.reason.notGuided' })
+  const loitering = connected(true, 5)
+  await loitering.registry.invoke('vehicle.goto', place)
+  expect(loitering.ctx.calls.map(call => call.name)).toEqual(['setMode', 'act'])
   const { ctx, registry } = connected(true, 4)
   await registry.invoke('vehicle.goto', place)
   expect(ctx.calls).toEqual([{ name: 'act', param: { do: 'goto', ...place } }])
