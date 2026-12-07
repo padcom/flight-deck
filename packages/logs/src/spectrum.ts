@@ -16,6 +16,9 @@ const PIECE = 1024
 /** The shortest. */
 const LEAST = 32
 
+/** How many times the usual time between two values is a pause. */
+const PAUSE = 32
+
 /**
  * The stage of the transform that joins two halves.
  *
@@ -84,6 +87,10 @@ function even(graph: Graph, step: number): Float64Array {
     while (at < time.length - 2 && time[at + 1]! <= t) {
       at += 1
     }
+
+    if (time.length < 2) {
+      return values[0]!
+    }
     const part = (t - time[at]!) / Math.max(1e-9, time[at + 1]! - time[at]!)
 
     return values[at]! + (values[at + 1]! - values[at]!) * Math.min(1, Math.max(0, part))
@@ -107,22 +114,62 @@ function powers(piece: Float64Array): Float64Array {
 }
 
 /**
+ * The parts of a graph with no long pause in them (a batch of samples, and the next).
+ *
+ * @param graph the graph
+ * @param step the time between two values
+ * @returns the parts
+ */
+function runsOf(graph: Graph, step: number): Graph[] {
+  const { time, values } = graph
+  const starts = [0, ...[...time.keys()].filter(i => i > 0 && time[i]! - time[i - 1]! > step * PAUSE)]
+
+  return starts.map((from, i) => ({ time: time.subarray(from, starts[i + 1]), values: values.subarray(from, starts[i + 1]) }))
+}
+
+/**
+ * The pieces of a run, which overlap by half.
+ *
+ * @param values the run's values
+ * @param size the size of a piece
+ * @returns the pieces (none when it is too short)
+ */
+function piecesOf(values: Float64Array, size: number): Float64Array[] {
+  const count = Math.max(0, Math.floor(values.length * 2 / size) - 1)
+
+  return Array.from({ length: count }, (_, i) => values.slice(i * size / 2, (i + 2) * size / 2))
+}
+
+/**
+ * The time between two values of a graph, mostly.
+ *
+ * @param time the times
+ * @returns it, or undefined when there are too few
+ */
+function stepOf(time: Float64Array): number | undefined {
+  const gaps = time.subarray(1).map((t, i) => t - time[i]!).filter(gap => gap > 0).sort()
+
+  return time.length < LEAST ? undefined : gaps[gaps.length >> 1]
+}
+
+/**
  * The spectrum of a graph.
  *
  * @param graph the graph
  * @returns the spectrum, or null when the graph is too short
  */
 export function spectrumOf(graph: Graph): Spectrum | null {
-  const { time } = graph
-  const gaps = time.subarray(1).map((t, i) => t - time[i]!).filter(gap => gap > 0).sort()
-  const step = gaps[gaps.length >> 1]
-  if (step === undefined || time.length < LEAST) {
+  const step = stepOf(graph.time)
+  if (step === undefined) {
     return null
   }
-  const values = even(graph, step)
-  const size = Math.min(PIECE, 2 ** Math.floor(Math.log2(values.length)))
-  const count = Math.floor(values.length * 2 / size) - 1
-  const pieces = Array.from({ length: count }, (_, i) => values.slice(i * size / 2, (i + 2) * size / 2))
+  const runs = runsOf(graph, step).map(run => even(run, step))
+  const longest = runs.reduce((most, run) => Math.max(most, run.length), 0)
+  const size = Math.min(PIECE, 2 ** Math.floor(Math.log2(longest)))
+  if (size < LEAST) {
+    return null
+  }
+  const pieces = runs.flatMap(run => piecesOf(run, size))
   const sum = new Float64Array(size / 2)
   pieces.forEach(piece => powers(piece).forEach((power, k) => {
     sum[k]! += power

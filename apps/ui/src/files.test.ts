@@ -42,3 +42,23 @@ it('reads the file chosen, and gives null when none was', async () => {
   await expect(none).resolves.toBeNull()
   expect(document.querySelector('input')).toBeNull()
 })
+
+it('saves files in a folder, none over another', async () => {
+  const files = new Map([['a.bin', 'old']])
+  const folder = {
+    getFileHandle: (name: string, options?: { create: boolean }) => (files.has(name) || options?.create === true
+      ? Promise.resolve({
+        createWritable: () => Promise.resolve({
+          write: (data: Uint8Array) => Promise.resolve(files.set(name, new TextDecoder().decode(data))),
+          close: () => Promise.resolve(),
+        }),
+      })
+      : Promise.reject(new DOMException('', 'NotFoundError'))),
+  }
+  const at = (picker: () => Promise<unknown>) => browserFiles({ defaultView: { showDirectoryPicker: picker } } as never).folder()
+  const chosen = await at(() => Promise.resolve(folder))
+  await chosen!.save('a.bin', new TextEncoder().encode('new'))
+  await chosen!.save('b.bin', new TextEncoder().encode('b'))
+  expect([...files]).toEqual([['a.bin', 'old'], ['a (2).bin', 'new'], ['b.bin', 'b']])
+  expect(await at(() => Promise.reject(new DOMException('', 'AbortError')))).toBeNull()
+})

@@ -1,5 +1,6 @@
 // Reads a DataFlash log (`.bin`) into tables.
 import { DfDecoder, type DfField, type DfFormat, type DfMessage, isTextKind } from '@flight-deck/vehicle'
+import { Batches } from './batches'
 import { type FieldSpec, type Log, LogBuilder, columnOf } from './table'
 
 /** Lets others run, between one part of a log and the next. */
@@ -73,6 +74,7 @@ function fieldsOf(decoder: DfDecoder, format: DfFormat, shape: Shape): FieldSpec
 class Reader {
   readonly decoder = new DfDecoder()
   readonly builder = new LogBuilder()
+  private readonly batches = new Batches(this.builder)
   private readonly shapes = new Map<DfFormat, Shape>()
   private first: number | null = null
   private time = 0
@@ -81,6 +83,7 @@ class Reader {
   drain(): void {
     for (let message = this.decoder.next(); message !== null; message = this.decoder.next()) {
       this.take(message)
+      this.batches.take(message, this.first ?? 0)
     }
   }
 

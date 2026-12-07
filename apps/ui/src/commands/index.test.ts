@@ -71,6 +71,7 @@ const IDS = [
   'logs.list',
   'logs.open',
   'logs.save',
+  'logs.saveTicked',
   'logs.stop',
   'map.keep',
   'map.measure',

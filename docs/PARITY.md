@@ -104,10 +104,7 @@ Maps:
 
 ## Logs
 
-- (H) Ready-made graphs (Mission Planner has about 300)
-- (H) Modes, errors and messages on the graph; what an error or event means
-- (H) Downloading several logs at once
-- (H for tuning) FFT of batch-sampled IMU data
+- (M) The ready-made graphs that need functions Flight Deck has not (87 ways of drawing one: the expected magnetic field, distance home)
 - (M) Spectrogram; FFT options; compass fit from a log; ArduPilot's own log analysis; more functions in expressions
 - (M) Parameters and waypoints out of a log; log map with several tracks and clicking; field descriptions; library of logs; graph axes
 - (M) Anonymizing a log

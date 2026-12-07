@@ -1,7 +1,8 @@
 // The commands of the logs: open one, graph its fields, save it for other programs, and those on the vehicle.
-import type { ControlOutcome, FtpData } from '@flight-deck/contract'
+import type { ControlOutcome, FtpData, VehicleLog } from '@flight-deck/contract'
 import { type ArgsSchema, type Command } from '@flight-deck/commands'
 import { type Check, type FlightContext, allOf, isArmed, linked } from './context'
+import type { Folder } from '../files'
 import { readyFor } from '../logs/ready'
 import { asked, given, toolCommand } from './tools'
 
@@ -18,6 +19,7 @@ const opened = given(ctx => ctx.tools.logs.log.value !== null, 'logs.reason.none
 const free = given(ctx => !ctx.tools.logs.opening.value, 'logs.reason.opening')
 const plotted = given(ctx => ctx.tools.logs.graphs.value.length > 0, 'logs.reason.noGraph')
 const disarmed = given(ctx => !isArmed(ctx), 'logs.reason.armed')
+const ticked = given(ctx => ctx.tools.logs.ticked.value.length > 0, 'logs.reason.noneTicked')
 const idle = given(ctx => !ctx.tools.logs.busy.value, 'logs.reason.busy')
 
 /** The preconditions of what is done with the logs on the vehicle. */
@@ -177,6 +179,66 @@ function downloading(
 }
 
 /**
+ * The name of a vehicle's log, as a file: when it was made, if it says, and its number.
+ *
+ * @param log the log
+ * @returns the name
+ */
+function fileName(log: VehicleLog): string {
+  const at = log.time === 0 ? '' : `${new Date(log.time * 1000).toISOString().slice(0, 19).replaceAll(':', '-')} `
+
+  return `${at}log-${log.id}.bin`
+}
+
+/**
+ * The logs that are ticked.
+ *
+ * @param ctx the context
+ * @returns them
+ */
+function tickedLogs(ctx: FlightContext): VehicleLog[] {
+  return (ctx.tools.logs.there.value ?? []).filter(log => ctx.tools.logs.ticked.value.includes(log.id))
+}
+
+/**
+ * Downloads the logs that are ticked, one after another, to a folder.
+ *
+ * @param ctx the context
+ * @param folder the folder
+ * @returns how it went
+ */
+async function saveAll(ctx: FlightContext, folder: Folder): Promise<ControlOutcome> {
+  const { ticked: chosen, download } = ctx.tools.logs
+  const wanted = tickedLogs(ctx)
+
+  for (const log of wanted) {
+    // eslint-disable-next-line no-await-in-loop -- the vehicle sends one at a time
+    const result = await download(log)
+    if (!result.ok) {
+      return result
+    }
+    // eslint-disable-next-line no-await-in-loop -- as above
+    await folder.save(fileName(log), result.data)
+    chosen.value = chosen.value.filter(id => id !== log.id)
+  }
+  ctx.toasts.push({ id: 'logs-saved', severity: 'success', text: ctx.say('logs.saved', { count: wanted.length }) })
+
+  return { ok: true }
+}
+
+/**
+ * Asks for a folder, and downloads the logs that are ticked to it.
+ *
+ * @param ctx the context
+ * @returns how it went
+ */
+async function saveTicked(ctx: FlightContext): Promise<ControlOutcome> {
+  const folder = await ctx.files.folder()
+
+  return folder === null ? { ok: true } : saveAll(ctx, folder)
+}
+
+/**
  * The commands of the logs on the vehicle.
  *
  * @returns the commands
@@ -191,6 +253,7 @@ function thereCommands(): Command<FlightContext>[] {
       return ctx.tools.logs.list()
     }),
     { ...toolCommand('logs.save', THERE, downloading(saved)), listed: false, args: ID_ARGS },
+    toolCommand('logs.saveTicked', [...THERE, ticked], saveTicked),
     { ...toolCommand('logs.open', [...THERE, free], opening), listed: false, args: ID_ARGS },
     asked(toolCommand('logs.erase', THERE, ctx => ctx.tools.logs.erase()), true),
     toolCommand('logs.stop', [given(ctx => ctx.tools.logs.busy.value, 'logs.reason.idle')], ctx => ctx.tools.logs.stop()),

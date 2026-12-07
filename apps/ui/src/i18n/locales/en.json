@@ -986,7 +986,9 @@
       "stopButton": "Stop",
       "idArg": "Log",
       "eraseTitle": "Erase all logs on the vehicle?",
-      "eraseBody": "Every log on the vehicle is erased and cannot be had back. Save those you want to keep first."
+      "eraseBody": "Every log on the vehicle is erased and cannot be had back. Save those you want to keep first.",
+      "saveTicked": "Save the ticked logs of the vehicle",
+      "saveTickedButton": "Save those ticked…"
     },
     "replay": {
       "open": "Play a recording (tlog)…",
@@ -2290,9 +2292,10 @@
       "empty": "The expression is empty or too long.",
       "noField": "The expression mentions no field of the log.",
       "short": "There are too few values.",
-      "noReady": "The log has not what this graph shows."
+      "noReady": "The log has not what this graph shows.",
+      "noneTicked": "Tick the logs to save."
     },
-    "spectrumHelp": "How strong each frequency is in the graphs, in the time that is shown: plot accelerations or rates (IMU.AccX, IMU.GyrX) to see where the vehicle shakes.",
+    "spectrumHelp": "How strong each frequency is in the graphs, in the time that is shown: plot accelerations or rates (IMU.AccX, IMU.GyrX) to see where the vehicle shakes. For the whole range of frequencies, have the vehicle take batches of samples (INS_LOG_BAT_MASK) and choose one of the ready-made FFT graphs.",
     "spectrumOf": "{expression}: strongest at {peaks}",
     "hz": "{hz} Hz",
     "event": {
@@ -2457,7 +2460,9 @@
       "events": "Events",
       "messages": "Messages"
     },
-    "marksLabel": "Show on the graph"
+    "marksLabel": "Show on the graph",
+    "all": "All",
+    "saved": "{count} logs saved."
   },
   "replay": {
     "label": "Recording",

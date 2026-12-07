@@ -35,6 +35,8 @@ export interface LogStore {
   shown: ShallowRef<Stretch | null>
   /** The logs on the vehicle, or null until they were listed. */
   there: ShallowRef<readonly VehicleLog[] | null>
+  /** Those of them that are ticked, to be saved together. */
+  ticked: ShallowRef<readonly number[]>
   /** How far a download is, or null. */
   progress: ShallowRef<LogProgress | null>
   /** Whether something is being done with the logs on the vehicle. */
@@ -66,7 +68,7 @@ export interface LogStore {
 }
 
 /** The parts that hold something. */
-type State = Pick<LogStore, 'log' | 'opening' | 'graphs' | 'ready' | 'shown' | 'there' | 'progress' | 'busy'>
+type State = Pick<LogStore, 'log' | 'opening' | 'graphs' | 'ready' | 'shown' | 'there' | 'ticked' | 'progress' | 'busy'>
 
 /** The parts that do something. */
 type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'plotAll' | 'show' | 'rows' | 'spectrum' | 'export'>
@@ -211,6 +213,18 @@ function here(client: ToolClient, state: State): Here {
 }
 
 /**
+ * The state at first.
+ *
+ * @returns the state
+ */
+function emptyState(): State {
+  return {
+    log: shallowRef(null), opening: shallowRef(false), graphs: shallowRef([]), ready: shallowRef(''), shown: shallowRef(null),
+    there: shallowRef(null), ticked: shallowRef([]), progress: shallowRef(null), busy: shallowRef(false),
+  }
+}
+
+/**
  * The logs over a backend client.
  *
  * @param client the client
@@ -218,11 +232,7 @@ function here(client: ToolClient, state: State): Here {
  * @returns the store
  */
 export function createLogStore(client: ToolClient, offs: (() => void)[]): LogStore {
-  const state: State = {
-    log: shallowRef(null), opening: shallowRef(false), graphs: shallowRef([]), ready: shallowRef(''),
-    shown: shallowRef(null), there: shallowRef(null),
-    progress: shallowRef(null), busy: shallowRef(false),
-  }
+  const state = emptyState()
   const busy = during(state.busy)
   const list = async (): Promise<ControlOutcome> => {
     const result = await client.request('logs.list')
@@ -230,6 +240,7 @@ export function createLogStore(client: ToolClient, offs: (() => void)[]): LogSto
       return result
     }
     state.there.value = result.logs
+    state.ticked.value = []
 
     return { ok: true }
   }

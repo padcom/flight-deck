@@ -33,3 +33,24 @@ it('holds the erasing of the logs to confirm, and downloads none while armed', a
   await registry.invoke('logs.erase')
   expect(asked).toMatchObject([{ hold: true }])
 })
+
+it('saves the ticked logs in a folder, one after another, and stops at one that fails', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  connectTo(ctx, heard(false))
+  const { logs } = ctx.tools
+  logs.there.value = [1, 2, 3].map(id => ({ id, size: 1, time: id === 1 ? 1_700_000_000 : 0 }))
+  expect(registry.availability('logs.saveTicked')).toMatchObject({ reasonKey: 'logs.reason.noneTicked' })
+  logs.ticked.value = [1, 3]
+  logs.download = log => Promise.resolve({ ok: true, data: new TextEncoder().encode(`data ${log.id}`) })
+  await registry.invoke('logs.saveTicked')
+  expect(ctx.saved).toEqual([
+    { name: '2023-11-14T22-13-20 log-1.bin', text: 'data 1' }, { name: 'log-3.bin', text: 'data 3' },
+  ])
+  expect(logs.ticked.value).toEqual([])
+  logs.ticked.value = [2, 3]
+  logs.download = () => Promise.resolve({ ok: false, reasonKey: 'logs.reason.stopped' })
+  await registry.invoke('logs.saveTicked')
+  expect(ctx.saved).toHaveLength(2)
+  expect(logs.ticked.value).toEqual([2, 3])
+})

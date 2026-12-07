@@ -75,6 +75,13 @@ function testFiles(
     saveBytes: (name, data) => {
       saved.push({ name, text: new TextDecoder().decode(data) })
     },
+    folder: () => Promise.resolve({
+      save: (name, data) => {
+        saved.push({ name, text: new TextDecoder().decode(data) })
+
+        return Promise.resolve()
+      },
+    }),
     open: () => Promise.resolve(chosen.value),
     openBytes: () => Promise.resolve(bytes.value),
   }

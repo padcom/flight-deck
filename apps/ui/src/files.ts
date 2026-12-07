@@ -4,6 +4,17 @@
 // read with the File API. Nothing here touches Node.
 import { useFileDialog } from '@vueuse/core'
 
+/** A folder the user chose. */
+export interface Folder {
+  /** Saves a file in it: never over another, which keeps its name. */
+  save(name: string, data: Uint8Array): Promise<void>
+}
+
+/** A folder of the File System Access API (which Electron's renderer has, and TypeScript's library does not name in full). */
+interface Picker {
+  showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<FileSystemDirectoryHandle>
+}
+
 /** Saving and opening text files. */
 export interface FileAccess {
   /** Saves a text under a name the user may change. */
@@ -12,6 +23,8 @@ export interface FileAccess {
   saveBytes(name: string, data: Uint8Array): void
   /** Asks for a file (of some extensions, else any); null when the user chose none. */
   openBytes(accept?: string): Promise<{ name: string, data: Uint8Array } | null>
+  /** Asks for a folder to save several files in; null when the user chose none. */
+  folder(): Promise<Folder | null>
   /** Asks for a file and reads its text; null when the user chose none. */
   open(accept: string): Promise<string | null>
 }
@@ -53,6 +66,60 @@ function choose(doc: Document, accept: string): Promise<File | null> {
 }
 
 /**
+ * What comes of something, or null when it fails in one way.
+ *
+ * @param name the failure's name
+ * @param work it
+ * @returns what comes of it
+ */
+async function unless<T>(name: string, work: Promise<T>): Promise<T | null> {
+  try {
+    return await work
+  } catch (error) {
+    if (error instanceof DOMException && error.name === name) {
+      return null
+    }
+    throw error
+  }
+}
+
+/**
+ * A name that no file of a folder has: the name, or with a number.
+ *
+ * @param folder the folder
+ * @param name the name
+ * @param n the number to try (1: none)
+ * @returns the name
+ */
+async function freeName(folder: FileSystemDirectoryHandle, name: string, n = 1): Promise<string> {
+  const tried = n === 1 ? name : name.replace(/(?<extension>\.\w+)?$/u, ` (${n})$<extension>`)
+  const there = await unless('NotFoundError', folder.getFileHandle(tried))
+
+  return there === null ? tried : freeName(folder, name, n + 1)
+}
+
+/**
+ * Asks for a folder.
+ *
+ * @param picker what has the dialog
+ * @returns the folder, or null when none was chosen
+ */
+async function chooseFolder(picker: Picker): Promise<Folder | null> {
+  const folder = await unless('AbortError', picker.showDirectoryPicker!({ mode: 'readwrite' }))
+
+  return folder === null
+    ? null
+    : {
+      save: async (name, data) => {
+        const file = await folder.getFileHandle(await freeName(folder, name), { create: true })
+        const writer = await file.createWritable()
+        await writer.write(Uint8Array.from(data))
+        await writer.close()
+      },
+    }
+}
+
+/**
  * The files of a document: downloads and file inputs.
  *
  * @param doc the document
@@ -62,6 +129,7 @@ export function browserFiles(doc: Document): FileAccess {
   return {
     save: (name, text) => download(doc, name, new Blob([text], { type: 'text/plain' })),
     saveBytes: (name, data) => download(doc, name, new Blob([Uint8Array.from(data)], { type: 'application/octet-stream' })),
+    folder: () => chooseFolder(doc.defaultView as Picker),
     open: async accept => {
       const file = await choose(doc, accept)
 
