@@ -113,6 +113,14 @@ it('catches up with a list that is there already', async () => {
   expect(rig.asked).toEqual(['metadata'])
 })
 
+it('changes a file\'s parameters at once', async () => {
+  const { store } = setup({ kind: 'none' })
+  await flushPromises()
+  store.openFile(LIST)
+  store.draft('FENCE_RADIUS', 200)
+  expect([store.ofFile.value, store.drafted(), store.values.value.get('FENCE_RADIUS')?.value]).toEqual([true, [], 200])
+})
+
 it('writes a draft and reads it back, verified; a draft is begun over the vehicle\'s value', async () => {
   const { rig, store } = setup()
   await store.download()

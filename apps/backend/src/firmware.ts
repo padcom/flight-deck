@@ -264,7 +264,9 @@ export class Firmware {
   private async likely(builds: readonly FirmwareBuild[]): Promise<string[]> {
     const id = await this.vehicleBoard()
     const usb = id === null ? new Set((await this.parts.ports()).map(usbOf)) : new Set<string>()
-    const fits = builds.filter(b => b.boardId === id || b.usb.some(u => usb.has(u)))
+    // Devices of a CAN bus have the USB id of every other board.
+    const own = (b: FirmwareBuild): boolean => b.vehicle !== 'AP_Periph' && b.usb.some(u => usb.has(u))
+    const fits = builds.filter(b => b.boardId === id || own(b))
 
     return boardsOf(fits).map(b => b.platform)
   }

@@ -1,5 +1,5 @@
 // The vehicle's files, as the UI has them: the directory shown, what is in it, what is chosen, and the transfer that runs.
-import type { ControlOutcome, FtpData, FtpEntryInfo, FtpProgress } from '@flight-deck/contract'
+import type { ControlOutcome, FtpData, FtpEntryInfo, FtpProgress, FtpSum } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
@@ -21,6 +21,12 @@ export interface FtpStore {
   text(path: string): Promise<string | null>
   /** Reads the one chosen. */
   read(): Promise<FtpData>
+  /** Files of this computer's that were dropped here. */
+  dropped: ShallowRef<readonly { name: string, data: Uint8Array }[]>
+  /** The checksum of a file, as it was asked; null for none. */
+  sum: ShallowRef<{ path: string, sum: number } | null>
+  /** Asks the checksum of the one chosen. */
+  ask(): Promise<FtpSum>
   /** Writes a file into the directory. */
   write(name: string, data: Uint8Array): Promise<ControlOutcome>
   /** Removes the one chosen. */
@@ -131,6 +137,34 @@ function whileBusy(busy: ShallowRef<boolean>): <T>(work: () => Promise<T>) => Pr
 }
 
 /**
+ * Asks a file's checksum.
+ *
+ * @param client the client
+ * @param sum where it is kept
+ * @param path the file
+ * @returns it, or why not
+ */
+async function askSum(client: ToolClient, sum: FtpStore['sum'], path: string): Promise<FtpSum> {
+  const result = await client.request('ftp.sum', { path })
+  sum.value = result.ok ? { path, sum: result.sum } : null
+
+  return result
+}
+
+/**
+ * A file's text.
+ *
+ * @param client the client
+ * @param path the file
+ * @returns the text, or null when it can't be had
+ */
+async function textOf(client: ToolClient, path: string): Promise<string | null> {
+  const result = await client.request('ftp.read', { path })
+
+  return result.ok ? new TextDecoder().decode(result.data) : null
+}
+
+/**
  * The files over a backend client.
  *
  * @param client the client
@@ -140,8 +174,7 @@ function whileBusy(busy: ShallowRef<boolean>): <T>(work: () => Promise<T>) => Pr
 export function createFtpStore(client: ToolClient, offs: (() => void)[]): FtpStore {
   const { path, entries, chosen } = { path: shallowRef('/'), entries: shallowRef(null), chosen: shallowRef(null) } as State
   const state: State = { path, entries, chosen, progress: shallowRef(null), busy: shallowRef(false) }
-  const list = lister(client, state)
-  const during = whileBusy(state.busy)
+  const [list, during] = [lister(client, state), whileBusy(state.busy)]
   // Something that changes the directory, which is then shown as it is.
   const changing = (work: () => Promise<ControlOutcome>): Promise<ControlOutcome> => during(async () => {
     const outcome = await work()
@@ -150,18 +183,16 @@ export function createFtpStore(client: ToolClient, offs: (() => void)[]): FtpSto
     return outcome
   })
   const at = (name: string): string => within(path.value, name)
+  const sum: FtpStore['sum'] = shallowRef(null)
   const here = (): string => at(chosen.value!.name)
   offs.push(...follow(client, state))
 
   return {
     ...state,
     open: directory => during(() => list(directory)),
-    text: async file => {
-      const result = await client.request('ftp.read', { path: file })
-
-      return result.ok ? new TextDecoder().decode(result.data) : null
-    },
+    text: file => textOf(client, file),
     read: () => during(() => client.request('ftp.read', { path: here() })),
+    dropped: shallowRef([]), sum, ask: () => during(() => askSum(client, sum, here())),
     write: (name, data) => changing(() => client.request('ftp.write', { path: at(name), data })),
     remove: () => changing(() => client.request('ftp.remove', { path: here(), directory: chosen.value!.directory })),
     mkdir: name => changing(() => client.request('ftp.mkdir', { path: at(name) })),

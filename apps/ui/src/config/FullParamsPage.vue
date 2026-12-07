@@ -15,7 +15,7 @@
           :params="entries"
           :vehicle="vehicleInfo"
           :defaults-available="defaults !== null"
-          :disabled="!connected"
+          :disabled="!connected && vehicle.link.value.kind !== 'disconnected'"
           @save="file => run('params.save', { format: file.format })"
           @load="run('params.load')"
           @compare="run('params.compare')"
@@ -23,6 +23,7 @@
         />
         <CommandButton command="vehicle.resetParams" icon-position="none" />
       </div>
+      <p v-if="params.ofFile.value" class="of-file" role="status">{{ t('params.ofFile') }}</p>
       <!-- A file under review, or a comparison, above the list (the list stays, to look a parameter up). -->
       <SnapshotImport
         v-if="review?.kind === 'load'"
@@ -68,7 +69,7 @@
         :metadata="metadata"
         :initial="params.initial.value"
         :rejection="selected === null ? undefined : rejections[selected]"
-        :disabled="!connected"
+        :disabled="!connected && !params.ofFile.value"
         @draft="(name, value) => params.draft(name, value)"
         @keep="name => params.settle(name, 'keep')"
         @take="name => params.settle(name, 'take')"
@@ -172,6 +173,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="postcss" scoped>
+.of-file {
+  margin: var(--space-2);
+}
+
 .full-params {
   flex: 1 1 auto;
   min-height: 0;

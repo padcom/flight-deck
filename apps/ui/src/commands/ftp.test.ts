@@ -40,3 +40,17 @@ it('never writes over a file', async () => {
   await command('ftp.folder').run(ctx, { name: 'new' })
   expect(ctx.calls.map(call => call.name).filter(name => /ftp\.(?:write|mkdir)/u.test(name))).toEqual(['ftp.write', 'ftp.mkdir'])
 })
+
+it('copies what was dropped until one can\'t be, and asks for a checksum', async () => {
+  const ctx = testContext()
+  ctx.outcome.value = { ok: false, reasonKey: 'ftp.reason.FTP_TIMEOUT' }
+  ctx.tools.ftp.entries.value = [FILE]
+  const [data, dropped] = [new Uint8Array(1), ctx.tools.ftp.dropped]
+  dropped.value = ['x', 'y'].map(name => ({ name, data }))
+  await command('ftp.drop').run(ctx, {})
+  expect(ctx.calls.filter(call => call.name === 'ftp.write')).toHaveLength(1)
+  expect(dropped.value).toEqual([])
+  ctx.tools.ftp.chosen.value = FILE
+  await command('ftp.sum').run(ctx, {})
+  expect(ctx.calls.some(call => call.name === 'ftp.sum')).toBe(true)
+})

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 50
+export const CONTRACT_VERSION = 51
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -399,6 +399,9 @@ export interface FtpEntryInfo {
 /** A directory's entries, or why not. */
 export type FtpList = { ok: true, entries: FtpEntryInfo[] } | Extract<ControlOutcome, { ok: false }>
 
+/** A file's checksum (CRC-32, as the vehicle works it out), or why there is none. */
+export type FtpSum = { ok: true, sum: number } | Extract<ControlOutcome, { ok: false }>
+
 /** What a file holds, or why not. */
 export type FtpData = { ok: true, data: Uint8Array } | Extract<ControlOutcome, { ok: false }>
 
@@ -642,7 +645,7 @@ export type MissionReadOutcome
     | { ok: false, reasonKey: string, reasonParams?: Record<string, string | number> }
 
 /** A kind of vehicle there is firmware for. */
-export type FirmwareVehicle = 'Copter' | 'Heli' | 'Plane' | 'Rover' | 'Sub' | 'AntennaTracker' | 'Blimp'
+export type FirmwareVehicle = 'Copter' | 'Heli' | 'Plane' | 'Rover' | 'Sub' | 'AntennaTracker' | 'Blimp' | 'AP_Periph'
 
 /** A board there is firmware for. */
 export interface FirmwareBoard {
@@ -1521,6 +1524,8 @@ export interface Requests {
   'ftp.list': { params: { path: string }, result: FtpList }
   /** Reads a file of the vehicle's; how far it is comes as `ftp.progress` events. */
   'ftp.read': { params: { path: string }, result: FtpData }
+  /** A file's checksum. */
+  'ftp.sum': { params: { path: string }, result: FtpSum }
   /** Writes one. Refused while armed, as all that follow. */
   'ftp.write': { params: { path: string, data: Uint8Array }, result: ControlOutcome }
   /** Removes a file, or an empty directory. */

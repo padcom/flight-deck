@@ -50,7 +50,7 @@ function summaryOf(text: string): string {
  * @param ctx the context
  */
 async function chooseFile(ctx: FlightContext): Promise<void> {
-  const text = await ctx.files.open('.apj')
+  const text = await ctx.files.open('.apj,.px4')
 
   if (text !== null) {
     await ctx.firmware.choose({ file: { text, summary: summaryOf(text) } })
@@ -63,7 +63,7 @@ async function chooseFile(ctx: FlightContext): Promise<void> {
  * @param ctx the context
  */
 async function writeDfuFile(ctx: FlightContext): Promise<void> {
-  const file = await ctx.files.openBytes('.hex,.bin')
+  const file = await ctx.files.openBytes('.hex,.bin,.dfu')
 
   if (file !== null) {
     await ctx.firmware.dfu(file.name, file.data)

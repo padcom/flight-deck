@@ -210,6 +210,7 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'logs.list': () => ({ ok: true, logs: [] }),
     'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'ftp.list': () => ({ ok: true, entries: [] }),
+    'ftp.sum': () => ({ ok: true, sum: 0x1a2b }),
     'ftp.read': () => ({ ok: true, data: new Uint8Array(0) }),
     'can.params': () => ({ ok: true, params: [] }),
     'osd.slots': () => ({ ok: true, slots: [] }),

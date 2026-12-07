@@ -323,6 +323,7 @@ function fileHandlers(
   return {
     'ftp.list': ({ path }) => files.list(path),
     'ftp.read': ({ path }) => files.read(path),
+    'ftp.sum': ({ path }) => files.sum(path),
     'ftp.write': ({ path, data }) => files.write(path, data),
     'ftp.remove': ({ path, directory }) => files.remove(path, directory),
     'ftp.mkdir': ({ path }) => files.mkdir(path),

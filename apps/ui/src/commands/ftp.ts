@@ -44,20 +44,60 @@ async function download(ctx: FlightContext): Promise<ControlOutcome> {
 }
 
 /**
- * Copies a file of the computer's to the vehicle: never over one that is there.
+ * Copies files to the directory shown, one after the other, until one can't be.
+ *
+ * @param ctx the context
+ * @param files the files
+ * @returns how it went
+ */
+async function put(ctx: FlightContext, files: readonly { name: string, data: Uint8Array }[]): Promise<ControlOutcome> {
+  const [picked, ...rest] = files
+  if (picked === undefined) {
+    return { ok: true }
+  }
+  const outcome: ControlOutcome = taken(ctx, picked.name)
+    ? { ok: false, reasonKey: 'ftp.reason.taken', reasonParams: { name: picked.name } }
+    : await ctx.tools.ftp.write(picked.name, picked.data)
+
+  return outcome.ok ? put(ctx, rest) : outcome
+}
+
+/**
+ * Copies a file that is chosen, to the directory shown.
  *
  * @param ctx the context
  * @returns how it went
  */
 async function upload(ctx: FlightContext): Promise<ControlOutcome> {
   const picked = await ctx.files.openBytes()
-  if (picked === null) {
-    return { ok: true }
-  }
 
-  return taken(ctx, picked.name)
-    ? { ok: false, reasonKey: 'ftp.reason.taken', reasonParams: { name: picked.name } }
-    : ctx.tools.ftp.write(picked.name, picked.data)
+  return put(ctx, picked === null ? [] : [picked])
+}
+
+/**
+ * Copies the files that were dropped, to the directory shown.
+ *
+ * @param ctx the context
+ * @returns how it went
+ */
+function drop(ctx: FlightContext): Promise<ControlOutcome> {
+  const { dropped } = ctx.tools.ftp
+  const files = dropped.value
+  dropped.value = []
+
+  return put(ctx, files)
+}
+
+/**
+ * Asks for a file's checksum, which the page shows.
+ *
+ * @param ctx the context
+ * @returns how it went
+ */
+async function checksum(ctx: FlightContext): Promise<ControlOutcome> {
+  const result = await ctx.tools.ftp.ask()
+
+  return result.ok ? { ok: true } : result
 }
 
 /**
@@ -106,6 +146,8 @@ export function ftpCommands(): { commands: Command<FlightContext>[], pairs: Comm
       toolCommand('ftp.refresh', [linked, idle], ctx => ctx.tools.ftp.open(ctx.tools.ftp.path.value)),
       toolCommand('ftp.download', [linked, idle, file], download),
       toolCommand('ftp.upload', CHANGES, upload),
+      { ...toolCommand('ftp.drop', CHANGES, drop), listed: false },
+      toolCommand('ftp.sum', [linked, idle, file], checksum),
       asked(toolCommand('ftp.remove', [...CHANGES, chosen], ctx => ctx.tools.ftp.remove()), false),
       toolCommand('ftp.stop', [given(ctx => ctx.tools.ftp.busy.value, 'ftp.reason.idle')], ctx => ctx.tools.ftp.stop()),
     ],

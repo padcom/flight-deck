@@ -122,11 +122,12 @@ function testParams(calls: TestContext['calls'], drafts: string[]): ParamStore {
     edits: shallowRef<ReadonlyMap<string, Edit>>(new Map()),
     initial: shallowRef<Initial | null>(null),
     defaults: shallowRef<ReadonlyMap<string, number> | null>(null),
-    has: () => false,
+    ofFile: shallowRef(false),
+    openFile: entries => calls.push({ name: 'openFile', param: entries }),
     facts: () => ({ vehicle: undefined, draft: null, basis: undefined, write: 'idle' }),
     rejection: () => undefined,
     typeOf: () => undefined,
-    meta: () => undefined,
+    meta: () => undefined, has: () => false,
     drafted: () => [...drafts],
     download: () => {
       note('download')()
@@ -138,8 +139,7 @@ function testParams(calls: TestContext['calls'], drafts: string[]): ParamStore {
     settle: note('settle'),
     write: () => Promise.resolve(null),
     writeAll: () => Promise.resolve(note('writeAll')()),
-    ...FRAMES,
-    dispose: () => undefined,
+    ...FRAMES, dispose: () => undefined,
   }
 }
 

@@ -36,6 +36,8 @@ it('lists and reads files', async () => {
   expect(await vehicle.list('/APM')).toMatchObject({ entries: [{ name: 'a.txt', size: 3 }] })
   expect(await vehicle.read('/APM/a.txt')).toEqual({ ok: true, data: Uint8Array.from([1, 2, 3]) })
   expect(await vehicle.read('/no')).toMatchObject({ ok: false })
+  expect(await vehicle.sum('/APM/a.txt')).toEqual({ ok: true, sum: expect.any(Number) as number })
+  expect(await vehicle.sum('/no')).toMatchObject({ ok: false })
   sim.stop()
 })
 

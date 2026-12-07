@@ -1,6 +1,6 @@
 // The vehicle's files (Mission Planner's MAVFtp): listed, read, written, removed and renamed by MAVLink FTP. One thing at a time:
 // the vehicle closes every session of this ground station's when another begins, the parameter download's too.
-import type { ControlOutcome, FtpData, FtpList, FtpProgress, ParamsState } from '@flight-deck/contract'
+import type { ControlOutcome, FtpData, FtpList, FtpProgress, FtpSum, ParamsState } from '@flight-deck/contract'
 import { FtpClient, FtpError, makeDirectory, readFile, removePath, renamePath, writeFile } from '@flight-deck/vehicle'
 import type { CalibrationLink } from './calibration'
 import { DONE, refusal } from './outcomes'
@@ -13,6 +13,12 @@ const MOST = 512 * 1024 * 1024
 
 /** The failures that have words of their own. */
 const KNOWN = ['FTP_TIMEOUT', 'FTP_ABORTED', 'FTP_NOT_FOUND', 'FTP_PROTECTED', 'FTP_EXISTS', 'FTP_DIFFERS', 'FTP_UNKNOWN_COMMAND']
+
+/** How long a checksum may take: less than the UI waits (ms). */
+const SUM_MS = 25_000
+
+/** The system's error for a card that is full, or not there (ENOSPC). */
+const NO_ROOM = 28
 
 /** What it works with. */
 export interface FilesLink extends CalibrationLink {
@@ -31,7 +37,9 @@ function failed(error: unknown): Refused {
     throw error
   }
 
-  return refusal(`ftp.reason.${KNOWN.includes(error.code) ? error.code : 'other'}`, { why: error.message }) as Refused
+  const key = error.errno === NO_ROOM ? 'noRoom' : 'other'
+
+  return refusal(`ftp.reason.${KNOWN.includes(error.code) ? error.code : key}`, { why: error.message }) as Refused
 }
 
 /** The files. */
@@ -143,6 +151,16 @@ export class VehicleFiles {
 
       return { ok: true, data }
     })
+  }
+
+  /**
+   * A file's checksum, as the vehicle works it out.
+   *
+   * @param path the file
+   * @returns it, or why not
+   */
+  sum(path: string): Promise<FtpSum> {
+    return this.during<FtpSum>(async client => ({ ok: true, sum: await client.calcCrc32(path, SUM_MS) }))
   }
 
   /**

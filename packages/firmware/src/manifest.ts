@@ -1,9 +1,9 @@
 // The manifest of ArduPilot's firmware server (https://firmware.ardupilot.org/manifest.json.gz): every build of every version
 // for every board, over a hundred thousand. Of those, the ones that can be written here: .apj files of ArduPilot 4.4 and newer
-// for vehicles.
+// for vehicles, and for devices on their CAN bus (AP_Periph).
 
 /** The kinds of vehicle there is firmware for, as they are offered. */
-export const FIRMWARE_VEHICLES = ['Copter', 'Heli', 'Plane', 'Rover', 'Sub', 'AntennaTracker', 'Blimp'] as const
+export const FIRMWARE_VEHICLES = ['Copter', 'Heli', 'Plane', 'Rover', 'Sub', 'AntennaTracker', 'Blimp', 'AP_Periph'] as const
 
 /** A kind of vehicle there is firmware for. */
 export type FirmwareVehicle = typeof FIRMWARE_VEHICLES[number]

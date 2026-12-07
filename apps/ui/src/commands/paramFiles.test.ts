@@ -66,3 +66,17 @@ it('compares with a file chosen, and with the defaults only once the vehicle gav
   const defaults = ctx.params.defaults.value
   expect(ctx.paramList.review.value).toEqual({ kind: 'compare', other: { kind: 'defaults', defaults } })
 })
+
+it('opens a file without a vehicle, to be changed', async () => {
+  const ctx = testContext()
+  ctx.vehicle.link.value = { kind: 'disconnected' }
+  const { registry } = testRegistry(ctx)
+  ctx.chosenFile.value = 'FENCE_RADIUS,200\n'
+  await registry.invoke('params.load')
+  expect(ctx.calls.at(-1)).toEqual({ name: 'openFile', param: [{ name: 'FENCE_RADIUS', value: 200, type: 9 }] })
+  expect(ctx.page.value).toBe(FULL_LIST_PAGE)
+  ctx.calls.length = 0
+  ctx.chosenFile.value = 'nothing of the kind'
+  await registry.invoke('params.load')
+  expect(ctx.calls).toEqual([])
+})

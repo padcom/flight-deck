@@ -1,11 +1,12 @@
 <template>
-  <section class="ftp-page" :aria-label="title" data-screen="MavFTPUI">
+  <section ref="page" class="ftp-page" :class="{ over: isOverDropZone }" :aria-label="title" data-screen="MavFTPUI">
     <h2 class="title">{{ title }}</h2>
     <p class="note">{{ t('ftp.help') }}</p>
     <div class="row">
       <CommandButton command="ftp.refresh" look="primary" icon-position="none" />
       <CommandButton command="ftp.download" icon-position="none" />
       <CommandButton command="ftp.upload" icon-position="none" />
+      <CommandButton command="ftp.sum" icon-position="none" />
       <CommandButton command="ftp.folder.ask" icon-position="none" />
       <CommandButton command="ftp.rename.ask" icon-position="none" />
       <CommandButton command="ftp.remove" icon-position="none" />
@@ -23,6 +24,9 @@
       />
       <span v-else-if="busy">{{ t('ftp.reason.busy') }}</span>
       <span v-else-if="entries?.length === 0">{{ t('ftp.empty') }}</span>
+      <span v-else-if="sum !== null" data-testid="ftp-sum">
+        {{ t('ftp.sum', { path: sum.path, sum: sum.sum.toString(16).padStart(8, '0') }) }}
+      </span>
     </div>
     <table v-if="entries !== null && entries.length > 0" class="files">
       <thead>
@@ -52,6 +56,8 @@
 import type { FtpEntryInfo } from '@flight-deck/contract'
 import { Button, ProgressBar } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
+import { useDropZone } from '@vueuse/core'
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { parentOf, within } from '../backend/ftp'
 import { useTools } from '../backend/tools'
@@ -65,7 +71,8 @@ const HEADS = ['name', 'size', 'time'] as const
 const ROOTS = ['/', '@SYS', '@ROMFS', '@MISSION'] as const
 const { t } = useI18n()
 const run = useCommandRunner()
-const { path, entries, chosen, busy, progress } = useTools().ftp
+const { path, entries, chosen, busy, progress, dropped, sum } = useTools().ftp
+const page = useTemplateRef('page')
 
 /**
  * Shows a directory.
@@ -83,6 +90,18 @@ function open(directory: string): void {
  */
 function choose(entry: FtpEntryInfo): void {
   void run('ftp.choose', { name: entry.name })
+}
+
+/**
+ * Copies files that were dropped on the page to the vehicle.
+ *
+ * @param files the files
+ */
+async function drop(files: readonly File[]): Promise<void> {
+  dropped.value = await Promise.all(files.map(async file => (
+    { name: file.name, data: new Uint8Array(await file.arrayBuffer()) }
+  )))
+  await run('ftp.drop')
 }
 
 /**
@@ -117,9 +136,15 @@ function sizeWords(bytes: number): string {
 function timeWords(time: number | null): string {
   return time === null || time === 0 ? '' : new Date(time * 1000).toLocaleString('en-GB')
 }
+
+const { isOverDropZone } = useDropZone(page, { onDrop: files => void drop(files ?? []) })
 </script>
 
 <style lang="postcss" scoped>
+.over {
+  outline: 2px dashed var(--color-accent);
+}
+
 .ftp-page {
   display: flex;
   flex-direction: column;

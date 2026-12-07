@@ -991,7 +991,11 @@
       "renameButton": "Rename…",
       "stop": "Stop the file transfer",
       "stopButton": "Stop",
-      "openButton": "Open"
+      "openButton": "Open",
+      "drop": "Copy the dropped files to the vehicle",
+      "dropButton": "Copy",
+      "sum": "Work out a file's checksum on the vehicle",
+      "sumButton": "Checksum"
     },
     "settings": {
       "set": "Change a setting",
@@ -1435,7 +1439,8 @@
       "noParams": "Download the parameters first.",
       "noDefaults": "The vehicle did not give its default values.",
       "noFrame": "That file could not be had from ArduPilot."
-    }
+    },
+    "ofFile": "These are the parameters of a file. Changes are kept here until you save them to a file."
   },
   "setup": {
     "pagesLabel": "{screen} pages",
@@ -2279,7 +2284,8 @@
       "Rover": "Rover or boat",
       "Sub": "Submarine",
       "AntennaTracker": "Antenna tracker",
-      "Blimp": "Blimp"
+      "Blimp": "Blimp",
+      "AP_Periph": "CAN device (AP_Periph)"
     },
     "channel": {
       "official": "{version} (current)",
@@ -2763,7 +2769,7 @@
     "copyTo": "Copy to screen"
   },
   "ftp": {
-    "help": "The files on the vehicle's card, and the ones ArduPilot makes. Double-click a folder to open it.",
+    "help": "The files on the vehicle's card, and the ones ArduPilot makes. Double-click a folder to open it; drop files here to copy them to the vehicle.",
     "up": "Up",
     "name": "Name",
     "size": "Size",
@@ -2787,8 +2793,10 @@
       "FTP_EXISTS": "It is there already.",
       "FTP_DIFFERS": "The file on the vehicle is not what was sent: delete it and try again.",
       "FTP_UNKNOWN_COMMAND": "The vehicle cannot do this.",
-      "other": "The vehicle could not do it ({why})."
-    }
+      "other": "The vehicle could not do it ({why}).",
+      "noRoom": "The vehicle's card is full, or there is none."
+    },
+    "sum": "CRC-32 of {path}: {sum}"
   },
   "userParams": {
     "help": "The parameters you choose, on one page. Search for one to add it.",

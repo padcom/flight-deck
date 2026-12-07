@@ -28,14 +28,12 @@ Map:
 
 ## Setup and Config
 
-- **Parameters:** (L) commit, editing a file without a vehicle
 - **RTK:** u-blox, Septentrio and Unicore bases are there, but were never tried with one
 - **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one
-- **Firmware:** DFU is there, but was never tried with a board; (L) AP_Periph, .dfu and other files
+- **Firmware:** DFU is there, but was never tried with a board
 - **SiK Radio:** the firmware is replaced, but that was never tried with a radio
 - **Antenna Tracker:** (L) finding by signal
 - (L) **Remote ID:** its state on the map. It is there, but was never tried with a transmitter
-- (L) MAVFtp checksums and drag and drop
 
 ## Logs
 

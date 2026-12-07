@@ -4,10 +4,10 @@
 // (files.ts); a loaded file or a comparison opens on the Full Parameter List, where the ticked changes become drafts.
 import { type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import {
-  EXTENSIONS, PARAM_FILE_FORMATS, type ParamFileFormat, formatParamFile, listParams, saveSnapshot,
+  EXTENSIONS, PARAM_FILE_FORMATS, type ParamFileFormat, formatParamFile, listParams, parseParamFile, saveSnapshot,
 } from '@flight-deck/param-metadata'
 import type { ArgChoices } from '@flight-deck/ui-commands'
-import { listEntries } from '../backend/params'
+import { listEntries, typeNumber } from '../backend/params'
 import { FULL_LIST_PAGE, type Review } from '../config/paramList'
 import { vehicleInfoOf } from '../config/vehicleInfo'
 import { type FlightContext, allOf, linked, report } from './context'
@@ -110,6 +110,23 @@ export const FRAME_CHOICES: Readonly<Record<string, (ctx: FlightContext) => Prom
 }
 
 /**
+ * Opens a parameter file without a vehicle, to be changed and saved.
+ *
+ * @param ctx the context
+ * @returns null: nothing to review
+ */
+async function editFile(ctx: FlightContext): Promise<null> {
+  const { entries } = parseParamFile(await ctx.files.open('.param,.parm,.params,.txt') ?? '')
+
+  if (entries.length > 0) {
+    ctx.params.openFile(entries.map(({ id, value, type }) => ({ name: id, value, type: typeNumber(type) })))
+    await ctx.go('config', FULL_LIST_PAGE)
+  }
+
+  return null
+}
+
+/**
  * The command that takes a ready-made frame's parameters, to be reviewed as a file's.
  *
  * @returns the command, to be registered as a pair
@@ -149,8 +166,8 @@ export function paramFileCommands(): Command<FlightContext>[] {
     },
     {
       id: 'params.load', labelKey: 'cmd.params.load', groupKey: GROUP, icon: 'upload', weight: 50,
-      isEnabled: ctx => allOf(ctx, [linked, haveParams]),
-      run: ctx => openFile(ctx, 'load'),
+      isEnabled: ctx => (ctx.vehicle.link.value.kind === 'disconnected' ? ENABLED : allOf(ctx, [linked, haveParams])),
+      run: ctx => (ctx.vehicle.link.value.kind === 'disconnected' ? editFile(ctx) : openFile(ctx, 'load')),
     },
     {
       id: 'params.compare', labelKey: 'cmd.params.compare', groupKey: GROUP, weight: 40,

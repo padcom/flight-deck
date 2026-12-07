@@ -75,6 +75,10 @@ export interface ParamStore {
   download(): Promise<ParamsState>
   /** Reads some of them again. Answers how many the vehicle gave. */
   refresh(names: readonly string[]): Promise<number>
+  /** Whether the list is a file's, without a vehicle: then changes are made at once. */
+  ofFile: ShallowRef<boolean>
+  /** Takes the list of a file, without a vehicle. */
+  openFile(entries: readonly ParamEntry[]): void
   /** Makes (or replaces) the draft of a parameter. */
   draft(name: string, value: number): void
   /** Drops the draft of a parameter (a write said before is forgotten with it). */
@@ -107,6 +111,16 @@ const UNTOUCHED: Edit = { draft: null, basis: undefined, write: 'idle' }
  */
 export function typeName(type: number): string | undefined {
   return Object.keys(MAV_PARAM_TYPES).find(name => MAV_PARAM_TYPES[name] === type)
+}
+
+/**
+ * The number of a type.
+ *
+ * @param name the type's name (INT8 … REAL32); undefined when it isn't known
+ * @returns the number
+ */
+export function typeNumber(name = 'REAL32'): number {
+  return MAV_PARAM_TYPES[name] ?? MAV_PARAM_TYPES.REAL32!
 }
 
 /**
@@ -159,6 +173,7 @@ interface Refs {
   edits: ShallowRef<ReadonlyMap<string, Edit>>
   initial: ShallowRef<Initial | null>
   defaults: ShallowRef<ReadonlyMap<string, number> | null>
+  ofFile: ShallowRef<boolean>
 }
 
 /**
@@ -218,6 +233,7 @@ function forget(refs: Refs): void {
   refs.metadata.value = { kind: 'none' }
   refs.initial.value = null
   refs.defaults.value = null
+  refs.ofFile.value = false
 }
 
 /**
@@ -395,6 +411,35 @@ function follow(client: BackendClient, refs: Refs): (() => void)[] {
 }
 
 /**
+ * Takes the list of a file.
+ *
+ * @param refs the refs
+ * @param entries the parameters
+ */
+function openFile(refs: Refs, entries: readonly ParamEntry[]): void {
+  forget(refs)
+  refs.ofFile.value = true
+  takeValues(refs, entries)
+}
+
+/**
+ * Changes a parameter: a draft, or a file's at once.
+ *
+ * @param refs the refs
+ * @param name the parameter
+ * @param value its new value
+ */
+function changeTo(refs: Refs, name: string, value: number): void {
+  const known = refs.values.value.get(name)
+
+  if (refs.ofFile.value) {
+    takeValues(refs, known === undefined ? [] : [{ ...known, value }])
+  } else {
+    editOf(refs, name, old => drafted(old, value, known?.value))
+  }
+}
+
+/**
  * The questions a field asks of the store.
  *
  * @param refs the refs
@@ -450,13 +495,13 @@ export function createParamStore(client: BackendClient, selected?: Readonly<Ref<
     edits: shallowRef<ReadonlyMap<string, Edit>>(new Map()),
     initial: shallowRef<Initial | null>(null),
     defaults: shallowRef<ReadonlyMap<string, number> | null>(null),
+    ofFile: shallowRef(false),
   }
   const off = [...follow(client, refs), ...selected === undefined ? [] : [followSelection(client, refs, selected)]]
   void catchUp(client, refs)
 
   return {
-    ...refs,
-    ...readers(refs),
+    ...refs, ...readers(refs), openFile: entries => openFile(refs, entries),
     download: async () => {
       takeState(refs, await client.request('params.download'))
       await afterList(client, refs)
@@ -464,7 +509,7 @@ export function createParamStore(client: BackendClient, selected?: Readonly<Ref<
       return refs.state.value
     },
     refresh: names => client.request('params.read', { names }),
-    draft: (name, value) => editOf(refs, name, old => drafted(old, value, refs.values.value.get(name)?.value)),
+    draft: (name, value) => changeTo(refs, name, value),
     discard: name => editOf(refs, name, () => UNTOUCHED),
     settle: (name, choice) => editOf(refs, name, old => settledEdit(old, choice, refs.values.value.get(name)?.value)),
     write: name => writeOne(client, refs, name),

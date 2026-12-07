@@ -1,6 +1,6 @@
 // The chip to which a firmware is written over DFU: an STM32 in the bootloader of its ROM, by WebUSB, which the main process lets
 // the page have for that chip alone.
-import { type DfuChip, type HexBlock, readHex } from '@flight-deck/dfu'
+import { type DfuChip, type HexBlock, readDfu, readHex } from '@flight-deck/dfu'
 
 /** An alternate of a USB interface: the DFU's memories. */
 interface UsbAlternate { alternateSetting: number, interfaceName?: string | undefined }
@@ -64,6 +64,10 @@ const MEMORY = 'Internal Flash'
  * @returns the blocks
  */
 export function dfuBlocks(name: string, data: Uint8Array): HexBlock[] {
+  if (/\.dfu$/iu.test(name)) {
+    return readDfu(data)
+  }
+
   return /\.hex$/iu.test(name) ? readHex(new TextDecoder().decode(data)) : [{ at: FLASH, data }]
 }
 

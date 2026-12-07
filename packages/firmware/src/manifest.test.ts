@@ -36,10 +36,11 @@ it('offers the builds for a board: stable ones first, the newest first, each onc
   expect(offered[0]).toMatchObject({ channel: 'stable', official: true, usb: ['2dae:1016'], boardId: 140 })
 })
 
-it('tells the helicopters from the copters, and leaves out what is no vehicle', () => {
+it('tells the helicopters from the copters, and leaves out what cannot be written', () => {
   const builds = readManifest(MANIFEST)
   expect(releasesOf(builds, 'CubeOrange', 'Heli')).toHaveLength(1)
-  expect(builds).toHaveLength(6)
+  expect(releasesOf(builds, 'CubeOrange', 'AP_Periph')).toHaveLength(1)
+  expect(builds).toHaveLength(7)
 })
 
 it('compares versions by their numbers', () => {
