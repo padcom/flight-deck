@@ -5,6 +5,9 @@
     <template #simulation><SimulationPage v-if="tab === 'simulation'" /></template>
     <template #outputs><OutputsPage v-if="tab === 'outputs'" /></template>
     <template #follow><FollowPage v-if="tab === 'follow'" /></template>
+    <template #base><BasePage v-if="tab === 'base'" /></template>
+    <template #proximity><ProximityPage v-if="tab === 'proximity'" /></template>
+    <template #passthrough><PassthroughPage v-if="tab === 'passthrough'" /></template>
     <template #remoteId><RemoteIdPage v-if="tab === 'remoteId'" /></template>
     <template #signing><SigningPage v-if="tab === 'signing'" /></template>
     <template #warnings><WarningsPage v-if="tab === 'warnings'" /></template>
@@ -16,9 +19,12 @@
 import { Tabs } from '@flight-deck/design'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import BasePage from './BasePage.vue'
 import FollowPage from './FollowPage.vue'
 import InspectorPage from './InspectorPage.vue'
 import OutputsPage from './OutputsPage.vue'
+import PassthroughPage from './PassthroughPage.vue'
+import ProximityPage from './ProximityPage.vue'
 import RemoteIdPage from './RemoteIdPage.vue'
 import SensorsPage from './SensorsPage.vue'
 import SigningPage from './SigningPage.vue'
@@ -27,7 +33,19 @@ import WarningsPage from './WarningsPage.vue'
 
 const { t } = useI18n()
 const tab = ref('inspector')
-const TABS = ['inspector', 'sensors', 'simulation', 'outputs', 'follow', 'remoteId', 'signing', 'warnings']
+const TABS = [
+  'inspector',
+  'sensors',
+  'proximity',
+  'simulation',
+  'outputs',
+  'follow',
+  'base',
+  'passthrough',
+  'remoteId',
+  'signing',
+  'warnings',
+]
 const tabs = TABS.map(id => ({ id, label: t(`tools.tab.${id}`) }))
 </script>
 

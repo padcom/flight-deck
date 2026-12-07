@@ -80,8 +80,7 @@ Maps:
 ## Tools
 
 - (L) **Send on:** starting by itself with the app
-- (M) **Proximity** view, **3D map**, **moving base**
-- (M) **GPS passthrough** (u-center)
+- (M) **3D map**
 - (L) NMEA sentences and rates, MicroDrone, support proxy entry, follow rate, register read, APJ tool, DFU mode, variometer, generator
 
 ## Left out by decision

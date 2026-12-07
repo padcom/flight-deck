@@ -1312,6 +1312,22 @@
       "recordButton": "Record",
       "save": "Stop recording the sensors and save it",
       "saveButton": "Stop and save…"
+    },
+    "passthrough": {
+      "start": "Pass the vehicle's GPS on to a program",
+      "startButton": "Start",
+      "startTitle": "Take the GPS from the vehicle?",
+      "startBody": "The vehicle doesn't have its GPS while a program talks to it. Don't fly until it is stopped and the vehicle has been restarted.",
+      "stop": "Give the vehicle its GPS back",
+      "stopButton": "Stop"
+    },
+    "base": {
+      "start": "Follow where this computer is",
+      "startButton": "Start",
+      "startTitle": "Replace the vehicle's rally points?",
+      "startBody": "The rally points on the vehicle are replaced by where this computer is, again and again as it moves.",
+      "stop": "Stop following where this computer is",
+      "stopButton": "Stop"
     }
   },
   "params": {
@@ -3019,7 +3035,10 @@
       "warnings": "Warnings",
       "simulation": "Simulation",
       "sensors": "Sensors",
-      "remoteId": "Remote ID"
+      "remoteId": "Remote ID",
+      "proximity": "Proximity",
+      "passthrough": "GPS passthrough",
+      "base": "Moving base"
     }
   },
   "inspector": {
@@ -3285,6 +3304,38 @@
       "none": "No newer version was found.",
       "notReady": "No newer version was downloaded.",
       "armed": "The vehicle is armed. Flight Deck ends while it is installed."
+    }
+  },
+  "proximity": {
+    "none": "No sensor of the vehicle's sees anything.",
+    "around": "Around the vehicle",
+    "metres": "{distance} m",
+    "up": "Above: {distance} m",
+    "down": "Below: {distance} m"
+  },
+  "passthrough": {
+    "help": "A program on this computer (u-blox's u-center) talks to the vehicle's GPS over the link: have it connect to 127.0.0.1 and the port below. Meanwhile the vehicle doesn't have its GPS: this works only while it is disarmed. Restart the vehicle afterwards.",
+    "device": "The vehicle's port",
+    "gps": "GPS {number}",
+    "serial": "SERIAL{number}",
+    "baud": "Its speed (0: as it is)",
+    "port": "TCP port on this computer",
+    "going": "Programs can connect to 127.0.0.1:{port}. {from} bytes came from the vehicle, {to} went to it.",
+    "reason": {
+      "running": "It already runs.",
+      "not": "It doesn't run."
+    }
+  },
+  "base": {
+    "help": "Shows on Flight Data's map where this computer is, by a GPS on one of its serial ports. A vehicle that flies from a car or a boat can be sent back to it by its rally point.",
+    "rally": "Keep the vehicle's rally point there (replaces its rally points)",
+    "alt": "Height of the rally point above home (m)",
+    "place": "The base is at {lat}, {lon}",
+    "moved": "The rally point is there.",
+    "here": "The base",
+    "reason": {
+      "running": "It is being followed already.",
+      "not": "It isn't being followed."
     }
   }
 }

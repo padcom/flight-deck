@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 41
+export const CONTRACT_VERSION = 42
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -964,6 +964,56 @@ export interface RemoteIdState {
   emergency: boolean
 }
 
+/** Something a sensor sees around the vehicle. */
+export interface ProximityReading {
+  /** Which way: degrees clockwise from the nose, up or down. */
+  way: number | 'up' | 'down'
+  /** How wide it sees (°). */
+  width: number
+  /** How far it is (m). */
+  distance: number
+  /** Whether it is of a scan all around. */
+  scan: boolean
+}
+
+/** A passthrough to one of the vehicle's serial ports. */
+export interface PassthroughSetup {
+  /** The vehicle's port (SERIAL_CONTROL_DEV). */
+  device: number
+  /** Its speed (0: as it is). */
+  baud: number
+  /** The TCP port of this computer's. */
+  port: number
+}
+
+/** How it goes. */
+export interface PassthroughState {
+  /** Whether it runs. */
+  on: boolean
+  /** How many bytes went to the vehicle. */
+  toVehicle: number
+  /** How many came. */
+  fromVehicle: number
+}
+
+/** A base that moves: this computer's GPS, and the vehicle's rally point. */
+export interface MovingBaseSetup extends ToolPort {
+  /** Whether the vehicle's rally points are replaced by where it is. */
+  rally: boolean
+  /** How high above home the rally point is (m). */
+  alt: number
+}
+
+/** How it goes. */
+export interface MovingBaseState {
+  /** Whether it runs. */
+  on: boolean
+  /** Where the base is, or null when it doesn't know. */
+  place: { lat: number, lon: number } | null
+  /** Whether the rally point was moved the last time; null when it was not tried. */
+  rally: ControlOutcome | null
+}
+
 /** The vehicle that follows this computer's GPS. */
 export interface FollowState {
   /** Whether it is told to. */
@@ -1334,6 +1384,16 @@ export interface Requests {
   'follow.start': { params: ToolPort & { alt: number }, result: ControlOutcome }
   /** Stops it. */
   'follow.stop': { params: undefined, result: ControlOutcome }
+  /** Looks around the vehicle, or no more: what its sensors see comes as `around.readings`. */
+  'around.look': { params: { on: boolean }, result: ControlOutcome }
+  /** Passes one of the vehicle's serial ports on to programs of this computer's. Refused while armed. */
+  'passthrough.start': { params: PassthroughSetup, result: ControlOutcome }
+  /** Gives the vehicle its port back. */
+  'passthrough.stop': { params: undefined, result: ControlOutcome }
+  /** Follows where this computer is, by its GPS. */
+  'base.start': { params: MovingBaseSetup, result: ControlOutcome }
+  /** Follows it no more. */
+  'base.stop': { params: undefined, result: ControlOutcome }
   /** Tells the vehicle's Remote ID transmitter what it is to send: who flies, and where they are. */
   'remoteId.start': { params: RemoteIdSetup, result: ControlOutcome }
   /** Tells it no more. */
@@ -1491,6 +1551,12 @@ export interface Events {
   'output.list': Output[]
   /** The vehicle that follows this computer's GPS. */
   'follow.state': FollowState
+  /** What the vehicle's sensors see around it, while it is looked at. */
+  'around.readings': ProximityReading[]
+  /** How the passthrough goes. */
+  'passthrough.state': PassthroughState
+  /** Where this computer is. */
+  'base.state': MovingBaseState
   /** The vehicle's Remote ID. */
   'remoteId.state': RemoteIdState
   /** Where the recording that is played is; null once none is. */

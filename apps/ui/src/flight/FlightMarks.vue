@@ -15,6 +15,9 @@
     >
       <circle r="9" /><path d="M-14 0h28M0 -14v28" />
     </g>
+    <g v-if="base" class="base" :transform="translated(base)" role="img" :aria-label="t('base.here')" data-testid="base-mark">
+      <path d="M-9 8V-2L0 -10L9 -2V8z" />
+    </g>
     <g v-for="(point, i) in marked" :key="`p${i}`" class="point" :transform="translated(point.at)" :data-point="point.name">
       <path d="M0 0l-7 -14a7.5 7.5 0 1 1 14 0z" /><text y="14" text-anchor="middle">{{ point.name }}</text>
     </g>
@@ -47,7 +50,7 @@ const LENGTH = 300
 const { t } = useI18n()
 const { state } = useVehicle()
 const params = useParams()
-const { shots: taken } = useTools().link
+const { link: { shots: taken }, around } = useTools()
 const points = usePoints()
 
 /**
@@ -74,6 +77,11 @@ const plane = computed(() => state.value.heartbeat !== null && modeFamilyOf(stat
 const turn = computed(() => pointsOf(turnOf(state.value, plane.value)))
 const destination = computed(() => {
   const at = destinationOf(state.value)
+
+  return at === null ? null : props.place(at.lat, at.lon)
+})
+const base = computed(() => {
+  const at = around.base.value.place
 
   return at === null ? null : props.place(at.lat, at.lon)
 })
@@ -120,6 +128,12 @@ const pictures = computed(() => (field.value.every(angle => angle > 0)
   fill: none;
   stroke: #c2255c;
   stroke-width: 2.5;
+}
+
+.base path {
+  fill: #1971c2;
+  stroke: #fff;
+  stroke-width: 2;
 }
 
 .point path {

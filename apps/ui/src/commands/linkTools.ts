@@ -3,6 +3,7 @@ import type { ArgsSchema, Command } from '@flight-deck/commands'
 import { outputTarget } from '../backend/linkTools'
 import { remoteIdSetup } from '../backend/remoteId'
 import { recordingCsv } from '../tools/recording'
+import { aroundCommands } from './around'
 import { type FlightContext, isArmed, linked } from './context'
 import { asked, given, toolCommand } from './tools'
 
@@ -106,6 +107,7 @@ export function linkToolCommands(): { commands: Command<FlightContext>[], pairs:
       ...signingCommands(),
       ...remoteIdCommands(),
       ...sensorCommands(),
+      ...aroundCommands(),
       toolCommand('output.start', [whole], ctx => ctx.tools.link.send()),
       {
         ...toolCommand('output.stop', [], (ctx, args) => ctx.tools.link.stopSending(Number(args.id))), listed: false,

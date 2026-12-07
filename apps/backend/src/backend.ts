@@ -19,6 +19,9 @@ import { type LinkListener, type LinkOptions, type StreamOpener, VehicleLink } f
 import { Logs, anonymized } from './logs'
 import { LogWordsSource } from './logWords'
 import { Missions } from './missions'
+import { MovingBase } from './movingBase'
+import { Passthrough } from './passthrough'
+import { Proximity } from './proximity'
 import { Motors } from './motors'
 import { CompassMot } from './compassMot'
 import { Bluetooth, Terminal } from './terminal'
@@ -194,7 +197,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 /** The tools. */
 type Tool
   = 'traffic' | 'sitl' | 'inspect' | 'output' | 'signing'
-    | 'follow' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
+    | 'follow' | 'around' | 'passthrough' | 'base' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
@@ -525,10 +528,42 @@ function linkToolHandlers(
 }
 
 /**
+ * The handlers of what is around the vehicle, of the passthrough to its ports, and of the moving base.
+ *
+ * @param link the link
+ * @param ports the serial ports of tools
+ * @param missions writes the rally point
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function aroundHandlers(
+  link: VehicleLink, ports: ToolPorts, missions: Missions, events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `${'around' | 'passthrough' | 'base'}.${string}` & keyof VehicleHandlers> {
+  const proximity = new Proximity(link, readings => events.server?.emit('around.readings', readings))
+  const passthrough = new Passthrough({
+    link, listen: port => listenTcp(port, '127.0.0.1'), tell: state => events.server?.emit('passthrough.state', state),
+  })
+  const base = new MovingBase({
+    ports, write: items => missions.write(items, 'rally'), tell: state => events.server?.emit('base.state', state),
+  })
+
+  return {
+    'around.look': ({ on }) => proximity.look(on),
+    'passthrough.start': setup => passthrough.start(setup),
+    'passthrough.stop': () => passthrough.stop(),
+    'base.start': setup => base.start(setup),
+    'base.stop': () => base.stop(),
+  }
+}
+
+/**
  * The handlers of the tools that open a serial port of their own.
  *
  * @param link the link
- * @param firmware the flasher, which holds the ports off
+ * @param others the flasher, which holds the ports off, and the missions
+ * @param others.firmware the flasher
+ * @param others.missions the missions
  * @param parts what the backend is built with
  * @param events where the server will be
  * @param events.server the server, once made
@@ -536,7 +571,7 @@ function linkToolHandlers(
  */
 function toolHandlers(
   link: VehicleLink,
-  firmware: Firmware,
+  { firmware, missions }: { firmware: Firmware, missions: Missions },
   parts: BackendParts,
   events: { server: Server<Requests, Events> | null },
 ): Omit<ToolHandlers, `${'ftp' | 'replay' | 'recordings' | 'map' | 'terrain'}.${string}`> {
@@ -557,6 +592,7 @@ function toolHandlers(
     ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
     ...canHandlers(link, ports, parts, events), ...logHandlers(link, parts, events),
     ...linkToolHandlers(link, ports, parts, events),
+    ...aroundHandlers(link, ports, missions, events),
     'scripting.stop': ({ restart }) => stopScripts(link, restart),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),
@@ -802,7 +838,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     ...vehicleHandlers(link, source, parts.listPorts),
     ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
     ...missionHandlers(missions), ...recorded, ...maps.handlers,
-    ...toolHandlers(link, firmware, parts, events), ...fileHandlers(link, events),
+    ...toolHandlers(link, { firmware, missions }, parts, events), ...fileHandlers(link, events),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 
