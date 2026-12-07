@@ -3,6 +3,7 @@
 import { type Socket, createSocket } from 'node:dgram'
 import { fileURLToPath } from 'node:url'
 import { type Page, _electron as electron, expect, test } from '@playwright/test'
+import { choose, linkIs } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 
@@ -65,9 +66,9 @@ async function udp(port = 0): Promise<Socket> {
  * @param host the host (none: the dialog's own)
  */
 async function connectWith(window: Page, kind: number, port: number, host?: string): Promise<void> {
-  await expect(window.getByTestId('link-state')).toHaveText('Not connected')
+  await linkIs(window, 'Not connected')
   await window.locator('[data-command-button="link.connect.ask"]').click()
-  await window.locator('[data-arg="kind"] select').selectOption(String(kind))
+  await choose(window.locator('[data-arg="kind"]'), kind)
   await window.locator('[data-arg="port"] input').fill(String(port))
 
   if (host !== undefined) {
@@ -80,9 +81,9 @@ test('lists the serial ports from the palette, through the backend\'s native bin
   const app = await electron.launch({ args: [DESKTOP] })
   try {
     const window = await app.firstWindow()
-    await expect(window.getByTestId('link-state')).toHaveText('Not connected')
+    await linkIs(window, 'Not connected')
     await window.keyboard.press('Control+K')
-    await window.getByRole('combobox').fill('list serial ports')
+    await window.locator('dialog').getByRole('combobox').fill('list serial ports')
     await window.keyboard.press('Enter')
     await expect(window.locator('.kit-toast').last()).toContainText(/^(?:Serial ports: .+|No serial ports found\..*)$/u)
   } finally {
@@ -98,7 +99,7 @@ test('listens for a vehicle on UDP, on every interface by default', async () => 
   try {
     const window = await app.firstWindow()
     await connectWith(window, 2, 14_561)
-    await expect(window.getByTestId('link-state')).toHaveText('Connected to UDP 0.0.0.0:14561, vehicle 1')
+    await linkIs(window, 'Connected to UDP 0.0.0.0:14561, vehicle 1')
   } finally {
     clearInterval(timer)
     vehicle.close()
@@ -116,8 +117,7 @@ test('sends first over UDP to a vehicle that waits for a ground station', async 
   try {
     const window = await app.firstWindow()
     await connectWith(window, 3, vehicle.address().port, '127.0.0.1')
-    await expect(window.getByTestId('link-state'))
-      .toHaveText(`Connected to UDP → 127.0.0.1:${vehicle.address().port}, vehicle 1`)
+    await linkIs(window, `Connected to UDP → 127.0.0.1:${vehicle.address().port}, vehicle 1`)
   } finally {
     vehicle.close()
     await app.close()

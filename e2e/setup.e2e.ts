@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { type Page, _electron as electron, expect, test } from '@playwright/test'
+import { linkIs } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
@@ -27,7 +28,6 @@ const TOOLS = [
   'dronecan',
   'cubeid-update',
   'px4flow',
-  'script-repl',
   'antenna-tracker-ui',
   'esp8266-setup',
 ]
@@ -73,7 +73,7 @@ test('opens the Setup pages, writes a servo\'s limit, and sees the motor test', 
   try {
     const window = await app.firstWindow()
     await window.locator('[data-command-button="link.connect-sim"]').click()
-    await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+    await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
     await window.locator('[data-command-button="nav.setup"]').click()
     await expect(window.locator('[data-command-button="firmware.find"]')).toBeVisible()
     await window.locator('[data-command-button="params.download"]').click()
@@ -108,7 +108,7 @@ test('lays out an OSD screen', async () => {
   try {
     const window = await app.firstWindow()
     await window.locator('[data-command-button="link.connect-sim"]').click()
-    await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+    await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
     await window.locator('[data-command-button="nav.config"]').click()
     await window.locator('[data-command-button="params.download"]').click()
     await window.locator('[data-nav-item="config.onboard-osd"]').click()

@@ -361,8 +361,7 @@
 }
 
 .survey-fields label > *,
-.survey-fields input:not([type='checkbox']),
-.survey-fields select {
+.survey-fields input:not([type='checkbox']) {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;

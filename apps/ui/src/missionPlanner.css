@@ -1,0 +1,37 @@
+/*
+ * Mission Planner's buttons (ExtLibs/Controls/MyButton.cs, the theme BurntKermit): a green gradient with dark green words, a thin
+ * outline and square corners; darker under the pointer, and darker still when off. The kit's kinds of button all look so. The
+ * ones that are held stay amber and red: those colours are a warning.
+ */
+:root {
+  --mp-shade: rgb(43 58 3 / 0%);
+}
+
+.kit-button.kit-button.kit-button.kit-button,
+.trigger.trigger.trigger.trigger[aria-expanded] {
+  font-weight: 600;
+  color: #2f4003;
+  background: linear-gradient(var(--mp-shade), var(--mp-shade)), linear-gradient(#94c11f, #cde296);
+  border: 1px solid #799429;
+  border-radius: 1px;
+}
+
+:is(.kit-button, .trigger):hover {
+  --mp-shade: rgb(43 58 3 / 29%);
+}
+
+:is(.kit-button, .trigger):active {
+  --mp-shade: rgb(43 58 3 / 45%);
+}
+
+.kit-button.kit-button.kit-button.kit-button:is(:disabled, [aria-disabled='true']) {
+  --mp-shade: rgb(43 58 3 / 59%);
+
+  color: #151d00;
+  cursor: not-allowed;
+}
+
+/* A choice in a form is as wide as the form's other fields. */
+:is(.command-arg, .plan-side-field, .survey-fields) .enum-field.plain {
+  width: 100%;
+}

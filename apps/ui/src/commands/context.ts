@@ -38,7 +38,7 @@ export interface FlightContext extends Navigation {
   readonly firmware: FirmwareStore
   /** The tools with a serial port of their own. */
   readonly tools: ToolsStore
-  /** The parameter list's own state (selection, filters, kept favourites; the file under review; its panes). */
+  /** The parameter list's own state (selection, filters; the file under review; its panes). */
   readonly paramList: ParamListState
   /** The files the user saves and opens. */
   readonly files: FileAccess

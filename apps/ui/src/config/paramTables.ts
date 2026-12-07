@@ -7,6 +7,8 @@ export interface TableColumn {
   labelKey: string
   /** The names its parameter may have in row `n`; the first the vehicle has is it. */
   names: (n: number) => string[]
+  /** Whether it is twice as wide as another. */
+  wide?: boolean
 }
 
 /** A table of parameters. */
@@ -67,7 +69,7 @@ export const TABLES = {
   },
   serial: {
     screen: 'ConfigSerial', rowKey: 'setup.table.serial', first: 0, last: 9,
-    columns: columnsOf('SERIAL', ['BAUD', 'PROTOCOL', 'OPTIONS']),
+    columns: columnsOf('SERIAL', ['BAUD', 'PROTOCOL', 'OPTIONS']).map((column, i) => ({ ...column, wide: i === 1 })),
   },
   compass: {
     screen: 'ConfigHWCompass2', rowKey: 'setup.compass.compass', first: 1, last: 3,

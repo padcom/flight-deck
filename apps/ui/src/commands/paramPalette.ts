@@ -1,4 +1,4 @@
-// The parameters in the command palette: found as the parameter list's search finds them, the starred ones first. Choosing one
+// The parameters in the command palette: found as the parameter list's search finds them. Choosing one
 // shows it in the Full Parameter List.
 import type { Command, Entry, PaletteProvider } from '@flight-deck/commands'
 import { ENABLED, disabled } from '@flight-deck/commands'
@@ -29,7 +29,6 @@ export function selectCommand(): Command<FlightContext> {
       const { paramList: list } = ctx
       await ctx.go('config', FULL_LIST_PAGE)
       list.query.value = ''
-      list.group.value = ''
       list.modifiedOnly.value = false
       list.view.value = 'full'
       // (a list filtered otherwise selects its first row: what is chosen is selected after that)
@@ -50,7 +49,7 @@ export function selectCommand(): Command<FlightContext> {
 export function paramProvider(ctx: FlightContext): PaletteProvider {
   let index: SearchIndex | null = null
   const entry = (name: string): Entry => ({
-    id: SELECT, args: { name }, label: name, starred: ctx.paramList.favourites.value.includes(name),
+    id: SELECT, args: { name }, label: name,
     detail: ctx.params.meta(name)?.description ?? '',
   })
   const found = (query: string): string[] => {
@@ -62,7 +61,7 @@ export function paramProvider(ctx: FlightContext): PaletteProvider {
 
   return {
     commandId: SELECT,
-    search: query => found(query).map(entry).toSorted((a, b) => Number(b.starred) - Number(a.starred)),
+    search: query => found(query).map(entry),
     resolve: args => (ctx.params.values.value.has(String(args.name)) ? entry(String(args.name)) : null),
   }
 }

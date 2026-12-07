@@ -10,10 +10,7 @@ it('gives Flight Modes and both Frame Type pages a screen of their own, and othe
   expect(screenOf('setup.failsafe')).toBeUndefined()
 })
 
-it('gives the Full Parameter List its screen, shown before the download, and Standard and Advanced Params its views', () => {
-  const [full, standard, advanced] = ['config.full-parameter-list', 'config.standard-params', 'config.advanced-params']
-    .map(id => screenOf(id)!)
+it('gives the Full Parameter List its screen, shown before the download', () => {
   expect(pageById('config.full-parameter-list')!.screen).toBe('ConfigRawParams')
-  expect([full!.always, standard!.props, advanced!.props]).toEqual([true, { view: 'standard' }, { view: 'full' }])
-  expect(standard!.component).toBe(full!.component)
+  expect(screenOf('config.full-parameter-list')?.always).toBe(true)
 })

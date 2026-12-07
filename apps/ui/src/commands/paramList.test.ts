@@ -24,11 +24,11 @@ function notingPanes(noted: string[], at: Pane | null = null): PaneHandle {
 }
 
 it('goes round the panes forwards and backwards', () => {
-  expect(nextPane(null, false)).toBe('groups')
+  expect(nextPane(null, false)).toBe('search')
   expect(nextPane(null, true)).toBe('editor')
   expect(nextPane('list', false)).toBe('editor')
-  expect(nextPane('editor', false)).toBe('groups')
-  expect(nextPane('groups', true)).toBe('editor')
+  expect(nextPane('editor', false)).toBe('search')
+  expect(nextPane('search', true)).toBe('editor')
 })
 
 it('binds Ctrl+/, F6, Shift+F6 and Mod+Enter in the parameter list\'s scope, not Ctrl+K', () => {
@@ -52,8 +52,8 @@ it('goes to the search: at once when the list is shown, else shows the list and 
   await registry.invoke('params.search')
   await registry.invoke('params.pane')
   await registry.invoke('params.pane', { backwards: true })
-  await registry.invoke('params.focus', { pane: 'groups' })
-  expect(noted).toEqual(['focus search', 'focus editor', 'focus search', 'focus groups'])
+  await registry.invoke('params.focus', { pane: 'list' })
+  expect(noted).toEqual(['focus search', 'focus editor', 'focus search', 'focus list'])
 })
 
 it('moves the focus only while the list is shown', async () => {

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type ElectronApplication, type Page, _electron as electron, expect, test } from '@playwright/test'
+import { command } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
@@ -14,8 +15,7 @@ const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.
  * @param words what is typed in the palette
  */
 async function runPalette(window: Page, words: string): Promise<void> {
-  await window.locator('[data-command-button="app.palette"]').click()
-  await window.getByRole('combobox').fill(words)
+  await command(window, words)
   await window.keyboard.press('Enter')
 }
 

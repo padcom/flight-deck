@@ -39,6 +39,19 @@ export function matching(options: EnumOption[], query: string): EnumOption[] {
 }
 
 /**
+ * The options whose name contains what was typed. Everything when nothing was typed.
+ *
+ * @param options all the options
+ * @param query what was typed
+ * @returns the matching options, in order
+ */
+export function named(options: EnumOption[], query: string): EnumOption[] {
+  const q = query.trim().toLowerCase()
+
+  return options.filter(option => option.label.toLowerCase().includes(q))
+}
+
+/**
  * Whether the typed text is a number that none of the options has: the field then offers to use it as it is.
  *
  * @param options all the options

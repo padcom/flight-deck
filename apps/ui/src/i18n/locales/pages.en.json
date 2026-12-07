@@ -2,7 +2,6 @@
   "page": {
     "setup": {
       "install-firmware": "Install Firmware",
-      "install-firmware-legacy": "Install Firmware Legacy",
       "mandatory-hardware": "Mandatory Hardware",
       "heli-setup": "Heli Setup",
       "frame-type-legacy": "Frame Type",
@@ -42,8 +41,7 @@
       "antenna-tracker-ui": "Antenna Tracker",
       "fft-setup": "FFT Setup",
       "advanced": "Advanced",
-      "terminal": "Terminal",
-      "script-repl": "Script REPL"
+      "terminal": "Terminal"
     },
     "config": {
       "geofence": "GeoFence",
@@ -53,8 +51,6 @@
       "qp-extended-tuning": "QP Extended Tuning",
       "basic-tuning-rover": "Basic Tuning",
       "extended-tuning-tracker": "Extended Tuning",
-      "standard-params": "Standard Params",
-      "advanced-params": "Advanced Params",
       "onboard-osd": "Onboard OSD",
       "mavftp": "MAVFtp",
       "user-params": "User Params",

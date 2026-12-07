@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type ElectronApplication, type Locator, type Page, _electron as electron, expect, test } from '@playwright/test'
+import { choose, command, linkIs } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
@@ -14,7 +15,7 @@ test('opens Config, downloads the parameters, writes the GeoFence radius, which 
   try {
     const window = await app.firstWindow()
     await window.locator('[data-command-button="link.connect-sim"]').click()
-    await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+    await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
     await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
     await window.locator('[data-command-button="nav.config"]').click()
     await window.locator('[data-command-button="params.download"]').click()
@@ -43,7 +44,7 @@ test('opens Setup with the Copter\'s pages, finds one by searching, and shows th
   try {
     const window = await app.firstWindow()
     await window.locator('[data-command-button="link.connect-sim"]').click()
-    await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+    await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
     await window.locator('[data-command-button="nav.setup"]').click()
     await window.locator('[data-command-button="params.download"]').click()
     await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded by file transfer \(MAVLink FTP\)\./u)
@@ -53,8 +54,7 @@ test('opens Setup with the Copter\'s pages, finds one by searching, and shows th
     await pages.locator('input').fill('sik')
     await pages.locator('[data-nav-item="setup.sik-radio"]').click()
     await expect(window.locator('[data-page="setup.sik-radio"]')).toContainText('telemetry radio')
-    await window.locator('[data-command-button="app.palette"]').click()
-    await window.keyboard.type('failsafe')
+    await command(window, 'failsafe')
     await window.keyboard.press('Enter')
     const failsafe = window.locator('[data-page="setup.failsafe"]')
     await expect(failsafe.locator('.form-param', { has: window.locator('[data-param="FS_THR_ENABLE"]') }))
@@ -82,13 +82,12 @@ test('finds FENCE_RADIUS by "fencrad" in the palette and in the list, and lists 
     const row = window.locator('tr.selected')
     await expect(row).toContainText('FENCE_RADIUS')
     await search.fill('rtl')
-    await window.locator('[data-command-button="app.palette"]').click()
-    await window.keyboard.type('fencrad')
+    await command(window, 'fencrad')
     await expect(window.locator('.palette-row').first()).toContainText('FENCE_RADIUS')
     await window.keyboard.press('Enter')
     await expect(row).toContainText('FENCE_RADIUS')
     await expect(search).toHaveValue('')
-    await window.locator('[data-command-button="app.palette"]').click()
+    await window.keyboard.press('Control+K')
     await expect(window.locator('.palette-row').first()).toContainText('FENCE_RADIUS')
   } finally {
     await app.close()
@@ -103,7 +102,7 @@ test('opens Flight Modes, sees the switch\'s row lit, changes Flight Mode 1 and 
   try {
     const window = await app.firstWindow()
     await window.locator('[data-command-button="link.connect-sim"]').click()
-    await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+    await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
     await window.locator('[data-command-button="nav.setup"]').click()
     await window.locator('[data-command-button="params.download"]').click()
     await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded by file transfer \(MAVLink FTP\)\./u)
@@ -164,7 +163,7 @@ async function savedFile(folder: string): Promise<{ name: string, text: string }
  */
 async function openFullList(window: Page): Promise<Locator> {
   await window.locator('[data-command-button="link.connect-sim"]').click()
-  await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+  await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
   await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
   await window.locator('[data-command-button="nav.config"]').click()
   await window.locator('[data-command-button="params.download"]').first().click()
@@ -298,7 +297,7 @@ test('has a page of chosen parameters, and the settings: units and shortcuts', a
     await window.screenshot({ path: `${SHOTS}config-user-params.png` })
     // Flight Deck's settings: a unit, and a shortcut that then works.
     await window.locator('[data-nav-item="config.planner"]').click()
-    await window.locator('[data-setting="length"]').selectOption('ft')
+    await choose(window.locator('[data-setting="length"]'), 'ft')
     await window.getByTestId('keys-search').fill('flight data')
     const row = window.locator('[data-shortcut="nav.flight"]')
     await row.getByRole('button', { name: /^Change/u }).click()

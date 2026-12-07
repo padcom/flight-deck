@@ -2,12 +2,13 @@
 // backend's events, and its buttons run the commands that ask the backend.
 import { flushPromises } from '@vue/test-utils'
 import { expect, it } from 'vitest'
+import { optionsOf, pick } from './testing/pick'
 import { flying, setup } from './testing/workspace'
 
 it('shows Flight Data, connects to the simulator by its button, and shows what the vehicle reports', async () => {
   const { wrapper, server, asked } = setup()
   await flushPromises()
-  expect(wrapper.find('[data-testid="link-state"]').text()).toBe('Not connected')
+  expect(document.title).toBe('Flight Deck - Not connected')
   await wrapper.find('[data-command-button="nav.help"]').trigger('click')
   await flushPromises()
   expect(wrapper.find('[data-testid="backend-info"]').text()).toBe('Backend 0.0.0 on test x')
@@ -20,7 +21,7 @@ it('shows Flight Data, connects to the simulator by its button, and shows what t
   server.emit('vehicle.state', flying())
   server.emit('vehicle.message', { system: 1, at: Date.now(), severity: 4, text: 'PreArm: test' })
   await flushPromises()
-  expect(wrapper.find('[data-testid="link-state"]').text()).toBe('Connected to the simulator, vehicle 1')
+  expect(document.title).toBe('Flight Deck - Connected to the simulator, vehicle 1')
   expect(wrapper.find('[data-testid="hud-mode"]').text()).toBe('LOITER')
   expect(wrapper.find('[data-quick="altitude"]').text()).toContain('0.00')
   expect(wrapper.find('[data-testid="messages"]').text()).toContain('PreArm: test')
@@ -65,9 +66,9 @@ it('offers the serial ports the backend lists when connecting, and connects to t
   await flushPromises()
   await wrapper.find('[data-command-button="link.connect.ask"]').trigger('click')
   await flushPromises()
-  expect(wrapper.findAll('[data-arg="path"] option').map(o => o.text())).toEqual(['/dev/cu.usbmodem1101 (ArduPilot)'])
-  await wrapper.find('[data-arg="kind"] select').setValue('1')
-  await wrapper.find('[data-arg="baud"] select').setValue('57600')
+  expect(await optionsOf(wrapper, '[data-arg="path"]')).toEqual(['/dev/cu.usbmodem1101 (ArduPilot)'])
+  await pick(wrapper, '[data-arg="kind"]', /serial/iu)
+  await pick(wrapper, '[data-arg="baud"]', /^57\D?600/u)
   await wrapper.find('dialog form, [role="dialog"] form').trigger('submit')
   await flushPromises()
   expect(asked).toEqual([{ method: 'link.connect', params: { kind: 'serial', path: '/dev/cu.usbmodem1101', baud: 57_600 } }])
@@ -130,7 +131,7 @@ it('opens Setup with MP\'s tree, without the page that is left out, and finds a 
   await wrapper.find('[data-command-button="nav.setup"]').trigger('click')
   await flushPromises()
   const items = () => wrapper.findAll('[data-nav-item]').map(item => item.attributes('data-nav-item'))
-  expect(items().slice(0, 3)).toEqual(['setup.install-firmware', 'setup.install-firmware-legacy', 'setup.mandatory-hardware'])
+  expect(items().slice(0, 2)).toEqual(['setup.install-firmware', 'setup.mandatory-hardware'])
   await wrapper.find('[data-testid="setup-pages"] input').setValue('terminal')
   expect(items().at(-1)).toBe('setup.terminal')
   await wrapper.find('[data-nav-item="setup.terminal"]').trigger('click')
@@ -172,9 +173,8 @@ it('offers the vehicles in the connection bar when more than one is heard, and s
   expect(wrapper.find('[data-testid="vehicle-select"]').exists()).toBe(false)
   server.emit('vehicle.list', { selected: 1, vehicles: [1, 2].map(system => ({ system, type: 2, lost: system === 2 })) })
   await flushPromises()
-  const select = wrapper.get('[data-testid="vehicle-select"]')
-  expect(select.findAll('option').map(o => o.text())).toEqual(['Vehicle 1', 'Vehicle 2 (not heard)'])
-  await select.setValue('2')
+  expect(await optionsOf(wrapper, '[data-testid="vehicle-select"]')).toEqual(['Vehicle 1', 'Vehicle 2 (not heard)'])
+  await pick(wrapper, '[data-testid="vehicle-select"]', /^Vehicle 2/u)
   await flushPromises()
   expect(selected).toEqual([2])
 })

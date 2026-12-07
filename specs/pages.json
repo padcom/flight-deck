@@ -22,12 +22,6 @@
           "note": "Connected, MP shows ConfigFirmwareDisabled under the same title (disconnect to install firmware): one page here."
         },
         {
-          "id": "setup.install-firmware-legacy",
-          "title": "Install Firmware Legacy",
-          "screen": "ConfigFirmware",
-          "mp": "displayInstallFirmware && isDisConnected"
-        },
-        {
           "id": "setup.secure",
           "title": "Secure",
           "screen": "ConfigSecureAP",
@@ -356,14 +350,6 @@
           "parent": "setup.advanced",
           "advanced": true,
           "mp": "isAdvancedMode && displayTerminal"
-        },
-        {
-          "id": "setup.script-repl",
-          "title": "Script REPL",
-          "screen": "ConfigREPL",
-          "parent": "setup.advanced",
-          "advanced": true,
-          "mp": "isAdvancedMode && displayREPL && isConnected"
         }
       ]
     },
@@ -448,19 +434,6 @@
             ]
           },
           "mp": "gotAllParams && isConnected && firmware == ArduTracker"
-        },
-        {
-          "id": "config.standard-params",
-          "title": "Standard Params",
-          "screen": "ConfigFriendlyParams",
-          "mp": "gotAllParams && isConnected && displayStandardParams"
-        },
-        {
-          "id": "config.advanced-params",
-          "title": "Advanced Params",
-          "screen": "ConfigFriendlyParamsAdv",
-          "advanced": true,
-          "mp": "gotAllParams && isConnected && displayAdvancedParams"
         },
         {
           "id": "config.onboard-osd",

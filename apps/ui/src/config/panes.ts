@@ -1,6 +1,6 @@
-// The panes of the Full Parameter List as the commands reach them (paramList.ts's PaneHandle): the groups, the search, the
-// list and the selected parameter, each given the focus by what its component exposes (the groups by their button that is the
-// tab stop), and the pane the focus is in found by where it is in the page.
+// The panes of the Full Parameter List as the commands reach them (paramList.ts's PaneHandle): the search, the list and the
+// selected parameter, each given the focus by what its component exposes, and the pane the focus is in found by where it is in
+// the page.
 import { PANES, type Pane, type PaneHandle } from './paramList'
 
 /** What the page gives: its root, and the components that take the focus. */
@@ -17,7 +17,6 @@ export interface PaneParts {
 
 /** The element of each pane in the page. */
 const SELECTORS: Readonly<Record<Pane, string>> = {
-  groups: '.param-groups',
   search: '.param-search',
   list: '.param-scroll',
   editor: '.detail',
@@ -42,15 +41,6 @@ function focusedIn(root: HTMLElement | null): HTMLElement | null {
 }
 
 /**
- * Gives the groups the focus: the group that is the tab stop.
- *
- * @param root the page's root
- */
-function focusGroups(root: HTMLElement | null): void {
-  root?.querySelector<HTMLElement>('.param-groups button[tabindex="0"], .param-groups button')?.focus()
-}
-
-/**
  * The panes of a page.
  *
  * @param parts what the page gives
@@ -58,7 +48,6 @@ function focusGroups(root: HTMLElement | null): void {
  */
 export function panesOf(parts: PaneParts): PaneHandle {
   const focusers: Record<Pane, () => void> = {
-    groups: () => focusGroups(parts.root()),
     search: () => parts.filter()?.focus(),
     list: () => parts.table()?.focus(),
     editor: () => void parts.editor()?.focus(),

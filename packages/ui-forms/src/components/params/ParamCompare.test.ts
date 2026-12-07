@@ -64,9 +64,11 @@ it('shows every row, a group and what a search finds', async () => {
 
   await wrapper.get('button.compare-only-differences').trigger('click')
   expect(wrapper.find('[data-id="ARMING_CHECK"]').exists()).toBe(true)
-  await wrapper.get('select.compare-group').setValue('FENCE')
+  await wrapper.get('.compare-group input').trigger('click')
+  await wrapper.findAll('.compare-group [role="option"]').find(option => option.text() === 'FENCE')!.trigger('click')
   expect(shownIds(wrapper)).toEqual(['FENCE_ENABLE', 'FENCE_RADIUS'])
-  await wrapper.get('select.compare-group').setValue('')
+  await wrapper.get('.compare-group input').trigger('click')
+  await wrapper.findAll('.compare-group [role="option"]').find((_, i) => i === 0)!.trigger('click')
   await wrapper.get('input.compare-search').setValue('return alt')
   expect(shownIds(wrapper)).toEqual(['RTL_ALT'])
 })

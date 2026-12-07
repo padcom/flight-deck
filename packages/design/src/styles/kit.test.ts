@@ -97,7 +97,7 @@ it('the guard on colours: stops a colour that is written out, in any notation', 
 })
 
 /** Custom properties that a component sets itself, not tokens: SplitPane.vue puts the first pane's size in `--split`. */
-const LOCAL = new Set(['--split', '--hold-ms'])
+const LOCAL = new Set(['--select-width', '--split', '--hold-ms'])
 
 // Every stylesheet but the tokens and the font faces (README.md, "Values live in one place").
 it.each(STYLESHEETS)('%s writes no colour out', name => {
@@ -112,11 +112,6 @@ it.each(STYLESHEETS)('%s uses only tokens that tokens.css defines', name => {
 
 it('finds the stylesheets to check', () => {
   expect(STYLESHEETS).toEqual(expect.arrayContaining(['kit.css', 'surfaces.css', 'dialog.css']))
-})
-
-it('kit.css, the select: draws its chevron with its right edge 12 px from the border, as far as the text is on the left', () => {
-  expect(kit).toContain('background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%')
-  expect(kit).toContain('background-size: 5px 5px, 5px 5px')
 })
 
 it('kit.css: is made of tokens (the check above finds them)', () => {

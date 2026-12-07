@@ -28,7 +28,7 @@ afterEach(() => {
 const CONTROLS = [
   '.kit-button',
   '.kit-input',
-  '.kit-select',
+  '.enum-field.plain',
   '.kit-check',
   '.kit-toggle',
   '.kit-badge',

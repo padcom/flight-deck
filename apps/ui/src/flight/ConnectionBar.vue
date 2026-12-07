@@ -1,15 +1,10 @@
 <template>
   <header class="connection-bar">
-    <nav class="screens" :aria-label="t('app.screens')">
-      <CommandButton command="nav.flight" look="plain" icon-position="left" />
-      <CommandButton command="nav.plan" look="plain" icon-position="left" />
-      <CommandButton command="nav.setup" look="plain" icon-position="left" />
-      <CommandButton command="nav.config" look="plain" icon-position="left" />
-      <CommandButton command="nav.tools" look="plain" icon-position="left" />
-      <CommandButton command="nav.logs" look="plain" icon-position="left" />
-      <CommandButton command="nav.help" look="plain" icon-position="left" />
+    <nav class="menu" :aria-label="t('app.screens')">
+      <CommandButton v-for="(icon, name) in SCREENS" :key="name" :command="`nav.${name}`" look="plain" icon-position="none">
+        <img :src="icon" alt="">
+      </CommandButton>
     </nav>
-    <span class="link" :class="link.kind" data-testid="link-state" role="status">{{ t(linkKey(link), linkParams(link)) }}</span>
     <label v-if="vehicles.length > 1" class="vehicles">
       <span class="vehicles-label">{{ t('flight.vehicles.label') }}</span>
       <Select
@@ -19,28 +14,43 @@
         @update:model-value="value => run('vehicle.select', { system: Number(value) }, 'control')"
       />
     </label>
-    <div class="actions">
-      <CommandButton command="link.connect-sim" look="primary" icon-position="left" />
-      <CommandButton command="link.connect.ask" icon-position="left" />
-      <CommandButton command="link.disconnect" icon-position="left" />
-      <CommandButton command="app.palette" icon-position="left" />
+    <div class="menu">
+      <CommandButton v-for="(icon, id) in LINKS" :key="id" :command="id" look="plain" icon-position="none">
+        <img :src="icon" alt="">
+      </CommandButton>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
-// The bar above every screen: the screens (commands), how the link is, the vehicle the requests act on when more than one is
-// heard (choosing one runs `vehicle.select`), the buttons that connect and disconnect (commands) and the
-// palette's button.
+// The bar above every screen, as Mission Planner's menu looks (its icons): the screens at the left, and at the right the vehicle
+// the requests act on when more than one is heard (choosing one runs `vehicle.select`) and what connects and disconnects. All
+// are commands. How the link is, is in the window's title (Workspace.vue).
 import { Select } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
-import { linkKey, linkParams, vehicleChoice } from './model'
+import config from '../assets/menu/config.png'
+import connect from '../assets/menu/connect.png'
+import disconnect from '../assets/menu/disconnect.png'
+import flight from '../assets/menu/flight.png'
+import help from '../assets/menu/help.png'
+import logs from '../assets/menu/logs.svg'
+import plan from '../assets/menu/plan.png'
+import setup from '../assets/menu/setup.png'
+import simulator from '../assets/menu/simulator.png'
+import tools from '../assets/menu/tools.png'
+import { vehicleChoice } from './model'
+
+/** The screens' icons, by the command that shows each (`nav.<name>`). */
+const SCREENS = { flight, plan, setup, config, tools, logs, help }
+
+/** The icons of the commands that connect and disconnect. */
+const LINKS = { 'link.connect-sim': simulator, 'link.connect.ask': connect, 'link.disconnect': disconnect }
 
 const { t } = useI18n()
-const { link, vehicles, selected } = useVehicle()
+const { vehicles, selected } = useVehicle()
 const run = useCommandRunner()
 const choices = computed(() => vehicles.value.map(v => {
   const { key, params } = vehicleChoice(v)
@@ -53,78 +63,71 @@ const choices = computed(() => vehicles.value.map(v => {
 .connection-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
   align-items: center;
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.link {
-  font-weight: 600;
-}
-
-.link.connected {
-  color: var(--color-ok);
-}
-
-.link.failed {
-  color: var(--color-error);
-}
-
-.link.lost {
-  color: var(--color-warn);
-}
-
-.screens {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.screens :deep(button) {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
-  min-height: var(--control-height);
   padding: 0 var(--space-2);
+  background: #1b1a18 url('../assets/menu/background.jpg');
+  border-bottom: 1px solid #94c11f;
+}
+
+.menu {
+  display: flex;
+}
+
+.menu:first-child {
+  margin-right: auto;
+}
+
+.menu :deep(button) {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 4.6rem;
+  padding: 5px var(--space-2) 4px;
   font: inherit;
+  font-size: 11px;
   font-weight: 500;
-  color: var(--color-text);
+  color: #e3e3e3;
+  text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: var(--radius-md);
 }
 
-.screens :deep(button:hover) {
-  background: var(--color-surface-raised);
+.menu :deep(img) {
+  height: 34px;
 }
 
-.screens :deep(button[aria-current='page']) {
-  font-weight: 600;
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
+.menu :deep(button:hover),
+.menu :deep(button[aria-current='page']) {
+  background: rgb(148 193 31 / 22%);
+}
+
+.menu :deep(button[aria-current='page']) {
+  box-shadow: inset 0 -3px #94c11f;
+}
+
+.menu :deep(button:focus-visible) {
+  outline: 2px solid #94c11f;
+  outline-offset: -2px;
+}
+
+.menu :deep(button[aria-disabled='true']) {
+  cursor: not-allowed;
+  background: none;
+  opacity: 0.4;
 }
 
 .vehicles {
   display: flex;
   gap: var(--space-2);
   align-items: center;
+  margin-right: var(--space-2);
 }
 
 .vehicles-label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.backend {
-  margin-left: auto;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }

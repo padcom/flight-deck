@@ -1,16 +1,5 @@
 <template>
   <section ref="root" class="full-params params-layout" :aria-label="title" data-screen="ConfigRawParams">
-    <ParamGroups
-      v-model:group="group"
-      v-model:group-by="groupBy"
-      v-model:query="query"
-      :params="entries"
-      :metadata="metadata"
-      :view="view"
-      :favourites="favourites"
-      :recent="recent"
-      @leave="go('list')"
-    />
     <div class="params">
       <div class="toolbar">
         <ParamFilter ref="filter" v-model="query" :navigate="key => table?.move(key) ?? false" @open="go('list')">
@@ -20,7 +9,7 @@
           v-model:modified-only="modifiedOnly"
           v-model:view="view"
           :modified-available="defaults !== null"
-          :view-available="props.view === undefined && metadata.size > 0"
+          :view-available="metadata.size > 0"
         />
         <SnapshotToolbar
           :params="entries"
@@ -57,8 +46,6 @@
         ref="table"
         v-model:selected="selected"
         v-model:query="query"
-        v-model:group="group"
-        v-model:group-by="groupBy"
         v-model:view="view"
         v-model:modified-only="modifiedOnly"
         :params="entries"
@@ -66,11 +53,8 @@
         :facts="facts"
         :defaults="defaults"
         :initial="params.initial.value"
-        :favourites="favourites"
-        :recent="recent"
+        :own="false"
         :list="list"
-        @star="paramList.star"
-        @use="paramList.use"
         @open="go('editor')"
         @reset="stage"
       />
@@ -82,7 +66,6 @@
         :facts="selected === null ? undefined : params.facts(selected)"
         :params="entries"
         :metadata="metadata"
-        :group-by="groupBy"
         :initial="params.initial.value"
         :rejection="selected === null ? undefined : rejections[selected]"
         :disabled="!connected"
@@ -107,17 +90,15 @@
 </template>
 
 <script setup lang="ts">
-// Mission Planner's Full Parameter List (ConfigRawParams), and its Standard and Advanced Params (filtered views of the same
-// list here: `view` fixes the view): ui-forms' list over the parameter store. The groups, the search with the filters and the
-// files, the list (only the rows in view drawn), and the selected parameter with the changes to write. The values, drafts,
-// writes, initial values and definitions are the store's; the selection, the search, the group, the kept view, grouping,
-// favourites and recently used are the list's state (paramList.ts). What the person does to the vehicle's values is a draft;
-// writing, discarding, the files and the focus keys are commands. The page fills the Config area, and each pane scrolls alone.
+// Mission Planner's Full Parameter List (ConfigRawParams): ui-forms' list over the parameter store. The search with the filters
+// and the files, the list (only the rows in view drawn), and the selected parameter with the changes to write. The values,
+// drafts, writes, initial values and definitions are the store's; the selection, the search and the kept view are the list's
+// state (paramList.ts). What the person does to the vehicle's values is a draft; writing, discarding, the files and the focus
+// keys are commands. The page fills the Config area, and each pane scrolls alone.
 import type { Pane } from './paramList'
-import type { GroupBy, View } from '@flight-deck/param-metadata'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import {
-  ParamCompare, ParamEditor, ParamFilter, ParamFilters, ParamGroups, ParamTable, SnapshotImport, SnapshotToolbar, StagedChanges,
+  ParamCompare, ParamEditor, ParamFilter, ParamFilters, ParamTable, SnapshotImport, SnapshotToolbar, StagedChanges,
 } from '@flight-deck/ui-forms'
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -127,11 +108,9 @@ import { editedFacts, listStateOf, rejectionWords, useParamList } from './paramL
 import { panesOf } from './panes'
 import { vehicleInfoOf } from './vehicleInfo'
 
-const props = defineProps<{
+defineProps<{
   /** The page's title. */
   title: string
-  /** The view the page shows, fixed (Standard Params); else the person chooses it, and it is kept. */
-  view?: View
 }>()
 
 const { t } = useI18n()
@@ -139,19 +118,12 @@ const run = useCommandRunner()
 const params = useParams()
 const vehicle = useVehicle()
 const paramList = useParamList()
-const { selected, query, group, modifiedOnly, favourites, recent, review } = paramList
+const { selected, query, modifiedOnly, view, review } = paramList
 const root = useTemplateRef<HTMLElement>('root')
 const filter = useTemplateRef<InstanceType<typeof ParamFilter>>('filter')
 const table = useTemplateRef<InstanceType<typeof ParamTable>>('table')
 const editor = useTemplateRef<InstanceType<typeof ParamEditor>>('editor')
 
-const view = computed<View>({
-  get: () => props.view ?? paramList.view.value,
-  set: value => {
-    paramList.view.value = props.view === undefined ? value : paramList.view.value
-  },
-})
-const groupBy = computed<GroupBy>({ get: () => paramList.groupBy.value, set: value => { paramList.groupBy.value = value } })
 const entries = computed(() => listEntries(params.values.value))
 const metadata = computed(() => (params.metadata.value.kind === 'ready' ? params.metadata.value.metadata : new Map()))
 const defaults = computed(() => params.defaults.value)

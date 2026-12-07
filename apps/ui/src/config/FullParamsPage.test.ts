@@ -1,6 +1,6 @@
 // The Full Parameter List in the app, over an in-memory backend whose vehicle has about a thousand parameters (an ArduCopter has
 // some 1300): only the rows in view are drawn, the search filters, a value edited is a draft that Write writes and the vehicle
-// reads back, the keys reach the panes, a file loaded opens its review, the favourites are kept. And the time a keystroke in the
+// reads back, the keys reach the panes, a file loaded opens its review. And the time a keystroke in the
 // search takes over 1300 parameters (docs/ELECTRON-UI.md, "Performance budgets": the parameter filter keystroke).
 import type { ParamEntry } from '@flight-deck/contract'
 import { flushPromises } from '@vue/test-utils'
@@ -162,14 +162,6 @@ it('loads a file chosen, reviews it, and makes drafts of the changes ticked', as
   await review.find('.apply').trigger('click')
   await flushPromises()
   expect(wrapper.find('.staged-row[data-id="FENCE_RADIUS"]').text()).toContain('250')
-})
-
-it('keeps a starred parameter for the next window', async () => {
-  const { wrapper } = await onFullList(200)
-  await wrapper.find('.param-search-input').setValue('FENCE_RADIUS')
-  await wrapper.find('tr[data-id="FENCE_RADIUS"] .star button').trigger('click')
-  await flushPromises()
-  expect(JSON.parse(localStorage.getItem('flight-deck:params.favourites') ?? '[]')).toEqual(['FENCE_RADIUS'])
 })
 
 it('filters 1300 parameters in a keystroke within the budget', async () => {

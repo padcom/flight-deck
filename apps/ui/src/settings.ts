@@ -1,5 +1,5 @@
 // The UI's own settings, kept in the window's storage (localStorage): small values of the interface alone (the parameter list's
-// favourites, its recently used, its view and grouping), never anything the vehicle owns. Each is a ref (VueUse's
+// view, the parameters of one's own), never anything the vehicle owns. Each is a ref (VueUse's
 // useStorage); a value that is missing, not JSON or not of its shape gives the default.
 import { type StorageLike, useStorage } from '@vueuse/core'
 import type { Ref } from 'vue'

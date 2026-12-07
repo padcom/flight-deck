@@ -1076,7 +1076,6 @@
     "unknown": "The vehicle has no parameter {name}.",
     "notSet": "The vehicle did not take {name}: {error}",
     "pane": {
-      "groups": "Groups",
       "search": "Search",
       "list": "List",
       "editor": "Selected parameter"
@@ -2081,7 +2080,6 @@
     }
   },
   "scripting": {
-    "help": "ArduPilot 4.7 no longer has the script console (REPL) that Mission Planner opens here. The scripts themselves can be stopped and restarted.",
     "reason": {
       "armed": "Connect and disarm the motors first."
     }

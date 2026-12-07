@@ -26,7 +26,6 @@ import ParamTablePage from './ParamTablePage.vue'
 import PlannerPage from './PlannerPage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
 import RtkPage from './RtkPage.vue'
-import ScriptingPage from './ScriptingPage.vue'
 import SikPage from './SikPage.vue'
 import TerminalPage from './TerminalPage.vue'
 import TrackerPage from './TrackerPage.vue'
@@ -45,7 +44,6 @@ export interface PageScreen {
 /** The pages with a screen of their own, by page id. */
 const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.install-firmware': { component: FirmwarePage, always: true },
-  'setup.install-firmware-legacy': { component: FirmwarePage, always: true },
   'setup.flight-modes': { component: FlightModesPage },
   'setup.frame-type': { component: FrameTypePage },
   'setup.frame-type-legacy': { component: FrameTypePage, props: { legacy: true } },
@@ -71,7 +69,6 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.dronecan': { component: CanPage, always: true },
   'setup.cubeid-update': { component: CubeIdPage, always: true },
   'setup.px4flow': { component: FlowPage, always: true },
-  'setup.script-repl': { component: ScriptingPage, always: true },
   'setup.sik-radio': { component: SikPage, always: true },
   'setup.advanced': { component: AdvancedPage, always: true },
   'setup.hw-id': { component: HwIdPage },
@@ -80,10 +77,6 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'config.user-params': { component: UserParamsPage },
   'config.planner': { component: PlannerPage, always: true },
   'config.full-parameter-list': { component: FullParamsPage, always: true },
-  // Mission Planner's Standard and Advanced Params are its friendly views of the same list: here the list in the Standard
-  // view (the parameters the metadata does not mark advanced), and in the Full view.
-  'config.standard-params': { component: FullParamsPage, props: { view: 'standard' } },
-  'config.advanced-params': { component: FullParamsPage, props: { view: 'full' } },
 }
 
 /**

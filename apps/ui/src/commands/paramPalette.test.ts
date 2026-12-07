@@ -17,12 +17,10 @@ function withParams() {
   return ctx
 }
 
-it('finds parameters by their letters, the starred first, and those there are of the recent ones', () => {
+it('finds parameters by their letters and those there are of the recent ones', () => {
   const ctx = withParams()
   const provider = paramProvider(ctx)
   expect(provider.search('fencoff').map(entry => entry.label)).toEqual(['FENCE_OFFSET'])
-  ctx.paramList.favourites.value = ['FENCE_RADIUS']
-  expect(provider.search('fence').map(entry => entry.label)).toEqual(['FENCE_RADIUS', 'FENCE_OFFSET'])
   expect(provider.resolve({ name: 'RTL_ALT' })).toMatchObject({ id: 'params.select', label: 'RTL_ALT' })
   expect(provider.resolve({ name: 'GONE' })).toBeNull()
 })

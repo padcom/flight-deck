@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { type Locator, type Page, _electron as electron, expect, test } from '@playwright/test'
+import { command, linkIs } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
@@ -12,8 +13,7 @@ const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.
  * @param words what is typed in the palette
  */
 async function runHeld(window: Page, words: string): Promise<void> {
-  await window.locator('[data-command-button="app.palette"]').click()
-  await window.keyboard.type(words)
+  await command(window, words)
   await window.keyboard.press('Enter')
   const hold = window.locator('.command-confirm [data-answer="yes"]')
   await expect(hold).toBeVisible()
@@ -37,7 +37,7 @@ async function runHeld(window: Page, words: string): Promise<void> {
  */
 async function setupDisarmed(window: Page): Promise<void> {
   await window.locator('[data-command-button="link.connect-sim"]').click()
-  await expect(window.getByTestId('link-state')).toHaveText(/^Connected to the simulator, vehicle \d+$/u)
+  await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
   await window.locator('[data-command-button="nav.setup"]').click()
   await window.locator('[data-command-button="params.download"]').click()
   await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded by file transfer \(MAVLink FTP\)\./u)

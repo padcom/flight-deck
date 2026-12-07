@@ -34,8 +34,6 @@ it('lists Copter\'s pages in Config, and Plane\'s, Rover\'s and the tracker\'s t
     'config.geofence',
     'config.basic-tuning-copter',
     'config.extended-tuning',
-    'config.standard-params',
-    'config.advanced-params',
     'config.mavftp',
     'config.user-params',
     'config.full-parameter-list',
@@ -43,8 +41,8 @@ it('lists Copter\'s pages in Config, and Plane\'s, Rover\'s and the tracker\'s t
   ])
   const tuning = (type: number) => shownPages('config', vehicle(type)).map(page => page.screen).slice(0, 2)
   expect(tuning(1)).toEqual(['ConfigArduplane', 'ConfigArducopter'])
-  expect(tuning(10)).toEqual(['ConfigArdurover', 'ConfigFriendlyParams'])
-  expect(tuning(5)).toEqual(['ConfigAntennaTracker', 'ConfigFriendlyParams'])
+  expect(tuning(10)).toEqual(['ConfigArdurover', 'MavFTPUI'])
+  expect(tuning(5)).toEqual(['ConfigAntennaTracker', 'MavFTPUI'])
 })
 
 it('chooses the compass and frame pages by the parameters, and the heli page by the helicopter', () => {
@@ -66,9 +64,9 @@ it('shows the initial tune to a Copter and to a QuadPlane (Q_FRAME_CLASS: Q_ENAB
 it('makes the navigation\'s tree: the groups with their pages under them, a page without a parent at the top', () => {
   const tree = navTree(shownPages('setup', QUAD), page => page.title)
   expect(tree.map(node => node.label)).toEqual([
-    'Install Firmware', 'Install Firmware Legacy', 'Mandatory Hardware', 'Optional Hardware', 'Advanced',
+    'Install Firmware', 'Mandatory Hardware', 'Optional Hardware', 'Advanced',
   ])
-  expect(tree[2]?.children?.map(node => node.label).slice(0, 3)).toEqual(['Frame Type', 'Accel Calibration', 'Compass'])
+  expect(tree[1]?.children?.map(node => node.label).slice(0, 3)).toEqual(['Frame Type', 'Accel Calibration', 'Compass'])
 })
 
 it('finds the spec of a screen whatever the case of its file name', () => {

@@ -4,8 +4,10 @@
  */
 
 /* EnumField: a field that shows a name with its number at the right, over a list. */
+/* (the list is placed by the field: each field's anchor is its own) */
 .enum-field {
   position: relative;
+  anchor-scope: --enum-field;
   width: 100%;
 }
 
@@ -14,10 +16,22 @@
   width: 100%;
   padding-right: 96px;
   font-weight: 500;
+  text-overflow: ellipsis;
+  anchor-name: --enum-field;
 }
 
 .enum-field .enum-input.named {
   padding-right: 72px;
+}
+
+.enum-field.plain {
+  width: calc(var(--select-width) + 34px + 2 * var(--control-padding-x));
+  max-width: 100%;
+}
+
+.enum-field.plain .enum-input {
+  padding-right: 34px;
+  cursor: pointer;
 }
 
 .enum-field .enum-input.open {
@@ -56,14 +70,21 @@
 }
 
 .enum-field .listbox {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  z-index: 30;
+  position: fixed;
+  inset: auto;
+  top: anchor(bottom);
+  left: anchor(left);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: anchor-size(width);
+  max-width: min(36rem, 90vw);
   max-height: 260px;
   padding: var(--space-1);
-  margin-top: var(--space-1);
+  margin: var(--space-1) 0;
+  color: var(--color-text);
+  position-anchor: --enum-field;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  position-visibility: anchors-visible;
   overflow-y: auto;
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border-strong);

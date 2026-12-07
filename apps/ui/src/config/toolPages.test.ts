@@ -1,6 +1,7 @@
 // The tools' pages in the app, over an in-memory backend.
 import { flushPromises } from '@vue/test-utils'
 import { expect, it } from 'vitest'
+import { pick } from '../testing/pick'
 import { flying, setup } from '../testing/workspace'
 
 /**
@@ -23,7 +24,7 @@ async function on(page: string, overrides: Parameters<typeof setup>[0] = {}) {
 
 it('shows the RTK corrections that come', async () => {
   const { wrapper, server } = await on('rtk-gps-inject')
-  await wrapper.find('[data-testid="rtk-kind"]').setValue('ntrip')
+  await pick(wrapper, '[data-testid="rtk-kind"]', /NTRIP/u)
   expect(wrapper.find('[data-rtk="password"]').attributes('type')).toBe('password')
   server.emit('rtk.state', { phase: 'on', bytes: 250, dropped: 0, messages: { 1005: 2 } })
   await flushPromises()
@@ -101,11 +102,6 @@ it('lets the PX4Flow measure again when its page is left', async () => {
   await wrapper.find('[data-command-button="nav.flight"]').trigger('click')
   await flushPromises()
   expect(asked).toContainEqual({ method: 'flow.stop' })
-})
-
-it('restarts the scripts only on a vehicle', async () => {
-  const { wrapper } = await on('script-repl')
-  expect(wrapper.find('[data-page] [data-command-button="scripting.restart"]').attributes('aria-disabled')).toBe('true')
 })
 
 it('reads a DroneCAN node\'s parameters, and follows the bus only while its page is shown', async () => {

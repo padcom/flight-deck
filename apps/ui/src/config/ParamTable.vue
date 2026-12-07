@@ -15,7 +15,7 @@
         <td
           v-for="(param, i) in row.params"
           :key="table.columns[i]!.labelKey"
-          :class="{ named: isNamed(param) }"
+          :class="{ named: isNamed(param), wide: table.columns[i]!.wide }"
         >
           <PanelField
             v-if="param !== null"
@@ -97,6 +97,8 @@ function pulseOf(value: string): string {
 
 <style lang="postcss" scoped>
 .param-table {
+  justify-self: start;
+  width: max-content;
   border-collapse: collapse;
 }
 
@@ -117,6 +119,12 @@ function pulseOf(value: string): string {
   width: 11.5em;
   min-width: 11.5em;
   max-width: 11.5em;
+}
+
+.param-table td.wide {
+  width: 23em;
+  min-width: 23em;
+  max-width: 23em;
 }
 
 .param-table td :deep(input) {

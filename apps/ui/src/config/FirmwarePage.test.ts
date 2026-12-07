@@ -3,6 +3,7 @@ import type { Requests } from '@flight-deck/contract'
 import type { Handlers } from '@flight-deck/ipc'
 import { flushPromises } from '@vue/test-utils'
 import { expect, it } from 'vitest'
+import { optionsOf, pick } from '../testing/pick'
 import { setup } from '../testing/workspace'
 
 const BOARDS = [
@@ -41,7 +42,7 @@ async function onPage(overrides: Partial<Handlers<Requests>> = SERVER) {
     await flushPromises()
     await flushPromises()
   }
-  const options = (id: string): string[] => app.wrapper.findAll(`[data-testid="${id}"] option`).map(o => o.text())
+  const options = (id: string): Promise<string[]> => optionsOf(app.wrapper, `[data-testid="${id}"]`)
 
   return { ...app, press, options }
 }
@@ -50,15 +51,15 @@ it('offers the board that is plugged in and its current version, and every board
   const { wrapper, press, options } = await onPage()
   expect(wrapper.find('[data-command-button="firmware.install"]').attributes('aria-disabled')).toBe('true')
   await press('firmware.find')
-  expect(options('firmware-board')).toEqual(['Pixhawk1'])
-  expect(options('firmware-version')).toEqual(['4.6.3 (current)', '4.7.0 beta'])
+  expect(await options('firmware-board')).toEqual(['Pixhawk1'])
+  expect(await options('firmware-version')).toEqual(['4.6.3 (current)', '4.7.0 beta'])
   expect(wrapper.find('[data-command-button="firmware.install"]').attributes('aria-disabled')).not.toBe('true')
   await wrapper.find('[data-page] input[type="checkbox"]').setValue(true)
-  expect(options('firmware-board')).toEqual(['CubeOrange', 'Pixhawk1'])
-  await wrapper.find('select[data-testid="firmware-board"]').setValue('CubeOrange')
+  expect(await options('firmware-board')).toEqual(['CubeOrange', 'Pixhawk1'])
+  await pick(wrapper, '[data-testid="firmware-board"]', /CubeOrange/u)
   await flushPromises()
-  expect(options('firmware-vehicle')).toEqual(['Copter', 'Plane'])
-  expect(wrapper.find<HTMLSelectElement>('select[data-testid="firmware-version"]').element.value).toBe('CubeOrange/Copter/4.6.3')
+  expect(await options('firmware-vehicle')).toEqual(['Copter', 'Plane'])
+  expect(wrapper.find<HTMLInputElement>('[data-testid="firmware-version"] input').element.value).toContain('4.6.3')
 })
 
 it('asks before it installs', async () => {

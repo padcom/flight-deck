@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type Page, _electron as electron, expect, test } from '@playwright/test'
+import { choose } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
@@ -72,7 +73,7 @@ async function edit(window: Page): Promise<void> {
   await drag(window, [x, y], [x + 80, y - 20])
   await expect.poll(async () => (await longitudes(window))[2]).toBeGreaterThan(lon)
   const first = window.locator('[data-row]').first()
-  await first.getByLabel('Command', { exact: true }).selectOption('Take off')
+  await choose(first.getByLabel('Command', { exact: true }), 'Take off')
   await first.locator('[data-col="alt"] input').fill('35.1')
   await mkdir(SHOTS, { recursive: true })
   await window.screenshot({ path: `${SHOTS}plan.png` })
@@ -136,7 +137,7 @@ test('draws a fence, writes it to the vehicle, and reads it back', async () => {
     const window = await app.firstWindow()
     await openPlanner(window)
     const map = window.locator('.plan-map .map')
-    await window.getByTestId('plan-layer').selectOption('fence')
+    await choose(window.getByTestId('plan-layer'), 'Fences')
     await window.getByRole('button', { name: 'Polygon to stay in' }).click()
     const { x, y, width, height } = (await map.boundingBox())!
     const click = (right: number, down: number): Promise<void> => window.mouse.click(x + width * right, y + height * down)
@@ -165,7 +166,7 @@ test('shows a survey on the map before making it', async () => {
   try {
     const window = await app.firstWindow()
     await openPlanner(window)
-    await window.getByTestId('plan-layer').selectOption('polygon')
+    await choose(window.getByTestId('plan-layer'), 'Survey polygon')
     await window.locator('[data-command-button="polygon.draw"]').click()
     const { x, y, width, height } = (await window.locator('.plan-map .map').boundingBox())!
     await window.mouse.click(x + width * 0.35, y + height * 0.3)
@@ -173,7 +174,7 @@ test('shows a survey on the map before making it', async () => {
     await window.mouse.click(x + width * 0.5, y + height * 0.8)
     await window.locator('[data-command-button="area.done"]').click()
     const route = await window.getByTestId('survey-preview').getAttribute('points')
-    await window.getByTestId('survey-camera').selectOption('Sony A6000')
+    await choose(window.getByTestId('survey-camera'), 'Sony A6000')
     await expect(window.getByTestId('survey-figures')).toContainText('Resolution 1.0 cm/px')
     await expect(window.getByTestId('survey-preview')).not.toHaveAttribute('points', route!)
     await window.screenshot({ path: `${SHOTS}plan-survey.png` })

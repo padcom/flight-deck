@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type Page, _electron as electron, expect, test } from '@playwright/test'
+import { choose } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
@@ -57,7 +58,7 @@ async function simulate(vehicle: typeof VEHICLES[number], instance: number): Pro
  */
 async function connect(window: Page, port: number): Promise<void> {
   await window.locator('[data-command-button="link.connect.ask"]').click()
-  await window.locator('[data-arg="kind"] select').selectOption('4')
+  await choose(window.locator('[data-arg="kind"]'), 4)
   await window.locator('[data-arg="host"] input').fill('127.0.0.1')
   await window.locator('[data-arg="port"] input').fill(String(port))
   await window.locator('dialog [data-answer="yes"]').click()
@@ -116,7 +117,7 @@ async function confirm(window: Page): Promise<void> {
 async function setMode(window: Page, mode: string): Promise<void> {
   const named = mode === 'Return to launch' ? 'RTL' : mode
   await expect(async () => {
-    await window.getByTestId('mode-select').selectOption({ label: mode }, { timeout: 2000 })
+    await choose(window.getByTestId('mode-select'), mode)
     await window.getByRole('button', { name: 'Set mode' }).click()
     await confirm(window)
     await expect(window.getByTestId('hud-mode')).toHaveText(new RegExp(`^${named}$`, 'iu'), { timeout: 3000 })
@@ -141,7 +142,7 @@ async function plan(window: Page, flies: boolean, depth: string | null): Promise
   await expect(window.getByTestId('plan-items')).toHaveText('3')
 
   if (flies) {
-    await window.locator('[data-row]').first().getByLabel('Command', { exact: true }).selectOption('Take off')
+    await choose(window.locator('[data-row]').first().getByLabel('Command', { exact: true }), 'Take off')
   }
   await [0, 1, 2].slice(0, depth === null ? 0 : 3).reduce(async (before, row) => {
     await before

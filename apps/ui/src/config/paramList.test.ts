@@ -1,9 +1,8 @@
-// The parameter list's own state: the starred and the recently used parameters, the view and the grouping kept in the storage
-// and read back by the next window.
+// The parameter list's own state: what is kept in the storage, and read back by the next window.
 import { nextTick, shallowRef } from 'vue'
 import { expect, it } from 'vitest'
 import type { Edit } from '../backend/params'
-import { RECENT_MAX, createParamListState, editedFacts, listStateOf, rejectionWords, toggled, usedFirst } from './paramList'
+import { createParamListState, editedFacts, listStateOf, rejectionWords, toggled } from './paramList'
 
 /**
  * A storage in memory.
@@ -19,35 +18,21 @@ function memory() {
   }
 }
 
-it('stars and unstars a parameter', () => {
+it('adds a parameter to a list, and takes it out', () => {
   expect(toggled(['A'], 'B')).toEqual(['A', 'B'])
   expect(toggled(['A', 'B'], 'A')).toEqual(['B'])
 })
 
-it('puts the parameter used first, once, and keeps the newest few', () => {
-  expect(usedFirst(['A', 'B', 'C'], 'B')).toEqual(['B', 'A', 'C'])
-  const many = Array.from({ length: RECENT_MAX }, (_, i) => `P${i}`)
-  expect(usedFirst(many, 'NEW')).toEqual(['NEW', ...many.slice(0, RECENT_MAX - 1)])
-})
-
-it('keeps the favourites, the recently used, the view and the grouping for the next window', async () => {
+it('keeps the view and the parameters of one\'s own for the next window, not the search', async () => {
   const storage = memory()
   const state = createParamListState(storage)
   expect(state.view.value).toBe('full')
-  expect(state.groupBy.value).toBe('name')
-  state.star('FENCE_RADIUS')
-  state.use('RTL_ALT')
-  state.use('FENCE_RADIUS')
   state.view.value = 'standard'
-  state.groupBy.value = 'metadata'
+  state.own.value = ['FENCE_RADIUS']
   state.query.value = 'FENCE'
   await nextTick()
   const next = createParamListState(storage)
-  expect(next.favourites.value).toEqual(['FENCE_RADIUS'])
-  expect(next.recent.value).toEqual(['FENCE_RADIUS', 'RTL_ALT'])
-  expect(next.view.value).toBe('standard')
-  expect(next.groupBy.value).toBe('metadata')
-  expect(next.query.value).toBe('')
+  expect([next.view.value, next.own.value, next.query.value]).toEqual(['standard', ['FENCE_RADIUS'], ''])
 })
 
 it('says how the download stands as the list says it', () => {

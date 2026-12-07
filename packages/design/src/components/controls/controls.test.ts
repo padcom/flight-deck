@@ -6,6 +6,7 @@ import Checkbox from './Checkbox.vue'
 import Select from './Select.vue'
 import TextInput from './TextInput.vue'
 import Toggle from './Toggle.vue'
+import { withI18n } from '../../testing/testing'
 
 const mounted: VueWrapper[] = []
 
@@ -84,14 +85,32 @@ it('lets a text field be another type or be disabled, as an input can', () => {
   expect(field.attributes('disabled')).toBeDefined()
 })
 
-it('has a select that is a native select with its options, choosing by the model', async () => {
-  const options = [{ value: 'udp', label: 'UDP' }, { value: 'tcp', label: 'TCP' }]
-  const select = put(Select, { props: { options, modelValue: 'tcp' } })
+it('has a select that shows the words of what is chosen, finds its options by their words, and takes one', async () => {
+  const options = ['57600', '115200', '2'].map(value => ({ value, label: `${value} baud` }))
+  const select = put(Select, {
+    ...withI18n, props: { options, modelValue: '115200' }, attrs: { 'aria-label': 'Baud', 'data-testid': 'x' },
+  })
+  const input = select.get<HTMLInputElement>('input')
+  const words = () => select.findAll('[role="option"]').map(option => option.text())
 
-  expect(select.findAll('option').map(option => option.text())).toEqual(['UDP', 'TCP'])
-  expect(select.find<HTMLSelectElement>('select').element.value).toBe('tcp')
-  await select.setValue('udp')
-  expect(select.emitted('update:modelValue')).toEqual([['udp']])
+  expect(input.element.value).toBe('115200 baud')
+  expect([input.attributes('aria-label'), select.attributes('data-testid')]).toEqual(['Baud', 'x'])
+  await input.trigger('focus')
+  expect(words()).toEqual([])
+  await input.trigger('click')
+  expect(words()).toEqual(['57600 baud', '115200 baud', '2 baud'])
+  await input.setValue('576')
+  expect(words()).toEqual(['57600 baud'])
+  await input.trigger('keydown', { key: 'Enter' })
+  expect(select.emitted('update:modelValue')).toEqual([['57600']])
+})
+
+it('takes no number typed in a select for the place of an option', async () => {
+  const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]
+  const select = put(Select, { ...withI18n, props: { options, modelValue: 'a' } })
+  await select.get('input').setValue('1')
+  await select.get('input').trigger('blur')
+  expect(select.emitted('update:modelValue')).toBeUndefined()
 })
 
 it('has a checkbox with its words in its label, so a click on them counts', async () => {

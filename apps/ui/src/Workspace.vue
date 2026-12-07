@@ -24,8 +24,8 @@
 // storage, the default key bindings, those of the parameter list in its scope while it is shown), the parameter list's own state
 // (kept in this window's storage), the questions the registry asks (a confirmation, an asking command's dialog), the toasts, and
 // the screen. The frames of the frame path (attitude, position, HUD) are taken off their own port for the HUD and the map to
-// draw from.
-import { useStorage } from '@vueuse/core'
+// draw from. The window's title says how the link is.
+import { useStorage, useTitle } from '@vueuse/core'
 import { paramProvider } from './commands/paramPalette'
 import type { AppInfo } from '@flight-deck/contract'
 import type { Port } from '@flight-deck/ipc'
@@ -55,6 +55,7 @@ import { providePropsOff } from './config/motors'
 import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import ReplayBar from './flight/ReplayBar.vue'
+import { linkKey, linkParams } from './flight/model'
 import { provideDock } from './flight/dock'
 import { providePreflight } from './flight/preflightList'
 import { providePressed } from './flight/pressed'
@@ -143,6 +144,9 @@ const providers = [paramProvider(context)]
 provideCommands<FlightContext>({
   registry, context: () => context, say, recent, palette, bindings, mac, providers: () => providers,
 })
+
+// How the link is: in the window's title.
+useTitle(() => `${t('app.name')} - ${t(linkKey(vehicle.link.value), linkParams(vehicle.link.value))}`)
 
 const warn = warner(({ text }) => context.toasts.push({ id: `warning.${text}`, severity: 'error', text }))
 watch(vehicle.state, state => warn(warnings.value, state))

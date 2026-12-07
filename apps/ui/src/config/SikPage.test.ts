@@ -3,6 +3,7 @@ import type { SikResult } from '@flight-deck/contract'
 import { flushPromises } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { connectTo, heard, testContext, testRegistry } from '../commands/testing'
+import { pick } from '../testing/pick'
 import { setup } from '../testing/workspace'
 
 /**
@@ -31,7 +32,7 @@ it('reads both radios and says which settings must be alike', async () => {
   await flushPromises()
   await wrapper.find('[data-nav-item="setup.sik-radio"]').trigger('click')
   await flushPromises()
-  await wrapper.find('[data-testid="tool-port"]').setValue('/dev/radio')
+  await pick(wrapper, '[data-testid="tool-port"]', /\/dev\/radio/u)
   await wrapper.find('[data-page] [data-command-button="sik.load"]').trigger('click')
   await flushPromises()
   expect(loads).toEqual([{ path: '/dev/radio', baud: 57_600 }])

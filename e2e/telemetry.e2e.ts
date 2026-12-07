@@ -5,6 +5,7 @@
 // numbers are printed and attached to the test's report.
 import { fileURLToPath } from 'node:url'
 import { type Page, _electron as electron, expect, test } from '@playwright/test'
+import { choose, linkIs } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 
@@ -158,13 +159,15 @@ test('draws the HUD within budget with 4 simulated vehicles at 50 Hz on the fram
   const app = await electron.launch({ args: [DESKTOP] })
   try {
     const window = await app.firstWindow()
-    await expect(window.getByTestId('link-state')).toHaveText('Not connected')
+    await linkIs(window, 'Not connected')
     await window.locator('[data-command-button="link.connect.ask"]').click()
-    await window.locator('[data-arg="kind"] select').selectOption('0')
+    await choose(window.locator('[data-arg="kind"]'), 0)
     await window.locator('[data-arg="vehicles"] input').fill('4')
     await window.locator('dialog [data-answer="yes"]').click()
-    await expect(window.getByTestId('link-state')).toHaveText('Connected to the simulator, vehicle 1')
-    await expect(window.locator('[data-testid="vehicle-select"] option')).toHaveCount(4)
+    await linkIs(window, 'Connected to the simulator, vehicle 1')
+    await window.getByTestId('vehicle-select').locator('input').click()
+    await expect(window.getByTestId('vehicle-select').getByRole('option')).toHaveCount(4)
+    await window.keyboard.press('Escape')
     await expect(window.locator('[data-hud="roll"]')).toBeAttached()
     // Let the vehicles' rates settle (each is asked for ATTITUDE at 50 Hz as it is heard).
     await window.waitForTimeout(1000)
@@ -189,12 +192,14 @@ test('selects another vehicle from the connection bar, and the link follows it',
   try {
     const window = await app.firstWindow()
     await window.locator('[data-command-button="link.connect.ask"]').click()
-    await window.locator('[data-arg="kind"] select').selectOption('0')
+    await choose(window.locator('[data-arg="kind"]'), 0)
     await window.locator('[data-arg="vehicles"] input').fill('2')
     await window.locator('dialog [data-answer="yes"]').click()
-    await expect(window.locator('[data-testid="vehicle-select"] option')).toHaveCount(2)
-    await window.locator('[data-testid="vehicle-select"]').selectOption('2')
-    await expect(window.getByTestId('link-state')).toHaveText('Connected to the simulator, vehicle 2')
+    await window.getByTestId('vehicle-select').locator('input').click()
+    await expect(window.getByTestId('vehicle-select').getByRole('option')).toHaveCount(2)
+    await window.keyboard.press('Escape')
+    await choose(window.getByTestId('vehicle-select'), 'Vehicle 2')
+    await linkIs(window, 'Connected to the simulator, vehicle 2')
     await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
   } finally {
     await app.close()
