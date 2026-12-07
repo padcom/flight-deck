@@ -602,7 +602,10 @@
       "qnhTitle": "Set the pressure at sea level?",
       "baroHeight": "Correct the barometer's height…",
       "baroHeightTitle": "Correct the barometer's height?",
-      "baroBody": "The vehicle's height changes at once."
+      "baroBody": "The vehicle's height changes at once.",
+      "bootloader": "Update the bootloader",
+      "bootloaderTitle": "Replace the bootloader?",
+      "bootloaderBody": "The flight controller's bootloader is replaced by the one its firmware has. It may take some seconds, and losing power meanwhile leaves a board that only DFU can bring back."
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -784,7 +787,11 @@
       "installTitle": "Install the firmware?",
       "installBody": "The firmware on the flight controller is erased and replaced. Take the propellers off, and do not unplug it until it is done.",
       "cancel": "Stop installing the firmware",
-      "cancelButton": "Stop"
+      "cancelButton": "Stop",
+      "dfu": "Write a firmware over DFU…",
+      "dfuButton": "Write over DFU…",
+      "dfuTitle": "Write a firmware over DFU?",
+      "dfuBody": "The board's flash is erased where the file has something, and the file written. A file for another board leaves it without a working firmware. Take the propellers off, and do not unplug it until it is done."
     },
     "motor": {
       "test": "Test a motor",
@@ -2138,6 +2145,17 @@
       "garbled": "The bootloader's answer was not understood.",
       "mismatch": "What was written is not what was sent.",
       "other": "{why}"
+    },
+    "rare": "Bootloader and DFU",
+    "dfuHelp": "A new board, or one without a working bootloader, takes a firmware in its DFU mode: hold its boot button while plugging it in. ArduPilot's files for that end in _with_bl.hex.",
+    "bootloaderHelp": "With a vehicle connected, the bootloader can be replaced by the one its firmware has. Some new versions ask for that.",
+    "dfu": {
+      "none": "No board in its DFU mode is plugged in. On Windows it also needs the WinUSB driver.",
+      "layout": "The board does not say what memory it has.",
+      "range": "The file has something for memory the board does not have. Nothing was changed.",
+      "refused": "The board refused.",
+      "mismatch": "What was written is not what was sent.",
+      "protected": "The board's memory is protected."
     }
   },
   "motors": {

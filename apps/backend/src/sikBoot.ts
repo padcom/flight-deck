@@ -1,6 +1,6 @@
 // The bootloader of a SiK telemetry radio: which radio it is, and giving it a firmware, which is read back.
 import { type ByteStream, chunks, delay } from '@flight-deck/mavlink'
-import type { HexBlock } from './ihex'
+import type { HexBlock } from '@flight-deck/dfu'
 
 /** What the bootloader is told and says. */
 const CODE = {

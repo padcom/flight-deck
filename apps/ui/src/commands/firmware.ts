@@ -58,6 +58,19 @@ async function chooseFile(ctx: FlightContext): Promise<void> {
 }
 
 /**
+ * Asks for a firmware's file and writes it to the chip in its DFU mode.
+ *
+ * @param ctx the context
+ */
+async function writeDfuFile(ctx: FlightContext): Promise<void> {
+  const file = await ctx.files.openBytes('.hex,.bin')
+
+  if (file !== null) {
+    await ctx.firmware.dfu(file.name, file.data)
+  }
+}
+
+/**
  * A command of the group.
  *
  * @param id its id
@@ -86,6 +99,10 @@ export function firmwareCommands(): Command<FlightContext>[] {
     {
       ...firmwareCommand('firmware.install', [resting, disarmed, chosen], run), dangerous: true,
       confirmation: () => ({ titleKey: 'cmd.firmware.installTitle', bodyKey: 'cmd.firmware.installBody', hold: true }),
+    },
+    {
+      ...firmwareCommand('firmware.dfu', [resting], writeDfuFile), dangerous: true,
+      confirmation: () => ({ titleKey: 'cmd.firmware.dfuTitle', bodyKey: 'cmd.firmware.dfuBody', hold: true }),
     },
     firmwareCommand('firmware.cancel', [running, stoppable], async ctx => report(ctx, await ctx.firmware.cancel())),
   ]

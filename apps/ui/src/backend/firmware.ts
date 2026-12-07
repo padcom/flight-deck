@@ -4,8 +4,11 @@ import { injectable } from '../injectable'
 import type {
   ControlOutcome, FirmwareCatalog, FirmwareRelease, FirmwareState, FirmwareVehicle,
 } from '@flight-deck/contract'
+import { DfuError, type DfuPhase, writeDfu } from '@flight-deck/dfu'
+import { promiseTimeout } from '@vueuse/core'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from './client'
+import { type Usb, dfuBlocks, withDfu } from './dfu'
 
 /** No writing. */
 export const FIRMWARE_IDLE: FirmwareState = { phase: 'idle', progress: 0, erased: false }
@@ -53,6 +56,8 @@ export interface FirmwareStore {
   busy(): boolean
   /** Starts writing what is chosen to the board at a port, or at any that appears. */
   flash(port: string | null): Promise<ControlOutcome>
+  /** Writes a file (.hex or .bin) to the chip that is plugged in in its DFU mode. */
+  dfu(name: string, data: Uint8Array): Promise<void>
   /** Stops the writing. */
   cancel(): Promise<ControlOutcome>
   /** Stops following the backend. */
@@ -149,12 +154,63 @@ function follow(client: BackendClient): { refs: Refs, off: () => void } {
 }
 
 /**
+ * The page's WebUSB.
+ *
+ * @returns it; without any device where there is none (a test)
+ */
+function webUsb(): Usb {
+  const { usb } = navigator as Navigator & { usb?: Usb }
+
+  return usb ?? { getDevices: () => Promise.resolve([]) }
+}
+
+/**
+ * Why a chip was not written, as the UI says it.
+ *
+ * @param error the error
+ * @returns the message
+ */
+function reasonOf(error: unknown): Pick<FirmwareState, 'reasonKey' | 'reasonParams'> {
+  return error instanceof DfuError
+    ? { reasonKey: `firmware.dfu.${error.reason}` }
+    : { reasonKey: 'firmware.reason.other', reasonParams: { why: String(error) } }
+}
+
+/**
+ * Writes a firmware's file to the chip in its DFU mode, telling where that is.
+ *
+ * @param state where it is told
+ * @param usb WebUSB
+ * @param file the file's name and bytes
+ * @param file.name its name
+ * @param file.data its bytes
+ */
+async function dfu(state: Refs['state'], usb: Usb, file: { name: string, data: Uint8Array }): Promise<void> {
+  const sleep = (ms: number): Promise<void> => promiseTimeout(ms)
+  const progress = (phase: DfuPhase, done: number): void => {
+    state.value = { phase, progress: phase === 'erase' ? 0 : done, erased: true }
+  }
+
+  try {
+    const blocks = dfuBlocks(file.name, file.data)
+    state.value = { phase: 'wait', progress: 0, erased: false }
+    const found = await withDfu(usb, chip => writeDfu(chip, blocks, { progress, sleep }))
+    state.value = found
+      ? { phase: 'done', progress: 1, erased: false }
+      : { phase: 'failed', progress: 0, erased: false, reasonKey: 'firmware.dfu.none' }
+  } catch (error) {
+    state.value = { phase: 'failed', progress: 0, erased: state.value.erased, ...reasonOf(error) }
+  }
+}
+
+/**
  * The store over a backend client.
  *
  * @param client the backend client
+ * @param usb WebUSB
  * @returns the store
  */
-export function createFirmwareStore(client: BackendClient): FirmwareStore {
+export function createFirmwareStore(client: BackendClient, usb: Usb = webUsb()): FirmwareStore {
   const { refs, off } = follow(client)
   const { chosen, state } = refs
 
@@ -174,6 +230,7 @@ export function createFirmwareStore(client: BackendClient): FirmwareStore {
 
       return client.request('firmware.flash', { firmware: file === null ? { url } : { file: file.text }, port })
     },
+    dfu: (name, data) => dfu(state, usb, { name, data }),
     cancel: () => client.request('firmware.cancel'),
     dispose: off,
   }

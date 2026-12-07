@@ -17,6 +17,7 @@
     "@flight-deck/commands": "workspace:*",
     "@flight-deck/contract": "workspace:*",
     "@flight-deck/design": "workspace:*",
+    "@flight-deck/dfu": "workspace:*",
     "@flight-deck/fuzzy": "workspace:*",
     "@flight-deck/ipc": "workspace:*",
     "@flight-deck/mission": "workspace:*",

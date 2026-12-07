@@ -61,7 +61,7 @@ Maps:
 - **RTK:** u-blox, Septentrio and Unicore bases are there, but were never tried with one; (L) UDP, recording, message choice
 - **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one; (L) node parameter files, passthrough,
   statistics, node ids
-- (M) **Firmware:** bootloader update, DFU; (L) AP_Periph and other files
+- **Firmware:** DFU is there, but was never tried with a board; (L) AP_Periph, .dfu and other files
 - **Motor Test:** (L) Rover's motor count
 - **Radio:** (L) reverse boxes
 - **Serial Ports:** (L) recommended speeds

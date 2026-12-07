@@ -3,7 +3,7 @@ import type { SikUpdateState } from '@flight-deck/contract'
 import { MemoryStream, chunks } from '@flight-deck/mavlink'
 import { expect, it, vi } from 'vitest'
 import { unknownState } from './firmware.testdata'
-import { readHex } from './ihex'
+import { readHex } from '@flight-deck/dfu'
 import { SikUpdater } from './sikUpdate'
 
 const WAITS = { talk: { guard: 2, quiet: 5, remoteQuiet: 5, limit: 10 }, boot: { answer: 25, erase: 50 } }

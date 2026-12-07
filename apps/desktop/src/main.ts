@@ -168,11 +168,30 @@ function followUpdates(window: BrowserWindow): void {
   void updates.check()
 }
 
+/** ST's bootloader, to which the page writes firmware (DFU). */
+const [DFU_VENDOR, DFU_PRODUCT] = [0x0483, 0xDF11]
+
+/**
+ * Lets the page have the USB devices it writes firmware to, and no others.
+ *
+ * @param window the window
+ */
+function allowDfu(window: BrowserWindow): void {
+  window.webContents.session.setDevicePermissionHandler(({ deviceType, device, origin }) => {
+    const { vendorId, productId } = device as { vendorId?: number, productId?: number }
+
+    return [
+      deviceType === 'usb', vendorId === DFU_VENDOR, productId === DFU_PRODUCT, new URL(UI_URL).href.startsWith(origin),
+    ].every(Boolean)
+  })
+}
+
 /** Starts the backend and opens the window, joined by a fresh channel. */
 function open(): void {
   const backend = startBackend()
   const window = createWindow()
   limitWindows(window)
+  allowDfu(window)
   followMenu(window)
   followUpdates(window)
   const contract = new MessageChannelMain()

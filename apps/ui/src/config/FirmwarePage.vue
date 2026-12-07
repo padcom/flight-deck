@@ -58,6 +58,13 @@
     </div>
     <p class="status" :class="state.phase" data-testid="firmware-status" :data-phase="state.phase" role="status">{{ status }}</p>
     <ProgressBar v-if="writing" :value="state.progress" :label="t('firmware.progress')" />
+    <details>
+      <summary>{{ t('firmware.rare') }}</summary>
+      <p class="note">{{ t('firmware.dfuHelp') }}</p>
+      <CommandButton command="firmware.dfu" icon-position="none" />
+      <p class="note">{{ t('firmware.bootloaderHelp') }}</p>
+      <CommandButton command="vehicle.bootloader" icon-position="none" />
+    </details>
     <Banner v-if="state.phase === 'failed' && state.erased" tone="error">{{ t('firmware.erased') }}</Banner>
   </section>
 </template>

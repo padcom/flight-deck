@@ -41,7 +41,8 @@ function whole(bytes: Uint8Array): boolean {
  * @returns the record
  */
 function recordOf(line: string): HexRecord {
-  const bytes = RECORD.test(line) ? Uint8Array.from(Buffer.from(line.slice(1), 'hex')) : new Uint8Array(0)
+  const pairs = RECORD.test(line) ? line.slice(1).match(/../gu)! : []
+  const bytes = Uint8Array.from(pairs, pair => Number.parseInt(pair, 16))
   if (!whole(bytes)) {
     throw new Error('not an Intel HEX file')
   }
@@ -49,21 +50,42 @@ function recordOf(line: string): HexRecord {
   return { kind: bytes[3]!, at: bytes[1]! * 256 + bytes[2]!, data: bytes.subarray(4, -1) }
 }
 
+/** A block that records go on adding to. */
+interface Growing { at: number, end: number, parts: Uint8Array[] }
+
 /**
- * The blocks with bytes added: to the last when they go on from it.
+ * Adds bytes to the blocks: to the last when they go on from it.
  *
  * @param blocks the blocks, changed
  * @param at where the bytes go
  * @param data the bytes
  */
-function add(blocks: HexBlock[], at: number, data: Uint8Array): void {
+function add(blocks: Growing[], at: number, data: Uint8Array): void {
   const last = blocks.at(-1)
 
-  if (last !== undefined && last.at + last.data.length === at) {
-    last.data = Uint8Array.from([...last.data, ...data])
+  if (last?.end === at) {
+    last.parts.push(data)
+    last.end += data.length
   } else {
-    blocks.push({ at, data })
+    blocks.push({ at, end: at + data.length, parts: [data] })
   }
+}
+
+/**
+ * A block, once nothing is added any more.
+ *
+ * @param block the block
+ * @returns the same, in one piece
+ */
+function joined(block: Growing): HexBlock {
+  const data = new Uint8Array(block.end - block.at)
+  let at = 0
+  for (const part of block.parts) {
+    data.set(part, at)
+    at += part.length
+  }
+
+  return { at: block.at, data }
 }
 
 /**
@@ -73,7 +95,7 @@ function add(blocks: HexBlock[], at: number, data: Uint8Array): void {
  * @returns the blocks
  */
 function blocksOf(records: readonly HexRecord[]): HexBlock[] {
-  const blocks: HexBlock[] = []
+  const blocks: Growing[] = []
   let upper = 0
 
   for (const { kind, at, data } of records) {
@@ -84,7 +106,7 @@ function blocksOf(records: readonly HexRecord[]): HexBlock[] {
     }
   }
 
-  return blocks
+  return blocks.map(joined)
 }
 
 /**

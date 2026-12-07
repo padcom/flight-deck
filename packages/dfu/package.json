@@ -1,0 +1,12 @@
+{
+  "name": "@flight-deck/dfu",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Firmware files as Intel HEX, and writing them to an STM32 in its own bootloader over USB (DfuSe).",
+  "flightDeck": { "environment": "pure" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . && tsc -p tsconfig.test.json" },
+  "devDependencies": { "@flight-deck/config": "workspace:*" }
+}

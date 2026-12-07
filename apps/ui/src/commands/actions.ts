@@ -193,6 +193,7 @@ function groundedCommands(): Command<FlightContext>[] {
     acting('vehicle.calibrateBaro', () => ({ do: 'calibrate', what: 'baro' }), { checks: [disarmed] }),
     acting('vehicle.trustAccel', () => ({ do: 'trustCalibration', what: 'accel' }), { checks: [disarmed], ask: 'hold' }),
     acting('vehicle.trustCompass', () => ({ do: 'trustCalibration', what: 'compass' }), { checks: [disarmed], ask: 'hold' }),
+    acting('vehicle.bootloader', () => ({ do: 'bootloader' }), { checks: [disarmed], ask: 'hold' }),
     acting('vehicle.resetParams', () => ({ do: 'resetParams' }), { checks: [disarmed], ask: 'hold' }),
   ]
 }

@@ -2,7 +2,7 @@
 // radio said which it is and the firmware is here in full.
 import type { ControlOutcome, SikUpdate, SikUpdateState, VehicleState } from '@flight-deck/contract'
 import { type ByteStream, delay } from '@flight-deck/mavlink'
-import { type HexBlock, readHex } from './ihex'
+import { type HexBlock, readHex } from '@flight-deck/dfu'
 import { DONE, refusal } from './outcomes'
 import type { PortChoice, ToolPorts } from './ports'
 import { BOOT_WAITS, type BootWaits, type SikBoard, SikBoot } from './sikBoot'

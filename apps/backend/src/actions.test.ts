@@ -49,6 +49,7 @@ it.each<[VehicleAction, number[]]>([
   [{ do: 'compassFromHeading', heading: 270 }, [42_006, 270, 0, 0, 0, 0, 0]],
   [{ do: 'trustCalibration', what: 'accel' }, [241, 0, 0, 0, 76, 0, 0]],
   [{ do: 'trustCalibration', what: 'compass' }, [241, 0, 76, 0, 0, 0, 0]],
+  [{ do: 'bootloader' }, [42_650, 0, 0, 0, 290_876, 0, 0]],
   [{ do: 'resetParams' }, [245, 2, 0, 0, 0, 0, 0]],
   [{ do: 'prearm' }, [401, 0, 0, 0, 0, 0, 0]],
   [{ do: 'forceArm' }, [400, 1, 2989, 0, 0, 0, 0]],

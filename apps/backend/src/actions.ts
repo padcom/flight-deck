@@ -56,6 +56,8 @@ const COMMANDS: By<[], [command: number, params: number[]]> = {
   trustCalibration: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'accel' ? [0, 0, 0, 0, 76] : [0, 76]],
   // (0: Spektrum)
   bind: ({ kind }) => [MavCmd.START_RX_PAIR, [0, kind]],
+  // (its word, without which it does nothing)
+  bootloader: () => [ArdupilotmegaMavCmd.FLASH_BOOTLOADER, [0, 0, 0, 0, 290_876]],
   resetParams: () => [MavCmd.PREFLIGHT_STORAGE, [2]],
   calibrate: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'gyro' ? [1] : [0, 0, 1]],
 }
@@ -84,7 +86,7 @@ const MESSAGES: By<[number], MavLinkData> = {
 
 /** What is refused while armed. */
 const GROUNDED: ReadonlySet<VehicleAction['do']> = new Set([
-  'calibrate', 'formatCard', 'compassFromHeading', 'trustCalibration', 'resetParams', 'bind',
+  'calibrate', 'formatCard', 'compassFromHeading', 'trustCalibration', 'resetParams', 'bind', 'bootloader',
 ])
 
 /**
@@ -151,7 +153,7 @@ async function perform(to: NonNullable<ReturnType<Rig['connection']>>, action: V
     return DONE
   }
   const control = CONTROLS[action.do] as ((a: VehicleAction, c: VehicleControl) => Promise<ControlResult>) | undefined
-  const call = new CommandCall(to.conn, to.target, { timeoutMs: 2000, retries: 0 })
+  const call = new CommandCall(to.conn, to.target, { timeoutMs: action.do === 'bootloader' ? 25_000 : 2000, retries: 0 })
 
   return control === undefined
     ? outcomeOfResult(await answerOf(() => run(call, action)))

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 36
+export const CONTRACT_VERSION = 37
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -999,6 +999,8 @@ export type VehicleAction
     | { do: 'trustCalibration', what: 'accel' | 'compass' }
     /** Puts every parameter back to the firmware's default, from the next reboot; refused while armed. */
     | { do: 'resetParams' }
+    /** Replaces the board's bootloader by the one its firmware has; refused while armed. */
+    | { do: 'bootloader' }
     /** Has a Spektrum receiver bind (0 DSM2, 1 DSMX, 2 DSMX of eight channels or more); refused while armed. */
     | { do: 'bind', kind: number }
     /** Runs the checks before arming (what fails comes as messages). */

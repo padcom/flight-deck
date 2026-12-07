@@ -237,6 +237,7 @@ function testFirmware(request: Requester, outcome: TestContext['outcome']): Firm
     },
     busy: () => !['idle', 'done', 'failed'].includes(state.value.phase),
     flash: request('firmwareFlash', () => outcome.value),
+    dfu: request('firmwareDfu', () => undefined),
     cancel: request('firmwareCancel', () => outcome.value),
     dispose: () => undefined,
   }
