@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 28
+export const CONTRACT_VERSION = 29
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -677,7 +677,33 @@ export interface VehicleLog {
 /** The logs on the vehicle, or why they could not be listed. */
 export type VehicleLogList = { ok: true, logs: VehicleLog[] } | Extract<ControlOutcome, { ok: false }>
 
-/** Another aircraft, as an ADS-B receiver of the vehicle's hears it. */
+/** Where other aircraft are heard of besides the vehicle. */
+export interface TrafficSource {
+  /** A receiver's `host:port` (BaseStation's format), or the address of a service (`https://…`); '' for none. */
+  address: string
+  /** Whether the vehicle is told of them. */
+  send: boolean
+}
+
+/** A picture the vehicle has taken. */
+export interface Shot {
+  /** Its number. */
+  index: number
+  /** Where (°). */
+  lat: number
+  /** Where (°). */
+  lon: number
+  /** How high over home (m). */
+  alt: number
+  /** Which way the camera was turned (°). */
+  roll: number
+  /** Which way it looked: 0 straight down (°). */
+  pitch: number
+  /** Which way its top was (°). */
+  yaw: number
+}
+
+/** Another aircraft, as an ADS-B receiver hears it: the vehicle's, or one on the network. */
 export interface Aircraft {
   /** Its ICAO address. */
   icao: number
@@ -693,6 +719,14 @@ export interface Aircraft {
   heading: number
   /** How fast (m/s). */
   speed: number
+  /** How fast it climbs (m/s). */
+  climb: number
+  /** Its squawk, four digits ('' when it has none). */
+  squawk: string
+  /** How near to a collision the vehicle says it is (MAV_COLLISION_THREAT_LEVEL: 0 not, 1 low, 2 high). */
+  threat: number
+  /** Whether the vehicle hears it (else the network does). */
+  own: boolean
 }
 
 /** An ArduPilot that flies in a simulation on this computer (SITL). */
@@ -942,6 +976,8 @@ export interface Requests {
   'link.ports': { params: undefined, result: SerialPortInfo[] }
   /** Sets how often the vehicles are asked for their telemetry, those heard already too. Numbers out of range are limited. */
   'link.rates': { params: TelemetryRates, result: TelemetryRates }
+  /** Hears the other aircraft on the network too: a receiver's `host:port`, or the address of a service ('' for none). */
+  'traffic.source': { params: TrafficSource, result: null }
   /** Drops the link. */
   'link.disconnect': { params: undefined, result: LinkState }
   /** The link as it is now. */
@@ -1201,6 +1237,8 @@ export interface Events {
   'can.state': CanState
   /** The other aircraft that are heard. */
   'traffic.list': Aircraft[]
+  /** The pictures the vehicle has taken since it was connected to. */
+  'shots.list': Shot[]
   /** How the simulation goes. */
   'sitl.state': SitlState
   /** The messages of the link, while they are looked at. */

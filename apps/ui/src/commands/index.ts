@@ -22,6 +22,7 @@ import { selectCommand } from './paramPalette'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
 import { HUD_CHOICES, hudCommands } from './hud'
+import { POINT_CHOICES, pointCommands } from './points'
 import { preflightCommands, preflightPairs } from './preflight'
 import { replayCommands } from './replay'
 import { quickCommands } from './quick'
@@ -90,11 +91,11 @@ function moreTools(): { commands: Command<FlightContext>[], pairs: Command<Fligh
  * @returns the commands, and those to be registered as pairs
  */
 function flightCommands(): ReturnType<typeof moreTools> {
-  const [actions, flying] = [actionCommands(), flyingCommands()]
+  const [actions, flying, points] = [actionCommands(), flyingCommands(), pointCommands()]
 
   return {
-    commands: [...actions.commands, ...flying.commands],
-    pairs: [...actions.pairs, ...flying.pairs, ...hudCommands(), ...preflightPairs()],
+    commands: [...actions.commands, ...flying.commands, ...points.commands],
+    pairs: [...actions.pairs, ...flying.pairs, ...points.pairs, ...hudCommands(), ...preflightPairs()],
   }
 }
 
@@ -152,6 +153,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
 const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoices>>> = {
   'link.connect': connectChoices,
   ...HUD_CHOICES,
+  ...POINT_CHOICES,
   'vehicle.aux': ctx => Promise.resolve(auxChoices(ctx)),
 }
 

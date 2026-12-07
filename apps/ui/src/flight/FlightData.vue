@@ -18,11 +18,13 @@
               <template #default="{ place, size }">
                 <AreaShapes held :place="place" :size="size" />
                 <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber ?? undefined" />
+                <FlightMarks :place="place" :size="size" />
                 <TrafficMarks :place="place" :size="size" />
                 <MapOverlay :source="source" :place="place" :size="size" />
               </template>
             </FlightMap>
           </ContextMenu>
+          <MapReadout />
         </section>
       </template>
       <template #tab="{ panel }">
@@ -59,7 +61,9 @@ import AreaShapes from '../plan/AreaShapes.vue'
 import MissionShapes from '../plan/MissionShapes.vue'
 import ActionsTab from './ActionsTab.vue'
 import GaugesTab from './GaugesTab.vue'
+import FlightMarks from './FlightMarks.vue'
 import HudPane from './HudPane.vue'
+import MapReadout from './MapReadout.vue'
 import MessagesTab from './MessagesTab.vue'
 import PayloadTab from './PayloadTab.vue'
 import PreFlightTab from './PreFlightTab.vue'
@@ -88,7 +92,17 @@ const tiles = useTiles()
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')
 const pressed = usePressed()
 /** What can be done where the map is pressed. */
-const MENU = ['vehicle.goto.ask', 'vehicle.look.ask', 'vehicle.lookAhead', 'vehicle.home.ask', 'map.measure', 'map.clearTrack']
+const MENU = [
+  'vehicle.goto.ask',
+  'vehicle.look.ask',
+  'vehicle.lookAhead',
+  'vehicle.homeThere',
+  'vehicle.origin',
+  'point.add.ask',
+  'point.remove.ask',
+  'map.measure',
+  'map.clearTrack',
+]
 const menu = computed(() => MENU.map(id => ({
   id, label: t(`cmd.${id.replace('.ask', '')}`),
 })))

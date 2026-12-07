@@ -43,12 +43,15 @@ defineProps<{
 }>()
 
 /** A setting that is yes or no. */
-type Check = 'loadParams' | 'loadMission' | 'mapOffline'
+type Check = 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend'
+
+/** A setting that is a text. */
+type Text = ProviderKey | 'trafficAddress'
 
 /** A setting that is chosen from a few values. */
 interface Choice {
   /** Its name. */
-  name: Exclude<PreferenceName, Check | ProviderKey>
+  name: Exclude<PreferenceName, Check | Text>
   /** The values. */
   values: readonly (string | number)[]
 }
@@ -62,7 +65,7 @@ interface Group {
   /** Those that are yes or no. */
   checks: Check[]
   /** Those that are texts. */
-  texts?: ProviderKey[]
+  texts?: Text[]
 }
 
 const GROUPS: readonly Group[] = [
@@ -77,6 +80,7 @@ const GROUPS: readonly Group[] = [
     id: 'map', checks: ['mapOffline'], settings: [{ name: 'mapSource', values: PROVIDER_IDS }],
     texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl'],
   },
+  { id: 'traffic', checks: ['trafficSend'], settings: [], texts: ['trafficAddress'] },
   { id: 'messages', checks: [], settings: [{ name: 'severity', values: [7, 6, 5, 4, 3, 2] }] },
 ]
 const { t } = useI18n()

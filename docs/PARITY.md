@@ -22,10 +22,7 @@ Values and tabs:
 
 Map:
 - (L) What the vehicle holds is read on connecting, not again when another ground station changes it
-- (M) Heading, course, bearing, target and turn radius lines; where "Fly here" leads
-- (M) Points of interest; set EKF origin here; set home here without typing the height
-- (M) No-fly zones; wind and position read-out; pictures taken and their overlap
-- (M) ADS-B: partly, no threat level, squawk or climb; no aircraft from the network; none sent to the vehicle
+- (M) No-fly zones
 - (L) Airports, ships, obstacles the vehicle knows, moving base; map turning with the vehicle; track length; mission progress bar;
   radio range; take off and picture in the menu; icons per kind of vehicle
 

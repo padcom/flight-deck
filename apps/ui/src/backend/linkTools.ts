@@ -1,6 +1,6 @@
 // The tools of the link as the UI has them: its messages, what is sent on, signing, and following a GPS.
 import type {
-  Aircraft, ControlOutcome, FollowState, HeardMessage, Output, OutputKind, OutputTarget, SitlSetup, SitlState, ToolPort,
+  Aircraft, ControlOutcome, Shot, FollowState, HeardMessage, Output, OutputKind, OutputTarget, SitlSetup, SitlState, ToolPort,
 } from '@flight-deck/contract'
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import { type SettingReader, persisted } from '../settings'
@@ -32,6 +32,8 @@ export interface LinkToolStore {
   form: Ref<OutputForm>
   /** The other aircraft that are heard. */
   traffic: ShallowRef<readonly Aircraft[]>
+  /** The pictures the vehicle has taken. */
+  shots: ShallowRef<readonly Shot[]>
   /** How the simulation goes. */
   sitl: ShallowRef<SitlState>
   /** The simulation that is to be started. */
@@ -134,7 +136,8 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
   const refs = {
     messages: shallowRef<readonly HeardMessage[]>([]), outputs: shallowRef<readonly Output[]>([]),
     form: persisted(localStorage, 'flight-deck:output', FORM, readForm),
-    passphrase: ref(''), traffic: shallowRef<readonly Aircraft[]>([]), sitl: shallowRef<SitlState>({ running: false, lines: [] }),
+    passphrase: ref(''), traffic: shallowRef<readonly Aircraft[]>([]), shots: shallowRef<readonly Shot[]>([]),
+    sitl: shallowRef<SitlState>({ running: false, lines: [] }),
     sitlForm: shallowRef({ program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }),
     follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),
     followForm: shallowRef({ path: '', baud: 9600, alt: 10 }),
@@ -146,6 +149,7 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     client.on('inspect.messages', follow(refs.messages)),
     client.on('output.list', follow(refs.outputs)),
     client.on('traffic.list', follow(refs.traffic)),
+    client.on('shots.list', follow(refs.shots)),
     client.on('sitl.state', follow(refs.sitl)),
     client.on('follow.state', follow(refs.follow)),
   )

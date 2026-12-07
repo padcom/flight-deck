@@ -6,6 +6,7 @@ import { type Port, type Server, createServer } from '@flight-deck/ipc'
 import type { ByteStream } from '@flight-deck/mavlink'
 import { type SerialPortClass, TcpStream, connect, listPorts, listenTcp, openSerial } from '@flight-deck/transports'
 import { AccelCalKind, type MissionOptions } from '@flight-deck/vehicle'
+import { setTimeout } from 'node:timers/promises'
 import { act } from './actions'
 import { type CalibrationOptions, Calibrations } from './calibration'
 import { Firmware, type FirmwareParts } from './firmware'
@@ -28,6 +29,7 @@ import { Esp } from './esp'
 import { Flow } from './flow'
 import { stopScripts } from './scripting'
 import { Sitl } from './sitl'
+import { Shots } from './shots'
 import { Traffic } from './traffic'
 import { Terrain } from './terrain'
 import { TerrainAnswers } from './terrainAnswers'
@@ -180,7 +182,8 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 
 /** The tools. */
 type Tool
-  = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
+  = 'traffic' | 'sitl' | 'inspect' | 'output' | 'signing'
+    | 'follow' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
@@ -371,19 +374,44 @@ function sitlOf(parts: BackendParts, events: { server: Server<Requests, Events> 
 }
 
 /**
- * Tells the other aircraft that are heard.
+ * Tells the other aircraft that are heard, and the pictures that are taken.
  *
  * @param link the link
  * @param events where the server will be
  * @param events.server the server, once made
+ * @returns the handler that says where else they are heard
  */
-function watchTraffic(link: VehicleLink, events: { server: Server<Requests, Events> | null }): void {
-  new Traffic(link, list => events.server?.emit('traffic.list', list)).round()
+function watchTraffic(
+  link: VehicleLink, events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, 'traffic.source'> {
+  new Shots(link, list => events.server?.emit('shots.list', list)).round()
+  const traffic = new Traffic({
+    link, tell: list => events.server?.emit('traffic.list', list), wait: ms => setTimeout(ms),
+    open: async (host, port) => new TcpStream(await connect(port, host)),
+    get: async url => {
+      const answer = await fetch(url, { signal: AbortSignal.timeout(10_000) })
+      if (!answer.ok) {
+        throw new Error(String(answer.status))
+      }
+
+      return answer.json()
+    },
+  })
+  traffic.round()
+
+  return {
+    'traffic.source': source => {
+      traffic.use(source)
+
+      return null
+    },
+  }
 }
 
 /** The handlers of the link's tools. */
 type LinkToolHandlers = Pick<
-  VehicleHandlers, `${'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'remoteId'}.${string}` & keyof VehicleHandlers
+  VehicleHandlers,
+  `${'traffic' | 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'remoteId'}.${string}` & keyof VehicleHandlers
 >
 
 /**
@@ -400,7 +428,6 @@ function linkToolHandlers(
   link: VehicleLink, ports: ToolPorts, parts: BackendParts, events: { server: Server<Requests, Events> | null },
 ): LinkToolHandlers {
   const sitl = sitlOf(parts, events)
-  watchTraffic(link, events)
   const inspector = new Inspector(link, messages => events.server?.emit('inspect.messages', messages))
   const open = openerWith(() => Promise.reject(new Error('not a place to send to')), { serialPort: parts.serialPort })
   const openOutput = (target: OutputTarget): Promise<ByteStream> => (
@@ -415,6 +442,7 @@ function linkToolHandlers(
   return {
     'sitl.start': setup => sitl.start(setup),
     'sitl.stop': () => sitl.stop(),
+    ...watchTraffic(link, events),
     'inspect.look': ({ on }) => inspector.look(on),
     'inspect.rate': ({ id, hz }) => inspector.rate(id, hz),
     'output.start': what => outputs.start(what),

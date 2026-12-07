@@ -55,7 +55,9 @@
       "closed": "The panel is closed. Open it from the Window menu.",
       "noRadius": "The vehicle has no loiter radius, or its parameters were not downloaded.",
       "radius": "The vehicle did not take the radius.",
-      "noHudValue": "There is no value under the HUD."
+      "noHudValue": "There is no value under the HUD.",
+      "noPoints": "There are no points of interest.",
+      "noPointsFile": "That file has no points: a line has a latitude, a longitude and a name, with tabs between."
     },
     "hud": {
       "label": "HUD",
@@ -423,6 +425,18 @@
         "static": "Static",
         "ppp": "PPP"
       }
+    },
+    "aircraftSpeed": "{speed} m/s, climbs {climb} m/s",
+    "squawk": "Squawk {code}",
+    "threat": {
+      "none": "",
+      "low": "May come near",
+      "high": "COLLISION RISK"
+    },
+    "destination": "Where the vehicle was sent",
+    "readout": {
+      "position": "{lat} {lon}  {alt} {unit} above the sea",
+      "wind": "Wind {speed} {unit} from {from}°"
     }
   },
   "cmd": {
@@ -564,7 +578,13 @@
       "resetParams": "Reset all parameters",
       "resetParamsTitle": "Reset every parameter?",
       "resetParamsBody": "Every parameter goes back to the firmware's default at the next reboot, calibrations included: the vehicle must be set up again. Save the parameters to a file first.",
-      "loiterRadius": "Change the loiter radius"
+      "loiterRadius": "Change the loiter radius",
+      "homeThere": "Set home here",
+      "homeThereTitle": "Set home there?",
+      "homeThereBody": "The vehicle returns there (RTL), and its altitudes are counted from the ground there.",
+      "origin": "Set the EKF origin here",
+      "originTitle": "Set the EKF origin there?",
+      "originBody": "For a vehicle without a GPS: it takes that for the place its movement is counted from. It can be set once after a start."
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -1147,6 +1167,13 @@
       "addButton": "Add a value…",
       "remove": "Remove a value from under the HUD",
       "removeButton": "Remove a value…"
+    },
+    "point": {
+      "add": "Mark a point of interest here…",
+      "remove": "Remove a point of interest…",
+      "save": "Save the points of interest",
+      "open": "Open points of interest",
+      "nameArg": "Name"
     }
   },
   "params": {
@@ -2294,7 +2321,8 @@
       "telemetry": "Telemetry",
       "connecting": "On connecting",
       "messages": "Messages",
-      "map": "Map"
+      "map": "Map",
+      "traffic": "Other aircraft (ADS-B)"
     },
     "length": "Heights and distances",
     "speed": "Speeds",
@@ -2313,7 +2341,8 @@
       "telemetry": "How often the vehicle is asked for its telemetry. A slow radio may need less.",
       "connecting": "The mission is read only while the Flight Planner is empty.",
       "messages": "The messages in Flight Data that are less severe are hidden.",
-      "map": "OpenStreetMap and Esri need no key; the others need your own. The address of a map of your own has {'{z}'}, {'{x}'} and {'{y}'} where the tile's zoom, column and row go, or {'{bbox}'} for a WMS."
+      "map": "OpenStreetMap and Esri need no key; the others need your own. The address of a map of your own has {'{z}'}, {'{x}'} and {'{y}'} where the tile's zoom, column and row go, or {'{bbox}'} for a WMS.",
+      "traffic": "A receiver on the network (host:port, dump1090's port is 30003), or the address of a service such as https://api.adsb.lol, which is told where the vehicle is. Those the vehicle hears itself are always shown."
     },
     "mapSource": "Map",
     "mapOffline": "Show only what is kept on this computer",
@@ -2333,7 +2362,9 @@
       "tooMany": "That area is too large: more than {most} tiles.",
       "done": "{done} of {total} tiles of the map are kept.",
       "notAllowed": "Only a map of your own can be kept ahead: the others don't allow it. What you look at is kept."
-    }
+    },
+    "trafficAddress": "Receiver or service",
+    "trafficSend": "Tell the vehicle of them"
   },
   "action": {
     "reason": {

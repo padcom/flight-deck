@@ -35,6 +35,10 @@ export interface Preferences {
   readonly mapUrl: Ref<string>
   /** Whether the mission is read on connecting (into an empty Flight Planner). */
   readonly loadMission: Ref<boolean>
+  /** Where other aircraft are heard of on the network ('' for nowhere). */
+  readonly trafficAddress: Ref<string>
+  /** Whether the vehicle is told of them. */
+  readonly trafficSend: Ref<boolean>
 }
 
 /** The name of a setting. */
@@ -86,7 +90,7 @@ const yesNo: SettingReader<boolean> = raw => (typeof raw === 'boolean' ? raw : u
 const anyText: SettingReader<string> = raw => (typeof raw === 'string' ? raw : undefined)
 
 /** The settings that are texts, whatever they look like. */
-export const TEXT_SETTINGS = ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl'] as const
+export const TEXT_SETTINGS = ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'trafficAddress'] as const
 
 /** What each setting may be. */
 const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> } = {
@@ -103,6 +107,8 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   maptilerKey: anyText,
   thunderforestKey: anyText,
   mapUrl: anyText,
+  trafficAddress: anyText,
+  trafficSend: yesNo,
 }
 
 /**
@@ -131,6 +137,7 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     severity: kept('severity', 7), loadParams: kept('loadParams', false), loadMission: kept('loadMission', false),
     mapSource: kept('mapSource', 'osm'), mapOffline: kept('mapOffline', false), mapboxKey: kept('mapboxKey', ''),
     maptilerKey: kept('maptilerKey', ''), thunderforestKey: kept('thunderforestKey', ''), mapUrl: kept('mapUrl', ''),
+    trafficAddress: kept('trafficAddress', ''), trafficSend: kept('trafficSend', false),
   }
 
   return {

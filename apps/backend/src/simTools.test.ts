@@ -15,13 +15,19 @@ it('tells the other aircraft until they are not heard any more', async () => {
   const told: Aircraft[][] = []
   let now = 0
   const link = { connection: () => ({ conn, target: { system: 1, component: 1 } }) }
-  const traffic = new Traffic(link, list => told.push(list), () => now)
+  const traffic = new Traffic({
+    link, tell: list => told.push(list), clock: () => now,
+    open: () => Promise.reject(new Error('no')), get: () => Promise.reject(new Error('no')),
+    wait: () => Promise.resolve(),
+  })
   traffic.round()
   const plane = { ICAOAddress: 5, callsign: 'ABC', lat: 525e6, lon: 21e7, altitude: 1e6, heading: 9000, horVelocity: 5000 }
   await new MavLinkConnection(far).send(Object.assign(new AdsbVehicle(), plane))
   await vi.waitFor(() => {
     traffic.round()
-    expect(told.at(-1)).toEqual([{ icao: 5, callsign: 'ABC', lat: 52.5, lon: 21, alt: 1000, heading: 90, speed: 50 }])
+    expect(told.at(-1)).toEqual([{
+      icao: 5, callsign: 'ABC', lat: 52.5, lon: 21, alt: 1000, heading: 90, speed: 50, climb: 0, squawk: '', threat: 0, own: true,
+    }])
   })
   now = 60_000
   traffic.round()
