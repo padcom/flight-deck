@@ -13,18 +13,20 @@ import type { StreamOpener } from './link'
 /** Every interface of this computer: where a listening link waits for its vehicle. */
 export const ANY_ADDRESS = '0.0.0.0'
 
+/** A target of one kind. */
+type TargetOf<K extends LinkTarget['kind']> = Extract<LinkTarget, { kind: K }>
+
 /** What the openers are made with besides the simulator (tests give a mock serial port). */
 export interface OpenerParts {
   /** How a serial port is made (default: `serialport`'s). */
   serialPort?: SerialPortClass | undefined
   /** How a serial port's lines are set (none: as the system has them). */
   lines?: () => SerialLines | undefined
+  /** Opens a link over Bluetooth LE. */
+  ble?: (target: TargetOf<'ble'>) => Promise<ByteStream>
   /** Opens the recording that is to be played. */
   replay?: () => Promise<ByteStream>
 }
-
-/** A target of one kind. */
-type TargetOf<K extends LinkTarget['kind']> = Extract<LinkTarget, { kind: K }>
 
 /** The simulator as a target: how many vehicles. */
 export type SimTarget = TargetOf<'sim'>
@@ -50,6 +52,7 @@ export function openerWith(sim: (target: SimTarget) => Promise<ByteStream>, part
     },
     tcp: async target => new TcpStream(await connect(target.port, target.host)),
     replay: () => parts.replay?.() ?? Promise.reject(new Error('There is no recording to play')),
+    ble: target => parts.ble?.(target) ?? Promise.reject(new Error('There is no Bluetooth')),
     ws: target => connectWs(target.url),
     serial: target => openSerial(target.path, target.baud, parts.serialPort, parts.lines?.()),
   }

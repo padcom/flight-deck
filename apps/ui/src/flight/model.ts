@@ -176,6 +176,7 @@ const TARGET_TEXT: { [K in LinkTarget['kind']]: (target: Extract<LinkTarget, { k
   tcp: target => `TCP ${target.host}:${target.port}`,
   replay: target => target.name,
   ws: target => target.url,
+  ble: target => `Bluetooth ${target.name}`,
   serial: target => `${target.path} @ ${target.baud}`,
 }
 

@@ -7,7 +7,10 @@ import {
   app, BrowserWindow, ipcMain, Menu, MessageChannelMain, net, protocol, safeStorage, shell, utilityProcess, type UtilityProcess,
 } from 'electron'
 import { autoUpdater } from 'electron-updater'
-import { CHOSEN_MESSAGE, MENU_MESSAGE, PORT_MESSAGE, SECRET_MESSAGE, UPDATE_ASK_MESSAGE, UPDATE_MESSAGE } from './channel'
+import { DeviceChoice } from './bluetooth'
+import {
+  CHOSEN_MESSAGE, DEVICES_MESSAGE, DEVICE_MESSAGE, MENU_MESSAGE, PORT_MESSAGE, SECRET_MESSAGE, UPDATE_ASK_MESSAGE, UPDATE_MESSAGE,
+} from './channel'
 import { type WindowMenu, appMenu, readMenu } from './menu'
 import { secret } from './secrets'
 import { UNSEEN, hideAll, show } from './unseen'
@@ -192,12 +195,31 @@ function allowDfu(window: BrowserWindow): void {
   })
 }
 
+/**
+ * Has the page choose the Bluetooth device it asked for.
+ *
+ * @param window the window
+ */
+function followBluetooth(window: BrowserWindow): void {
+  const choice = new DeviceChoice(devices => window.webContents.send(DEVICES_MESSAGE, devices))
+  window.webContents.on('select-bluetooth-device', (event, devices, answer) => {
+    event.preventDefault()
+    choice.found(devices, answer)
+  })
+  ipcMain.on(DEVICE_MESSAGE, (event, id: unknown) => {
+    if (event.sender === window.webContents) {
+      choice.choose(id)
+    }
+  })
+}
+
 /** Starts the backend and opens the window, joined by a fresh channel. */
 function open(): void {
   const backend = startBackend()
   const window = createWindow()
   limitWindows(window)
   allowDfu(window)
+  followBluetooth(window)
   followMenu(window)
   followUpdates(window)
   ipcMain.handle(SECRET_MESSAGE, (event, raw: unknown) => (

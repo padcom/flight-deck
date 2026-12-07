@@ -28,6 +28,7 @@ export const CONNECT_ARGS: ArgsSchema = {
       { value: 'udpout', labelKey: 'cmd.link.kindUdpOut' },
       { value: 'tcp', labelKey: 'cmd.link.kindTcp' },
       { value: 'ws', labelKey: 'cmd.link.kindWs' },
+      { value: 'ble', labelKey: 'cmd.link.kindBle' },
     ],
   },
   path: { type: 'string', labelKey: 'cmd.link.path', optional: true },
@@ -98,6 +99,7 @@ const TARGETS: Readonly<Record<string, (args: Args) => LinkTarget | null>> = {
 
     return host === undefined || port === undefined ? null : { kind: 'tcp', host, port }
   },
+  ble: () => ({ kind: 'ble', name: '', id: 0 }),
   ws: args => {
     const url = textOf(args.host)
 
@@ -131,6 +133,44 @@ function idle(ctx: FlightContext): Availability {
 }
 
 /**
+ * Whether a Bluetooth LE device is being chosen.
+ *
+ * @param ctx the app
+ * @returns enabled, or why not
+ */
+function choosing(ctx: FlightContext): Availability {
+  return ctx.tools.ble.choosing.value === null ? disabled('ble.reason.not') : ENABLED
+}
+
+/**
+ * Connects to a Bluetooth LE device the user chooses.
+ *
+ * @param ctx the app
+ * @returns where the vehicle is; null when none was chosen, or it can't be connected to, which is said
+ */
+async function openBle(ctx: FlightContext): Promise<LinkTarget | null> {
+  try {
+    const opened = await ctx.tools.ble.open()
+
+    return opened === null ? null : { kind: 'ble', ...opened }
+  } catch (error) {
+    const text = ctx.say('flight.toast.connectFailed', { error: error instanceof Error ? error.message : String(error) })
+    ctx.toasts.push({ id: 'link-failed', severity: 'error', text })
+
+    return null
+  }
+}
+
+/** The choice of a Bluetooth LE device. */
+const BLE: Command<FlightContext>[] = [
+  {
+    id: 'ble.choose', labelKey: 'cmd.ble.choose', groupKey: GROUP, args: { id: { type: 'string', labelKey: 'cmd.ble.device' } },
+    isEnabled: choosing, run: (ctx, args) => ctx.tools.ble.choose(String(args.id)),
+  },
+  { id: 'ble.cancel', labelKey: 'cmd.ble.cancel', groupKey: GROUP, isEnabled: choosing, run: ctx => ctx.tools.ble.choose('') },
+]
+
+/**
  * Connects, and says so when the connection failed.
  *
  * @param ctx the context
@@ -138,7 +178,11 @@ function idle(ctx: FlightContext): Availability {
  * @returns the link
  */
 export async function connect(ctx: FlightContext, target: LinkTarget): Promise<LinkState> {
-  const link = await ctx.vehicle.connect(target)
+  const opened = target.kind === 'ble' ? await openBle(ctx) : target
+  if (opened === null) {
+    return ctx.vehicle.link.value
+  }
+  const link = await ctx.vehicle.connect(opened)
   if (link.kind === 'failed') {
     ctx.toasts.push({ id: 'link-failed', severity: 'error', text: ctx.say('flight.toast.connectFailed', { error: link.error }) })
   }
@@ -250,5 +294,5 @@ export function linkCommands(): { commands: Command<FlightContext>[], pairs: Com
     run: (ctx, args) => connect(ctx, targetOf(args)!),
   }
 
-  return { commands: [sim, disconnect, ports, FIND], pairs: [to] }
+  return { commands: [sim, disconnect, ports, FIND, ...BLE], pairs: [to] }
 }

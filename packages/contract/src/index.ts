@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 42
+export const CONTRACT_VERSION = 43
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -52,7 +52,8 @@ export interface LogEntry {
  * one when not given), or a MAVLink stream. `udp` listens on a local port (`host`
  * is the local address, default every interface) and answers whoever sends first, as Mission Planner's UDP; `udpout` sends
  * first, to a vehicle at `host`:`port` that waits for a ground station (Mission Planner's UDPCl); `tcp` connects to `host`
- * :`port`; `serial` opens a serial port at a baud rate.
+ * :`port`; `serial` opens a serial port at a baud rate; `ble` is a Bluetooth LE device
+ * the UI has connected to (it alone can): `id` is the connection's, and its bytes go by `ble.heard` and `ble.write`.
  */
 export type LinkTarget
   = | { kind: 'sim', vehicles?: number }
@@ -62,6 +63,7 @@ export type LinkTarget
     | { kind: 'serial', path: string, baud: number }
     | { kind: 'replay', name: string }
     | { kind: 'ws', url: string }
+    | { kind: 'ble', name: string, id: number }
 
 /** A serial port of the computer the backend runs on. */
 export interface SerialPortInfo {
@@ -1390,6 +1392,10 @@ export interface Requests {
   'passthrough.start': { params: PassthroughSetup, result: ControlOutcome }
   /** Gives the vehicle its port back. */
   'passthrough.stop': { params: undefined, result: ControlOutcome }
+  /** Bytes a Bluetooth LE device sent. */
+  'ble.heard': { params: { id: number, data: Uint8Array }, result: ControlOutcome }
+  /** A Bluetooth LE device is connected no more. */
+  'ble.ended': { params: { id: number }, result: ControlOutcome }
   /** Follows where this computer is, by its GPS. */
   'base.start': { params: MovingBaseSetup, result: ControlOutcome }
   /** Follows it no more. */
@@ -1555,6 +1561,10 @@ export interface Events {
   'around.readings': ProximityReading[]
   /** How the passthrough goes. */
   'passthrough.state': PassthroughState
+  /** Bytes for a Bluetooth LE device. */
+  'ble.write': { id: number, data: Uint8Array }
+  /** A Bluetooth LE device is needed no more. */
+  'ble.close': { id: number }
   /** Where this computer is. */
   'base.state': MovingBaseState
   /** The vehicle's Remote ID. */

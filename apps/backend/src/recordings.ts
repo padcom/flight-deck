@@ -94,7 +94,7 @@ async function lookedInto(path: string, size: number): Promise<typeof UNKNOWN> {
 }
 
 /** The links that are recorded. */
-const RECORDED = new Set<LinkTarget['kind']>(['udp', 'udpout', 'tcp', 'serial', 'ws'])
+const RECORDED = new Set<LinkTarget['kind']>(['udp', 'udpout', 'tcp', 'serial', 'ws', 'ble'])
 
 /**
  * The name of a recording that begins now.

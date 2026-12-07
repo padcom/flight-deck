@@ -488,7 +488,8 @@
       "kindWs": "WebSocket (the address, ws://…, as the host)",
       "find": "Find the vehicle on the serial ports",
       "disconnectTitle": "Disconnect from an armed vehicle?",
-      "disconnectBody": "It goes on by itself: it can be neither followed nor commanded from here, and its failsafe may act."
+      "disconnectBody": "It goes on by itself: it can be neither followed nor commanded from here, and its failsafe may act.",
+      "kindBle": "Bluetooth (a radio or bridge with Nordic's UART service)"
     },
     "vehicle": {
       "arm": "Arm the motors",
@@ -1328,6 +1329,11 @@
       "startBody": "The rally points on the vehicle are replaced by where this computer is, again and again as it moves.",
       "stop": "Stop following where this computer is",
       "stopButton": "Stop"
+    },
+    "ble": {
+      "choose": "Connect to a Bluetooth device",
+      "device": "Device",
+      "cancel": "Choose no Bluetooth device"
     }
   },
   "params": {
@@ -3344,5 +3350,14 @@
     "failed": "This computer's graphics can't draw the 3D map.",
     "behind": "Turn with the vehicle",
     "help": "Drag or use the arrow keys to turn, the wheel or + and − to come closer"
+  },
+  "ble": {
+    "title": "Choose the Bluetooth device",
+    "looking": "Looking for devices…",
+    "help": "Only a device with Nordic's UART service can carry the vehicle's link.",
+    "cancel": "Cancel",
+    "reason": {
+      "not": "No device is being chosen."
+    }
   }
 }

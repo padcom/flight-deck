@@ -14,6 +14,8 @@ const IDS = [
   'area.save',
   'base.start',
   'base.stop',
+  'ble.cancel',
+  'ble.choose',
   'bluetooth.setup',
   'can.look',
   'can.read',

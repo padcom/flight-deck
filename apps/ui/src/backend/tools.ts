@@ -3,6 +3,7 @@ import { injectable } from '../injectable'
 import type { SerialPortInfo } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import { type AroundStore, createAroundStore } from './around'
+import { type BleStore, createBleStore } from './ble'
 import { type CanStore, createCanStore } from './can'
 import { type DeviceStores, createDeviceStores } from './devices'
 import { type FtpStore, createFtpStore } from './ftp'
@@ -25,6 +26,8 @@ export interface ToolsStore extends DeviceStores {
   link: LinkToolStore
   /** What is around the vehicle, and where this computer is. */
   around: AroundStore
+  /** Links over Bluetooth LE. */
+  ble: BleStore
   /** The ground under missions. */
   ground: GroundStore
   /** The recordings of links. */
@@ -93,6 +96,7 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     pictures: createPictureStore(client, logs.log),
     link: createLinkToolStore(client, offs),
     around: createAroundStore(client, offs),
+    ble: createBleStore(client, offs),
     ground: createGroundStore(client),
     replay: createReplayStore(client, offs),
     can: createCanStore(client, offs),

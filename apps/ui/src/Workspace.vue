@@ -14,6 +14,7 @@
   <CommandPalette />
   <CommandKeys :scopes="scopes" />
   <CommandDialogs :dialogs="dialogs" />
+  <BleChooser />
   <ToastHost />
 </template>
 
@@ -53,6 +54,7 @@ import {
 import { provideParamList } from './config/paramList'
 import { providePropsOff } from './config/motors'
 import { browserFiles } from './files'
+import BleChooser from './flight/BleChooser.vue'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import ReplayBar from './flight/ReplayBar.vue'
 import { linkKey, linkParams } from './flight/model'

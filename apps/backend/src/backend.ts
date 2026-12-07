@@ -26,6 +26,7 @@ import { Motors } from './motors'
 import { CompassMot } from './compassMot'
 import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
+import { Ble } from './ble'
 import { ANY_ADDRESS, type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
 import { VehicleFiles } from './vehicleFiles'
@@ -197,7 +198,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 /** The tools. */
 type Tool
   = 'traffic' | 'sitl' | 'inspect' | 'output' | 'signing'
-    | 'follow' | 'around' | 'passthrough' | 'base' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
+    | 'follow' | 'around' | 'passthrough' | 'base' | 'ble' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
@@ -574,7 +575,7 @@ function toolHandlers(
   { firmware, missions }: { firmware: Firmware, missions: Missions },
   parts: BackendParts,
   events: { server: Server<Requests, Events> | null },
-): Omit<ToolHandlers, `${'ftp' | 'replay' | 'recordings' | 'map' | 'terrain'}.${string}`> {
+): Omit<ToolHandlers, `${'ftp' | 'replay' | 'recordings' | 'ble' | 'map' | 'terrain'}.${string}`> {
   const ports = new ToolPorts({
     link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openSerial(path, baud, parts.serialPort),
   })
@@ -737,7 +738,7 @@ function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string):
 }
 
 /** The handlers of the recordings. */
-type RecordingHandlers = Pick<VehicleHandlers, `${'replay' | 'recordings'}.${string}` & keyof VehicleHandlers>
+type RecordingHandlers = Pick<VehicleHandlers, `${'replay' | 'recordings' | 'ble'}.${string}` & keyof VehicleHandlers>
 
 /**
  * What opens the links, records them, and plays the recordings.
@@ -753,9 +754,10 @@ function recording(
 ): { open: StreamOpener, plain: StreamOpener, configure: (settings: LinkSettings) => void, handlers: RecordingHandlers } {
   const replay = new Replay(state => events.server?.emit('replay.state', state))
   const recordings = new Recordings(parts.logsDir ?? null)
+  const ble = new Ble((event, what) => events.server?.emit(event, what))
   const set: { lines?: SerialLines | undefined } = {}
   const open = openerWith(parts.openSim ?? simOpener(), {
-    serialPort: parts.serialPort, replay: () => replay.open(), lines: () => set.lines,
+    serialPort: parts.serialPort, replay: () => replay.open(), lines: () => set.lines, ble: target => ble.open(target),
   })
 
   return {
@@ -767,6 +769,8 @@ function recording(
       recordings.use(logFolder)
     },
     handlers: {
+      'ble.heard': ({ id, data }) => ble.heard(id, data),
+      'ble.ended': ({ id }) => ble.heard(id, null),
       'replay.load': ({ name, data }) => replay.load(name, data),
       'replay.play': ({ speed }) => replay.play(speed),
       'replay.seek': ({ position }) => replay.seek(position),
