@@ -1,5 +1,7 @@
 // The checks before a flight: those the app makes itself of what the vehicle says, and the user's own, which they tick. Pure.
 import type { VehicleState } from '@flight-deck/contract'
+import { type Condition, meets } from './conditions'
+import { quickField } from './fields'
 
 /** How a check stands. */
 export type Standing = 'good' | 'bad' | 'unknown'
@@ -87,4 +89,29 @@ export function checksOf(s: VehicleState, now: number): Check[] {
     ofNumber('battery', s.battery?.remaining, percent => percent >= LIMITS.battery),
     { id: 'home', standing: s.home === null ? 'unknown' : 'good', text: '' },
   ]
+}
+
+/** What the name of a check of a parameter begins with. */
+export const PARAM = 'param:'
+
+/** A check of the user's own on a number. */
+export interface OwnCheck extends Condition {
+  /** How it stands. */
+  standing: Standing
+  /** The number, as text. */
+  text: string
+}
+
+/**
+ * A check of the user's own on a value or a parameter.
+ *
+ * @param check the check
+ * @param s the vehicle's state
+ * @param param a parameter's value, if the vehicle has it
+ * @returns how it stands
+ */
+export function ownCheck(check: Condition, s: VehicleState, param: (name: string) => number | undefined): OwnCheck {
+  const value = check.field.startsWith(PARAM) ? param(check.field.slice(PARAM.length)) : quickField(check.field)?.read(s)
+
+  return { ...check, ...ofNumber('', value, number => meets(number, check.side, check.limit)) }
 }

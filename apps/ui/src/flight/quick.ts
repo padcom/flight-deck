@@ -47,6 +47,8 @@ export interface QuickState {
   readonly cells: ComputedRef<readonly QuickField[]>
   /** The cell whose value is being chosen (from 0), or null. */
   readonly choosing: Ref<number | null>
+  /** The values under the HUD. */
+  readonly hud: Ref<string[]>
   /** The values the Tuning view draws. */
   readonly tuning: Ref<string[]>
   /** Shows a value in a cell. */
@@ -111,6 +113,7 @@ export function createQuickState(storage: SettingsStorage): QuickState {
 
   return {
     layout, cells, choosing: ref(null),
+    hud: persisted(storage, 'flight-deck:hud', ['airspeed'], namesSetting),
     tuning: persisted(storage, 'flight-deck:tuning', ['roll', 'pitch'], namesSetting),
     set: (cell, field) => {
       const fields = [...cells.value.map(one => one.id), ...layout.value.fields.slice(cells.value.length)]

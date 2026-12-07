@@ -115,7 +115,7 @@ type Read = (m: never) => Values
 const READS = new Map<number, Read>([
   [NavControllerOutput.MSG_ID, (m: NavControllerOutput) => ({
     wpDist: m.wpDist, wpBearing: m.targetBearing, navBearing: m.navBearing, navRoll: m.navRoll, navPitch: m.navPitch,
-    altError: m.altError, xtrackError: m.xtrackError,
+    altError: m.altError, speedError: m.aspdError / 100, xtrackError: m.xtrackError,
   })],
   [MissionCurrent.MSG_ID, (m: MissionCurrent) => ({ wpNumber: m.seq })],
   [Vibration.MSG_ID, (m: Vibration) => ({

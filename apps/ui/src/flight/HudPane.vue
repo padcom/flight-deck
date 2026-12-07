@@ -1,23 +1,27 @@
 <template>
   <section class="hud-pane" :aria-label="t('flight.hud.label')">
     <div class="hud-frame">
-      <Hud :model="model" :reconnecting="reconnecting" :frame="live" :units="hudUnits" />
+      <Hud :model="model" :reconnecting="reconnecting" :frame="live" :units="hudUnits" :more="more" />
       <ul v-if="alarms.length > 0" class="hud-alarms" role="alert" data-testid="hud-alarms">
         <li v-for="alarm in alarms" :key="alarm">{{ alarm }}</li>
       </ul>
     </div>
-    <div class="hud-cells">
-      <StatCell :label="t('flight.hud.mode')"><span data-testid="hud-mode">{{ model.mode || dash }}</span></StatCell>
-      <StatCell :label="t('flight.hud.state')" :tone="model.armed ? 'warn' : 'default'">
-        <span data-testid="hud-armed">{{ heard ? t(model.armed ? 'flight.hud.armed' : 'flight.hud.disarmed') : dash }}</span>
-      </StatCell>
-      <StatCell class="wide" :label="t('flight.hud.battery')" :tone="batteryLook.tone">{{ batteryLook.text }}</StatCell>
-      <StatCell v-if="second" class="wide" :label="t('flight.hud.battery2')" data-testid="hud-battery2">{{ second }}</StatCell>
-      <StatCell v-for="field in FIELDS" :key="field.id" :label="field.label">{{ field.text() }}</StatCell>
-      <StatCell v-for="one in cells" :key="one.id" :label="t(`flight.health.${one.id}`)" :tone="one.tone">
-        {{ one.text }}
-      </StatCell>
-    </div>
+    <ContextMenu :label="t('flight.hud.menu')" :items="menu" @select="id => run(id, {})">
+      <div class="hud-cells">
+        <StatCell :label="t('flight.hud.mode')"><span data-testid="hud-mode">{{ model.mode || dash }}</span></StatCell>
+        <StatCell :label="t('flight.hud.state')" :tone="model.armed ? 'warn' : 'default'">
+          <span data-testid="hud-armed">{{ heard ? t(model.armed ? 'flight.hud.armed' : 'flight.hud.disarmed') : dash }}</span>
+        </StatCell>
+        <StatCell class="wide" :label="t('flight.hud.battery')" :tone="batteryLook.tone">{{ batteryLook.text }}</StatCell>
+        <StatCell v-if="second" class="wide" :label="t('flight.hud.battery2')" data-testid="hud-battery2">{{ second }}</StatCell>
+        <StatCell v-for="field in fields" :key="field.id" :label="field.label" :data-hud-field="field.id">
+          {{ field.text }}
+        </StatCell>
+        <StatCell v-for="one in cells" :key="one.id" :label="t(`flight.health.${one.id}`)" :tone="one.tone">
+          {{ one.text }}
+        </StatCell>
+      </div>
+    </ContextMenu>
     <div v-if="!model.armed && state.values.prearmReady === 0" class="hud-ready" data-testid="hud-not-ready">
       <span>{{ t('flight.hud.notReady') }}</span>
       <CommandButton command="vehicle.prearm" icon-position="none" />
@@ -30,8 +34,8 @@
 // batteries and how well its parts are. It turns stale on its own as the clock moves: a value that stops coming is dimmed, a
 // vehicle not heard from hatched. The horizon and the numbers move with the frame path (the selected vehicle's slot, read at
 // every animation frame); the rest is the reactive state's.
-import { StatCell } from '@flight-deck/design'
-import { CommandButton } from '@flight-deck/ui-commands'
+import { ContextMenu, StatCell } from '@flight-deck/design'
+import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { Hud, type HudFrame, formatNumber, hudModel } from '@flight-deck/ui-instruments'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -42,7 +46,9 @@ import { usePreferences } from '../preferences'
 import { inLength, inSpeed, labelled } from '../units'
 import { fieldText, quickField } from './fields'
 import { batteryTone, healthCells, messageAlarms, stateAlarms } from './health'
+import { hudMoreOf } from './hudMore'
 import { hudFrameOf, hudInputOf } from './model'
+import { useQuick } from './quick'
 
 const props = defineProps<{
   /** The time now (ms). */
@@ -86,6 +92,11 @@ const model = computed(() => {
   }
 })
 
+const more = computed(() => hudMoreOf(state.value, units.value, props.now))
+const { hud: chosen } = useQuick()
+const run = useCommandRunner()
+const menu = computed(() => ['add', 'remove'].map(id => ({ id: `hud.${id}.ask`, label: t(`cmd.hud.${id}Button`) })))
+
 const alarms = computed(() => (heard.value ? [...stateAlarms(state.value), ...messageAlarms(messages.value, props.now)] : [])
   .map(alarm => ('key' in alarm ? t(alarm.key) : alarm.text)))
 
@@ -117,13 +128,16 @@ const second = computed(() => {
 
   return typeof battery2Voltage === 'number' ? batteryWords(battery2Remaining, battery2Voltage, battery2Current) : ''
 })
-/** More numbers of the flight. */
-const FIELDS = ['airspeed'].map(id => {
-  const field = quickField(id)!
-  const look = computed(() => labelled(t(field.labelKey), units.value))
+/** The values of the user's choice. */
+const fields = computed(() => chosen.value.flatMap(id => {
+  const field = quickField(id)
+  if (field === undefined) {
+    return []
+  }
+  const { label, factor } = labelled(t(field.labelKey, { number: field.number }), units.value)
 
-  return { id, get label() { return look.value.label }, text: () => fieldText(field, state.value, look.value.factor) }
-})
+  return [{ id, label, text: fieldText(field, state.value, factor) }]
+}))
 const cells = computed(() => healthCells(state.value).map(({ id, says, tone }) => ({
   id, tone, text: says === null
     ? dash

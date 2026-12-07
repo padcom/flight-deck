@@ -10,7 +10,6 @@ exists.
 ## Flight Data
 
 HUD:
-- (M) Speed, height and heading tapes with their targets; crosstrack and turn rate; the time; values of the user's choice
 - (L) Angle of attack and sideslip; "Russian" HUD; low speed in red; volts per cell
 
 Actions:
@@ -19,7 +18,6 @@ Actions:
 
 Values and tabs:
 - (L) mAh per km
-- (M) PreFlight: partly, no checks of the user's own on a value or a parameter
 - (L) Transponder tab; choosing the tabs; Quick in a window of its own; playback keys
 
 Map:
@@ -110,7 +108,6 @@ Maps:
 - (L) **Send on:** starting by itself with the app
 - (M) **Proximity** view, **3D map**, **moving base**
 - (M) **GPS passthrough** (u-center)
-- (M) **Warnings:** other comparisons, several conditions, repeating, colours
 - (M) **Inspector:** graph of a field, what is sent. **Sensors:** graphs, recording, EKF flags
 - (M) **Signing:** saved keys. **Cursor on Target:** names, kinds, intervals
 - (L) NMEA sentences and rates, MicroDrone, support proxy entry, follow rate, register read, APJ tool, DFU mode, variometer, generator

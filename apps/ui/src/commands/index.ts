@@ -21,7 +21,8 @@ import { paramFileCommands } from './paramFiles'
 import { selectCommand } from './paramPalette'
 import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
-import { preflightCommands } from './preflight'
+import { HUD_CHOICES, hudCommands } from './hud'
+import { preflightCommands, preflightPairs } from './preflight'
 import { replayCommands } from './replay'
 import { quickCommands } from './quick'
 import { settingsCommands } from './settings'
@@ -91,7 +92,10 @@ function moreTools(): { commands: Command<FlightContext>[], pairs: Command<Fligh
 function flightCommands(): ReturnType<typeof moreTools> {
   const [actions, flying] = [actionCommands(), flyingCommands()]
 
-  return { commands: [...actions.commands, ...flying.commands], pairs: [...actions.pairs, ...flying.pairs] }
+  return {
+    commands: [...actions.commands, ...flying.commands],
+    pairs: [...actions.pairs, ...flying.pairs, ...hudCommands(), ...preflightPairs()],
+  }
 }
 
 /**
@@ -139,6 +143,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
   ...SURVEY_DEFAULTS,
   ...ACTION_DEFAULTS,
   'link.connect': CONNECT_DEFAULTS,
+  'warning.add': { side: 'over', field2: 'none', side2: 'over', limit2: 0, repeat: 0, tone: 'error' },
   'mission.overGround': { altitude: 30 },
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
 }
@@ -146,6 +151,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
 /** What an asking dialog's arguments may be chosen from, by command: known as it opens (the serial ports there are now). */
 const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoices>>> = {
   'link.connect': connectChoices,
+  ...HUD_CHOICES,
   'vehicle.aux': ctx => Promise.resolve(auxChoices(ctx)),
 }
 

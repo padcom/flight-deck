@@ -1,24 +1,24 @@
-// The user's own warnings (Mission Planner's Warning Manager): what is said when a value of the vehicle's goes over or
-// under a limit.
+// The user's own warnings (Mission Planner's Warning Manager): what is said when a value of the vehicle's is beyond
+// a limit.
 import { injectable } from '../injectable'
 import type { VehicleState } from '@flight-deck/contract'
 import { type Ref } from 'vue'
 import { type SettingsStorage, persisted } from '../settings'
-import { QUICK_FIELDS } from './fields'
+import { type Condition, holds, isCondition } from './conditions'
 
-/** Over or under. */
-export const SIDES = ['over', 'under'] as const
+/** How warnings look. */
+export const TONES = ['error', 'warning', 'info'] as const
 
 /** A warning. */
-export interface Warning {
-  /** The value's name. */
-  field: string
-  /** Whether it is too much or too little. */
-  side: typeof SIDES[number]
-  /** The limit. */
-  limit: number
+export interface Warning extends Condition {
   /** What is said. */
   text: string
+  /** What must be so as well. */
+  and?: Condition
+  /** How often it is said again while it is so (s; 0: once). */
+  repeat?: number
+  /** How it looks (an error, unless it is said). */
+  tone?: typeof TONES[number]
 }
 
 /**
@@ -28,10 +28,9 @@ export interface Warning {
  * @returns true when it is
  */
 function isWarning(one: unknown): one is Warning {
-  const { field, side, limit, text } = Object(one) as Record<string, unknown>
-  const right = [typeof field === 'string', SIDES.includes(side as 'over'), Number.isFinite(limit), typeof text === 'string']
+  const { text, and } = Object(one) as Record<string, unknown>
 
-  return right.every(Boolean)
+  return isCondition(one) && typeof text === 'string' && (and === undefined || isCondition(and))
 }
 
 /**
@@ -47,32 +46,46 @@ export function createWarnings(storage: SettingsStorage): Ref<Warning[]> {
 }
 
 /**
- * Whether a value is beyond a warning's limit.
+ * Whether what a warning warns of is so.
  *
  * @param warning the warning
  * @param state the vehicle
  * @returns true when it is
  */
-export function holds(warning: Warning, state: VehicleState): boolean {
-  const value = QUICK_FIELDS.find(({ id }) => id === warning.field)?.read(state) ?? Number.NaN
-
-  return warning.side === 'over' ? value > warning.limit : value < warning.limit
+function isSo(warning: Warning, state: VehicleState): boolean {
+  return holds(warning, state) && (warning.and === undefined || holds(warning.and, state))
 }
 
 /**
- * Follows the warnings: each is said once when its value goes beyond the limit, and again only after it has come back.
+ * Whether a warning is due.
+ *
+ * @param warning the warning, which is so
+ * @param said when it was said last, if it is so since
+ * @param now the time now (ms)
+ * @returns true when it is
+ */
+function isDue(warning: Warning, said: number | undefined, now: number): boolean {
+  const { repeat = 0 } = warning
+
+  return said === undefined || (repeat > 0 && now - said >= repeat * 1000)
+}
+
+/**
+ * Follows the warnings: each is said once when it becomes so, and again only after it has not been, or as often as it says.
  *
  * @param say says one
- * @returns takes the vehicle's state
+ * @returns takes the vehicle's state, and the time
  */
-export function warner(say: (warning: Warning) => void): (warnings: readonly Warning[], state: VehicleState) => void {
-  let before = new Set<string>()
+export function warner(
+  say: (warning: Warning) => void,
+): (warnings: readonly Warning[], state: VehicleState, now?: number) => void {
+  let before = new Map<string, number>()
 
-  return (warnings, state) => {
-    const now = warnings.filter(warning => holds(warning, state))
-    const keys = now.map(warning => JSON.stringify(warning))
-    now.filter((_, i) => !before.has(keys[i]!)).forEach(say)
-    before = new Set(keys)
+  return (warnings, state, now = Date.now()) => {
+    const so = warnings.filter(one => isSo(one, state)).map(warning => ({ warning, key: JSON.stringify(warning) }))
+    const due = so.filter(({ warning, key }) => isDue(warning, before.get(key), now))
+    due.forEach(({ warning }) => say(warning))
+    before = new Map(so.map(one => [one.key, due.includes(one) ? now : before.get(one.key)!]))
   }
 }
 

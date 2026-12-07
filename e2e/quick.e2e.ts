@@ -32,6 +32,8 @@ async function configure(window: Page): Promise<void> {
   const cells = window.locator('.quick-cell')
   await cells.nth(0).click()
   await expect(window.locator('.quick-picker')).toHaveCount(0)
+  // Long enough that the click before is no part of the double click, whose own second click would close the list.
+  await window.waitForTimeout(800)
   await cells.nth(0).dblclick()
   await window.screenshot({ path: `${SHOTS}quick-picker.png` })
   await window.locator('[data-field="voltage"]').click()

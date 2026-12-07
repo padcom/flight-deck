@@ -3,6 +3,7 @@
 // roll and pitch, and the numbers of the speed, altitude and heading boxes. What is stale or missing is still the model's (the
 // reactive path): a value the frame doesn't have is left as the model drew it.
 import { formatNumber } from './format'
+import { tapeMove } from './tape'
 
 /** The HUD's values of one frame. A value not known is undefined. */
 export interface HudFrame {
@@ -50,6 +51,9 @@ const WRITES = new Map<string, [string | null, (f: HudFrame) => string | undefin
   ['pitch', ['transform', (f: HudFrame) => shown(f.pitch, pitch => `translate(0 ${pitch * 5})`)]],
   ['speed', [null, (f: HudFrame) => shown(f.speed, speed => formatNumber(speed, 1))]],
   ['altitude', [null, (f: HudFrame) => shown(f.altitude, altitude => formatNumber(altitude, 0))]],
+  ['speed-tape', ['transform', (f: HudFrame) => shown(f.speed, speed => tapeMove('speed', speed))]],
+  ['altitude-tape', ['transform', (f: HudFrame) => shown(f.altitude, altitude => tapeMove('altitude', altitude))]],
+  ['heading-tape', ['transform', (f: HudFrame) => shown(f.heading, heading => tapeMove('heading', heading))]],
   ['heading', [null, (f: HudFrame) => shown(f.heading, headingText)]],
 ])
 

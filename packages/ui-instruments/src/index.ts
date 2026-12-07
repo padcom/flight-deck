@@ -5,6 +5,8 @@
 // The HUD.
 export { default as Hud } from './components/Hud.vue'
 
+export type { HudMore } from './lib/more'
+
 // Its model, and how one is made from what a vehicle reports.
 export {
   ABSENT,

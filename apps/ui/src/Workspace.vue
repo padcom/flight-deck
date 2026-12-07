@@ -163,7 +163,7 @@ watch(updates.state, (now, was) => {
   }
 })
 
-const warn = warner(({ text }) => context.toasts.push({ id: `warning.${text}`, severity: 'error', text }))
+const warn = warner(({ text, tone = 'error' }) => context.toasts.push({ id: `warning.${text}`, severity: tone, text }))
 watch(vehicle.state, state => warn(warnings.value, state))
 
 onBeforeUnmount(() => {

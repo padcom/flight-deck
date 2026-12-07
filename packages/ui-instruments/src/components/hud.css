@@ -107,3 +107,29 @@
   font-weight: 600;
   fill: var(--color-on-warn);
 }
+
+.hud .tape {
+  fill: var(--color-map);
+  fill-opacity: 0.45;
+}
+
+.hud .tick {
+  font-size: 11px;
+}
+
+.hud .target {
+  fill: var(--color-accent);
+}
+
+.hud .word {
+  font-size: 12px;
+}
+
+.hud .turn-scale {
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.hud .turn-mark {
+  fill: var(--color-warn);
+}

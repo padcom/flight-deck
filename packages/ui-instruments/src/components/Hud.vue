@@ -38,6 +38,8 @@
       </g>
     </g>
     <path v-if="attitude" class="roll-scale" :d="ROLL_SCALE" fill="none" />
+    <HudTapes :model="model" :targets="more.targets" />
+    <HudTurn :turn="more.turn" :crosstrack="more.crosstrack" :unit="units.altitude" :time="more.time ?? ''" />
     <path class="aircraft" d="M140 145h42l14 14 14-14M280 145h-42l-14 14-14-14" fill="none" />
     <g v-for="box in boxes" :key="box.id" class="box" :class="[box.id, { old: box.old }]">
       <rect :x="box.x" :y="box.y" width="76" :height="box.height" />
@@ -49,7 +51,7 @@
         :y="box.textY"
         text-anchor="middle"
       >{{ box.text }}</text>
-      <text v-if="box.unit" class="unit" :x="box.x + 38" :y="box.textY + 33" text-anchor="middle">{{ box.unit }}</text>
+      <text v-if="box.unit" class="unit" :x="box.x + 38" :y="248" text-anchor="middle">{{ box.unit }}</text>
       <template v-if="box.old">
         <rect :fill="`url(#${uid}-hatch)`" :x="box.x" :y="box.y" width="76" :height="box.height" />
         <text class="stale-word" :x="box.x + 38" :y="box.wordY" text-anchor="middle">{{ t('hud.stale') }}</text>
@@ -74,6 +76,9 @@ import { useI18n } from 'vue-i18n'
 import { formatNumber } from '../lib/format'
 import { type HudFrame, type HudFrameSource, drawHudFrame, headingText } from '../lib/frame'
 import type { HudModel, HudValue } from '../lib/model'
+import HudTapes from './HudTapes.vue'
+import HudTurn from './HudTurn.vue'
+import type { HudMore } from '../lib/more'
 
 // The heads-up display, drawn as SVG (the design's, 420 x 290): the horizon with its pitch ladder, the speed, altitude and
 // heading boxes. From Drone Configurator: it draws a reactive model (model.ts), and, given a frame source (the frame path of
@@ -84,7 +89,7 @@ import type { HudModel, HudValue } from '../lib/model'
 // attitude). When the vehicle is not heard from the whole picture is hatched and says "last heard"; when only one group has
 // gone quiet, that value is dimmed, hatched and marked "stale" in words (never colour alone). The picture is described to a
 // screen reader in words too, state included, since the text inside an image is not read.
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   /** What to draw. */
   model: HudModel
   /** Whether the link is being brought back (the tag then says so). */
@@ -93,7 +98,9 @@ const props = defineProps<{
   frame?: HudFrameSource
   /** The units the numbers are in, when they are not metres and metres a second. */
   units?: { speed: string, altitude: string }
-}>()
+  /** What else is drawn: what the vehicle makes for, how it turns, the time. */
+  more?: HudMore
+}>(), { more: () => ({ targets: {} }) })
 
 const root = ref<SVGSVGElement | null>(null)
 /** The sequence number of the frame drawn last (-1: draw the next one, whatever it is). */

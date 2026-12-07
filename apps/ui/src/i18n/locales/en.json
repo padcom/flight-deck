@@ -54,7 +54,8 @@
       "noCheck": "There is no such check.",
       "closed": "The panel is closed. Open it from the Window menu.",
       "noRadius": "The vehicle has no loiter radius, or its parameters were not downloaded.",
-      "radius": "The vehicle did not take the radius."
+      "radius": "The vehicle did not take the radius.",
+      "noHudValue": "There is no value under the HUD."
     },
     "hud": {
       "label": "HUD",
@@ -67,7 +68,8 @@
       "battery2": "Battery 2",
       "volts": "{value} V",
       "amps": "{value} A",
-      "notReady": "Not ready to arm"
+      "notReady": "Not ready to arm",
+      "menu": "Values under the HUD"
     },
     "tabs": {
       "messages": "Messages"
@@ -971,7 +973,12 @@
       "add": "Add a check before flight",
       "remove": "Remove a check before flight",
       "tick": "Tick a check before flight",
-      "untick": "Untick all checks"
+      "untick": "Untick all checks",
+      "sideArg": "Good when it is",
+      "addValue": "Add a check of a value before flight",
+      "addValueButton": "Check a value…",
+      "addParam": "Add a check of a parameter before flight",
+      "addParamButton": "Check a parameter…"
     },
     "log": {
       "open": "Open a log…",
@@ -1091,7 +1098,10 @@
       "sideArg": "When it is",
       "limitArg": "Limit",
       "textArg": "What is said",
-      "indexArg": "Number"
+      "indexArg": "Number",
+      "field2Arg": "And",
+      "repeatArg": "Say it again every (0: once)",
+      "toneArg": "Colour"
     },
     "sitl": {
       "start": "Start ArduPilot in a simulation",
@@ -1131,6 +1141,12 @@
       "fetchButton": "Download",
       "install": "Install the newer version and start again",
       "installButton": "Install and start again"
+    },
+    "hud": {
+      "add": "Add a value under the HUD",
+      "addButton": "Add a value…",
+      "remove": "Remove a value from under the HUD",
+      "removeButton": "Remove a value…"
     }
   },
   "params": {
@@ -2631,11 +2647,21 @@
     }
   },
   "warnings": {
-    "help": "What is said when a value of the vehicle goes over or under a limit. In metres, metres a second and degrees, whatever the units shown.",
+    "help": "What is said when a value of the vehicle is beyond a limit. In metres, metres a second and degrees, whatever the units shown.",
     "over": "over",
     "under": "under",
     "rule": "{name} is {side} {limit}",
-    "none": "There is no such warning."
+    "none": "There is no such warning.",
+    "equal": "equal to",
+    "different": "not",
+    "both": "{first}, and {second}",
+    "repeats": "every {seconds} s",
+    "noSecond": "(nothing else)",
+    "tone": {
+      "error": "Red",
+      "warning": "Amber",
+      "info": "Blue"
+    }
   },
   "sitl": {
     "own": "Flight Deck's own simulator: a simple copter, for trying things out.",

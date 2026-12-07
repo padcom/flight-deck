@@ -22,6 +22,8 @@
     "lastHeard": "last heard",
     "lastHeardReconnecting": "last heard, reconnecting",
     "missing": "—",
-    "notReported": "not reported"
+    "notReported": "not reported",
+    "turn": "Rate of turn",
+    "crosstrack": "XTK {value} {unit}"
   }
 }
