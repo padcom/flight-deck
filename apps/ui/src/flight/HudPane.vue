@@ -1,7 +1,7 @@
 <template>
   <section class="hud-pane" :aria-label="t('flight.hud.label')">
     <div class="hud-frame">
-      <Hud :model="model" :reconnecting="reconnecting" :frame="live" :units="hudUnits" :more="more" />
+      <Hud :model="model" :reconnecting="reconnecting" :frame="live" :units="hudUnits" :more="more" :fixed="hudFixed" />
       <ul v-if="alarms.length > 0" class="hud-alarms" role="alert" data-testid="hud-alarms">
         <li v-for="alarm in alarms" :key="alarm">{{ alarm }}</li>
       </ul>
@@ -46,7 +46,7 @@ import { usePreferences } from '../preferences'
 import { inLength, inSpeed, labelled } from '../units'
 import { fieldText, quickField } from './fields'
 import { batteryTone, healthCells, messageAlarms, stateAlarms } from './health'
-import { hudMoreOf } from './hudMore'
+import { hudMoreOf, isSlow } from './hudMore'
 import { hudFrameOf, hudInputOf } from './model'
 import { useQuick } from './quick'
 
@@ -62,7 +62,7 @@ const { t } = useI18n()
 const { link, state, selected, messages } = useVehicle()
 const params = useParams()
 const frames = useFrames()
-const { units } = usePreferences()
+const { units, settings: { hudFixed, batteryCells } } = usePreferences()
 const hudUnits = computed(() => ({ speed: units.value.speed, altitude: units.value.length }))
 
 /**
@@ -92,7 +92,8 @@ const model = computed(() => {
   }
 })
 
-const more = computed(() => hudMoreOf(state.value, units.value, props.now))
+const least = computed(() => params.facts('AIRSPEED_MIN').vehicle ?? params.facts('ARSPD_FBW_MIN').vehicle ?? 0)
+const more = computed(() => ({ ...hudMoreOf(state.value, units.value, props.now), slow: isSlow(state.value, least.value) }))
 const { hud: chosen } = useQuick()
 const run = useCommandRunner()
 const menu = computed(() => ['add', 'remove'].map(id => ({ id: `hud.${id}.ask`, label: t(`cmd.hud.${id}Button`) })))
@@ -110,7 +111,8 @@ const alarms = computed(() => (heard.value ? [...stateAlarms(state.value), ...me
  */
 function batteryWords(percent: Known, volts: Known, amps: Known): string {
   const parts = [['percent', percent, 0], ['volts', volts, 2], ['amps', amps, 1]] as const
-  const words = parts.filter(([, value]) => typeof value === 'number')
+  const cell = typeof volts === 'number' && batteryCells.value > 0 ? volts / batteryCells.value : null
+  const words = [...parts, ['cell', cell, 2] as const].filter(([, value]) => typeof value === 'number')
     .map(([id, value, digits]) => t(`flight.hud.${id}`, { value: formatNumber(value!, digits) }))
 
   return words.join(' ') || dash

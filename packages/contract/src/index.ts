@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 44
+export const CONTRACT_VERSION = 45
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -827,6 +827,32 @@ export interface Aircraft {
   threat: number
   /** Whether the vehicle hears it (else the network does). */
   own: boolean
+  /** What it is, when it is no aircraft: a ship (AIS), or an obstacle the vehicle knows of. */
+  kind?: 'ship' | 'obstacle'
+}
+
+/** An airport. */
+export interface Airport {
+  /** Its name. */
+  name: string
+  /** Its latitude (°). */
+  lat: number
+  /** Its longitude (°). */
+  lon: number
+  /** How large it is: 3 large, 2 of medium size, 1 small, 0 for helicopters. */
+  rank: number
+}
+
+/** A part of the earth (°). */
+export interface EarthBox {
+  /** Its southern edge. */
+  south: number
+  /** Its northern edge. */
+  north: number
+  /** Its western edge. */
+  west: number
+  /** Its eastern edge. */
+  east: number
 }
 
 /** An ArduPilot that flies in a simulation on this computer (SITL). */
@@ -1115,6 +1141,8 @@ export type VehicleAction
     | { do: 'resetParams' }
     /** Replaces the board's bootloader by the one its firmware has; refused while armed. */
     | { do: 'bootloader' }
+    /** Restarts with its card as a drive of this computer (USB); refused while armed. */
+    | { do: 'massStorage' }
     /** Has a Spektrum receiver bind (0 DSM2, 1 DSMX, 2 DSMX of eight channels or more); refused while armed. */
     | { do: 'bind', kind: number }
     /** Runs the checks before arming (what fails comes as messages). */
@@ -1412,6 +1440,8 @@ export interface Requests {
   'params.frame': { params: { name: string }, result: string | null }
   /** A tile of a map, by its address: of the cache when it is there, and then only of it when offline. */
   'map.tile': { params: { url: string, offline: boolean }, result: TileResult }
+  /** The airports of a part of the earth, the larger first, not all of very many. */
+  'map.airports': { params: EarthBox, result: Airport[] }
   /** Throws away the tiles that are kept. */
   'map.empty': { params: undefined, result: ControlOutcome }
   /** Looks up where a place is by its name. */

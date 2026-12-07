@@ -4,11 +4,11 @@
     role="group" :aria-label="t('flight.trafficMarks')" data-testid="traffic"
   >
     <g
-      v-for="one in marks" :key="one.icao" class="aircraft" :class="`threat-${one.threat}`"
+      v-for="one in marks" :key="one.icao" class="aircraft" :class="[one.kind, `threat-${one.threat}`]"
       :transform="`translate(${one.at.x.toFixed(1)} ${one.at.y.toFixed(1)})`"
       role="img" :aria-label="one.label"
     >
-      <path d="M0 -12 L3 -3 L12 3 L12 6 L3 3 L2 9 L5 12 L-5 12 L-2 9 L-3 3 L-12 6 L-12 3 L-3 -3 Z"
+      <path :d="SHAPES[one.kind]"
         :transform="`rotate(${one.heading - (bearing ?? 0)})`"
       />
       <text v-for="(line, i) in one.lines" :key="i" :y="26 + i * 14" text-anchor="middle">{{ line }}</text>
@@ -36,6 +36,13 @@ const props = defineProps<{
 const { t } = useI18n()
 const { traffic } = useTools().link
 
+/** What each kind looks like. */
+const SHAPES: Readonly<Record<string, string>> = {
+  aircraft: 'M0 -12 L3 -3 L12 3 L12 6 L3 3 L2 9 L5 12 L-5 12 L-2 9 L-3 3 L-12 6 L-12 3 L-3 -3 Z',
+  ship: 'M0 -13 L5 -5 L5 12 L-5 12 L-5 -5 Z',
+  obstacle: 'M-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z',
+}
+
 /** What is said of a threat, by its level. */
 const THREATS = ['flight.threat.none', 'flight.threat.low', 'flight.threat.high']
 
@@ -56,16 +63,33 @@ function linesOf(one: Aircraft): string[] {
   ]
 }
 
-const marks = computed(() => traffic.value.map(one => ({
-  icao: one.icao, heading: one.heading, threat: one.threat, at: props.place(one.lat, one.lon), lines: linesOf(one),
-  label: linesOf(one).join(', '),
-})))
+/** What is said of each kind. */
+const WORDS = {
+  aircraft: linesOf,
+  ship: (one: Aircraft) => [one.callsign || String(one.icao), t('flight.shipSpeed', { speed: one.speed.toFixed(1) })],
+  obstacle: () => [t('flight.obstacle')],
+}
+
+const marks = computed(() => traffic.value.map(one => {
+  const { icao, heading, threat, kind = 'aircraft' } = one
+  const lines = WORDS[kind](one)
+
+  return { icao, heading, threat, kind, lines, at: props.place(one.lat, one.lon), label: lines.join(', ') }
+}))
 </script>
 
 <style lang="postcss" scoped>
 .aircraft {
   fill: #ffd166;
   stroke: #000;
+}
+
+.ship {
+  fill: #4dabf7;
+}
+
+.obstacle {
+  fill: #ff4d4d;
 }
 
 .threat-1 {

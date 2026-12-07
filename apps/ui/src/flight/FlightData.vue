@@ -17,11 +17,12 @@
             <FlightMap ref="map" :tiles="tiles" :source="source" :fit="fit" @contextmenu="press">
               <template #default="{ place, size, view }">
                 <MapPictures :place="place" />
+                <MapAirports v-if="showAirports" :place="place" :size="size" :view="view" />
                 <MapGrid v-if="mapGrid" :place="place" :size="size" :view="view" />
                 <MapLayers :place="place" :size="size" />
                 <AreaShapes held :place="place" :size="size" />
                 <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber ?? undefined" />
-                <FlightMarks :place="place" :size="size" />
+                <FlightMarks :place="place" :size="size" :bearing="view.bearing" :range="rangeCircle" :home="source.home.value" />
                 <TrafficMarks :place="place" :size="size" :bearing="view.bearing" />
                 <MapOverlay :source="source" :place="place" :size="size" :bearing="view.bearing" />
               </template>
@@ -57,6 +58,7 @@ import { everySecond } from './clock'
 import { ContextMenu, DockLayout } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
+import MapAirports from '../map/MapAirports.vue'
 import MapChooser from '../map/MapChooser.vue'
 import MapGrid from '../map/MapGrid.vue'
 import MapLayers from '../map/MapLayers.vue'
@@ -100,7 +102,7 @@ const panels = computed(() => flightPanels(panel => t(`flight.panel.${panel}`)))
 const vehicle = useVehicle()
 const now = useTimestamp({ scheduler: everySecond })
 const live = liveMapSource(vehicle, now, useFrames(), useCleared())
-const { trackLength, mapGrid } = usePreferences().settings
+const { trackLength, rangeCircle, mapGrid, airports: showAirports } = usePreferences().settings
 const source = { ...live, trail: computed(() => live.trail.value.slice(-trackLength.value)) }
 const tiles = useTiles()
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')
@@ -113,9 +115,11 @@ watch(shown, places => {
 })
 /** What can be done where the map is pressed. */
 const MENU = [
+  'vehicle.takeoff.ask',
   'vehicle.goto.ask',
   'vehicle.look.ask',
   'vehicle.lookAhead',
+  'vehicle.picture',
   'vehicle.homeThere',
   'vehicle.origin',
   'point.add.ask',

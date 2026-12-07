@@ -56,6 +56,10 @@
   stroke-width: 1.5;
 }
 
+.hud .box.slow text {
+  fill: var(--color-error);
+}
+
 .hud text {
   fill: var(--color-text);
   font-family: var(--font-mono);

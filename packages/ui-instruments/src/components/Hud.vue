@@ -14,7 +14,7 @@
       </pattern>
     </defs>
     <g v-if="attitude" class="horizon" :class="{ old: attitudeOld }">
-      <g data-hud="roll" :transform="`rotate(${-attitude.roll} 210 145)`">
+      <g :data-hud="fixed ? null : 'roll'" :transform="fixed ? undefined : `rotate(${-attitude.roll} 210 145)`">
         <g data-hud="pitch" :transform="`translate(0 ${attitude.pitch * 5})`">
           <rect class="sky" x="-300" y="-900" width="1020" height="1045" />
           <rect class="ground" x="-300" y="145" width="1020" height="1045" />
@@ -34,14 +34,17 @@
             <text class="rung-word" x="260" :y="149 - rung * 5">{{ rung }}</text>
           </template>
         </g>
-        <path class="roll-pointer" d="M210 52l-7 12h14z" />
+        <path v-if="!fixed" class="roll-pointer" d="M210 52l-7 12h14z" />
       </g>
     </g>
     <path v-if="attitude" class="roll-scale" :d="ROLL_SCALE" fill="none" />
     <HudTapes :model="model" :targets="more.targets" />
     <HudTurn :turn="more.turn" :crosstrack="more.crosstrack" :unit="units.altitude" :time="more.time ?? ''" />
-    <path class="aircraft" d="M140 145h42l14 14 14-14M280 145h-42l-14 14-14-14" fill="none" />
-    <g v-for="box in boxes" :key="box.id" class="box" :class="[box.id, { old: box.old }]">
+    <g :data-hud="fixed ? 'wings' : null" :transform="fixed ? `rotate(${attitude?.roll ?? 0} 210 145)` : undefined">
+      <path class="aircraft" d="M140 145h42l14 14 14-14M280 145h-42l-14 14-14-14" fill="none" />
+      <path v-if="fixed" class="roll-pointer" d="M210 52l-7 12h14z" />
+    </g>
+    <g v-for="box in boxes" :key="box.id" class="box" :class="[box.id, { old: box.old, slow: box.id === 'speed' && more.slow }]">
       <rect :x="box.x" :y="box.y" width="76" :height="box.height" />
       <text
         class="number"
@@ -100,6 +103,8 @@ const props = withDefaults(defineProps<{
   units?: { speed: string, altitude: string }
   /** What else is drawn: what the vehicle makes for, how it turns, the time. */
   more?: HudMore
+  /** Whether the horizon stays level, and the aircraft rolls. */
+  fixed?: boolean
 }>(), { more: () => ({ targets: {} }) })
 
 const root = ref<SVGSVGElement | null>(null)

@@ -8,6 +8,8 @@ export interface HudMore {
   turn?: number | undefined
   /** How far it is beside its course. */
   crosstrack?: number | undefined
+  /** Whether it flies slower than it may. */
+  slow?: boolean
   /** The time, as text. */
   time?: string | undefined
 }

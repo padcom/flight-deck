@@ -1,5 +1,5 @@
 // What Flight Data's HUD draws besides its model: what the vehicle makes for, how it turns, how far it is beside its course.
-import type { VehicleState } from '@flight-deck/contract'
+import { type VehicleState, modeFamilyOf } from '@flight-deck/contract'
 import type { HudMore } from '@flight-deck/ui-instruments'
 import { type Units, inLength, inSpeed } from '../units'
 
@@ -47,6 +47,32 @@ function targetsOf(s: VehicleState, units: Units): HudMore['targets'] {
  */
 function makesFor(heartbeat: VehicleState['heartbeat']): boolean {
   return heartbeat !== null && heartbeat.armed && GUIDED_MODES.has(heartbeat.modeName)
+}
+
+/** The modes a plane's least speed says nothing in: it hovers. */
+const HOVERING = /^Q/u
+
+/**
+ * Whether a vehicle flies on its wings.
+ *
+ * @param heartbeat what it is doing
+ * @returns true when it does
+ */
+function makesLift(heartbeat: VehicleState['heartbeat']): boolean {
+  return heartbeat !== null && heartbeat.armed && modeFamilyOf(heartbeat.type) === 'plane' && !HOVERING.test(heartbeat.modeName)
+}
+
+/**
+ * Whether a plane flies slower than it may.
+ *
+ * @param s the vehicle's state
+ * @param least its least speed (m/s; 0: not known)
+ * @returns true when it does
+ */
+export function isSlow(s: VehicleState, least: number): boolean {
+  const { airspeed = Infinity } = { ...s.hud }
+
+  return makesLift(s.heartbeat) && airspeed < least
 }
 
 /**

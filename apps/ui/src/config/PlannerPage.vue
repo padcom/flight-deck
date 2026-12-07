@@ -48,7 +48,7 @@ defineProps<{
 
 /** A setting that is yes or no. */
 type Check
-  = 'mapGrid' | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
+  = 'mapGrid' | 'airports' | 'hudFixed' | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
     | 'dtr' | 'rts' | 'checkFirmware'
 
 /** A setting that is a text. */
@@ -82,6 +82,7 @@ const GROUPS: readonly Group[] = [
       { name: 'speed', values: SPEED_UNITS },
       { name: 'coordinates', values: COORDINATE_FORMATS }],
   },
+  { id: 'hud', checks: ['hudFixed'], settings: [{ name: 'batteryCells', values: Array.from({ length: 15 }, (_, i) => i) }] },
   {
     id: 'telemetry', checks: [],
     settings: [{ name: 'allHz', values: [1, 2, 3, 4, 5, 8, 10, 20, 50] },
@@ -93,8 +94,10 @@ const GROUPS: readonly Group[] = [
     settings: [{ name: 'waitSeconds', values: [5, 10, 30, 60, 120] }], texts: ['logFolder'],
   },
   {
-    id: 'map', checks: ['mapOffline', 'mapGrid'], settings: [
-      { name: 'mapSource', values: PROVIDER_IDS }, { name: 'trackLength', values: [0, 100, 200, 500, 1000, 2000] },
+    id: 'map', checks: ['mapOffline', 'mapGrid', 'airports'], settings: [
+      { name: 'mapSource', values: PROVIDER_IDS },
+      { name: 'trackLength', values: [0, 100, 200, 500, 1000, 2000] },
+      { name: 'rangeCircle', values: [0, 250, 500, 1000, 2000, 5000, 10_000, 20_000] },
     ],
     texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'elevationFolder'],
     commands: ['map.service.ask', 'map.layer.ask', 'map.empty'],
@@ -115,6 +118,8 @@ const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
   allHz: (value: number) => t('planner.hz', { value }),
   ...Object.fromEntries((['attitudeHz', 'positionHz', 'statusHz', 'rcHz', 'sensorsHz'] as const).map(name => [name, rate])),
   trackLength: (value: number) => t(value === 0 ? 'planner.wholeTrack' : 'planner.places', { value }),
+  rangeCircle: (value: number) => (value === 0 ? t('planner.noCircle') : `${value} m`),
+  batteryCells: (value: number) => (value === 0 ? t('planner.noCells') : String(value)),
   waitSeconds: (value: number) => t('planner.seconds', { value }),
   severity: (value: number) => t(value === 7 ? 'planner.allMessages' : 'planner.andWorse', { name: t(severityOf(value).key) }),
 }

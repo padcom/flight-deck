@@ -330,6 +330,7 @@ const IDS = [
   'vehicle.look',
   'vehicle.look.ask',
   'vehicle.lookAhead',
+  'vehicle.massStorage',
   'vehicle.missionCurrent',
   'vehicle.missionCurrent.ask',
   'vehicle.missionRestart',

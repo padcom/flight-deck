@@ -3,6 +3,7 @@
     class="map-svg flight-marks" :width="size.width" :height="size.height"
     role="group" :aria-label="t('flight.marks')" data-testid="flight-marks"
   >
+    <circle v-if="circle" class="range" :cx="circle.x" :cy="circle.y" :r="circle.r" data-testid="range-circle" />
     <polygon v-for="(points, i) in pictures" :key="`f${i}`" class="footprint" :points="points" />
     <circle v-for="(at, i) in shots" :key="`s${i}`" class="shot" r="3" :cx="at.x" :cy="at.y" />
     <template v-if="vehicle">
@@ -31,6 +32,7 @@
 // Over Flight Data's map: where the vehicle goes, the place it was sent to, the pictures it took, and the points of interest. The
 // more pictures show a place, the denser it is drawn.
 import type { LatLon, Point, Size } from '@flight-deck/ui-map'
+import { offsetPlace } from '@flight-deck/mission'
 import { modeFamilyOf } from '@flight-deck/contract'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -45,6 +47,12 @@ const props = defineProps<{
   place: (lat: number, lon: number) => Point
   /** The size of the map. */
   size: Size
+  /** Which way is up on the map (degrees; nothing: north). */
+  bearing?: number | undefined
+  /** How far from home the circle of the radio's range is (m; 0: there is none). */
+  range: number
+  /** Where home is. */
+  home: LatLon | null
 }>()
 
 /** How long the lines are (px). */
@@ -71,7 +79,7 @@ const vehicle = computed(() => (state.value.position === null
   ? null
   : props.place(state.value.position.lat, state.value.position.lon)))
 const lines = computed(() => directionsOf(state.value).map(({ name, degrees }) => {
-  const angle = degrees * Math.PI / 180
+  const angle = (degrees - (props.bearing ?? 0)) * Math.PI / 180
   const { x, y } = vehicle.value ?? { x: 0, y: 0 }
 
   return { name, x: x + Math.sin(angle) * LENGTH, y: y - Math.cos(angle) * LENGTH }
@@ -88,6 +96,15 @@ const base = computed(() => {
 
   return at === null ? null : props.place(at.lat, at.lon)
 })
+const circle = computed(() => {
+  if (props.range === 0 || props.home === null) {
+    return null
+  }
+  const edge = offsetPlace(props.home, props.range, 90)
+  const [{ x, y }, rim] = [props.place(props.home.lat, props.home.lon), props.place(edge.lat, edge.lon)]
+
+  return { x, y, r: Math.hypot(rim.x - x, rim.y - y) }
+})
 const marked = computed(() => points.value.map(({ name, lat, lon }) => ({ name, at: props.place(lat, lon) })))
 const shots = computed(() => taken.value.map(({ lat, lon }) => props.place(lat, lon)))
 /** How much the camera sees, as the vehicle's parameters say (none: what its pictures show isn't known). */
@@ -100,6 +117,13 @@ const pictures = computed(() => (field.value.every(angle => angle > 0)
 <style lang="postcss" scoped>
 .flight-marks {
   pointer-events: none;
+}
+
+.range {
+  fill: none;
+  stroke: #1971c2;
+  stroke-dasharray: 8 6;
+  stroke-width: 2;
 }
 
 .direction {

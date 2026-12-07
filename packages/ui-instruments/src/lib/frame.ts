@@ -48,6 +48,7 @@ function shown(value: number | undefined, text: (value: number) => string): stri
 // What a frame writes, by the element's `data-hud` name: the attribute (null: its text), and the value.
 const WRITES = new Map<string, [string | null, (f: HudFrame) => string | undefined]>([
   ['roll', ['transform', (f: HudFrame) => shown(f.roll, roll => `rotate(${-roll} 210 145)`)]],
+  ['wings', ['transform', (f: HudFrame) => shown(f.roll, roll => `rotate(${roll} 210 145)`)]],
   ['pitch', ['transform', (f: HudFrame) => shown(f.pitch, pitch => `translate(0 ${pitch * 5})`)]],
   ['speed', [null, (f: HudFrame) => shown(f.speed, speed => formatNumber(speed, 1))]],
   ['altitude', [null, (f: HudFrame) => shown(f.altitude, altitude => formatNumber(altitude, 0))]],

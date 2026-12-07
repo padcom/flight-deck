@@ -5,6 +5,7 @@
         :pickable="picking" @pick="picked" @contextmenu="press">
         <template #default="{ place, size, view }">
           <MapPictures :place="place" />
+          <MapAirports v-if="showAirports" :place="place" :size="size" :view="view" />
           <MapGrid v-if="mapGrid" :place="place" :size="size" :view="view" />
           <MapOverlay :source="source" :place="place" :size="size" :bearing="view.bearing" />
           <MapLayers :place="place" :size="size" />
@@ -32,6 +33,7 @@ import { useTimestamp } from '@vueuse/core'
 import { everySecond } from '../flight/clock'
 import { definitionOf } from '@flight-deck/mission'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
+import MapAirports from '../map/MapAirports.vue'
 import MapChooser from '../map/MapChooser.vue'
 import MapGrid from '../map/MapGrid.vue'
 import MapLayers from '../map/MapLayers.vue'
@@ -68,7 +70,7 @@ const ITEMS = [16, 82, 17, 18, 19, 22, 21, 20, 177, 201].map(command => ({
   id: `add ${command}`, label: t('plan.map.addHere', { command: t(`plan.cmd.${definitionOf(command).id}`) }),
 }))
 const tiles = useTiles()
-const { mapGrid } = usePreferences().settings
+const { mapGrid, airports: showAirports } = usePreferences().settings
 const live = liveMapSource(useVehicle(), useTimestamp({ scheduler: everySecond }), useFrames())
 const state = usePlan()
 const { home, plan, pins, selected, adding, replaced, addAt } = state

@@ -76,7 +76,8 @@
       "volts": "{value} V",
       "amps": "{value} A",
       "notReady": "Not ready to arm",
-      "menu": "Values under the HUD"
+      "menu": "Values under the HUD",
+      "cell": "({value} V a cell)"
     },
     "tabs": {
       "messages": "Messages"
@@ -455,7 +456,9 @@
     "marks": "What is marked on the map",
     "trafficMarks": "Aircraft nearby",
     "missionProgress": "{done} of {total} {unit} of the mission",
-    "missionProgressLabel": "How far along the mission"
+    "missionProgressLabel": "How far along the mission",
+    "shipSpeed": "{speed} m/s",
+    "obstacle": "Obstacle"
   },
   "cmd": {
     "group": {
@@ -619,7 +622,10 @@
       "servoRepeat": "Move a servo to and fro",
       "relayRepeat": "Switch a relay on and off",
       "modeTitle": "Change the mode in a failsafe?",
-      "modeBody": "The vehicle is in a failsafe and does what it was set up to do then. Another mode ends that."
+      "modeBody": "The vehicle is in a failsafe and does what it was set up to do then. Another mode ends that.",
+      "massStorage": "Restart as a USB drive",
+      "massStorageTitle": "Restart as a USB drive?",
+      "massStorageBody": "The flight controller restarts with its card as a drive of this computer, when its firmware can do that. The link is lost; unplug the board to have it fly again."
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -2711,7 +2717,8 @@
       "connecting": "On connecting",
       "messages": "Messages",
       "map": "Map",
-      "traffic": "Other aircraft (ADS-B)"
+      "traffic": "Other aircraft (ADS-B)",
+      "hud": "HUD"
     },
     "length": "Heights and distances",
     "speed": "Speeds",
@@ -2731,7 +2738,8 @@
       "connecting": "The mission is read only while the Flight Planner is empty.",
       "messages": "The messages in Flight Data that are less severe are hidden.",
       "map": "OpenStreetMap, Esri and OpenTopoMap need no key; the others need your own. The address of a map of your own has {'{z}'}, {'{x}'} and {'{y}'} where the tile's zoom, column and row go, or {'{bbox}'} for a WMS.",
-      "traffic": "A receiver on the network (host:port, dump1090's port is 30003), or the address of a service such as https://api.adsb.lol, which is told where the vehicle is. Those the vehicle hears itself are always shown."
+      "traffic": "A receiver on the network (host:port, dump1090's port is 30003), or the address of a service such as https://api.adsb.lol, which is told where the vehicle is. Those the vehicle hears itself are always shown.",
+      "hud": "The voltage of a cell is the first battery's, by so many."
     },
     "mapSource": "Map",
     "mapOffline": "Show only what is kept on this computer",
@@ -2785,7 +2793,13 @@
       "title": "Empty the map cache?",
       "body": "Every piece of a map that is kept on this computer is thrown away. Without a network there is no map then.",
       "done": "The map cache is empty."
-    }
+    },
+    "airports": "Show the airports",
+    "rangeCircle": "Circle round home in Flight Data",
+    "noCircle": "None",
+    "hudFixed": "The horizon stays level, the aircraft rolls",
+    "batteryCells": "Cells of the battery",
+    "noCells": "Not shown"
   },
   "action": {
     "reason": {

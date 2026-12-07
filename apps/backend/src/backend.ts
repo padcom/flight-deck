@@ -26,6 +26,7 @@ import { Motors } from './motors'
 import { CompassMot } from './compassMot'
 import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
+import { Airports } from './airports'
 import { Ble } from './ble'
 import { ANY_ADDRESS, type SimTarget, openerWith } from './openers'
 import { ToolPorts } from './ports'
@@ -721,6 +722,7 @@ type MapHandlers = Pick<
 function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string): { handlers: MapHandlers, terrain: Terrain } {
   const options = { cacheDir: parts.cacheDir ?? null, userAgent, fetch: parts.fetch }
   const [tiles, terrain] = [new Tiles(options), new Terrain(options)]
+  const airports = new Airports(options)
   const frames = new FrameFiles(userAgent, parts.fetch)
   const services = new MapServices({ userAgent, fetch: parts.fetch })
   new TerrainAnswers(link, terrain).follow()
@@ -731,6 +733,7 @@ function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string):
     'map.find': ({ name }) => services.find(name),
     'map.picture': ({ data }) => groundPicture(data),
     'map.layers': ({ url }) => services.layers(url),
+    'map.airports': box => airports.within(box),
     'map.empty': () => tiles.empty(),
     'map.tile': ({ url, offline }) => tiles.tile(url, offline),
     'terrain.heights': ({ places }) => terrain.heights(places),

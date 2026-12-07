@@ -70,6 +70,14 @@ export interface Preferences {
   readonly trackLength: Ref<number>
   /** Whether the maps show the lines of the coordinates. */
   readonly mapGrid: Ref<boolean>
+  /** Whether they show the airports. */
+  readonly airports: Ref<boolean>
+  /** How far from home Flight Data's map has a circle (m; 0: none). */
+  readonly rangeCircle: Ref<number>
+  /** Whether the HUD's horizon stays level, and the aircraft on it rolls. */
+  readonly hudFixed: Ref<boolean>
+  /** How many cells the battery has, for the voltage of one (0: it isn't shown). */
+  readonly batteryCells: Ref<number>
 }
 
 /** The name of a setting. */
@@ -127,6 +135,44 @@ export const TEXT_SETTINGS = [
   'mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'trafficAddress', 'logFolder', 'elevationFolder',
 ] as const
 
+/** What each setting is at first. */
+const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
+  length: 'm',
+  speed: 'm/s',
+  coordinates: 'degrees',
+  allHz: 10,
+  attitudeHz: 50,
+  severity: 7,
+  loadParams: false,
+  loadMission: false,
+  mapSource: 'osm',
+  mapOffline: false,
+  mapboxKey: '',
+  maptilerKey: '',
+  thunderforestKey: '',
+  mapUrl: '',
+  trafficAddress: '',
+  trafficSend: false,
+  positionHz: 0,
+  statusHz: 0,
+  rcHz: 0,
+  sensorsHz: 0,
+  waitSeconds: 10,
+  autoConnect: false,
+  readOnly: false,
+  dtr: true,
+  rts: true,
+  logFolder: '',
+  elevationFolder: '',
+  checkFirmware: true,
+  trackLength: 0,
+  mapGrid: false,
+  airports: false,
+  rangeCircle: 0,
+  hudFixed: false,
+  batteryCells: 0,
+}
+
 /** What each setting may be. */
 const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> } = {
   length: oneOfSetting(LENGTH_UNITS),
@@ -159,6 +205,10 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   checkFirmware: yesNo,
   trackLength: wholeNumber(0, 5000),
   mapGrid: yesNo,
+  airports: yesNo,
+  rangeCircle: wholeNumber(0, 50_000),
+  hudFixed: yesNo,
+  batteryCells: wholeNumber(0, 24),
 }
 
 /**
@@ -179,22 +229,10 @@ export function isPreference(name: string, value: unknown): name is PreferenceNa
  * @returns the settings
  */
 export function createPreferences(storage: SettingsStorage): PreferencesState {
-  const kept = <N extends PreferenceName>(name: N, fallback: Preferences[N]['value']): Preferences[N] => persisted(
-    storage, `flight-deck:preference.${name}`, fallback, READERS[name],
-  ) as Preferences[N]
-  const settings: Preferences = {
-    length: kept('length', 'm'), speed: kept('speed', 'm/s'), coordinates: kept('coordinates', 'degrees'),
-    allHz: kept('allHz', 10), attitudeHz: kept('attitudeHz', 50),
-    severity: kept('severity', 7), loadParams: kept('loadParams', false), loadMission: kept('loadMission', false),
-    mapSource: kept('mapSource', 'osm'), mapOffline: kept('mapOffline', false), mapboxKey: kept('mapboxKey', ''),
-    maptilerKey: kept('maptilerKey', ''), thunderforestKey: kept('thunderforestKey', ''), mapUrl: kept('mapUrl', ''),
-    trafficAddress: kept('trafficAddress', ''), trafficSend: kept('trafficSend', false),
-    positionHz: kept('positionHz', 0), statusHz: kept('statusHz', 0), rcHz: kept('rcHz', 0), sensorsHz: kept('sensorsHz', 0),
-    waitSeconds: kept('waitSeconds', 10), autoConnect: kept('autoConnect', false), readOnly: kept('readOnly', false),
-    dtr: kept('dtr', true), rts: kept('rts', true), logFolder: kept('logFolder', ''),
-    elevationFolder: kept('elevationFolder', ''), checkFirmware: kept('checkFirmware', true),
-    trackLength: kept('trackLength', 0), mapGrid: kept('mapGrid', false),
-  }
+  const names = Object.keys(DEFAULTS) as PreferenceName[]
+  const settings = Object.fromEntries(names.map(name => [name, persisted<unknown>(
+    storage, `flight-deck:preference.${name}`, DEFAULTS[name], READERS[name],
+  )])) as unknown as Preferences
 
   return {
     settings,

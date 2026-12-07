@@ -1,6 +1,8 @@
 // The other aircraft an ADS-B receiver hears: the vehicle's, or one on the network, of which the vehicle is told if it is to be.
 import type { Aircraft, TrafficSource } from '@flight-deck/contract'
-import { AdsbFlags, AdsbVehicle, Collision, GlobalPositionInt, type Received } from '@flight-deck/mavlink'
+import {
+  AdsbEmitterType, AdsbFlags, AdsbVehicle, AisVessel, Collision, GlobalPositionInt, type Received,
+} from '@flight-deck/mavlink'
 import type { VehicleLink } from './link'
 import { Tap } from './tap'
 import { type FeedParts, type Known, TrafficFeed } from './trafficFeed'
@@ -42,6 +44,23 @@ function knownOf(m: AdsbVehicle): Known {
     icao: m.ICAOAddress, callsign: m.callsign.replaceAll('\0', '').trim(), lat: m.lat / 1e7, lon: m.lon / 1e7,
     alt: m.altitude / 1000, heading: m.heading / 100, speed: m.horVelocity / 100, climb: m.verVelocity / 100,
     squawk: m.squawk === 0 ? '' : String(m.squawk).padStart(4, '0'),
+    ...m.emitterType === AdsbEmitterType.POINT_OBSTACLE ? { kind: 'obstacle' as const } : {},
+  }
+}
+
+/** A heading of a ship that is not known. */
+const NO_HEADING = 36_000
+
+/**
+ * What a ship says.
+ *
+ * @param m the message
+ * @returns what is known of it
+ */
+function shipOf(m: AisVessel): Known {
+  return {
+    icao: m.MMSI, callsign: m.name.replaceAll('\0', '').trim(), lat: m.lat / 1e7, lon: m.lon / 1e7, alt: 0,
+    heading: (m.heading < NO_HEADING ? m.heading : m.COG) / 100, speed: m.velocity / 100, kind: 'ship',
   }
 }
 
@@ -206,6 +225,8 @@ export class Traffic {
     const m = r.message
     if (m instanceof AdsbVehicle) {
       this.note(knownOf(m), true)
+    } else if (m instanceof AisVessel) {
+      this.note(shipOf(m), true)
     } else if (m instanceof Collision) {
       this.threats.set(m.id, { at: this.now(), level: m.threatLevel })
     } else {

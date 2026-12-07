@@ -9,19 +9,11 @@ exists.
 
 ## Flight Data
 
-HUD:
-- (L) "Russian" HUD; low speed in red; volts per cell
-
-Actions:
-- (L) Set home altitude, mass storage
-
 Values and tabs:
 - (L) Transponder tab; choosing the tabs; Quick in a window of its own; playback keys
 
 Map:
 - (L) Another ground station's change of the fences, the rally points, or a mission with as many items isn't noticed
-- (L) Airports, ships, obstacles the vehicle knows, 
-  radio range; take off and picture in the menu
 
 ## Connecting and the application
 
@@ -39,9 +31,6 @@ Editing:
 Files and terrain:
 - (L) network KML, SRTM3, terrain files for the card
 - (L) Geotagging: shutter delay, the pictures on the map, KML, the second GPS
-
-Maps:
-- (L) Airports
 
 ## Setup and Config
 
