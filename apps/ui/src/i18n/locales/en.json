@@ -1098,6 +1098,14 @@
       "emergencyBody": "The vehicle sends by radio that its pilot has an emergency, until you take that back.",
       "calm": "Take the Remote ID emergency back",
       "calmButton": "End the emergency"
+    },
+    "pictures": {
+      "choose": "Choose the pictures of the flight",
+      "chooseButton": "Choose pictures…",
+      "find": "Find where the pictures were taken",
+      "findButton": "Find the places",
+      "save": "Save the pictures with their places",
+      "saveButton": "Save copies…"
     }
   },
   "params": {
@@ -2312,7 +2320,8 @@
       "messages": "Messages",
       "params": "Parameters",
       "analysis": "Analysis",
-      "spectrum": "FFT"
+      "spectrum": "FFT",
+      "pictures": "Pictures"
     },
     "standing": {
       "good": "Good:",
@@ -2710,6 +2719,31 @@
       "text": "A text is too long, or has letters that cannot be sent: only those of English.",
       "declared": "An emergency is declared already.",
       "calm": "No emergency is declared."
+    }
+  },
+  "pictures": {
+    "help": "Finds where the pictures of this flight were taken, and saves copies that say so (in their Exif), with a table of the places. The pictures themselves are not changed.",
+    "count": "Pictures: {count}",
+    "by": "Find the places by",
+    "byTime": "When each was taken (the camera's clock)",
+    "byCamera": "The camera's messages in the log ({table})",
+    "offset": "Add to the camera's clock (s)",
+    "times": "Pictures: {first} to {last} by the camera. Log: {from} to {to} (UTC).",
+    "skip": "Messages of no picture at the beginning",
+    "drop": "Messages of no picture at the end",
+    "name": "Picture",
+    "lat": "Latitude",
+    "lon": "Longitude",
+    "alt": "Height above the sea (m)",
+    "unknown": "Not known",
+    "savingNow": "Saving: {done} of {count}",
+    "saved": "{count} pictures saved, {left} left out.",
+    "reason": {
+      "none": "Choose the pictures first.",
+      "noWay": "This log does not say when the camera took pictures, nor what time it was.",
+      "notFound": "Find the places first.",
+      "saving": "The pictures are being saved.",
+      "count": "The log has {shots} pictures, but {pictures} are chosen: they can’t be told apart. Leave out messages at the beginning or the end, or choose other pictures."
     }
   }
 }

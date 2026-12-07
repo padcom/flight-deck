@@ -15,6 +15,8 @@ export { type Note, type Place, type Stamped, modesOf, notesOf, paramsOf, textsO
 
 export { type Finding, findings } from './findings'
 
+export { type Shot, placesAt, shotsOf } from './shots'
+
 export { toCsv, toKml } from './exports'
 
 export { toMatlab } from './matlab'

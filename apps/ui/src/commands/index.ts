@@ -28,6 +28,7 @@ import { sikCommands } from './sik'
 import { simulationCommands } from './simulation'
 import { TOGGLE_TUNING } from './tuning'
 import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
+import { pictureCommands } from './pictures'
 import { toolCommands } from './tools'
 import { ADD_WARNING, REMOVE_WARNING } from './warnings'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
@@ -75,7 +76,7 @@ function moreTools(): { commands: Command<FlightContext>[], pairs: Command<Fligh
   const link = linkToolCommands()
 
   return {
-    commands: [...toolCommands(), ...simulationCommands(), ...link.commands, REMOVE_WARNING, TOGGLE_TUNING],
+    commands: [...toolCommands(), ...pictureCommands(), ...simulationCommands(), ...link.commands, REMOVE_WARNING, TOGGLE_TUNING],
     pairs: [...link.pairs, ADD_WARNING],
   }
 }

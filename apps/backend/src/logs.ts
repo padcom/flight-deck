@@ -1,8 +1,8 @@
 // The log browser's log: read into tables here, so that the UI gets only what it draws.
-import type { ControlOutcome, FtpData, LogGraph, LogOpened, LogSpectrum, OpenLog } from '@flight-deck/contract'
+import type { ControlOutcome, FtpData, LogGraph, LogOpened, LogPlace, LogSpectrum, OpenLog } from '@flight-deck/contract'
 import {
   ExpressionError, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf, parseExpression,
-  readDataFlash, readTlog, reduced, spectrumOf, textsOf, toCsv, toKml, toMatlab, trackOf,
+  placesAt, readDataFlash, readTlog, reduced, shotsOf, spectrumOf, textsOf, toCsv, toKml, toMatlab, trackOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
 import { DONE, refusal } from './outcomes'
@@ -160,6 +160,20 @@ export class Logs {
     const many = Math.max(0, Math.min(ROWS, count, table.time.length - from))
 
     return Array.from({ length: many }, (_, i) => rowOf(table, from + i))
+  }
+
+  /**
+   * Where pictures were taken.
+   *
+   * @param of the camera's table, or times (s)
+   * @returns the places
+   */
+  places(of: { table: string } | { times: readonly number[] }): (LogPlace | null)[] {
+    if (this.open === null) {
+      return []
+    }
+
+    return 'table' in of ? shotsOf(this.open.log, of.table) : placesAt(this.open.log, of.times)
   }
 
   /**

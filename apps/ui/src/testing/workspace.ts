@@ -158,6 +158,7 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'log.open': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'log.graph': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'log.rows': () => [],
+    'log.places': () => [],
     'log.export': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'recordings.list': () => [],
     'recordings.read': () => ({ ok: false, reasonKey: 'logs.reason.noSuch' }),

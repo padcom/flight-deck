@@ -73,7 +73,7 @@ Files and terrain:
 - (M) QGroundControl `.plan`; load and append; KML heights and points; SHP in other coordinates; KML as a layer of the map
 - (M) Elevation of the user's own (GeoTIFF, DTED)
 - (L) DXF in UTM, network KML, SRTM3, axes of the elevation graph, terrain files for the card
-- (M; H for mapping) Geotagging of pictures (Geo Reference Images)
+- (L) Geotagging: shutter delay, the pictures on the map, KML, the second GPS
 
 Maps:
 - (M) WMS and WMTS layers by choice; imagery of the user's own (GeoTIFF, tiles); going to a place by its name, home, the mission

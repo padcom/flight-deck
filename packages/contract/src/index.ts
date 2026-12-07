@@ -646,6 +646,18 @@ export interface OpenLog {
   findings: LogFinding[]
 }
 
+/** Where a picture was taken, by a log: metres above the sea, and how the camera was turned (degrees) when the log says that. */
+export interface LogPlace {
+  /** Degrees. */
+  lat: number
+  /** Degrees. */
+  lon: number
+  /** Metres above the sea. */
+  alt: number
+  /** How it was turned. */
+  attitude: { roll: number, pitch: number, yaw: number } | null
+}
+
 /** The log opened, or why not. */
 export type LogOpened = { ok: true, log: OpenLog } | Extract<ControlOutcome, { ok: false }>
 
@@ -1046,6 +1058,8 @@ export interface Requests {
   'sitl.stop': { params: undefined, result: ControlOutcome }
   /** Rows of a table of the log, as texts (the time first). */
   'log.rows': { params: { table: string, from: number, count: number }, result: string[][] }
+  /** Where pictures were taken: those a camera's table (CAM, TRIG) notes, or where the vehicle was at times (null: unknown). */
+  'log.places': { params: { table: string } | { times: readonly number[] }, result: (LogPlace | null)[] }
   /** The log for other programs. */
   'log.export': { params: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }, result: FtpData }
   /** Looks at the messages of the link, or no more: they come as `inspect.messages`. */

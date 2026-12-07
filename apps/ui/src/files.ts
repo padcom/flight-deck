@@ -23,6 +23,8 @@ export interface FileAccess {
   saveBytes(name: string, data: Uint8Array): void
   /** Asks for a file (of some extensions, else any); null when the user chose none. */
   openBytes(accept?: string): Promise<{ name: string, data: Uint8Array } | null>
+  /** Asks for several files; none when the user chose none. */
+  openMany(accept: string): Promise<File[]>
   /** Asks for a folder to save several files in; null when the user chose none. */
   folder(): Promise<Folder | null>
   /** Asks for a file and reads its text; null when the user chose none. */
@@ -49,20 +51,34 @@ function download(doc: Document, name: string, blob: Blob): void {
 }
 
 /**
- * Asks for a file with a file input.
+ * Asks for files with a file input.
  *
  * @param doc the document
  * @param accept the extensions offered (`.param,.parm`; none: any)
- * @returns the file, or null when none was chosen
+ * @param multiple whether several may be chosen
+ * @returns the files: none when none was chosen
  */
-function choose(doc: Document, accept: string): Promise<File | null> {
-  const { open, onChange, onCancel } = useFileDialog({ accept, multiple: false, document: doc })
+function chooseAll(doc: Document, accept: string, multiple: boolean): Promise<File[]> {
+  const { open, onChange, onCancel } = useFileDialog({ accept, multiple, document: doc })
 
   return new Promise(resolve => {
-    onChange(files => resolve(files?.[0] ?? null))
-    onCancel(() => resolve(null))
+    onChange(files => resolve(Array.from(files ?? [])))
+    onCancel(() => resolve([]))
     open()
   })
+}
+
+/**
+ * Asks for a file with a file input.
+ *
+ * @param doc the document
+ * @param accept the extensions offered
+ * @returns the file, or null when none was chosen
+ */
+async function choose(doc: Document, accept: string): Promise<File | null> {
+  const [file] = await chooseAll(doc, accept, false)
+
+  return file ?? null
 }
 
 /**
@@ -129,6 +145,7 @@ export function browserFiles(doc: Document): FileAccess {
   return {
     save: (name, text) => download(doc, name, new Blob([text], { type: 'text/plain' })),
     saveBytes: (name, data) => download(doc, name, new Blob([Uint8Array.from(data)], { type: 'application/octet-stream' })),
+    openMany: accept => chooseAll(doc, accept, true),
     folder: () => chooseFolder(doc.defaultView as Picker),
     open: async accept => {
       const file = await choose(doc, accept)

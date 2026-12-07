@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { _electron as electron, expect, test } from '@playwright/test'
+import { type Page, _electron as electron, expect, test } from '@playwright/test'
 import { DfEncoder } from '../packages/vehicle/src/dataflash'
 import { choose } from './choose'
 
@@ -32,6 +32,17 @@ function flight(): Buffer {
   return Buffer.from(e.bytes())
 }
 
+/**
+ * Looks at the tab of the pictures.
+ *
+ * @param window the window
+ */
+async function pictures(window: Page): Promise<void> {
+  await window.getByRole('tab', { name: 'Pictures' }).click()
+  await expect(window.getByTestId('pictures-count')).toHaveText('Pictures: 0')
+  await window.screenshot({ path: `${SHOTS}logs-pictures.png` })
+}
+
 test('opens a log, graphs its fields and an expression, and looks it through', async () => {
   const app = await electron.launch({ args: [DESKTOP] })
   try {
@@ -56,6 +67,7 @@ test('opens a log, graphs its fields and an expression, and looks it through', a
     await window.screenshot({ path: `${SHOTS}logs-fft.png` })
     await window.getByRole('tab', { name: 'Data' }).click()
     await expect(window.getByRole('grid').getByText('0.100').first()).toBeVisible()
+    await pictures(window)
     await window.getByRole('tab', { name: 'Analysis' }).click()
     await expect(window.locator('[data-finding="vibration"]')).toContainText('40')
     await window.screenshot({ path: `${SHOTS}logs-analysis.png` })

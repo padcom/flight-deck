@@ -321,6 +321,7 @@ function logHandlers(
     'log.graph': ({ expression, from, to }) => logs.graph(expression, from, to),
     'log.spectrum': ({ expression, from, to }) => logs.spectrum(expression, from, to),
     'log.rows': ({ table, from, count }) => logs.rows(table, from, count),
+    'log.places': of => logs.places(of),
     'log.export': what => logs.export(what),
     'logs.list': () => there.list(),
     'logs.download': ({ id, size }) => there.download(id, size),

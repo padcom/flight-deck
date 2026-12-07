@@ -53,6 +53,8 @@ export interface TestContext extends FlightContext {
   chosenFile: { value: string | null }
   /** The file of any kind the test chooses. */
   chosenBytes: { value: { name: string, data: Uint8Array } | null }
+  /** The files chosen together. */
+  chosenMany: File[]
   /** What the window's storage holds. */
   stored: Record<string, string>
 }
@@ -63,10 +65,11 @@ export interface TestContext extends FlightContext {
  * @param saved where saved files are kept
  * @param chosen the text of the file chosen
  * @param bytes the file of any kind chosen
+ * @param many the files chosen together
  * @returns the access
  */
 function testFiles(
-  saved: TestContext['saved'], chosen: TestContext['chosenFile'], bytes: TestContext['chosenBytes'],
+  saved: TestContext['saved'], chosen: TestContext['chosenFile'], bytes: TestContext['chosenBytes'], many: File[],
 ): FileAccess {
   return {
     save: (name, text) => {
@@ -84,6 +87,7 @@ function testFiles(
     }),
     open: () => Promise.resolve(chosen.value),
     openBytes: () => Promise.resolve(bytes.value),
+    openMany: () => Promise.resolve(many),
   }
 }
 
@@ -262,13 +266,15 @@ function testMission(request: Requester, outcome: TestContext['outcome']): Missi
  *
  * @returns the access, and what the test reads and sets
  */
-function fileParts(): Pick<TestContext, 'files' | 'saved' | 'chosenFile' | 'chosenBytes'> {
+function fileParts(): Pick<TestContext, 'files' | 'saved' | 'chosenFile' | 'chosenBytes' | 'chosenMany'> {
   const saved: TestContext['saved'] = []
   const chosenFile = { value: null as string | null }
 
   const chosenBytes: TestContext['chosenBytes'] = { value: null }
 
-  return { files: testFiles(saved, chosenFile, chosenBytes), saved, chosenFile, chosenBytes }
+  const chosenMany: File[] = []
+
+  return { files: testFiles(saved, chosenFile, chosenBytes, chosenMany), saved, chosenFile, chosenBytes, chosenMany }
 }
 
 /**

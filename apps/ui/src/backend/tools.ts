@@ -8,6 +8,7 @@ import { type FtpStore, createFtpStore } from './ftp'
 import { type GroundStore, createGroundStore } from './ground'
 import { type LinkToolStore, createLinkToolStore } from './linkTools'
 import { type LogStore, createLogStore } from './logs'
+import { type PictureStore, createPictureStore } from './pictures'
 import { type RemoteIdStore, createRemoteIdStore } from './remoteId'
 import { type ReplayStore, createReplayStore } from './replay'
 import { type SikStore, createSikStore } from './sik'
@@ -26,6 +27,8 @@ export interface ToolsStore extends DeviceStores {
   replay: ReplayStore
   /** The logs. */
   logs: LogStore
+  /** The pictures a flight took. */
+  pictures: PictureStore
   /** The vehicle's files. */
   ftp: FtpStore
   /** The vehicle's Remote ID. */
@@ -63,6 +66,7 @@ export interface ToolsStore extends DeviceStores {
 export function createToolsStore(client: ToolClient): ToolsStore {
   const ports = shallowRef<readonly SerialPortInfo[]>([])
   const offs: (() => void)[] = []
+  const logs = createLogStore(client, offs)
 
   return {
     ports,
@@ -78,7 +82,8 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     esp: createEspStore(client),
     ...createDeviceStores(client, offs),
     ftp: createFtpStore(client, offs),
-    logs: createLogStore(client, offs),
+    logs,
+    pictures: createPictureStore(client, logs.log),
     link: createLinkToolStore(client, offs),
     ground: createGroundStore(client),
     replay: createReplayStore(client, offs),
