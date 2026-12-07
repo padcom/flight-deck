@@ -71,7 +71,8 @@
       "gauges": "Gauges",
       "status": "Status",
       "servo": "Servo",
-      "payload": "Payload"
+      "payload": "Payload",
+      "tuning": "Tuning"
     },
     "quick": {
       "menu": "Quick view",
@@ -264,7 +265,13 @@
       "propellers": "Propellers are tight and undamaged",
       "batterySecured": "The battery is secured",
       "area": "The area is clear of people"
-    }
+    },
+    "tuning": {
+      "add": "Add a value…",
+      "remove": "Remove {name}",
+      "none": "Add a value to draw it over time."
+    },
+    "aircraft": "{name}, {alt} m"
   },
   "cmd": {
     "group": {
@@ -302,7 +309,8 @@
       "host": "Host (UDP: this computer's address to listen on, 0.0.0.0 for all; UDP out and TCP: the vehicle's)",
       "port": "Port",
       "ports": "List serial ports",
-      "vehicles": "Simulated vehicles (the simulator only)"
+      "vehicles": "Simulated vehicles (the simulator only)",
+      "kindWs": "WebSocket (the address, ws://…, as the host)"
     },
     "vehicle": {
       "arm": "Arm the motors",
@@ -373,7 +381,8 @@
       "pageOf": "{screen} › {page}",
       "plan": "Flight Planner",
       "logs": "Logs",
-      "tools": "Tools"
+      "tools": "Tools",
+      "help": "Help"
     },
     "params": {
       "download": "Download the parameters",
@@ -826,6 +835,15 @@
       "limitArg": "Limit",
       "textArg": "What is said",
       "indexArg": "Number"
+    },
+    "sitl": {
+      "start": "Start ArduPilot in a simulation",
+      "startButton": "Start",
+      "stop": "Stop the simulation",
+      "stopButton": "Stop"
+    },
+    "tuning": {
+      "toggle": "Draw a value over time, or no more"
     }
   },
   "params": {
@@ -1839,7 +1857,8 @@
       "data": "Data",
       "messages": "Messages",
       "params": "Parameters",
-      "analysis": "Analysis"
+      "analysis": "Analysis",
+      "spectrum": "FFT"
     },
     "standing": {
       "good": "Good:",
@@ -1872,8 +1891,12 @@
       "field": "The log has no field {at}.",
       "function": "There is no function {at}, or it was given the wrong number of values.",
       "empty": "The expression is empty or too long.",
-      "noField": "The expression mentions no field of the log."
-    }
+      "noField": "The expression mentions no field of the log.",
+      "short": "There are too few values."
+    },
+    "spectrumHelp": "How strong each frequency is in the graphs, in the time that is shown: plot accelerations or rates (IMU.AccX, IMU.GyrX) to see where the vehicle shakes.",
+    "spectrumOf": "{expression}: strongest at {peaks}",
+    "hz": "{hz} Hz"
   },
   "replay": {
     "label": "Recording",
@@ -1892,7 +1915,8 @@
       "outputs": "Send on",
       "follow": "Follow me",
       "signing": "Signing",
-      "warnings": "Warnings"
+      "warnings": "Warnings",
+      "simulation": "Simulation"
     }
   },
   "inspector": {
@@ -1950,5 +1974,37 @@
     "under": "under",
     "rule": "{name} is {side} {limit}",
     "none": "There is no such warning."
+  },
+  "sitl": {
+    "own": "Flight Deck's own simulator: a simple copter, for trying things out.",
+    "many": "{count} vehicles",
+    "help": "ArduPilot itself, in a simulation (SITL): the program you built or downloaded, such as build/sitl/bin/arducopter. Flight Deck starts it and connects to it.",
+    "program": "Program (its full path)",
+    "model": "Frame (quad, plane, rover…)",
+    "defaults": "Parameter file (full path, may be empty)",
+    "lat": "Latitude",
+    "lon": "Longitude",
+    "alt": "Altitude above the sea (m)",
+    "speedup": "How fast time passes",
+    "reason": {
+      "running": "The simulation is running already.",
+      "not": "The simulation is not running.",
+      "program": "Give the full path of the program.",
+      "failed": "It did not start: {error}",
+      "silent": "It started, but could not be connected to: {error}"
+    }
+  },
+  "help": {
+    "label": "Help",
+    "link": {
+      "copter": "ArduPilot: Copter",
+      "plane": "ArduPilot: Plane",
+      "rover": "ArduPilot: Rover",
+      "sub": "ArduPilot: Sub",
+      "planner": "Mission Planner: its manual, which is much alike",
+      "forum": "The ArduPilot forum",
+      "source": "The source of Flight Deck"
+    },
+    "licence": "Flight Deck is free software under the GNU General Public License, version 3. Parts of it follow Mission Planner, by Michael Oborne and contributors. It comes with no warranty."
   }
 }

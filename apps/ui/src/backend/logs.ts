@@ -1,5 +1,5 @@
 // Logs as the UI has them: the one that is open, its graphs, and those on the vehicle.
-import type { ControlOutcome, FtpData, LogProgress, OpenLog, VehicleLog } from '@flight-deck/contract'
+import type { ControlOutcome, FtpData, LogProgress, LogSpectrum, OpenLog, VehicleLog } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
@@ -45,6 +45,8 @@ export interface LogStore {
   plot(expression: string): Promise<ControlOutcome>
   /** Shows a stretch of time, or all of it. */
   show(stretch: Stretch | null): Promise<void>
+  /** How strong each frequency is in an expression, in the time that is shown. */
+  spectrum(expression: string): Promise<LogSpectrum>
   /** Rows of a table. */
   rows(table: string, from: number, count: number): Promise<string[][]>
   /** The log for other programs. */
@@ -63,7 +65,7 @@ export interface LogStore {
 type State = Pick<LogStore, 'log' | 'opening' | 'graphs' | 'shown' | 'there' | 'progress' | 'busy'>
 
 /** The parts that do something. */
-type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'show' | 'rows' | 'export'>
+type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'show' | 'rows' | 'spectrum' | 'export'>
 
 /**
  * What says that something is being done while it is.
@@ -168,6 +170,7 @@ function here(client: ToolClient, state: State): Here {
     },
     plot: plotter(client, state),
     show: shower(client, state),
+    spectrum: expression => client.request('log.spectrum', { expression, ...stretchOf(state) }),
     rows: (table, from, count) => client.request('log.rows', { table, from, count }),
     export: what => client.request('log.export', what),
   }

@@ -1,12 +1,13 @@
 <template>
   <div class="workspace">
     <div>
-      <ConnectionBar :info="info" />
+      <ConnectionBar />
       <ReplayBar />
     </div>
     <!-- Kept while another screen is shown: its panels may be in windows of their own. -->
     <FlightData v-show="screen === 'flight'" />
     <FlightPlanner v-if="screen === 'plan'" :progress="mission.progress.value" />
+    <HelpScreen v-else-if="screen === 'help'" :info="info" />
     <ToolsScreen v-else-if="screen === 'tools'" />
     <LogBrowser v-else-if="screen === 'logs'" />
     <ConfigView v-else-if="screen !== 'flight'" :key="screen" :view="screen" :page="page" />
@@ -60,6 +61,7 @@ import FlightPlanner from './plan/FlightPlanner.vue'
 import { AREAS, createAreasState } from './plan/areas'
 import { PLAN, createPlanState } from './plan/state'
 import { followPreferences } from './followPreferences'
+import HelpScreen from './help/HelpScreen.vue'
 import ToolsScreen from './tools/ToolsScreen.vue'
 import { WARNINGS, createWarnings, warner } from './flight/warnings'
 import { TILES, createTiles } from './map/tiles'

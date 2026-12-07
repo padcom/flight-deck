@@ -7,6 +7,7 @@
       <CommandButton command="nav.config" look="plain" icon-position="left" />
       <CommandButton command="nav.tools" look="plain" icon-position="left" />
       <CommandButton command="nav.logs" look="plain" icon-position="left" />
+      <CommandButton command="nav.help" look="plain" icon-position="left" />
     </nav>
     <span class="link" :class="link.kind" data-testid="link-state" role="status">{{ t(linkKey(link), linkParams(link)) }}</span>
     <label v-if="vehicles.length > 1" class="vehicles">
@@ -24,28 +25,19 @@
       <CommandButton command="link.disconnect" icon-position="left" />
       <CommandButton command="app.palette" icon-position="left" />
     </div>
-    <span class="backend" data-testid="backend-info">
-      {{ t('app.backend', { version: info.version, platform: info.platform, arch: info.arch }) }}
-    </span>
   </header>
 </template>
 
 <script setup lang="ts">
 // The bar above every screen: the screens (commands), how the link is, the vehicle the requests act on when more than one is
-// heard (choosing one runs `vehicle.select`), the buttons that connect and disconnect (commands), the palette's button, and
-// which backend this window talks to.
-import type { AppInfo } from '@flight-deck/contract'
+// heard (choosing one runs `vehicle.select`), the buttons that connect and disconnect (commands) and the
+// palette's button.
 import { Select } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
 import { linkKey, linkParams, vehicleChoice } from './model'
-
-defineProps<{
-  /** The backend's own words about itself. */
-  info: AppInfo
-}>()
 
 const { t } = useI18n()
 const { link, vehicles, selected } = useVehicle()

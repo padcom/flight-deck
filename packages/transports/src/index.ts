@@ -1,6 +1,8 @@
 // Byte streams over real ports and files (Node): UDP, TCP, serial ports, files, and `.tlog` files on disk.
 export { UdpStream, bind } from './udp'
 
+export { WsStream, connectWs } from './ws'
+
 export { TcpStream, connect } from './tcp'
 
 export {

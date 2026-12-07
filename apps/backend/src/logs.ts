@@ -1,8 +1,8 @@
 // The log browser's log: read into tables here, so that the UI gets only what it draws.
-import type { ControlOutcome, FtpData, LogGraph, LogOpened, OpenLog } from '@flight-deck/contract'
+import type { ControlOutcome, FtpData, LogGraph, LogOpened, LogSpectrum, OpenLog } from '@flight-deck/contract'
 import {
-  ExpressionError, type Log, type LogTable, evaluate, findings, modesOf, paramsOf, parseExpression, readDataFlash, readTlog,
-  reduced, textsOf, toCsv, toKml, toMatlab, trackOf,
+  ExpressionError, type Graph, type Log, type LogTable, evaluate, findings, modesOf, paramsOf, parseExpression, readDataFlash,
+  readTlog, reduced, spectrumOf, textsOf, toCsv, toKml, toMatlab, trackOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
 import { DONE, refusal } from './outcomes'
@@ -102,12 +102,40 @@ export class Logs {
    * @returns the graph, or what is wrong with the expression
    */
   graph(expression: string, from: number, to: number): LogGraph {
+    return this.calculated<LogGraph>(expression, graph => ({ ok: true, ...reduced(graph, { from, to }, POINTS) }))
+  }
+
+  /**
+   * How strong each frequency is in an expression.
+   *
+   * @param expression the expression
+   * @param from the first time (s)
+   * @param to the last
+   * @returns the spectrum, or why not
+   */
+  spectrum(expression: string, from: number, to: number): LogSpectrum {
+    return this.calculated<LogSpectrum>(expression, ({ time, values }) => {
+      const [first, end] = [time.findIndex(t => t >= from), time.findLastIndex(t => t <= to) + 1]
+      const part = first < 0 ? null : spectrumOf({ time: time.subarray(first, end), values: values.subarray(first, end) })
+
+      return part === null ? refusal('logs.reason.short') as Refused : { ok: true, ...part }
+    })
+  }
+
+  /**
+   * Makes something of an expression's values.
+   *
+   * @param expression the expression
+   * @param make makes it
+   * @returns it, or why not
+   */
+  private calculated<T>(expression: string, make: (graph: Graph) => T): T | Refused {
     if (this.open === null) {
       return refusal('logs.reason.none') as Refused
     }
 
     try {
-      return { ok: true, ...reduced(evaluate(this.open.log, parseExpression(expression)), { from, to }, POINTS) }
+      return make(evaluate(this.open.log, parseExpression(expression)))
     } catch (error) {
       if (error instanceof ExpressionError) {
         return refusal(`logs.reason.${error.code}`, { at: error.at }) as Refused

@@ -11,6 +11,7 @@
           <template #status><StatusTab v-if="tab === 'status'" /></template>
           <template #servo><ServoTab /></template>
           <template #payload><PayloadTab /></template>
+          <template #tuning><TuningTab v-if="tab === 'tuning'" /></template>
           <template #messages><MessagesTab /></template>
         </Tabs>
       </template>
@@ -21,6 +22,7 @@
               <template #default="{ place, size }">
                 <AreaShapes :place="place" :size="size" />
                 <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber ?? undefined" />
+                <TrafficMarks :place="place" :size="size" />
                 <MapOverlay :source="source" :place="place" :size="size" />
               </template>
             </FlightMap>
@@ -63,6 +65,8 @@ import PreFlightTab from './PreFlightTab.vue'
 import QuickTab from './QuickTab.vue'
 import ServoTab from './ServoTab.vue'
 import StatusTab from './StatusTab.vue'
+import TrafficMarks from './TrafficMarks.vue'
+import TuningTab from './TuningTab.vue'
 import { useNow } from './clock'
 import { flightPanels, useDock } from './dock'
 import { liveMapSource } from './mapSource'
@@ -83,7 +87,7 @@ const source = liveMapSource(vehicle, now, useFrames())
 const tiles = useTiles()
 const { tab } = useQuick()
 /** Mission Planner's tabs, in its order. */
-const TABS = ['quick', 'actions', 'messages', 'preflight', 'gauges', 'status', 'servo', 'payload']
+const TABS = ['quick', 'actions', 'messages', 'preflight', 'gauges', 'status', 'servo', 'payload', 'tuning']
 const tabs = computed(() => TABS.map(id => ({ id, label: t(`flight.tabs.${id}`) })))
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')
 const pressed = usePressed()

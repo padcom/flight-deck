@@ -9,7 +9,7 @@ import type { StreamOpener } from './link'
 import { refusal } from './outcomes'
 
 /** The links that are recorded. */
-const RECORDED = new Set<LinkTarget['kind']>(['udp', 'udpout', 'tcp', 'serial'])
+const RECORDED = new Set<LinkTarget['kind']>(['udp', 'udpout', 'tcp', 'serial', 'ws'])
 
 /**
  * The name of a recording that begins now.

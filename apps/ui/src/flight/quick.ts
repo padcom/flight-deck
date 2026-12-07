@@ -1,7 +1,7 @@
 // The Quick view's layout: how many columns and rows of cells it has and which value each shows, kept in this window's storage,
 // and which cell's value is being chosen. It begins as Mission Planner's does: two columns of three.
 import { type ComputedRef, type InjectionKey, type Ref, computed, inject, ref } from 'vue'
-import { type SettingReader, type SettingsStorage, persisted } from '../settings'
+import { type SettingReader, type SettingsStorage, namesSetting, persisted } from '../settings'
 import { QUICK_FIELDS, type QuickField, quickField } from './fields'
 
 /** The Quick view's layout. */
@@ -46,6 +46,8 @@ export interface QuickState {
   readonly cells: ComputedRef<readonly QuickField[]>
   /** The cell whose value is being chosen (from 0), or null. */
   readonly choosing: Ref<number | null>
+  /** The values the Tuning view draws. */
+  readonly tuning: Ref<string[]>
   /** The tab of Flight Data that is shown. */
   readonly tab: Ref<string>
   /** Shows a value in a cell. */
@@ -110,6 +112,7 @@ export function createQuickState(storage: SettingsStorage): QuickState {
 
   return {
     layout, cells, choosing: ref(null), tab: ref('quick'),
+    tuning: persisted(storage, 'flight-deck:tuning', ['roll', 'pitch'], namesSetting),
     set: (cell, field) => {
       const fields = [...cells.value.map(one => one.id), ...layout.value.fields.slice(cells.value.length)]
       fields[cell] = field

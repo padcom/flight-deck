@@ -24,6 +24,8 @@ import { replayCommands } from './replay'
 import { quickCommands } from './quick'
 import { settingsCommands } from './settings'
 import { sikCommands } from './sik'
+import { simulationCommands } from './simulation'
+import { TOGGLE_TUNING } from './tuning'
 import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
 import { toolCommands } from './tools'
 import { ADD_WARNING, REMOVE_WARNING } from './warnings'
@@ -71,7 +73,10 @@ function planPairs(): Command<FlightContext>[] {
 function moreTools(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
   const link = linkToolCommands()
 
-  return { commands: [...toolCommands(), ...link.commands, REMOVE_WARNING], pairs: [...link.pairs, ADD_WARNING] }
+  return {
+    commands: [...toolCommands(), ...simulationCommands(), ...link.commands, REMOVE_WARNING, TOGGLE_TUNING],
+    pairs: [...link.pairs, ADD_WARNING],
+  }
 }
 
 /**

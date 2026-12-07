@@ -1,6 +1,7 @@
 <template>
   <Tabs v-model="tab" class="tools-screen" :label="t('tools.label')" :tabs="tabs" data-testid="tools">
     <template #inspector><InspectorPage v-if="tab === 'inspector'" /></template>
+    <template #simulation><SimulationPage v-if="tab === 'simulation'" /></template>
     <template #outputs><OutputsPage v-if="tab === 'outputs'" /></template>
     <template #follow><FollowPage v-if="tab === 'follow'" /></template>
     <template #signing><SigningPage v-if="tab === 'signing'" /></template>
@@ -17,11 +18,13 @@ import FollowPage from './FollowPage.vue'
 import InspectorPage from './InspectorPage.vue'
 import OutputsPage from './OutputsPage.vue'
 import SigningPage from './SigningPage.vue'
+import SimulationPage from './SimulationPage.vue'
 import WarningsPage from './WarningsPage.vue'
 
 const { t } = useI18n()
 const tab = ref('inspector')
-const tabs = ['inspector', 'outputs', 'follow', 'signing', 'warnings'].map(id => ({ id, label: t(`tools.tab.${id}`) }))
+const TABS = ['inspector', 'simulation', 'outputs', 'follow', 'signing', 'warnings']
+const tabs = TABS.map(id => ({ id, label: t(`tools.tab.${id}`) }))
 </script>
 
 <style lang="postcss" scoped>

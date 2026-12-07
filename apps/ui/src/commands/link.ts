@@ -27,6 +27,7 @@ export const CONNECT_ARGS: ArgsSchema = {
       { value: 'udp', labelKey: 'cmd.link.kindUdp' },
       { value: 'udpout', labelKey: 'cmd.link.kindUdpOut' },
       { value: 'tcp', labelKey: 'cmd.link.kindTcp' },
+      { value: 'ws', labelKey: 'cmd.link.kindWs' },
     ],
   },
   path: { type: 'string', labelKey: 'cmd.link.path', optional: true },
@@ -96,6 +97,11 @@ const TARGETS: Readonly<Record<string, (args: Args) => LinkTarget | null>> = {
     const [host, port] = [textOf(args.host), numberOf(args.port)]
 
     return host === undefined || port === undefined ? null : { kind: 'tcp', host, port }
+  },
+  ws: args => {
+    const url = textOf(args.host)
+
+    return url === undefined || !/^wss?:\/\//u.test(url) ? null : { kind: 'ws', url }
   },
   serial: args => {
     const [path, baud] = [textOf(args.path), numberOf(args.baud)]

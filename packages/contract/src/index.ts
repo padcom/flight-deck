@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 26
+export const CONTRACT_VERSION = 27
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -61,6 +61,7 @@ export type LinkTarget
     | { kind: 'tcp', host: string, port: number }
     | { kind: 'serial', path: string, baud: number }
     | { kind: 'replay', name: string }
+    | { kind: 'ws', url: string }
 
 /** A serial port of the computer the backend runs on. */
 export interface SerialPortInfo {
@@ -653,6 +654,53 @@ export interface VehicleLog {
 /** The logs on the vehicle, or why they could not be listed. */
 export type VehicleLogList = { ok: true, logs: VehicleLog[] } | Extract<ControlOutcome, { ok: false }>
 
+/** Another aircraft, as an ADS-B receiver of the vehicle's hears it. */
+export interface Aircraft {
+  /** Its ICAO address. */
+  icao: number
+  /** What it calls itself ('' when it doesn't). */
+  callsign: string
+  /** Its latitude (°). */
+  lat: number
+  /** Its longitude (°). */
+  lon: number
+  /** How high it is (m above the sea). */
+  alt: number
+  /** Where it heads (°). */
+  heading: number
+  /** How fast (m/s). */
+  speed: number
+}
+
+/** An ArduPilot that flies in a simulation on this computer (SITL). */
+export interface SitlSetup {
+  /** The program. */
+  program: string
+  /** The frame (`quad`, `plane`, `rover`…). */
+  model: string
+  /** Where it begins (°). */
+  lat: number
+  /** Where it begins (°). */
+  lon: number
+  /** How high (m above the sea). */
+  alt: number
+  /** How fast time passes. */
+  speedup: number
+  /** A file of parameters it begins with ('' none). */
+  defaults: string
+}
+
+/** How it goes: whether it runs, and what it said last. */
+export interface SitlState {
+  /** Whether it runs. */
+  running: boolean
+  /** Its last lines. */
+  lines: string[]
+}
+
+/** How strong each frequency is in a series of values, or why that is not known. */
+export type LogSpectrum = { ok: true, hz: Float64Array, values: Float64Array } | Extract<ControlOutcome, { ok: false }>
+
 /** A kind of message heard on the link. */
 export interface HeardMessage {
   /** The system and the component it comes from. */
@@ -915,6 +963,12 @@ export interface Requests {
   'log.close': { params: undefined, result: ControlOutcome }
   /** An expression over the log's fields, between two times, as a graph of not too many points. */
   'log.graph': { params: { expression: string, from: number, to: number }, result: LogGraph }
+  /** How strong each frequency is in an expression, between two times. */
+  'log.spectrum': { params: { expression: string, from: number, to: number }, result: LogSpectrum }
+  /** Starts an ArduPilot in a simulation. */
+  'sitl.start': { params: SitlSetup, result: ControlOutcome }
+  /** Stops it. */
+  'sitl.stop': { params: undefined, result: ControlOutcome }
   /** Rows of a table of the log, as texts (the time first). */
   'log.rows': { params: { table: string, from: number, count: number }, result: string[][] }
   /** The log for other programs. */
@@ -1050,6 +1104,10 @@ export interface Events {
   'tracker.state': TrackerState
   /** The nodes of the CAN bus that is followed. */
   'can.state': CanState
+  /** The other aircraft that are heard. */
+  'traffic.list': Aircraft[]
+  /** How the simulation goes. */
+  'sitl.state': SitlState
   /** The messages of the link, while they are looked at. */
   'inspect.messages': HeardMessage[]
   /** What is sent on. */

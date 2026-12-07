@@ -81,7 +81,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 
 /** Setup's tools. */
 type Tool
-  = 'inspect' | 'output' | 'signing' | 'follow' | 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
+  = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
@@ -101,6 +101,8 @@ const DONE_REQUESTS = [
   'tracker.start',
   'tracker.stop',
   'esp.save',
+  'sitl.start',
+  'sitl.stop',
   'inspect.look',
   'inspect.rate',
   'output.start',
@@ -157,6 +159,7 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'recordings.read': () => ({ ok: false, reasonKey: 'logs.reason.noSuch' }),
     'map.tile': () => ({ ok: false, code: 'UNAVAILABLE' }),
     'terrain.heights': () => [],
+    'log.spectrum': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'logs.list': () => ({ ok: true, logs: [] }),
     'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'ftp.list': () => ({ ok: true, entries: [] }),

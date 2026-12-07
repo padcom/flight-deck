@@ -1,0 +1,134 @@
+// How strong each frequency is in a graph (Welch's method: the mean of the spectra of pieces that overlap by half, each faded in
+// and out): where a vehicle shakes.
+import type { Graph } from './evaluate'
+
+/** A spectrum. */
+export interface Spectrum {
+  /** The frequencies (Hz). */
+  hz: Float64Array
+  /** How strong each is (the amplitude of a sine, in the graph's unit). */
+  values: Float64Array
+}
+
+/** The longest piece (a power of two). */
+const PIECE = 1024
+
+/** The shortest. */
+const LEAST = 32
+
+/**
+ * The stage of the transform that joins two halves.
+ *
+ * @param re the real parts
+ * @param im the imaginary parts
+ * @param size the size of what is joined
+ */
+function butterflies(re: Float64Array, im: Float64Array, size: number): void {
+  const half = size / 2
+  for (let k = 0; k < half; k += 1) {
+    const [c, s] = [Math.cos(-2 * Math.PI * k / size), Math.sin(-2 * Math.PI * k / size)]
+    for (let a = k; a < re.length; a += size) {
+      const b = a + half
+      const [x, y] = [re[b]! * c - im[b]! * s, re[b]! * s + im[b]! * c]
+      re[b] = re[a]! - x
+      im[b] = im[a]! - y
+      re[a] = re[a]! + x
+      im[a] = im[a]! + y
+    }
+  }
+}
+
+/**
+ * A number's bits the other way round.
+ *
+ * @param i the number
+ * @param bits how many bits
+ * @returns the number they make
+ */
+function turned(i: number, bits: number): number {
+  return Array.from({ length: bits }, (_, bit) => ((i >> bit) & 1) << (bits - 1 - bit)).reduce((sum, bit) => sum | bit, 0)
+}
+
+/**
+ * The fast Fourier transform, in place.
+ *
+ * @param re the real parts (a power of two of them)
+ * @param im the imaginary parts
+ */
+export function fft(re: Float64Array, im: Float64Array): void {
+  const bits = Math.log2(re.length)
+  const [a, b] = [re.slice(), im.slice()]
+  re.forEach((_, i) => {
+    re[i] = a[turned(i, bits)]!
+    im[i] = b[turned(i, bits)]!
+  })
+
+  for (let size = 2; size <= re.length; size *= 2) {
+    butterflies(re, im, size)
+  }
+}
+
+/**
+ * A graph's values at even times.
+ *
+ * @param graph the graph
+ * @param step the time between two
+ * @returns the values
+ */
+function even(graph: Graph, step: number): Float64Array {
+  const { time, values } = graph
+  let at = 0
+
+  return Float64Array.from({ length: Math.floor((time.at(-1)! - time[0]!) / step) + 1 }, (_, i) => {
+    const t = time[0]! + i * step
+    while (at < time.length - 2 && time[at + 1]! <= t) {
+      at += 1
+    }
+    const part = (t - time[at]!) / Math.max(1e-9, time[at + 1]! - time[at]!)
+
+    return values[at]! + (values[at + 1]! - values[at]!) * Math.min(1, Math.max(0, part))
+  })
+}
+
+/**
+ * The spectrum of one piece.
+ *
+ * @param piece the piece
+ * @returns the powers
+ */
+function powers(piece: Float64Array): Float64Array {
+  const n = piece.length
+  const mean = piece.reduce((sum, value) => sum + value, 0) / n
+  const re = piece.map((value, i) => (value - mean) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)))
+  const im = new Float64Array(n)
+  fft(re, im)
+
+  return Float64Array.from({ length: n / 2 }, (_, k) => re[k]! ** 2 + im[k]! ** 2)
+}
+
+/**
+ * The spectrum of a graph.
+ *
+ * @param graph the graph
+ * @returns the spectrum, or null when the graph is too short
+ */
+export function spectrumOf(graph: Graph): Spectrum | null {
+  const { time } = graph
+  const gaps = time.subarray(1).map((t, i) => t - time[i]!).filter(gap => gap > 0).sort()
+  const step = gaps[gaps.length >> 1]
+  if (step === undefined || time.length < LEAST) {
+    return null
+  }
+  const values = even(graph, step)
+  const size = Math.min(PIECE, 2 ** Math.floor(Math.log2(values.length)))
+  const count = Math.floor(values.length * 2 / size) - 1
+  const pieces = Array.from({ length: count }, (_, i) => values.slice(i * size / 2, (i + 2) * size / 2))
+  const sum = new Float64Array(size / 2)
+  pieces.forEach(piece => powers(piece).forEach((power, k) => {
+    sum[k]! += power
+  }))
+
+  return {
+    hz: sum.map((_, k) => k / (size * step)), values: sum.map(power => Math.sqrt(power / pieces.length) * 4 / size),
+  }
+}

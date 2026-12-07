@@ -28,6 +28,8 @@ import { Esp } from './esp'
 import { Flow } from './flow'
 import { stopScripts } from './scripting'
 import { Joystick } from './joystick'
+import { Sitl } from './sitl'
+import { Traffic } from './traffic'
 import { Terrain } from './terrain'
 import { Tiles } from './tiles'
 import { Follow } from './follow'
@@ -177,7 +179,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 
 /** The tools. */
 type Tool
-  = 'inspect' | 'output' | 'signing' | 'follow' | 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
+  = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
@@ -318,6 +320,7 @@ function logHandlers(
     'log.open': ({ name, data }) => logs.load(name, data),
     'log.close': () => logs.close(),
     'log.graph': ({ expression, from, to }) => logs.graph(expression, from, to),
+    'log.spectrum': ({ expression, from, to }) => logs.spectrum(expression, from, to),
     'log.rows': ({ table, from, count }) => logs.rows(table, from, count),
     'log.export': what => logs.export(what),
     'logs.list': () => there.list(),
@@ -352,8 +355,36 @@ function deviceHandlers(
   }
 }
 
+/**
+ * The simulation, which ends with the app.
+ *
+ * @param parts what the backend is built with
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the simulation
+ */
+function sitlOf(parts: BackendParts, events: { server: Server<Requests, Events> | null }): Sitl {
+  const sitl = new Sitl(parts.cacheDir ?? null, state => events.server?.emit('sitl.state', state))
+  process.once('exit', () => sitl.stop())
+
+  return sitl
+}
+
+/**
+ * Tells the other aircraft that are heard.
+ *
+ * @param link the link
+ * @param events where the server will be
+ * @param events.server the server, once made
+ */
+function watchTraffic(link: VehicleLink, events: { server: Server<Requests, Events> | null }): void {
+  new Traffic(link, list => events.server?.emit('traffic.list', list)).round()
+}
+
 /** The handlers of the link's tools. */
-type LinkToolHandlers = Pick<VehicleHandlers, `${'inspect' | 'output' | 'signing' | 'follow'}.${string}` & keyof VehicleHandlers>
+type LinkToolHandlers = Pick<
+  VehicleHandlers, `${'sitl' | 'inspect' | 'output' | 'signing' | 'follow'}.${string}` & keyof VehicleHandlers
+>
 
 /**
  * The handlers of the link's tools: its messages, what is sent on, signing, and following a GPS.
@@ -368,6 +399,8 @@ type LinkToolHandlers = Pick<VehicleHandlers, `${'inspect' | 'output' | 'signing
 function linkToolHandlers(
   link: VehicleLink, ports: ToolPorts, parts: BackendParts, events: { server: Server<Requests, Events> | null },
 ): LinkToolHandlers {
+  const sitl = sitlOf(parts, events)
+  watchTraffic(link, events)
   const inspector = new Inspector(link, messages => events.server?.emit('inspect.messages', messages))
   const open = openerWith(() => Promise.reject(new Error('not a place to send to')), { serialPort: parts.serialPort })
   const outputs = new Outputs({ link, open, tell: list => events.server?.emit('output.list', list) })
@@ -377,6 +410,8 @@ function linkToolHandlers(
   })
 
   return {
+    'sitl.start': setup => sitl.start(setup),
+    'sitl.stop': () => sitl.stop(),
     'inspect.look': ({ on }) => inspector.look(on),
     'inspect.rate': ({ id, hz }) => inspector.rate(id, hz),
     'output.start': what => outputs.start(what),

@@ -24,7 +24,7 @@ import type { AreasState } from '../plan/areas'
 import type { PlanState } from '../plan/state'
 
 /** The screens of the workspace, in Mission Planner's order: Flight Data, Flight Planner, Setup, Config (Config/Tuning). */
-export type Screen = 'flight' | 'plan' | 'setup' | 'config' | 'logs' | 'tools'
+export type Screen = 'flight' | 'plan' | 'setup' | 'config' | 'logs' | 'tools' | 'help'
 
 /** The context of the app's commands. */
 export interface FlightContext {

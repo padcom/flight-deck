@@ -8,6 +8,7 @@ test('starts, and the window reaches the backend', async () => {
   try {
     const window = await app.firstWindow()
     await expect(window).toHaveTitle('Flight Deck')
+    await window.locator('[data-command-button="nav.help"]').click()
     await expect(window.getByTestId('backend-info')).toContainText(`on ${process.platform} ${process.arch}`)
   } finally {
     await app.close()

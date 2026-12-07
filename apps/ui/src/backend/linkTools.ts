@@ -1,6 +1,6 @@
 // The tools of the link as the UI has them: its messages, what is sent on, signing, and following a GPS.
 import type {
-  ControlOutcome, FollowState, HeardMessage, Output, OutputKind, OutputTarget, ToolPort,
+  Aircraft, ControlOutcome, FollowState, HeardMessage, Output, OutputKind, OutputTarget, SitlSetup, SitlState, ToolPort,
 } from '@flight-deck/contract'
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
@@ -29,6 +29,12 @@ export interface LinkToolStore {
   outputs: ShallowRef<readonly Output[]>
   /** What is to be sent on. */
   form: ShallowRef<OutputForm>
+  /** The other aircraft that are heard. */
+  traffic: ShallowRef<readonly Aircraft[]>
+  /** How the simulation goes. */
+  sitl: ShallowRef<SitlState>
+  /** The simulation that is to be started. */
+  sitlForm: ShallowRef<SitlSetup>
   /** The passphrase as it is typed: kept nowhere. */
   passphrase: Ref<string>
   /** The vehicle that follows a GPS. */
@@ -37,6 +43,8 @@ export interface LinkToolStore {
   followForm: ShallowRef<ToolPort & { alt: number }>
   /** Looks at the messages, or no more. */
   look(on: boolean): Promise<ControlOutcome>
+  /** Starts the simulation, or stops it. */
+  setSitl(on: boolean): Promise<ControlOutcome>
   /** Asks for a message so many times a second. */
   rate(id: number, hz: number): Promise<ControlOutcome>
   /** Sends on what the form says. */
@@ -77,10 +85,11 @@ export function outputTarget(form: OutputForm): OutputTarget | null {
  * @returns the requests
  */
 function requestsOf(
-  client: ToolClient, refs: Pick<LinkToolStore, 'form' | 'passphrase' | 'followForm'>,
-): Pick<LinkToolStore, 'look' | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'> {
+  client: ToolClient, refs: Pick<LinkToolStore, 'form' | 'passphrase' | 'followForm' | 'sitlForm'>,
+): Pick<LinkToolStore, 'look' | 'setSitl' | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'> {
   return {
     look: on => client.request('inspect.look', { on }),
+    setSitl: on => (on ? client.request('sitl.start', refs.sitlForm.value) : client.request('sitl.stop')),
     rate: (id, hz) => client.request('inspect.rate', { id, hz }),
     send: () => {
       const { what, control } = refs.form.value
@@ -107,7 +116,8 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     form: shallowRef<OutputForm>({
       what: 'mavlink', kind: 'udpout', host: '127.0.0.1', port: 14_551, serial: { path: '', baud: 57_600 }, control: false,
     }),
-    passphrase: ref(''),
+    passphrase: ref(''), traffic: shallowRef<readonly Aircraft[]>([]), sitl: shallowRef<SitlState>({ running: false, lines: [] }),
+    sitlForm: shallowRef({ program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }),
     follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),
     followForm: shallowRef({ path: '', baud: 9600, alt: 10 }),
   }
@@ -117,6 +127,8 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
   offs.push(
     client.on('inspect.messages', follow(refs.messages)),
     client.on('output.list', follow(refs.outputs)),
+    client.on('traffic.list', follow(refs.traffic)),
+    client.on('sitl.state', follow(refs.sitl)),
     client.on('follow.state', follow(refs.follow)),
   )
 

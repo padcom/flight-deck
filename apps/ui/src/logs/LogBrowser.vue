@@ -32,6 +32,7 @@
             />
             <div v-if="log.track.length > 0" class="log-map"><LogMap :track="log.track" :time="time" /></div>
           </template>
+          <template #spectrum><LogSpectrum v-if="tab === 'spectrum'" /></template>
           <template #data><LogRows v-if="tab === 'data'" :tables="log.tables" /></template>
           <template #messages>
             <ol class="list">
@@ -75,6 +76,7 @@ import { useTools } from '../backend/tools'
 import LogChart from './LogChart.vue'
 import LogMap from './LogMap.vue'
 import LogRows from './LogRows.vue'
+import LogSpectrum from './LogSpectrum.vue'
 import LogTree from './LogTree.vue'
 import VehicleLogs from './VehicleLogs.vue'
 
@@ -86,7 +88,8 @@ const split = ref(22)
 const tab = ref('graph')
 const typed = ref('')
 const time = ref<number | null>(null)
-const tabs = computed(() => ['graph', 'data', 'messages', 'params', 'analysis'].map(id => ({ id, label: t(`logs.tab.${id}`) })))
+const TABS = ['graph', 'spectrum', 'data', 'messages', 'params', 'analysis']
+const tabs = computed(() => TABS.map(id => ({ id, label: t(`logs.tab.${id}`) })))
 const expressions = computed(() => graphs.value.map(graph => graph.expression))
 
 /**
