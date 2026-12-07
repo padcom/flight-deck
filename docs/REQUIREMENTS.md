@@ -16,13 +16,15 @@ reasoning and the details are in the document named after it. The decision numbe
   simulation (SITL), logs and tools. Not included: Android/iOS, Python scripting (the Scripts tab and its API),
   translations and their editor, a theme editor, Mission Planner's C# plugins and any extension API, spoken alerts,
   X-Plane/RealFlight HIL, AVR/APM2 flashing, tlog thumbnails, Dowding and Dronelogbook clients, MAVFTP mounted as a
-  drive (D7, D17, D18, D22). `ESTIMATE.md`
+  drive (D7, D17, D18, D22). Dropped later: the joystick, downloading and choosing simulators (ArduPilot's
+  `sim_vehicle.py` is used instead), and downloading maps ahead. `ESTIMATE.md`
 - **R4a. Releases:** the first usable release supports **Copter**; the parity release adds Plane, Rover, Sub, Heli and
   Tracker (D20). After parity: video under the HUD (D16), several vehicles at once with swarm tools (D21), and Lua
   scripting of the application (D22). The UI handles one vehicle until then; the backend's session model is per
   vehicle from the start.
 - **R5. Organisation:** a Mission Planner user finds each capability where they expect it, under the names they know
-  (screens, tabs, groups, fields, actions). The look is Drone Configurator's, not Mission Planner's (D6).
+  (screens, tabs, groups, fields, actions). The look is Drone Configurator's (D6), but for the
+  menu and the buttons, which look as Mission Planner's.
 
 ## Licence
 

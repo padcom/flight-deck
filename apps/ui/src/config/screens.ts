@@ -19,7 +19,6 @@ import FtpPage from './FtpPage.vue'
 import FullParamsPage from './FullParamsPage.vue'
 import HwIdPage from './HwIdPage.vue'
 import InitialTunePage from './InitialTunePage.vue'
-import JoystickPage from './JoystickPage.vue'
 import MotorTestPage from './MotorTestPage.vue'
 import OsdPage from './OsdPage.vue'
 import ParamTablePage from './ParamTablePage.vue'
@@ -63,7 +62,6 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.compass-motor-calib': { component: CompassMotPage, always: true },
   'setup.bluetooth-setup': { component: BluetoothPage, always: true },
   'setup.terminal': { component: TerminalPage, always: true },
-  'setup.joystick': { component: JoystickPage, always: true },
   'setup.antenna-tracker-ui': { component: TrackerPage, always: true },
   'setup.esp8266-setup': { component: EspPage, always: true },
   'setup.dronecan': { component: CanPage, always: true },

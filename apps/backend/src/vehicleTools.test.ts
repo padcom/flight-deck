@@ -1,14 +1,13 @@
-// The joystick, the antenna tracker and the WiFi bridge, against simulated vehicles.
-import type { JoystickState, TrackerSetup } from '@flight-deck/contract'
+// The antenna tracker and the WiFi bridge, against simulated vehicles.
+import type { TrackerSetup } from '@flight-deck/contract'
 import {
   CommandAck, CommandLong, MavCmd, MavLinkConnection, type MavLinkData, MavLinkProtocolV2, MavParamType, MemoryStream,
-  ParamRequestList, ParamRequestRead, ParamSet, ParamValue, RcChannelsOverride,
+  ParamRequestList, ParamSet, ParamValue,
 } from '@flight-deck/mavlink'
 import { ParamEncoding, TypedParamValue, decodeParam, encodeParam } from '@flight-deck/vehicle'
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { Esp, packed, unpacked } from './esp'
 import { unknownState } from './firmware.testdata'
-import { Joystick } from './joystick'
 import { ToolPorts } from './ports'
 import { Tracker, directionOf, trackerBytes, trackerStart } from './tracker'
 
@@ -37,70 +36,6 @@ function linkTo(component: number, answer: (message: MavLinkData, from: number) 
 
   return { link, conn, state }
 }
-
-/**
- * A vehicle to fly.
- *
- * @param params its parameters
- * @returns the joystick, the overrides the vehicle got (who sent them and channels 1 and 3), and its states
- */
-function flown(params: Record<string, number> = { RC_OVERRIDE_TIME: 3, MAV_GCS_SYSID: 255 }) {
-  const got: number[][] = []
-  const states: JoystickState[] = []
-  const rig = linkTo(1, (message, from) => {
-    if (message instanceof RcChannelsOverride) {
-      got.push([from, message.chan1Raw, message.chan3Raw])
-    }
-    const known = message instanceof ParamRequestRead ? params[message.paramId] : undefined
-    const { paramId } = message as ParamRequestRead
-
-    return known === undefined
-      ? []
-      : [Object.assign(new ParamValue(), { paramId, paramValue: known, paramType: MavParamType.REAL32, paramCount: 1 })]
-  })
-
-  return { ...rig, joystick: new Joystick(rig.link, s => states.push(s)), got, states }
-}
-
-it('flies with the sticks, from the id the vehicle listens to, and gives it back', async () => {
-  const { joystick, got, states } = flown()
-  expect(joystick.sticks([1500])).toMatchObject({ ok: false })
-  expect(await joystick.start()).toEqual({ ok: true })
-  expect(joystick.sticks([1600, -1, 1200])).toEqual({ ok: true })
-  await vi.waitFor(() => expect(got).toContainEqual([255, 1600, 1200]))
-  expect(joystick.sticks([9000])).toMatchObject({ ok: false })
-  expect(await joystick.stop()).toEqual({ ok: true })
-  await vi.waitFor(() => expect(got.at(-1)).toEqual([255, 0, 0]))
-  expect(states).toEqual([{ on: true }, { on: false }])
-})
-
-it('gives the vehicle back when the sticks stop coming, and says so', async () => {
-  const { joystick, got, states } = flown()
-  await joystick.start()
-  joystick.sticks([1600])
-  await vi.waitFor(() => expect(states.at(-1)).toEqual({ on: false, reasonKey: 'joystick.reason.silent' }))
-  expect(got.at(-1)).toEqual([255, 0, 0])
-})
-
-it('takes the id only on the ground, and flies no vehicle that would never let go', async () => {
-  const { joystick, state, conn } = flown()
-  state.armed = true
-  expect(await joystick.start()).toEqual({ ok: false, reasonKey: 'joystick.reason.armed' })
-  expect(conn.protocol.sysid).toBe(254)
-  state.armed = false
-  await joystick.start()
-  await joystick.stop()
-  state.armed = true
-  expect(await joystick.start()).toEqual({ ok: true })
-  await joystick.stop()
-  const forever = flown({ RC_OVERRIDE_TIME: -1, SYSID_MYGCS: 255 })
-  expect(await forever.joystick.start()).toMatchObject({ reasonKey: 'joystick.reason.overrideTime' })
-})
-
-it('flies no vehicle that does not say what it needs', async () => {
-  const { joystick } = flown({})
-  expect(await joystick.start()).toEqual({ ok: false, reasonKey: 'joystick.reason.unknown' })
-}, 15_000)
 
 const AXIS = { range: 180, pulses: 1000, centre: 1500, trim: 0, reverse: false, speed: 100, accel: 5 }
 const SETUP: TrackerSetup = { path: 'A', baud: 57_600, kind: 'ardutracker', pan: { ...AXIS, range: 360 }, tilt: AXIS }

@@ -76,7 +76,6 @@ Files and terrain:
 - (M; H for mapping) Geotagging of pictures (Geo Reference Images)
 
 Maps:
-- (H) Maps for the field: partly, downloading ahead only with the user's own map address
 - (M) WMS and WMTS layers by choice; imagery of the user's own (GeoTIFF, tiles); going to a place by its name, home, the mission
 - (L) Rotation, map choice on the screen, more providers, zoom over 19, coordinate grid, airports, emptying the cache
 
@@ -89,8 +88,6 @@ Maps:
 - (H) **RTK:** u-blox survey-in and saved bases; (M) Septentrio and Unicore bases, base status; (L) UDP, recording, message choice
 - (H) **DroneCAN:** firmware of nodes; (M) inspector, SLCAN adapters, nodes' messages; (L) node parameter files, passthrough,
   statistics, node ids
-- (H) **Joystick:** functions of buttons; (M) channels 9 to 18, working without the window in front, MANUAL_CONTROL (H for Sub);
-  (L) choosing one, detection, elevons, hats, files
 - (M) **Firmware:** bootloader update, DFU; (L) AP_Periph and other files
 - (M) **Motor Test:** all and in sequence, motor numbers and directions; (L) Rover's motor count
 - (M) **Radio:** Spektrum bind; (L) reverse boxes
@@ -116,12 +113,6 @@ Maps:
 - (M) Anonymizing a log
 - (L) Text `.log` files; GPX; whole tlog to CSV or text; several files; files inside logs; sorting, splitting; DashWare; one table of all
 
-## Simulation
-
-- (H) Getting ArduPilot's simulator by download (Mission Planner has none for macOS either)
-- (H) Choosing the vehicle; its default parameters; settings remembered
-- (M) Home on the map, heading, more options, wiping
-
 ## Tools
 
 - (M; H with a second ground station) **Send on:** a TCP server, reconnecting, remembering
@@ -134,7 +125,8 @@ Maps:
 
 ## Left out by decision
 
-Secure and ESC calibration pages (the user); Python scripts, plugins, translations, themes, spoken alerts, HIL, AVR and APM2,
+Secure and ESC calibration pages, the joystick, more of simulation (ArduPilot's `sim_vehicle.py` is used, over UDP) and more of maps
+downloaded ahead, Standard and Advanced Params, Install Firmware Legacy and Script REPL (the user); Python scripts, plugins, translations, themes, spoken alerts, HIL, AVR and APM2,
 tlog thumbnails, Dowding, Dronelogbook, MAVFTP as a drive (R4, R10, R11); Google and Bing maps (R39); firmware before 4.4 (R1a); the
 dropped tools of the testing screen (D19). After parity (R4a): video, several vehicles and swarms, Lua scripting.
 

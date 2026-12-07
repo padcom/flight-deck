@@ -227,13 +227,6 @@
           "note": "ConfigHWCAN (\"CAN\") is commented out in MP."
         },
         {
-          "id": "setup.joystick",
-          "title": "Joystick",
-          "screen": "JoystickSetup",
-          "parent": "setup.optional-hardware",
-          "mp": "displayJoystick"
-        },
-        {
           "id": "setup.compass-motor-calib",
           "title": "Compass/Motor Calib",
           "screen": "ConfigCompassMot",

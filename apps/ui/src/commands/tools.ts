@@ -4,7 +4,6 @@ import type { ControlOutcome } from '@flight-deck/contract'
 import { type Args, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import { rtkSource } from '../backend/toolStores'
 import { calibrating } from './calibration'
-import { limitsOf, mapped } from '../backend/joystick'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
 /**
@@ -131,31 +130,6 @@ function portCommands(): Command<FlightContext>[] {
 }
 
 /**
- * The commands of the joystick.
- *
- * @returns the commands
- */
-function joystickCommands(): Command<FlightContext>[] {
-  const off = given(ctx => !ctx.tools.joystick.on.value, 'joystick.reason.running')
-  const flying = given(ctx => ctx.tools.joystick.on.value, 'joystick.reason.off')
-  const chosen = given(ctx => mapped(ctx.tools.joystick.channels.value), 'joystick.reason.notMapped')
-  const here = given(ctx => ctx.tools.joystick.pad() !== null, 'joystick.reason.gone')
-  const start = toolCommand('joystick.start', [linked, off, here, chosen], ctx => {
-    const { values } = ctx.params
-    const limits = limitsOf(name => values.value.get(name)?.value)
-
-    return ctx.tools.joystick.start(limits, key => {
-      ctx.toasts.push({ id: 'joystick-ended', severity: 'error', text: `${ctx.say('joystick.ended')} ${ctx.say(key)}` })
-    })
-  })
-
-  return [
-    asked(start, true),
-    toolCommand('joystick.stop', [flying], ctx => ctx.tools.joystick.stop()),
-  ]
-}
-
-/**
  * The commands of the antenna tracker and the WiFi bridge.
  *
  * @returns the commands
@@ -237,7 +211,6 @@ export function toolCommands(): Command<FlightContext>[] {
     ...rtkCommands(),
     ...compassMotCommands(),
     ...portCommands(),
-    ...joystickCommands(),
     ...vehicleToolCommands(),
     ...deviceCommands(),
     ...canCommands(),

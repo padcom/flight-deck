@@ -84,7 +84,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 /** Setup's tools. */
 type Tool
   = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
-    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** Their requests. */
@@ -97,9 +97,6 @@ const DONE_REQUESTS = [
   'terminal.open',
   'terminal.close',
   'terminal.write',
-  'joystick.start',
-  'joystick.sticks',
-  'joystick.stop',
   'tracker.start',
   'tracker.stop',
   'esp.save',

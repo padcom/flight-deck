@@ -27,7 +27,6 @@ import { CubeId } from './cubeid'
 import { Esp } from './esp'
 import { Flow } from './flow'
 import { stopScripts } from './scripting'
-import { Joystick } from './joystick'
 import { Sitl } from './sitl'
 import { Traffic } from './traffic'
 import { Terrain } from './terrain'
@@ -181,7 +180,7 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 /** The tools. */
 type Tool
   = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
-    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** The tools' requests. */
@@ -215,7 +214,7 @@ function terminalHandlers(
 }
 
 /**
- * The handlers of the tools that go with a vehicle: the joystick, the antenna tracker and the WiFi bridge.
+ * The handlers of the tools that go with a vehicle: the antenna tracker and the WiFi bridge.
  *
  * @param link the link
  * @param ports opens the tracker's port
@@ -227,15 +226,11 @@ function vehicleToolHandlers(
   link: VehicleLink,
   ports: ToolPorts,
   events: { server: Server<Requests, Events> | null },
-): Pick<VehicleHandlers, `${'joystick' | 'tracker' | 'esp'}.${string}` & keyof VehicleHandlers> {
-  const joystick = new Joystick(link, state => events.server?.emit('joystick.state', state))
+): Pick<VehicleHandlers, `${'tracker' | 'esp'}.${string}` & keyof VehicleHandlers> {
   const tracker = new Tracker(ports, () => link.vehicle(), state => events.server?.emit('tracker.state', state))
   const esp = new Esp(link)
 
   return {
-    'joystick.start': () => joystick.start(),
-    'joystick.sticks': ({ pulses }) => joystick.sticks(pulses),
-    'joystick.stop': () => joystick.stop(),
     'tracker.start': setup => tracker.start(setup),
     'tracker.stop': () => tracker.stop(),
     'esp.load': () => esp.load(),

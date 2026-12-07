@@ -82,12 +82,6 @@ it('says where the antenna tracker points', async () => {
   expect(wrapper.find('[data-testid="tracker-state"]').text()).toContain('91°')
 })
 
-it('shows the joystick\'s channels', async () => {
-  const { wrapper } = await on('joystick')
-  expect(wrapper.findAll('[data-channel]')).toHaveLength(8)
-  expect(wrapper.find('[data-testid="joystick-pad"]').text()).toContain('No joystick')
-})
-
 it('says how the CubeID\'s update goes', async () => {
   const { wrapper, server } = await on('cubeid-update')
   server.emit('cubeid.state', { phase: 'failed', progress: 0, reasonKey: 'cubeid.reason.none' })

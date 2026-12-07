@@ -160,14 +160,6 @@ export interface TerminalState {
   path: string | null
 }
 
-/** Whether the joystick flies the vehicle; why it stopped, when the user did not stop it. */
-export interface JoystickState {
-  /** Whether it does. */
-  on: boolean
-  /** Why it stopped, as a message key. */
-  reasonKey?: string
-}
-
 /** An axis of an antenna tracker. */
 export interface TrackerAxis {
   /** How far it turns (°). */
@@ -968,15 +960,6 @@ export interface Requests {
   'cal.compassmot.stop': { params: undefined, result: ControlOutcome }
   /** The compass/motor calibration as it is now. */
   'cal.compassmot.state': { params: undefined, result: CompassMotState }
-  /**
-   * Starts flying the vehicle with a joystick: from now on the sticks have to be given all the time (`joystick.sticks`), or the
-   * vehicle is given back to its radio. The first start on a link is refused while armed.
-   */
-  'joystick.start': { params: undefined, result: ControlOutcome }
-  /** The sticks' positions, as the pulses of the radio's channels (µs; -1 leaves one to the radio). */
-  'joystick.sticks': { params: { pulses: number[] }, result: ControlOutcome }
-  /** Gives the vehicle back to its radio. */
-  'joystick.stop': { params: undefined, result: ControlOutcome }
   /** Has an antenna tracker follow the vehicle. */
   'tracker.start': { params: TrackerSetup, result: ControlOutcome }
   /** Stops it. */
@@ -1136,8 +1119,6 @@ export interface Events {
   'firmware.state': FirmwareState
   /** The RTK corrections went on. */
   'rtk.state': RtkState
-  /** The joystick was started or stopped. */
-  'joystick.state': JoystickState
   /** The antenna tracker was started, stopped or turned. */
   'tracker.state': TrackerState
   /** The nodes of the CAN bus that is followed. */

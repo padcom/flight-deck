@@ -45,8 +45,6 @@ const IDS = [
   'ftp.upload',
   'inspect.rate',
   'inspect.rate.ask',
-  'joystick.start',
-  'joystick.stop',
   'keys.export',
   'keys.import',
   'keys.reset',

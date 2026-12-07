@@ -6,7 +6,6 @@ import { type CanStore, createCanStore } from './can'
 import { type DeviceStores, createDeviceStores } from './devices'
 import { type FtpStore, createFtpStore } from './ftp'
 import { type GroundStore, createGroundStore } from './ground'
-import { type JoystickStore, createJoystickStore } from './joystick'
 import { type LinkToolStore, createLinkToolStore } from './linkTools'
 import { type LogStore, createLogStore } from './logs'
 import { type ReplayStore, createReplayStore } from './replay'
@@ -44,8 +43,6 @@ export interface ToolsStore extends DeviceStores {
   terminal: TerminalStore
   /** The Bluetooth module. */
   bluetooth: BluetoothStore
-  /** The joystick. */
-  joystick: JoystickStore
   /** The antenna tracker. */
   tracker: TrackerStore
   /** The WiFi bridge. */
@@ -74,7 +71,6 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     mot: createCompassMotStore(client, offs),
     terminal: createTerminalStore(client, offs),
     bluetooth: createBluetoothStore(client),
-    joystick: createJoystickStore(client, offs),
     tracker: createTrackerStore(client, offs),
     esp: createEspStore(client),
     ...createDeviceStores(client, offs),

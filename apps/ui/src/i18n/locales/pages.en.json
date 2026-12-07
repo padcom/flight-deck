@@ -25,7 +25,6 @@
       "battery-monitor": "Battery Monitor",
       "battery-monitor-2": "Battery Monitor 2",
       "dronecan": "DroneCAN/UAVCAN",
-      "joystick": "Joystick",
       "compass-motor-calib": "Compass/Motor Calib",
       "range-finder": "Range Finder",
       "airspeed": "Airspeed",

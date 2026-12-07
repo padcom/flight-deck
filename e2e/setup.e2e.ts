@@ -24,7 +24,6 @@ const TOOLS = [
   'compass-motor-calib',
   'bluetooth-setup',
   'terminal',
-  'joystick',
   'dronecan',
   'cubeid-update',
   'px4flow',
