@@ -1,20 +1,11 @@
 // The ready-made graphs, and what a log's errors and events mean.
 import { expect, it } from 'vitest'
-import en from '../i18n/locales/en.json'
+import { i18n } from '../i18n'
 import { type Words, marksOf, noteText } from './notes'
 import { readyFor } from './ready'
 
-/**
- * An English message.
- *
- * @param key its key
- * @returns it
- */
-const at = (key: string): unknown => key.split('.').reduce<unknown>((o, k) => Object(o)[k], en)
-const WORDS: Words = {
-  te: key => at(key) !== undefined,
-  t: (key, values = {}) => String(at(key)).replaceAll(/\{\w+\}/gu, name => String(values[name.slice(1, -1)])),
-}
+const { t, te } = i18n.global
+const WORDS: Words = { t: (key, values) => t(key, values ?? {}), te: key => te(key) }
 
 it('says what errors and events mean', () => {
   const said = (subsystem: number | null, code: number) => noteText(WORDS, { time: 0, subsystem, code })
