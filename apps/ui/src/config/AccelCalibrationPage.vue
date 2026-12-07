@@ -41,6 +41,7 @@
       <p class="note">{{ t('setup.accel.simpleHelp') }}</p>
       <div class="actions">
         <CommandButton command="cal.accel.simple" icon-position="none" />
+        <CommandButton command="vehicle.trustAccel" icon-position="none" />
       </div>
     </div>
   </section>

@@ -822,6 +822,12 @@ export type VehicleAction
     | { do: 'relay', relay: number, on: boolean }
     /** Calibrates the gyroscopes, or the barometer, on the ground; refused while armed. */
     | { do: 'calibrate', what: 'gyro' | 'baro' }
+    /** Calibrates the compasses from the heading the vehicle has now (degrees from true north); refused while armed. */
+    | { do: 'compassFromHeading', heading: number }
+    /** Takes the accelerometers', or the compasses', calibration as it is for a good one; refused while armed. */
+    | { do: 'trustCalibration', what: 'accel' | 'compass' }
+    /** Puts every parameter back to the firmware's default, from the next reboot; refused while armed. */
+    | { do: 'resetParams' }
     /** Runs the checks before arming (what fails comes as messages). */
     | { do: 'prearm' }
     /** Arms whatever the checks say. */

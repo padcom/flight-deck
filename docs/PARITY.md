@@ -39,6 +39,7 @@ Map:
 
 ## Connecting and the application
 
+- (H) Running on Linux and Windows on ARM64, in CI too (asked for by the user, 2026-12-07)
 - (H) Packages, installers, updates and a change log: none yet (R1, R8b)
 - (M) Finding the port and speed; connecting by itself at the start; Bluetooth LE
 - (M) Warning on disconnecting in flight; connection statistics; read-only mode; newer firmware notice
@@ -85,9 +86,9 @@ Maps:
 
 ## Setup and Config
 
-- (H) **Compass:** calibration from a known heading (large vehicles); (M) priority list
-- (H) **Battery Monitor:** calibration from a measured voltage and current; (M) power module and board presets, refresh after enabling
-- (H) **Parameters:** reset all to default; (M) "needs a reboot" after writing, ready-made frame files, restore in the right order;
+- (M) **Compass:** priority list
+- (M) **Battery Monitor:** board presets, refresh after enabling
+- (M) **Parameters:** "needs a reboot" after writing, ready-made frame files, restore in the right order;
   (L) commit, editing a file without a vehicle, ENABLE written last
 - (H) **RTK:** u-blox survey-in and saved bases; (M) Septentrio and Unicore bases, base status; (L) UDP, recording, message choice
 - (H) **DroneCAN:** firmware of nodes; (M) inspector, SLCAN adapters, nodes' messages; (L) node parameter files, passthrough,
@@ -102,7 +103,7 @@ Maps:
 - (M) **Tuning:** roll and pitch together, sliders of Basic Tuning; (L) warnings, refreshing one page
 - (M) **SiK Radio:** firmware, encryption key; (L) lists, through the autopilot, files, presets, RSSI graph
 - (M) **Onboard OSD:** parameter screens 5 and 6; (L) copying screens, telemetry button
-- (M) **Force accelerometer and compass calibration**; QNH and barometer height
+- (M) QNH and barometer height
 - (M) **Antenna Tracker:** trimming while tracking; (L) finding by signal, servo test
 - (H where required) **Remote ID:** operator, self id, arm status
 - (L) Gimbal and parachute output pickers, live rangefinder, CAN GPS table, batch logging on FFT Setup, heli sections, MAVFtp checksums

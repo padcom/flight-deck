@@ -42,6 +42,10 @@ it.each<[VehicleAction, number[]]>([
   [{ do: 'servo', channel: 9, pulse: 1100 }, [183, 9, 1100, 0, 0, 0, 0]],
   [{ do: 'relay', relay: 1, on: true }, [181, 1, 1, 0, 0, 0, 0]],
   [{ do: 'calibrate', what: 'baro' }, [241, 0, 0, 1, 0, 0, 0]],
+  [{ do: 'compassFromHeading', heading: 270 }, [42_006, 270, 0, 0, 0, 0, 0]],
+  [{ do: 'trustCalibration', what: 'accel' }, [241, 0, 0, 0, 76, 0, 0]],
+  [{ do: 'trustCalibration', what: 'compass' }, [241, 0, 76, 0, 0, 0, 0]],
+  [{ do: 'resetParams' }, [245, 2, 0, 0, 0, 0, 0]],
   [{ do: 'prearm' }, [401, 0, 0, 0, 0, 0, 0]],
   [{ do: 'forceArm' }, [400, 1, 2989, 0, 0, 0, 0]],
   [{ do: 'altitude', alt: 80 }, [186, 80, 3, 0, 0, 0, 0]],
@@ -67,6 +71,7 @@ it('says what the vehicle refused, and sends nothing that makes no sense', async
 it('calibrates no sensor of an armed vehicle, and nothing without one', async () => {
   const { sent, done } = rig(true)
   expect(await done({ do: 'calibrate', what: 'gyro' })).toMatchObject({ reasonKey: 'action.reason.armed' })
+  expect(await done({ do: 'resetParams' })).toMatchObject({ reasonKey: 'action.reason.armed' })
   expect(sent).toEqual([])
   expect(await act({ connection: () => null, vehicle: () => unknownState(false) }, { do: 'picture' }))
     .toMatchObject({ reasonKey: 'vehicle.notConnected' })

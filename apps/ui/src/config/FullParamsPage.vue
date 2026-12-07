@@ -32,6 +32,7 @@
           @compare="run('params.compare')"
           @compare-defaults="run('params.compareDefaults')"
         />
+        <CommandButton command="vehicle.resetParams" icon-position="none" />
       </div>
       <!-- A file under review, or a comparison, above the list (the list stays, to look a parameter up). -->
       <SnapshotImport

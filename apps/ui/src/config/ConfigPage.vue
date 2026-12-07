@@ -5,6 +5,7 @@
       <CommandButton command="params.write" look="primary" icon-position="left" />
     </header>
     <p class="metadata" data-testid="metadata-state" role="status">{{ metadataWords }}</p>
+    <slot />
     <PanelForm
       class="form"
       :rows="rows"

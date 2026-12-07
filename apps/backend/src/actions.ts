@@ -47,6 +47,10 @@ const COMMANDS: By<[], [command: number, params: number[]]> = {
   formatCard: () => [MavCmd.STORAGE_FORMAT, [1, 1]],
   highLatency: ({ on }) => [MavCmd.CONTROL_HIGH_LATENCY, [Number(on)]],
   jumpTag: ({ tag }) => [MavCmd.DO_JUMP_TAG, [tag]],
+  compassFromHeading: ({ heading }) => [MavCmd.FIXED_MAG_CAL_YAW, [heading]],
+  // (76: ArduPilot's word for it)
+  trustCalibration: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'accel' ? [0, 0, 0, 0, 76] : [0, 76]],
+  resetParams: () => [MavCmd.PREFLIGHT_STORAGE, [2]],
   calibrate: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'gyro' ? [1] : [0, 0, 1]],
 }
 
@@ -70,7 +74,9 @@ const MESSAGES: By<[number], MavLinkData> = {
 }
 
 /** What is refused while armed. */
-const GROUNDED: ReadonlySet<VehicleAction['do']> = new Set(['calibrate', 'formatCard'])
+const GROUNDED: ReadonlySet<VehicleAction['do']> = new Set([
+  'calibrate', 'formatCard', 'compassFromHeading', 'trustCalibration', 'resetParams',
+])
 
 /**
  * Runs a control, its refusal to send what makes no sense told as one.

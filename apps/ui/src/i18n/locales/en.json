@@ -549,7 +549,17 @@
       "jumpTag": "Go to a tag of the mission",
       "jumpTagTitle": "Go to the tag?",
       "jumpTagBody": "The vehicle flies on from there.",
-      "note": "Note in the vehicle's log"
+      "note": "Note in the vehicle's log",
+      "compassFromHeading": "Calibrate the compasses from the heading",
+      "trustAccel": "Accept the accelerometer calibration as it is",
+      "trustAccelTitle": "Accept the accelerometers without calibrating?",
+      "trustAccelBody": "The vehicle will take the calibration it has for a good one. If it is wrong, it can fly badly or crash. Only for a controller whose accelerometers were calibrated before.",
+      "trustCompass": "Accept the compass calibration as it is",
+      "trustCompassTitle": "Accept the compasses without calibrating?",
+      "trustCompassBody": "The vehicle will take the offsets it has for good ones. If they are wrong, it can fly away.",
+      "resetParams": "Reset all parameters",
+      "resetParamsTitle": "Reset every parameter?",
+      "resetParamsBody": "Every parameter goes back to the firmware's default at the next reboot, calibrations included: the vehicle must be set up again. Save the parameters to a file first."
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -592,7 +602,9 @@
       "initialTune": "Work out the parameters to start tuning from",
       "initialTuneButton": "Calculate",
       "own": "Add a parameter to User Params, or take it out",
-      "select": "Show a parameter"
+      "select": "Show a parameter",
+      "batteryScale": "Calibrate the battery monitor",
+      "batteryScaleButton": "Calibrate"
     },
     "cal": {
       "accel": {
@@ -924,7 +936,8 @@
         "place": "At a place",
         "vehicle": "At another vehicle",
         "home": "At home"
-      }
+      },
+      "heading": "Heading from true north"
     },
     "preflight": {
       "nameArg": "Check",
@@ -1224,7 +1237,9 @@
       },
       "acceptNote": "Accepting keeps the offsets, the soft-iron corrections and the scale factor of each compass, and a changed orientation when the vehicle's COMPASS_AUTO_ROT says so.",
       "rebootNeeded": "Reboot the vehicle to use the new calibration.",
-      "settings": "Compasses"
+      "settings": "Compasses",
+      "headingTitle": "From a known heading",
+      "headingHelp": "For a vehicle too large to turn round: point it at a heading you know, with a GPS fix, and say which."
     },
     "radio": {
       "noRc": "The vehicle reports no RC channels: switch the transmitter on, and check the receiver.",
@@ -1309,6 +1324,22 @@
     "waiting": {
       "title": "Downloading the parameters",
       "help": "The page is shown as soon as they are all here."
+    },
+    "battery": {
+      "title": "Calibration",
+      "help": "Choose the power module, or measure the battery and calibrate. The values change when you press Write. Measure the current while it flows.",
+      "module": "Power module",
+      "choose": "Choose…",
+      "volts": "Voltage (the vehicle says {value} V)",
+      "amps": "Current (the vehicle says {value} A)",
+      "measured": {
+        "volts": "Measured voltage",
+        "amps": "Measured current"
+      },
+      "parameter": "Parameter",
+      "said": "The vehicle says",
+      "measuredLabel": "Measured",
+      "cannot": "That cannot be worked out: the vehicle must say a value, and what is measured must be more than 0."
     }
   },
   "cal": {

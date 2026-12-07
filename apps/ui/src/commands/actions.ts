@@ -146,12 +146,30 @@ function rarePairs(): Command<FlightContext>[] {
         position: { type: 'enum', labelKey: 'cmd.act.positionArg', options: positions },
       },
     }),
+    acting('vehicle.compassFromHeading', args => ({ do: 'compassFromHeading', heading: Number(args.heading) }), {
+      checks: [disarmed], args: { heading: { type: 'number', labelKey: 'cmd.act.heading', min: 0, max: 360, unit: '°' } },
+    }),
     acting('vehicle.jumpTag', args => ({ do: 'jumpTag', tag: Number(args.tag) }), {
       ask: 'armed', args: { tag: { type: 'number', labelKey: 'cmd.act.tag', integer: true, min: 1, max: 65_535 } },
     }),
     acting('vehicle.note', args => ({ do: 'note', text: String(args.text) }), {
       args: { text: { type: 'string', labelKey: 'cmd.act.text' } },
     }),
+  ]
+}
+
+/**
+ * The commands for the ground: calibrations, and the parameters' reset.
+ *
+ * @returns the commands
+ */
+function groundedCommands(): Command<FlightContext>[] {
+  return [
+    acting('vehicle.calibrateGyro', () => ({ do: 'calibrate', what: 'gyro' }), { checks: [disarmed] }),
+    acting('vehicle.calibrateBaro', () => ({ do: 'calibrate', what: 'baro' }), { checks: [disarmed] }),
+    acting('vehicle.trustAccel', () => ({ do: 'trustCalibration', what: 'accel' }), { checks: [disarmed], ask: 'hold' }),
+    acting('vehicle.trustCompass', () => ({ do: 'trustCalibration', what: 'compass' }), { checks: [disarmed], ask: 'hold' }),
+    acting('vehicle.resetParams', () => ({ do: 'resetParams' }), { checks: [disarmed], ask: 'hold' }),
   ]
 }
 
@@ -169,14 +187,13 @@ function plainCommands(): Command<FlightContext>[] {
     acting('vehicle.homeHere', () => ({ do: 'homeHere' }), { ask: 'always' }),
     acting('vehicle.lookAhead', () => ({ do: 'lookAhead' })),
     acting('vehicle.picture', () => ({ do: 'picture' })),
-    acting('vehicle.calibrateGyro', () => ({ do: 'calibrate', what: 'gyro' }), { checks: [disarmed] }),
-    acting('vehicle.calibrateBaro', () => ({ do: 'calibrate', what: 'baro' }), { checks: [disarmed] }),
     acting('vehicle.emergencyStop', () => ({ do: 'emergencyStop' }), { ask: 'hold' }),
     acting('vehicle.prearm', () => ({ do: 'prearm' }), { checks: [disarmed] }),
     acting('vehicle.forceArm', () => ({ do: 'forceArm' }), { checks: [disarmed], ask: 'hold' }),
     acting('vehicle.safetyOn', () => ({ do: 'safety', on: true }), { ask: 'armed' }),
     acting('vehicle.safetyOff', () => ({ do: 'safety', on: false }), { ask: 'always' }),
     ...rareCommands(),
+    ...groundedCommands(),
     acting('vehicle.servo', args => ({ do: 'servo', channel: Number(args.channel), pulse: Number(args.pulse) }), {
       listed: false, args: {
         channel: { type: 'number', labelKey: 'cmd.act.channel', integer: true, min: 1, max: 32 },

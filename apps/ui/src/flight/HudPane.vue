@@ -12,7 +12,7 @@
         <span data-testid="hud-armed">{{ heard ? t(model.armed ? 'flight.hud.armed' : 'flight.hud.disarmed') : dash }}</span>
       </StatCell>
       <StatCell :label="t('flight.hud.battery')" :tone="batteryLook.tone">{{ batteryLook.text }}</StatCell>
-      <StatCell v-if="second" :label="t('flight.hud.battery2')">{{ second }}</StatCell>
+      <StatCell v-if="second" :label="t('flight.hud.battery2')" data-testid="hud-battery2">{{ second }}</StatCell>
       <StatCell v-for="field in FIELDS" :key="field.id" :label="field.label">{{ field.text() }}</StatCell>
       <StatCell v-for="one in cells" :key="one.id" :label="t(`flight.health.${one.id}`)" :tone="one.tone">
         {{ one.text }}
@@ -113,9 +113,9 @@ const batteryLook = computed(() => {
   return { text: batteryWords(remaining, voltage, current), tone }
 })
 const second = computed(() => {
-  const { batRemaining2, batVoltage2, batCurrent2 } = state.value.values
+  const { battery2Remaining, battery2Voltage, battery2Current } = state.value.values
 
-  return typeof batVoltage2 === 'number' ? batteryWords(batRemaining2, batVoltage2, batCurrent2) : ''
+  return typeof battery2Voltage === 'number' ? batteryWords(battery2Remaining, battery2Voltage, battery2Current) : ''
 })
 /** More numbers of the flight. */
 const FIELDS = ['airspeed', 'climb', 'wpDist'].map(id => {

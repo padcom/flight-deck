@@ -2,8 +2,9 @@
 // parameter list, which first settles what is typed in its value field). Through the parameter store,
 // which asks the backend; why a write was refused is said by its field.
 import { type ArgSpec, type Args, type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
+import { rescaled } from '../config/battery'
 import { initialTune } from '../config/initialTune'
-import { type FlightContext, allOf, linked } from './context'
+import { type FlightContext, allOf, linked, report } from './context'
 import { PARAMS_SCOPE } from './paramList'
 
 /** The group of the parameters' commands. */
@@ -82,6 +83,41 @@ function tuneCommand(): Command<FlightContext> {
 }
 
 /**
+ * Makes a draft of the scale that has a battery say what is measured on it.
+ *
+ * @param ctx the context
+ * @param args the scale's parameter, what the vehicle says and what is measured
+ */
+function draftScale(ctx: FlightContext, args: Args): void {
+  const name = String(args.name)
+  const scale = rescaled(ctx.params.facts(name).vehicle ?? 0, Number(args.said), Number(args.measured))
+  if (scale === null) {
+    report(ctx, { ok: false, reasonKey: 'setup.battery.cannot' })
+  } else {
+    ctx.params.draft(name, scale)
+  }
+}
+
+/**
+ * The command that calibrates a battery monitor.
+ *
+ * @returns the command
+ */
+function scaleCommand(): Command<FlightContext> {
+  return {
+    id: 'params.batteryScale', labelKey: 'cmd.params.batteryScale', buttonLabelKey: 'cmd.params.batteryScaleButton',
+    groupKey: GROUP, weight: 20, listed: false,
+    args: {
+      name: { type: 'string', labelKey: 'setup.battery.parameter' },
+      said: { type: 'number', labelKey: 'setup.battery.said', min: 0 },
+      measured: { type: 'number', labelKey: 'setup.battery.measuredLabel', min: 0 },
+    },
+    isEnabled: ctx => allOf(ctx, [linked, notDownloading]),
+    run: draftScale,
+  }
+}
+
+/**
  * The parameters' commands.
  *
  * @returns the commands
@@ -115,5 +151,6 @@ export function paramCommands(): Command<FlightContext>[] {
       },
     },
     tuneCommand(),
+    scaleCommand(),
   ]
 }

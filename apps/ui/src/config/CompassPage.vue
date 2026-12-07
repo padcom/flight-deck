@@ -47,6 +47,14 @@
         </template>
       </Banner>
     </div>
+    <div class="block">
+      <h3 class="label">{{ t('setup.compass.headingTitle') }}</h3>
+      <p class="note">{{ t('setup.compass.headingHelp') }}</p>
+      <div class="actions">
+        <CommandButton command="vehicle.compassFromHeading.ask" icon-position="none" />
+        <CommandButton command="vehicle.trustCompass" icon-position="none" />
+      </div>
+    </div>
     <div v-if="params.state.value.kind === 'ready'" class="block">
       <h3 class="label">{{ t('setup.compass.settings') }}</h3>
       <div class="actions">

@@ -4,6 +4,7 @@
 import type { Component } from 'vue'
 import AccelCalibrationPage from './AccelCalibrationPage.vue'
 import AdvancedPage from './AdvancedPage.vue'
+import BatteryPage from './BatteryPage.vue'
 import BluetoothPage from './BluetoothPage.vue'
 import CanPage from './CanPage.vue'
 import CompassMotPage from './CompassMotPage.vue'
@@ -57,6 +58,8 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.servo-output': { component: ParamTablePage, props: { table: 'servo' } },
   'setup.serial-ports': { component: ParamTablePage, props: { table: 'serial' } },
   'setup.initial-tune-parameters': { component: InitialTunePage },
+  'setup.battery-monitor': { component: BatteryPage, props: { battery: 1 } },
+  'setup.battery-monitor-2': { component: BatteryPage, props: { battery: 2 } },
   'setup.motor-test': { component: MotorTestPage },
   'setup.rtk-gps-inject': { component: RtkPage, always: true },
   'setup.compass-motor-calib': { component: CompassMotPage, always: true },
