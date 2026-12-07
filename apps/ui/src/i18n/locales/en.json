@@ -1106,6 +1106,14 @@
       "findButton": "Find the places",
       "save": "Save the pictures with their places",
       "saveButton": "Save copies…"
+    },
+    "updates": {
+      "check": "Look for a newer version of Flight Deck",
+      "checkButton": "Look for a newer version",
+      "fetch": "Download the newer version of Flight Deck",
+      "fetchButton": "Download",
+      "install": "Install the newer version and start again",
+      "installButton": "Install and start again"
     }
   },
   "params": {
@@ -2638,7 +2646,8 @@
       "forum": "The ArduPilot forum",
       "source": "The source of Flight Deck"
     },
-    "licence": "Flight Deck is free software under the GNU General Public License, version 3. Parts of it follow Mission Planner, by Michael Oborne and contributors. It comes with no warranty."
+    "licence": "Flight Deck is free software under the GNU General Public License, version 3. Parts of it follow Mission Planner, by Michael Oborne and contributors. It comes with no warranty.",
+    "changes": "What changed"
   },
   "sensors": {
     "ekf": "Position estimate (EKF)",
@@ -2744,6 +2753,25 @@
       "notFound": "Find the places first.",
       "saving": "The pictures are being saved.",
       "count": "The log has {shots} pictures, but {pictures} are chosen: they can’t be told apart. Leave out messages at the beginning or the end, or choose other pictures."
+    }
+  },
+  "updates": {
+    "label": "Updates",
+    "found": "Flight Deck {version} is available: see Help.",
+    "state": {
+      "idle": "Not looked for.",
+      "checking": "Looking for a newer version…",
+      "current": "This is the newest version.",
+      "available": "Flight Deck {version} is available.",
+      "fetching": "Downloading {version}: {percent} %",
+      "ready": "Flight Deck {version} is ready to be installed.",
+      "failed": "Could not look for or download a newer version: {why}"
+    },
+    "reason": {
+      "busy": "A newer version is being looked for, downloaded, or waits to be installed.",
+      "none": "No newer version was found.",
+      "notReady": "No newer version was downloaded.",
+      "armed": "The vehicle is armed. Flight Deck ends while it is installed."
     }
   }
 }

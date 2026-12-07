@@ -23,6 +23,7 @@ import type { PreferencesState } from '../preferences'
 import type { Shortcuts } from '../shortcuts'
 import type { AreasState } from '../plan/areas'
 import type { PlanState } from '../plan/state'
+import type { UpdateStore } from '../updates'
 
 /** The context of the app's commands. */
 export interface FlightContext extends Navigation {
@@ -64,6 +65,8 @@ export interface FlightContext extends Navigation {
   readonly preferences: PreferencesState
   /** The keyboard shortcuts. */
   readonly shortcuts: Shortcuts
+  /** The app's updates. */
+  readonly updates: UpdateStore
   /** The toasts (the kit's queue). */
   readonly toasts: Pick<Toasts, 'push'>
   /** A message of the interface, with its parameters. */

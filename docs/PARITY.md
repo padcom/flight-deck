@@ -39,7 +39,8 @@ Map:
 
 ## Connecting and the application
 
-- (H) Packages, installers, updates and a change log: none yet (R1, R8b)
+- (M) **Installers and updates:** they are there, but no release was published yet, so no update was ever installed; not signed (R8c);
+  macOS's updates are fetched by hand
 - (M) Finding the port and speed; connecting by itself at the start; Bluetooth LE
 - (M) Warning on disconnecting in flight; connection statistics; read-only mode; newer firmware notice
 - (M) Waiting longer than 5 s for a slow vehicle; DTR and RTS of a serial port

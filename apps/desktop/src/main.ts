@@ -6,8 +6,10 @@ import { pathToFileURL } from 'node:url'
 import {
   app, BrowserWindow, ipcMain, Menu, MessageChannelMain, net, protocol, shell, utilityProcess, type UtilityProcess,
 } from 'electron'
-import { CHOSEN_MESSAGE, MENU_MESSAGE, PORT_MESSAGE } from './channel'
+import { autoUpdater } from 'electron-updater'
+import { CHOSEN_MESSAGE, MENU_MESSAGE, PORT_MESSAGE, UPDATE_ASK_MESSAGE, UPDATE_MESSAGE } from './channel'
 import { type WindowMenu, appMenu, readMenu } from './menu'
+import { type Updater, Updates } from './updates'
 import { UI_ORIGIN, UI_SCHEME, uiFile } from './ui'
 
 /** Where the UI is: Vite's dev server during development, the built files otherwise. */
@@ -16,6 +18,9 @@ const devServerUrl = process.env.FLIGHT_DECK_UI_URL
 /** The UI's page, and the empty page a docking panel's own window opens. */
 const UI_URL = devServerUrl ?? `${UI_ORIGIN}/index.html`
 const POPOUT_URL = new URL('popout.html', UI_URL).href
+
+/** Where the releases are. */
+const RELEASES_URL = 'https://github.com/padcom/flight-deck/releases/latest'
 
 const BACKGROUND = '#0a0f14'
 
@@ -124,12 +129,52 @@ function followMenu(window: BrowserWindow): void {
   })
 }
 
+/**
+ * What looks for updates: a packaged app has them.
+ *
+ * @returns it, or null
+ */
+function updaterOf(): Updater | null {
+  if (!app.isPackaged) {
+    return null
+  }
+  // What it fetches and installs is the user's to say.
+  Object.assign(autoUpdater, { autoDownload: false, autoInstallOnAppQuit: false, logger: null })
+
+  return autoUpdater
+}
+
+/**
+ * Looks for updates, and does what the page asks of them.
+ *
+ * @param window the window
+ */
+function followUpdates(window: BrowserWindow): void {
+  const updates = new Updates({
+    updater: updaterOf(),
+    installs: process.platform !== 'darwin',
+    openPage: () => void shell.openExternal(RELEASES_URL),
+    tell: state => {
+      if (!window.isDestroyed()) {
+        window.webContents.send(UPDATE_MESSAGE, state)
+      }
+    },
+  })
+  ipcMain.on(UPDATE_ASK_MESSAGE, (event, raw: unknown) => {
+    if (event.sender === window.webContents) {
+      void updates.ask(raw)
+    }
+  })
+  void updates.check()
+}
+
 /** Starts the backend and opens the window, joined by a fresh channel. */
 function open(): void {
   const backend = startBackend()
   const window = createWindow()
   limitWindows(window)
   followMenu(window)
+  followUpdates(window)
   const contract = new MessageChannelMain()
   const frames = new MessageChannelMain()
   backend.postMessage(null, [contract.port1, frames.port1])

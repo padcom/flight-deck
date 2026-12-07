@@ -5,3 +5,8 @@ export const PORT_MESSAGE = 'flight-deck:backend-port'
 export const MENU_MESSAGE = 'flight-deck:window-menu'
 
 export const CHOSEN_MESSAGE = 'flight-deck:window-menu-chosen'
+
+/** The message that asks something of the updates, and the one that says how they are. */
+export const UPDATE_ASK_MESSAGE = 'flight-deck:update-ask'
+
+export const UPDATE_MESSAGE = 'flight-deck:update'

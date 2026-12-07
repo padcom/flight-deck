@@ -12,6 +12,7 @@ test('starts, and the window reaches the backend', async () => {
     await expect(window).toHaveTitle('Flight Deck')
     await window.locator('[data-command-button="nav.help"]').click()
     await expect(window.getByTestId('backend-info')).toContainText(`on ${process.platform} ${process.arch}`)
+    await expect(window.getByRole('heading', { name: '0.1.0' })).toBeVisible()
   } finally {
     await app.close()
   }

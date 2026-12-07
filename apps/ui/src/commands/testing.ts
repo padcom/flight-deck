@@ -21,6 +21,7 @@ import { createDockState } from '../flight/dock'
 import { createPreflightList } from '../flight/preflightList'
 import { createQuickState } from '../flight/quick'
 import type { SettingsStorage } from '../settings'
+import { type UpdateStore, createUpdates } from '../updates'
 import { createWarnings } from '../flight/warnings'
 import { createTiles } from '../map/tiles'
 import { createPreferences } from '../preferences'
@@ -262,6 +263,16 @@ function testMission(request: Requester, outcome: TestContext['outcome']): Missi
 }
 
 /**
+ * The app's updates: what is asked of them is noted.
+ *
+ * @param calls where
+ * @returns the updates
+ */
+function testUpdates(calls: TestContext['calls']): UpdateStore {
+  return { ...createUpdates(undefined), ask: param => void calls.push({ name: 'update', param }) }
+}
+
+/**
  * Files that are kept, and the file the test chooses (none at first).
  *
  * @returns the access, and what the test reads and sets
@@ -344,7 +355,7 @@ export function testContext(): TestContext {
   const paramList = createParamListState(storage)
 
   return {
-    vehicle, params, ...testNavigation(),
+    vehicle, params, ...testNavigation(), updates: testUpdates(calls),
     toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
     ...storedParts(storage), ...fileParts(), ...contextRefs(),

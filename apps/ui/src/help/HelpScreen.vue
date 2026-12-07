@@ -6,11 +6,23 @@
       <CommandButton command="app.palette" icon-position="left" />
       <CommandButton command="app.shortcuts" icon-position="none" />
     </div>
+    <h3>{{ t('updates.label') }}</h3>
+    <p role="status" data-testid="updates">{{ updateText }}</p>
+    <div class="actions">
+      <CommandButton v-for="id in updateButtons" :key="id" :command="id" icon-position="none" />
+    </div>
     <ul>
       <li v-for="[key, url] in LINKS" :key="key">
         <a :href="url" target="_blank" rel="noreferrer">{{ t(`help.link.${key}`) }}</a>
       </li>
     </ul>
+    <h3>{{ t('help.changes') }}</h3>
+    <section v-for="{ version, changes } in RELEASES" :key="version" :aria-label="version">
+      <h4>{{ version }}</h4>
+      <ul class="changes">
+        <li v-for="change in changes" :key="change">{{ change }}</li>
+      </ul>
+    </section>
     <p class="muted">{{ t('help.licence') }}</p>
   </section>
 </template>
@@ -19,9 +31,16 @@
 // Mission Planner's Help: what this is, and where more is said.
 import { useAppInfo } from './appInfo'
 import { CommandButton } from '@flight-deck/ui-commands'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import log from '../../../../CHANGELOG.md?raw'
+import { useUpdates } from '../updates'
+import { releasesOf } from './changes'
 
 const info = useAppInfo()
+const { state } = useUpdates()
+
+const RELEASES = releasesOf(log)
 
 const LINKS = [
   ['copter', 'https://ardupilot.org/copter/'],
@@ -34,6 +53,18 @@ const LINKS = [
 ] as const
 
 const { t } = useI18n()
+
+const updateText = computed(() => {
+  const now = state.value
+
+  return t(`updates.state.${now.kind}`, now.kind === 'fetching' ? { ...now, percent: Math.round(now.percent) } : { ...now })
+})
+
+const updateButtons = computed(() => {
+  const { kind } = state.value
+
+  return kind === 'available' ? ['updates.fetch'] : [kind === 'ready' ? 'updates.install' : 'updates.check']
+})
 </script>
 
 <style lang="postcss" scoped>

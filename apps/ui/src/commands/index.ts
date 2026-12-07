@@ -32,6 +32,7 @@ import { pictureCommands } from './pictures'
 import { toolCommands } from './tools'
 import { ADD_WARNING, REMOVE_WARNING } from './warnings'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
+import { updateCommands } from './updates'
 import { viewCommands } from './view'
 
 export type { FlightContext } from './context'
@@ -94,6 +95,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
   const [actions, logs, quick, ftp, tools] = [actionCommands(), logCommands(), quickCommands(), ftpCommands(), moreTools()]
   const off = [
     ...[...appCommands(palette),
+      ...updateCommands(),
       ...settingsCommands(id => registry.get(id)),
       ...navCommands(),
       ...link.commands,

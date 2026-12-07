@@ -67,6 +67,7 @@ import { provideWarnings, warner } from './flight/warnings'
 import { provideTiles } from './map/tiles'
 import { providePreferences } from './preferences'
 import { provideShortcuts } from './shortcuts'
+import { provideUpdates } from './updates'
 import { followWindowMenu } from './windowMenu'
 
 const props = defineProps<{
@@ -118,9 +119,10 @@ const shortcuts = provideShortcuts(localStorage, mac)
 const propsOff = providePropsOff()
 const plan = providePlan()
 const areas = provideAreas()
+const updates = provideUpdates(window.flightDeckUpdates)
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
-  ...navigation, pressed, preflight, preferences, tiles, warnings, shortcuts, propsOff, toasts: useToasts(), say,
+  ...navigation, pressed, preflight, preferences, tiles, warnings, shortcuts, propsOff, updates, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [
@@ -150,6 +152,13 @@ followWindowMenu(window.flightDeckMenu, () => dock.open.value, say, (id, args) =
 
 // How the link is: in the window's title.
 useTitle(() => `${t('app.name')} - ${t(linkKey(vehicle.link.value), linkParams(vehicle.link.value))}`)
+
+// A newer version is said once.
+watch(updates.state, (now, was) => {
+  if (now.kind === 'available' && was.kind !== 'available') {
+    context.toasts.push({ id: 'update', severity: 'info', long: true, text: t('updates.found', { version: now.version }) })
+  }
+})
 
 const warn = warner(({ text }) => context.toasts.push({ id: `warning.${text}`, severity: 'error', text }))
 watch(vehicle.state, state => warn(warnings.value, state))
