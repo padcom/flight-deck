@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 39
+export const CONTRACT_VERSION = 40
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -692,11 +692,26 @@ export interface LogTableInfo {
 /** Something a log shows that can be looked at, and how it stands. */
 export interface LogFinding {
   /** What. */
-  id: 'vibration' | 'clipping' | 'compass' | 'satellites' | 'hdop' | 'ekf' | 'power' | 'errors'
+  id: 'vibration' | 'clipping' | 'compass' | 'satellites' | 'hdop' | 'ekf' | 'power' | 'errors' | 'ended' | 'notNumbers'
+    | 'motors' | 'accelerometers' | 'loops' | 'lean' | 'thrust'
   /** How it stands. */
   standing: 'good' | 'warning' | 'bad'
   /** The number it stands by. */
   value: number
+}
+
+/** A compass's calibration, worked out from a log. */
+export interface LogCompassFit {
+  /** Which compass, from 1. */
+  compass: number
+  /** How far its measurements are from the Earth's field as it was calibrated (gauss). */
+  before: number
+  /** And as it would be. */
+  after: number
+  /** The share of all directions the field was seen from. */
+  covered: number
+  /** The parameters, as they would be. */
+  params: { name: string, value: number }[]
 }
 
 /** The log that is open. */
@@ -725,6 +740,8 @@ export interface OpenLog {
   tracks: { name: string, places: OpenLog['track'] }[]
   /** What it shows that can be looked at. */
   findings: LogFinding[]
+  /** The compasses' calibrations, worked out from it. */
+  compasses: LogCompassFit[]
 }
 
 /** Where a picture was taken, by a log: metres above the sea, and how the camera was turned (degrees) when the log says that. */

@@ -5,7 +5,7 @@ import { testContext, testRegistry } from './testing'
 
 const LOG: OpenLog = {
   name: 'a.bin', seconds: 60, beginsAt: 1000, skipped: 0, modes: [], notes: [], texts: [], params: [], track: [],
-  tracks: [], findings: [],
+  tracks: [], findings: [], compasses: [],
   tables: [{ name: 'CAM', count: 3, fields: [] }],
 }
 const at = (lat: number): LogPlace => ({ lat, lon: 2, alt: 3, attitude: null })

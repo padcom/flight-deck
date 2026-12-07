@@ -19,6 +19,8 @@ export { type Shot, placesAt, shotsOf } from './shots'
 
 export { toCsv, toKml, toWaypoints } from './exports'
 
+export { type CompassFit, compassFits } from './compassFit'
+
 export { type Move, anonymous } from './anonymize'
 
 export { toMatlab } from './matlab'

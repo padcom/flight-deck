@@ -3,12 +3,12 @@ import type {
   ControlOutcome, FtpData, LogGraph, LogOpened, LogPlace, LogSpectrogram, LogSpectrum, OpenLog,
 } from '@flight-deck/contract'
 import {
-  ExpressionError, anonymous, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf,
+  ExpressionError, anonymous, compassFits, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf,
   parseExpression, placesAt, readDataFlash, readTlog, reduced, shotsOf, spectrogramOf, spectrumOf, textsOf,
   toCsv, toKml, toMatlab, toWaypoints, trackOf, tracksOf, typeOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
-import { FIELD_FUNCTIONS } from './earthField'
+import { FIELD_FUNCTIONS, earthField } from './earthField'
 import { DONE, refusal } from './outcomes'
 
 /** A part of the time (s). */
@@ -39,6 +39,18 @@ function lengthOf(log: Log): number {
 }
 
 /**
+ * The strength of the Earth's magnetic field where a log was flown.
+ *
+ * @param track where it was
+ * @returns gauss; NaN when it does not say
+ */
+function strengthAt(track: OpenLog['track']): number {
+  const at = track[Math.floor(track.length / 2)]
+
+  return at === undefined ? Number.NaN : Math.hypot(...earthField(at.lat, at.lon))
+}
+
+/**
  * A log as the UI hears of it.
  *
  * @param name the file's name
@@ -46,15 +58,17 @@ function lengthOf(log: Log): number {
  * @returns what is said of it
  */
 function described(name: string, log: Log): OpenLog {
+  const [params, track] = [paramsOf(log), trackOf(log)]
+
   return {
     name, seconds: lengthOf(log), beginsAt: log.beginsAt, skipped: log.skipped,
     tables: [...log.tables.values()].map(table => ({
       name: table.name, count: table.time.length,
       fields: table.columns.map(column => ({ name: column.name, unit: column.unit, text: column.texts !== undefined })),
     })),
-    modes: modesOf(log), notes: notesOf(log), texts: textsOf(log), track: trackOf(log), tracks: tracksOf(log),
-    findings: findings(log),
-    params: [...paramsOf(log)].map(([key, value]) => ({ name: key, value })),
+    modes: modesOf(log), notes: notesOf(log), texts: textsOf(log), track, tracks: tracksOf(log),
+    findings: findings(log), compasses: compassFits(log, params, strengthAt(track)),
+    params: [...params].map(([key, value]) => ({ name: key, value })),
   }
 }
 

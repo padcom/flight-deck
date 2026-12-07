@@ -1,11 +1,12 @@
 // What a log shows that deserves a look: vibration, the compass, the GPS, the power, the EKF and the errors the vehicle noted.
 // The limits are those ArduPilot's own documentation gives.
+import { WHOLE_LOOKS } from './looks'
 import { type Log, columnOf } from './table'
 
 /** Something found. */
 export interface Finding {
   /** What was looked at. */
-  id: 'vibration' | 'clipping' | 'compass' | 'satellites' | 'hdop' | 'ekf' | 'power' | 'errors'
+  id: 'vibration' | 'clipping' | 'compass' | 'satellites' | 'hdop' | 'ekf' | 'power' | 'errors' | keyof typeof WHOLE_LOOKS
   /** How it stands. */
   standing: 'good' | 'warning' | 'bad'
   /** The number it stands by. */
@@ -164,9 +165,18 @@ const LOOKS: readonly Look[] = [
 export function findings(log: Log): Finding[] {
   const order = ['bad', 'warning', 'good']
 
-  return LOOKS.flatMap(({ id, fields, all, look }) => {
+  const whole = Object.entries(WHOLE_LOOKS).flatMap(([id, look]): Finding[] => {
+    const found = look(log)
+
+    return found === null
+      ? []
+      : [{ id: id as Finding['id'], value: found.value, standing: small(found.value, found.warning, found.bad) }]
+  })
+  const ofFields = LOOKS.flatMap(({ id, fields, all, look }) => {
     const columns = valuesOf(log, fields).filter(values => values.length > 0)
 
     return columns.length < (all === true ? fields.length : 1) ? [] : [{ id, ...look(columns) }]
-  }).sort((a, b) => order.indexOf(a.standing) - order.indexOf(b.standing))
+  })
+
+  return [...ofFields, ...whole].sort((a, b) => order.indexOf(a.standing) - order.indexOf(b.standing))
 }

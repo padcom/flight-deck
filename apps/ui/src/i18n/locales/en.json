@@ -1117,7 +1117,9 @@
       "axisButton": "Axis",
       "axisArg": "Axis",
       "anonymize": "Save a log without where it was flown…",
-      "anonymizeButton": "Anonymize a log…"
+      "anonymizeButton": "Anonymize a log…",
+      "compasses": "Save the compasses' calibration, worked out from the log…",
+      "compassesButton": "Save the parameters…"
     },
     "logs": {
       "list": "List the logs on the vehicle",
@@ -2735,7 +2737,14 @@
       "hdop": "HDOP {value} at worst (1.5 or less is wanted)",
       "ekf": "EKF variance {value} at worst (0.8 is much)",
       "power": "the board voltage varied by {value} V (0.15 is much)",
-      "errors": "{value} errors noted by the vehicle"
+      "errors": "{value} errors noted by the vehicle",
+      "ended": "the log ends {value} m up, the vehicle armed (0 is good: otherwise it lost its power, or its log)",
+      "notNumbers": "{value} values are not numbers",
+      "motors": "the motors work unlike by {value} µs (75 is much, 150 too much: look at the balance, the motors and the propellers)",
+      "accelerometers": "two accelerometers disagreed by {value} m/s² (0.75 is much)",
+      "loops": "{value} % of the autopilot's loops took too long (5 is much)",
+      "lean": "it leaned {value}° beyond what it may (10 is much)",
+      "thrust": "{value} % of the flight needed nearly all the thrust (2 is much: too heavy, or too little power)"
     },
     "reason": {
       "none": "No log is open.",
@@ -2757,7 +2766,8 @@
       "short": "There are too few values.",
       "noReady": "The log has not what this graph shows.",
       "noneTicked": "Tick the logs to save.",
-      "noMission": "The log has no mission."
+      "noMission": "The log has no mission.",
+      "noFit": "No compass's calibration can be worked out from this log."
     },
     "spectrumHelp": "How strong each frequency is in the graphs, in the time that is shown: plot accelerations or rates (IMU.AccX, IMU.GyrX) to see where the vehicle shakes. For the whole range of frequencies, have the vehicle take batches of samples (INS_LOG_BAT_MASK) and choose one of the ready-made FFT graphs.",
     "spectrumOf": "{expression}: strongest at {peaks}",
@@ -2942,6 +2952,14 @@
       "decibels": "Decibels",
       "spectrum": "All of the time together",
       "spectrogram": "From time to time"
+    },
+    "compasses": {
+      "title": "Compass fit",
+      "none": "The compasses' calibration cannot be worked out from this log: it needs a place, the compasses' data and a flight with turns all around.",
+      "about": "Worked out from this flight, so that what the compasses measured comes closest to the Earth's field there. Nothing is written to the vehicle: save the parameters and load them on Full Parameter List.",
+      "number": "Compass {number}",
+      "error": "Away from the Earth's field by {before} mG now, {after} mG with these",
+      "covered": "The field was seen from {percent} % of all directions (the more, the surer)"
     }
   },
   "replay": {

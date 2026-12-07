@@ -113,7 +113,9 @@ it('draws a graph with fewer points, its peaks kept', () => {
 })
 
 it('finds what deserves a look', async () => {
-  expect(findings(await dataFlash())).toEqual([{ id: 'satellites', standing: 'bad', value: 5 }])
+  expect(findings(await dataFlash())).toEqual([
+    { id: 'satellites', standing: 'bad', value: 5 }, { id: 'notNumbers', standing: 'good', value: 0 },
+  ])
 })
 
 it('exports CSV, KML and MATLAB', async () => {

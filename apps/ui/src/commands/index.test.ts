@@ -75,6 +75,7 @@ const IDS = [
   'log.anonymize',
   'log.axis',
   'log.close',
+  'log.compasses',
   'log.csv',
   'log.kml',
   'log.matlab',

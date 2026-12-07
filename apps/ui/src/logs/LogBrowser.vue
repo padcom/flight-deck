@@ -71,6 +71,7 @@
                 {{ t(`logs.finding.${one.id}`, { value: numberText(Number(one.value.toFixed(2))) }) }}
               </li>
             </ul>
+            <LogCompasses :fits="log.compasses" />
           </template>
         </Tabs>
       </template>
@@ -92,6 +93,7 @@ import type { Stretch } from '../backend/logs'
 import { useTools } from '../backend/tools'
 import LogAxes from './LogAxes.vue'
 import LogChart from './LogChart.vue'
+import LogCompasses from './LogCompasses.vue'
 import LogMap from './LogMap.vue'
 import LogPictures from './LogPictures.vue'
 import LogRows from './LogRows.vue'

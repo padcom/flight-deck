@@ -77,6 +77,8 @@ function exporting(to: 'kml' | 'matlab' | 'waypoints', extension: string): Comma
   })
 }
 
+const fitted = given(ctx => Boolean(ctx.tools.logs.log.value?.compasses.length), 'logs.reason.noFit')
+
 /**
  * The commands that save something of a log.
  *
@@ -93,6 +95,13 @@ function savingCommands(): Command<FlightContext>[] {
       return file === null
         ? { ok: true }
         : saved(ctx, `anonymous-${file.name}`, await ctx.tools.logs.anonymize(file.name, file.data))
+    }),
+    toolCommand('log.compasses', [opened, fitted], ctx => {
+      const lines = ctx.tools.logs.log.value!.compasses.flatMap(one => one.params)
+        .map(({ name, value }) => `${name},${numberText(value)}\n`)
+      ctx.files.save(`${baseName(ctx)}-compasses.param`, lines.join(''))
+
+      return Promise.resolve({ ok: true })
     }),
     toolCommand('log.params', [opened], ctx => {
       const lines = ctx.tools.logs.log.value!.params.map(({ name, value }) => `${name},${numberText(value)}\n`)
