@@ -9,9 +9,6 @@ exists.
 
 ## Flight Data
 
-Values and tabs:
-- (L) Transponder tab
-
 Map:
 - (L) Another ground station's change of the fences, the rally points, or a mission with as many items isn't noticed
 
@@ -20,11 +17,7 @@ Map:
 - (M) **Installers and updates:** they are there, but no release was published yet, so no update was ever installed; not signed (R8c);
   macOS's updates are fetched by hand
 - **Bluetooth LE** is there (Nordic's UART service), but was never tried with a device
-- (L) A component other than the autopilot; simple and advanced layout; password; K-index
-
-## Flight Planner
-
-- (L) SRTM3 (the finer SRTM1 is used)
+- (L) A component other than the autopilot; simple and advanced layout; password
 
 ## Setup and Config
 
@@ -32,8 +25,7 @@ Map:
 - **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one
 - **Firmware:** DFU is there, but was never tried with a board
 - **SiK Radio:** the firmware is replaced, but that was never tried with a radio
-- **Antenna Tracker:** (L) finding by signal
-- (L) **Remote ID:** its state on the map. It is there, but was never tried with a transmitter
+- **Remote ID** is there, but was never tried with a transmitter
 
 ## Tools
 

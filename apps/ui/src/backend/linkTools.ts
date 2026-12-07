@@ -2,6 +2,7 @@
 import type {
   Aircraft, ControlOutcome, CotSetup, Shot, FollowState,
   HeardMessage, NmeaSetup, Output, OutputKind, OutputTarget, RegisterRead, Registers, SitlSetup, SitlState, ToolPort,
+  TransponderSetup, TransponderState,
 } from '@flight-deck/contract'
 import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import { type SettingReader, persisted } from '../settings'
@@ -63,6 +64,10 @@ export interface LinkToolStore {
   setSitl(on: boolean): Promise<ControlOutcome>
   /** Reads registers of a device on a bus of the vehicle's. */
   registers(read: RegisterRead): Promise<Registers>
+  /** How the transponder is (null: nothing is heard of it). */
+  transponder: ShallowRef<TransponderState | null>
+  /** Tells the transponder what to send. */
+  transpond(setup: TransponderSetup): Promise<ControlOutcome>
   /** Asks for a message so many times a second. */
   rate(id: number, hz: number): Promise<ControlOutcome>
   /** Sends on what the form says. */
@@ -126,10 +131,14 @@ export const readForm: SettingReader<OutputForm> = raw => {
  */
 function requestsOf(
   client: ToolClient, refs: Pick<LinkToolStore, 'form' | 'passphrase' | 'followForm' | 'sitlForm'>,
-): Pick<LinkToolStore, 'look' | 'setSitl' | 'registers' | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'> {
+): Pick<
+  LinkToolStore,
+  'look' | 'setSitl' | 'registers' | 'transpond' | 'rate' | 'send' | 'stopSending' | 'sign' | 'giveKey' | 'setFollow'
+> {
   return {
     look: on => client.request('inspect.look', { on }),
     setSitl: on => (on ? client.request('sitl.start', refs.sitlForm.value) : client.request('sitl.stop')),
+    transpond: setup => client.request('transponder.set', setup),
     registers: read => client.request('device.read', read),
     rate: (id, hz) => client.request('inspect.rate', { id, hz }),
     send: () => {
@@ -146,14 +155,20 @@ function requestsOf(
   }
 }
 
+/** What says that the window was loaded before. */
+const BEGUN = 'flight-deck:output-begun'
+
 /**
- * Sends on at once what is to be sent on as soon as the app starts.
+ * Sends on at once what is to be sent on as soon as the app starts (and not again when the window is loaded anew).
  *
  * @param store the tools
  * @returns the same
  */
 function begun(store: LinkToolStore): LinkToolStore {
-  if (store.form.value.atStart && outputTarget(store.form.value) !== null) {
+  const once = sessionStorage.getItem(BEGUN) === null
+  sessionStorage.setItem(BEGUN, 'yes')
+
+  if (once && store.form.value.atStart && outputTarget(store.form.value) !== null) {
     void store.send()
   }
 
@@ -173,7 +188,7 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     form: persisted(localStorage, 'flight-deck:output', FORM, readForm),
     passphrase: ref(''), keys: createKeys(), recorded: shallowRef<readonly Moment[] | null>(null),
     traffic: shallowRef<readonly Aircraft[]>([]), shots: shallowRef<readonly Shot[]>([]),
-    sitl: shallowRef<SitlState>({ running: false, lines: [] }),
+    transponder: shallowRef<TransponderState | null>(null), sitl: shallowRef<SitlState>({ running: false, lines: [] }),
     sitlForm: shallowRef({ program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }),
     follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),
     followForm: shallowRef({ path: '', baud: 9600, alt: 10, hz: 1 }),
@@ -182,6 +197,7 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     to.value = now
   }
   offs.push(
+    client.on('transponder.state', follow(refs.transponder)),
     client.on('inspect.messages', now => {
       refs.messages.value = now
       refs.recorded.value &&= [...refs.recorded.value, momentOf(now)]

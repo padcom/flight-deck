@@ -1,5 +1,6 @@
 // An antenna that follows the vehicle (Mission Planner's Antenna Tracker): where it is seen from home, and how the three kinds of
 // tracker are told.
+import { setTimeout as delay } from 'node:timers/promises'
 import type { ControlOutcome, TrackerAxis, TrackerSetup, TrackerState, VehicleState } from '@flight-deck/contract'
 import type { ByteStream } from '@flight-deck/mavlink'
 import { DONE, refusal } from './outcomes'
@@ -7,6 +8,9 @@ import type { ToolPorts } from './ports'
 
 /** The Earth's radius (m). */
 const EARTH = 6_371_000
+
+/** How long the radio is listened to at each angle (ms). */
+const SETTLE_MS = 2000
 
 /** A place. */
 interface Place { lat: number, lon: number }
@@ -132,6 +136,7 @@ export class Tracker {
   private run: { release: () => void, timer: NodeJS.Timeout, setup: TrackerSetup } | null = null
   private now: TrackerState = { on: false, pan: null, tilt: null }
   private opening = false
+  private search: object | null = null
 
   /**
    * The tracker.
@@ -139,13 +144,13 @@ export class Tracker {
    * @param ports opens its port
    * @param vehicle what is known of the vehicle
    * @param tell hears how it goes
-   * @param every how often it is turned (ms)
+   * @param times how often it is turned, and how long the radio is listened to at each angle (ms)
    */
   constructor(
     private readonly ports: Pick<ToolPorts, 'open'>,
     private readonly vehicle: () => VehicleState,
     private readonly tell: (state: TrackerState) => void,
-    private readonly every = 100,
+    private readonly times = { every: 100, settle: SETTLE_MS },
   ) {}
 
   /**
@@ -178,7 +183,7 @@ export class Tracker {
     if (!opened.ok) {
       return opened
     }
-    const timer = setInterval(() => void this.turn(opened.stream), this.every)
+    const timer = setInterval(() => void this.turn(opened.stream), this.times.every)
     this.run = { release: opened.release, timer, setup }
     this.set({ on: true })
     await this.write(opened.stream, trackerStart(setup))
@@ -240,6 +245,93 @@ export class Tracker {
   }
 
   /**
+   * How well the radio hears the vehicle.
+   *
+   * @returns how much louder than the noise, or null when no radio says
+   */
+  private signal(): number | null {
+    const { radioRssi: heard, radioNoise: noise } = this.vehicle().values
+
+    return typeof heard === 'number' && typeof noise === 'number' ? heard - noise : null
+  }
+
+  /**
+   * Turns to and fro until the radio hears the vehicle best (Mission Planner's Find): far and coarsely, then nearer and finer.
+   *
+   * @returns whether it began
+   */
+  find(): ControlOutcome {
+    if (this.run === null || this.signal() === null) {
+      return refusal(this.run === null ? 'tracker.reason.off' : 'tracker.reason.signal')
+    }
+    const search = {}
+    this.search = search
+    this.set({ finding: true })
+    void this.sweeps(search, this.run.setup.pan)
+
+    return DONE
+  }
+
+  /**
+   * Looks for where the radio hears best.
+   *
+   * @param search which search this is: another one, or a stop, ends it
+   * @param pan the pan
+   */
+  private async sweeps(search: object, pan: TrackerAxis): Promise<void> {
+    let best = pan.trim
+    for (const [span, step] of [[pan.range / 4, 30], [30, 5], [5, 1]] as const) {
+      // eslint-disable-next-line no-await-in-loop -- each begins where the last one ended
+      best = await this.sweep(search, best, { span, step })
+    }
+
+    if (this.search === search) {
+      this.search = null
+      this.point(best)
+      this.set({ finding: false, found: best })
+    } else if (this.run !== null) {
+      this.set({ finding: false })
+    }
+  }
+
+  /**
+   * Points the pan's centre.
+   *
+   * @param trim where to (°)
+   */
+  private point(trim: number): void {
+    const { run } = this
+
+    if (run !== null) {
+      run.setup = { ...run.setup, pan: { ...run.setup.pan, trim } }
+    }
+  }
+
+  /**
+   * Looks for where the radio hears best near an angle.
+   *
+   * @param search which search this is
+   * @param middle the angle (°)
+   * @param how how far to each side, and by how much at a time
+   * @param how.span how far
+   * @param how.step by how much
+   * @returns where it hears best
+   */
+  private async sweep(search: object, middle: number, { span, step }: { span: number, step: number }): Promise<number> {
+    const heard: { angle: number, signal: number }[] = []
+    for (let angle = middle - span; angle <= middle + span && this.search === search; angle += step) {
+      this.point(angle)
+      // eslint-disable-next-line no-await-in-loop -- one after the other
+      await delay(this.times.settle)
+      heard.push({ angle, signal: this.signal() ?? Number.NEGATIVE_INFINITY })
+    }
+
+    return heard.reduce((best, one) => (one.signal > best.signal ? one : best), {
+      angle: middle, signal: Number.NEGATIVE_INFINITY,
+    }).angle
+  }
+
+  /**
    * Turns the centres, while it follows.
    *
    * @param to where each points (°)
@@ -252,6 +344,7 @@ export class Tracker {
       return refusal('tracker.reason.off')
     }
     const { setup } = this.run
+    this.search = null
     this.run.setup = { ...setup, pan: { ...setup.pan, trim: pan }, tilt: { ...setup.tilt, trim: tilt } }
 
     return DONE
@@ -263,6 +356,7 @@ export class Tracker {
    * @returns done
    */
   stop(): ControlOutcome {
+    this.search = null
     clearInterval(this.run?.timer)
     this.run?.release()
     this.run = null

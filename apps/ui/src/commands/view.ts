@@ -130,7 +130,7 @@ async function popOut(ctx: FlightContext, panel: string): Promise<void> {
 function openCommands(): Command<FlightContext>[] {
   return [
     {
-      id: 'view.show', keys: TABS.map((panel, i) => ({ chord: `Ctrl+${i + 1}`, args: { panel } })),
+      id: 'view.show', keys: TABS.slice(0, 9).map((panel, i) => ({ chord: `Ctrl+${i + 1}`, args: { panel } })),
       labelKey: 'cmd.view.show', groupKey: GROUP, weight: 30, args: PANEL_ARGS,
       entries: panelEntries('view.show'), isEnabled: () => ENABLED, run: (ctx, args) => showPanel(ctx, String(args.panel)),
     },

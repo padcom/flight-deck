@@ -91,7 +91,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 /** Setup's tools. */
 type Tool
   = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'around' | 'passthrough' | 'base' | 'ble'
-    | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
+    | 'remoteId' | 'transponder' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd' | 'device'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
@@ -109,6 +109,8 @@ const DONE_REQUESTS = [
   'tracker.start',
   'tracker.stop',
   'tracker.trim',
+  'tracker.find',
+  'transponder.set',
   'osd.slot',
   'device.read',
   'sik.update',
@@ -176,6 +178,7 @@ const NO_LOGS = {
   'log.rows': () => [],
   'log.places': () => [],
   'log.describe': () => ({}),
+  'map.kIndex': () => null,
   'log.anonymize': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
   'log.convert': () => ({ ok: true, data: new Uint8Array(0) }),
   'log.folder': () => 'Copter/1',

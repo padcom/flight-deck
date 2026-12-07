@@ -10,6 +10,7 @@
       <template #servo><ServoTab /></template>
       <template #payload><PayloadTab /></template>
       <template #tuning="{ visible }"><TuningTab v-if="visible" /></template>
+      <template #transponder="{ visible }"><TransponderTab v-if="visible" /></template>
       <template #messages><MessagesTab /></template>
       <template #map>
         <section class="map-pane" :aria-label="t('flight.map')">
@@ -82,6 +83,7 @@ import PayloadTab from './PayloadTab.vue'
 import PreFlightTab from './PreFlightTab.vue'
 import QuickTab from './QuickTab.vue'
 import ServoTab from './ServoTab.vue'
+import TransponderTab from './TransponderTab.vue'
 import StatusTab from './StatusTab.vue'
 import TrafficMarks from './TrafficMarks.vue'
 import TuningTab from './TuningTab.vue'

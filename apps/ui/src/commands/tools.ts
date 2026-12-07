@@ -188,21 +188,22 @@ function portCommands(): Command<FlightContext>[] {
 }
 
 /**
- * The commands of the antenna tracker and the WiFi bridge.
+ * The commands of the antenna tracker.
  *
  * @returns the commands
  */
-function vehicleToolCommands(): Command<FlightContext>[] {
+function trackerCommands(): Command<FlightContext>[] {
   const following = (ctx: FlightContext): boolean => ctx.tools.tracker.state.value.on
-  const free = given(ctx => !ctx.tools.esp.busy.value, 'esp.reason.busy')
-  const disarmed = given(ctx => !isArmed(ctx), 'esp.reason.armed')
-  const read = given(ctx => ctx.tools.esp.settings.value !== null, 'esp.reason.notRead')
 
   return [
     toolCommand('tracker.start', [
       given(ctx => !following(ctx), 'tracker.reason.running'),
       given(ctx => ctx.tools.tracker.setup.value.path !== '', 'ports.reason.none'),
     ], ctx => ctx.tools.tracker.start()),
+    toolCommand('tracker.find', [
+      given(following, 'tracker.reason.off'),
+      given(ctx => ctx.tools.tracker.state.value.finding !== true, 'tracker.reason.finding'),
+    ], ctx => ctx.tools.tracker.find()),
     toolCommand('tracker.stop', [given(following, 'tracker.reason.off')], ctx => ctx.tools.tracker.stop()),
     {
       ...toolCommand('tracker.trim', [given(following, 'tracker.reason.off')], (ctx, args) => (
@@ -214,6 +215,21 @@ function vehicleToolCommands(): Command<FlightContext>[] {
         degrees: { type: 'number', labelKey: 'cmd.tracker.degreesArg' },
       },
     },
+  ]
+}
+
+/**
+ * The commands of the antenna tracker and the WiFi bridge.
+ *
+ * @returns the commands
+ */
+function vehicleToolCommands(): Command<FlightContext>[] {
+  const free = given(ctx => !ctx.tools.esp.busy.value, 'esp.reason.busy')
+  const disarmed = given(ctx => !isArmed(ctx), 'esp.reason.armed')
+  const read = given(ctx => ctx.tools.esp.settings.value !== null, 'esp.reason.notRead')
+
+  return [
+    ...trackerCommands(),
     asked(toolCommand('esp.reset', [linked, free, read, disarmed], async ctx => {
       const outcome = await ctx.tools.esp.reset()
 

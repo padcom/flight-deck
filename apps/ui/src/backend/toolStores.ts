@@ -284,6 +284,8 @@ export interface TrackerStore {
   start(): Promise<ControlOutcome>
   /** Stops it. */
   stop(): Promise<ControlOutcome>
+  /** Looks for where the radio hears best. */
+  find(): Promise<ControlOutcome>
   /** Turns an axis's centre by so many degrees. */
   trim(axis: 'pan' | 'tilt', degrees: number): Promise<ControlOutcome>
 }
@@ -304,11 +306,15 @@ export function createTrackerStore(client: ToolClient, offs: (() => void)[]): Tr
   })
   const state = shallowRef<TrackerState>({ on: false, pan: null, tilt: null })
   offs.push(client.on('tracker.state', now => {
+    if (now.found !== undefined && state.value.finding === true) {
+      setup.value = { ...setup.value, pan: { ...setup.value.pan, trim: now.found } }
+    }
     state.value = now
   }))
 
   return {
     setup, state, start: () => client.request('tracker.start', setup.value), stop: () => client.request('tracker.stop'),
+    find: () => client.request('tracker.find'),
     trim: (axis, degrees) => {
       setup.value = { ...setup.value, [axis]: { ...setup.value[axis], trim: setup.value[axis].trim + degrees } }
 

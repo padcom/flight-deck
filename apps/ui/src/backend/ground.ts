@@ -27,6 +27,8 @@ export interface GroundStore {
   find(name: string): Promise<FoundPlace[]>
   /** Asks a WMS or WMTS server for its maps. */
   ask(url: string): Promise<readonly ServiceLayer[]>
+  /** How disturbed the earth's magnetic field is, or null. */
+  kIndex(): Promise<number | null>
   /** The airports of a part of the earth. */
   airports(box: EarthBox): Promise<Airport[]>
   /** A file of the web, or null when it can't be had. */
@@ -63,6 +65,7 @@ function mapPart(client: ToolClient): Pick<GroundStore, Exclude<keyof GroundStor
     show: places => {
       shown.value = places.map(({ lat, lon }) => ({ lat, lon }))
     },
+    kIndex: () => client.request('map.kIndex'),
     airports: box => client.request('map.airports', box),
     file: url => client.request('map.file', { url }),
     cardFiles: (squares, fine) => client.request('terrain.card', { squares, fine }),

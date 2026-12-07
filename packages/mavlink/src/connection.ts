@@ -10,6 +10,7 @@ import { REGISTRY as MINIMAL } from './dialects/minimal'
 import { REGISTRY as STANDARD } from './dialects/standard'
 import { REGISTRY as COMMON } from './dialects/common'
 import { REGISTRY as ARDUPILOTMEGA } from './dialects/ardupilotmega'
+import { REGISTRY as UAVIONIX } from './dialects/uAvionix'
 
 /** How long `shutdown` waits for the close hooks, all together (ms). */
 export const SHUTDOWN_MS = 1000
@@ -18,12 +19,12 @@ export const SHUTDOWN_MS = 1000
 export const SHUTDOWN_GRACE_MS = 150
 
 /**
- * Every generated dialect: minimal, standard, common and ardupilotmega.
+ * Every generated dialect: minimal, standard, common, ardupilotmega and uAvionix.
  *
  * @returns the registry
  */
 export function defaultRegistry(): Registry {
-  return new Registry([MINIMAL, STANDARD, COMMON, ARDUPILOTMEGA])
+  return new Registry([MINIMAL, STANDARD, COMMON, ARDUPILOTMEGA, UAVIONIX])
 }
 
 /**

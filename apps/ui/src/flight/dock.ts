@@ -7,7 +7,9 @@ import { type ComputedRef, type Ref, type ShallowRef, computed, shallowRef } fro
 import { type SettingReader, type SettingsStorage, persisted } from '../settings'
 
 /** The panels with what Mission Planner has in its tabs, in its order. */
-export const TABS = ['quick', 'actions', 'messages', 'preflight', 'gauges', 'status', 'servo', 'payload', 'tuning'] as const
+export const TABS = [
+  'quick', 'actions', 'messages', 'preflight', 'gauges', 'status', 'servo', 'payload', 'tuning', 'transponder',
+] as const
 
 /** The panels of Flight Data. */
 export const FLIGHT_PANELS = ['map', 'hud', ...TABS] as const

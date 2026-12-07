@@ -1,5 +1,6 @@
 // The commands of the link's tools: the rates of its messages, what is sent on, signing, and following a GPS.
 import type { ArgsSchema, Command } from '@flight-deck/commands'
+import { TRANSPONDER_MODES, type TransponderSetup } from '@flight-deck/contract'
 import { outputTarget } from '../backend/linkTools'
 import { remoteIdSetup } from '../backend/remoteId'
 import { recordingCsv } from '../tools/recording'
@@ -153,6 +154,28 @@ function supportPair(): Command<FlightContext> {
 }
 
 /**
+ * Tells the transponder what to send.
+ *
+ * @returns the command
+ */
+function transponderCommand(): Command<FlightContext> {
+  return {
+    ...toolCommand('transponder.set', [linked], (ctx, args) => ctx.tools.link.transpond({
+      mode: args.mode as TransponderSetup['mode'], squawk: String(args.squawk), flight: String(args.flight ?? ''),
+    })),
+    listed: false,
+    args: {
+      mode: {
+        type: 'enum', labelKey: 'cmd.transponder.modeArg',
+        options: TRANSPONDER_MODES.map(value => ({ value, labelKey: `transponder.mode.${value}` })),
+      },
+      squawk: { type: 'string', labelKey: 'cmd.transponder.squawkArg' },
+      flight: { type: 'string', labelKey: 'cmd.transponder.flightArg', optional: true },
+    },
+  }
+}
+
+/**
  * The commands of the link's tools.
  *
  * @returns the commands, and those to be registered as pairs
@@ -164,6 +187,7 @@ export function linkToolCommands(): { commands: Command<FlightContext>[], pairs:
       ...remoteIdCommands(),
       ...sensorCommands(),
       ...aroundCommands(),
+      transponderCommand(),
       toolCommand('output.start', [whole], ctx => ctx.tools.link.send()),
       {
         ...toolCommand('output.stop', [], (ctx, args) => ctx.tools.link.stopSending(Number(args.id))), listed: false,

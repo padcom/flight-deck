@@ -31,6 +31,7 @@
     <div class="actions">
       <CommandButton command="tracker.start" look="primary" icon-position="none" />
       <CommandButton command="tracker.stop" icon-position="none" />
+      <CommandButton v-if="state.on" command="tracker.find" icon-position="none" />
       <CommandButton v-if="setup.place" command="tracker.home" icon-position="none" />
     </div>
     <div v-for="axis in state.on ? AXES : []" :key="axis" class="actions" :data-trim="axis">
@@ -75,6 +76,9 @@ const kinds = (['maestro', 'ardutracker', 'degrees'] as const).map(value => ({ v
  */
 function following(now: TrackerState): string {
   const { pan, tilt } = now
+  if (now.finding === true) {
+    return t('tracker.finding')
+  }
 
   return pan === null || tilt === null ? t('tracker.waiting') : t('tracker.on', { pan: pan.toFixed(0), tilt: tilt.toFixed(0) })
 }

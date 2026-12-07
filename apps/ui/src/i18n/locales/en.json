@@ -131,7 +131,8 @@
       "status": "Status",
       "servo": "Servo",
       "payload": "Payload",
-      "tuning": "Tuning"
+      "tuning": "Tuning",
+      "transponder": "Transponder"
     },
     "fieldGroup": {
       "position": "Altitude and position",
@@ -451,7 +452,12 @@
     "destination": "Where the vehicle was sent",
     "readout": {
       "position": "{lat} {lon}  {alt} {unit} above the sea",
-      "wind": "Wind {speed} {unit} from {from}°"
+      "wind": "Wind {speed} {unit} from {from}°",
+      "remoteIdGood": "Remote ID: good",
+      "remoteIdBad": "Remote ID: {why}",
+      "remoteIdSilent": "Remote ID: the transmitter says nothing",
+      "remoteIdEmergency": "Remote ID: EMERGENCY",
+      "kIndex": "K-index {value}"
     },
     "marks": "What is marked on the map",
     "trafficMarks": "Aircraft nearby",
@@ -906,7 +912,9 @@
       "axisArg": "Axis",
       "degreesArg": "Degrees",
       "here": "The antenna tracker is here",
-      "home": "The antenna tracker is at home"
+      "home": "The antenna tracker is at home",
+      "find": "Find where the radio hears the vehicle best",
+      "findButton": "Find by signal"
     },
     "esp": {
       "load": "Read the WiFi bridge's settings",
@@ -1452,6 +1460,13 @@
       "addressArg": "Address on I²C",
       "registerArg": "First register",
       "countArg": "How many"
+    },
+    "transponder": {
+      "set": "Tell the transponder what to send",
+      "setButton": "Send",
+      "modeArg": "What it sends",
+      "squawkArg": "Squawk",
+      "flightArg": "Flight"
     }
   },
   "params": {
@@ -2624,10 +2639,13 @@
     "reason": {
       "running": "It follows the vehicle already.",
       "off": "It is not following.",
-      "setup": "Check the numbers: the pulses must stay between 500 and 2500 µs, the range between 1 and 360°, and the speed and acceleration between 0 and 255."
+      "setup": "Check the numbers: the pulses must stay between 500 and 2500 µs, the range between 1 and 360°, and the speed and acceleration between 0 and 255.",
+      "signal": "No radio says how well it hears the vehicle.",
+      "finding": "It is being looked for already."
     },
     "trimNow": "{axis}: the centre points at {trim}°",
-    "place": "It stands at {lat}, {lon}."
+    "place": "It stands at {lat}, {lon}.",
+    "finding": "Turning to and fro, to find where the radio hears the vehicle best (about a minute)."
   },
   "esp": {
     "help": "The settings of an ESP8266 WiFi bridge (mavesp8266) on the vehicle.",
@@ -2971,7 +2989,8 @@
     "rawLog": "Keep what comes as it comes, too (.rlog)",
     "kmlServer": "Tell Google Earth where the vehicle is (http://127.0.0.1:56781/network.kml)",
     "fastMission": "Write missions as a file (faster, MAVLink FTP)",
-    "vario": "Beep as the vehicle climbs and sinks (variometer)"
+    "vario": "Beep as the vehicle climbs and sinks (variometer)",
+    "kIndex": "Say how disturbed the earth’s magnetic field is (K-index, from NOAA)"
   },
   "action": {
     "reason": {
@@ -3643,5 +3662,36 @@
       "refused": "The device could not be read (code {code})."
     },
     "read": "Registers from {register}: {data}"
+  },
+  "transponder": {
+    "none": "The vehicle says nothing of a transponder.",
+    "squawk": "Squawk",
+    "flight": "Flight",
+    "modes": "Sends",
+    "ident": "Ident",
+    "ground": "On the ground",
+    "integrity": "NIC",
+    "accuracy": "NACp",
+    "mode": {
+      "standby": "Standby",
+      "on": "On",
+      "altitude": "With altitude",
+      "ident": "Ident"
+    },
+    "yes": {
+      "true": "Yes",
+      "false": "No"
+    },
+    "fault": {
+      "silent": "The transponder does not say how it is.",
+      "place": "Its GPS knows no place.",
+      "gps": "It has no GPS.",
+      "sending": "It cannot send.",
+      "maintenance": "It needs maintenance."
+    },
+    "reason": {
+      "text": "A squawk is four digits from 0 to 7, and a flight at most eight letters and digits.",
+      "link": "There is no vehicle."
+    }
   }
 }

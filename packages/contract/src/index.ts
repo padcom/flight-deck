@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 53
+export const CONTRACT_VERSION = 54
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -309,6 +309,10 @@ export interface TrackerState {
   pan: number | null
   /** The elevation. */
   tilt: number | null
+  /** Whether it looks for where the radio hears best. */
+  finding?: boolean
+  /** Where the pan's centre was found to be (°), once it was. */
+  found?: number
   /** Why it stopped, as a message key. */
   reasonKey?: string
   /** The reason's parameters. */
@@ -1031,6 +1035,39 @@ export interface Output {
   error: string | null
 }
 
+/** What a transponder sends: nothing, who it is, or its altitude too; and who it is for a while, to be found on the radar. */
+export const TRANSPONDER_MODES = ['standby', 'on', 'altitude', 'ident'] as const
+
+/** What a transponder is told. */
+export interface TransponderSetup {
+  /** What it sends. */
+  mode: typeof TRANSPONDER_MODES[number]
+  /** Its code (four digits, 0 to 7). */
+  squawk: string
+  /** The flight's name. */
+  flight: string
+}
+
+/** How a transponder is. */
+export interface TransponderState {
+  /** Its code. */
+  squawk: string
+  /** The flight's name. */
+  flight: string
+  /** What it sends, of A, C, S and ES. */
+  modes: readonly string[]
+  /** Whether it says who it is, to be found on the radar. */
+  ident: boolean
+  /** Whether it takes the vehicle to be on the ground. */
+  ground: boolean
+  /** How sure it is of its place (NIC and NACp). */
+  integrity: number
+  /** How exact that is. */
+  accuracy: number
+  /** What is wrong: message keys. */
+  faults: readonly string[]
+}
+
 /** What a vehicle's Remote ID transmitter is told, as MAVLink's OPEN_DRONE_ID messages number it. */
 export interface RemoteIdSetup {
   /** What kind of id the vehicle has (MAV_ODID_ID_TYPE). */
@@ -1433,6 +1470,8 @@ export interface Requests {
   'tracker.start': { params: TrackerSetup, result: ControlOutcome }
   /** Stops it. */
   'tracker.stop': { params: undefined, result: ControlOutcome }
+  /** Turns the tracker to and fro until the radio hears the vehicle best. */
+  'tracker.find': { params: undefined, result: ControlOutcome }
   /** Turns the antenna tracker's centres, also while it follows: where each axis's centre points (°). */
   'tracker.trim': { params: { pan: number, tilt: number }, result: ControlOutcome }
   /** Reads the settings of the vehicle's ESP8266 WiFi bridge. */
@@ -1529,6 +1568,8 @@ export interface Requests {
   'base.start': { params: MovingBaseSetup, result: ControlOutcome }
   /** Follows it no more. */
   'base.stop': { params: undefined, result: ControlOutcome }
+  /** Tells the transponder what to send. */
+  'transponder.set': { params: TransponderSetup, result: ControlOutcome }
   /** Tells the vehicle's Remote ID transmitter what it is to send: who flies, and where they are. */
   'remoteId.start': { params: RemoteIdSetup, result: ControlOutcome }
   /** Tells it no more. */
@@ -1545,6 +1586,8 @@ export interface Requests {
   'map.airports': { params: EarthBox, result: Airport[] }
   /** Throws away the tiles that are kept. */
   'map.empty': { params: undefined, result: ControlOutcome }
+  /** How disturbed the earth's magnetic field is (the K-index, 0 to 9), or null when that can't be had. */
+  'map.kIndex': { params: undefined, result: number | null }
   /** Looks up where a place is by its name. */
   'map.find': { params: { name: string }, result: FoundPlace[] }
   /** A picture of the ground in a GeoTIFF, or null when it can't be read. */
@@ -1685,6 +1728,8 @@ export interface Events {
   'firmware.state': FirmwareState
   /** The RTK corrections went on. */
   'rtk.state': RtkState
+  /** How the transponder is (null: nothing is heard of it). */
+  'transponder.state': TransponderState | null
   /** The antenna tracker was started, stopped or turned. */
   'tracker.state': TrackerState
   /** The update of a SiK radio went on. */

@@ -55,6 +55,8 @@ import { TerrainAnswers } from './terrainAnswers'
 import { Tiles } from './tiles'
 import { Follow } from './follow'
 import { RemoteId } from './remoteId'
+import { Transponder } from './transponder'
+import { kIndex } from './kIndex'
 import { Inspector } from './inspector'
 import { giveSigning, useSigning } from './linkSigning'
 import { Outputs } from './outputs'
@@ -207,7 +209,8 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 /** The tools. */
 type Tool
   = 'traffic' | 'sitl' | 'inspect' | 'output' | 'signing'
-    | 'follow' | 'around' | 'passthrough' | 'base' | 'ble' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
+    | 'follow' | 'around' | 'passthrough' | 'base' | 'ble' | 'remoteId' | 'transponder'
+    | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd' | 'device'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
@@ -263,6 +266,7 @@ function vehicleToolHandlers(
   return {
     'tracker.start': setup => tracker.start(setup),
     'tracker.stop': () => tracker.stop(),
+    'tracker.find': () => tracker.find(),
     'tracker.trim': to => tracker.trim(to),
     'device.read': read => readRegisters(link, read),
     'osd.slots': ({ screen }) => slots.read(screen),
@@ -499,11 +503,37 @@ function watchTraffic(
   }
 }
 
+/** The tools that say who the vehicle is. */
+type Identity = 'remoteId' | 'transponder'
+
 /** The handlers of the link's tools. */
 type LinkToolHandlers = Pick<
   VehicleHandlers,
-  `${'traffic' | 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'remoteId'}.${string}` & keyof VehicleHandlers
+  `${'traffic' | 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | Identity}.${string}` & keyof VehicleHandlers
 >
+
+/**
+ * The handlers of what says who the vehicle is: Remote ID and the transponder.
+ *
+ * @param link the link
+ * @param ports opens the tools' ports
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function identityHandlers(
+  link: VehicleLink, ports: ToolPorts, events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `${Identity}.${string}` & keyof VehicleHandlers> {
+  const transponder = new Transponder(link, state => events.server?.emit('transponder.state', state))
+  const remoteId = new RemoteId({ link, ports, tell: state => events.server?.emit('remoteId.state', state) })
+
+  return {
+    'transponder.set': setup => transponder.set(setup),
+    'remoteId.start': setup => remoteId.start(setup),
+    'remoteId.stop': () => remoteId.stop(),
+    'remoteId.emergency': ({ on }) => remoteId.declare(on),
+  }
+}
 
 /**
  * The handlers of the link's tools: its messages, what is sent on, signing, and following a GPS.
@@ -528,7 +558,6 @@ function linkToolHandlers(
     ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('follow.state', state),
     go: (lat, lon, alt) => link.control(control => control.reposition(lat, lon, alt)),
   })
-  const remoteId = new RemoteId({ link, ports, tell: state => events.server?.emit('remoteId.state', state) })
 
   return {
     'sitl.start': setup => sitl.start(setup),
@@ -542,9 +571,7 @@ function linkToolHandlers(
     'signing.give': ({ passphrase }) => giveSigning(link, passphrase),
     'follow.start': setup => follow.start(setup),
     'follow.stop': () => follow.stop(),
-    'remoteId.start': setup => remoteId.start(setup),
-    'remoteId.stop': () => remoteId.stop(),
-    'remoteId.emergency': ({ on }) => remoteId.declare(on),
+    ...identityHandlers(link, ports, events),
   }
 }
 
@@ -787,6 +814,7 @@ function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string):
   const handlers: MapHandlers = {
     'params.frames': () => frames.list(),
     'params.frame': ({ name }) => frames.read(name),
+    'map.kIndex': () => kIndex(options),
     'map.find': ({ name }) => services.find(name),
     'map.picture': ({ data }) => groundPicture(data),
     'map.layers': ({ url }) => services.layers(url),

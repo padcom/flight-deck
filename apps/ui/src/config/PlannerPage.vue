@@ -48,7 +48,7 @@ defineProps<{
 
 /** A setting that is yes or no. */
 type Check
-  = 'vario' | 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
+  = 'vario' | 'kIndex' | 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
     | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
     | 'rawLog' | 'kmlServer' | 'dtr' | 'rts' | 'checkFirmware'
 
@@ -107,7 +107,7 @@ const GROUPS: readonly Group[] = [
     settings: [{ name: 'waitSeconds', values: [5, 10, 30, 60, 120] }], texts: ['logFolder'],
   },
   {
-    id: 'map', checks: ['mapOffline', 'mapGrid', 'airports', 'fastMission'], settings: [
+    id: 'map', checks: ['mapOffline', 'mapGrid', 'airports', 'kIndex', 'fastMission'], settings: [
       { name: 'mapSource', values: PROVIDER_IDS },
       { name: 'trackLength', values: [0, 100, 200, 500, 1000, 2000] },
       { name: 'rangeCircle', values: [0, 250, 500, 1000, 2000, 5000, 10_000, 20_000] },

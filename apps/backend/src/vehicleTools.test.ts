@@ -1,14 +1,15 @@
 // The antenna tracker and the WiFi bridge, against simulated vehicles.
-import type { TrackerSetup } from '@flight-deck/contract'
+import type { TrackerSetup, TrackerState } from '@flight-deck/contract'
 import {
   CommandAck, CommandLong, MavCmd, MavLinkConnection, type MavLinkData, MavLinkProtocolV2, MavParamType, MemoryStream,
   ParamRequestList, ParamSet, ParamValue,
 } from '@flight-deck/mavlink'
 import { ParamEncoding, TypedParamValue, decodeParam, encodeParam } from '@flight-deck/vehicle'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { Esp, packed, unpacked } from './esp'
 import { unknownState } from './firmware.testdata'
 import { ToolPorts } from './ports'
+import { chunksOf } from './tap'
 import { Tracker, directionOf, trackerBytes, trackerStart } from './tracker'
 
 /**
@@ -74,12 +75,38 @@ it('follows the vehicle, and refuses numbers that could break a servo', async ()
   })
   const at = { lat: 0, lon: 0, alt: 0, at: 0 }
   const position = { lat: 0, lon: 0.001, altRel: 0, altMsl: 0, vn: 0, ve: 0, vd: 0, heading: 0, at: 0 }
-  const tracker = new Tracker(ports, () => ({ ...unknownState(), home: at, position }), () => undefined, 5)
+  const tracker = new Tracker(ports, () => ({ ...unknownState(), home: at, position }), () => undefined, { every: 5, settle: 5 })
   expect(await tracker.start({ ...SETUP, pan: { ...AXIS, pulses: 4000 } })).toMatchObject({ reasonKey: 'tracker.reason.setup' })
   expect(await tracker.start(SETUP)).toEqual({ ok: true })
   expect(await tracker.start(SETUP)).toMatchObject({ ok: false })
   expect(new TextDecoder().decode((await ends[0]!.read())!)).toContain('!!!PAN:1750,TLT:1500')
   expect(tracker.stop()).toEqual({ ok: true })
+})
+
+it('finds where the radio hears the vehicle best', async () => {
+  const [near, far] = MemoryStream.pair()
+  const ports = { open: () => Promise.resolve({ ok: true as const, stream: near, release: () => near.close() }) }
+  const at = { lat: 0, lon: 0, alt: 0, at: 0 }
+  const position = { lat: 1, lon: 0, altRel: 0, altMsl: 0, vn: 0, ve: 0, vd: 0, heading: 0, at: 0 }
+  let pulse = 0
+  const said: TrackerState[] = []
+  // (loudest where the pan's pulse is 1600: 36° from the middle)
+  const vehicle = () => ({
+    ...unknownState(), home: at, position, values: { radioRssi: 200 - Math.abs(pulse - 1600), radioNoise: 50 },
+  })
+  const tracker = new Tracker(ports, vehicle as never, state => said.push(state), { every: 1, settle: 15 })
+  expect(tracker.find()).toMatchObject({ reasonKey: 'tracker.reason.off' })
+  await tracker.start(SETUP)
+
+  void (async () => {
+    for await (const bytes of chunksOf(far)) {
+      pulse = Number(new TextDecoder().decode(bytes).slice(7, 11))
+    }
+  })()
+  expect(tracker.find()).toEqual({ ok: true })
+  await vi.waitFor(() => expect(said.at(-1)).toMatchObject({ finding: false }), 10_000)
+  expect(Math.abs(said.at(-1)!.found! + 36)).toBeLessThanOrEqual(2)
+  tracker.stop()
 })
 
 it('packs the bridge\'s texts', () => {
