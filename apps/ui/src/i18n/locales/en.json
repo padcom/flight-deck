@@ -1093,7 +1093,8 @@
       "safety": "Set the battery failsafe and the fence too",
       "proposed": "Values that would change",
       "after": "Nothing is written yet: check the values, then press Write."
-    }
+    },
+    "advancedHelp": "Mission Planner's advanced tools: the MAVLink inspector, sensors, sending the link on, follow me, signing and warnings are on the Tools screen; the FFT is in the log browser, on the Logs screen."
   },
   "cal": {
     "reason": {

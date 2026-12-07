@@ -12,10 +12,10 @@
       @keep="id => params.settle(id, 'keep')"
       @take="id => params.settle(id, 'take')"
     />
-    <div v-if="page.actions.length > 0" class="actions" data-testid="page-actions">
+    <div v-if="missing.length > 0" class="actions" data-testid="page-actions">
       <span>{{ t('setup.actionsLabel') }}</span>
       <ul class="action-list">
-        <li v-for="action in page.actions" :key="action.id" :data-action="action.id">{{ t(action.label.key) }}</li>
+        <li v-for="action in missing" :key="action.id" :data-action="action.id">{{ t(action.label.key) }}</li>
       </ul>
     </div>
   </section>
@@ -82,6 +82,9 @@ function metadataText(state: MetadataState): string {
 
   return state.kind === 'missing' ? missingText(state.reasonKey, state.problem) : t(`setup.metadata.${state.kind}`)
 }
+
+/** Mission Planner's buttons that are not here (writing and reading the parameters is, by other buttons). */
+const missing = computed(() => props.page.actions.filter(({ id }) => !/^but_(?:write|refresh|rerequest)/iu.test(id)))
 
 const metadataWords = computed(() => metadataText(params.metadata.value))
 

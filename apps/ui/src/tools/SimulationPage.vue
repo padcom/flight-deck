@@ -3,10 +3,10 @@
     <p class="note">{{ t('sitl.own') }}</p>
     <div class="actions">
       <CommandButton command="link.connect-sim" look="primary" icon-position="none" />
-      <CommandButton v-for="vehicles in [2, 4]" :key="vehicles"
-        command="link.connect" :args="{ kind: 'sim', vehicles }" icon-position="none">
-        {{ t('sitl.many', { count: vehicles }) }}
-      </CommandButton>
+      <CommandButton
+        v-for="vehicles in [2, 4]" :key="vehicles" command="link.connect" :args="{ kind: 'sim', vehicles }"
+        :label="t('sitl.many', { count: vehicles })" icon-position="none"
+      />
     </div>
     <p class="note">{{ t('sitl.help') }}</p>
     <label v-for="name in TEXTS" :key="name" class="field">

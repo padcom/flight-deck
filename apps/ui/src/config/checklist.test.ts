@@ -96,15 +96,18 @@ function itemsOf(controls: readonly SpecControl[], seen: Set<string>): string[] 
 }
 
 /**
- * The actions of controls, in order, at any depth: the buttons with handlers and words that start shown.
+ * The actions of controls, in order, at any depth: the buttons with handlers and words that start shown, but those that write
+ * or read the parameters, which other buttons do here.
  *
  * @param controls the controls
  * @returns the entries
  */
 function actionsOf(controls: readonly SpecControl[]): string[] {
-  return controls.flatMap(control => [
-    ...(isAction(control) ? [`action ${wordsOf(control)}`] : []), ...actionsOf(control.children ?? []),
-  ])
+  return controls.flatMap(control => {
+    const own = isAction(control) && !/^but_(?:write|refresh)/iu.test(control.name) ? [`action ${wordsOf(control)}`] : []
+
+    return [...own, ...actionsOf(control.children ?? [])]
+  })
 }
 
 /**

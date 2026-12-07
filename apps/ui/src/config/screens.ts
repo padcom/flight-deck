@@ -3,6 +3,7 @@
 // (specs/config), or says it is not here yet.
 import type { Component } from 'vue'
 import AccelCalibrationPage from './AccelCalibrationPage.vue'
+import AdvancedPage from './AdvancedPage.vue'
 import BluetoothPage from './BluetoothPage.vue'
 import CanPage from './CanPage.vue'
 import CompassMotPage from './CompassMotPage.vue'
@@ -69,6 +70,7 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.px4flow': { component: FlowPage, always: true },
   'setup.script-repl': { component: ScriptingPage, always: true },
   'setup.sik-radio': { component: SikPage, always: true },
+  'setup.advanced': { component: AdvancedPage, always: true },
   'setup.hw-id': { component: HwIdPage },
   'config.mavftp': { component: FtpPage, always: true },
   'config.onboard-osd': { component: OsdPage },
