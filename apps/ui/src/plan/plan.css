@@ -298,3 +298,66 @@
 .plan-problems li.warning {
   color: var(--color-warn);
 }
+
+.plan-side-field.layer {
+  padding-top: var(--space-3);
+}
+
+/* The fences (inside ones drawn whole, outside ones dashed), the rally points and the polygon of a survey. */
+.area {
+  fill: none;
+  stroke: var(--color-warn);
+  stroke-width: 3;
+}
+
+.area.exclusion {
+  fill: var(--color-error-soft);
+  fill-opacity: 0.5;
+  stroke: var(--color-error);
+  stroke-dasharray: 8 5;
+}
+
+.area.survey {
+  stroke: var(--color-accent);
+  stroke-dasharray: 3 4;
+}
+
+.rally circle {
+  fill: var(--color-bg);
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.rally text {
+  font-size: 11px;
+  fill: var(--color-text);
+}
+
+.area-list {
+  min-height: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-y: auto;
+}
+
+.area-note {
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  color: var(--color-text-dim);
+}
+
+.area-row,
+.area-row label {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.area-row {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* (a picture only) */
+.plan-pin.still {
+  pointer-events: none;
+}

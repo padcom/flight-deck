@@ -1,9 +1,9 @@
 <template>
-  <div class="plan" @keydown.esc="adding = false">
+  <div class="plan" @keydown.esc="stopAdding">
     <SplitPane v-model="split" class="plan-split" direction="column" :label="t('plan.resize')" :min="20" :max="85">
       <template #first><PlanMap /></template>
       <template #second>
-        <section class="plan-grid" :aria-label="t('plan.table.label')">
+        <section v-if="layer === 'mission'" class="plan-grid" :aria-label="t('plan.table.label')">
           <div class="plan-grid-bar">
             <CommandButton command="mission.add" icon-position="left" />
             <CommandButton command="mission.delete" icon-position="left" />
@@ -17,6 +17,7 @@
           <EmptyState v-if="plan.items.length === 0" :title="t('plan.emptyTitle')" :help="t('plan.emptyHelp')" />
           <PlanTable v-else />
         </section>
+        <AreaPanel v-else />
       </template>
     </SplitPane>
     <PlanSide :progress="progress" />
@@ -32,9 +33,11 @@ import { CommandButton } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
 import type { MissionStore } from '../backend/mission'
 import { persisted } from '../settings'
+import AreaPanel from './AreaPanel.vue'
 import PlanMap from './PlanMap.vue'
 import PlanSide from './PlanSide.vue'
 import PlanTable from './PlanTable.vue'
+import { useAreas } from './areas'
 import { usePlan } from './state'
 import './plan.css'
 
@@ -45,5 +48,13 @@ defineProps<{
 
 const { t } = useI18n()
 const { adding, plan } = usePlan()
+const { layer, drawing } = useAreas()
+
+/** A click on the map adds nothing any more. */
+function stopAdding(): void {
+  adding.value = false
+  drawing.value = null
+}
+
 const split = persisted(localStorage, 'flight-deck:plan-split', 55, raw => (typeof raw === 'number' ? raw : undefined))
 </script>

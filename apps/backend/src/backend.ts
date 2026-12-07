@@ -113,8 +113,8 @@ function calibrationHandlers(cal: Calibrations, motors: Motors, mot: CompassMot)
  */
 function missionHandlers(missions: Missions): Pick<VehicleHandlers, 'mission.read' | 'mission.write'> {
   return {
-    'mission.read': to => missions.read(to?.system),
-    'mission.write': ({ items, system }) => missions.write(items, system),
+    'mission.read': to => missions.read(to?.kind, to?.system),
+    'mission.write': ({ items, kind, system }) => missions.write(items, kind, system),
   }
 }
 

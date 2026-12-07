@@ -78,6 +78,7 @@ async function read(ctx: FlightContext): Promise<void> {
   }
   ctx.plan.replace(outcome.items.map(fromWire), 'plan.edit.read')
   ctx.screen.value = 'plan'
+  ctx.areas.layer.value = 'mission'
   tell(ctx, 'mission.readDone', outcome.items.length)
 }
 
@@ -114,6 +115,7 @@ function load(ctx: FlightContext, text: string): void {
     const items = parseWaypoints(text)
     ctx.plan.replace(items, 'plan.edit.load')
     ctx.screen.value = 'plan'
+    ctx.areas.layer.value = 'mission'
     tell(ctx, 'mission.loadDone', items.length)
   } catch (error) {
     if (!(error instanceof WaypointFileError)) {
@@ -161,6 +163,16 @@ function transferCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * What Undo is for: the mission, or the areas while a layer of theirs is edited.
+ *
+ * @param ctx the context
+ * @returns what has the history
+ */
+function edited(ctx: FlightContext): Pick<FlightContext['plan'], 'undo' | 'redo' | 'canUndo' | 'canRedo'> {
+  return ctx.areas.layer.value === 'mission' ? ctx.plan : ctx.areas
+}
+
+/**
  * The commands that edit the mission.
  *
  * @returns the commands
@@ -183,11 +195,11 @@ function editCommands(): Command<FlightContext>[] {
       icon: 'chevron-down', run: ctx => ctx.plan.move(1),
     }),
     command('clear', [shown, some], { run: ctx => ctx.plan.replace([], 'plan.edit.clear') }),
-    command('undo', [shown, need(ctx => ctx.plan.canUndo.value, 'plan.reason.nothingToUndo')], {
-      keys: [{ chord: 'Mod+Z', scope: PLAN_SCOPE }], run: ctx => ctx.plan.undo(),
+    command('undo', [shown, need(ctx => edited(ctx).canUndo.value, 'plan.reason.nothingToUndo')], {
+      keys: [{ chord: 'Mod+Z', scope: PLAN_SCOPE }], run: ctx => edited(ctx).undo(),
     }),
-    command('redo', [shown, need(ctx => ctx.plan.canRedo.value, 'plan.reason.nothingToRedo')], {
-      keys: [{ chord: 'Mod+Shift+Z', scope: PLAN_SCOPE }], run: ctx => ctx.plan.redo(),
+    command('redo', [shown, need(ctx => edited(ctx).canRedo.value, 'plan.reason.nothingToRedo')], {
+      keys: [{ chord: 'Mod+Shift+Z', scope: PLAN_SCOPE }], run: ctx => edited(ctx).redo(),
     }),
   ]
 }

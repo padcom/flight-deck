@@ -1,12 +1,14 @@
 <template>
-  <div class="plan-map" :class="{ adding }">
-    <FlightMap ref="map" :tiles="tiles" :source="source" :follow-vehicle="false" :fit="fit" :pickable="adding" @pick="picked">
+  <div class="plan-map" :class="{ adding: picking }">
+    <FlightMap ref="map" :tiles="tiles" :source="source" :follow-vehicle="false" :fit="fit" :pickable="picking" @pick="picked">
       <template #default="{ place, size, view }">
         <MapOverlay :source="source" :place="place" :size="size" />
-        <PlanOverlay :place="place" :size="size" :view="view" />
+        <AreaShapes :place="place" :size="size" polygon />
+        <PlanOverlay v-show="layer === 'mission'" :place="place" :size="size" :view="view" />
+        <AreaHandles v-if="layer !== 'mission'" :place="place" :size="size" :view="view" />
       </template>
     </FlightMap>
-    <div class="plan-map-bar" :class="{ adding }">
+    <div v-if="layer === 'mission'" class="plan-map-bar" :class="{ adding }">
       <CommandButton command="mission.addOnMap" icon-position="left" :aria-pressed="adding" />
     </div>
   </div>
@@ -19,17 +21,22 @@
 // click (not a drag) adds a waypoint there, after the selected item.
 import { FlightMap, type LatLon, MapOverlay, httpTiles } from '@flight-deck/ui-map'
 import { CommandButton } from '@flight-deck/ui-commands'
-import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
 import { useNow } from '../flight/clock'
 import { liveMapSource } from '../flight/mapSource'
+import AreaHandles from './AreaHandles.vue'
+import AreaShapes from './AreaShapes.vue'
 import PlanOverlay from './PlanOverlay.vue'
+import { useAreas } from './areas'
 import { usePlan } from './state'
 
 const tiles = httpTiles()
 const source = liveMapSource(useVehicle(), useNow(), useFrames())
-const { pins, selected, adding, replaced, addAt } = usePlan()
+const { plan, pins, selected, adding, replaced, addAt } = usePlan()
+const { layer, drawing, clickAt } = useAreas()
+const picking = computed(() => (layer.value === 'mission' ? adding.value : drawing.value !== null))
 const map = ref<InstanceType<typeof FlightMap> | null>(null)
 /** The places the map shows all of: the mission's when it is first shown or replaced. */
 const fit = shallowRef<LatLon[]>([])
@@ -47,17 +54,22 @@ watch(selected, id => {
 })
 
 /**
- * A click on the map in the adding mode: a waypoint there.
+ * A click on the map in the adding mode: a waypoint there, or what is drawn.
  *
  * @param at the place
  */
 function picked(at: LatLon): void {
-  addAt(at.lat, at.lon)
+  if (layer.value === 'mission') {
+    addAt(at.lat, at.lon)
+  } else {
+    clickAt(at, plan.value.defaults.alt)
+  }
 }
 
 // The mode is for as long as the screen is shown.
 onBeforeUnmount(() => {
   adding.value = false
+  drawing.value = null
   source.stop()
 })
 </script>

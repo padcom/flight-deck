@@ -3,6 +3,7 @@
 import type { Args, Command, CommandRegistry } from '@flight-deck/commands'
 import type { ArgChoices, PaletteToggle } from '@flight-deck/ui-commands'
 import { appCommands } from './app'
+import { areaCommands } from './areas'
 import { calibrationCommands } from './calibration'
 import type { FlightContext } from './context'
 import { firmwareCommands } from './firmware'
@@ -56,7 +57,8 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...ftp.commands,
       ...viewCommands(),
       ...quick.commands,
-      ...missionCommands()]
+      ...missionCommands(),
+      ...areaCommands()]
       .map(command => registry.register(command)),
     ...[...link.pairs, ...vehicle.pairs, ...quick.pairs, ...ftp.pairs].map(command => registry.registerPair(command)),
   ]

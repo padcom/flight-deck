@@ -49,6 +49,7 @@ import FlightData from './flight/FlightData.vue'
 import { DOCK, createDockState } from './flight/dock'
 import { QUICK, createQuickState } from './flight/quick'
 import FlightPlanner from './plan/FlightPlanner.vue'
+import { AREAS, createAreasState } from './plan/areas'
 import { PLAN, createPlanState } from './plan/state'
 import { followPreferences } from './followPreferences'
 import { PREFERENCES, createPreferences } from './preferences'
@@ -131,9 +132,11 @@ const propsOff = ref(false)
 provide(PROPS_OFF, propsOff)
 const plan = createPlanState()
 provide(PLAN, plan)
+const areas = createAreasState()
+provide(AREAS, areas)
 const context: FlightContext = {
-  vehicle, params, calibration, mission, firmware, tools, plan, paramList, dock, quick, files: browserFiles(document), screen,
-  page, preferences, shortcuts, propsOff, toasts: useToasts(), say,
+  vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
+  screen, page, preferences, shortcuts, propsOff, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [

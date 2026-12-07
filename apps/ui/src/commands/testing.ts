@@ -21,6 +21,7 @@ import { createDockState } from '../flight/dock'
 import { createQuickState } from '../flight/quick'
 import { createPreferences } from '../preferences'
 import { createShortcuts } from '../shortcuts'
+import { createAreasState } from '../plan/areas'
 import { createPlanState } from '../plan/state'
 import type { MissionStore } from '../backend/mission'
 import type { FlightContext, Screen } from './context'
@@ -289,7 +290,7 @@ export function testContext(): TestContext {
     vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
     quick: createQuickState(storage), preferences: createPreferences(storage), propsOff: ref(false),
-    shortcuts: createShortcuts(storage, false), ...fileParts(), plan: createPlanState(),
+    shortcuts: createShortcuts(storage, false), ...fileParts(), plan: createPlanState(), areas: createAreasState(),
     mission: testMission(request, outcome), firmware: testFirmware(request, outcome), tools: testTools(request, outcome),
   }
 }

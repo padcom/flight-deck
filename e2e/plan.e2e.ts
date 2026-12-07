@@ -57,7 +57,7 @@ async function addThree(window: Page): Promise<void> {
  * @returns them, in order
  */
 function longitudes(window: Page): Promise<number[]> {
-  return window.locator('.plan-pin').evaluateAll(all => all.map(one => Number(one.getAttribute('data-lon'))))
+  return window.locator('.plan-map .plan-pin').evaluateAll(all => all.map(one => Number(one.getAttribute('data-lon'))))
 }
 
 /**
@@ -67,7 +67,7 @@ function longitudes(window: Page): Promise<number[]> {
  */
 async function edit(window: Page): Promise<void> {
   const lon = (await longitudes(window))[2]!
-  const pin = (await window.locator('.plan-pin').nth(2).boundingBox())!
+  const pin = (await window.locator('.plan-map .plan-pin').nth(2).boundingBox())!
   const [x, y] = [pin.x + pin.width / 2, pin.y + pin.height / 2]
   await drag(window, [x, y], [x + 80, y - 20])
   await expect.poll(async () => (await longitudes(window))[2]).toBeGreaterThan(lon)
@@ -83,9 +83,10 @@ async function edit(window: Page): Promise<void> {
  * the hold, as it should: then it is held again.
  *
  * @param window the window
+ * @param kind what is written
  */
-async function writeHeld(window: Page): Promise<void> {
-  await window.locator('[data-command-button="mission.write"]').click()
+async function writeHeld(window: Page, kind = 'mission'): Promise<void> {
+  await window.locator(`[data-command-button="${kind}.write"]`).click()
   const hold = window.locator('.command-confirm [data-answer="yes"]')
   await expect(async () => {
     await hold.hover({ timeout: 1000 })
@@ -94,7 +95,7 @@ async function writeHeld(window: Page): Promise<void> {
     await window.mouse.up()
     await expect(hold).toHaveCount(0, { timeout: 1000 })
   }).toPass({ timeout: 12_000 })
-  await expect(window.getByText('Mission written and checked: 3 items')).toBeVisible()
+  await expect(window.getByText(/written and checked: 3 items/u)).toBeVisible()
 }
 
 // A mission drawn on the map, edited, written to the simulator, cleared here and read back from it.
@@ -117,6 +118,36 @@ test('plans a mission on the map, writes it to the vehicle, and reads it back', 
     await expect(window.locator('[data-row]').first().locator('[data-col="alt"] input')).toHaveValue('35.1')
     await window.keyboard.press('ControlOrMeta+z')
     await expect(items).toHaveText('0')
+  } finally {
+    await app.close()
+  }
+})
+
+// A fence drawn on the map, written to the simulator, cleared here and read back from it.
+test('draws a fence, writes it to the vehicle, and reads it back', async () => {
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-fence-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await openPlanner(window)
+    const map = window.locator('.plan-map .map')
+    await window.getByTestId('plan-layer').selectOption('fence')
+    await window.getByRole('button', { name: 'Polygon to stay in' }).click()
+    const { x, y, width, height } = (await map.boundingBox())!
+    const click = (right: number, down: number): Promise<void> => window.mouse.click(x + width * right, y + height * down)
+    await click(0.3, 0.3)
+    await click(0.7, 0.3)
+    await click(0.6, 0.8)
+    await window.locator('[data-command-button="area.done"]').click()
+    await expect(window.locator('.area-handle')).toHaveCount(3)
+    await window.screenshot({ path: `${SHOTS}plan-fence.png` })
+    await writeHeld(window, 'fence')
+    await window.locator('[data-command-button="area.clear"]').click()
+    await expect(window.locator('.area-handle')).toHaveCount(0)
+    await window.locator('[data-command-button="fence.read"]').click()
+    await expect(window.locator('.area-handle')).toHaveCount(3)
+    await window.locator('[data-command-button="nav.flight"]').click()
+    await expect(window.locator('.flight-data polygon.area')).toHaveCount(1)
   } finally {
     await app.close()
   }

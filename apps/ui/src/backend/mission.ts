@@ -1,5 +1,5 @@
 // The vehicle's mission as the UI asks for it: read and written through the backend, with how far a transfer is.
-import type { ControlOutcome, MissionItem, MissionProgress, MissionReadOutcome } from '@flight-deck/contract'
+import type { ControlOutcome, MissionItem, MissionKind, MissionProgress, MissionReadOutcome } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from './client'
 
@@ -7,10 +7,10 @@ import type { BackendClient } from './client'
 export interface MissionStore {
   /** How far the transfer under way is, or null when there is none. */
   readonly progress: ShallowRef<Omit<MissionProgress, 'system'> | null>
-  /** Reads the vehicle's mission. */
-  read(): Promise<MissionReadOutcome>
-  /** Writes a mission to the vehicle. */
-  write(items: MissionItem[]): Promise<ControlOutcome>
+  /** Reads the vehicle's mission, or another of its lists. */
+  read(kind?: MissionKind): Promise<MissionReadOutcome>
+  /** Writes a mission, or another list, to the vehicle. */
+  write(items: MissionItem[], kind?: MissionKind): Promise<ControlOutcome>
   /** Stops following the backend. */
   dispose(): void
 }
@@ -40,8 +40,8 @@ export function createMissionStore(client: BackendClient): MissionStore {
 
   return {
     progress,
-    read: () => follow('read', () => client.request('mission.read')),
-    write: items => follow('write', () => client.request('mission.write', { items })),
+    read: (kind = 'mission') => follow('read', () => client.request('mission.read', { kind })),
+    write: (items, kind = 'mission') => follow('write', () => client.request('mission.write', { items, kind })),
     dispose: off,
   }
 }

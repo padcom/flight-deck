@@ -549,6 +549,29 @@
       "argsArg": "Arguments",
       "scopeArg": "Where",
       "chordArg": "Keys"
+    },
+    "plan": {
+      "layer": "Edit the mission, the fences, the rally points or the polygon",
+      "layerArg": "Edit",
+      "layerOf": "Flight Planner: {layer}"
+    },
+    "fence": {
+      "read": "Read the fences",
+      "write": "Write the fences",
+      "polygon": "Draw a polygon fence",
+      "circle": "Put a circle fence"
+    },
+    "rally": {
+      "read": "Read the rally points",
+      "write": "Write the rally points",
+      "draw": "Put rally points on the map"
+    },
+    "polygon": {
+      "draw": "Draw the polygon"
+    },
+    "area": {
+      "done": "Done drawing",
+      "clear": "Remove all"
     }
   },
   "params": {
@@ -957,6 +980,56 @@
       "low": "{name}: at least {min}.",
       "high": "{name}: at most {max}.",
       "jumpTarget": "The jump needs the number of an item of the mission."
+    },
+    "layer": {
+      "mission": "Mission",
+      "fence": "Fences",
+      "rally": "Rally points",
+      "polygon": "Survey polygon"
+    },
+    "area": {
+      "handle": "Point {name}",
+      "kind": "Kind",
+      "inclusion": "Stay in",
+      "exclusion": "Stay out",
+      "polygon": {
+        "inclusion": "Polygon to stay in",
+        "exclusion": "Polygon to stay out of"
+      },
+      "circle": {
+        "inclusion": "Circle to stay in",
+        "exclusion": "Circle to stay out of"
+      },
+      "drawing": {
+        "fence": "Click the corners of the fence on the map, then Done.",
+        "circle": "Click the centre of the circle on the map.",
+        "rally": "Click where the rally points go on the map, then Done.",
+        "polygon": "Click the corners of the polygon on the map, then Done."
+      },
+      "radius": "Radius (m)",
+      "altitude": "Altitude (m)",
+      "corners": "{count} corners",
+      "remove": "Remove",
+      "empty": {
+        "fence": "There are no fences. The vehicle heeds them only with FENCE_ENABLE on.",
+        "rally": "There are no rally points: the vehicle returns to home.",
+        "polygon": "There is no polygon."
+      },
+      "unsound": "A polygon fence needs three corners, and a circle a radius.",
+      "readDone": {
+        "fence": "Fences read: {count} items",
+        "rally": "Rally points read: {count}"
+      },
+      "writeDone": {
+        "fence": "Fences written and checked: {count} items",
+        "rally": "Rally points written and checked: {count}"
+      },
+      "confirm": {
+        "fence": "Write the fences?",
+        "rally": "Write the rally points?",
+        "armed": "The vehicle is armed. What it has is replaced at once.",
+        "empty": "There are none here: this takes away those the vehicle has."
+      }
     }
   },
   "mission": {

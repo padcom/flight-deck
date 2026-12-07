@@ -13,6 +13,8 @@
         <section class="map-pane" :aria-label="t('flight.map')">
           <FlightMap :tiles="tiles" :source="source">
             <template #default="{ place, size }">
+              <AreaShapes :place="place" :size="size" />
+              <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber" />
               <MapOverlay :source="source" :place="place" :size="size" />
             </template>
           </FlightMap>
@@ -42,6 +44,8 @@ import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
+import AreaShapes from '../plan/AreaShapes.vue'
+import MissionShapes from '../plan/MissionShapes.vue'
 import ActionsTab from './ActionsTab.vue'
 import HudPane from './HudPane.vue'
 import MessagesTab from './MessagesTab.vue'

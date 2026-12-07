@@ -17,6 +17,7 @@ import type { DockState } from '../flight/dock'
 import type { QuickState } from '../flight/quick'
 import type { PreferencesState } from '../preferences'
 import type { Shortcuts } from '../shortcuts'
+import type { AreasState } from '../plan/areas'
 import type { PlanState } from '../plan/state'
 
 /** The screens of the workspace, in Mission Planner's order: Flight Data, Flight Planner, Setup, Config (Config/Tuning). */
@@ -42,6 +43,8 @@ export interface FlightContext {
   readonly mission: MissionStore
   /** The mission the Flight Planner edits. */
   readonly plan: PlanState
+  /** The fences, rally points and polygon the Flight Planner edits. */
+  readonly areas: AreasState
   /** The Quick view's layout. */
   readonly quick: QuickState
   /** Flight Data's docking layout. */

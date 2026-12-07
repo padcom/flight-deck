@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 20
+export const CONTRACT_VERSION = 21
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -505,6 +505,9 @@ export interface CompassCalState {
   reasonParams?: Record<string, string | number>
 }
 
+/** What is kept on a vehicle as a list of mission items: its mission, its fences, its rally points. */
+export type MissionKind = 'mission' | 'fence' | 'rally'
+
 /** How far a mission's read or write is. */
 export interface MissionProgress {
   /** The vehicle's system id. */
@@ -748,14 +751,14 @@ export interface Requests {
   'sik.save': { params: SikSave, result: ControlOutcome }
   /** Gives the radio on a port (and the one it talks to) its factory settings. Refused while armed. */
   'sik.reset': { params: ToolPort & { remote: boolean }, result: ControlOutcome }
-  /** Reads the vehicle's mission. Its progress comes as `mission.progress` events. */
-  'mission.read': { params: VehicleTarget | undefined, result: MissionReadOutcome }
+  /** Reads the vehicle's mission, or its fences or rally points. Its progress comes as `mission.progress` events. */
+  'mission.read': { params: { kind?: MissionKind } & VehicleTarget | undefined, result: MissionReadOutcome }
   /**
    * Writes a mission to the vehicle, in place of the one it has, and reads it back: done when the vehicle holds the same
    * commands at the same places. The vehicle takes the items one by one: a write that fails half way leaves a mixture, also
    * while it flies its mission.
    */
-  'mission.write': { params: { items: WireItem[] } & VehicleTarget, result: ControlOutcome }
+  'mission.write': { params: { items: WireItem[], kind?: MissionKind } & VehicleTarget, result: ControlOutcome }
   /** Downloads every parameter (by file transfer where the vehicle has it, else the list). Resolves when it is over. */
   'params.download': { params: VehicleTarget | undefined, result: ParamsState }
   /** The state of the parameter list. */

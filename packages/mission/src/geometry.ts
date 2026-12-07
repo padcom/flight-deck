@@ -80,6 +80,21 @@ export function distanceBetween(a: Position, b: Position): number {
   return Math.hypot((b.lat - a.lat) * METRES_PER_DEGREE, (b.lon - a.lon) * METRES_PER_DEGREE * Math.cos(middle))
 }
 
+/**
+ * The place at a distance and bearing from another (flat earth).
+ *
+ * @param from the place
+ * @param metres how far
+ * @param bearing degrees clockwise from north
+ * @returns the place
+ */
+export function offsetPlace(from: Position, metres: number, bearing: number): Position {
+  const angle = bearing * Math.PI / 180
+  const east = METRES_PER_DEGREE * Math.cos(from.lat * Math.PI / 180)
+
+  return { lat: from.lat + metres * Math.cos(angle) / METRES_PER_DEGREE, lon: from.lon + metres * Math.sin(angle) / east }
+}
+
 /** What the page says of the plan. */
 export interface Stats {
   /** How many items. */

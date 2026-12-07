@@ -1,8 +1,14 @@
 <template>
   <aside class="plan-side" :aria-label="t('plan.side')">
+    <label class="plan-side-field layer">
+      <span>{{ t('cmd.plan.layerArg') }}</span>
+      <Select :model-value="layer" :options="layers" data-testid="plan-layer" @update:model-value="show" />
+    </label>
+    <div v-if="kind !== null" class="plan-side-group">
+      <CommandButton :command="`${kind}.write`" look="primary" icon-position="left" />
+      <CommandButton :command="`${kind}.read`" icon-position="left" />
+    </div>
     <div class="plan-side-group">
-      <CommandButton command="mission.write" look="primary" icon-position="left" />
-      <CommandButton command="mission.read" icon-position="left" />
       <CommandButton command="mission.load" icon-position="left" />
       <CommandButton command="mission.save" icon-position="left" />
     </div>
@@ -27,12 +33,13 @@
 <script setup lang="ts">
 // The side of the Flight Planner: the buttons that write and read the vehicle's mission and open and save files, how far a
 // transfer is, the mission's numbers, the altitude new items get, and what is wrong with the mission.
-import { NumberInput } from '@flight-deck/design'
-import { CommandButton } from '@flight-deck/ui-commands'
+import { NumberInput, Select } from '@flight-deck/design'
+import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { MissionStore } from '../backend/mission'
 import PlanValidity from './PlanValidity.vue'
+import { LAYERS, useAreas } from './areas'
 import { usePlan } from './state'
 
 const props = defineProps<{
@@ -41,12 +48,27 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const run = useCommandRunner()
 const { plan, stats } = usePlan()
 const progressText = computed(() => {
   const at = props.progress
 
   return at === null ? '' : t(`mission.progress.${at.stage}`, { done: at.done, total: at.total })
 })
+const { layer } = useAreas()
+/** What is written and read: the polygon is not the vehicle's. */
+const kind = computed(() => (layer.value === 'polygon' ? null : layer.value))
+const layers = LAYERS.map(value => ({ value, label: t(`plan.layer.${value}`) }))
+
+/**
+ * Shows a layer.
+ *
+ * @param value the layer
+ */
+function show(value: unknown): void {
+  void run('plan.layer', { layer: String(value) })
+}
+
 const metres = (value: number | null): string => (value === null ? '–' : `${Math.round(value)} m`)
 
 /**

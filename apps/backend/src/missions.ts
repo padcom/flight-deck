@@ -1,7 +1,7 @@
 // The vehicle's mission: read, and written and read back. The vehicle's item 0 is its home: it is left out of what is read and
 // put in front of what is written (the vehicle keeps its own in its place).
-import type { ControlOutcome, MissionItem, MissionProgress, MissionReadOutcome } from '@flight-deck/contract'
-import { MavCmd, MavLinkError } from '@flight-deck/mavlink'
+import type { ControlOutcome, MissionItem, MissionKind, MissionProgress, MissionReadOutcome } from '@flight-deck/contract'
+import { MavCmd, MavLinkError, MavMissionType } from '@flight-deck/mavlink'
 import { MissionClient, MissionEntry, type MissionOptions, missionResultName } from '@flight-deck/vehicle'
 import type { VehicleLink } from './link'
 import { DONE } from './outcomes'
@@ -18,7 +18,19 @@ const PLACED: ReadonlySet<number> = new Set([
   MavCmd.NAV_SPLINE_WAYPOINT,
   MavCmd.NAV_VTOL_TAKEOFF,
   MavCmd.NAV_VTOL_LAND,
+  // the fences' and the rally points'
+  5000,
+  5001,
+  5002,
+  5003,
+  5004,
+  5100,
 ])
+
+/** The types of the lists, as the vehicle names them. */
+const TYPES: Readonly<Record<MissionKind, number>> = {
+  mission: MavMissionType.MISSION, fence: MavMissionType.FENCE, rally: MavMissionType.RALLY,
+}
 
 /** How far an altitude may be from the one written (m): the vehicle keeps centimetres. */
 const ALTITUDE_M = 0.02
@@ -81,20 +93,30 @@ function samePlace(written: MissionEntry, held: MissionEntry): boolean {
 /**
  * The number of the first item the vehicle holds otherwise than it was written.
  *
- * @param written the items written, home first
+ * @param written the items written
  * @param held the items read back
+ * @param first the number of the first (a mission's 0 is home, which is the vehicle's own)
  * @returns the number, or -1 when they all are as written
  */
-function firstWrong(written: MissionEntry[], held: MissionEntry[]): number {
+function firstWrong(written: MissionEntry[], held: MissionEntry[], first: number): number {
   const wrong = (entry: MissionEntry, seq: number): boolean => {
     const other = held[seq]
 
-    // (home is the vehicle's own)
-    return seq > 0 && (other?.command !== entry.command || !samePlace(entry, other))
+    return seq >= first && (other?.command !== entry.command || !samePlace(entry, other))
   }
   const seq = written.findIndex(wrong)
 
   return seq < 0 && held.length !== written.length ? written.length : seq
+}
+
+/**
+ * The number of a list's first item that is its own.
+ *
+ * @param kind the list
+ * @returns 1 for a mission (0 is home), else 0
+ */
+function firstOf(kind: MissionKind): number {
+  return Number(kind === 'mission')
 }
 
 /**
@@ -147,35 +169,39 @@ export class Missions {
   ) {}
 
   /**
-   * Reads a vehicle's mission.
+   * Reads a vehicle's mission, or another of its lists.
    *
+   * @param kind which
    * @param system the vehicle (default: the selected one)
    * @returns its items, or why not
    */
-  read(system?: number): Promise<MissionReadOutcome> {
+  read(kind: MissionKind = 'mission', system?: number): Promise<MissionReadOutcome> {
     return this.alone(system, async transfer => {
-      const entries = await transfer('read').download()
+      const entries = await transfer('read').download(TYPES[kind])
 
-      return { ok: true, items: entries.slice(1).map(itemOf) }
+      return { ok: true, items: entries.slice(firstOf(kind)).map(itemOf) }
     })
   }
 
   /**
-   * Writes a mission to a vehicle, and reads it back.
+   * Writes a mission, or another list, to a vehicle, and reads it back.
    *
    * @param items the items
+   * @param kind which
    * @param system the vehicle (default: the selected one)
    * @returns how it ended
    */
-  write(items: readonly MissionItem[], system?: number): Promise<ControlOutcome> {
+  write(items: readonly MissionItem[], kind: MissionKind = 'mission', system?: number): Promise<ControlOutcome> {
     const home = new MissionEntry(MavCmd.NAV_WAYPOINT, { frame: 0, x: 0, y: 0, z: 0 })
-    const entries = [home, ...items.map(entryOf)]
+    const entries = [home].slice(0, firstOf(kind)).concat(items.map(entryOf))
 
     return this.alone<ControlOutcome>(system, async transfer => {
-      await transfer('write').upload(entries)
-      const wrong = firstWrong(entries, await transfer('verify').download())
+      await transfer('write').upload(entries, TYPES[kind])
+      const wrong = firstWrong(entries, await transfer('verify').download(TYPES[kind]), firstOf(kind))
 
-      return wrong < 0 ? DONE : { ok: false, reasonKey: 'mission.differs', reasonParams: { number: wrong } }
+      return wrong < 0
+        ? DONE
+        : { ok: false, reasonKey: 'mission.differs', reasonParams: { number: wrong + 1 - firstOf(kind) } }
     })
   }
 
