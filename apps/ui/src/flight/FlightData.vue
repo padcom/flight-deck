@@ -16,6 +16,7 @@
           <ContextMenu :label="t('flight.map')" :items="menu" class="map-menu" @select="id => run(id)">
             <FlightMap ref="map" :tiles="tiles" :source="source" @contextmenu="press">
               <template #default="{ place, size }">
+                <MapLayers :place="place" :size="size" />
                 <AreaShapes held :place="place" :size="size" />
                 <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber ?? undefined" />
                 <FlightMarks :place="place" :size="size" />
@@ -52,6 +53,7 @@ import { everySecond } from './clock'
 import { ContextMenu, DockLayout } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { FlightMap, MapOverlay } from '@flight-deck/ui-map'
+import MapLayers from '../map/MapLayers.vue'
 import { useTiles } from '../map/tiles'
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'

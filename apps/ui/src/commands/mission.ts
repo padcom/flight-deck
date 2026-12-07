@@ -5,9 +5,11 @@ import {
   type Args, type ArgsSchema, type Availability, type Command, type Confirmation, ENABLED, disabled,
 } from '@flight-deck/commands'
 import {
-  type PlanItem, WaypointFileError, definitionOf, formatPlace, formatWaypoints, fromWire, parseWaypoints, readPlace, toWire,
+  type Areas, NO_AREAS, type Placed, type PlanFile, PlanFileError, type PlanItem, WaypointFileError, definitionOf, formatPlace,
+  formatPlan, formatWaypoints, fromWire, parsePlan, parseWaypoints, readPlace, toWire,
 } from '@flight-deck/mission'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
+import { append } from './survey'
 
 /** The group of the mission's commands. */
 const GROUP = 'cmd.group.mission'
@@ -16,7 +18,10 @@ const GROUP = 'cmd.group.mission'
 export const PLAN_SCOPE = 'plan'
 
 /** The waypoint files offered when one is opened. */
-const ACCEPT = '.waypoints,.txt'
+const ACCEPT = '.waypoints,.txt,.plan'
+
+/** MAV_CMD_DO_JUMP. */
+const JUMP = 177
 
 /** MAV_CMD_NAV_WAYPOINT. */
 const WAYPOINT = 16
@@ -139,25 +144,108 @@ function writeQuestion(ctx: FlightContext): Confirmation | null {
 }
 
 /**
- * Puts a waypoint file's mission in the planner, or tells the user what is wrong with the file.
+ * Reads a file: a waypoint file, or a plan of QGroundControl's.
+ *
+ * @param text the file's text
+ * @returns what it holds
+ */
+function readFile(text: string): PlanFile {
+  return text.trimStart().startsWith('{')
+    ? parsePlan(text)
+    : { items: parseWaypoints(text), areas: NO_AREAS, home: null, skipped: 0 }
+}
+
+/**
+ * What is wrong with a file.
  *
  * @param ctx the context
- * @param text the file's text
+ * @param error what was thrown for it
+ * @returns the message's text
  */
-async function load(ctx: FlightContext, text: string): Promise<void> {
-  try {
-    const items = parseWaypoints(text)
-    ctx.plan.replace(items, 'plan.edit.load')
-    ctx.areas.layer.value = 'mission'
-    await ctx.go('plan')
-    tell(ctx, 'mission.loadDone', items.length)
-  } catch (error) {
-    if (!(error instanceof WaypointFileError)) {
-      throw error
-    }
-    const why = error.line === null ? ctx.say('mission.notAFile') : ctx.say('mission.badLine', { line: error.line })
-    ctx.toasts.push({ id: 'mission.load', severity: 'error', text: why })
+function wrong(ctx: FlightContext, error: unknown): string {
+  if (![WaypointFileError, PlanFileError].some(kind => error instanceof kind)) {
+    throw error
   }
+  const { line } = { line: null, ...error as Partial<WaypointFileError> }
+
+  return line === null ? ctx.say('mission.notAFile') : ctx.say('mission.badLine', { line })
+}
+
+/**
+ * Reads a file the user chooses, or tells them what is wrong with it.
+ *
+ * @param ctx the context
+ * @returns what it holds, or null
+ */
+async function chosenPlan(ctx: FlightContext): Promise<PlanFile | null> {
+  const text = await ctx.files.open(ACCEPT)
+  try {
+    return text === null ? null : readFile(text)
+  } catch (error) {
+    ctx.toasts.push({ id: 'mission.load', severity: 'error', text: wrong(ctx, error) })
+
+    return null
+  }
+}
+
+/**
+ * Puts a file's fences and rally points in the planner, when it has some.
+ *
+ * @param ctx the context
+ * @param areas them
+ */
+function putAreas(ctx: FlightContext, areas: Areas): void {
+  const { fences, returnPoint, rally } = areas
+  ctx.areas.change({ ...fences.length > 0 ? { fences, returnPoint } : {}, ...rally.length > 0 ? { rally } : {} })
+}
+
+/**
+ * Puts a file's mission in the planner.
+ *
+ * @param ctx the context
+ */
+async function load(ctx: FlightContext): Promise<void> {
+  const file = await chosenPlan(ctx)
+  if (file === null) {
+    return
+  }
+  ctx.plan.replace(file.items, 'plan.edit.load')
+  putAreas(ctx, file.areas)
+  ctx.plan.home.value = file.home ?? ctx.plan.home.value
+  ctx.areas.layer.value = 'mission'
+  await ctx.go('plan')
+  tell(ctx, 'mission.loadDone', file.items.length)
+
+  if (file.skipped > 0) {
+    ctx.toasts.push({ id: 'mission.skipped', severity: 'warning', text: ctx.say('mission.skipped', { count: file.skipped }) })
+  }
+}
+
+/**
+ * Puts a file's mission after the planner's.
+ *
+ * @param ctx the context
+ */
+async function appendFile(ctx: FlightContext): Promise<void> {
+  const file = await chosenPlan(ctx)
+  if (file !== null) {
+    const { length } = ctx.plan.plan.value.items
+    await append(ctx, file.items.map(item => (
+      item.command === JUMP && item.p1 !== null ? { ...item, p1: item.p1 + length } : item
+    )), 'plan.edit.load')
+  }
+}
+
+/**
+ * Where home is, for a file.
+ *
+ * @param ctx the context
+ * @returns the vehicle's, else the one planned
+ */
+function homeFor(ctx: FlightContext): Placed | null {
+  const home = ctx.vehicle.state.value.home ?? ctx.plan.home.value
+
+  return home === null ? null : { lat: home.lat, lon: home.lon, alt: home.alt }
 }
 
 /**
@@ -167,9 +255,8 @@ async function load(ctx: FlightContext, text: string): Promise<void> {
  * @param now when
  */
 function save(ctx: FlightContext, now = new Date()): void {
-  const home = ctx.vehicle.state.value.home ?? ctx.plan.home.value
-  const at = home === null ? null : { lat: home.lat, lon: home.lon, alt: home.alt }
-  ctx.files.save(`mission-${now.toISOString().slice(0, 10)}.waypoints`, formatWaypoints(ctx.plan.plan.value.items, at))
+  const name = `mission-${now.toISOString().slice(0, 10)}.waypoints`
+  ctx.files.save(name, formatWaypoints(ctx.plan.plan.value.items, homeFor(ctx)))
 }
 
 /**
@@ -195,13 +282,11 @@ function transferCommands(): Command<FlightContext>[] {
       },
     }),
     command('load', [], {
-      icon: 'folder', weight: 50,
-      run: async ctx => {
-        const text = await ctx.files.open(ACCEPT)
-        if (text !== null) {
-          await load(ctx, text)
-        }
-      },
+      icon: 'folder', weight: 50, run: load,
+    }),
+    command('append', [], { run: appendFile }),
+    command('savePlan', [], {
+      run: ctx => ctx.files.save('mission.plan', formatPlan(ctx.plan.plan.value.items, ctx.areas.areas.value, homeFor(ctx))),
     }),
     command('save', [some], { icon: 'save', weight: 50, run: ctx => save(ctx) }),
   ]

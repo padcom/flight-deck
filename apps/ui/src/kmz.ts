@@ -21,6 +21,14 @@ function listOf(view: DataView): number {
   return view.byteLength
 }
 
+/** A file. */
+export interface NamedFile {
+  /** Its name. */
+  name: string
+  /** What it holds. */
+  data: Uint8Array
+}
+
 /** A file in a ZIP. */
 interface Entry {
   /** Its name. */
@@ -75,22 +83,34 @@ async function unpacked(entry: Entry): Promise<Uint8Array> {
 }
 
 /**
- * The KML of a KMZ; another file as it is.
+ * The files of a ZIP that are read: its KML, else its shapefile and its `.prj`.
+ *
+ * @param zip the ZIP
+ * @returns the files
+ */
+function wantedOf(zip: Uint8Array): Entry[] {
+  const entries = entriesOf(zip)
+  const kml = entries.find(entry => entry.name.toLowerCase().endsWith('.kml'))
+
+  return kml === undefined ? entries.filter(entry => /\.(?:shp|prj)$/iu.test(entry.name)) : [kml]
+}
+
+/**
+ * The KML of a KMZ, or the shapefile of a ZIP and its `.prj`; another file as it is.
  *
  * @param file the file
- * @param file.name its name
- * @param file.data what it holds
- * @returns the KML, or a file of nothing when it has none
+ * @returns the files in it, or a KML of nothing when it has none
  */
-export async function unzipped(file: { name: string, data: Uint8Array }): Promise<{ name: string, data: Uint8Array }> {
-  if (!file.name.toLowerCase().endsWith('.kmz')) {
-    return file
+export async function unzipped(file: NamedFile): Promise<NamedFile[]> {
+  if (!/\.(?:kmz|zip)$/iu.test(file.name)) {
+    return [file]
   }
+  const nothing = { name: file.name.replace(/\.\w+$/u, '.kml'), data: new Uint8Array() }
   try {
-    const entry = entriesOf(file.data).find(({ name }) => name.toLowerCase().endsWith('.kml'))
+    const files = await Promise.all(wantedOf(file.data).map(async entry => ({ name: entry.name, data: await unpacked(entry) })))
 
-    return { name: 'doc.kml', data: entry === undefined ? new Uint8Array() : await unpacked(entry) }
+    return files.length === 0 ? [nothing] : files
   } catch {
-    return { name: 'doc.kml', data: new Uint8Array() }
+    return [nothing]
   }
 }

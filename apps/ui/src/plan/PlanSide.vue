@@ -12,8 +12,8 @@
     <div class="plan-side-group">
       <CommandButton command="mission.load" icon-position="left" />
       <CommandButton command="mission.save" icon-position="left" />
-      <CommandButton command="mission.import" icon-position="left" />
-      <CommandButton command="mission.saveKml" icon-position="left" />
+      <CommandMenu :label="t('plan.menu.files')" :commands="FILES" />
+      <CommandMenu :label="t('plan.menu.layers')" :commands="LAYER_COMMANDS" />
     </div>
     <p class="plan-side-progress" role="status" data-testid="mission-progress">{{ progressText }}</p>
     <dl class="plan-side-stats" :title="t('plan.stats.note')">
@@ -70,12 +70,16 @@ import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMission } from '../backend/mission'
+import CommandMenu from './CommandMenu.vue'
 import PlanValidity from './PlanValidity.vue'
 import { LAYERS, useAreas } from './areas'
 import { usePreferences } from '../preferences'
 import { LENGTHS, inLength } from '../units'
 import { type Radius, useRadius } from './radii'
 import { usePlan } from './state'
+
+const FILES = ['mission.append', 'mission.import', 'mission.saveKml', 'mission.savePlan']
+const LAYER_COMMANDS = ['layer.add', 'layer.noFly', 'layer.remove.ask']
 
 const { progress } = useMission()
 

@@ -28,7 +28,7 @@ const E = Math.sqrt(F * (2 - F))
 const K0 = 0.9996
 const MIDDLE = 500_000
 const SOUTH = 10_000_000
-const RADIUS = A / (1 + N) * (1 + N ** 2 / 4 + N ** 4 / 64) * K0
+const RADIUS = A / (1 + N) * (1 + N ** 2 / 4 + N ** 4 / 64)
 
 /** Krüger's series, to the plane and back, and of the latitude. */
 const ALPHA = [N / 2 - 2 * N ** 2 / 3 + 5 * N ** 3 / 16, 13 * N ** 2 / 48 - 3 * N ** 3 / 5, 61 * N ** 3 / 240]
@@ -87,11 +87,44 @@ export function toUtm(at: Position, zone = zoneOf(at)): Utm {
   const east = (at.lon - (zone * 6 - 183)) * RAD
   const xi = Math.atan2(t, Math.cos(east))
   const eta = Math.atanh(Math.sin(east) / Math.sqrt(1 + t * t))
-  const y = RADIUS * (xi + sum(ALPHA, j => Math.sin(j * xi) * Math.cosh(j * eta)))
+  const y = K0 * RADIUS * (xi + sum(ALPHA, j => Math.sin(j * xi) * Math.cosh(j * eta)))
 
   return {
     zone, north: at.lat >= 0, northing: at.lat >= 0 ? y : y + SOUTH,
-    easting: MIDDLE + RADIUS * (eta + sum(ALPHA, j => Math.cos(j * xi) * Math.sinh(j * eta))),
+    easting: MIDDLE + K0 * RADIUS * (eta + sum(ALPHA, j => Math.cos(j * xi) * Math.sinh(j * eta))),
+  }
+}
+
+/** A transverse Mercator grid. */
+export interface Grid {
+  /** The scale at its middle. */
+  scale: number
+  /** The longitude of its middle (degrees). */
+  lon: number
+  /** The easting of its middle (m). */
+  easting: number
+  /** The northing of the equator (m). */
+  northing: number
+}
+
+/**
+ * The place of a point of a transverse Mercator grid.
+ *
+ * @param grid the grid
+ * @param easting metres
+ * @param northing metres
+ * @returns the place
+ */
+export function fromGrid(grid: Grid, easting: number, northing: number): Position {
+  const xi = (northing - grid.northing) / grid.scale / RADIUS
+  const eta = (easting - grid.easting) / grid.scale / RADIUS
+  const x = xi - sum(BETA, j => Math.sin(j * xi) * Math.cosh(j * eta))
+  const y = eta - sum(BETA, j => Math.cos(j * xi) * Math.sinh(j * eta))
+  const chi = Math.asin(Math.sin(x) / Math.cosh(y))
+
+  return {
+    lat: (chi + sum(DELTA, j => Math.sin(j * chi))) / RAD,
+    lon: grid.lon + Math.atan2(Math.sinh(y), Math.cos(x)) / RAD,
   }
 }
 
@@ -102,16 +135,21 @@ export function toUtm(at: Position, zone = zoneOf(at)): Utm {
  * @returns the place
  */
 export function fromUtm(utm: Utm): Position {
-  const xi = (utm.north ? utm.northing : utm.northing - SOUTH) / RADIUS
-  const eta = (utm.easting - MIDDLE) / RADIUS
-  const x = xi - sum(BETA, j => Math.sin(j * xi) * Math.cosh(j * eta))
-  const y = eta - sum(BETA, j => Math.cos(j * xi) * Math.sinh(j * eta))
-  const chi = Math.asin(Math.sin(x) / Math.cosh(y))
+  const grid = { scale: K0, lon: utm.zone * 6 - 183, easting: MIDDLE, northing: utm.north ? 0 : SOUTH }
 
-  return {
-    lat: (chi + sum(DELTA, j => Math.sin(j * chi))) / RAD,
-    lon: utm.zone * 6 - 183 + Math.atan2(Math.sinh(y), Math.cos(x)) / RAD,
-  }
+  return fromGrid(grid, utm.easting, utm.northing)
+}
+
+/**
+ * How far north of the equator a latitude is on a grid of scale 1.
+ *
+ * @param lat degrees
+ * @returns metres
+ */
+export function northingOf(lat: number): number {
+  const { northing } = toUtm({ lat: Math.abs(lat), lon: 3 }, 31)
+
+  return Math.sign(lat) * northing / K0
 }
 
 /**

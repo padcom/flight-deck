@@ -135,3 +135,17 @@ it('saves the home that is planned, when no vehicle says where it is', async () 
   await registry.invoke('mission.save')
   expect(ctx.saved.at(-1)!.text.split('\n')[1]).toContain('\t50\t20\t')
 })
+
+it('opens the plan it saves, and adds a file to the mission', async () => {
+  const { ctx, registry, items } = await opened()
+  ctx.areas.change({ rally: [{ lat: 1, lon: 2, alt: 3 }] })
+  await registry.invoke('mission.savePlan')
+  const before = items().map(({ command, lat }) => [command, lat])
+  ctx.areas.change({ rally: [] })
+  ctx.chosenFile.value = ctx.saved[0]!.text
+  await registry.invoke('mission.load')
+  expect(items().map(({ command, lat }) => [command, lat])).toEqual(before)
+  expect(ctx.areas.areas.value.rally).toHaveLength(1)
+  await registry.invoke('mission.append')
+  expect(items()).toHaveLength(4)
+})

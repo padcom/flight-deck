@@ -1,19 +1,30 @@
 // Polygons and lines from the files other programs make: KML, GPX, GeoJSON, DXF, ESRI shapefiles, and Mission Planner's polygon
 // files. All in degrees (WGS 84): a drawing in another projection is refused, for it has numbers that are no degrees.
 import type { Position } from './geometry'
+import { type Projection, projectionOf } from './projection'
 
 /** A shape of a file. */
 export interface Shape {
   /** Whether it goes round something. */
   closed: boolean
   /** Its points. */
-  points: Position[]
+  points: ShapePoint[]
+  /** Whether it is no shape, but all the single points of the file. */
+  loose?: boolean
+  /** Whether its heights are above the sea. */
+  absolute?: boolean
+}
+
+/** A point of a shape. */
+export interface ShapePoint extends Position {
+  /** Its height (m), when the file gives one that is not 0. */
+  alt?: number
 }
 
 /** A file that has no shapes, or not in degrees. */
 export class ShapeFileError extends Error {}
 
-/** A pair of numbers, longitude first, as most of these files have them. */
+/** A pair of numbers, longitude first, as most of these files have them; the height may be the third. */
 type Pair = readonly (number | undefined)[]
 
 /**
@@ -22,13 +33,13 @@ type Pair = readonly (number | undefined)[]
  * @param pair the longitude and the latitude
  * @returns the place
  */
-function placeOf(pair: Pair): Position {
-  const [lon, lat] = pair
+function placeOf(pair: Pair): ShapePoint {
+  const [lon, lat, alt] = pair
   if (!(Math.abs(Number(lat)) <= 90 && Math.abs(Number(lon)) <= 180)) {
     throw new ShapeFileError('not degrees')
   }
 
-  return { lat: Number(lat), lon: Number(lon) }
+  return { lat: Number(lat), lon: Number(lon), ...Number(alt) ? { alt: Number(alt) } : {} }
 }
 
 /**
@@ -58,6 +69,22 @@ function shapeOf(pairs: readonly Pair[], closed: boolean): Shape {
   return { closed: closed || points.length > 3, points: points.slice(0, -1) }
 }
 
+/** The beginning of a KML tag's name, and the geometries. */
+const TAG = '(?:\\w+:)?'
+const KML_KINDS = 'Polygon|LineString|LinearRing|Point'
+
+/**
+ * The single points of a file, as one.
+ *
+ * @param points the points, each a shape
+ * @returns none or one shape
+ */
+function looseOf(points: readonly Shape[]): Shape[] {
+  const absolute = points.some(point => point.absolute) ? { absolute: true } : {}
+
+  return points.length === 0 ? [] : [{ closed: false, points: points.flatMap(point => point.points), loose: true, ...absolute }]
+}
+
 /**
  * The shapes of a KML file: its polygons (their outsides) and lines.
  *
@@ -65,13 +92,17 @@ function shapeOf(pairs: readonly Pair[], closed: boolean): Shape {
  * @returns the shapes
  */
 function fromKml(text: string): Shape[] {
-  const geometry = /<(?:\w+:)?(?<kind>Polygon|LineString|LinearRing)\b.*?<(?:\w+:)?coordinates\s*>(?<list>[^<]*)</gsu
-
-  return [...text.matchAll(geometry)].map(({ groups }) => {
+  const geometry = new RegExp(`<${TAG}(?<kind>${KML_KINDS})\\b(?<mode>.*?)<${TAG}coordinates\\s*>(?<list>[^<]*)<`, 'gsu')
+  const found = [...text.matchAll(geometry)].map(({ groups }) => {
     const pairs = groups!.list!.trim().split(/\s+/u).map(one => one.split(',').map(Number))
+    const kind = groups!.kind!
+    const absolute = groups!.mode!.includes('>absolute<') ? { absolute: true } : {}
 
-    return shapeOf(pairs, groups!.kind !== 'LineString')
+    return { kind, shape: { ...shapeOf(pairs, kind.startsWith('Poly') || kind === 'LinearRing'), ...absolute } }
   })
+  const of = (points: boolean): Shape[] => found.filter(({ kind }) => (kind === 'Point') === points).map(({ shape }) => shape)
+
+  return [...of(false), ...looseOf(of(true))]
 }
 
 /**
@@ -131,6 +162,28 @@ function fromGeo(geo: Geo): Shape[] {
   const own = GEOMETRIES[String(geo.type)]
 
   return own === undefined ? within(geo).flatMap(fromGeo) : own(geo.coordinates as never)
+}
+
+/**
+ * The points of a GeoJSON thing.
+ *
+ * @param geo the thing
+ * @returns the points, each a shape
+ */
+function pointsIn(geo: Geo): Shape[] {
+  return geo.type === 'Point' ? [shapeOf([geo.coordinates as Pair], false)] : within(geo).flatMap(pointsIn)
+}
+
+/**
+ * The shapes of a GeoJSON file.
+ *
+ * @param text the file
+ * @returns the shapes
+ */
+function fromGeoJson(text: string): Shape[] {
+  const geo = JSON.parse(text) as Geo
+
+  return [...fromGeo(geo), ...looseOf(pointsIn(geo))]
 }
 
 /**
@@ -224,9 +277,10 @@ function fromPoly(text: string): Shape[] {
  * The shapes of a shapefile's record.
  *
  * @param view the record, from its type on
+ * @param project what makes places of its numbers
  * @returns the shapes
  */
-function recordShapes(view: DataView): Shape[] {
+function recordShapes(view: DataView, project: Projection): Shape[] {
   const type = view.getInt32(0, true) % 10
   if (type !== 3 && type !== 5) {
     return []
@@ -234,7 +288,11 @@ function recordShapes(view: DataView): Shape[] {
   const [parts, count] = [view.getInt32(36, true), view.getInt32(40, true)]
   const starts = Array.from({ length: parts }, (_, i) => view.getInt32(44 + 4 * i, true))
   const base = 44 + 4 * parts
-  const pair = (i: number): Pair => [view.getFloat64(base + 16 * i, true), view.getFloat64(base + 16 * i + 8, true)]
+  const pair = (i: number): Pair => {
+    const { lat, lon } = project(view.getFloat64(base + 16 * i, true), view.getFloat64(base + 16 * i + 8, true))
+
+    return [lon, lat]
+  }
 
   return starts.map((start, i) => {
     const pairs = Array.from({ length: (starts[i + 1] ?? count) - start }, (_, n) => pair(start + n))
@@ -247,15 +305,16 @@ function recordShapes(view: DataView): Shape[] {
  * The shapes of an ESRI shapefile: its polygons and lines.
  *
  * @param data the file
+ * @param project what makes places of its numbers
  * @returns the shapes
  */
-function fromShp(data: Uint8Array): Shape[] {
+function fromShp(data: Uint8Array, project: Projection): Shape[] {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
   const shapes: Shape[] = []
   let at = 100
   while (at + 12 <= data.byteLength) {
     const length = view.getInt32(at + 4) * 2
-    shapes.push(...recordShapes(new DataView(data.buffer, data.byteOffset + at + 8, length)))
+    shapes.push(...recordShapes(new DataView(data.buffer, data.byteOffset + at + 8, length), project))
     at += 8 + length
   }
 
@@ -263,14 +322,14 @@ function fromShp(data: Uint8Array): Shape[] {
 }
 
 /** What reads each kind of file, by the end of its name. */
-const READERS: Readonly<Record<string, (data: Uint8Array, text: () => string) => Shape[]>> = {
+const READERS: Readonly<Record<string, (data: Uint8Array, text: () => string, project: Projection) => Shape[]>> = {
   kml: (_, text) => fromKml(text()),
   gpx: (_, text) => fromGpx(text()),
-  json: (_, text) => fromGeo(JSON.parse(text()) as Geo),
-  geojson: (_, text) => fromGeo(JSON.parse(text()) as Geo),
+  json: (_, text) => fromGeoJson(text()),
+  geojson: (_, text) => fromGeoJson(text()),
   dxf: (_, text) => fromDxf(text()),
   poly: (_, text) => fromPoly(text()),
-  shp: data => fromShp(data),
+  shp: (data, _, project) => fromShp(data, project),
 }
 
 /**
@@ -288,23 +347,36 @@ function attempt(read: () => Shape[]): Shape[] {
 }
 
 /**
- * The shapes of a file; a `ShapeFileError` when it has none, or is not one of a kind that is known.
+ * The shapes that have two points or more; a `ShapeFileError` when there are none.
  *
- * @param name the file's name
- * @param data the file
- * @returns the shapes that have two points or more
+ * @param all the shapes
+ * @returns those
  */
-export function parseShapes(name: string, data: Uint8Array): Shape[] {
-  const read = READERS[name.split('.').at(-1)!.toLowerCase()]
-  if (read === undefined) {
-    throw new ShapeFileError('not known')
-  }
-  const shapes = attempt(() => read(data, () => new TextDecoder().decode(data))).filter(shape => shape.points.length > 1)
+function sound(all: readonly Shape[]): Shape[] {
+  const shapes = all.filter(({ points, loose }) => [loose, points.length > 1].includes(true))
   if (shapes.length === 0) {
     throw new ShapeFileError('no shapes')
   }
 
   return shapes
+}
+
+/**
+ * The shapes of a file; a `ShapeFileError` when it has none, or is not one of a kind that is known.
+ *
+ * @param name the file's name
+ * @param data the file
+ * @param prj the `.prj` file that says what coordinates a shapefile is in (none: degrees)
+ * @returns the shapes that have two points or more
+ */
+export function parseShapes(name: string, data: Uint8Array, prj = 'GEOGCS'): Shape[] {
+  const read = READERS[name.split('.').at(-1)!.toLowerCase()]
+  const project = projectionOf(prj)
+  if (read === undefined || project === null) {
+    throw new ShapeFileError('not known')
+  }
+
+  return sound(attempt(() => read(data, () => new TextDecoder().decode(data), project)))
 }
 
 /**

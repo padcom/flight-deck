@@ -2,13 +2,13 @@
 // mission the other way round or at another altitude; and the files polygons and routes are taken from.
 import { type Args, type ArgSpec, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import {
-  type BareItem, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, ShapeFileError, type Shape,
-  type SurveyPlan, cameraSpacing, circlePlaces, formatPolygon, parseShapes,
+  type BareItem, FRAME_ABSOLUTE, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type Shape,
+  type SurveyPlan, cameraSpacing, circlePlaces, formatPolygon,
   placeOf, surveyItems, waypointsAt,
 } from '@flight-deck/mission'
 import { FIRST_FORM, readSurveyFile, surveyFile } from '../plan/surveyForm'
-import { unzipped } from '../kmz'
 import { type Check, type FlightContext, allOf, report } from './context'
+import { shapesOfFile } from './shapeFiles'
 
 /** The group of the commands. */
 const GROUP = 'cmd.group.mission'
@@ -160,7 +160,7 @@ async function put(ctx: FlightContext, all: readonly BareItem[], labelKey: strin
  * @param items the items
  * @param labelKey what did it
  */
-async function append(ctx: FlightContext, items: readonly BareItem[], labelKey: string): Promise<void> {
+export async function append(ctx: FlightContext, items: readonly BareItem[], labelKey: string): Promise<void> {
   if (items.length === 0) {
     report(ctx, { ok: false, reasonKey: 'plan.reason.noRoute' })
   } else {
@@ -240,64 +240,49 @@ export function surveyPairs(): Command<FlightContext>[] {
 }
 
 /**
- * A file of shapes the user chooses.
- *
- * @param ctx the context
- * @returns the file (a KMZ's KML), or null when none was chosen
- */
-async function chosenFile(ctx: FlightContext): Promise<{ name: string, data: Uint8Array } | null> {
-  const file = await ctx.files.openBytes('.kml,.kmz,.gpx,.json,.geojson,.dxf,.poly,.shp')
-
-  return file && unzipped(file)
-}
-
-/**
- * The shapes of a file the user chooses; what is wrong with the file is said.
- *
- * @param ctx the context
- * @returns the shapes (none when there are none, or no file was chosen)
- */
-async function shapesOfFile(ctx: FlightContext): Promise<Shape[]> {
-  const file = await chosenFile(ctx)
-  try {
-    return file === null ? [] : parseShapes(file.name, file.data)
-  } catch (error) {
-    if (!(error instanceof ShapeFileError)) {
-      throw error
-    }
-    report(ctx, { ok: false, reasonKey: 'plan.reason.noShapes' })
-
-    return []
-  }
-}
-
-/**
  * Takes the polygon from a file: the one with the most corners.
  *
  * @param ctx the context
  */
 async function importPolygon(ctx: FlightContext): Promise<void> {
-  const shapes = await shapesOfFile(ctx)
+  const { shapes } = await shapesOfFile(ctx)
   const closed = shapes.filter(shape => shape.closed)
   const [best] = (closed.length > 0 ? closed : shapes).toSorted((a, b) => b.points.length - a.points.length)
   if (best !== undefined) {
-    ctx.areas.change({ polygon: best.points })
+    ctx.areas.change({ polygon: best.points.map(({ lat, lon }) => ({ lat, lon })) })
     ctx.areas.layer.value = 'polygon'
     await ctx.go('plan')
   }
 }
 
 /**
- * Takes a route from a file: its lines one after the other, or its polygons' edges when it has no lines.
+ * The shapes of a file a route is made of: its lines, else its single points, else its polygons' edges.
+ *
+ * @param shapes the file's
+ * @returns those
+ */
+function routeShapes(shapes: readonly Shape[]): Shape[] {
+  const open = shapes.filter(shape => !shape.closed)
+  const [points, lines] = [open.filter(shape => shape.loose), open.filter(shape => !shape.loose)]
+
+  return [lines, points, [...shapes]].find(found => found.length > 0) ?? []
+}
+
+/**
+ * Takes a route from a file, at the heights the file gives.
  *
  * @param ctx the context
  */
 async function importRoute(ctx: FlightContext): Promise<void> {
-  const shapes = await shapesOfFile(ctx)
-  const lines = shapes.filter(shape => !shape.closed)
-  const places = (lines.length > 0 ? lines : shapes).flatMap(shape => shape.points)
-  if (places.length > 0) {
-    await append(ctx, waypointsAt(places, ctx.plan.plan.value.defaults.alt), 'plan.edit.load')
+  const { shapes } = await shapesOfFile(ctx)
+  const { alt } = ctx.plan.plan.value.defaults
+  const items = routeShapes(shapes).flatMap(({ points, absolute }) => waypointsAt(points, alt).map((item, i) => {
+    const own = points[i]!.alt
+
+    return own === undefined ? item : { ...item, alt: own, frame: absolute ? FRAME_ABSOLUTE : item.frame }
+  }))
+  if (items.length > 0) {
+    await append(ctx, items, 'plan.edit.load')
   }
 }
 

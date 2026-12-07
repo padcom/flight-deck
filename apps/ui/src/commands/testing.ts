@@ -22,6 +22,7 @@ import { createPreflightList } from '../flight/preflightList'
 import { createQuickState } from '../flight/quick'
 import type { SettingsStorage } from '../settings'
 import { type UpdateStore, createUpdates } from '../updates'
+import { createLayers } from '../map/layers'
 import { createPoints } from '../flight/points'
 import { createWarnings } from '../flight/warnings'
 import { createTiles } from '../map/tiles'
@@ -89,7 +90,9 @@ function testFiles(
     }),
     open: () => Promise.resolve(chosen.value),
     openBytes: () => Promise.resolve(bytes.value),
-    openMany: () => Promise.resolve(many),
+    openMany: () => Promise.resolve([
+      ...many, ...bytes.value ? [new File([Uint8Array.from(bytes.value.data)], bytes.value.name)] : [],
+    ]),
   }
 }
 
@@ -311,7 +314,7 @@ function storedParts(storage: SettingsStorage) {
 
   return {
     preflight: createPreflightList(storage, []), quick: createQuickState(storage), preferences, tiles,
-    warnings: createWarnings(storage), points: createPoints(storage),
+    warnings: createWarnings(storage), points: createPoints(storage), layers: createLayers(storage),
     shortcuts: createShortcuts(storage, false),
   }
 }

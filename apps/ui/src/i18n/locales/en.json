@@ -707,7 +707,7 @@
     "mission": {
       "read": "Read mission",
       "write": "Write mission",
-      "load": "Open a waypoint file",
+      "load": "Open a mission file",
       "save": "Save a waypoint file",
       "add": "Add a waypoint",
       "addOnMap": "Add waypoints on the map",
@@ -750,7 +750,9 @@
       "radius": "Radius",
       "keepGround": "Add the ground's height to the altitudes",
       "keepGroundButton": "Add ground height",
-      "raise": "Raise the altitudes"
+      "raise": "Raise the altitudes",
+      "append": "Add a file to the mission",
+      "savePlan": "Save a plan for QGroundControl"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -1210,6 +1212,12 @@
       "save": "Save the points of interest",
       "open": "Open points of interest",
       "nameArg": "Name"
+    },
+    "layer": {
+      "add": "Show a file on the map",
+      "noFly": "Show no-fly zones of a file",
+      "remove": "Take a layer off the map",
+      "arg": "Layer"
     }
   },
   "params": {
@@ -1522,14 +1530,15 @@
       "noCentre": "Select a waypoint for the centre, or connect to a vehicle.",
       "noRoute": "There is no line over the polygon: try a smaller distance between them.",
       "tooMany": "That makes {count} items: a mission has at most {most}.",
-      "noShapes": "That file has no polygon or line in degrees.",
+      "noShapes": "That file has no polygon or line, or its coordinates are not known: choose a shapefile's .prj along with it.",
       "noLegs": "The mission needs two places or more.",
       "notPressed": "Press the map first.",
       "noGround": "How high the ground is there is not known.",
       "otherLayer": "Show the mission first.",
       "noneMarked": "No item is marked.",
       "notAPlace": "That is no place: type degrees, UTM or MGRS.",
-      "noSurvey": "That file is no survey."
+      "noSurvey": "That file is no survey.",
+      "noLayers": "There is no layer of your own."
     },
     "table": {
       "label": "The waypoints",
@@ -1933,7 +1942,9 @@
     },
     "menu": {
       "edit": "Edit",
-      "altitudes": "Altitudes"
+      "altitudes": "Altitudes",
+      "files": "More files",
+      "layers": "Layers of the map"
     }
   },
   "mission": {
@@ -1961,7 +1972,8 @@
     "resumeReady": "The rest of the mission is on the vehicle. Arm it, then start the mission.",
     "reason": {
       "resume": "The mission can not go on from there: it has no such waypoint, or it jumps back to before it."
-    }
+    },
+    "skipped": "{count} patterns of QGroundControl were left out."
   },
   "firmware": {
     "help": "Writes ArduPilot to a flight controller on USB. Connect to it first, or leave it unplugged, press Install firmware and then plug it in.",

@@ -54,3 +54,28 @@ it('refuses what is not known, broken, empty or not in degrees', () => {
   }
   expect(() => parseShapes('a.shp', new Uint8Array(50))).toThrow('no shapes')
 })
+
+it('reads heights, and single points', () => {
+  const kml = `<Placemark><Point><altitudeMode>absolute</altitudeMode><coordinates>21,52,300</coordinates></Point></Placemark>
+    <Placemark><Point><coordinates>22,53,0</coordinates></Point></Placemark>`
+  expect(read('a.kml', kml)).toEqual([
+    { closed: false, loose: true, absolute: true, points: [{ lat: 52, lon: 21, alt: 300 }, { lat: 53, lon: 22 }] },
+  ])
+  const geo = { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [1, 2, 3] } }] }
+  expect(read('a.geojson', JSON.stringify(geo))).toEqual([{ closed: false, loose: true, points: [{ lat: 2, lon: 1, alt: 3 }] }])
+})
+
+it('reads a shapefile in the coordinates of its .prj', () => {
+  const view = new DataView(new ArrayBuffer(100 + 8 + 48 + 32))
+  view.setInt32(104, (48 + 32) / 2)
+  view.setInt32(108, 3, true)
+  view.setInt32(108 + 36, 1, true)
+  view.setInt32(108 + 40, 2, true)
+  const places = [0, 0, 1_113_194.9, 0]
+  places.forEach((value, i) => view.setFloat64(108 + 48 + 8 * i, value, true))
+  const data = new Uint8Array(view.buffer)
+  const [shape] = parseShapes('a.shp', data, 'PROJCS["X",PROJECTION["Mercator_Auxiliary_Sphere"],UNIT["Meter",1]]')
+  expect(shape!.points[1]!.lon).toBeCloseTo(10, 4)
+  expect(() => parseShapes('a.shp', data)).toThrow()
+  expect(() => parseShapes('a.shp', data, 'what')).toThrow()
+})

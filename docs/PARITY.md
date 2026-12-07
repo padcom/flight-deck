@@ -22,7 +22,6 @@ Values and tabs:
 
 Map:
 - (L) What the vehicle holds is read on connecting, not again when another ground station changes it
-- (M) No-fly zones
 - (L) Airports, ships, obstacles the vehicle knows, moving base; map turning with the vehicle; track length; mission progress bar;
   radio range; take off and picture in the menu; icons per kind of vehicle
 
@@ -51,7 +50,6 @@ Survey:
 
 Files and terrain:
 - (M) The ground's heights for Rover and Sub: their simulators got none from Flight Deck (why is not known)
-- (M) QGroundControl `.plan`; load and append; KML heights and points; SHP in other coordinates; KML as a layer of the map
 - (M) Elevation of the user's own (GeoTIFF, DTED)
 - (L) DXF in UTM, network KML, SRTM3, axes of the elevation graph, terrain files for the card
 - (L) Geotagging: shutter delay, the pictures on the map, KML, the second GPS

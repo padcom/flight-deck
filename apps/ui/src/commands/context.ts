@@ -17,6 +17,7 @@ import type { ParamListState } from '../config/paramList'
 import type { FileAccess } from '../files'
 import type { DockState } from '../flight/dock'
 import type { PreflightList } from '../flight/preflightList'
+import type { MapLayer } from '../map/layers'
 import type { PointOfInterest } from '../flight/points'
 import type { QuickState } from '../flight/quick'
 import type { Navigation } from '../navigation'
@@ -62,6 +63,8 @@ export interface FlightContext extends Navigation {
   readonly pressed: Ref<{ lat: number, lon: number } | null>
   /** The times the track on the map was cleared. */
   readonly cleared: Ref<number>
+  /** The user's layers over the maps. */
+  readonly layers: Ref<MapLayer[]>
   /** The user's points of interest. */
   readonly points: Ref<PointOfInterest[]>
   /** The user's own warnings. */

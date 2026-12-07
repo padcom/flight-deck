@@ -57,5 +57,5 @@ it('measures between two places', async () => {
 })
 
 it('has nothing of a KMZ that is none', async () => {
-  expect((await unzipped({ name: 'a.kmz', data: new Uint8Array(40) })).data).toHaveLength(0)
+  expect((await unzipped({ name: 'a.kmz', data: new Uint8Array(40) }))[0]!.data).toHaveLength(0)
 })

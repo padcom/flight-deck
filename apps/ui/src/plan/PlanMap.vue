@@ -5,6 +5,7 @@
         :pickable="picking" @pick="picked" @contextmenu="press">
         <template #default="{ place, size, view }">
           <MapOverlay :source="source" :place="place" :size="size" />
+          <MapLayers :place="place" :size="size" />
           <AreaShapes :place="place" :size="size" polygon />
           <PlanOverlay v-show="layer === 'mission'" :place="place" :size="size" :view="view" />
           <AreaHandles v-if="layer !== 'mission'" :place="place" :size="size" :view="view" />
@@ -28,6 +29,7 @@ import { useTimestamp } from '@vueuse/core'
 import { everySecond } from '../flight/clock'
 import { definitionOf } from '@flight-deck/mission'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
+import MapLayers from '../map/MapLayers.vue'
 import { useTiles } from '../map/tiles'
 import { ContextMenu } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'

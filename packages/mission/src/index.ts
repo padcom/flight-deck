@@ -20,7 +20,11 @@ export * from './history'
 
 export * from './model'
 
+export * from './planFile'
+
 export * from './profile'
+
+export * from './projection'
 
 export * from './route'
 
