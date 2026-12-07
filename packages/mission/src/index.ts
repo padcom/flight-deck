@@ -12,6 +12,8 @@ export * from './history'
 
 export * from './model'
 
+export * from './profile'
+
 export * from './shapes'
 
 export * from './survey'

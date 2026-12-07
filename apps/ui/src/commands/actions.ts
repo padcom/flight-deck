@@ -163,6 +163,21 @@ function askingCommands(): Command<FlightContext>[] {
   ]
 }
 
+/**
+ * The command that makes home of a place.
+ *
+ * @returns the command
+ */
+function homeCommand(): Command<FlightContext> {
+  return acting('vehicle.home', args => {
+    const n = numbers(args)
+
+    return { do: 'home', lat: n('lat'), lon: n('lon'), alt: n('sea') }
+  }, {
+    ask: 'always', args: { ...PLACE_ARGS, sea: { type: 'number', labelKey: 'cmd.act.sea', min: -500, max: 9000, unit: 'm' } },
+  })
+}
+
 /** What the dialogs start from the first time, by command. */
 export const ACTION_DEFAULTS: Readonly<Record<string, Args>> = {
   'vehicle.missionCurrent': { seq: 1 },
@@ -191,5 +206,5 @@ export function pressedPlace(ctx: FlightContext): Args {
  * @returns the commands, and those to be registered as pairs
  */
 export function actionCommands(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
-  return { commands: plainCommands(), pairs: askingCommands() }
+  return { commands: plainCommands(), pairs: [...askingCommands(), homeCommand()] }
 }

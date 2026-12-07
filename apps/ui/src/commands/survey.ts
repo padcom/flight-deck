@@ -5,6 +5,7 @@ import {
   type BareItem, MAX_ITEMS, type Position, ShapeFileError, type Shape, cameraSpacing, circlePlaces, formatPolygon, parseShapes,
   placeOf, surveyItems, waypointsAt,
 } from '@flight-deck/mission'
+import { unzipped } from '../kmz'
 import { type Check, type FlightContext, allOf, report } from './context'
 
 /** The group of the commands. */
@@ -152,13 +153,25 @@ export function surveyPairs(): Command<FlightContext>[] {
 }
 
 /**
+ * A file of shapes the user chooses.
+ *
+ * @param ctx the context
+ * @returns the file (a KMZ's KML), or null when none was chosen
+ */
+async function chosenFile(ctx: FlightContext): Promise<{ name: string, data: Uint8Array } | null> {
+  const file = await ctx.files.openBytes('.kml,.kmz,.gpx,.json,.geojson,.dxf,.poly,.shp')
+
+  return file && unzipped(file)
+}
+
+/**
  * The shapes of a file the user chooses; what is wrong with the file is said.
  *
  * @param ctx the context
  * @returns the shapes (none when there are none, or no file was chosen)
  */
 async function shapesOfFile(ctx: FlightContext): Promise<Shape[]> {
-  const file = await ctx.files.openBytes('.kml,.gpx,.json,.geojson,.dxf,.poly,.shp')
+  const file = await chosenFile(ctx)
   try {
     return file === null ? [] : parseShapes(file.name, file.data)
   } catch (error) {

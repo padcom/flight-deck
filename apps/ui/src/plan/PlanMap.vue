@@ -1,13 +1,17 @@
 <template>
   <div class="plan-map" :class="{ adding: picking }">
-    <FlightMap ref="map" :tiles="tiles" :source="source" :follow-vehicle="false" :fit="fit" :pickable="picking" @pick="picked">
-      <template #default="{ place, size, view }">
-        <MapOverlay :source="source" :place="place" :size="size" />
-        <AreaShapes :place="place" :size="size" polygon />
-        <PlanOverlay v-show="layer === 'mission'" :place="place" :size="size" :view="view" />
-        <AreaHandles v-if="layer !== 'mission'" :place="place" :size="size" :view="view" />
-      </template>
-    </FlightMap>
+    <ContextMenu :label="t('flight.map')" :items="menu" class="plan-map-menu" @select="id => run(id)">
+      <FlightMap ref="map" :tiles="tiles" :source="source" :follow-vehicle="false" :fit="fit"
+        :pickable="picking" @pick="picked" @contextmenu="press">
+        <template #default="{ place, size, view }">
+          <MapOverlay :source="source" :place="place" :size="size" />
+          <AreaShapes :place="place" :size="size" polygon />
+          <PlanOverlay v-show="layer === 'mission'" :place="place" :size="size" :view="view" />
+          <AreaHandles v-if="layer !== 'mission'" :place="place" :size="size" :view="view" />
+        </template>
+      </FlightMap>
+    </ContextMenu>
+    <ElevationPanel v-if="profile" :points="profile" />
     <div v-if="layer === 'mission'" class="plan-map-bar" :class="{ adding }">
       <CommandButton command="mission.addOnMap" icon-position="left" :aria-pressed="adding" />
     </div>
@@ -21,7 +25,12 @@
 // click (not a drag) adds a waypoint there, after the selected item.
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
 import { useTiles } from '../map/tiles'
-import { CommandButton } from '@flight-deck/ui-commands'
+import { ContextMenu } from '@flight-deck/design'
+import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
+import { useI18n } from 'vue-i18n'
+import { useTools } from '../backend/tools'
+import { usePressed } from '../flight/pressed'
+import ElevationPanel from './ElevationPanel.vue'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
@@ -33,6 +42,12 @@ import PlanOverlay from './PlanOverlay.vue'
 import { useAreas } from './areas'
 import { usePlan } from './state'
 
+const { t } = useI18n()
+const run = useCommandRunner()
+const { profile } = useTools().ground
+const pressed = usePressed()
+/** What can be done where the map is pressed. */
+const menu = ['map.measure', 'vehicle.home.ask'].map(id => ({ id, label: t(`cmd.${id.replace('.ask', '')}`) }))
 const tiles = useTiles()
 const source = liveMapSource(useVehicle(), useNow(), useFrames())
 const { plan, pins, selected, adding, replaced, addAt } = usePlan()
@@ -53,6 +68,15 @@ watch(selected, id => {
     map.value?.reveal(pin.lat, pin.lon)
   }
 })
+
+/**
+ * Notes where the map is pressed, for its menu.
+ *
+ * @param event the press
+ */
+function press(event: MouseEvent): void {
+  pressed.value = map.value?.placeUnder(event) ?? null
+}
 
 /**
  * A click on the map in the adding mode: a waypoint there, or what is drawn.

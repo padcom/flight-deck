@@ -88,7 +88,8 @@ const tabs = computed(() => TABS.map(id => ({ id, label: t(`flight.tabs.${id}`) 
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')
 const pressed = usePressed()
 /** What can be done where the map is pressed. */
-const menu = computed(() => ['vehicle.goto.ask', 'vehicle.look.ask', 'vehicle.lookAhead'].map(id => ({
+const MENU = ['vehicle.goto.ask', 'vehicle.look.ask', 'vehicle.lookAhead', 'vehicle.home.ask', 'map.measure']
+const menu = computed(() => MENU.map(id => ({
   id, label: t(`cmd.${id.replace('.ask', '')}`),
 })))
 

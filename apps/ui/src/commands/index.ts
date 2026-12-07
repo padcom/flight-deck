@@ -9,6 +9,7 @@ import { calibrationCommands } from './calibration'
 import type { FlightContext } from './context'
 import { firmwareCommands } from './firmware'
 import { ftpCommands } from './ftp'
+import { groundCommands } from './ground'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
 import { logCommands } from './logs'
 import { missionCommands } from './mission'
@@ -48,7 +49,16 @@ function allParamCommands(): Command<FlightContext>[] {
  * @returns the commands
  */
 function planCommands(): Command<FlightContext>[] {
-  return [...missionCommands(), ...areaCommands(), ...surveyCommands()]
+  return [...missionCommands(), ...areaCommands(), ...surveyCommands(), ...groundCommands().commands]
+}
+
+/**
+ * The commands of Flight Planner that ask for something.
+ *
+ * @returns the commands, to be registered as pairs
+ */
+function planPairs(): Command<FlightContext>[] {
+  return [...surveyPairs(), ...groundCommands().pairs]
 }
 
 /**
@@ -83,7 +93,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...quick.commands,
       ...planCommands()]
       .map(command => registry.register(command)),
-    ...[...link.pairs, ...vehicle.pairs, ...actions.pairs, ...quick.pairs, ...ftp.pairs, ...logs.pairs, ...surveyPairs()]
+    ...[...link.pairs, ...vehicle.pairs, ...actions.pairs, ...quick.pairs, ...ftp.pairs, ...logs.pairs, ...planPairs()]
       .map(command => registry.registerPair(command)),
   ]
 
@@ -95,6 +105,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
   ...SURVEY_DEFAULTS,
   ...ACTION_DEFAULTS,
   'link.connect': CONNECT_DEFAULTS,
+  'mission.overGround': { altitude: 30 },
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
 }
 
@@ -109,6 +120,7 @@ const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
   'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value?.name ?? '' }),
   'vehicle.goto': pressedPlace,
   'vehicle.look': pressedPlace,
+  'vehicle.home': pressedPlace,
   'quick.size': ({ quick }) => ({ columns: quick.layout.value.columns, rows: quick.layout.value.rows }),
 }
 

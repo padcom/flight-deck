@@ -34,6 +34,12 @@ const COMMANDS: By<[], [command: number, params: number[]]> = {
   calibrate: ({ what }) => [MavCmd.PREFLIGHT_CALIBRATION, what === 'gyro' ? [1] : [0, 0, 1]],
 }
 
+/** The actions that have a place: the command, and what the altitude is counted from. */
+const PLACED = {
+  look: [MavCmd.DO_SET_ROI_LOCATION, MavFrame.GLOBAL_RELATIVE_ALT_INT],
+  home: [MavCmd.DO_SET_HOME, MavFrame.GLOBAL_INT],
+} as const
+
 /** The actions the vehicle's controls have already. */
 const CONTROLS: By<[VehicleControl], Promise<ControlResult>> = {
   goto: ({ lat, lon, alt }, c) => c.reposition(lat, lon, alt),
@@ -78,10 +84,11 @@ function refused(link: Rig, action: VehicleAction, system: number | undefined): 
  * @returns the vehicle's answer
  */
 function run(call: CommandCall, action: VehicleAction): Promise<number> {
-  if (action.do === 'look') {
+  if (action.do === 'look' || action.do === 'home') {
     const [x, y] = [action.lat, action.lon].map(degrees => Math.round(degrees * 1e7))
+    const [command, frame] = PLACED[action.do]
 
-    return call.runInt(MavCmd.DO_SET_ROI_LOCATION, { frame: MavFrame.GLOBAL_RELATIVE_ALT_INT, x: x!, y: y!, z: action.alt })
+    return call.runInt(command, { frame, x: x!, y: y!, z: action.alt })
   }
   const [command, params] = (COMMANDS[action.do] as (a: VehicleAction) => [number, number[]])(action)
 

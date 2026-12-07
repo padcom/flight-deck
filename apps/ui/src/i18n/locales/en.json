@@ -350,7 +350,10 @@
       "goto": "Fly here",
       "speed": "Change speed",
       "look": "Look here",
-      "gimbal": "Point the gimbal"
+      "gimbal": "Point the gimbal",
+      "home": "Set home here…",
+      "homeTitle": "Set home there?",
+      "homeBody": "The vehicle returns there (RTL), and its altitudes are counted from the height given."
     },
     "mode": {
       "stabilize": "Stabilize",
@@ -466,7 +469,15 @@
       "circle": "Make a circle",
       "altitudes": "Set every altitude",
       "reverse": "Reverse",
-      "import": "Import a route"
+      "import": "Import a route",
+      "elevation": "Elevation of the mission",
+      "elevationButton": "Elevation",
+      "elevationHide": "Hide the elevation",
+      "elevationHideButton": "Hide",
+      "saveKml": "Save the mission as KML",
+      "saveKmlButton": "Save KML",
+      "overGround": "Set the heights over the ground",
+      "overGroundButton": "Heights over ground…"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -691,7 +702,8 @@
       "seq": "Waypoint",
       "speed": "Speed",
       "pitch": "Pitch",
-      "yaw": "Yaw"
+      "yaw": "Yaw",
+      "sea": "Altitude (above the sea)"
     },
     "preflight": {
       "nameArg": "Check",
@@ -765,7 +777,8 @@
       "use": "Choose the map",
       "useOf": "Map: {name}",
       "mapArg": "Map",
-      "keep": "Keep the map of the mission's area"
+      "keep": "Keep the map of the mission's area",
+      "measure": "Measure the distance"
     }
   },
   "params": {
@@ -1056,7 +1069,10 @@
       "noCentre": "Select a waypoint for the centre, or connect to a vehicle.",
       "noRoute": "There is no line over the polygon: try a smaller distance between them.",
       "tooMany": "That makes {count} items: a mission has at most {most}.",
-      "noShapes": "That file has no polygon or line in degrees."
+      "noShapes": "That file has no polygon or line in degrees.",
+      "noLegs": "The mission needs two places or more.",
+      "notPressed": "Press the map first.",
+      "noGround": "How high the ground is there is not known."
     },
     "table": {
       "label": "The waypoints",
@@ -1230,6 +1246,18 @@
         "empty": "There are none here: this takes away those the vehicle has."
       },
       "measured": "{count} corners, {hectares} ha"
+    },
+    "elevation": {
+      "label": "Elevation",
+      "least": "At least {height} m over the ground",
+      "unknown": "How high the ground is there is not known (it needs the internet the first time).",
+      "low": "Lowest {height} m",
+      "high": "Highest {height} m",
+      "length": "{km} km long"
+    },
+    "measure": {
+      "from": "Now press the place to measure to, and choose Measure again.",
+      "done": "{metres} m"
     }
   },
   "mission": {

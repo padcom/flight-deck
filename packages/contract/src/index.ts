@@ -702,6 +702,8 @@ export type VehicleAction
     | { do: 'speed', speed: number }
     /** Makes home of where the vehicle is. */
     | { do: 'homeHere' }
+    /** Makes home of a place, at metres above the sea. */
+    | { do: 'home', lat: number, lon: number, alt: number }
     /** Points at a place, at metres above home. */
     | { do: 'look', lat: number, lon: number, alt: number }
     /** Points at nothing any more. */

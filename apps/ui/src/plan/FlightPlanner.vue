@@ -13,6 +13,8 @@
             <CommandButton command="mission.clear" icon-position="none" />
             <CommandButton command="mission.circle.ask" icon-position="none" />
             <CommandButton command="mission.altitudes.ask" icon-position="none" />
+            <CommandButton command="mission.overGround.ask" icon-position="none" />
+            <CommandButton command="mission.elevation" icon-position="none" />
             <CommandButton command="mission.reverse" icon-position="none" />
             <CommandButton command="mission.undo" icon-position="none" />
             <CommandButton command="mission.redo" icon-position="none" />

@@ -89,7 +89,13 @@
   background: var(--color-map);
 }
 
-.plan-map > .map {
+.plan-map-menu {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.plan-map-menu > .map {
   flex: 1 1 auto;
 }
 

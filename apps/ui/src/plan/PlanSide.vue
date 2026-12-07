@@ -12,6 +12,7 @@
       <CommandButton command="mission.load" icon-position="left" />
       <CommandButton command="mission.save" icon-position="left" />
       <CommandButton command="mission.import" icon-position="left" />
+      <CommandButton command="mission.saveKml" icon-position="left" />
     </div>
     <p class="plan-side-progress" role="status" data-testid="mission-progress">{{ progressText }}</p>
     <dl class="plan-side-stats" :title="t('plan.stats.note')">
