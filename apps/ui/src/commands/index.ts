@@ -23,6 +23,7 @@ import { paramListCommands } from './paramList'
 import { paramCommands } from './params'
 import { HUD_CHOICES, hudCommands } from './hud'
 import { LAYER_CHOICES, layerCommands } from './layers'
+import { MAP_CHOICES, mapCommands } from './maps'
 import { POINT_CHOICES, pointCommands } from './points'
 import { preflightCommands, preflightPairs } from './preflight'
 import { replayCommands } from './replay'
@@ -92,7 +93,7 @@ function moreTools(): { commands: Command<FlightContext>[], pairs: Command<Fligh
  * @returns the commands, and those to be registered as pairs
  */
 function flightCommands(): ReturnType<typeof moreTools> {
-  const groups = [actionCommands(), flyingCommands(), pointCommands(), layerCommands()]
+  const groups = [actionCommands(), flyingCommands(), pointCommands(), layerCommands(), mapCommands()]
 
   return {
     commands: groups.flatMap(({ commands }) => commands),
@@ -156,6 +157,7 @@ const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoice
   ...HUD_CHOICES,
   ...POINT_CHOICES,
   ...LAYER_CHOICES,
+  ...MAP_CHOICES,
   'vehicle.aux': ctx => Promise.resolve(auxChoices(ctx)),
 }
 

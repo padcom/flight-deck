@@ -1,7 +1,8 @@
 // The maps' tiles and the ground's heights: fetched once, and kept.
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Terrain, firstOfZip, heightIn, squareOf } from './terrain'
@@ -53,7 +54,7 @@ it('says why there is no tile', async () => {
   expect(await codeOf(answer(() => Promise.resolve(new Response('<html>'))))).toMatchObject({ code: 'BAD_TYPE' })
   expect(await codeOf(answer(() => Promise.reject(new Error('gone'))))).toMatchObject({ code: 'UNAVAILABLE' })
   const fine = answer(() => Promise.resolve(new Response(PNG)))
-  expect(await codeOf(fine, 'file:///etc/passwd')).toMatchObject({ code: 'BAD_REQUEST' })
+  expect(await codeOf(fine, 'file://host/share/1.png')).toMatchObject({ code: 'BAD_REQUEST' })
   expect(pictureType(new Uint8Array([0xff, 0xd8, 0xff]))).toBe('image/jpeg')
 })
 
@@ -72,4 +73,14 @@ it('knows how high the ground is', async () => {
   expect(await terrain.heights(places)).toEqual([40, 20, null])
   expect(await new Terrain({ cacheDir, userAgent: 'test', fetch: asked }).heights([{ lat: 46.5, lon: 7.5 }])).toEqual([40])
   expect(asked).toHaveBeenCalledTimes(2)
+})
+
+it("takes tiles of the user's own from the disk", async () => {
+  const tiles = new Tiles({ cacheDir: null, userAgent: 'x' })
+  await writeFile(join(cacheDir, '1.png'), PNG)
+  expect(await tiles.tile(pathToFileURL(join(cacheDir, '1.png')).href, true)).toMatchObject({ ok: true, type: 'image/png' })
+  expect(await tiles.tile(pathToFileURL(join(cacheDir, '2.png')).href, false)).toEqual({ ok: false, code: 'NOT_FOUND' })
+  // (what is no picture is never shown)
+  await writeFile(join(cacheDir, 'secret'), 'secret')
+  expect(await tiles.tile(pathToFileURL(join(cacheDir, 'secret')).href, false)).toEqual({ ok: false, code: 'BAD_TYPE' })
 })

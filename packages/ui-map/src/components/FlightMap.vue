@@ -182,6 +182,7 @@ function fitTo(places: readonly LatLon[]): void {
   const next = fitView(places, size.value)
   if (next) {
     fittedTo = places
+    following.value = false
     flight.view.value = next
     shown = true
   }

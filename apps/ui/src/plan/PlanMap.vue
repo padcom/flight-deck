@@ -51,10 +51,10 @@ import { createVerified } from './verify'
 
 const { t } = useI18n()
 const run = useCommandRunner()
-const { profile } = useTools().ground
+const { profile, shown } = useTools().ground
 const pressed = usePressed()
 /** What can be done where the map is pressed. */
-const everywhere = ['map.measure', 'mission.planHome', 'vehicle.home.ask']
+const everywhere = ['map.goTo.ask', 'map.toHome', 'map.measure', 'mission.planHome', 'vehicle.home.ask']
   .map(id => ({ id, label: t(`cmd.${id.replace('.ask', '')}`) }))
 // The items the menu adds: waypoint, spline, loiter (for good, turns, time), takeoff, landing, return, jump, point of interest.
 const ITEMS = [16, 82, 17, 18, 19, 22, 21, 20, 177, 201].map(command => ({
@@ -81,6 +81,10 @@ const fit = shallowRef<LatLon[]>([])
 watch(replaced, () => {
   fit.value = pins.value.map(({ lat, lon }) => ({ lat, lon }))
 }, { immediate: true })
+
+watch(shown, places => {
+  fit.value = places
+})
 
 // Selecting an item shows it when it is off the map; an edit leaves the map where it is.
 watch(selected, id => {

@@ -17,6 +17,9 @@ const LARGEST = 4 * 1024 * 1024
 /** The most that is kept (bytes). */
 const ROOM = 500 * 1024 * 1024
 
+/** How the address of a tile on this computer begins (never one on another: `file://host/`). */
+const FILE = 'file:///'
+
 /** What the codes of the servers' answers mean to the map. */
 const CODES: Readonly<Record<number, string>> = { 400: 'BAD_REQUEST', 404: 'NOT_FOUND', 429: 'RATE_LIMITED' }
 
@@ -106,8 +109,20 @@ export class Tiles {
    * @param offline whether only a tile that was kept will do
    * @returns the tile, or why not
    */
-  async tile(url: string, offline: boolean): Promise<TileResult> {
+  tile(url: string, offline: boolean): Promise<TileResult> {
+    return url.startsWith(FILE) ? Tiles.own(url) : this.ofServer(url, offline)
+  }
+
+  /**
+   * A tile of a server, or kept.
+   *
+   * @param url its address
+   * @param offline whether only a tile that was kept will do
+   * @returns the tile, or why not
+   */
+  private async ofServer(url: string, offline: boolean): Promise<TileResult> {
     this.swept ??= this.sweep()
+
     const kept = await this.kept(url)
 
     return offline || kept.age < FRESH_MS ? kept.result : this.renewed(url, kept.result)
@@ -157,6 +172,20 @@ export class Tiles {
       }))
     } catch {
       return { ok: false, code: 'UNAVAILABLE' }
+    }
+  }
+
+  /**
+   * A tile of the user's own, on this computer.
+   *
+   * @param url its address
+   * @returns the tile, or why not
+   */
+  private static async own(url: string): Promise<TileResult> {
+    try {
+      return resultOf(new Uint8Array(await readFile(new URL(url))))
+    } catch {
+      return { ok: false, code: 'NOT_FOUND' }
     }
   }
 

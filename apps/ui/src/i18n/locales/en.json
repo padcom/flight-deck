@@ -1110,7 +1110,15 @@
       "mapArg": "Map",
       "keep": "Keep the map of the mission's area",
       "measure": "Measure the distance",
-      "clearTrack": "Clear the track"
+      "clearTrack": "Clear the track",
+      "goTo": "Go to a place…",
+      "toHome": "Show home on the map",
+      "toMission": "Show the mission on the map",
+      "placeArg": "Name or coordinates",
+      "service": "Ask a WMS or WMTS server for its maps…",
+      "urlArg": "Address of the server",
+      "layer": "Choose a map of the server…",
+      "layerArg": "Map"
     },
     "signing": {
       "use": "Sign what is sent on this link",
@@ -1538,7 +1546,11 @@
       "noneMarked": "No item is marked.",
       "notAPlace": "That is no place: type degrees, UTM or MGRS.",
       "noSurvey": "That file is no survey.",
-      "noLayers": "There is no layer of your own."
+      "noLayers": "There is no layer of your own.",
+      "noServices": "First ask a server for its maps.",
+      "noPlace": "No such place was found.",
+      "noService": "That server has no map that can be shown, or does not answer.",
+      "noHome": "Home is not known."
     },
     "table": {
       "label": "The waypoints",
@@ -2442,7 +2454,7 @@
     "mapboxKey": "Key of Mapbox",
     "maptilerKey": "Key of MapTiler",
     "thunderforestKey": "Key of Thunderforest",
-    "mapUrl": "Address of a map of your own",
+    "mapUrl": "Address of a map of your own (https:// or file://)",
     "map": {
       "osm": "OpenStreetMap",
       "esri": "Esri World Imagery (satellite)",
@@ -2475,7 +2487,8 @@
       "degrees": "Degrees",
       "utm": "UTM",
       "mgrs": "MGRS"
-    }
+    },
+    "services": "The server has {count} maps: choose one."
   },
   "action": {
     "reason": {

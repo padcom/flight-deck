@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 30
+export const CONTRACT_VERSION = 31
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -985,6 +985,24 @@ export interface LinkSettings {
   logFolder: string
 }
 
+/** A place that was looked up. */
+export interface FoundPlace {
+  /** Its name. */
+  name: string
+  /** Its latitude (°). */
+  lat: number
+  /** Its longitude (°). */
+  lon: number
+}
+
+/** A map of a WMS or WMTS server. */
+export interface ServiceLayer {
+  /** Its name. */
+  name: string
+  /** The address of its tiles, with `{z}`, `{x}`, `{y}` or `{bbox}`. */
+  template: string
+}
+
 /** Every request: its name, what it takes and what it gives back. */
 export interface Requests {
   /** Who the backend is. */
@@ -1150,6 +1168,10 @@ export interface Requests {
   'remoteId.emergency': { params: { on: boolean }, result: ControlOutcome }
   /** A tile of a map, by its address: of the cache when it is there, and then only of it when offline. */
   'map.tile': { params: { url: string, offline: boolean }, result: TileResult }
+  /** Looks up where a place is by its name. */
+  'map.find': { params: { name: string }, result: FoundPlace[] }
+  /** The maps of a WMS or WMTS server. */
+  'map.layers': { params: { url: string }, result: ServiceLayer[] }
   /** How high the ground is at places (m above the sea; null: not known). */
   'terrain.heights': { params: { places: { lat: number, lon: number }[] }, result: (number | null)[] }
   /** Takes a recording to play (a tlog): the link is then connected to `replay`. */

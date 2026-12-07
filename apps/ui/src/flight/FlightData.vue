@@ -14,7 +14,7 @@
       <template #map>
         <section class="map-pane" :aria-label="t('flight.map')">
           <ContextMenu :label="t('flight.map')" :items="menu" class="map-menu" @select="id => run(id)">
-            <FlightMap ref="map" :tiles="tiles" :source="source" @contextmenu="press">
+            <FlightMap ref="map" :tiles="tiles" :source="source" :fit="fit" @contextmenu="press">
               <template #default="{ place, size }">
                 <MapLayers :place="place" :size="size" />
                 <AreaShapes held :place="place" :size="size" />
@@ -52,12 +52,13 @@ import { useTimestamp } from '@vueuse/core'
 import { everySecond } from './clock'
 import { ContextMenu, DockLayout } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
-import { FlightMap, MapOverlay } from '@flight-deck/ui-map'
+import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
 import MapLayers from '../map/MapLayers.vue'
 import { useTiles } from '../map/tiles'
-import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFrames } from '../backend/frames'
+import { useTools } from '../backend/tools'
 import { useVehicle } from '../backend/vehicle'
 import AreaShapes from '../plan/AreaShapes.vue'
 import MissionShapes from '../plan/MissionShapes.vue'
@@ -93,6 +94,12 @@ const source = liveMapSource(vehicle, now, useFrames(), useCleared())
 const tiles = useTiles()
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')
 const pressed = usePressed()
+const { shown } = useTools().ground
+/** The places the map was taken to while it is here. */
+const fit = shallowRef<LatLon[]>([])
+watch(shown, places => {
+  fit.value = places
+})
 /** What can be done where the map is pressed. */
 const MENU = [
   'vehicle.goto.ask',
@@ -102,6 +109,8 @@ const MENU = [
   'vehicle.origin',
   'point.add.ask',
   'point.remove.ask',
+  'map.goTo.ask',
+  'map.toMission',
   'map.measure',
   'map.clearTrack',
 ]

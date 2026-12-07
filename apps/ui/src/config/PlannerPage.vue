@@ -21,6 +21,9 @@
           @change="event => set(name, (event.target as HTMLInputElement).value)"
         >
       </label>
+      <div v-if="group.commands" class="setting">
+        <CommandButton v-for="command in group.commands" :key="command" :command="command" />
+      </div>
       <p class="note">{{ t(`planner.note.${group.id}`) }}</p>
     </fieldset>
     <ShortcutList />
@@ -31,7 +34,7 @@
 // Mission Planner's Planner page: Flight Deck's own settings, and its keyboard shortcuts.
 import { Checkbox, Select } from '@flight-deck/design'
 import { COORDINATE_FORMATS } from '@flight-deck/mission'
-import { useCommandRunner } from '@flight-deck/ui-commands'
+import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
 import { severityOf } from '../flight/model'
 import { PROVIDER_IDS, type ProviderKey } from '../map/providers'
@@ -68,6 +71,8 @@ interface Group {
   checks: Check[]
   /** Those that are texts. */
   texts?: Text[]
+  /** The commands beside them. */
+  commands?: string[]
 }
 
 const GROUPS: readonly Group[] = [
@@ -88,7 +93,7 @@ const GROUPS: readonly Group[] = [
   },
   {
     id: 'map', checks: ['mapOffline'], settings: [{ name: 'mapSource', values: PROVIDER_IDS }],
-    texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl'],
+    texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl'], commands: ['map.service.ask', 'map.layer.ask'],
   },
   { id: 'traffic', checks: ['trafficSend'], settings: [], texts: ['trafficAddress'] },
   { id: 'messages', checks: [], settings: [{ name: 'severity', values: [7, 6, 5, 4, 3, 2] }] },

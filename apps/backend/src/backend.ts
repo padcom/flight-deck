@@ -35,6 +35,7 @@ import { Sitl } from './sitl'
 import { Shots } from './shots'
 import { Traffic } from './traffic'
 import { Terrain } from './terrain'
+import { MapServices } from './mapServices'
 import { TerrainAnswers } from './terrainAnswers'
 import { Tiles } from './tiles'
 import { Follow } from './follow'
@@ -606,7 +607,7 @@ function compassMotOf(link: VehicleLink, events: { server: Server<Requests, Even
 }
 
 /** The handlers of the maps. */
-type MapHandlers = Pick<VehicleHandlers, 'map.tile' | 'terrain.heights'>
+type MapHandlers = Pick<VehicleHandlers, `map.${string}` & keyof VehicleHandlers | 'terrain.heights'>
 
 /**
  * The handlers of the maps: their tiles, and the ground's heights.
@@ -619,9 +620,12 @@ type MapHandlers = Pick<VehicleHandlers, 'map.tile' | 'terrain.heights'>
 function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string): MapHandlers {
   const options = { cacheDir: parts.cacheDir ?? null, userAgent, fetch: parts.fetch }
   const [tiles, terrain] = [new Tiles(options), new Terrain(options)]
+  const services = new MapServices({ userAgent, fetch: parts.fetch })
   new TerrainAnswers(link, terrain).follow()
 
   return {
+    'map.find': ({ name }) => services.find(name),
+    'map.layers': ({ url }) => services.layers(url),
     'map.tile': ({ url, offline }) => tiles.tile(url, offline),
     'terrain.heights': ({ places }) => terrain.heights(places),
   }

@@ -167,6 +167,8 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'recordings.read': () => ({ ok: false, reasonKey: 'logs.reason.noSuch' }),
     'map.tile': () => ({ ok: false, code: 'UNAVAILABLE' }),
     'terrain.heights': () => [],
+    'map.find': () => [],
+    'map.layers': () => [],
     'log.spectrum': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'logs.list': () => ({ ok: true, logs: [] }),
     'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
