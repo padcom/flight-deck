@@ -12,7 +12,9 @@
         />
       </template>
       <CommandButton v-if="layer === 'rally'" command="rally.draw" icon-position="none" />
-      <CommandButton v-if="layer === 'polygon'" command="polygon.draw" icon-position="none" />
+      <template v-if="layer === 'polygon'">
+        <CommandButton v-for="id in POLYGON_COMMANDS" :key="id" :command="id" icon-position="none" />
+      </template>
       <CommandButton v-if="drawing !== null" command="area.done" look="primary" icon-position="none" />
       <CommandButton command="area.clear" icon-position="none" />
       <CommandButton command="mission.undo" icon-position="none" />
@@ -39,7 +41,7 @@
           <Button @click="remove(`rally.${i}`)">{{ t('plan.area.remove') }}</Button>
         </div>
       </template>
-      <p v-if="layer === 'polygon'" class="area-note">{{ t('plan.area.corners', { count: areas.polygon.length }) }}</p>
+      <p v-if="layer === 'polygon'" class="area-note">{{ t('plan.area.measured', { count: areas.polygon.length, hectares }) }}</p>
       <p v-if="empty" class="area-note">{{ t(`plan.area.empty.${layer}`) }}</p>
     </div>
   </section>
@@ -48,14 +50,19 @@
 <script setup lang="ts">
 // The fences, the rally points or the polygon in the Flight Planner, in place of the waypoint grid.
 import { Button, NumberInput } from '@flight-deck/design'
+import { areaOf } from '@flight-deck/mission'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAreas } from './areas'
 
 const KINDS = ['inclusion', 'exclusion'] as const
+const POLYGON_COMMANDS = [
+  'polygon.draw', 'survey.grid.ask', 'survey.camera.ask', 'polygon.import', 'polygon.save', 'polygon.toFence',
+]
 const { t } = useI18n()
 const { areas, layer, drawing, change, remove } = useAreas()
+const hectares = computed(() => (areaOf(areas.value.polygon) / 10_000).toFixed(2))
 const empty = computed(() => {
   const { fences, rally, polygon } = areas.value
 

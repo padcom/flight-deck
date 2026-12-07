@@ -11,6 +11,9 @@
             <CommandButton command="mission.moveDown" icon-position="left" />
             <CommandButton command="mission.duplicate" icon-position="none" />
             <CommandButton command="mission.clear" icon-position="none" />
+            <CommandButton command="mission.circle.ask" icon-position="none" />
+            <CommandButton command="mission.altitudes.ask" icon-position="none" />
+            <CommandButton command="mission.reverse" icon-position="none" />
             <CommandButton command="mission.undo" icon-position="none" />
             <CommandButton command="mission.redo" icon-position="none" />
           </div>

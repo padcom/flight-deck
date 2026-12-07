@@ -18,6 +18,7 @@ import { paramCommands } from './params'
 import { quickCommands } from './quick'
 import { settingsCommands } from './settings'
 import { sikCommands } from './sik'
+import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
 import { toolCommands } from './tools'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 import { viewCommands } from './view'
@@ -58,9 +59,11 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...viewCommands(),
       ...quick.commands,
       ...missionCommands(),
-      ...areaCommands()]
+      ...areaCommands(),
+      ...surveyCommands()]
       .map(command => registry.register(command)),
-    ...[...link.pairs, ...vehicle.pairs, ...quick.pairs, ...ftp.pairs].map(command => registry.registerPair(command)),
+    ...[...link.pairs, ...vehicle.pairs, ...quick.pairs, ...ftp.pairs, ...surveyPairs()]
+      .map(command => registry.registerPair(command)),
   ]
 
   return () => off.forEach(f => f())
@@ -68,6 +71,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
 
 /** The values an asking dialog starts from the first time, by command. */
 const DEFAULTS: Readonly<Record<string, Args>> = {
+  ...SURVEY_DEFAULTS,
   'link.connect': CONNECT_DEFAULTS,
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
 }

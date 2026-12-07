@@ -12,6 +12,10 @@ export * from './history'
 
 export * from './model'
 
+export * from './shapes'
+
+export * from './survey'
+
 export * from './table'
 
 export * from './validate'

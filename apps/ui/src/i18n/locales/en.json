@@ -383,7 +383,11 @@
       "moveDown": "Move down",
       "clear": "Clear the mission",
       "undo": "Undo",
-      "redo": "Redo"
+      "redo": "Redo",
+      "circle": "Make a circle",
+      "altitudes": "Set every altitude",
+      "reverse": "Reverse",
+      "import": "Import a route"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -567,11 +571,35 @@
       "draw": "Put rally points on the map"
     },
     "polygon": {
-      "draw": "Draw the polygon"
+      "draw": "Draw the polygon",
+      "import": "Import a polygon",
+      "save": "Save the polygon",
+      "toFence": "Make it a fence"
     },
     "area": {
       "done": "Done drawing",
       "clear": "Remove all"
+    },
+    "survey": {
+      "grid": "Make a survey",
+      "camera": "Make a camera survey",
+      "arg": {
+        "altitude": "Altitude",
+        "angle": "Direction of the lines",
+        "overshoot": "Past the edge",
+        "takeoff": "Take off first, and return after",
+        "spacing": "Between the lines",
+        "trigger": "Between pictures (0: none)",
+        "sensorWidth": "Sensor width",
+        "sensorHeight": "Sensor height",
+        "focal": "Focal length",
+        "overlap": "Overlap along the line",
+        "sidelap": "Overlap between lines",
+        "radius": "Radius",
+        "points": "Waypoints",
+        "start": "Direction of the first",
+        "clockwise": "Clockwise"
+      }
     }
   },
   "params": {
@@ -857,7 +885,12 @@
       "planFull": "The mission has 1000 items, the most it may have.",
       "cannotMove": "The item is already at that end of the list.",
       "nothingToUndo": "There is nothing to undo.",
-      "nothingToRedo": "There is nothing to redo."
+      "nothingToRedo": "There is nothing to redo.",
+      "noPolygon": "Draw a polygon of three corners or more first.",
+      "noCentre": "Select a waypoint for the centre, or connect to a vehicle.",
+      "noRoute": "There is no line over the polygon: try a smaller distance between them.",
+      "tooMany": "That makes {count} items: a mission has at most {most}.",
+      "noShapes": "That file has no polygon or line in degrees."
     },
     "table": {
       "label": "The waypoints",
@@ -1029,7 +1062,8 @@
         "rally": "Write the rally points?",
         "armed": "The vehicle is armed. What it has is replaced at once.",
         "empty": "There are none here: this takes away those the vehicle has."
-      }
+      },
+      "measured": "{count} corners, {hectares} ha"
     }
   },
   "mission": {

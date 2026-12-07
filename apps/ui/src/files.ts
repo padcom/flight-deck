@@ -9,8 +9,8 @@ export interface FileAccess {
   save(name: string, text: string): void
   /** Saves bytes under a name the user may change. */
   saveBytes(name: string, data: Uint8Array): void
-  /** Asks for a file of any kind; null when the user chose none. */
-  openBytes(): Promise<{ name: string, data: Uint8Array } | null>
+  /** Asks for a file (of some extensions, else any); null when the user chose none. */
+  openBytes(accept?: string): Promise<{ name: string, data: Uint8Array } | null>
   /** Asks for a file and reads its text; null when the user chose none. */
   open(accept: string): Promise<string | null>
 }
@@ -72,8 +72,8 @@ export function browserFiles(doc: Document): FileAccess {
 
       return file === null ? null : file.text()
     },
-    openBytes: async () => {
-      const file = await choose(doc, '')
+    openBytes: async (accept = '') => {
+      const file = await choose(doc, accept)
 
       return file === null ? null : { name: file.name, data: new Uint8Array(await file.arrayBuffer()) }
     },
