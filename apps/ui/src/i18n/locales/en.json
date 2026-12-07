@@ -691,7 +691,8 @@
       "overGroundButton": "Heights over ground…",
       "clearVehicle": "Clear the vehicle's mission",
       "addNumber": "Add a command by its number",
-      "numberArg": "MAVLink command number"
+      "numberArg": "MAVLink command number",
+      "addHere": "Add an item here"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -1384,7 +1385,8 @@
       "noShapes": "That file has no polygon or line in degrees.",
       "noLegs": "The mission needs two places or more.",
       "notPressed": "Press the map first.",
-      "noGround": "How high the ground is there is not known."
+      "noGround": "How high the ground is there is not known.",
+      "otherLayer": "Show the mission first."
     },
     "table": {
       "label": "The waypoints",
@@ -1404,7 +1406,8 @@
       "pin": "Item {number}",
       "pinError": "Item {number}: has an error",
       "pinWarning": "Item {number}: has a warning",
-      "pinHelp": "Drag a pin to move it, or a line between pins to put a waypoint on it. Arrows move between pins, Shift and an arrow move the selected pin (with Ctrl, one pixel), Delete takes it out, Escape drops a drag. Putting a waypoint on a line has no keyboard way: use the list's Add button and the latitude and longitude fields."
+      "pinHelp": "Drag a pin to move it, or a line between pins to put a waypoint on it. Arrows move between pins, Shift and an arrow move the selected pin (with Ctrl, one pixel), Delete takes it out, Escape drops a drag. Putting a waypoint on a line has no keyboard way: use the list's Add button and the latitude and longitude fields.",
+      "addHere": "Add here: {command}"
     },
     "stats": {
       "items": "Items",
@@ -1732,7 +1735,8 @@
     "measure": {
       "from": "Now press the place to measure to, and choose Measure again.",
       "done": "{metres} m"
-    }
+    },
+    "defaultFrame": "New altitudes are above"
   },
   "mission": {
     "busy": "A mission is being read or written.",

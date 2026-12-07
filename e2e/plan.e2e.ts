@@ -116,6 +116,11 @@ test('plans a mission on the map, writes it to the vehicle, and reads it back', 
     await expect(items).toHaveText('3')
     expect(await longitudes(window)).toEqual(planned)
     await expect(window.locator('[data-row]').first().locator('[data-col="alt"] input')).toHaveValue('35.1')
+    await window.locator('.plan-map .map').click({ button: 'right', position: { x: 300, y: 200 } })
+    await window.getByRole('menuitem', { name: /^Add here: Land/u }).click()
+    await expect(items).toHaveText('4')
+    await window.keyboard.press('ControlOrMeta+z')
+    await expect(items).toHaveText('3')
     await window.keyboard.press('ControlOrMeta+z')
     await expect(items).toHaveText('0')
   } finally {

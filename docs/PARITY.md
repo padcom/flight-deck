@@ -53,8 +53,6 @@ Map:
 
 Editing:
 - (H) A planned home without a vehicle
-- (H) A default altitude mode (above home, sea, terrain) for new items
-- (H) Right-click tools at a place: insert, spline, loiter, jump, RTL, land, take off, ROI, delete
 - (M) Selecting several; distance, azimuth, gradient per row; UTM and MGRS; cursor read-out; feet
 - (M) Waypoint and loiter radius; low altitude warning; raising all altitudes by a value
 - (M) Verify height: partly, rewrites all items and their frames

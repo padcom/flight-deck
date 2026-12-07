@@ -29,6 +29,15 @@
         @update:model-value="setAltitude"
       />
     </label>
+    <label class="plan-side-field">
+      <span>{{ t('plan.defaultFrame') }}</span>
+      <Select
+        data-testid="plan-default-frame"
+        :model-value="String(plan.defaults.frame)"
+        :options="frames"
+        @update:model-value="value => plan.defaults.frame = Number(value)"
+      />
+    </label>
     <PlanValidity />
   </aside>
 </template>
@@ -37,6 +46,7 @@
 // The side of the Flight Planner: the buttons that write and read the vehicle's mission and open and save files, how far a
 // transfer is, the mission's numbers, the altitude new items get, and what is wrong with the mission.
 import { NumberInput, Select } from '@flight-deck/design'
+import { FRAME_ABOVE_HOME, FRAME_ABSOLUTE, FRAME_TERRAIN } from '@flight-deck/mission'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -59,6 +69,9 @@ const { layer } = useAreas()
 /** What is written and read: the polygon is not the vehicle's. */
 const kind = computed(() => (layer.value === 'polygon' ? null : layer.value))
 const layers = LAYERS.map(value => ({ value, label: t(`plan.layer.${value}`) }))
+
+const FRAMES = [[FRAME_ABOVE_HOME, 'home'], [FRAME_ABSOLUTE, 'sea'], [FRAME_TERRAIN, 'terrain']] as const
+const frames = FRAMES.map(([value, name]) => ({ value: String(value), label: t(`plan.frame.${name}`) }))
 
 /**
  * Shows a layer.

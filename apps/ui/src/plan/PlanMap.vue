@@ -1,6 +1,6 @@
 <template>
   <div class="plan-map" :class="{ adding: picking }">
-    <ContextMenu :label="t('flight.map')" :items="menu" class="plan-map-menu" @select="id => run(id)">
+    <ContextMenu :label="t('flight.map')" :items="menu" class="plan-map-menu" @select="choose">
       <FlightMap ref="map" :tiles="tiles" :source="source" :follow-vehicle="false" :fit="fit"
         :pickable="picking" @pick="picked" @contextmenu="press">
         <template #default="{ place, size, view }">
@@ -25,6 +25,7 @@
 // click (not a drag) adds a waypoint there, after the selected item.
 import { useTimestamp } from '@vueuse/core'
 import { everySecond } from '../flight/clock'
+import { definitionOf } from '@flight-deck/mission'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
 import { useTiles } from '../map/tiles'
 import { ContextMenu } from '@flight-deck/design'
@@ -48,11 +49,17 @@ const run = useCommandRunner()
 const { profile } = useTools().ground
 const pressed = usePressed()
 /** What can be done where the map is pressed. */
-const menu = ['map.measure', 'vehicle.home.ask'].map(id => ({ id, label: t(`cmd.${id.replace('.ask', '')}`) }))
+const everywhere = ['map.measure', 'vehicle.home.ask'].map(id => ({ id, label: t(`cmd.${id.replace('.ask', '')}`) }))
+// The items the menu adds: waypoint, spline, loiter (for good, turns, time), takeoff, landing, return, jump, point of interest.
+const ITEMS = [16, 82, 17, 18, 19, 22, 21, 20, 177, 201].map(command => ({
+  id: `add ${command}`, label: t('plan.map.addHere', { command: t(`plan.cmd.${definitionOf(command).id}`) }),
+}))
 const tiles = useTiles()
 const source = liveMapSource(useVehicle(), useTimestamp({ scheduler: everySecond }), useFrames())
 const { plan, pins, selected, adding, replaced, addAt } = usePlan()
 const { layer, drawing, clickAt } = useAreas()
+const removal = computed(() => ({ id: 'mission.delete', label: t('cmd.mission.delete'), disabled: selected.value === null }))
+const menu = computed(() => (layer.value === 'mission' ? [...ITEMS, ...everywhere, removal.value] : everywhere))
 const picking = computed(() => (layer.value === 'mission' ? adding.value : drawing.value !== null))
 const map = ref<InstanceType<typeof FlightMap> | null>(null)
 /** The places the map shows all of: the mission's when it is first shown or replaced. */
@@ -69,6 +76,15 @@ watch(selected, id => {
     map.value?.reveal(pin.lat, pin.lon)
   }
 })
+
+/**
+ * Does what is chosen in the menu.
+ *
+ * @param id a command, or an item to add
+ */
+function choose(id: string): void {
+  void (id.startsWith('add ') ? run('mission.addHere', { command: Number(id.slice(4)) }) : run(id))
+}
 
 /**
  * Notes where the map is pressed, for its menu.

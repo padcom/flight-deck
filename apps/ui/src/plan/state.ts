@@ -41,6 +41,8 @@ export interface PlanActions {
   add(command: number): void
   /** Adds a waypoint at a place after the selected item, and selects it. */
   addAt(lat: number, lon: number): void
+  /** Adds an item of a command at a place (nowhere, for a command that has none) after the selected item, and selects it. */
+  addCommandAt(command: number, lat: number, lon: number): void
   /** Puts a waypoint at a place right after an item (a drop on a line of the route), and selects it. */
   insertAfter(id: number, lat: number, lon: number): void
   /** Takes an item to another place; `join` says whether it may become one edit with the nudges around it. */
@@ -101,6 +103,11 @@ class Planner implements PlanActions {
 
   addAt(lat: number, lon: number): void {
     this.insert(WAYPOINT, { lat: onWire(lat), lon: onWire(lon) }, this.insertionIndex())
+  }
+
+  addCommandAt(command: number, lat: number, lon: number): void {
+    const placed = definitionOf(command).place === 'none' ? {} : { lat: onWire(lat), lon: onWire(lon) }
+    this.insert(command, placed, this.insertionIndex())
   }
 
   insertAfter(id: number, lat: number, lon: number): void {
@@ -263,6 +270,7 @@ export function createPlanState(): PlanState {
   return {
     ...viewOf(p),
     select: id => p.select(id), add: command => p.add(command), addAt: (lat, lon) => p.addAt(lat, lon),
+    addCommandAt: (command, lat, lon) => p.addCommandAt(command, lat, lon),
     insertAfter: (id, lat, lon) => p.insertAfter(id, lat, lon),
     placeItem: (id, lat, lon, join) => p.placeItem(id, lat, lon, join),
     changeCommand: (id, command) => p.changeCommand(id, command), duplicate: () => p.duplicate(), remove: () => p.remove(),

@@ -184,6 +184,23 @@ function edited(ctx: FlightContext): Pick<FlightContext['plan'], 'undo' | 'redo'
 }
 
 /**
+ * The command that adds an item where the map is pressed.
+ *
+ * @returns the command
+ */
+function addHere(): Command<FlightContext> {
+  const layered = need(ctx => ctx.areas.layer.value === 'mission', 'plan.reason.otherLayer')
+
+  return command('addHere', [shown, room, layered, need(ctx => ctx.pressed.value !== null, 'plan.reason.notPressed')], {
+    listed: false, args: { command: { type: 'number', labelKey: 'cmd.mission.numberArg', min: 1, max: 65535, integer: true } },
+    run: (ctx, args) => {
+      const { lat, lon } = ctx.pressed.value!
+      ctx.plan.addCommandAt(Number(args.command), lat, lon)
+    },
+  })
+}
+
+/**
  * The commands that edit the mission.
  *
  * @returns the commands
@@ -197,6 +214,7 @@ function editCommands(): Command<FlightContext>[] {
         ctx.plan.adding.value = !ctx.plan.adding.value
       },
     }),
+    addHere(),
     command('duplicate', [shown, chosen, room], { run: ctx => ctx.plan.duplicate() }),
     command('delete', [shown, chosen], { icon: 'trash', run: ctx => ctx.plan.remove() }),
     command('moveUp', [shown, chosen, need(ctx => ctx.plan.canMove(-1), 'plan.reason.cannotMove')], {

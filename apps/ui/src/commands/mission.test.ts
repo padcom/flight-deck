@@ -111,3 +111,16 @@ it('clears the vehicle\'s mission once it is confirmed, and adds a command by it
   await registry.invoke('mission.addNumber', { command: 42000 })
   expect(items().at(-1)).toMatchObject({ command: 42000 })
 })
+
+it('adds an item where the map is pressed, in the altitude mode of new ones', async () => {
+  const { ctx, registry, items } = await opened()
+  await expect(registry.invoke('mission.addHere', { command: 21 })).resolves.toMatchObject({ status: 'disabled' })
+  ctx.pressed.value = { lat: 52.5, lon: 21.5 }
+  ctx.plan.plan.value.defaults.frame = 10
+  await registry.invoke('mission.addHere', { command: 82 })
+  await registry.invoke('mission.addHere', { command: 20 })
+  expect(items().slice(2))
+    .toMatchObject([{ command: 82, lat: 52.5, lon: 21.5, frame: 10 }, { command: 20, lat: null, lon: null }])
+  ctx.areas.layer.value = 'fence'
+  await expect(registry.invoke('mission.addHere', { command: 21 })).resolves.toMatchObject({ status: 'disabled' })
+})

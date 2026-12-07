@@ -77,6 +77,7 @@ const IDS = [
   'map.measure',
   'map.use',
   'mission.add',
+  'mission.addHere',
   'mission.addNumber',
   'mission.addNumber.ask',
   'mission.addOnMap',
