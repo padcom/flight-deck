@@ -49,8 +49,6 @@ export interface QuickState {
   readonly choosing: Ref<number | null>
   /** The values the Tuning view draws. */
   readonly tuning: Ref<string[]>
-  /** The tab of Flight Data that is shown. */
-  readonly tab: Ref<string>
   /** Shows a value in a cell. */
   set(cell: number, field: string): void
   /** Sets how many columns and rows there are. */
@@ -112,7 +110,7 @@ export function createQuickState(storage: SettingsStorage): QuickState {
   const cells = computed(() => cellsOf(layout.value))
 
   return {
-    layout, cells, choosing: ref(null), tab: ref('quick'),
+    layout, cells, choosing: ref(null),
     tuning: persisted(storage, 'flight-deck:tuning', ['roll', 'pitch'], namesSetting),
     set: (cell, field) => {
       const fields = [...cells.value.map(one => one.id), ...layout.value.fields.slice(cells.value.length)]

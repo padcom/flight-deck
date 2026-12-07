@@ -1,5 +1,5 @@
 // What a dock layout is made of, apart from dockview: the panels with their default arrangement, the reading of a kept
-// layout (one that does not have just these panels is not used), and how a panel grows. Pure.
+// layout (one that has other panels is not used), and how a panel grows. Pure.
 
 /** A panel of a dock layout. */
 export interface DockPanel {
@@ -7,15 +7,47 @@ export interface DockPanel {
   id: string
   /** Its title, on its tab. */
   title: string
-  /** Where it goes in the default arrangement, next to a panel before it (the first panel fills the layout). */
-  beside?: {
-    /** The other panel. */
-    panel: string
-    /** The side of it this one goes to. */
-    side: 'left' | 'right' | 'above' | 'below'
-    /** How much of the layout's width (left, right) or height (above, below) it takes: 0 to 1. */
-    share: number
+  /**
+   * Where it goes: the first of these whose other panel is in the layout (none: at the layout's right side). In the default
+   * arrangement the panels are put in their order, each next to one before it; the first fills the layout.
+   */
+  places: readonly DockPlace[]
+}
+
+/** A place in a dock layout, next to another panel. */
+export interface DockPlace {
+  /** The other panel. */
+  panel: string
+  /** The side of it this one goes to; `within`: to its tabs. */
+  side: 'left' | 'right' | 'above' | 'below' | 'within'
+  /** How much of the layout's width (left, right) or height (above, below) it takes: 0 to 1. */
+  share?: number
+}
+
+/** The sides that are across. */
+const ACROSS = ['left', 'right']
+
+/** A panel's share of the layout, when its place says none. */
+const HALF = 0.5
+
+/**
+ * The size a panel begins with.
+ *
+ * @param place its place
+ * @param size the layout's size
+ * @param size.width its width (px)
+ * @param size.height its height (px)
+ * @returns its width, its height, or neither
+ */
+export function beginning(
+  place: DockPlace, size: { width: number, height: number },
+): { initialWidth?: number, initialHeight?: number } {
+  const { side, share = HALF } = place
+  if (side === 'within') {
+    return {}
   }
+
+  return ACROSS.includes(side) ? { initialWidth: size.width * share } : { initialHeight: size.height * share }
 }
 
 /** The ways a panel's size changes. */
@@ -51,7 +83,8 @@ export function resized(size: { width: number, height: number }, change: DockRes
 }
 
 /**
- * Whether a kept value is a layout of just these panels (a layout of another version of the app may have others).
+ * Whether a kept value is a layout of these panels, some of which may be closed (a layout of another version of the app may
+ * have others).
  *
  * @param raw the kept value
  * @param ids the panels
@@ -63,5 +96,5 @@ export function isLayoutOf(raw: unknown, ids: readonly string[]): boolean {
     return false
   }
 
-  return Object.keys(panels).toSorted().join('\n') === ids.toSorted().join('\n')
+  return Object.keys(panels).every(id => ids.includes(id))
 }

@@ -3,8 +3,11 @@
 // carries none of their traffic.
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, MessageChannelMain, net, protocol, shell, utilityProcess, type UtilityProcess } from 'electron'
-import { PORT_MESSAGE } from './channel'
+import {
+  app, BrowserWindow, ipcMain, Menu, MessageChannelMain, net, protocol, shell, utilityProcess, type UtilityProcess,
+} from 'electron'
+import { CHOSEN_MESSAGE, MENU_MESSAGE, PORT_MESSAGE } from './channel'
+import { type WindowMenu, appMenu, readMenu } from './menu'
 import { UI_ORIGIN, UI_SCHEME, uiFile } from './ui'
 
 /** Where the UI is: Vite's dev server during development, the built files otherwise. */
@@ -92,11 +95,41 @@ function limitWindows(window: BrowserWindow): void {
   })
 }
 
+/**
+ * Gives the application its menu.
+ *
+ * @param window the window whose panels the menu has
+ * @param menu what its Window menu shows, or null until the page said
+ */
+function setMenu(window: BrowserWindow, menu: WindowMenu | null): void {
+  Menu.setApplicationMenu(Menu.buildFromTemplate(appMenu(process.platform === 'darwin', menu, id => {
+    if (!window.isDestroyed()) {
+      window.webContents.send(CHOSEN_MESSAGE, id)
+    }
+  })))
+}
+
+/**
+ * Keeps the menu as the page says.
+ *
+ * @param window the window
+ */
+function followMenu(window: BrowserWindow): void {
+  setMenu(window, null)
+  ipcMain.on(MENU_MESSAGE, (event, raw: unknown) => {
+    const menu = event.sender === window.webContents ? readMenu(raw) : null
+    if (menu !== null) {
+      setMenu(window, menu)
+    }
+  })
+}
+
 /** Starts the backend and opens the window, joined by a fresh channel. */
 function open(): void {
   const backend = startBackend()
   const window = createWindow()
   limitWindows(window)
+  followMenu(window)
   const contract = new MessageChannelMain()
   const frames = new MessageChannelMain()
   backend.postMessage(null, [contract.port1, frames.port1])

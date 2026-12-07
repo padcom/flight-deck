@@ -1,9 +1,11 @@
-// The commands of Flight Data's docking layout: put a panel in a window of its own and back, make one larger or smaller (the
+// The commands of Flight Data's docking layout: show a panel and close one, put one in a window of
+// its own and back, make one larger or smaller (the
 // keyboard's way to do what dragging the bars does), and put every panel back where Mission Planner has it.
 import { type ArgsSchema, type Availability, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
 import { DOCK_RESIZES, type DockResize } from '@flight-deck/design'
 import { type DockHandle, FLIGHT_PANELS } from '../flight/dock'
 import { type Check, type FlightContext, allOf } from './context'
+import { nextTick } from 'vue'
 
 /** The group of the layout's commands. */
 const GROUP = 'cmd.group.view'
@@ -47,6 +49,16 @@ const shown: Check = ctx => (ctx.dock.handle.value !== null && ctx.screen.value 
 const isOut = (ctx: FlightContext, panel: unknown): boolean => ctx.dock.handle.value?.poppedOut.includes(String(panel)) === true
 
 /**
+ * A panel is open.
+ *
+ * @param panel the panel
+ * @returns the check
+ */
+const opened = (panel: unknown): Check => ctx => (ctx.dock.open.value.some(one => one === panel)
+  ? ENABLED
+  : disabled('flight.reason.closed'))
+
+/**
  * Whether a panel can be put in a window of its own, or resized: the layout is shown, and it is in it.
  *
  * @param ctx the context
@@ -54,7 +66,7 @@ const isOut = (ctx: FlightContext, panel: unknown): boolean => ctx.dock.handle.v
  * @returns the availability
  */
 function docked(ctx: FlightContext, panel: unknown): Availability {
-  return allOf(ctx, [shown, () => (isOut(ctx, panel) ? disabled('flight.reason.isOut') : ENABLED)])
+  return allOf(ctx, [shown, opened(panel), () => (isOut(ctx, panel) ? disabled('flight.reason.isOut') : ENABLED)])
 }
 
 /**
@@ -86,16 +98,50 @@ function resizeEntries(ctx: FlightContext): Entry[] {
 }
 
 /**
+ * Shows a panel of Flight Data, on its screen.
+ *
+ * @param ctx the context
+ * @param panel the panel
+ */
+export async function showPanel(ctx: FlightContext, panel: string): Promise<void> {
+  await ctx.go('flight')
+  await nextTick()
+  ctx.dock.handle.value?.show(panel)
+}
+
+/**
  * Puts a panel in a window of its own, and tells the user when it could not be.
  *
  * @param ctx the context
  * @param panel the panel
  */
 async function popOut(ctx: FlightContext, panel: string): Promise<void> {
-  const opened = await ctx.dock.handle.value?.popOut(panel)
-  if (opened !== true) {
+  const inWindow = await ctx.dock.handle.value?.popOut(panel)
+  if (inWindow !== true) {
     ctx.toasts.push({ id: 'view.popOutFailed', severity: 'error', text: ctx.say('flight.toast.popOutFailed') })
   }
+}
+
+/**
+ * The commands that show and close a panel.
+ *
+ * @returns the commands
+ */
+function openCommands(): Command<FlightContext>[] {
+  return [
+    {
+      id: 'view.show', labelKey: 'cmd.view.show', groupKey: GROUP, weight: 30, args: PANEL_ARGS,
+      entries: panelEntries('view.show'), isEnabled: () => ENABLED, run: (ctx, args) => showPanel(ctx, String(args.panel)),
+    },
+    {
+      id: 'view.close', labelKey: 'cmd.view.close', groupKey: GROUP, icon: 'close', weight: 30, args: PANEL_ARGS,
+      entries: panelEntries('view.close'),
+      isEnabled: (ctx, args) => allOf(ctx, [
+        opened(args.panel), () => (ctx.dock.handle.value === null ? disabled('flight.reason.notShown') : ENABLED),
+      ]),
+      run: (ctx, args) => ctx.dock.handle.value?.close(String(args.panel)),
+    },
+  ]
 }
 
 /**
@@ -107,6 +153,7 @@ export function viewCommands(): Command<FlightContext>[] {
   const handle = (ctx: FlightContext): DockHandle | null => ctx.dock.handle.value
 
   return [
+    ...openCommands(),
     {
       id: 'view.popOut', labelKey: 'cmd.view.popOut', groupKey: GROUP, icon: 'pop-out', weight: 30, args: PANEL_ARGS,
       entries: panelEntries('view.popOut'), isEnabled: (ctx, args) => docked(ctx, args.panel),

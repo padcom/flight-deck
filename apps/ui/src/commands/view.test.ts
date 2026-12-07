@@ -1,6 +1,6 @@
 // The docking layout's commands: they act on the layout on the screen, and say why they can't.
 import { expect, it } from 'vitest'
-import type { DockHandle } from '../flight/dock'
+import { type DockHandle, FLIGHT_PANELS } from '../flight/dock'
 import { testContext, testRegistry } from './testing'
 
 /**
@@ -25,6 +25,8 @@ function noting(out: string[] = [], opens = true): { handle: DockHandle, asked: 
 
         return Promise.resolve(opens)
       },
+      show: panel => note('show', panel),
+      close: panel => note('close', panel),
       dockBack: panel => note('dockBack', panel),
       resize: (panel, change) => note('resize', panel, change),
       reset: () => note('reset'),
@@ -59,6 +61,28 @@ it('puts back only a panel that is out, from any screen, and does not pop it out
   expect(asked).toEqual(['dockBack hud'])
 })
 
+it('closes a panel, says that a closed one is, and shows it from any screen', async () => {
+  const ctx = testContext()
+  const { handle, asked } = noting()
+  ctx.dock.handle.value = handle
+  const { registry } = testRegistry(ctx)
+  await registry.invoke('view.close', { panel: 'gauges' })
+  ctx.dock.layout.value = { panels: { map: {}, quick: {} } }
+  expect(ctx.dock.open.value).toEqual(['map', 'quick'])
+  await expect(registry.invoke('view.close', { panel: 'gauges' })).resolves.toMatchObject({ reasonKey: 'flight.reason.closed' })
+  await expect(registry.invoke('view.popOut', { panel: 'hud' })).resolves.toMatchObject({ reasonKey: 'flight.reason.closed' })
+  await ctx.go('config')
+  await registry.invoke('view.show', { panel: 'gauges' })
+  expect(ctx.screen.value).toBe('flight')
+  expect(asked).toEqual(['close gauges', 'show gauges'])
+})
+
+it('takes a layout of other panels for the default one, with all open', () => {
+  const ctx = testContext()
+  ctx.dock.layout.value = { panels: { map: {}, tabs: {} } }
+  expect(ctx.dock.open.value).toEqual(FLIGHT_PANELS)
+})
+
 it('tells the user when the window did not open', async () => {
   const ctx = testContext()
   ctx.dock.handle.value = noting([], false).handle
@@ -69,6 +93,6 @@ it('tells the user when the window did not open', async () => {
 it('lists a palette row per panel, and per panel and change', () => {
   const ctx = testContext()
   const { registry } = testRegistry(ctx)
-  expect(registry.get('view.popOut')!.entries!(ctx)).toMatchObject(['map', 'hud', 'tabs'].map(panel => ({ args: { panel } })))
-  expect(registry.get('view.resize')!.entries!(ctx)).toHaveLength(12)
+  expect(registry.get('view.popOut')!.entries!(ctx)).toMatchObject(FLIGHT_PANELS.map(panel => ({ args: { panel } })))
+  expect(registry.get('view.resize')!.entries!(ctx)).toHaveLength(FLIGHT_PANELS.length * 4)
 })

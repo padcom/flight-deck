@@ -192,7 +192,7 @@ async function arm(window: Page): Promise<void> {
  * @param flies whether it flies
  */
 async function ground(window: Page, flies: boolean): Promise<void> {
-  await window.getByRole('tab', { name: 'Status' }).click()
+  await window.locator('[data-dock-tab="status"]').click()
 
   if (flies) {
     await expect(window.locator('[data-status="groundAlt"] dd')).toHaveText(/\d/u, { timeout: 60_000 })
@@ -207,13 +207,13 @@ async function ground(window: Page, flies: boolean): Promise<void> {
  */
 async function fly(window: Page, vehicle: typeof VEHICLES[number]): Promise<void> {
   await window.locator('[data-command-button="nav.flight"]').click()
-  await window.getByRole('tab', { name: 'Actions' }).click()
+  await window.locator('[data-dock-tab="actions"]').click()
   await expect(window.locator('.hud-cells')).toContainText(/3D|RTK/u, { timeout: 60_000 })
   await expect(window.locator('.flight-data .map')).toHaveAttribute('data-zoom', '16', { timeout: 60_000 })
   await ground(window, !['rover', 'sub'].includes(vehicle.name))
   await plan(window, !['rover', 'sub'].includes(vehicle.name), vehicle.name === 'sub' ? '-5' : null)
   await window.locator('[data-command-button="nav.flight"]').click()
-  await window.getByRole('tab', { name: 'Actions' }).click()
+  await window.locator('[data-dock-tab="actions"]').click()
   await setMode(window, vehicle.arm)
   await arm(window)
 

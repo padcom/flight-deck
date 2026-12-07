@@ -4,6 +4,7 @@ import { type Args, type ArgsSchema, type Command, ENABLED, type Entry, disabled
 import { quickField } from '../flight/fields'
 import { MAX_COLUMNS, MAX_ROWS } from '../flight/quick'
 import type { FlightContext } from './context'
+import { showPanel } from './view'
 
 /** The group of the commands. */
 const GROUP = 'cmd.group.view'
@@ -49,10 +50,9 @@ export function quickCommands(): { commands: Command<FlightContext>[], pairs: Co
     id: 'quick.choose', labelKey: 'cmd.quick.choose', groupKey: GROUP, weight: 35, args: CELL_ARGS, entries: chooseEntries,
     isEnabled: (ctx, args) => (isCell(ctx, args) ? ENABLED : disabled('flight.reason.noCell')),
     run: (ctx, args) => {
-      ctx.quick.tab.value = 'quick'
       ctx.quick.choosing.value = Number(args.cell)
 
-      return ctx.go('flight')
+      return showPanel(ctx, 'quick')
     },
   }
   const set: Command<FlightContext> = {

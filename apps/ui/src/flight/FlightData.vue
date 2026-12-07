@@ -2,19 +2,15 @@
   <div class="flight-data">
     <DockLayout ref="layout" v-model:layout="dock.layout.value" :panels="panels" :popout-url="POPOUT_URL">
       <template #hud><HudPane :now="now" /></template>
-      <template #tabs>
-        <Tabs v-model="tab" class="flight-tabs" :label="t('flight.tabs.label')" :tabs="tabs">
-          <template #quick><QuickTab /></template>
-          <template #actions><ActionsTab /></template>
-          <template #preflight><PreFlightTab v-if="tab === 'preflight'" /></template>
-          <template #gauges><GaugesTab v-if="tab === 'gauges'" /></template>
-          <template #status><StatusTab v-if="tab === 'status'" /></template>
-          <template #servo><ServoTab /></template>
-          <template #payload><PayloadTab /></template>
-          <template #tuning><TuningTab v-if="tab === 'tuning'" /></template>
-          <template #messages><MessagesTab /></template>
-        </Tabs>
-      </template>
+      <template #quick><QuickTab /></template>
+      <template #actions><ActionsTab /></template>
+      <template #preflight="{ visible }"><PreFlightTab v-if="visible" /></template>
+      <template #gauges="{ visible }"><GaugesTab v-if="visible" /></template>
+      <template #status="{ visible }"><StatusTab v-if="visible" /></template>
+      <template #servo><ServoTab /></template>
+      <template #payload><PayloadTab /></template>
+      <template #tuning="{ visible }"><TuningTab v-if="visible" /></template>
+      <template #messages><MessagesTab /></template>
       <template #map>
         <section class="map-pane" :aria-label="t('flight.map')">
           <ContextMenu :label="t('flight.map')" :items="menu" class="map-menu" @select="id => run(id)">
@@ -29,7 +25,10 @@
           </ContextMenu>
         </section>
       </template>
-      <template #actions="{ panel, out }">
+      <template #tab="{ panel }">
+        <CommandButton command="view.close" :args="{ panel }" look="plain" icon-only icon-position="left" />
+      </template>
+      <template #bar="{ panel, out }">
         <CommandButton
           :command="out ? 'view.dock' : 'view.popOut'"
           :args="{ panel }"
@@ -43,12 +42,12 @@
 </template>
 
 <script setup lang="ts">
-// Flight Data, Mission Planner's arrangement: the HUD at the top left, the tabs (Quick, Actions, Messages) under it, the map on
+// Flight Data, Mission Planner's arrangement: the HUD at the top left, Quick, Actions, Messages and the rest under it, the map on
 // the right (the connection bar is the workspace's, over every screen). It fills its place and never scrolls as a page; the
-// panels dock (the kit's DockLayout): they are dragged, resized, and put in windows of their own, and the layout is kept.
+// panels dock (the kit's DockLayout): they are dragged, resized, closed, and put in windows of their own, and the layout is kept.
 import { useTimestamp } from '@vueuse/core'
 import { everySecond } from './clock'
-import { ContextMenu, DockLayout, Tabs } from '@flight-deck/design'
+import { ContextMenu, DockLayout } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { FlightMap, MapOverlay } from '@flight-deck/ui-map'
 import { useTiles } from '../map/tiles'
@@ -72,7 +71,6 @@ import TuningTab from './TuningTab.vue'
 import { flightPanels, useDock } from './dock'
 import { liveMapSource } from './mapSource'
 import { usePressed } from './pressed'
-import { useQuick } from './quick'
 
 /** The empty page a panel's own window opens, next to this one. */
 const POPOUT_URL = new URL('popout.html', window.location.href).href
@@ -86,10 +84,6 @@ const vehicle = useVehicle()
 const now = useTimestamp({ scheduler: everySecond })
 const source = liveMapSource(vehicle, now, useFrames())
 const tiles = useTiles()
-const { tab } = useQuick()
-/** Mission Planner's tabs, in its order. */
-const TABS = ['quick', 'actions', 'messages', 'preflight', 'gauges', 'status', 'servo', 'payload', 'tuning']
-const tabs = computed(() => TABS.map(id => ({ id, label: t(`flight.tabs.${id}`) })))
 const map = useTemplateRef<InstanceType<typeof FlightMap>>('map')
 const pressed = usePressed()
 /** What can be done where the map is pressed. */
@@ -121,27 +115,6 @@ onBeforeUnmount(() => {
 .flight-data {
   height: 100%;
   overflow: hidden;
-}
-
-.flight-tabs {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  height: 100%;
-}
-
-.flight-tabs :deep(.tablist) {
-  gap: 0;
-}
-
-.flight-tabs :deep(.tab) {
-  padding: 0 var(--space-2);
-}
-
-.flight-tabs :deep([role="tabpanel"]) {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
 }
 
 .map-menu,

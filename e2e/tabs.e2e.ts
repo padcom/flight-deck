@@ -4,7 +4,7 @@ import { _electron as electron, expect, test } from '@playwright/test'
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
 
-test('shows every tab of Flight Data with the simulator', async () => {
+test('shows every panel of Flight Data with the simulator', async () => {
   const app = await electron.launch({ args: [DESKTOP] })
   try {
     const window = await app.firstWindow()
@@ -12,7 +12,7 @@ test('shows every tab of Flight Data with the simulator', async () => {
     await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
 
     const open = async (name: string) => {
-      await window.getByRole('tab', { name, exact: true }).click()
+      await window.locator('[data-dock-tab]').getByText(name, { exact: true }).click()
       await window.screenshot({ path: `${SHOTS}tab-${name}.png` })
     }
     await open('Status')

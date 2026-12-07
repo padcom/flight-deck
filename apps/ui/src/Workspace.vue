@@ -67,6 +67,7 @@ import { provideWarnings, warner } from './flight/warnings'
 import { provideTiles } from './map/tiles'
 import { providePreferences } from './preferences'
 import { provideShortcuts } from './shortcuts'
+import { followWindowMenu } from './windowMenu'
 
 const props = defineProps<{
   /** The backend client. */
@@ -144,6 +145,8 @@ const providers = [paramProvider(context)]
 provideCommands<FlightContext>({
   registry, context: () => context, say, recent, palette, bindings, mac, providers: () => providers,
 })
+
+followWindowMenu(window.flightDeckMenu, () => dock.open.value, say, (id, args) => registry.invoke(id, args))
 
 // How the link is: in the window's title.
 useTitle(() => `${t('app.name')} - ${t(linkKey(vehicle.link.value), linkParams(vehicle.link.value))}`)

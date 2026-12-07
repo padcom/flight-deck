@@ -1,2 +1,7 @@
 /** The message the preload script and the UI use to hand over the backend's port. */
 export const PORT_MESSAGE = 'flight-deck:backend-port'
+
+/** The message that says what the Window menu shows, and the one that says what was chosen in it. */
+export const MENU_MESSAGE = 'flight-deck:window-menu'
+
+export const CHOSEN_MESSAGE = 'flight-deck:window-menu-chosen'

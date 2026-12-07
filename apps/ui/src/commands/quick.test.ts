@@ -33,9 +33,8 @@ it('begins as Mission Planner\'s: two columns of three', () => {
 it('asks what a cell is to show, on Flight Data\'s Quick tab, and shows it', async () => {
   const { ctx, registry, ids } = rig()
   await ctx.go('config')
-  ctx.quick.tab.value = 'messages'
   await registry.invoke('quick.choose', { cell: 1 })
-  expect([ctx.screen.value, ctx.quick.tab.value, ctx.quick.choosing.value]).toEqual(['flight', 'quick', 1])
+  expect([ctx.screen.value, ctx.quick.choosing.value]).toEqual(['flight', 1])
   await registry.invoke('quick.set', { cell: 1, field: 'voltage' })
   expect(ids()).toEqual(['altitude', 'voltage', 'wpDist', 'yaw', 'climb', 'toHome'])
   await expect(registry.invoke('quick.set', { cell: 6, field: 'voltage' })).resolves.toMatchObject({ status: 'disabled' })

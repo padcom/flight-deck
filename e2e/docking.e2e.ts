@@ -134,3 +134,91 @@ test('opens a panel\'s own window again at the next start', async () => {
     await second.close()
   }
 })
+
+/**
+ * Chooses in the Window menu.
+ *
+ * @param app the app
+ * @param id the item
+ */
+async function chooseInMenu(app: ElectronApplication, id: string): Promise<void> {
+  await app.evaluate(({ Menu }, item) => Menu.getApplicationMenu()!.getMenuItemById(item)!.click(), id)
+}
+
+/**
+ * Whether an item of the Window menu has a tick.
+ *
+ * @param app the app
+ * @param id the item
+ * @returns true when it has
+ */
+function ticked(app: ElectronApplication, id: string): Promise<boolean | undefined> {
+  return app.evaluate(({ Menu }, item) => Menu.getApplicationMenu()?.getMenuItemById(item)?.checked, id)
+}
+
+/**
+ * Closes panels at their tabs, and opens and closes some from the menu.
+ *
+ * @param app the app
+ * @param window its window
+ */
+async function closeAndOpen(app: ElectronApplication, window: Page): Promise<void> {
+  const panel = (id: string) => window.locator(`[data-dock-panel="${id}"]`)
+  const tab = (id: string) => window.locator('.dv-tab', { has: window.locator(`[data-dock-tab="${id}"]`) })
+  await expect.poll(() => ticked(app, 'panel-gauges')).toBe(true)
+  const [button, head] = [(await tab('map').locator('button').boundingBox())!, (await tab('map').boundingBox())!]
+  expect(button.y + button.height).toBeLessThanOrEqual(head.y + head.height)
+  await tab('actions').locator('[data-command-button="view.close"]').click()
+  await tab('map').locator('[data-command-button="view.close"]').click()
+  await expect(panel('map')).toHaveCount(0)
+  await expect.poll(() => ticked(app, 'panel-map')).toBe(false)
+  await window.screenshot({ path: `${SHOTS}docking-closed.png` })
+  await window.locator('[data-command-button="nav.setup"]').click()
+  await chooseInMenu(app, 'panel-map')
+  await expect(panel('map')).toBeVisible()
+  await expect.poll(() => ticked(app, 'panel-map')).toBe(true)
+  await chooseInMenu(app, 'panel-hud')
+  await expect(panel('hud')).toHaveCount(0)
+}
+
+/**
+ * Closes a panel that is in a window of its own, from the menu.
+ *
+ * @param app the app
+ * @param window its window
+ */
+async function closeOwnWindow(app: ElectronApplication, window: Page): Promise<void> {
+  const opened = app.waitForEvent('window', page => page.url().endsWith('popout.html'))
+  await runPalette(window, 'Open in its own window: Status')
+  const out = await opened
+  await expect(out.locator('[data-dock-panel="status"] [data-status]').first()).toBeVisible()
+  const gone = out.waitForEvent('close')
+  await chooseInMenu(app, 'panel-status')
+  await gone
+  await expect.poll(() => ticked(app, 'panel-status')).toBe(false)
+}
+
+// Every panel of Flight Data can be closed at its tab and opened from the Window menu, which knows those open. What was
+// closed stays closed at the next start.
+test('closes panels and opens them from the Window menu', async () => {
+  const args = [DESKTOP, `--user-data-dir=${await mkdtemp(path.join(tmpdir(), 'flight-deck-docking-'))}`]
+  const first = await electron.launch({ args })
+  try {
+    const window = await first.firstWindow()
+    await closeAndOpen(first, window)
+    await closeOwnWindow(first, window)
+  } finally {
+    await first.close()
+  }
+  const second = await electron.launch({ args })
+  try {
+    await second.firstWindow()
+    await expect.poll(() => ticked(second, 'panel-map')).toBe(true)
+    expect(await ticked(second, 'panel-hud')).toBe(false)
+    expect(await ticked(second, 'panel-actions')).toBe(false)
+    await chooseInMenu(second, 'panel-reset')
+    await expect.poll(() => ticked(second, 'panel-hud')).toBe(true)
+  } finally {
+    await second.close()
+  }
+})

@@ -51,7 +51,8 @@
       "noCell": "The Quick view has no such cell or value.",
       "noMode": "This vehicle has no such mode.",
       "noPosition": "The vehicle has not said lately where it is.",
-      "noCheck": "There is no such check."
+      "noCheck": "There is no such check.",
+      "closed": "The panel is closed. Open it from the Window menu."
     },
     "hud": {
       "label": "HUD",
@@ -67,16 +68,7 @@
       "notReady": "Not ready to arm"
     },
     "tabs": {
-      "label": "Flight data",
-      "quick": "Quick",
-      "actions": "Actions",
-      "messages": "Messages",
-      "preflight": "PreFlight",
-      "gauges": "Gauges",
-      "status": "Status",
-      "servo": "Servo",
-      "payload": "Payload",
-      "tuning": "Tuning"
+      "messages": "Messages"
     },
     "quick": {
       "menu": "Quick view",
@@ -119,7 +111,15 @@
     "panel": {
       "map": "Map",
       "hud": "HUD",
-      "tabs": "Flight information"
+      "quick": "Quick",
+      "actions": "Actions",
+      "messages": "Messages",
+      "preflight": "PreFlight",
+      "gauges": "Gauges",
+      "status": "Status",
+      "servo": "Servo",
+      "payload": "Payload",
+      "tuning": "Tuning"
     },
     "fieldGroup": {
       "position": "Altitude and position",
@@ -661,7 +661,11 @@
       "dockOf": "Put back in the main window: {panel}",
       "resize": "Resize a panel",
       "resizeOf": "Resize: {panel} {change}",
-      "reset": "Reset Flight Data's layout"
+      "reset": "Reset Flight Data's layout",
+      "show": "Show a panel",
+      "showOf": "Show: {panel}",
+      "close": "Close",
+      "closeOf": "Close: {panel}"
     },
     "mission": {
       "read": "Read mission",
