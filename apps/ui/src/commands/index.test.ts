@@ -59,6 +59,7 @@ const IDS = [
   'keys.set',
   'layer.add',
   'layer.noFly',
+  'layer.picture',
   'layer.remove',
   'layer.remove.ask',
   'link.connect',

@@ -35,6 +35,7 @@ import { Sitl } from './sitl'
 import { Shots } from './shots'
 import { Traffic } from './traffic'
 import { Terrain } from './terrain'
+import { groundPicture } from './groundPicture'
 import { MapServices } from './mapServices'
 import { TerrainAnswers } from './terrainAnswers'
 import { Tiles } from './tiles'
@@ -615,20 +616,23 @@ type MapHandlers = Pick<VehicleHandlers, `map.${string}` & keyof VehicleHandlers
  * @param link the link, whose vehicles are given the heights they ask for
  * @param parts what the backend is built with
  * @param userAgent what the servers are told of us
- * @returns the handlers
+ * @returns the handlers, and the ground's heights
  */
-function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string): MapHandlers {
+function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string): { handlers: MapHandlers, terrain: Terrain } {
   const options = { cacheDir: parts.cacheDir ?? null, userAgent, fetch: parts.fetch }
   const [tiles, terrain] = [new Tiles(options), new Terrain(options)]
   const services = new MapServices({ userAgent, fetch: parts.fetch })
   new TerrainAnswers(link, terrain).follow()
 
-  return {
+  const handlers: MapHandlers = {
     'map.find': ({ name }) => services.find(name),
+    'map.picture': ({ data }) => groundPicture(data),
     'map.layers': ({ url }) => services.layers(url),
     'map.tile': ({ url, offline }) => tiles.tile(url, offline),
     'terrain.heights': ({ places }) => terrain.heights(places),
   }
+
+  return { handlers, terrain }
 }
 
 /** The handlers of the recordings. */
@@ -676,6 +680,7 @@ interface SetupParts extends Pick<ReturnType<typeof recording>, 'plain' | 'confi
   link: VehicleLink
   firmware: Firmware
   ports: BackendParts['listPorts']
+  terrain: Terrain
 }
 
 /**
@@ -692,6 +697,7 @@ function setupHandlers(parts: SetupParts): Pick<VehicleHandlers, 'link.settings'
     'link.settings': settings => {
       link.configure(settings)
       parts.configure(settings)
+      parts.terrain.use(settings.elevationFolder)
 
       return null
     },
@@ -724,11 +730,13 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   }, parts.calibration)
   const missions = new Missions(link, progress => events.server?.emit('mission.progress', progress), parts.mission)
   const firmware = firmwareOf(link, parts, state => events.server?.emit('firmware.state', state))
+  const maps = mapHandlers(link, parts, userAgent)
   const handlers = {
-    ...firmwareHandlers(firmware, link), ...setupHandlers({ link, firmware, plain, configure, ports: parts.listPorts }),
+    ...firmwareHandlers(firmware, link),
+    ...setupHandlers({ link, firmware, plain, configure, ports: parts.listPorts, terrain: maps.terrain }),
     ...vehicleHandlers(link, source, parts.listPorts),
     ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
-    ...missionHandlers(missions), ...recorded, ...mapHandlers(link, parts, userAgent),
+    ...missionHandlers(missions), ...recorded, ...maps.handlers,
     ...toolHandlers(link, firmware, parts, events), ...fileHandlers(link, events),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })

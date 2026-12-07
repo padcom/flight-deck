@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 31
+export const CONTRACT_VERSION = 32
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -983,6 +983,8 @@ export interface LinkSettings {
   rts: boolean
   /** The folder of the links' recordings ('' for the app's own). */
   logFolder: string
+  /** The folder of the user's own files of the ground's heights ('' for none). */
+  elevationFolder: string
 }
 
 /** A place that was looked up. */
@@ -993,6 +995,18 @@ export interface FoundPlace {
   lat: number
   /** Its longitude (°). */
   lon: number
+}
+
+/** A picture of the ground. */
+export interface GroundPicture {
+  /** Its width (pixels). */
+  width: number
+  /** Its height. */
+  height: number
+  /** Its pixels: red, green, blue, opacity. */
+  pixels: Uint8Array
+  /** Where its north-western, north-eastern and south-western corners are. */
+  corners: { lat: number, lon: number }[]
 }
 
 /** A map of a WMS or WMTS server. */
@@ -1170,6 +1184,8 @@ export interface Requests {
   'map.tile': { params: { url: string, offline: boolean }, result: TileResult }
   /** Looks up where a place is by its name. */
   'map.find': { params: { name: string }, result: FoundPlace[] }
+  /** A picture of the ground in a GeoTIFF, or null when it can't be read. */
+  'map.picture': { params: { data: Uint8Array }, result: GroundPicture | null }
   /** The maps of a WMS or WMTS server. */
   'map.layers': { params: { url: string }, result: ServiceLayer[] }
   /** How high the ground is at places (m above the sea; null: not known). */

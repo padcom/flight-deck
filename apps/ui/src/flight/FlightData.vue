@@ -16,6 +16,7 @@
           <ContextMenu :label="t('flight.map')" :items="menu" class="map-menu" @select="id => run(id)">
             <FlightMap ref="map" :tiles="tiles" :source="source" :fit="fit" @contextmenu="press">
               <template #default="{ place, size }">
+                <MapPictures :place="place" />
                 <MapLayers :place="place" :size="size" />
                 <AreaShapes held :place="place" :size="size" />
                 <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber ?? undefined" />
@@ -54,6 +55,7 @@ import { ContextMenu, DockLayout } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
 import MapLayers from '../map/MapLayers.vue'
+import MapPictures from '../map/MapPictures.vue'
 import { useTiles } from '../map/tiles'
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'

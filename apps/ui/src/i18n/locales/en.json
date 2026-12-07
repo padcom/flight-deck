@@ -1225,7 +1225,8 @@
       "add": "Show a file on the map",
       "noFly": "Show no-fly zones of a file",
       "remove": "Take a layer off the map",
-      "arg": "Layer"
+      "arg": "Layer",
+      "picture": "Show a picture of the ground (GeoTIFF)"
     }
   },
   "params": {
@@ -1550,7 +1551,8 @@
       "noServices": "First ask a server for its maps.",
       "noPlace": "No such place was found.",
       "noService": "That server has no map that can be shown, or does not answer.",
-      "noHome": "Home is not known."
+      "noHome": "Home is not known.",
+      "noPicture": "That file is not a GeoTIFF that can be shown: in degrees, UTM or web Mercator, not packed as JPEG."
     },
     "table": {
       "label": "The waypoints",
@@ -2488,7 +2490,8 @@
       "utm": "UTM",
       "mgrs": "MGRS"
     },
-    "services": "The server has {count} maps: choose one."
+    "services": "The server has {count} maps: choose one.",
+    "elevationFolder": "Folder of your own heights of the ground (GeoTIFF, DTED, .hgt)"
   },
   "action": {
     "reason": {

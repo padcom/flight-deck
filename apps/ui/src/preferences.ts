@@ -62,6 +62,8 @@ export interface Preferences {
   readonly rts: Ref<boolean>
   /** The folder of the recordings ('' for the app's own). */
   readonly logFolder: Ref<string>
+  /** The folder of the user's own files of the ground's heights ('' for none). */
+  readonly elevationFolder: Ref<string>
   /** Whether a newer firmware is said on connecting. */
   readonly checkFirmware: Ref<boolean>
 }
@@ -117,7 +119,9 @@ const yesNo: SettingReader<boolean> = raw => (typeof raw === 'boolean' ? raw : u
 const anyText: SettingReader<string> = raw => (typeof raw === 'string' ? raw : undefined)
 
 /** The settings that are texts, whatever they look like. */
-export const TEXT_SETTINGS = ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'trafficAddress', 'logFolder'] as const
+export const TEXT_SETTINGS = [
+  'mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'trafficAddress', 'logFolder', 'elevationFolder',
+] as const
 
 /** What each setting may be. */
 const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> } = {
@@ -147,6 +151,7 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   dtr: yesNo,
   rts: yesNo,
   logFolder: anyText,
+  elevationFolder: anyText,
   checkFirmware: yesNo,
 }
 
@@ -180,7 +185,8 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     trafficAddress: kept('trafficAddress', ''), trafficSend: kept('trafficSend', false),
     positionHz: kept('positionHz', 0), statusHz: kept('statusHz', 0), rcHz: kept('rcHz', 0), sensorsHz: kept('sensorsHz', 0),
     waitSeconds: kept('waitSeconds', 10), autoConnect: kept('autoConnect', false), readOnly: kept('readOnly', false),
-    dtr: kept('dtr', true), rts: kept('rts', true), logFolder: kept('logFolder', ''), checkFirmware: kept('checkFirmware', true),
+    dtr: kept('dtr', true), rts: kept('rts', true), logFolder: kept('logFolder', ''),
+    elevationFolder: kept('elevationFolder', ''), checkFirmware: kept('checkFirmware', true),
   }
 
   return {
@@ -192,7 +198,7 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     })),
     link: computed(() => ({
       waitSeconds: settings.waitSeconds.value, readOnly: settings.readOnly.value, dtr: settings.dtr.value,
-      rts: settings.rts.value, logFolder: settings.logFolder.value,
+      rts: settings.rts.value, logFolder: settings.logFolder.value, elevationFolder: settings.elevationFolder.value,
     })),
   }
 }

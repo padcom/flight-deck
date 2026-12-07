@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { Terrain, firstOfZip, heightIn, squareOf } from './terrain'
+import { heightIn, squareOf } from './srtm'
+import { Terrain, firstOfZip } from './terrain'
 import { Tiles, pictureType } from './tiles'
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4, 5, 6, 7, 8])

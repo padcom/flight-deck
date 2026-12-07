@@ -79,7 +79,7 @@ import { type Radius, useRadius } from './radii'
 import { usePlan } from './state'
 
 const FILES = ['mission.append', 'mission.import', 'mission.saveKml', 'mission.savePlan']
-const LAYER_COMMANDS = ['layer.add', 'layer.noFly', 'layer.remove.ask']
+const LAYER_COMMANDS = ['layer.add', 'layer.noFly', 'layer.picture', 'layer.remove.ask']
 
 const { progress } = useMission()
 

@@ -50,12 +50,10 @@ Survey:
 
 Files and terrain:
 - (M) The ground's heights for Rover and Sub: their simulators got none from Flight Deck (why is not known)
-- (M) Elevation of the user's own (GeoTIFF, DTED)
 - (L) DXF in UTM, network KML, SRTM3, axes of the elevation graph, terrain files for the card
 - (L) Geotagging: shutter delay, the pictures on the map, KML, the second GPS
 
 Maps:
-- (M) WMS and WMTS layers by choice; imagery of the user's own (GeoTIFF, tiles); going to a place by its name, home, the mission
 - (L) Rotation, map choice on the screen, more providers, zoom over 19, coordinate grid, airports, emptying the cache
 
 ## Setup and Config

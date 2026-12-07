@@ -1,7 +1,7 @@
 // The commands of the user's layers over the maps, and of looking at places on them.
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { ArgChoices } from '@flight-deck/ui-commands'
-import type { FlightContext } from './context'
+import { type Check, type FlightContext, report } from './context'
 import { shapesOfFile } from './shapeFiles'
 
 /** The group of the commands. */
@@ -10,9 +10,13 @@ const GROUP = 'cmd.group.view'
 /** What the dialogs offer, by command. */
 export const LAYER_CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoices>>> = {
   'layer.remove': ctx => Promise.resolve({
-    layer: ctx.layers.value.map(({ name }, i) => ({ value: String(i), label: name })),
+    layer: [...ctx.layers.value, ...ctx.tools.ground.pictures.value].map(({ name }, i) => ({ value: String(i), label: name })),
   }),
 }
+
+const some: Check = ctx => (
+  ctx.layers.value.length + ctx.tools.ground.pictures.value.length > 0 ? ENABLED : disabled('plan.reason.noLayers')
+)
 
 /**
  * A command that takes a layer from a file.
@@ -34,20 +38,53 @@ function add(id: string, noFly: boolean): Command<FlightContext> {
 }
 
 /**
+ * Shows a picture of the ground, of a GeoTIFF the user chooses, and takes the map to it.
+ *
+ * @param ctx the context
+ */
+async function addPicture(ctx: FlightContext): Promise<void> {
+  const { ground } = ctx.tools
+  const file = await ctx.files.openBytes('.tif,.tiff')
+  if (file === null) {
+    return
+  }
+  if (await ground.addPicture(file.name, file.data)) {
+    ground.show(ground.pictures.value.at(-1)!.picture.corners)
+  } else {
+    report(ctx, { ok: false, reasonKey: 'plan.reason.noPicture' })
+  }
+}
+
+/**
+ * Takes a layer away: those of pictures come after the others.
+ *
+ * @param ctx the context
+ * @param index which
+ */
+function remove(ctx: FlightContext, index: number): void {
+  const { pictures } = ctx.tools.ground
+  const picture = index - ctx.layers.value.length
+  pictures.value = pictures.value.filter((_, i) => i !== picture)
+  ctx.layers.value = ctx.layers.value.filter((_, i) => i !== index)
+}
+
+/**
  * The commands.
  *
  * @returns them, and those to be registered as pairs
  */
 export function layerCommands(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
   return {
-    commands: [add('layer.add', false), add('layer.noFly', true)],
+    commands: [
+      add('layer.add', false),
+      add('layer.noFly', true),
+      { id: 'layer.picture', labelKey: 'cmd.layer.picture', groupKey: GROUP, isEnabled: () => ENABLED, run: addPicture },
+    ],
     pairs: [{
       id: 'layer.remove', labelKey: 'cmd.layer.remove', groupKey: GROUP,
-      isEnabled: ctx => (ctx.layers.value.length > 0 ? ENABLED : disabled('plan.reason.noLayers')),
+      isEnabled: some,
       args: { layer: { type: 'string', labelKey: 'cmd.layer.arg' } },
-      run: (ctx, args) => {
-        ctx.layers.value = ctx.layers.value.filter((_, i) => i !== Number(args.layer))
-      },
+      run: (ctx, args) => remove(ctx, Number(args.layer)),
     }],
   }
 }

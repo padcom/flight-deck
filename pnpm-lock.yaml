@@ -235,6 +235,9 @@ importers:
       '@flight-deck/mavlink':
         specifier: workspace:*
         version: link:../../packages/mavlink
+      '@flight-deck/mission':
+        specifier: workspace:*
+        version: link:../../packages/mission
       '@flight-deck/sim':
         specifier: workspace:*
         version: link:../../packages/sim

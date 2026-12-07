@@ -51,7 +51,7 @@ type Check
   = 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly' | 'dtr' | 'rts' | 'checkFirmware'
 
 /** A setting that is a text. */
-type Text = ProviderKey | 'trafficAddress' | 'logFolder'
+type Text = ProviderKey | 'trafficAddress' | 'logFolder' | 'elevationFolder'
 
 /** A setting that is chosen from a few values. */
 interface Choice {
@@ -93,7 +93,8 @@ const GROUPS: readonly Group[] = [
   },
   {
     id: 'map', checks: ['mapOffline'], settings: [{ name: 'mapSource', values: PROVIDER_IDS }],
-    texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl'], commands: ['map.service.ask', 'map.layer.ask'],
+    texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'elevationFolder'],
+    commands: ['map.service.ask', 'map.layer.ask'],
   },
   { id: 'traffic', checks: ['trafficSend'], settings: [], texts: ['trafficAddress'] },
   { id: 'messages', checks: [], settings: [{ name: 'severity', values: [7, 6, 5, 4, 3, 2] }] },

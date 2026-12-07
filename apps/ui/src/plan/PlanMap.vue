@@ -4,6 +4,7 @@
       <FlightMap ref="map" :tiles="tiles" :source="source" :follow-vehicle="false" :fit="fit"
         :pickable="picking" @pick="picked" @contextmenu="press">
         <template #default="{ place, size, view }">
+          <MapPictures :place="place" />
           <MapOverlay :source="source" :place="place" :size="size" />
           <MapLayers :place="place" :size="size" />
           <AreaShapes :place="place" :size="size" polygon />
@@ -30,6 +31,7 @@ import { everySecond } from '../flight/clock'
 import { definitionOf } from '@flight-deck/mission'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
 import MapLayers from '../map/MapLayers.vue'
+import MapPictures from '../map/MapPictures.vue'
 import { useTiles } from '../map/tiles'
 import { ContextMenu } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'

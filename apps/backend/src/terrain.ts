@@ -3,6 +3,8 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
+import { type Heights, ownHeights } from './ownElevation'
+import { type Place, heightIn, squareOf } from './srtm'
 
 /** Where the heights come from. */
 const SERVER = 'https://terrain.ardupilot.org/SRTM1'
@@ -13,19 +15,8 @@ const TIMEOUT_MS = 120_000
 /** The squares that are in memory at once. */
 const AT_ONCE = 4
 
-/** A height that isn't known. */
-const VOID = -32_768
-
 /** The header of a file in a ZIP, the one at its end that lists it, and the longest comment after that. */
 const CENTRAL = 0x02014b50
-
-/** A place. */
-interface Place {
-  /** Its latitude (°). */
-  lat: number
-  /** Its longitude (°). */
-  lon: number
-}
 
 /** How the heights are fetched and kept. */
 export interface TerrainOptions {
@@ -57,42 +48,10 @@ export function firstOfZip(zip: Uint8Array): Buffer {
   return method === 0 ? data : inflateRawSync(data, { maxOutputLength: 64 * 1024 * 1024 })
 }
 
-/**
- * The name of the square a place is in.
- *
- * @param place the place
- * @returns its name (`N46E007`)
- */
-export function squareOf(place: Place): string {
-  const [lat, lon] = [Math.floor(place.lat), Math.floor(place.lon)]
-  const part = (n: number, letters: string, digits: number): string => (
-    `${n < 0 ? letters[1] : letters[0]}${String(Math.abs(n)).padStart(digits, '0')}`
-  )
-
-  return `${part(lat, 'NS', 2)}${part(lon, 'EW', 3)}`
-}
-
-/**
- * The height at a place of a square, between the four nearest that are known.
- *
- * @param square the square's heights, row by row from the north-west
- * @param place the place
- * @returns the height (m), or null
- */
-export function heightIn(square: Buffer, place: Place): number | null {
-  const side = Math.round(Math.sqrt(square.length / 2))
-  const [x, y] = [(place.lon - Math.floor(place.lon)) * (side - 1), (1 - (place.lat - Math.floor(place.lat))) * (side - 1)]
-  const [x0, y0] = [Math.min(side - 2, Math.floor(x)), Math.min(side - 2, Math.floor(y))]
-  const [fx, fy] = [x - x0, y - y0]
-  const at = (dx: number, dy: number): number => square.readInt16BE(((y0 + dy) * side + x0 + dx) * 2)
-  const four = [at(0, 0), at(1, 0), at(0, 1), at(1, 1)]
-  const shares = [(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy]
-
-  return four.includes(VOID) ? null : four.reduce((sum, height, i) => sum + height * shares[i]!, 0)
-}
-
 /** The heights of the ground. */
 export class Terrain {
+  private folder = ''
+  private own: Promise<Heights[]> = Promise.resolve([])
   private readonly squares = new Map<string, Promise<Buffer | null>>()
 
   /**
@@ -110,10 +69,35 @@ export class Terrain {
    */
   heights(places: readonly Place[]): Promise<(number | null)[]> {
     return Promise.all(places.map(async place => {
-      const square = await this.square(squareOf(place))
+      const own = await this.own
+      const known = own.map(heights => heights(place)).find(height => height !== null)
 
-      return square === null ? null : heightIn(square, place)
+      return known ?? this.ofSquare(place)
     }))
+  }
+
+  /**
+   * Uses the files of a folder of the user's own, before the server's.
+   *
+   * @param folder the folder ('' for none)
+   */
+  use(folder: string): void {
+    if (folder !== this.folder) {
+      this.folder = folder
+      this.own = ownHeights(folder)
+    }
+  }
+
+  /**
+   * How high the ground is at a place, by the server's squares.
+   *
+   * @param place the place
+   * @returns the height, or null
+   */
+  private async ofSquare(place: Place): Promise<number | null> {
+    const square = await this.square(squareOf(place))
+
+    return square === null ? null : heightIn(square, place)
   }
 
   /**

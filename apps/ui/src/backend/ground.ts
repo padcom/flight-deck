@@ -1,6 +1,6 @@
 // The ground under a mission as the UI has it.
 import { type PlanItem, type Position, type ProfilePoint, profileOf, routeOf, samplesOf } from '@flight-deck/mission'
-import type { FoundPlace, ServiceLayer } from '@flight-deck/contract'
+import type { FoundPlace, GroundPicture, ServiceLayer } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
@@ -19,6 +19,10 @@ export interface GroundStore {
   show(places: readonly Position[]): void
   /** The maps of the server that was asked last. */
   services: ShallowRef<readonly ServiceLayer[]>
+  /** The user's own pictures of the ground, while the app runs. */
+  pictures: ShallowRef<readonly { name: string, picture: GroundPicture }[]>
+  /** Adds one, of a GeoTIFF: whether it can be read. */
+  addPicture(name: string, data: Uint8Array): Promise<boolean>
   /** Looks up where a place is by its name. */
   find(name: string): Promise<FoundPlace[]>
   /** Asks a WMS or WMTS server for its maps. */
@@ -35,12 +39,19 @@ export interface GroundStore {
  * @param client the client
  * @returns it
  */
-function mapPart(client: ToolClient): Pick<GroundStore, 'shown' | 'show' | 'services' | 'find' | 'ask'> {
+function mapPart(client: ToolClient): Pick<GroundStore, Exclude<keyof GroundStore, 'profile' | 'from' | 'heights' | 'look'>> {
   const shown = shallowRef<Position[]>([])
+  const pictures = shallowRef<GroundStore['pictures']['value']>([])
   const services = shallowRef<readonly ServiceLayer[]>([])
 
   return {
-    shown, services,
+    shown, services, pictures,
+    addPicture: async (name, data) => {
+      const picture = await client.request('map.picture', { data })
+      pictures.value = [...pictures.value, ...picture === null ? [] : [{ name, picture }]]
+
+      return picture !== null
+    },
     show: places => {
       shown.value = places.map(({ lat, lon }) => ({ lat, lon }))
     },
