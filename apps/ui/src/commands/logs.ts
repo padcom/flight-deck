@@ -51,9 +51,10 @@ const baseName = (ctx: FlightContext): string => ctx.tools.logs.log.value!.name.
  * Shows the log browser.
  *
  * @param ctx the context
+ * @returns done
  */
-function showLogs(ctx: FlightContext): void {
-  ctx.screen.value = 'logs'
+function showLogs(ctx: FlightContext): Promise<void> {
+  return ctx.go('logs')
 }
 
 /**
@@ -82,7 +83,7 @@ function hereCommands(): Command<FlightContext>[] {
     if (file === null) {
       return { ok: true }
     }
-    showLogs(ctx)
+    await showLogs(ctx)
 
     return ctx.tools.logs.open(file.name, file.data)
   }
@@ -163,8 +164,8 @@ function thereCommands(): Command<FlightContext>[] {
   const opening = downloading((ctx, name, result) => (result.ok ? ctx.tools.logs.open(name, result.data) : result))
 
   return [
-    toolCommand('logs.list', THERE, ctx => {
-      showLogs(ctx)
+    toolCommand('logs.list', THERE, async ctx => {
+      await showLogs(ctx)
 
       return ctx.tools.logs.list()
     }),

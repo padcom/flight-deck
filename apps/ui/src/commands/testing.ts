@@ -28,7 +28,9 @@ import { createShortcuts } from '../shortcuts'
 import { createAreasState } from '../plan/areas'
 import { createPlanState } from '../plan/state'
 import type { MissionStore } from '../backend/mission'
-import type { FlightContext, Screen } from './context'
+import type { FlightContext } from './context'
+import { type Navigation, SCREENS, type Screen, type ScreenComponent, createScreens, navigationOf } from '../navigation'
+import { createMemoryHistory } from 'vue-router'
 import { registerCatalogue } from './index'
 
 /** What the test context gives the test besides the context. */
@@ -289,6 +291,17 @@ function storedParts(storage: SettingsStorage) {
 }
 
 /**
+ * The app's screens, with nothing on them.
+ *
+ * @returns where the user is
+ */
+function testNavigation(): Navigation {
+  const nothing = Object.fromEntries(SCREENS.map(name => [name, {}])) as Record<Screen, ScreenComponent>
+
+  return navigationOf(createScreens(createMemoryHistory(), nothing))
+}
+
+/**
  * The test context: disconnected, nothing known.
  *
  * @returns the context
@@ -306,7 +319,6 @@ export function testContext(): TestContext {
   const vehicle = testVehicle(request, { outcome, linkAfter, serialPorts })
   const [pushed, drafts]: [ToastInput[], string[]] = [[], []]
   const params = testParams(calls, drafts)
-  const [screen, page] = [ref<Screen>('flight'), ref<string | null>(null)]
   const say = (key: string, words?: Record<string, unknown>) => (words === undefined ? key : `${key} ${JSON.stringify(words)}`)
   const stored: Record<string, string> = {}
   const storage = {
@@ -319,7 +331,8 @@ export function testContext(): TestContext {
   const paramList = createParamListState(storage)
 
   return {
-    vehicle, params, screen, page, toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
+    vehicle, params, ...testNavigation(),
+    toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
     ...storedParts(storage), ...fileParts(), ...contextRefs(),
     mission: testMission(request, outcome), firmware: testFirmware(request, outcome), tools: testTools(request, outcome),

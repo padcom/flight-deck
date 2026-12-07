@@ -18,16 +18,14 @@ import type { FileAccess } from '../files'
 import type { DockState } from '../flight/dock'
 import type { PreflightList } from '../flight/preflightList'
 import type { QuickState } from '../flight/quick'
+import type { Navigation } from '../navigation'
 import type { PreferencesState } from '../preferences'
 import type { Shortcuts } from '../shortcuts'
 import type { AreasState } from '../plan/areas'
 import type { PlanState } from '../plan/state'
 
-/** The screens of the workspace, in Mission Planner's order: Flight Data, Flight Planner, Setup, Config (Config/Tuning). */
-export type Screen = 'flight' | 'plan' | 'setup' | 'config' | 'logs' | 'tools' | 'help'
-
 /** The context of the app's commands. */
-export interface FlightContext {
+export interface FlightContext extends Navigation {
   /** The maps' tiles. */
   readonly tiles: AppTiles
   /** The vehicle: its link, its state and the requests that act on it. */
@@ -66,10 +64,6 @@ export interface FlightContext {
   readonly preferences: PreferencesState
   /** The keyboard shortcuts. */
   readonly shortcuts: Shortcuts
-  /** The screen shown. */
-  readonly screen: Ref<Screen>
-  /** The Setup or Config page chosen last (config/pages.ts), or null for none yet. */
-  readonly page: Ref<string | null>
   /** The toasts (the kit's queue). */
   readonly toasts: Pick<Toasts, 'push'>
   /** A message of the interface, with its parameters. */

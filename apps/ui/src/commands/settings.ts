@@ -267,10 +267,7 @@ export function settingsCommands(find: (id: string) => Command<FlightContext> | 
     },
     {
       id: 'app.shortcuts', labelKey: 'cmd.app.shortcuts', groupKey: GROUP, isEnabled: () => ENABLED,
-      run: ctx => {
-        ctx.page.value = PAGE
-        ctx.screen.value = 'config'
-      },
+      run: ctx => ctx.go('config', PAGE),
     },
     ...mapCommands(),
     ...keyCommands(find),

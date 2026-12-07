@@ -76,10 +76,9 @@ export function fileOf(ctx: FlightContext, format: SaveFormat, now = new Date())
  * @param file the file under review
  * @returns the review
  */
-function review(ctx: FlightContext, file: Review): Review {
+async function review(ctx: FlightContext, file: Review): Promise<Review> {
   ctx.paramList.review.value = file
-  ctx.page.value = FULL_LIST_PAGE
-  ctx.screen.value = 'config'
+  await ctx.go('config', FULL_LIST_PAGE)
 
   return file
 }

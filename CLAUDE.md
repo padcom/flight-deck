@@ -20,6 +20,7 @@ changing behaviour.
   file and tsconfig base from `packages/config`. An MIT package never depends on a GPL one.
 - The UI talks to the backend only through `packages/contract` over `packages/ipc`. It never imports Node, Electron or
   the MAVLink packages (ESLint enforces it).
+- The screens are vue-router's routes (`apps/ui/src/navigation.ts`, `router.ts`); a command goes to one with `ctx.go`.
 - Everything the user can do is a command run through `invoke` (docs/ELECTRON-UI.md, "Commands").
 
 ## Code style

@@ -30,7 +30,8 @@
     "@vueuse/core": "15.1.0",
     "uplot": "1.6.32",
     "vue": "3.5.47",
-    "vue-i18n": "11.4.25"
+    "vue-i18n": "11.4.25",
+    "vue-router": "5.6.1"
   },
   "devDependencies": {
     "@flight-deck/config": "workspace:*",

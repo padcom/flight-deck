@@ -43,7 +43,7 @@ it('pops a panel out, resizes one and resets the layout, on Flight Data', async 
   await registry.invoke('view.reset')
   expect(asked).toEqual(['popOut hud', 'resize map wider', 'reset'])
   expect(ctx.pushed).toEqual([])
-  ctx.screen.value = 'setup'
+  await ctx.go('setup')
   await expect(registry.invoke('view.popOut', { panel: 'hud' })).resolves.toMatchObject({ reasonKey: 'flight.reason.notShown' })
 })
 
@@ -54,7 +54,7 @@ it('puts back only a panel that is out, from any screen, and does not pop it out
   const { registry } = testRegistry(ctx)
   await expect(registry.invoke('view.popOut', { panel: 'hud' })).resolves.toMatchObject({ reasonKey: 'flight.reason.isOut' })
   await expect(registry.invoke('view.dock', { panel: 'map' })).resolves.toMatchObject({ reasonKey: 'flight.reason.notOut' })
-  ctx.screen.value = 'config'
+  await ctx.go('config')
   await registry.invoke('view.dock', { panel: 'hud' })
   expect(asked).toEqual(['dockBack hud'])
 })

@@ -27,12 +27,11 @@ function shown(ctx: FlightContext): Availability {
  * @param ctx the context
  * @param pane the pane
  */
-export function focusPane(ctx: FlightContext, pane: Pane): void {
+export async function focusPane(ctx: FlightContext, pane: Pane): Promise<void> {
   const panes = ctx.paramList.panes.value
   if (panes === null) {
     ctx.paramList.wanted.value = pane
-    ctx.page.value = FULL_LIST_PAGE
-    ctx.screen.value = 'config'
+    await ctx.go('config', FULL_LIST_PAGE)
 
     return
   }

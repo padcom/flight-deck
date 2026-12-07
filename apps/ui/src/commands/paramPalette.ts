@@ -27,8 +27,7 @@ export function selectCommand(): Command<FlightContext> {
       : disabled('params.unknown', { name: args.name })),
     run: async (ctx, args) => {
       const { paramList: list } = ctx
-      ctx.page.value = FULL_LIST_PAGE
-      ctx.screen.value = 'config'
+      await ctx.go('config', FULL_LIST_PAGE)
       list.query.value = ''
       list.group.value = ''
       list.modifiedOnly.value = false

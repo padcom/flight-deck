@@ -4,13 +4,12 @@
       <ConnectionBar />
       <ReplayBar />
     </div>
-    <!-- Kept while another screen is shown: its panels may be in windows of their own. -->
-    <FlightData v-show="screen === 'flight'" />
-    <FlightPlanner v-if="screen === 'plan'" :progress="mission.progress.value" />
-    <HelpScreen v-else-if="screen === 'help'" :info="info" />
-    <ToolsScreen v-else-if="screen === 'tools'" />
-    <LogBrowser v-else-if="screen === 'logs'" />
-    <ConfigView v-else-if="screen !== 'flight'" :key="screen" :view="screen" :page="page" />
+    <RouterView v-slot="{ Component, route }">
+      <!-- Kept while another screen is shown: its panels may be in windows of their own. -->
+      <KeepAlive include="FlightData">
+        <component :is="Component" :key="String(route.name)" />
+      </KeepAlive>
+    </RouterView>
   </div>
   <CommandPalette />
   <CommandKeys :scopes="scopes" />
@@ -35,36 +34,34 @@ import { ToastHost, useToasts } from '@flight-deck/design'
 import {
   CommandDialogs, CommandKeys, CommandPalette, createCommandDialogs, createPaletteState, createRecentList, provideCommands,
 } from '@flight-deck/ui-commands'
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, watch } from 'vue'
+import { RouterView, useRouter } from 'vue-router'
+import { provideAppInfo } from './help/appInfo'
+import { navigationOf } from './navigation'
 import { useI18n } from 'vue-i18n'
 import { provideCalibration } from './backend/calibration'
 import type { BackendClient } from './backend/client'
 import { provideFirmware } from './backend/firmware'
 import { provideFrames } from './backend/frames'
-import { createMissionStore } from './backend/mission'
+import { provideMission } from './backend/mission'
 import { provideParams } from './backend/params'
 import { provideTools } from './backend/tools'
 import { provideVehicle } from './backend/vehicle'
 import {
-  type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, type Screen, choicesOf, currentOf, prefillOf, registerCatalogue,
+  type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, choicesOf, currentOf, prefillOf, registerCatalogue,
 } from './commands'
-import ConfigView from './config/ConfigView.vue'
 import { provideParamList } from './config/paramList'
 import { providePropsOff } from './config/motors'
 import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
-import FlightData from './flight/FlightData.vue'
 import ReplayBar from './flight/ReplayBar.vue'
 import { provideDock } from './flight/dock'
 import { providePreflight } from './flight/preflightList'
 import { providePressed } from './flight/pressed'
 import { provideQuick } from './flight/quick'
-import FlightPlanner from './plan/FlightPlanner.vue'
 import { provideAreas } from './plan/areas'
 import { providePlan } from './plan/state'
 import { followPreferences } from './followPreferences'
-import HelpScreen from './help/HelpScreen.vue'
-import ToolsScreen from './tools/ToolsScreen.vue'
 import { provideWarnings, warner } from './flight/warnings'
 import { provideTiles } from './map/tiles'
 import { providePreferences } from './preferences'
@@ -88,22 +85,22 @@ const say = (key: string, params?: Record<string, unknown>): string => t(key, pa
 /**
  * What this window was given, once and for all.
  *
- * @returns the backend client and the frame path's port
+ * @returns the backend client, the frame path's port and the backend's words about itself
  */
-const given = (): { client: BackendClient, port: Port | null } => ({ client: props.client, port: props.frames ?? null })
-const { client, port } = given()
+const given = (): { client: BackendClient, port: Port | null, info: AppInfo } => ({
+  client: props.client, port: props.frames ?? null, info: props.info,
+})
+const { client, port, info } = given()
+provideAppInfo(info)
 const vehicle = provideVehicle(client)
 const params = provideParams(client, vehicle.selected)
 const calibration = provideCalibration(client, vehicle.state)
-const mission = createMissionStore(client)
+const mission = provideMission(client)
 const firmware = provideFirmware(client)
 const tools = provideTools(client)
 const frames = provideFrames(port)
-const screen = ref<Screen>('flight')
-const page = ref<string | null>(null)
+const navigation = navigationOf(useRouter())
 const paramList = provideParamList(localStorage)
-/** (Only when it is shown: it brings the library that draws the graphs.) */
-const LogBrowser = defineAsyncComponent(() => import('./logs/LogBrowser.vue'))
 const dock = provideDock(localStorage)
 const quick = provideQuick(localStorage)
 const pressed = providePressed()
@@ -121,11 +118,11 @@ const plan = providePlan()
 const areas = provideAreas()
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
-  screen, page, pressed, preflight, preferences, tiles, warnings, shortcuts, propsOff, toasts: useToasts(), say,
+  ...navigation, pressed, preflight, preferences, tiles, warnings, shortcuts, propsOff, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [
-  ...paramList.panes.value === null ? [] : [PARAMS_SCOPE], ...screen.value === 'plan' ? [PLAN_SCOPE] : [],
+  ...paramList.panes.value === null ? [] : [PARAMS_SCOPE], ...navigation.screen.value === 'plan' ? [PLAN_SCOPE] : [],
 ])
 const dialogs = createCommandDialogs<FlightContext>({
   prefill: (command, last, choices) => prefillOf(command, { ...last, ...currentOf(command, context) }, choices),

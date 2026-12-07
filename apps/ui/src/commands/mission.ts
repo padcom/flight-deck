@@ -77,8 +77,8 @@ async function read(ctx: FlightContext): Promise<void> {
     return
   }
   ctx.plan.replace(outcome.items.map(fromWire), 'plan.edit.read')
-  ctx.screen.value = 'plan'
   ctx.areas.layer.value = 'mission'
+  await ctx.go('plan')
   tell(ctx, 'mission.readDone', outcome.items.length)
 }
 
@@ -110,12 +110,12 @@ function writeQuestion(ctx: FlightContext): Confirmation | null {
  * @param ctx the context
  * @param text the file's text
  */
-function load(ctx: FlightContext, text: string): void {
+async function load(ctx: FlightContext, text: string): Promise<void> {
   try {
     const items = parseWaypoints(text)
     ctx.plan.replace(items, 'plan.edit.load')
-    ctx.screen.value = 'plan'
     ctx.areas.layer.value = 'mission'
+    await ctx.go('plan')
     tell(ctx, 'mission.loadDone', items.length)
   } catch (error) {
     if (!(error instanceof WaypointFileError)) {
@@ -165,7 +165,7 @@ function transferCommands(): Command<FlightContext>[] {
       run: async ctx => {
         const text = await ctx.files.open(ACCEPT)
         if (text !== null) {
-          load(ctx, text)
+          await load(ctx, text)
         }
       },
     }),

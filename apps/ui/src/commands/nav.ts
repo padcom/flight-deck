@@ -4,7 +4,8 @@
 // shown can't be gone to.
 import { type ArgsSchema, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
 import { PAGES, type VehicleFacts, isShown, pageById, titleKey, viewOf } from '../config/pages'
-import type { FlightContext, Screen } from './context'
+import type { Screen } from '../navigation'
+import type { FlightContext } from './context'
 
 /** The group of the screens' commands. */
 const GROUP = 'cmd.group.nav'
@@ -35,9 +36,7 @@ function goTo(screen: Screen, labelKey: string, icon: string): Command<FlightCon
     weight: 80,
     isActive: ctx => ctx.screen.value === screen,
     isEnabled: () => ENABLED,
-    run: ctx => {
-      ctx.screen.value = screen
-    },
+    run: ctx => ctx.go(screen),
   }
 }
 
@@ -80,10 +79,7 @@ function goToPage(): Command<FlightContext> {
 
       return page === undefined || isShown(page, vehicleFacts(ctx)) ? ENABLED : disabled('setup.reason.notShown')
     },
-    run: (ctx, args) => {
-      ctx.page.value = String(args.page)
-      ctx.screen.value = viewOf(String(args.page))
-    },
+    run: (ctx, args) => ctx.go(viewOf(String(args.page)), String(args.page)),
   }
 }
 

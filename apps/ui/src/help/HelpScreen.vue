@@ -17,14 +17,11 @@
 
 <script setup lang="ts">
 // Mission Planner's Help: what this is, and where more is said.
-import type { AppInfo } from '@flight-deck/contract'
+import { useAppInfo } from './appInfo'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
 
-defineProps<{
-  /** The backend's own words about itself. */
-  info: AppInfo
-}>()
+const info = useAppInfo()
 
 const LINKS = [
   ['copter', 'https://ardupilot.org/copter/'],

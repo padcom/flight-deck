@@ -33,7 +33,7 @@ import { ADD_WARNING, REMOVE_WARNING } from './warnings'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 import { viewCommands } from './view'
 
-export type { FlightContext, Screen } from './context'
+export type { FlightContext } from './context'
 
 export { PLAN_SCOPE } from './mission'
 

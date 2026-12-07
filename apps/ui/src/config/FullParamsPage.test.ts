@@ -73,6 +73,7 @@ async function onFullList(count: number) {
   server.emit('link.state', { kind: 'connected', target: { kind: 'sim' }, system: 1 })
   server.emit('vehicle.state', flying())
   await wrapper.find('[data-command-button="nav.config"]').trigger('click')
+  await flushPromises()
   await wrapper.find('[data-command-button="params.download"]').trigger('click')
   await flushPromises()
   await wrapper.find('[data-nav-item="config.full-parameter-list"]').trigger('click')

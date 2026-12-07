@@ -49,9 +49,10 @@ export function quickCommands(): { commands: Command<FlightContext>[], pairs: Co
     id: 'quick.choose', labelKey: 'cmd.quick.choose', groupKey: GROUP, weight: 35, args: CELL_ARGS, entries: chooseEntries,
     isEnabled: (ctx, args) => (isCell(ctx, args) ? ENABLED : disabled('flight.reason.noCell')),
     run: (ctx, args) => {
-      ctx.screen.value = 'flight'
       ctx.quick.tab.value = 'quick'
       ctx.quick.choosing.value = Number(args.cell)
+
+      return ctx.go('flight')
     },
   }
   const set: Command<FlightContext> = {

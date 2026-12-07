@@ -89,7 +89,7 @@ const centred: Check = ctx => (centreOf(ctx) === null ? disabled('plan.reason.no
  * @param items the items
  * @param labelKey what did it
  */
-function append(ctx: FlightContext, items: readonly BareItem[], labelKey: string): void {
+async function append(ctx: FlightContext, items: readonly BareItem[], labelKey: string): Promise<void> {
   const all = [...ctx.plan.plan.value.items, ...items]
   if (items.length === 0 || all.length > MAX_ITEMS) {
     const reasonKey = items.length === 0 ? 'plan.reason.noRoute' : 'plan.reason.tooMany'
@@ -99,7 +99,7 @@ function append(ctx: FlightContext, items: readonly BareItem[], labelKey: string
   }
   ctx.plan.replace(all, labelKey)
   ctx.areas.layer.value = 'mission'
-  ctx.screen.value = 'plan'
+  await ctx.go('plan')
 }
 
 /**
@@ -110,11 +110,13 @@ function append(ctx: FlightContext, items: readonly BareItem[], labelKey: string
  * @param lines the lines' spacing and the pictures' distance
  * @param lines.spacing the spacing
  * @param lines.trigger the pictures' distance
+ * @returns done
  */
-function survey(ctx: FlightContext, args: Args, lines: { spacing: number, trigger: number }): void {
+function survey(ctx: FlightContext, args: Args, lines: { spacing: number, trigger: number }): Promise<void> {
   const [altitude, angle, overshoot] = ['altitude', 'angle', 'overshoot'].map(name => Number(args[name]))
   const plan = { altitude: altitude!, angle: angle!, overshoot: overshoot!, takeoff: args.takeoff === true, ...lines }
-  append(ctx, surveyItems(ctx.areas.areas.value.polygon, plan), 'plan.edit.survey')
+
+  return append(ctx, surveyItems(ctx.areas.areas.value.polygon, plan), 'plan.edit.survey')
 }
 
 /**
@@ -124,25 +126,27 @@ function survey(ctx: FlightContext, args: Args, lines: { spacing: number, trigge
  */
 export function surveyPairs(): Command<FlightContext>[] {
   const pair = (
-    id: string, args: ArgsSchema, checks: Check[], run: (ctx: FlightContext, args: Args) => void,
+    id: string, args: ArgsSchema, checks: Check[], run: (ctx: FlightContext, args: Args) => Promise<void> | void,
   ): Command<FlightContext> => ({ id, labelKey: `cmd.${id}`, groupKey: GROUP, args, isEnabled: ctx => allOf(ctx, checks), run })
 
   return [
-    pair('survey.grid', GRID_ARGS, [polygon], (ctx, args) => {
+    pair('survey.grid', GRID_ARGS, [polygon], (ctx, args) => (
       survey(ctx, args, { spacing: Number(args.spacing), trigger: Number(args.trigger) })
-    }),
+    )),
     pair('survey.camera', CAMERA_ARGS, [polygon], (ctx, args) => {
       const [sensorWidth, sensorHeight, focal, overlap, sidelap] = ['sensorWidth', 'sensorHeight', 'focal', 'overlap', 'sidelap']
         .map(name => Number(args[name]))
       const camera = {
         sensorWidth: sensorWidth!, sensorHeight: sensorHeight!, focal: focal!, overlap: overlap!, sidelap: sidelap!,
       }
-      survey(ctx, args, cameraSpacing(camera, Number(args.altitude)))
+
+      return survey(ctx, args, cameraSpacing(camera, Number(args.altitude)))
     }),
     pair('mission.circle', CIRCLE_ARGS, [centred], (ctx, args) => {
       const [radius, points, start] = [Number(args.radius), Number(args.points), Number(args.start)]
       const places = circlePlaces(centreOf(ctx)!, { radius, points, start, clockwise: args.clockwise === true })
-      append(ctx, waypointsAt(places, Number(args.altitude)), 'plan.edit.circle')
+
+      return append(ctx, waypointsAt(places, Number(args.altitude)), 'plan.edit.circle')
     }),
     pair('mission.altitudes', { altitude: number('altitude', 1, 10_000) }, [some], (ctx, args) => {
       const alt = Number(args.altitude)
@@ -196,7 +200,7 @@ async function importPolygon(ctx: FlightContext): Promise<void> {
   if (best !== undefined) {
     ctx.areas.change({ polygon: best.points })
     ctx.areas.layer.value = 'polygon'
-    ctx.screen.value = 'plan'
+    await ctx.go('plan')
   }
 }
 
@@ -210,7 +214,7 @@ async function importRoute(ctx: FlightContext): Promise<void> {
   const lines = shapes.filter(shape => !shape.closed)
   const places = (lines.length > 0 ? lines : shapes).flatMap(shape => shape.points)
   if (places.length > 0) {
-    append(ctx, waypointsAt(places, ctx.plan.plan.value.defaults.alt), 'plan.edit.load')
+    await append(ctx, waypointsAt(places, ctx.plan.plan.value.defaults.alt), 'plan.edit.load')
   }
 }
 

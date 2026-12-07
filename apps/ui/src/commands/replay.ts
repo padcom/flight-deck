@@ -16,9 +16,10 @@ const playing = given(ctx => ctx.tools.replay.state.value !== null, 'replay.reas
  * Shows Flight Data.
  *
  * @param ctx the context
+ * @returns done
  */
-function showFlight(ctx: FlightContext): void {
-  ctx.screen.value = 'flight'
+function showFlight(ctx: FlightContext): Promise<void> {
+  return ctx.go('flight')
 }
 
 /**
@@ -38,7 +39,7 @@ async function play(ctx: FlightContext, name: string, data: Uint8Array): Promise
   if (link.kind === 'failed') {
     return { ok: false, reasonKey: 'replay.reason.failed', reasonParams: { error: link.error } }
   }
-  showFlight(ctx)
+  await showFlight(ctx)
 
   return outcome
 }
@@ -67,7 +68,7 @@ function reading(
  * @returns done
  */
 async function list(ctx: FlightContext): Promise<ControlOutcome> {
-  ctx.screen.value = 'logs'
+  await ctx.go('logs')
   await ctx.tools.replay.list()
 
   return { ok: true }

@@ -1,5 +1,7 @@
 // The app over a backend that answers in memory, for the tests of the screens: the workspace mounted over an in-memory server
 // whose requests answer as an idle backend does unless the test says otherwise, what it was asked, and the vehicle heard from.
+import { createMemoryHistory } from 'vue-router'
+import { createAppRouter } from '../router'
 import {
   CONTRACT_VERSION, type Events, type LinkState, type LinkTarget, type Requests, type VehicleUpdate,
 } from '@flight-deck/contract'
@@ -217,7 +219,8 @@ export function setup(overrides: Partial<Handlers<Requests>> = {}) {
     ...overrides,
   })
   const wrapper = mount(Workspace, {
-    props: { client: createBackendClient(ui), info: INFO }, global: { plugins: [i18n] }, attachTo: document.body,
+    props: { client: createBackendClient(ui), info: INFO }, global: { plugins: [i18n, createAppRouter(createMemoryHistory())] },
+    attachTo: document.body,
   })
   mounted.push(wrapper)
 

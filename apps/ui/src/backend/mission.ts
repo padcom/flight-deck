@@ -1,6 +1,7 @@
 // The vehicle's mission as the UI asks for it: read and written through the backend, with how far a transfer is.
 import type { ControlOutcome, MissionItem, MissionKind, MissionProgress, MissionReadOutcome } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
+import { injectable } from '../injectable'
 import type { BackendClient } from './client'
 
 /** The vehicle's mission. */
@@ -45,3 +46,6 @@ export function createMissionStore(client: BackendClient): MissionStore {
     dispose: off,
   }
 }
+
+/** The mission store: what makes and provides it, what injects it, and its key. */
+export const [provideMission, useMission, MISSION] = injectable('mission store', createMissionStore)

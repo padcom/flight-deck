@@ -5,7 +5,9 @@ import '@flight-deck/ui-map/styles.css'
 import '@flight-deck/ui-instruments/styles.css'
 import '@flight-deck/ui-forms/styles.css'
 import { createApp } from 'vue'
+import { createWebHashHistory } from 'vue-router'
 import App from './App.vue'
 import { i18n } from './i18n'
+import { createAppRouter } from './router'
 
-createApp(App).use(i18n).mount('#app')
+createApp(App).use(i18n).use(createAppRouter(createWebHashHistory())).mount('#app')

@@ -40,21 +40,18 @@ import { NumberInput, Select } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { MissionStore } from '../backend/mission'
+import { useMission } from '../backend/mission'
 import PlanValidity from './PlanValidity.vue'
 import { LAYERS, useAreas } from './areas'
 import { usePlan } from './state'
 
-const props = defineProps<{
-  /** How far the transfer under way is, or null. */
-  progress: MissionStore['progress']['value']
-}>()
+const { progress } = useMission()
 
 const { t } = useI18n()
 const run = useCommandRunner()
 const { plan, stats } = usePlan()
 const progressText = computed(() => {
-  const at = props.progress
+  const at = progress.value
 
   return at === null ? '' : t(`mission.progress.${at.stage}`, { done: at.done, total: at.total })
 })

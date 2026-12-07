@@ -26,7 +26,7 @@
         <AreaPanel v-else />
       </template>
     </SplitPane>
-    <PlanSide :progress="progress" />
+    <PlanSide />
   </div>
 </template>
 
@@ -37,7 +37,6 @@
 import { EmptyState, SplitPane } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
-import type { MissionStore } from '../backend/mission'
 import { persisted } from '../settings'
 import AreaPanel from './AreaPanel.vue'
 import PlanMap from './PlanMap.vue'
@@ -46,11 +45,6 @@ import PlanTable from './PlanTable.vue'
 import { useAreas } from './areas'
 import { usePlan } from './state'
 import './plan.css'
-
-defineProps<{
-  /** How far the transfer under way is, or null. */
-  progress: MissionStore['progress']['value']
-}>()
 
 const { t } = useI18n()
 const { adding, plan } = usePlan()

@@ -41,12 +41,14 @@ const FROM_WIRE: Readonly<Record<AreaKind, (items: WireItem[]) => Parameters<Fli
  *
  * @param ctx the context
  * @param layer the layer
+ * @returns done
  */
-function show(ctx: FlightContext, layer: Layer): void {
-  ctx.screen.value = 'plan'
+function show(ctx: FlightContext, layer: Layer): Promise<void> {
   ctx.areas.layer.value = layer
   ctx.areas.drawing.value = null
   ctx.plan.adding.value = false
+
+  return ctx.go('plan')
 }
 
 /**
@@ -73,7 +75,7 @@ async function read(ctx: FlightContext, kind: AreaKind): Promise<void> {
   const outcome = await ctx.mission.read(kind)
   if (outcome.ok) {
     ctx.areas.change(FROM_WIRE[kind](outcome.items))
-    show(ctx, kind)
+    await show(ctx, kind)
   }
   tell(ctx, outcome.ok ? { ok: true } : outcome, `plan.area.readDone.${kind}`, outcome.ok ? outcome.items.length : 0)
 }
@@ -131,8 +133,8 @@ function drawing(): Command<FlightContext>[] {
   const draw = (id: string, layer: Layer, run: (ctx: FlightContext, kind: FenceKind) => void): Command<FlightContext> => ({
     id, labelKey: `cmd.${id}`, groupKey: GROUP, isEnabled: () => ENABLED,
     ...layer === 'fence' ? { args: KIND_ARGS, listed: false } : {},
-    run: (ctx, args) => {
-      show(ctx, layer)
+    run: async (ctx, args) => {
+      await show(ctx, layer)
       run(ctx, args.kind as FenceKind)
     },
   })

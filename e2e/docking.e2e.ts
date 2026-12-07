@@ -47,7 +47,7 @@ function popouts(app: ElectronApplication): Page[] {
  */
 async function closeMain(app: ElectronApplication): Promise<void> {
   await app.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows().find(window => window.webContents.getURL().endsWith('index.html'))?.close()
+    BrowserWindow.getAllWindows().find(window => window.webContents.getURL().includes('index.html'))?.close()
   })
 }
 
