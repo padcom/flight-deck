@@ -1,6 +1,7 @@
 // The commands of the link's tools: the rates of its messages, what is sent on, signing, and following a GPS.
 import type { Command } from '@flight-deck/commands'
 import { outputTarget } from '../backend/linkTools'
+import { remoteIdSetup } from '../backend/remoteId'
 import { type FlightContext, isArmed, linked } from './context'
 import { asked, given, toolCommand } from './tools'
 
@@ -26,6 +27,26 @@ function signingCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * The commands of Remote ID.
+ *
+ * @returns the commands
+ */
+function remoteIdCommands(): Command<FlightContext>[] {
+  const off = given(ctx => !ctx.tools.remoteId.state.value.on, 'remoteId.reason.running')
+  const on = given(ctx => ctx.tools.remoteId.state.value.on, 'remoteId.reason.off')
+  const complete = given(ctx => remoteIdSetup(ctx.tools.remoteId.form.value) !== null, 'remoteId.reason.missing')
+  const calm = given(ctx => !ctx.tools.remoteId.state.value.emergency, 'remoteId.reason.declared')
+  const declared = given(ctx => ctx.tools.remoteId.state.value.emergency, 'remoteId.reason.calm')
+
+  return [
+    asked(toolCommand('remoteId.start', [off, complete], ctx => ctx.tools.remoteId.start()), false),
+    toolCommand('remoteId.stop', [on], ctx => ctx.tools.remoteId.stop()),
+    asked(toolCommand('remoteId.emergency', [on, calm], ctx => ctx.tools.remoteId.declare(true)), true),
+    toolCommand('remoteId.calm', [on, declared], ctx => ctx.tools.remoteId.declare(false)),
+  ]
+}
+
+/**
  * The commands of the link's tools.
  *
  * @returns the commands, and those to be registered as pairs
@@ -34,6 +55,7 @@ export function linkToolCommands(): { commands: Command<FlightContext>[], pairs:
   return {
     commands: [
       ...signingCommands(),
+      ...remoteIdCommands(),
       toolCommand('output.start', [whole], ctx => ctx.tools.link.send()),
       {
         ...toolCommand('output.stop', [], (ctx, args) => ctx.tools.link.stopSending(Number(args.id))), listed: false,

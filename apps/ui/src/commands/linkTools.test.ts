@@ -51,3 +51,17 @@ it('remembers where the link is sent on, but not that what comes back may contro
   expect(readForm(kept)).toEqual({ ...kept, control: false });
   [{ kind: 'nonsense' }, { port: 'x' }, { serial: null }].forEach(raw => expect(readForm(raw)).toBeUndefined())
 })
+
+it('starts Remote ID once it knows who flies and from where, and declares an emergency only while held', async () => {
+  const ctx = testContext()
+  const { registry, asked } = testRegistry(ctx)
+  const { remoteId } = ctx.tools
+  expect(registry.availability('remoteId.start')).toMatchObject({ reasonKey: 'remoteId.reason.missing' })
+  remoteId.form.value = { ...remoteId.form.value, id: 'A1', from: 'fixed', lat: 52, lon: 21 }
+  await registry.invoke('remoteId.start')
+  expect(ctx.calls.at(-1)!.param).toMatchObject({ id: 'A1', operator: { kind: 'fixed', lat: 52, lon: 21 } })
+  remoteId.state.value = { on: true, place: null, arm: null, emergency: false }
+  await registry.invoke('remoteId.emergency')
+  expect(asked.at(-1)).toMatchObject({ hold: true })
+  expect(ctx.calls.at(-1)!.param).toEqual({ on: true })
+})

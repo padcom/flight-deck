@@ -5,6 +5,7 @@
     <template #simulation><SimulationPage v-if="tab === 'simulation'" /></template>
     <template #outputs><OutputsPage v-if="tab === 'outputs'" /></template>
     <template #follow><FollowPage v-if="tab === 'follow'" /></template>
+    <template #remoteId><RemoteIdPage v-if="tab === 'remoteId'" /></template>
     <template #signing><SigningPage v-if="tab === 'signing'" /></template>
     <template #warnings><WarningsPage v-if="tab === 'warnings'" /></template>
   </Tabs>
@@ -18,6 +19,7 @@ import { useI18n } from 'vue-i18n'
 import FollowPage from './FollowPage.vue'
 import InspectorPage from './InspectorPage.vue'
 import OutputsPage from './OutputsPage.vue'
+import RemoteIdPage from './RemoteIdPage.vue'
 import SensorsPage from './SensorsPage.vue'
 import SigningPage from './SigningPage.vue'
 import SimulationPage from './SimulationPage.vue'
@@ -25,7 +27,7 @@ import WarningsPage from './WarningsPage.vue'
 
 const { t } = useI18n()
 const tab = ref('inspector')
-const TABS = ['inspector', 'sensors', 'simulation', 'outputs', 'follow', 'signing', 'warnings']
+const TABS = ['inspector', 'sensors', 'simulation', 'outputs', 'follow', 'remoteId', 'signing', 'warnings']
 const tabs = TABS.map(id => ({ id, label: t(`tools.tab.${id}`) }))
 </script>
 

@@ -1071,6 +1071,20 @@
     },
     "tuning": {
       "toggle": "Draw a value over time, or no more"
+    },
+    "remoteId": {
+      "start": "Start Remote ID",
+      "startButton": "Start…",
+      "startTitle": "Send who flies, and where they are?",
+      "startBody": "The vehicle sends the ids and the place given here by radio: anyone near can hear them.",
+      "stop": "Stop Remote ID",
+      "stopButton": "Stop",
+      "emergency": "Declare an emergency by Remote ID",
+      "emergencyButton": "Emergency…",
+      "emergencyTitle": "Declare an emergency?",
+      "emergencyBody": "The vehicle sends by radio that its pilot has an emergency, until you take that back.",
+      "calm": "Take the Remote ID emergency back",
+      "calmButton": "End the emergency"
     }
   },
   "params": {
@@ -2483,7 +2497,8 @@
       "signing": "Signing",
       "warnings": "Warnings",
       "simulation": "Simulation",
-      "sensors": "Sensors"
+      "sensors": "Sensors",
+      "remoteId": "Remote ID"
     }
   },
   "inspector": {
@@ -2584,5 +2599,76 @@
     "good": "good",
     "doubtful": "doubtful",
     "bad": "bad"
+  },
+  "remoteId": {
+    "help": "Some countries want a drone to send who flies it and where they are, for all to hear. Flight Deck tells this to the vehicle's Remote ID transmitter; what must be sent, and from which kind of place, is for your country's law to say.",
+    "id": "The vehicle's id",
+    "operatorId": "The operator's id",
+    "description": "What the flight is for",
+    "idType": "Kind of id",
+    "uaType": "Kind of aircraft",
+    "euCategory": "EU category",
+    "euClass": "EU class",
+    "from": "Where the operator is",
+    "froms": {
+      "gps": "As a GPS of this computer says",
+      "fixed": "At a fixed place"
+    },
+    "lat": "Latitude",
+    "lon": "Longitude",
+    "alt": "Height above the ellipsoid (m)",
+    "idTypes": {
+      "1": "Serial number",
+      "2": "Registration (CAA)",
+      "3": "UTM id",
+      "4": "Session id"
+    },
+    "uaTypes": {
+      "1": "Aeroplane",
+      "2": "Helicopter or multirotor",
+      "3": "Gyroplane",
+      "4": "Hybrid lift (VTOL)",
+      "5": "Ornithopter",
+      "6": "Glider",
+      "7": "Kite",
+      "8": "Free balloon",
+      "9": "Captive balloon",
+      "10": "Airship",
+      "11": "Parachute",
+      "12": "Rocket",
+      "13": "Tethered powered aircraft",
+      "14": "Ground obstacle",
+      "15": "Other"
+    },
+    "euCategorys": {
+      "0": "Not declared",
+      "1": "Open",
+      "2": "Specific",
+      "3": "Certified"
+    },
+    "euClasss": {
+      "0": "Not declared",
+      "1": "C0",
+      "2": "C1",
+      "3": "C2",
+      "4": "C3",
+      "5": "C4",
+      "6": "C5",
+      "7": "C6"
+    },
+    "silent": "No Remote ID transmitter is heard on the vehicle.",
+    "ready": "The transmitter is ready: the vehicle may be armed.",
+    "notReady": "The transmitter does not let the vehicle be armed: {error}",
+    "noPlace": "Where the operator is is not known yet: it is not sent.",
+    "place": "The operator's place sent: {lat}, {lon}",
+    "declared": "An emergency is declared.",
+    "reason": {
+      "running": "It is sent already.",
+      "off": "Nothing is sent.",
+      "missing": "Give the vehicle's id, and where the operator is.",
+      "text": "A text is too long, or has letters that cannot be sent: only those of English.",
+      "declared": "An emergency is declared already.",
+      "calm": "No emergency is declared."
+    }
   }
 }

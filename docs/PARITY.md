@@ -98,7 +98,7 @@ Maps:
 - (M) **Onboard OSD:** parameter screens 5 and 6; (L) copying screens, telemetry button
 - (M) QNH and barometer height
 - (M) **Antenna Tracker:** trimming while tracking; (L) finding by signal, servo test
-- (H where required) **Remote ID:** operator, self id, arm status
+- (L) **Remote ID:** its state on the map. It is there, but was never tried with a transmitter
 - (L) Gimbal and parachute output pickers, live rangefinder, CAN GPS table, batch logging on FFT Setup, heli sections, MAVFtp checksums
   and drag and drop, ADSB identification buttons, ESP8266 reset
 

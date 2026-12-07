@@ -83,7 +83,8 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 
 /** Setup's tools. */
 type Tool
-  = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
+  = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
+    | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
@@ -110,6 +111,9 @@ const DONE_REQUESTS = [
   'signing.give',
   'follow.start',
   'follow.stop',
+  'remoteId.start',
+  'remoteId.stop',
+  'remoteId.emergency',
   'replay.load',
   'replay.play',
   'replay.seek',

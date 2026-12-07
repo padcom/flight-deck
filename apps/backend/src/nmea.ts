@@ -158,3 +158,17 @@ export function placeOfLine(line: string): Place | null | undefined {
 
   return GGA.test(text) && sentence(body).trim() === text ? fixOf(body) : undefined
 }
+
+/**
+ * How high a GPS says it is.
+ *
+ * @param line what it says: a place (placeOfLine)
+ * @returns metres above the ellipsoid, or null when it doesn't say
+ */
+export function heightOfLine(line: string): number | null {
+  const fields = line.trim().split(',')
+  const [alt, separation] = [fields[9], fields[11]].map(text => (text ? Number(text) : Number.NaN))
+  const height = alt! + separation!
+
+  return Number.isFinite(height) ? height : null
+}

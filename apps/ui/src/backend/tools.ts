@@ -8,6 +8,7 @@ import { type FtpStore, createFtpStore } from './ftp'
 import { type GroundStore, createGroundStore } from './ground'
 import { type LinkToolStore, createLinkToolStore } from './linkTools'
 import { type LogStore, createLogStore } from './logs'
+import { type RemoteIdStore, createRemoteIdStore } from './remoteId'
 import { type ReplayStore, createReplayStore } from './replay'
 import { type SikStore, createSikStore } from './sik'
 import {
@@ -27,6 +28,8 @@ export interface ToolsStore extends DeviceStores {
   logs: LogStore
   /** The vehicle's files. */
   ftp: FtpStore
+  /** The vehicle's Remote ID. */
+  remoteId: RemoteIdStore
   /** The DroneCAN nodes. */
   can: CanStore
   /** The computer's serial ports, as they were listed last. */
@@ -80,6 +83,7 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     ground: createGroundStore(client),
     replay: createReplayStore(client, offs),
     can: createCanStore(client, offs),
+    remoteId: createRemoteIdStore(client, offs),
     dispose: () => offs.forEach(off => off()),
   }
 }

@@ -740,6 +740,40 @@ export interface Output {
   error: string | null
 }
 
+/** What a vehicle's Remote ID transmitter is told, as MAVLink's OPEN_DRONE_ID messages number it. */
+export interface RemoteIdSetup {
+  /** What kind of id the vehicle has (MAV_ODID_ID_TYPE). */
+  idType: number
+  /** The id. */
+  id: string
+  /** What kind of aircraft it is (MAV_ODID_UA_TYPE). */
+  uaType: number
+  /** The operator's id. */
+  operatorId: string
+  /** What the flight is for. */
+  description: string
+  /** Its EU category (0: not declared) and class (0: not declared). */
+  euCategory: number
+  /**
+   *
+   */
+  euClass: number
+  /** Where the operator is: a GPS of this computer's, or a place (the height in metres above the ellipsoid; null: not known). */
+  operator: { kind: 'gps' } & ToolPort | { kind: 'fixed', lat: number, lon: number, alt: number | null }
+}
+
+/** The vehicle's Remote ID. */
+export interface RemoteIdState {
+  /** Whether the transmitter is told what it is to send. */
+  on: boolean
+  /** Where the operator is, or null while that is not known. */
+  place: { lat: number, lon: number } | null
+  /** What the transmitter says of arming (the error '' when it may be armed), or null while it says nothing. */
+  arm: { good: boolean, error: string } | null
+  /** Whether an emergency is declared. */
+  emergency: boolean
+}
+
 /** The vehicle that follows this computer's GPS. */
 export interface FollowState {
   /** Whether it is told to. */
@@ -1011,6 +1045,12 @@ export interface Requests {
   'follow.start': { params: ToolPort & { alt: number }, result: ControlOutcome }
   /** Stops it. */
   'follow.stop': { params: undefined, result: ControlOutcome }
+  /** Tells the vehicle's Remote ID transmitter what it is to send: who flies, and where they are. */
+  'remoteId.start': { params: RemoteIdSetup, result: ControlOutcome }
+  /** Tells it no more. */
+  'remoteId.stop': { params: undefined, result: ControlOutcome }
+  /** Declares an emergency in it, or takes that back. */
+  'remoteId.emergency': { params: { on: boolean }, result: ControlOutcome }
   /** A tile of a map, by its address: of the cache when it is there, and then only of it when offline. */
   'map.tile': { params: { url: string, offline: boolean }, result: TileResult }
   /** How high the ground is at places (m above the sea; null: not known). */
@@ -1134,6 +1174,8 @@ export interface Events {
   'output.list': Output[]
   /** The vehicle that follows this computer's GPS. */
   'follow.state': FollowState
+  /** The vehicle's Remote ID. */
+  'remoteId.state': RemoteIdState
   /** Where the recording that is played is; null once none is. */
   'replay.state': ReplayState | null
   /** How far the download of a log is; null once it is over. */
