@@ -16,8 +16,8 @@
     <g v-if="attitude" class="horizon" :class="{ old: attitudeOld }">
       <g data-hud="roll" :transform="`rotate(${-attitude.roll} 210 145)`">
         <g data-hud="pitch" :transform="`translate(0 ${attitude.pitch * 5})`">
-          <rect class="sky" x="-300" y="-500" width="1020" height="645" />
-          <rect class="ground" x="-300" y="145" width="1020" height="645" />
+          <rect class="sky" x="-300" y="-900" width="1020" height="1045" />
+          <rect class="ground" x="-300" y="145" width="1020" height="1045" />
           <line class="line" x1="-300" y1="145" x2="720" y2="145" stroke-width="2" />
           <line
             v-for="rung in LADDER"
@@ -29,9 +29,15 @@
             :y2="145 - rung * 5"
             stroke-width="1.5"
           />
+          <template v-for="rung in LADDER" :key="`word-${rung}`">
+            <text class="rung-word" x="160" :y="149 - rung * 5" text-anchor="end">{{ rung }}</text>
+            <text class="rung-word" x="260" :y="149 - rung * 5">{{ rung }}</text>
+          </template>
         </g>
+        <path class="roll-pointer" d="M210 52l-7 12h14z" />
       </g>
     </g>
+    <path v-if="attitude" class="roll-scale" :d="ROLL_SCALE" fill="none" />
     <path class="aircraft" d="M140 145h42l14 14 14-14M280 145h-42l-14 14-14-14" fill="none" />
     <g v-for="box in boxes" :key="box.id" class="box" :class="[box.id, { old: box.old }]">
       <rect :x="box.x" :y="box.y" width="76" :height="box.height" />
@@ -129,7 +135,22 @@ onUpdated(() => {
   drawn = -1
 })
 
-const LADDER = [-20, -10, 10, 20]
+const LADDER = [90, 80, 70, 60, 50, 40, 30, 20, 10, -10, -20, -30, -40, -50, -60, -70, -80, -90]
+
+/**
+ * A mark of the roll scale, over the top of the picture.
+ *
+ * @param degrees where
+ * @returns the mark's path
+ */
+function rollMark(degrees: number): string {
+  const [sin, cos] = [Math.sin(degrees * Math.PI / 180), Math.cos(degrees * Math.PI / 180)]
+  const at = (radius: number): string => `${(210 + radius * sin).toFixed(1)} ${(145 - radius * cos).toFixed(1)}`
+
+  return `M${at(95)}L${at(degrees % 30 === 0 ? 105 : 100)}`
+}
+
+const ROLL_SCALE = [-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60].map(rollMark).join('')
 const { t } = useI18n()
 const uid = useId()
 const missing = computed(() => t('hud.missing'))

@@ -31,7 +31,7 @@ it('draws the horizon rolled and pitched as the vehicle is, and the boxes with t
   expect(groups).toEqual(['rotate(-5 210 145)', 'translate(0 15)'])
   expect(wrapper.findAll('text.number').map(text => text.text())).toEqual(['8.0', '60', '090°'])
   expect(wrapper.findAll('text.unit').map(text => text.text())).toEqual(['m/s', 'm'])
-  expect(wrapper.findAll('line.rung')).toHaveLength(4)
+  expect(wrapper.findAll('line.rung')).toHaveLength(18)
 })
 
 it('is an image with the numbers in words for a screen reader', () => {

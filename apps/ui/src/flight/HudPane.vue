@@ -2,30 +2,46 @@
   <section class="hud-pane" :aria-label="t('flight.hud.label')">
     <div class="hud-frame">
       <Hud :model="model" :reconnecting="reconnecting" :frame="live" :units="hudUnits" />
+      <ul v-if="alarms.length > 0" class="hud-alarms" role="alert" data-testid="hud-alarms">
+        <li v-for="alarm in alarms" :key="alarm">{{ alarm }}</li>
+      </ul>
     </div>
     <div class="hud-cells">
       <StatCell :label="t('flight.hud.mode')"><span data-testid="hud-mode">{{ model.mode || dash }}</span></StatCell>
       <StatCell :label="t('flight.hud.state')" :tone="model.armed ? 'warn' : 'default'">
         <span data-testid="hud-armed">{{ heard ? t(model.armed ? 'flight.hud.armed' : 'flight.hud.disarmed') : dash }}</span>
       </StatCell>
-      <StatCell :label="t('flight.hud.battery')">{{ battery }}</StatCell>
+      <StatCell :label="t('flight.hud.battery')" :tone="batteryLook.tone">{{ batteryLook.text }}</StatCell>
+      <StatCell v-if="second" :label="t('flight.hud.battery2')">{{ second }}</StatCell>
+      <StatCell v-for="field in FIELDS" :key="field.id" :label="field.label">{{ field.text() }}</StatCell>
+      <StatCell v-for="one in cells" :key="one.id" :label="t(`flight.health.${one.id}`)" :tone="one.tone">
+        {{ one.text }}
+      </StatCell>
+    </div>
+    <div v-if="!model.armed && state.values.prearmReady === 0" class="hud-ready" data-testid="hud-not-ready">
+      <span>{{ t('flight.hud.notReady') }}</span>
+      <CommandButton command="vehicle.prearm" icon-position="none" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-// The HUD (ui-instruments) drawn from the vehicle's state, with the mode, whether it is armed and the battery under it. It
-// turns stale on its own as the clock moves: a value that stops coming is dimmed, a vehicle not heard from hatched. The horizon
-// and the numbers move with the frame path (the selected vehicle's slot, read at every animation frame); the rest is the
-// reactive state's.
+// The HUD (ui-instruments) drawn from the vehicle's state, its alarms over it, and under it the mode, whether it is armed, the
+// batteries and how well its parts are. It turns stale on its own as the clock moves: a value that stops coming is dimmed, a
+// vehicle not heard from hatched. The horizon and the numbers move with the frame path (the selected vehicle's slot, read at
+// every animation frame); the rest is the reactive state's.
 import { StatCell } from '@flight-deck/design'
+import { CommandButton } from '@flight-deck/ui-commands'
 import { Hud, type HudFrame, formatNumber, hudModel } from '@flight-deck/ui-instruments'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFrames } from '../backend/frames'
+import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
 import { usePreferences } from '../preferences'
-import { inLength, inSpeed } from '../units'
+import { inLength, inSpeed, labelled } from '../units'
+import { fieldText, quickField } from './fields'
+import { batteryTone, healthCells, messageAlarms, stateAlarms } from './health'
 import { hudFrameOf, hudInputOf } from './model'
 
 const props = defineProps<{
@@ -33,8 +49,12 @@ const props = defineProps<{
   now: number
 }>()
 
+/** A number, if it is known. */
+type Known = number | null | undefined
+
 const { t } = useI18n()
-const { link, state, selected } = useVehicle()
+const { link, state, selected, messages } = useVehicle()
+const params = useParams()
 const frames = useFrames()
 const { units } = usePreferences()
 const hudUnits = computed(() => ({ speed: units.value.speed, altitude: units.value.length }))
@@ -65,11 +85,53 @@ const model = computed(() => {
     altitude: { ...altitude, value: inLength(altitude.value, units.value) },
   }
 })
-const battery = computed(() => {
-  const { value } = model.value.battery
 
-  return value === undefined ? dash : t('flight.hud.percent', { value: formatNumber(value, 0) })
+const alarms = computed(() => (heard.value ? [...stateAlarms(state.value), ...messageAlarms(messages.value, props.now)] : [])
+  .map(alarm => ('key' in alarm ? t(alarm.key) : alarm.text)))
+
+/**
+ * A battery in words.
+ *
+ * @param percent the charge left
+ * @param volts its voltage
+ * @param amps its current
+ * @returns the words (a dash when nothing is known)
+ */
+function batteryWords(percent: Known, volts: Known, amps: Known): string {
+  const parts = [['percent', percent, 0], ['volts', volts, 2], ['amps', amps, 1]] as const
+  const words = parts.filter(([, value]) => typeof value === 'number')
+    .map(([id, value, digits]) => t(`flight.hud.${id}`, { value: formatNumber(value!, digits) }))
+
+  return words.join(' ') || dash
+}
+
+const batteryLook = computed(() => {
+  const { remaining, voltage, current } = state.value.battery ?? {}
+  const limit = (name: string): number => params.facts(name).vehicle ?? 0
+  const tone = typeof voltage === 'number' ? batteryTone(voltage, limit('BATT_LOW_VOLT'), limit('BATT_CRT_VOLT')) : 'default'
+
+  return { text: batteryWords(remaining, voltage, current), tone }
 })
+const second = computed(() => {
+  const { batRemaining2, batVoltage2, batCurrent2 } = state.value.values
+
+  return typeof batVoltage2 === 'number' ? batteryWords(batRemaining2, batVoltage2, batCurrent2) : ''
+})
+/** More numbers of the flight. */
+const FIELDS = ['airspeed', 'climb', 'wpDist'].map(id => {
+  const field = quickField(id)!
+  const look = computed(() => labelled(t(field.labelKey), units.value))
+
+  return { id, get label() { return look.value.label }, text: () => fieldText(field, state.value, look.value.factor) }
+})
+const cells = computed(() => healthCells(state.value).map(({ id, says, tone }) => ({
+  id, tone, text: says === null
+    ? dash
+    : t(`flight.health.says.${id}`, {
+      ...says, ...typeof says.fix === 'string' ? { fix: t(`flight.health.fix.${says.fix}`) } : {},
+      value: formatNumber(Number(says.value), id === 'ekf' ? 2 : 0),
+    }),
+})))
 </script>
 
 <style lang="postcss" scoped>
@@ -83,6 +145,7 @@ const battery = computed(() => {
 }
 
 .hud-frame {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -96,7 +159,33 @@ const battery = computed(() => {
 
 .hud-cells {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.hud-alarms {
+  position: absolute;
+  inset: 22% 0 auto;
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  list-style: none;
+}
+
+.hud-alarms li {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+  color: var(--color-error);
+  background: var(--color-error-soft);
+}
+
+.hud-ready {
+  display: flex;
   gap: var(--space-3);
+  align-items: center;
+  color: var(--color-error);
 }
 </style>

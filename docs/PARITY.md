@@ -10,15 +10,8 @@ exists.
 ## Flight Data
 
 HUD:
-- (H) Messages, failsafe and "safety on" on the HUD; severe messages are only listed in a tab
-- (H) Sensor health alarms (bad compass, GPS, AHRS, no RC receiver, fence breach)
-- (H) Ready to arm or not, and what fails
-- (H) Battery volts and amps, low and critical colours, the second battery, volts per cell
-- (H) GPS fix state, GPS 2
-- (M) Link quality and time on the HUD; airspeed, climb rate, distance to the waypoint (H for Plane)
-- (M) Roll scale; speed, height and heading tapes with their targets; crosstrack and turn rate
-- (M) EKF and vibration lamps; values of the user's choice on the HUD
-- (L) Angle of attack and sideslip; "Russian" HUD; low speed in red
+- (M) Speed, height and heading tapes with their targets; crosstrack and turn rate; the time; values of the user's choice
+- (L) Angle of attack and sideslip; "Russian" HUD; low speed in red; volts per cell
 
 Actions:
 - (M) Resume mission; loiter radius

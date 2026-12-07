@@ -25,6 +25,19 @@
   stroke-opacity: 0.75;
 }
 
+.hud .rung-word {
+  font-size: 11px;
+}
+
+.hud .roll-scale {
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.hud .roll-pointer {
+  fill: var(--color-warn);
+}
+
 /* The board recolours the sky and the ground when the link is lost; the tokens have no such colours, so they are desaturated. */
 .hud.silent .horizon {
   filter: saturate(0.3);

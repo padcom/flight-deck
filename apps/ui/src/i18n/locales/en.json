@@ -60,7 +60,11 @@
       "battery": "Battery",
       "armed": "ARMED",
       "disarmed": "DISARMED",
-      "percent": "{value} %"
+      "percent": "{value} %",
+      "battery2": "Battery 2",
+      "volts": "{value} V",
+      "amps": "{value} A",
+      "notReady": "Not ready to arm"
     },
     "tabs": {
       "label": "Flight data",
@@ -368,7 +372,54 @@
       "remove": "Remove {name}",
       "none": "Add a value to draw it over time."
     },
-    "aircraft": "{name}, {alt} m"
+    "aircraft": "{name}, {alt} m",
+    "alarm": {
+      "failsafe": "FAILSAFE",
+      "safety": "SAFETY ON",
+      "fence": "FENCE BREACHED",
+      "gyro": "Bad gyro health",
+      "accel": "Bad accelerometer health",
+      "compass": "Bad compass health",
+      "baro": "Bad barometer health",
+      "gps": "Bad GPS health",
+      "lidar": "Bad rangefinder health",
+      "flow": "Bad optical flow health",
+      "vision": "Bad vision position health",
+      "terrain": "Bad or no terrain data",
+      "geofence": "Geofence breach",
+      "ahrs": "Bad AHRS",
+      "radio": "No RC receiver",
+      "logging": "Logging failed",
+      "battery": "Bad battery",
+      "proximity": "Bad proximity sensor",
+      "satcom": "Bad satellite link",
+      "airspeed": "Bad airspeed sensor",
+      "propulsion": "Bad propulsion"
+    },
+    "health": {
+      "gps": "GPS",
+      "gps2": "GPS 2",
+      "ekf": "EKF",
+      "vibration": "Vibration",
+      "link": "Link",
+      "says": {
+        "gps": "{fix}, {value}",
+        "gps2": "{fix}, {value}",
+        "ekf": "{value}",
+        "vibration": "{value}",
+        "link": "{value} %"
+      },
+      "fix": {
+        "none": "No fix",
+        "2d": "2D",
+        "3d": "3D",
+        "dgps": "DGPS",
+        "float": "RTK float",
+        "fixed": "RTK fixed",
+        "static": "Static",
+        "ppp": "PPP"
+      }
+    }
   },
   "cmd": {
     "group": {
