@@ -14,7 +14,7 @@
           <FlightMap :tiles="tiles" :source="source">
             <template #default="{ place, size }">
               <AreaShapes :place="place" :size="size" />
-              <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber" />
+              <MissionShapes :place="place" :size="size" :current="vehicle.state.value.values.wpNumber ?? undefined" />
               <MapOverlay :source="source" :place="place" :size="size" />
             </template>
           </FlightMap>
