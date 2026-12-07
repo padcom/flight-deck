@@ -6,17 +6,11 @@
         <section v-if="layer === 'mission'" class="plan-grid" :aria-label="t('plan.table.label')">
           <div class="plan-grid-bar">
             <CommandButton command="mission.add" icon-position="left" />
-            <CommandButton command="mission.addNumber.ask" icon-position="none" />
             <CommandButton command="mission.delete" icon-position="left" />
             <CommandButton command="mission.moveUp" icon-position="left" />
             <CommandButton command="mission.moveDown" icon-position="left" />
-            <CommandButton command="mission.duplicate" icon-position="none" />
-            <CommandButton command="mission.clear" icon-position="none" />
-            <CommandButton command="mission.circle.ask" icon-position="none" />
-            <CommandButton command="mission.altitudes.ask" icon-position="none" />
-            <CommandButton command="mission.overGround.ask" icon-position="none" />
-            <CommandButton command="mission.elevation" icon-position="none" />
-            <CommandButton command="mission.reverse" icon-position="none" />
+            <CommandMenu :label="t('plan.menu.edit')" :commands="EDIT" />
+            <CommandMenu :label="t('plan.menu.altitudes')" :commands="ALTITUDES" />
             <CommandButton command="mission.undo" icon-position="none" />
             <CommandButton command="mission.redo" icon-position="none" />
           </div>
@@ -39,12 +33,28 @@ import { CommandButton } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
 import { persisted } from '../settings'
 import AreaPanel from './AreaPanel.vue'
+import CommandMenu from './CommandMenu.vue'
 import PlanMap from './PlanMap.vue'
 import PlanSide from './PlanSide.vue'
 import PlanTable from './PlanTable.vue'
 import { useAreas } from './areas'
 import { usePlan } from './state'
 import './plan.css'
+
+/** What is in the menus. */
+const EDIT = [
+  'mission.addNumber.ask',
+  'mission.duplicate',
+  'mission.coordinates.ask',
+  'mission.circle.ask',
+  'mission.reverse',
+  'mission.markAll',
+  'mission.markNone',
+  'mission.clear',
+]
+const ALTITUDES = [
+  'mission.altitudes.ask', 'mission.raise.ask', 'mission.overGround.ask', 'mission.keepGround', 'mission.elevation',
+]
 
 const { t } = useI18n()
 const { adding, plan } = usePlan()

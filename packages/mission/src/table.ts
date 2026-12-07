@@ -39,7 +39,7 @@ export interface CellSpec {
 
 /** The problems that are about the place, and about the altitude. */
 const PLACE_KEYS = ['noPlace', 'offGlobe', 'atZero']
-const ALTITUDE_KEYS = ['noAltitude', 'altHigh', 'takeoffAltitude']
+const ALTITUDE_KEYS = ['noAltitude', 'altHigh', 'altLow', 'takeoffAltitude']
 
 /** The problems that are about a field without naming it (a jump to an item that is not there is about its target). */
 const FIELD_KEYS: Record<string, readonly string[]> = { jumpTo: ['jumpTarget'] }
@@ -79,7 +79,10 @@ function place(axis: 'lat' | 'lon'): (item: PlanItem, def: CommandDef) => CellSp
  */
 function altitude(item: PlanItem, def: CommandDef): CellSpec | null {
   return def.altitude
-    ? { kind: 'number', labelKey: 'plan.table.col.alt', value: item.alt, write: value => ({ alt: value }), keys: ALTITUDE_KEYS }
+    ? {
+      kind: 'number', labelKey: 'plan.field.altitude', unit: 'm', value: item.alt, keys: ALTITUDE_KEYS,
+      write: value => ({ alt: value }),
+    }
     : null
 }
 

@@ -1,6 +1,8 @@
 // The commands of the ground: the mission seen from the side, altitudes over the ground, the mission as KML, and distances.
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
-import { FRAME_ABOVE_HOME, type Position, distanceBetween, formatKml, placeOf } from '@flight-deck/mission'
+import {
+  FRAME_ABOVE_HOME, type Position, distanceBetween, formatKml, overGround as keptOver, placeOf,
+} from '@flight-deck/mission'
 import { type Check, type FlightContext, allOf, report } from './context'
 
 /** The group of the commands. */
@@ -21,12 +23,12 @@ function homeOf(ctx: FlightContext, first: Position): Position {
 }
 
 /**
- * Puts every waypoint at a height over the ground under it.
+ * Puts the marked waypoints (every one when none is) at a height over the ground under them.
  *
  * @param ctx the context
- * @param height the height (m)
+ * @param height the height (m above home), or null for each item's own in its own frame
  */
-async function overGround(ctx: FlightContext, height: number): Promise<void> {
+async function overGround(ctx: FlightContext, height: number | null): Promise<void> {
   const { items } = ctx.plan.plan.value
   const places = items.map(placeOf)
   const known = places.filter(place => place !== null)
@@ -36,12 +38,17 @@ async function overGround(ctx: FlightContext, height: number): Promise<void> {
 
     return
   }
-  const alts = new Map<Position | null, number>(known.map((place, i) => [place, Math.round(grounds[i]! - home + height)]))
-  ctx.plan.replace(items.map((item, i) => {
-    const alt = alts.get(places[i]!)
+  const found = new Map(items.filter((_, i) => places[i] !== null).map((item, i) => [item.id, grounds[i]!]))
+  ctx.plan.changeEach(item => {
+    const ground = found.get(item.id)
+    if (ground === undefined) {
+      return null
+    }
 
-    return alt === undefined ? item : { ...item, alt, frame: FRAME_ABOVE_HOME }
-  }), 'plan.edit.altitudes')
+    return height === null
+      ? { alt: keptOver(item, ground, home) }
+      : { alt: Math.round(ground - home + height), frame: FRAME_ABOVE_HOME }
+  }, 'plan.edit.altitudes')
 }
 
 /**
@@ -94,6 +101,7 @@ export function groundCommands(): { commands: Command<FlightContext>[], pairs: C
           ctx.tools.ground.profile.value = null
         }), listed: false,
       },
+      plain('mission.keepGround', [routed], ctx => overGround(ctx, null)),
       plain('mission.saveKml', [routed], ctx => ctx.files.save('mission.kml', formatKml('Mission', ctx.plan.plan.value.items))),
       { ...plain('mission.planHome', [pressed], planHome), listed: false },
       { ...plain('map.measure', [pressed], measure), listed: false },

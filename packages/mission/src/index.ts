@@ -8,6 +8,8 @@ export { COMMANDS } from './commands'
 
 export * from './commandTypes'
 
+export * from './coordinates'
+
 export * from './edit'
 
 export * from './geometry'
@@ -17,6 +19,8 @@ export * from './history'
 export * from './model'
 
 export * from './profile'
+
+export * from './route'
 
 export * from './shapes'
 

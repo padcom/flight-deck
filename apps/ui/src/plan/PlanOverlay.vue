@@ -7,7 +7,7 @@
     :viewBox="`0 0 ${size.width} ${size.height}`"
   >
     <desc id="plan-pin-help">{{ t('plan.map.pinHelp') }}</desc>
-    <polyline v-if="line" :points="line" class="plan-route" aria-hidden="true" />
+    <RouteShapes :plan="state.plan.value" :pins="placed.filter(pin => !pin.mark)" :place="place" />
     <line
       v-for="segment in segments"
       :key="segment.id"
@@ -31,7 +31,10 @@
       v-for="pin in placed"
       :key="pin.id"
       class="plan-pin"
-      :class="{ selected: pin.id === selected, error: pin.flag === 'error', warning: pin.flag === 'warning' }"
+      :class="{
+        selected: pin.id === selected, error: pin.flag === 'error', warning: pin.flag === 'warning', mark: pin.mark,
+        marked: marked.has(pin.id),
+      }"
       :transform="translate(pin.at)"
       role="button"
       :tabindex="pin.id === tabStop ? 0 : -1"
@@ -47,7 +50,7 @@
       @pointercancel="grip.lost($event)"
       @lostpointercapture="grip.lost($event)"
       @focus="focused = pin.id"
-      @click="state.select(pin.id)"
+      @click="pressed($event, pin.id)"
       @keydown.enter.prevent="state.select(pin.id)"
       @keydown.space.prevent="state.select(pin.id)"
       @keydown.delete.prevent="remove($event, pin.id)"
@@ -73,6 +76,10 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { nudgeOf, usePlanDrag } from './planDrag'
 import { usePlan } from './state'
+import RouteShapes from './RouteShapes.vue'
+import { useTools } from '../backend/tools'
+import { useVehicle } from '../backend/vehicle'
+import { createVerified } from './verify'
 
 const props = defineProps<{
   /** Where a position is on the screen of the map. */
@@ -104,11 +111,22 @@ interface Placed {
   lon: number
   at: Point
   flag: 'error' | 'warning' | null
+  /** Whether it is not flown to. */
+  mark: boolean
 }
 
 const { t } = useI18n()
 const state = usePlan()
-const { pins, selected, problems } = state
+const { selected, problems, marked } = state
+const { state: vehicle } = useVehicle()
+const verified = createVerified({
+  state, heights: useTools().ground.heights, home: () => vehicle.value.home ?? state.home.value ?? state.pins.value[0],
+})
+const shown = computed(() => [
+  ...state.pins.value.map(pin => ({ ...pin, mark: false })), ...state.marks.value.map(pin => ({ ...pin, mark: true })),
+])
+/** Whether the click that comes is the end of a drag. */
+let dragged = false
 const root = ref<SVGElement | null>(null)
 /** The pin that has the focus, or had it last. */
 const focused = ref<number | null>(null)
@@ -130,10 +148,16 @@ const grip = usePlanDrag({
   placeAt: point => placeAt(props.view, props.size, point),
   canInsert: () => !state.full.value,
   moved: (id, at) => {
+    dragged = true
+    const done = verified.moving(id)
     state.select(id)
     state.placeItem(id, at.lat, at.lon, false)
+    void done()
   },
-  inserted: (afterId, at) => state.insertAfter(afterId, at.lat, at.lon),
+  inserted: (afterId, at) => {
+    state.insertAfter(afterId, at.lat, at.lon)
+    void verified.added()
+  },
 })
 
 // (a drag that is held when the overlay goes away is dropped: it listens to the window while it lasts)
@@ -165,25 +189,19 @@ function atOf(id: number, lat: number, lon: number): Point {
   return held?.id === id ? held.at : props.place(lat, lon)
 }
 
-const placed = computed<Placed[]>(() => pins.value.map(pin => ({
+const placed = computed<Placed[]>(() => shown.value.map(pin => ({
   ...pin,
   at: atOf(pin.id, pin.lat, pin.lon),
   flag: flags.value.get(pin.id) ?? null,
 })))
 /** The pin that is the tab stop. */
 const tabStop = computed(() => {
-  const ids = pins.value.map(pin => pin.id)
+  const ids = shown.value.map(pin => pin.id)
 
   return [focused.value, selected.value].find(id => id !== null && ids.includes(id)) ?? ids[0] ?? null
 })
-/** The route as the points of an SVG polyline: nothing for fewer than two places. */
-const line = computed(() => {
-  const points = placed.value.map(pin => `${pin.at.x.toFixed(1)},${pin.at.y.toFixed(1)}`)
-
-  return points.length < 2 ? '' : points.join(' ')
-})
 /** The legs of the route, each the place to take hold of to put a waypoint on it (the item it leaves from names it). */
-const segments = computed(() => placed.value.slice(1).map((to, index) => {
+const segments = computed(() => placed.value.filter(pin => !pin.mark).slice(1).map((to, index) => {
   const from = placed.value[index] as Placed
 
   return { id: from.id, from: from.at, to: to.at }
@@ -195,6 +213,23 @@ const ghost = computed(() => {
 
   return held && from ? { at: held.at, number: from.number + 1 } : null
 })
+
+/**
+ * A pin was pressed: it is selected, and nothing is marked any more; with Shift or Control it is marked, or no longer.
+ *
+ * @param event the press
+ * @param id the pin
+ */
+function pressed(event: MouseEvent, id: number): void {
+  const several = [event.shiftKey, event.ctrlKey, event.metaKey].includes(true)
+  if (several) {
+    state.toggleMark(id)
+  } else if (!dragged) {
+    state.mark([])
+    state.select(id)
+  }
+  dragged = false
+}
 
 /**
  * Where a thing is, as the transform of an SVG element.
@@ -228,7 +263,7 @@ function labelOf(pin: Placed): string {
  * @returns the id of the pin to go to
  */
 function neighbour(step: (index: number, count: number) => number, id: number): number {
-  const ids = pins.value.map(pin => pin.id)
+  const ids = shown.value.map(pin => pin.id)
 
   return ids[Math.min(Math.max(step(ids.indexOf(id), ids.length), 0), ids.length - 1)] ?? id
 }

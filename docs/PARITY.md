@@ -40,10 +40,6 @@ Map:
 
 Editing:
 - (L) Taking the planned home from a file
-- (M) Selecting several; distance, azimuth, gradient per row; UTM and MGRS; cursor read-out; feet
-- (M) Waypoint and loiter radius; low altitude warning; raising all altitudes by a value
-- (M) Verify height: partly, rewrites all items and their frames
-- (M) Drawing: partly, no spline curves, loiter circles or jumps; a ROI has no pin
 - (L) Spline by default, fast write, write by MAVFTP, stopping a transfer, tracker home, waypoints as text, spline circle, circle survey
 
 Fences and polygons:

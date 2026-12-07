@@ -14,7 +14,7 @@ import { groundCommands } from './ground'
 import { CONNECT_DEFAULTS, connectChoices, linkCommands } from './link'
 import { linkToolCommands } from './linkTools'
 import { logCommands } from './logs'
-import { missionCommands, missionPairs } from './mission'
+import { missionCommands, missionPairs, placeNow } from './mission'
 import { motorCommands } from './motors'
 import { navCommands } from './nav'
 import { paramFileCommands } from './paramFiles'
@@ -162,6 +162,7 @@ const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
   'ftp.folder': () => ({ name: '' }),
   'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value?.name ?? '' }),
   'mission.resume': ({ vehicle }) => ({ seq: Math.max(1, vehicle.state.value.values.wpNumber ?? 1) }),
+  'mission.coordinates': placeNow,
   'vehicle.goto': pressedPlace,
   'vehicle.look': pressedPlace,
   'vehicle.home': pressedPlace,

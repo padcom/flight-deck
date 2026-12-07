@@ -15,6 +15,10 @@
       <template #cell="{ row, column, stop }">
         <!-- The number is text, not a field: the cell itself takes the focus when it is the one tab stop. -->
         <span v-if="column.id === 'number'" class="plan-td plan-td-no" :tabindex="stop ? 0 : -1">
+          <input
+            type="checkbox" tabindex="-1" :checked="state.marked.value.has(row.item.id)"
+            :aria-label="t('plan.table.mark', { number: row.index + 1 })" @click.stop="state.toggleMark(row.item.id)"
+          >
           <span>{{ row.index + 1 }}</span>
           <template v-if="row.words !== ''">
             <span class="plan-td-mark" aria-hidden="true" :title="row.words">!</span>
@@ -30,6 +34,9 @@
             :tabindex="stop ? 0 : -1"
             @update:model-value="state.changeCommand(row.item.id, Number($event))"
           />
+        </span>
+        <span v-else-if="LEG_COLUMNS.includes(column.id)" class="plan-td plan-td-leg" :tabindex="stop ? 0 : -1">
+          {{ legText(row.item.id, column.id) }}
         </span>
         <PlanTableCell
           v-else
@@ -56,7 +63,7 @@
 import { type Column, DataTable, Select } from '@flight-deck/design'
 import {
   type CellSpec, EDIT_COLUMNS, type EditColumn, type PlanItem, type Problem, ROW_PX, cellOf, commandsOf,
-  definitionOf, isNamed, problemsOfCell, problemsOfRow,
+  definitionOf, isNamed, legsOf, problemsOfCell, problemsOfRow,
 } from '@flight-deck/mission'
 import { modeFamilyOf } from '@flight-deck/contract'
 import { computed, watch } from 'vue'
@@ -64,6 +71,8 @@ import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
 import PlanTableCell from './PlanTableCell.vue'
 import { problemWords } from './problemWords'
+import { usePreferences } from '../preferences'
+import { LENGTHS, inLength } from '../units'
 import { usePlan } from './state'
 
 /** A row of the table: the item, its place in the plan, its problems, and the words of those that are no cell's. */
@@ -80,7 +89,8 @@ interface PlanRow {
 
 /** The widths of the columns (px): the number, the command, then the editable ones. */
 const WIDTHS: Record<string, number> = {
-  number: 56, command: 208, lat: 168, lon: 168, alt: 104, frame: 160, s1: 224, s2: 224, s3: 224, s4: 224, s5: 224, s6: 224,
+  number: 80, distance: 96, bearing: 80, gradient: 80, command: 208, lat: 168, lon: 168, alt: 104, frame: 160,
+  s1: 224, s2: 224, s3: 224, s4: 224, s5: 224, s6: 224,
 }
 /** What an item without a problem has. */
 const NONE: readonly Problem[] = []
@@ -176,6 +186,36 @@ const family = computed(() => {
   return type === undefined ? null : modeFamilyOf(type)
 })
 
+const { units } = usePreferences()
+
+/**
+ * A cell in another unit.
+ *
+ * @param cell the cell
+ * @param factor how many of the unit are one of the cell's
+ * @returns the cell
+ */
+function scaled(cell: CellSpec, factor: number): CellSpec {
+  const times = (value: number | null, by: number): number | null => (value === null ? null : value * by)
+
+  return {
+    ...cell, unit: units.value.length, value: cell.value === null ? null : Math.round(cell.value * factor * 100) / 100,
+    write: value => cell.write(times(value, 1 / factor)),
+  }
+}
+
+/**
+ * A cell with its metres in the unit chosen.
+ *
+ * @param cell the cell
+ * @returns the cell
+ */
+function inUnits(cell: CellSpec | null): CellSpec | null {
+  const factor = LENGTHS[units.value.length]
+
+  return cell?.unit === 'm' && factor !== 1 ? scaled(cell, factor) : cell
+}
+
 /**
  * What a cell is.
  *
@@ -184,7 +224,35 @@ const family = computed(() => {
  * @returns the cell, or null for none
  */
 function cellFor(item: PlanItem, id: EditColumn): CellSpec | null {
-  return cellOf(item, id, family.value)
+  return inUnits(cellOf(item, id, family.value))
+}
+
+/** The columns that say what is between an item and the one before it. */
+const LEG_COLUMNS = ['distance', 'bearing', 'gradient']
+const legs = computed(() => {
+  const home = vehicle.state.value.home ?? state.home.value
+
+  return legsOf(state.plan.value, home && { lat: home.lat, lon: home.lon })
+})
+
+/**
+ * What is between an item and the one before it.
+ *
+ * @param id the item
+ * @param what the column
+ * @returns the text
+ */
+function legText(id: number, what: string): string {
+  const leg = legs.value.get(id)
+  if (leg === undefined) {
+    return ''
+  }
+  const texts: Record<string, string> = {
+    distance: inLength(leg.distance, units.value).toFixed(1), bearing: `${leg.bearing.toFixed(0)}°`,
+    gradient: leg.gradient === null ? '' : `${leg.gradient.toFixed(1)} %`,
+  }
+
+  return texts[what]!
 }
 
 /** The columns of the settings few commands have. */
@@ -203,12 +271,26 @@ function isUsed(id: EditColumn): boolean {
 /** The columns there are: those of the last settings only when an item has that many. */
 const shownColumns = computed(() => EDIT_COLUMNS.filter(id => !LAST_COLUMNS.includes(id) || isUsed(id)))
 
+/**
+ * A column of fields.
+ *
+ * @param id the column
+ * @returns it
+ */
+function headed(id: EditColumn): Column<PlanRow> {
+  const header = id.startsWith('s')
+    ? t('plan.table.col.setting', { number: Number(id.slice(1)) })
+    : t(`plan.table.col.${id}`, { unit: units.value.length })
+
+  return column(id, { header })
+}
+
 const columns = computed<Column<PlanRow>[]>(() => [
   column('number', { header: t('plan.table.col.number'), rowHeader: true }),
   column('command', { header: t('plan.table.col.command') }),
-  ...shownColumns.value.map(id => column(id, {
-    header: id.startsWith('s') ? t('plan.table.col.setting', { number: Number(id.slice(1)) }) : t(`plan.table.col.${id}`),
-  })),
+  ...shownColumns.value.slice(0, 4).map(headed),
+  ...LEG_COLUMNS.map(id => column(id, { header: t(`plan.table.col.${id}`, { unit: units.value.length }), align: 'end' })),
+  ...shownColumns.value.slice(4).map(headed),
 ])
 
 /** The selected item, as the table's selected row (the table's cursor is in it, and the other way round). */

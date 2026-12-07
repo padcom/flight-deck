@@ -1,8 +1,12 @@
 // The Flight Planner's commands: read the vehicle's mission and write it, open and save a waypoint file, and edit the mission.
 // Every edit is taken back by Undo, a read and an opened file included, so none of them asks; a write while the motors are armed
 // does, since the vehicle may be flying the mission it replaces.
-import { type Availability, type Command, type Confirmation, ENABLED, disabled } from '@flight-deck/commands'
-import { WaypointFileError, formatWaypoints, fromWire, parseWaypoints, toWire } from '@flight-deck/mission'
+import {
+  type Args, type ArgsSchema, type Availability, type Command, type Confirmation, ENABLED, disabled,
+} from '@flight-deck/commands'
+import {
+  type PlanItem, WaypointFileError, definitionOf, formatPlace, formatWaypoints, fromWire, parseWaypoints, readPlace, toWire,
+} from '@flight-deck/mission'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
 /** The group of the mission's commands. */
@@ -32,8 +36,38 @@ const shown = need(ctx => ctx.screen.value === 'plan', 'plan.reason.notShown')
 const idle = need(ctx => ctx.mission.progress.value === null, 'mission.busy')
 const some = need(ctx => ctx.plan.plan.value.items.length > 0, 'plan.reason.empty')
 const sound = need(ctx => ctx.plan.problems.value.every(problem => problem.level !== 'error'), 'plan.reason.errors')
-const chosen = need(ctx => ctx.plan.selected.value !== null, 'plan.reason.noItemSelected')
+const marked = need(ctx => ctx.plan.marked.value.size > 0, 'plan.reason.noneMarked')
+const chosen = need(ctx => ctx.plan.selected.value !== null || ctx.plan.marked.value.size > 0, 'plan.reason.noItemSelected')
 const room = need(ctx => !ctx.plan.full.value, 'plan.reason.planFull')
+
+/**
+ * The selected item.
+ *
+ * @param ctx the context
+ * @returns the item, or undefined
+ */
+function selectedItem(ctx: FlightContext): PlanItem | undefined {
+  return ctx.plan.plan.value.items.find(({ id }) => id === ctx.plan.selected.value)
+}
+
+const placeable = need(ctx => {
+  const item = selectedItem(ctx)
+
+  return item !== undefined && definitionOf(item.command).place !== 'none'
+}, 'plan.reason.noItemSelected')
+
+/**
+ * Where the selected item is, as the user writes places.
+ *
+ * @param ctx the context
+ * @returns the argument of the command that changes it
+ */
+export function placeNow(ctx: FlightContext): Args {
+  const item = { lat: null, lon: null, ...selectedItem(ctx) }
+  const set = item.lat !== null && item.lon !== null
+
+  return { place: set ? formatPlace({ lat: item.lat!, lon: item.lon! }, ctx.preferences.settings.coordinates.value) : '' }
+}
 
 /** What a command of the mission has of its own. */
 type Own = Omit<Command<FlightContext>, 'id' | 'labelKey' | 'groupKey' | 'isEnabled'>
@@ -234,12 +268,35 @@ function editCommands(): Command<FlightContext>[] {
 }
 
 /**
+ * The commands that mark items, and the one that changes a radius of the vehicle's.
+ *
+ * @returns the commands
+ */
+function moreCommands(): Command<FlightContext>[] {
+  const radius: ArgsSchema = {
+    name: { type: 'string', labelKey: 'cmd.mission.radius' }, value: { type: 'number', labelKey: 'cmd.mission.radius' },
+  }
+
+  return [
+    command('markAll', [shown, some], { run: ctx => ctx.plan.mark(ctx.plan.plan.value.items.map(({ id }) => id)) }),
+    command('markNone', [shown, marked], { run: ctx => ctx.plan.mark([]) }),
+    command('radius', [linked], {
+      listed: false, args: radius,
+      run: async (ctx, args) => {
+        ctx.params.draft(String(args.name), Number(args.value))
+        await ctx.params.write(String(args.name))
+      },
+    }),
+  ]
+}
+
+/**
  * The mission's commands.
  *
  * @returns the commands
  */
 export function missionCommands(): Command<FlightContext>[] {
-  return [...transferCommands(), ...editCommands()]
+  return [...transferCommands(), ...editCommands(), ...moreCommands()]
 }
 
 /**
@@ -252,6 +309,17 @@ export function missionPairs(): Command<FlightContext>[] {
     command('addNumber', [shown, room], {
       args: { command: { type: 'number', labelKey: 'cmd.mission.numberArg', min: 1, max: 65535, integer: true } },
       run: (ctx, args) => ctx.plan.add(Number(args.command)),
+    }),
+    command('coordinates', [shown, placeable], {
+      args: { place: { type: 'string', labelKey: 'cmd.mission.placeArg' } },
+      run: (ctx, args) => {
+        const at = readPlace(String(args.place))
+        if (at === null) {
+          report(ctx, { ok: false, reasonKey: 'plan.reason.notAPlace' })
+        } else {
+          ctx.plan.placeItem(ctx.plan.selected.value!, at.lat, at.lon, false)
+        }
+      },
     }),
   ]
 }

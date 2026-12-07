@@ -63,6 +63,7 @@ export const SURVEY_DEFAULTS: Readonly<Record<string, Args>> = {
   },
   'mission.circle': { radius: 50, points: 20, start: 0, altitude: 20, clockwise: true },
   'mission.altitudes': { altitude: 20 },
+  'mission.raise': { by: 10 },
 }
 
 const polygon: Check = ctx => (ctx.areas.areas.value.polygon.length >= 3 ? ENABLED : disabled('plan.reason.noPolygon'))
@@ -120,6 +121,16 @@ function survey(ctx: FlightContext, args: Args, lines: { spacing: number, trigge
 }
 
 /**
+ * Puts the marked waypoints (every one when none is) at other altitudes.
+ *
+ * @param ctx the context
+ * @param altitude the new altitude, by the old one
+ */
+function altitudes(ctx: FlightContext, altitude: (alt: number | null) => number): void {
+  ctx.plan.changeEach(item => (placeOf(item) === null ? null : { alt: altitude(item.alt) }), 'plan.edit.altitudes')
+}
+
+/**
  * The commands that ask for numbers.
  *
  * @returns the commands, to be registered as pairs
@@ -148,11 +159,12 @@ export function surveyPairs(): Command<FlightContext>[] {
 
       return append(ctx, waypointsAt(places, Number(args.altitude)), 'plan.edit.circle')
     }),
-    pair('mission.altitudes', { altitude: number('altitude', 1, 10_000) }, [some], (ctx, args) => {
-      const alt = Number(args.altitude)
-      const items = ctx.plan.plan.value.items.map(item => (placeOf(item) === null ? item : { ...item, alt }))
-      ctx.plan.replace(items, 'plan.edit.altitudes')
-    }),
+    pair('mission.raise', { by: number('by', -10_000, 10_000) }, [some], (ctx, args) => (
+      altitudes(ctx, alt => Number(alt) + Number(args.by))
+    )),
+    pair('mission.altitudes', { altitude: number('altitude', 1, 10_000) }, [some], (ctx, args) => (
+      altitudes(ctx, () => Number(args.altitude))
+    )),
   ]
 }
 

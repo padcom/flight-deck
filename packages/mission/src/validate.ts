@@ -4,7 +4,7 @@
 import { definitionOf, isNamed, placeNeeded } from './catalog'
 import type { CommandDef, Field } from './commandTypes'
 import { isFlyTo } from './geometry'
-import { FRAME_ABOVE_HOME, MAX_ALTITUDE, MAX_ITEMS, type Plan, type PlanItem } from './model'
+import { FRAME_ABOVE_HOME, FRAME_ABSOLUTE, MAX_ALTITUDE, MAX_ITEMS, type Plan, type PlanItem } from './model'
 
 /** One thing wrong. */
 export interface Problem {
@@ -364,6 +364,21 @@ function wholeProblems(plan: Plan, vehicleLimit: number | null): Problem[] {
 }
 
 /**
+ * The warning of a waypoint lower than the altitude the user set.
+ *
+ * @param item the item
+ * @param number its number
+ * @param low the altitude (m)
+ * @returns none or one problem
+ */
+function lowProblems(item: PlanItem, number: number, low: number): Problem[] {
+  const alt = Number(item.alt)
+  const found = [alt > 0, alt < low, isFlyTo(item), item.frame !== FRAME_ABSOLUTE].every(Boolean)
+
+  return found ? [{ level: 'warning', itemId: item.id, key: 'altLow', params: { number, low } }] : []
+}
+
+/**
  * Everything that is wrong with a plan: what is about the plan as a whole, then the items' in their order.
  *
  * @param plan the plan
@@ -371,7 +386,9 @@ function wholeProblems(plan: Plan, vehicleLimit: number | null): Problem[] {
  * @returns the problems
  */
 export function problemsOf(plan: Plan, vehicleLimit: number | null = null): Problem[] {
-  const items = plan.items.flatMap((item, index) => itemProblems(item, index + 1, plan.items.length))
+  const items = plan.items.flatMap((item, index) => [
+    ...itemProblems(item, index + 1, plan.items.length), ...lowProblems(item, index + 1, plan.defaults.low),
+  ])
 
   return [...wholeProblems(plan, vehicleLimit), ...items]
 }

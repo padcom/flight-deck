@@ -56,8 +56,8 @@ export interface Plan {
   name: string
   /** The items in order: the first is item 1 (the vehicle's own home is item 0 on the wire). */
   items: PlanItem[]
-  /** What a new waypoint gets: the altitude (m) and its frame. */
-  defaults: { alt: number, frame: number }
+  /** What a new waypoint gets: the altitude (m) and its frame; and the altitude under which one is warned of (0: none is). */
+  defaults: { alt: number, frame: number, low: number }
 }
 
 /** The document the edits work on: the plan and what is selected. */
@@ -74,7 +74,7 @@ export interface PlanDocument {
  * @returns the plan
  */
 export function emptyPlan(): Plan {
-  return { name: '', items: [], defaults: { alt: 20, frame: FRAME_ABOVE_HOME } }
+  return { name: '', items: [], defaults: { alt: 20, frame: FRAME_ABOVE_HOME, low: 0 } }
 }
 
 /**

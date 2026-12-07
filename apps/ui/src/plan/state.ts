@@ -4,10 +4,11 @@
 import { injectable } from '../injectable'
 import {
   AddItem, type BareItem, type Edit, History, MAX_ITEMS, MoveItem, type Pin, type Plan, type PlanDocument, type PlanItem,
-  type Problem, RemoveItem, ReplaceItems, type Stats, UpdateItem, definitionOf, emptyPlan, freshItem, indexOfItem, pinsOf,
+  type Problem, RemoveItem, ReplaceItems, Several, type Stats, UpdateItem, definitionOf, emptyPlan, freshItem, indexOfItem,
+  marksOf, pinsOf,
   problemsOf, statsOf,
 } from '@flight-deck/mission'
-import { type ComputedRef, type Ref, computed, reactive, ref } from 'vue'
+import { type ComputedRef, type Ref, computed, reactive, ref, shallowRef } from 'vue'
 
 /** Where home is planned. */
 export interface PlannedHome {
@@ -31,6 +32,12 @@ export interface PlanView {
   stats: ComputedRef<Stats>
   /** The items that have a place, for the map. */
   pins: ComputedRef<Pin[]>
+  /** The places that are not flown to (points of interest), for the map. */
+  marks: ComputedRef<Pin[]>
+  /** The ids of the items that are marked, to change several at once. */
+  marked: ComputedRef<ReadonlySet<number>>
+  /** Whether what is put on the map or moved there keeps its height over the ground. */
+  verify: Ref<boolean>
   /** Whether it has as many items as it may. */
   full: ComputedRef<boolean>
   /** Whether there is an edit to take back. */
@@ -49,6 +56,12 @@ export interface PlanView {
 export interface PlanActions {
   /** Selects an item (null: none). */
   select(id: number | null): void
+  /** Marks items, and no others. */
+  mark(ids: Iterable<number>): void
+  /** Marks an item, or no longer. */
+  toggleMark(id: number): void
+  /** Changes the marked items (every item when none is), as one edit; `change` says how (null: not at all). */
+  changeEach(change: (item: PlanItem) => Partial<PlanItem> | null, labelKey: string): void
   /** Adds an item of a command after the selected one (at the end when none is selected), and selects it. */
   add(command: number): void
   /** Adds a waypoint at a place after the selected item, and selects it. */
@@ -57,13 +70,16 @@ export interface PlanActions {
   addCommandAt(command: number, lat: number, lon: number): void
   /** Puts a waypoint at a place right after an item (a drop on a line of the route), and selects it. */
   insertAfter(id: number, lat: number, lon: number): void
-  /** Takes an item to another place; `join` says whether it may become one edit with the nudges around it. */
+  /**
+   * Takes an item to another place, and the marked ones with it when it is one of them; `join` says whether it may become one
+   * edit with the nudges around it.
+   */
   placeItem(id: number, lat: number, lon: number, join: boolean): void
   /** Makes an item another command, where it is. */
   changeCommand(id: number, command: number): void
   /** Adds a copy of the selected item after it, and selects the copy. */
   duplicate(): void
-  /** Takes the selected item out; the one that takes its place is selected. */
+  /** Takes the marked items out, else the selected one; the one that takes its place is selected. */
   remove(): void
   /** Whether the selected item can go up or down the list. */
   canMove(by: -1 | 1): boolean
@@ -100,6 +116,8 @@ class Planner implements PlanActions {
   readonly doc: PlanDocument = reactive({ plan: emptyPlan(), selected: null })
   readonly adding = ref(false)
   readonly replaced = ref(0)
+  readonly verify = ref(false)
+  readonly marks = shallowRef<ReadonlySet<number>>(new Set())
   readonly home = ref<PlannedHome | null>(null)
   readonly history = new History()
   /** Goes up with every edit, so that what asks the history (it is not reactive) is asked again. */
@@ -131,6 +149,15 @@ class Planner implements PlanActions {
   }
 
   placeItem(id: number, lat: number, lon: number, join: boolean): void {
+    const from = this.doc.plan.items.find(item => item.id === id)
+    if (from && this.marked().has(id)) {
+      const by = { lat: lat - Number(from.lat), lon: lon - Number(from.lon) }
+      this.changeEach(item => (item.lat === null || item.lon === null || definitionOf(item.command).place === 'none'
+        ? null
+        : { lat: onWire(item.lat + by.lat), lon: onWire(item.lon + by.lon) }), 'plan.edit.change')
+
+      return
+    }
     this.run(new UpdateItem(id, { lat: onWire(lat), lon: onWire(lon) }, Date.now(), join))
   }
 
@@ -151,8 +178,42 @@ class Planner implements PlanActions {
     }
   }
 
+  /**
+   * The marked items that are still there.
+   *
+   * @returns their ids
+   */
+  marked(): ReadonlySet<number> {
+    return new Set(this.doc.plan.items.map(({ id }) => id).filter(id => this.marks.value.has(id)))
+  }
+
+  mark(ids: Iterable<number>): void {
+    this.marks.value = new Set(ids)
+  }
+
+  toggleMark(id: number): void {
+    const ids = new Set(this.marked())
+    if (!ids.delete(id)) {
+      ids.add(id)
+    }
+    this.marks.value = ids
+  }
+
+  changeEach(change: (item: PlanItem) => Partial<PlanItem> | null, labelKey: string): void {
+    const marked = this.marked()
+    const edits = this.doc.plan.items.filter(({ id }) => marked.size === 0 || marked.has(id)).flatMap(item => {
+      const patch = change(item)
+
+      return patch === null ? [] : [new UpdateItem(item.id, patch, Date.now(), false)]
+    })
+    this.run(new Several(edits, labelKey))
+  }
+
   remove(): void {
-    if (this.doc.selected !== null) {
+    const marked = [...this.marked()]
+    if (marked.length > 0) {
+      this.run(new Several(marked.map(id => new RemoveItem(id)), 'plan.edit.remove'))
+    } else if (this.doc.selected !== null) {
       this.run(new RemoveItem(this.doc.selected))
     }
   }
@@ -257,10 +318,12 @@ class Planner implements PlanActions {
  * @returns the view
  */
 function viewOf(planner: Planner): PlanView {
-  const { doc, history, revision, adding, replaced, home } = planner
+  const { doc, history, revision, adding, replaced, home, verify } = planner
 
   return {
-    adding, replaced, home,
+    adding, replaced, home, verify,
+    marks: computed(() => marksOf(doc.plan)),
+    marked: computed(() => planner.marked()),
     plan: computed(() => doc.plan),
     selected: computed(() => doc.selected),
     problems: computed(() => problemsOf(doc.plan)),
@@ -282,6 +345,8 @@ export function createPlanState(): PlanState {
 
   return {
     ...viewOf(p),
+    mark: ids => p.mark(ids), toggleMark: id => p.toggleMark(id),
+    changeEach: (change, labelKey) => p.changeEach(change, labelKey),
     select: id => p.select(id), add: command => p.add(command), addAt: (lat, lon) => p.addAt(lat, lon),
     addCommandAt: (command, lat, lon) => p.addCommandAt(command, lat, lon),
     insertAfter: (id, lat, lon) => p.insertAfter(id, lat, lon),

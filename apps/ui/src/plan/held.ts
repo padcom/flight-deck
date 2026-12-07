@@ -1,6 +1,6 @@
 // What Flight Data's map shows of the mission, the fences and the rally points: what the vehicle holds, and while that is not
 // known, what the Flight Planner has.
-import { type Areas, type Pin, emptyPlan, fencesFromWire, fromWire, pinsOf, rallyFromWire } from '@flight-deck/mission'
+import { type Areas, type Pin, type Plan, emptyPlan, fencesFromWire, fromWire, pinsOf, rallyFromWire } from '@flight-deck/mission'
 import { type ComputedRef, computed } from 'vue'
 import { useMission } from '../backend/mission'
 import { useAreas } from './areas'
@@ -8,6 +8,8 @@ import { usePlan } from './state'
 
 /** What the map shows. */
 export interface Shown {
+  /** The mission. */
+  plan: ComputedRef<Plan>
   /** The mission's items that have a place. */
   pins: ComputedRef<Pin[]>
   /** The fences and the rally points. */
@@ -21,17 +23,18 @@ export interface Shown {
  */
 export function useHeld(): Shown {
   const { held } = useMission()
-  const { pins } = usePlan()
+  const { plan: planned } = usePlan()
   const { areas } = useAreas()
+  const plan = computed(() => {
+    const { mission } = held.value
+
+    return mission === null
+      ? planned.value
+      : { ...emptyPlan(), items: mission.map((item, i) => ({ ...fromWire(item), id: i + 1 })) }
+  })
 
   return {
-    pins: computed(() => {
-      const { mission } = held.value
-
-      return mission === null
-        ? pins.value
-        : pinsOf({ ...emptyPlan(), items: mission.map((item, i) => ({ ...fromWire(item), id: i + 1 })) })
-    }),
+    plan, pins: computed(() => [...pinsOf(plan.value)]),
     areas: computed(() => {
       const { fence, rally } = held.value
 

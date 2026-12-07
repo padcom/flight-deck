@@ -30,6 +30,7 @@
 <script setup lang="ts">
 // Mission Planner's Planner page: Flight Deck's own settings, and its keyboard shortcuts.
 import { Checkbox, Select } from '@flight-deck/design'
+import { COORDINATE_FORMATS } from '@flight-deck/mission'
 import { useCommandRunner } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
 import { severityOf } from '../flight/model'
@@ -70,7 +71,11 @@ interface Group {
 }
 
 const GROUPS: readonly Group[] = [
-  { id: 'units', checks: [], settings: [{ name: 'length', values: LENGTH_UNITS }, { name: 'speed', values: SPEED_UNITS }] },
+  {
+    id: 'units', checks: [], settings: [{ name: 'length', values: LENGTH_UNITS },
+      { name: 'speed', values: SPEED_UNITS },
+      { name: 'coordinates', values: COORDINATE_FORMATS }],
+  },
   {
     id: 'telemetry', checks: [],
     settings: [{ name: 'allHz', values: [1, 2, 3, 4, 5, 8, 10, 20, 50] },
@@ -97,6 +102,7 @@ const rate = (value: number): string => (value === 0 ? t('planner.asAll') : t('p
 /** What each value of a setting is called, when it is not itself. */
 const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
   mapSource: (id: string) => t(`planner.map.${id}`),
+  coordinates: (id: string) => t(`planner.coordinatesAs.${id}`),
   allHz: (value: number) => t('planner.hz', { value }),
   ...Object.fromEntries((['attitudeHz', 'positionHz', 'statusHz', 'rcHz', 'sensorsHz'] as const).map(name => [name, rate])),
   waitSeconds: (value: number) => t('planner.seconds', { value }),

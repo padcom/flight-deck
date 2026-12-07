@@ -49,7 +49,7 @@ it('finds nothing wrong with a jump for ever, a speed change that leaves the thr
     { ...BASE, command: 178, frame: 2, p1: 1, p2: 5, p3: -1, lat: null, lon: null, alt: null },
     { ...BASE, command: 95, frame: 2, p1: 5, p2: null, p3: null, p4: null, lat: null, lon: null, alt: 0 },
   ])
-  expect(problemsOf({ name: '', items, defaults: { alt: 20, frame: 3 } })).toEqual([])
+  expect(problemsOf({ name: '', items, defaults: { alt: 20, frame: 3, low: 0 } })).toEqual([])
   expect(definitionOf(95)).toMatchObject({ id: 'other', nav: true })
   expect(definitionOf(209).nav).toBe(false)
 })

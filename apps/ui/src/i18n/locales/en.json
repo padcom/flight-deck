@@ -739,7 +739,18 @@
       "resumeButton": "Resume mission…",
       "resumeTitle": "Resume the mission?",
       "resumeBody": "The mission on the vehicle is replaced by the rest of it, from that waypoint on. Arm and start it when you are ready.",
-      "resumeBodyArmed": "The mission on the vehicle is replaced by the rest of it, from that waypoint on. The vehicle is armed: it begins to fly it at once."
+      "resumeBodyArmed": "The mission on the vehicle is replaced by the rest of it, from that waypoint on. The vehicle is armed: it begins to fly it at once.",
+      "markAll": "Mark every item",
+      "markAllButton": "Mark all",
+      "markNone": "Mark no item",
+      "markNoneButton": "Mark none",
+      "coordinates": "Type the place of the item",
+      "coordinatesButton": "Place…",
+      "placeArg": "Place (degrees, UTM or MGRS)",
+      "radius": "Radius",
+      "keepGround": "Add the ground's height to the altitudes",
+      "keepGroundButton": "Add ground height",
+      "raise": "Raise the altitudes"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -955,7 +966,8 @@
         "radius": "Radius",
         "points": "Waypoints",
         "start": "Direction of the first",
-        "clockwise": "Clockwise"
+        "clockwise": "Clockwise",
+        "by": "By (below 0: lower)"
       }
     },
     "act": {
@@ -1482,7 +1494,7 @@
   "plan": {
     "side": "The mission and the vehicle",
     "resize": "Resize the map and the waypoints",
-    "defaultAlt": "Default altitude (m)",
+    "defaultAlt": "Default altitude ({unit})",
     "emptyTitle": "No waypoints yet",
     "emptyHelp": "Add waypoints on the map, read the mission from the vehicle, or open a file.",
     "reason": {
@@ -1502,7 +1514,9 @@
       "noLegs": "The mission needs two places or more.",
       "notPressed": "Press the map first.",
       "noGround": "How high the ground is there is not known.",
-      "otherLayer": "Show the mission first."
+      "otherLayer": "Show the mission first.",
+      "noneMarked": "No item is marked.",
+      "notAPlace": "That is no place: type degrees, UTM or MGRS."
     },
     "table": {
       "label": "The waypoints",
@@ -1513,10 +1527,14 @@
         "command": "Command",
         "lat": "Latitude",
         "lon": "Longitude",
-        "alt": "Altitude",
+        "alt": "Altitude ({unit})",
         "frame": "Altitude from",
-        "setting": "Setting {number}"
-      }
+        "setting": "Setting {number}",
+        "distance": "Distance ({unit})",
+        "bearing": "Azimuth",
+        "gradient": "Gradient"
+      },
+      "mark": "Mark item {number}"
     },
     "map": {
       "pin": "Item {number}",
@@ -1706,7 +1724,8 @@
       "aperture": "Aperture",
       "iso": "ISO",
       "exposure": "Exposure",
-      "cutoff": "Engine off before (s)"
+      "cutoff": "Engine off before (s)",
+      "altitude": "Altitude"
     },
     "choice": {
       "clockwise": "Clockwise",
@@ -1787,7 +1806,8 @@
       "number": "{name}: type a number.",
       "low": "{name}: at least {min}.",
       "high": "{name}: at most {max}.",
-      "jumpTarget": "The jump needs the number of an item of the mission."
+      "jumpTarget": "The jump needs the number of an item of the mission.",
+      "altLow": "The altitude is under {low} m."
     },
     "layer": {
       "mission": "Mission",
@@ -1865,6 +1885,20 @@
       "pictures": "Pictures: {value}",
       "time": "Time {value} min",
       "resolution": "Resolution {value} cm/px"
+    },
+    "lowAlt": "Warn under this altitude ({unit}, 0: never)",
+    "verify": "Keep heights over the ground on the map",
+    "radius": {
+      "waypoint": "The vehicle's waypoint radius ({unit})",
+      "loiter": "The vehicle's loiter radius ({unit})"
+    },
+    "cursor": {
+      "ground": "ground {height}",
+      "leg": "{distance} at {bearing}°"
+    },
+    "menu": {
+      "edit": "Edit",
+      "altitudes": "Altitudes"
     }
   },
   "mission": {
@@ -2349,7 +2383,7 @@
     "andWorse": "{name} and worse",
     "notAValue": "That setting can't have that value.",
     "note": {
-      "units": "For the HUD and the Quick view. The Flight Planner and what is sent to the vehicle stay in metres.",
+      "units": "For the HUD, the Quick view and the Flight Planner. What dialogs ask for and what is sent to the vehicle stays in metres.",
       "telemetry": "How often the vehicle is asked for its telemetry. A slow radio may need less.",
       "connecting": "The mission is read only while the Flight Planner is empty.",
       "messages": "The messages in Flight Data that are less severe are hidden.",
@@ -2388,7 +2422,13 @@
     "dtr": "Serial ports: DTR on",
     "rts": "Serial ports: RTS on",
     "logFolder": "Folder of the recordings (empty: the app's own)",
-    "checkFirmware": "Say when there is a newer firmware"
+    "checkFirmware": "Say when there is a newer firmware",
+    "coordinates": "Places",
+    "coordinatesAs": {
+      "degrees": "Degrees",
+      "utm": "UTM",
+      "mgrs": "MGRS"
+    }
   },
   "action": {
     "reason": {

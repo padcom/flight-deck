@@ -415,3 +415,43 @@
 .plan-pin.still {
   pointer-events: none;
 }
+
+/* A place that is not flown to, a marked item, the circle of a loiter, and a jump. */
+.plan-pin.mark circle {
+  stroke: var(--color-accent);
+  stroke-dasharray: 2 3;
+}
+
+.plan-pin.marked circle {
+  fill: var(--color-accent);
+}
+
+.plan-pin.marked text {
+  fill: var(--color-bg);
+}
+
+.plan-loiter {
+  fill: none;
+  stroke: var(--color-route);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.plan-jump path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 3 4;
+}
+
+.plan-jump text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--color-accent);
+}
+
+.plan-td-leg {
+  justify-content: flex-end;
+  font-family: var(--font-mono);
+}

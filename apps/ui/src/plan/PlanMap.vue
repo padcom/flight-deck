@@ -1,5 +1,5 @@
 <template>
-  <div class="plan-map" :class="{ adding: picking }">
+  <div class="plan-map" :class="{ adding: picking }" @pointermove="follow" @pointerleave="pointer = null">
     <ContextMenu :label="t('flight.map')" :items="menu" class="plan-map-menu" @select="choose">
       <FlightMap ref="map" :tiles="tiles" :source="source" :follow-vehicle="false" :fit="fit"
         :pickable="picking" @pick="picked" @contextmenu="press">
@@ -11,6 +11,7 @@
         </template>
       </FlightMap>
     </ContextMenu>
+    <CursorReadout :at="pointer" :home="source.home.value" />
     <ElevationPanel v-if="profile" :points="profile" />
     <div v-if="layer === 'mission'" class="plan-map-bar" :class="{ adding }">
       <CommandButton command="mission.addOnMap" icon-position="left" :aria-pressed="adding" />
@@ -40,9 +41,11 @@ import { useVehicle } from '../backend/vehicle'
 import { liveMapSource } from '../flight/mapSource'
 import AreaHandles from './AreaHandles.vue'
 import AreaShapes from './AreaShapes.vue'
+import CursorReadout from './CursorReadout.vue'
 import PlanOverlay from './PlanOverlay.vue'
 import { useAreas } from './areas'
 import { usePlan } from './state'
+import { createVerified } from './verify'
 
 const { t } = useI18n()
 const run = useCommandRunner()
@@ -57,13 +60,18 @@ const ITEMS = [16, 82, 17, 18, 19, 22, 21, 20, 177, 201].map(command => ({
 }))
 const tiles = useTiles()
 const live = liveMapSource(useVehicle(), useTimestamp({ scheduler: everySecond }), useFrames())
-const { home, plan, pins, selected, adding, replaced, addAt } = usePlan()
+const state = usePlan()
+const { home, plan, pins, selected, adding, replaced, addAt } = state
 /** (where home is planned, when no vehicle says) */
 const source = { ...live, home: computed(() => live.home.value ?? home.value) }
 const { layer, drawing, clickAt } = useAreas()
 const removal = computed(() => ({ id: 'mission.delete', label: t('cmd.mission.delete'), disabled: selected.value === null }))
 const menu = computed(() => (layer.value === 'mission' ? [...ITEMS, ...everywhere, removal.value] : everywhere))
 const picking = computed(() => (layer.value === 'mission' ? adding.value : drawing.value !== null))
+const verified = createVerified({
+  state, heights: useTools().ground.heights, home: () => source.home.value ?? pins.value[0],
+})
+const pointer = shallowRef<LatLon | null>(null)
 const map = ref<InstanceType<typeof FlightMap> | null>(null)
 /** The places the map shows all of: the mission's when it is first shown or replaced. */
 const fit = shallowRef<LatLon[]>([])
@@ -99,6 +107,15 @@ function press(event: MouseEvent): void {
 }
 
 /**
+ * Says where the pointer is.
+ *
+ * @param event the pointer's move
+ */
+function follow(event: PointerEvent): void {
+  pointer.value = map.value?.placeUnder(event) ?? null
+}
+
+/**
  * A click on the map in the adding mode: a waypoint there, or what is drawn.
  *
  * @param at the place
@@ -106,6 +123,7 @@ function press(event: MouseEvent): void {
 function picked(at: LatLon): void {
   if (layer.value === 'mission') {
     addAt(at.lat, at.lon)
+    void verified.added()
   } else {
     clickAt(at, plan.value.defaults.alt)
   }

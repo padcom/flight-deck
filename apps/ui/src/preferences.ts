@@ -5,6 +5,7 @@ import type { LinkSettings, TelemetryRates } from '@flight-deck/contract'
 import { type ComputedRef, type Ref, computed } from 'vue'
 import { PROVIDER_IDS } from './map/providers'
 import { type SettingReader, type SettingsStorage, oneOfSetting, persisted } from './settings'
+import { COORDINATE_FORMATS, type CoordinateFormat } from '@flight-deck/mission'
 import { LENGTHS, type LengthUnit, SPEEDS, type SpeedUnit, type Units } from './units'
 
 /** The settings, by name. */
@@ -13,6 +14,8 @@ export interface Preferences {
   readonly length: Ref<LengthUnit>
   /** The unit of speeds. */
   readonly speed: Ref<SpeedUnit>
+  /** How places are written. */
+  readonly coordinates: Ref<CoordinateFormat>
   /** How often everything is asked for (Hz). */
   readonly allHz: Ref<number>
   /** How often the attitude is asked for (Hz). */
@@ -120,6 +123,7 @@ export const TEXT_SETTINGS = ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'm
 const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> } = {
   length: oneOfSetting(LENGTH_UNITS),
   speed: oneOfSetting(SPEED_UNITS),
+  coordinates: oneOfSetting(COORDINATE_FORMATS),
   allHz: wholeNumber(1, 50),
   attitudeHz: wholeNumber(0, 100),
   severity: wholeNumber(0, 7),
@@ -168,7 +172,8 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     storage, `flight-deck:preference.${name}`, fallback, READERS[name],
   ) as Preferences[N]
   const settings: Preferences = {
-    length: kept('length', 'm'), speed: kept('speed', 'm/s'), allHz: kept('allHz', 10), attitudeHz: kept('attitudeHz', 50),
+    length: kept('length', 'm'), speed: kept('speed', 'm/s'), coordinates: kept('coordinates', 'degrees'),
+    allHz: kept('allHz', 10), attitudeHz: kept('attitudeHz', 50),
     severity: kept('severity', 7), loadParams: kept('loadParams', false), loadMission: kept('loadMission', false),
     mapSource: kept('mapSource', 'osm'), mapOffline: kept('mapOffline', false), mapboxKey: kept('mapboxKey', ''),
     maptilerKey: kept('maptilerKey', ''), thunderforestKey: kept('thunderforestKey', ''), mapUrl: kept('mapUrl', ''),

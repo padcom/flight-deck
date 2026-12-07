@@ -22,13 +22,32 @@
       <div><dt>{{ t('plan.stats.highest') }}</dt><dd>{{ metres(stats.highest) }}</dd></div>
     </dl>
     <label class="plan-side-field">
-      <span>{{ t('plan.defaultAlt') }}</span>
+      <span>{{ t('plan.defaultAlt', { unit: units.length }) }}</span>
       <NumberInput
         data-testid="plan-default-alt"
-        :model-value="plan.defaults.alt"
+        :model-value="round(inLength(plan.defaults.alt, units))"
         @update:model-value="setAltitude"
       />
     </label>
+    <label class="plan-side-field">
+      <span>{{ t('plan.lowAlt', { unit: units.length }) }}</span>
+      <NumberInput
+        data-testid="plan-low-alt" :model-value="inLength(plan.defaults.low, units)"
+        @update:model-value="value => plan.defaults.low = (value ?? 0) / LENGTHS[units.length]"
+      />
+    </label>
+    <div class="plan-side-field">
+      <Checkbox v-model="verify" data-testid="plan-verify">{{ t('plan.verify') }}</Checkbox>
+    </div>
+    <template v-for="(radius, kind) in radii" :key="kind">
+      <label v-if="radius !== null" class="plan-side-field">
+        <span>{{ t(`plan.radius.${kind}`, { unit: units.length }) }}</span>
+        <NumberInput
+          :data-radius="kind" :model-value="round(inLength(radius.metres, units))"
+          @update:model-value="value => setRadius(radius!, value)"
+        />
+      </label>
+    </template>
     <label class="plan-side-field">
       <span>{{ t('plan.defaultFrame') }}</span>
       <Select
@@ -45,7 +64,7 @@
 <script setup lang="ts">
 // The side of the Flight Planner: the buttons that write and read the vehicle's mission and open and save files, how far a
 // transfer is, the mission's numbers, the altitude new items get, and what is wrong with the mission.
-import { NumberInput, Select } from '@flight-deck/design'
+import { Checkbox, NumberInput, Select } from '@flight-deck/design'
 import { FRAME_ABOVE_HOME, FRAME_ABSOLUTE, FRAME_TERRAIN } from '@flight-deck/mission'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
@@ -53,13 +72,19 @@ import { useI18n } from 'vue-i18n'
 import { useMission } from '../backend/mission'
 import PlanValidity from './PlanValidity.vue'
 import { LAYERS, useAreas } from './areas'
+import { usePreferences } from '../preferences'
+import { LENGTHS, inLength } from '../units'
+import { type Radius, useRadius } from './radii'
 import { usePlan } from './state'
 
 const { progress } = useMission()
 
 const { t } = useI18n()
 const run = useCommandRunner()
-const { plan, stats } = usePlan()
+const { plan, stats, verify } = usePlan()
+const { units } = usePreferences()
+const [waypoint, loiter] = [useRadius('waypoint'), useRadius('loiter')]
+const radii = computed(() => ({ waypoint: waypoint.value, loiter: loiter.value }))
 const progressText = computed(() => {
   const at = progress.value
 
@@ -82,7 +107,22 @@ function show(value: unknown): void {
   void run('plan.layer', { layer: String(value) })
 }
 
-const metres = (value: number | null): string => (value === null ? '–' : `${Math.round(value)} m`)
+const round = (value: number): number => Math.round(value * 100) / 100
+const metres = (value: number | null): string => (
+  value === null ? '–' : `${Math.round(inLength(value, units.value))} ${units.value.length}`
+)
+
+/**
+ * Sets a radius of the vehicle's.
+ *
+ * @param radius the radius
+ * @param value the new one, in the unit chosen (nothing is kept as it was)
+ */
+function setRadius(radius: Radius, value: number | null): void {
+  if (value !== null) {
+    void run('mission.radius', { name: radius.name, value: value / LENGTHS[units.value.length] * radius.factor })
+  }
+}
 
 /**
  * Sets the altitude new items get.
@@ -91,7 +131,7 @@ const metres = (value: number | null): string => (value === null ? '–' : `${Ma
  */
 function setAltitude(value: number | null): void {
   if (value !== null) {
-    plan.value.defaults.alt = value
+    plan.value.defaults.alt = value / LENGTHS[units.value.length]
   }
 }
 </script>

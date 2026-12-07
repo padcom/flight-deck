@@ -1,6 +1,9 @@
 <template>
   <svg class="map-svg" :width="size.width" :height="size.height" aria-hidden="true" data-testid="flight-mission">
-    <polyline v-if="pins.length > 1" class="plan-route" :points="line" />
+    <RouteShapes :plan="plan" :pins="drawn" :place="place" />
+    <g v-for="pin in marks" :key="`m${pin.id}`" class="plan-pin still mark" :transform="pin.at">
+      <circle r="11" /><text y="4" text-anchor="middle">{{ pin.number }}</text>
+    </g>
     <g
       v-for="pin in points" :key="pin.id" class="plan-pin still"
       :class="{ selected: pin.number === current }" :transform="pin.at"
@@ -12,8 +15,10 @@
 
 <script setup lang="ts">
 // The vehicle's mission over Flight Data's map: a picture only, the item the vehicle flies to marked.
+import { type Pin, marksOf } from '@flight-deck/mission'
 import type { Point, Size } from '@flight-deck/ui-map'
 import { computed } from 'vue'
+import RouteShapes from './RouteShapes.vue'
 import { useHeld } from './held'
 import './plan.css'
 
@@ -26,10 +31,23 @@ const props = defineProps<{
   current?: number | undefined
 }>()
 
-const { pins } = useHeld()
-const places = computed(() => pins.value.map(pin => ({ pin, at: props.place(pin.lat, pin.lon) })))
-const line = computed(() => places.value.map(({ at }) => `${at.x.toFixed(1)},${at.y.toFixed(1)}`).join(' '))
-const points = computed(() => places.value.map(({ pin, at }) => ({
-  id: pin.id, number: pin.number, at: `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`,
-})))
+const { pins, plan } = useHeld()
+const drawn = computed(() => pins.value.map(({ id, lat, lon }) => ({ id, at: props.place(lat, lon) })))
+
+/**
+ * Pins as they are drawn.
+ *
+ * @param list the pins
+ * @returns their numbers and where they are
+ */
+function drawnAt(list: readonly Pin[]): { id: number, number: number, at: string }[] {
+  return list.map(({ id, number, lat, lon }) => {
+    const { x, y } = props.place(lat, lon)
+
+    return { id, number, at: `translate(${x.toFixed(1)} ${y.toFixed(1)})` }
+  })
+}
+
+const points = computed(() => drawnAt(pins.value))
+const marks = computed(() => drawnAt(marksOf(plan.value)))
 </script>

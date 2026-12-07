@@ -324,6 +324,23 @@ export class ReplaceItems implements Edit {
   }
 }
 
+/** Several edits that are one. */
+export class Several implements Edit {
+  private selected: number | null = null
+
+  constructor(private readonly edits: readonly Edit[], readonly labelKey: string) {}
+
+  apply(doc: PlanDocument): void {
+    this.selected = doc.selected
+    this.edits.forEach(edit => edit.apply(doc))
+  }
+
+  revert(doc: PlanDocument): void {
+    this.edits.toReversed().forEach(edit => edit.revert(doc))
+    doc.selected = this.selected
+  }
+}
+
 /** The plan given another name. */
 export class RenamePlan implements Edit {
   readonly labelKey = 'plan.edit.rename'
