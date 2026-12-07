@@ -65,10 +65,10 @@ Maps:
 - **Motor Test:** (L) Rover's motor count
 - **Radio:** (L) reverse boxes
 - **Serial Ports:** (L) recommended speeds
-- (M) **Tuning:** roll and pitch together, sliders of Basic Tuning; (L) warnings, refreshing one page
-- (M) **SiK Radio:** firmware, encryption key; (L) lists, through the autopilot, files, presets, RSSI graph
-- (M) **Onboard OSD:** parameter screens 5 and 6; (L) copying screens, telemetry button
-- (M) **Antenna Tracker:** trimming while tracking; (L) finding by signal, servo test
+- **Tuning:** (L) warnings, refreshing one page
+- **SiK Radio:** the firmware is replaced, but that was never tried with a radio; (L) lists, through the autopilot, files, presets, RSSI graph
+- **Onboard OSD:** (L) copying screens, telemetry button
+- **Antenna Tracker:** (L) finding by signal, servo test
 - (L) **Remote ID:** its state on the map. It is there, but was never tried with a transmitter
 - (L) Gimbal and parachute output pickers, live rangefinder, CAN GPS table, batch logging on FFT Setup, heli sections, MAVFtp checksums
   and drag and drop, ADSB identification buttons, ESP8266 reset

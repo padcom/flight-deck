@@ -8,6 +8,7 @@ import { type FtpStore, createFtpStore } from './ftp'
 import { type GroundStore, createGroundStore } from './ground'
 import { type LinkToolStore, createLinkToolStore } from './linkTools'
 import { type LogStore, createLogStore } from './logs'
+import { type OsdStore, createOsdStore } from './osd'
 import { type PictureStore, createPictureStore } from './pictures'
 import { type RemoteIdStore, createRemoteIdStore } from './remoteId'
 import { type ReplayStore, createReplayStore } from './replay'
@@ -41,6 +42,8 @@ export interface ToolsStore extends DeviceStores {
   list(): Promise<void>
   /** The SiK radios. */
   sik: SikStore
+  /** The OSD's screens of parameters. */
+  osd: OsdStore
   /** The RTK corrections. */
   rtk: RtkStore
   /** The compass/motor calibration. */
@@ -73,7 +76,8 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     list: async () => {
       ports.value = await client.request('link.ports')
     },
-    sik: createSikStore(client, shallowRef({ path: '', baud: 57_600 })),
+    sik: createSikStore(client, shallowRef({ path: '', baud: 57_600 }), offs),
+    osd: createOsdStore(client),
     rtk: createRtkStore(client, offs),
     mot: createCompassMotStore(client, offs),
     terminal: createTerminalStore(client, offs),

@@ -271,6 +271,8 @@ export interface TrackerStore {
   start(): Promise<ControlOutcome>
   /** Stops it. */
   stop(): Promise<ControlOutcome>
+  /** Turns an axis's centre by so many degrees. */
+  trim(axis: 'pan' | 'tilt', degrees: number): Promise<ControlOutcome>
 }
 
 /** An axis as Mission Planner has it at first. */
@@ -294,6 +296,11 @@ export function createTrackerStore(client: ToolClient, offs: (() => void)[]): Tr
 
   return {
     setup, state, start: () => client.request('tracker.start', setup.value), stop: () => client.request('tracker.stop'),
+    trim: (axis, degrees) => {
+      setup.value = { ...setup.value, [axis]: { ...setup.value[axis], trim: setup.value[axis].trim + degrees } }
+
+      return client.request('tracker.trim', { pan: setup.value.pan.trim, tilt: setup.value.tilt.trim })
+    },
   }
 }
 

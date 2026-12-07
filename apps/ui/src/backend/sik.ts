@@ -1,5 +1,5 @@
 // The SiK radios' setup as the UI has it: the port, the two radios as they were read, and the settings typed for each.
-import type { ControlOutcome, SikResult, SikSettings, SikSide, ToolPort } from '@flight-deck/contract'
+import type { ControlOutcome, SikResult, SikSettings, SikSide, SikUpdateState, ToolPort } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from './client'
 
@@ -33,6 +33,12 @@ export interface SikStore {
   save(): Promise<ControlOutcome>
   /** Gives the radios their factory settings. */
   reset(): Promise<ControlOutcome>
+  /** Gives the radios the key they encrypt with. */
+  key(key: string): Promise<ControlOutcome>
+  /** The update of the radio's firmware; null when there was none. */
+  updating: ShallowRef<SikUpdateState | null>
+  /** Begins giving the radio a firmware: that of a file, or ArduPilot's. */
+  update(image?: Uint8Array): Promise<ControlOutcome>
 }
 
 /** The settings both radios must have alike, or they do not hear each other. */
@@ -129,28 +135,45 @@ function take(refs: Refs, radios: SikRadios | null): void {
 }
 
 /**
+ * Changes something of the radios, which then restart: what was read no longer holds.
+ *
+ * @param refs the store's refs
+ * @param work what is done
+ * @returns how it went
+ */
+async function change(refs: Refs, work: () => Promise<ControlOutcome>): Promise<ControlOutcome> {
+  const outcome = await during(refs, work)
+  if (outcome.ok) {
+    take(refs, null)
+  }
+
+  return outcome
+}
+
+/**
  * The store over a backend client.
  *
  * @param client the backend client
  * @param port the radio's port
+ * @param offs takes what stops following it
  * @returns the store
  */
-export function createSikStore(client: Pick<BackendClient, 'request'>, port: ShallowRef<ToolPort>): SikStore {
+export function createSikStore(
+  client: Pick<BackendClient, 'request' | 'on'>, port: ShallowRef<ToolPort>, offs: (() => void)[],
+): SikStore {
   const refs: Refs = {
     port, radios: shallowRef(null), typed: shallowRef({ local: {}, remote: {} }), busy: shallowRef(false),
   }
-  // After a change the radios restart: what was read no longer holds.
-  const changed = async (work: () => Promise<ControlOutcome>): Promise<ControlOutcome> => {
-    const outcome = await during(refs, work)
-    if (outcome.ok) {
-      take(refs, null)
-    }
+  const updating = shallowRef<SikUpdateState | null>(null)
+  offs.push(client.on('sik.updating', now => {
+    updating.value = now
+  }))
 
-    return outcome
-  }
+  const changed = (work: () => Promise<ControlOutcome>): Promise<ControlOutcome> => change(refs, work)
 
   return {
     ...refs,
+    updating,
     load: async () => {
       const result = await during(refs, () => client.request('sik.load', port.value))
       take(refs, result.ok ? result : null)
@@ -160,6 +183,8 @@ export function createSikStore(client: Pick<BackendClient, 'request'>, port: Sha
     type: (end, id, value) => type(refs, end, id, value),
     copy: () => copy(refs),
     save: () => changed(() => client.request('sik.save', { ...port.value, ...refs.typed.value })),
+    key: key => changed(() => client.request('sik.key', { ...port.value, key, remote: sideOf(refs, 'remote') !== null })),
+    update: image => changed(() => client.request('sik.update', { ...port.value, ...image === undefined ? {} : { image } })),
     reset: () => changed(() => client.request('sik.reset', { ...port.value, remote: sideOf(refs, 'remote') !== null })),
   }
 }

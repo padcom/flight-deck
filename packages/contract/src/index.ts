@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 33
+export const CONTRACT_VERSION = 34
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -121,6 +121,49 @@ export interface SikSave extends ToolPort {
   /** For the one it talks to. */
   remote: SikSettings
 }
+
+/** A new firmware for the SiK radio on a port: that of a file (Intel HEX), or ArduPilot's for the radio. */
+export interface SikUpdate extends ToolPort {
+  /** The file. */
+  image?: Uint8Array
+}
+
+/** A SiK radio's update: how far it is (0 to 1), and how it ended. */
+export interface SikUpdateState {
+  /** Whether it goes on, is done, or failed. */
+  phase: 'writing' | 'done' | 'failed'
+  /** How far it is. */
+  done: number
+  /** Why it failed, as a message key. */
+  reasonKey?: string | undefined
+  /** The reason's parameters. */
+  reasonParams?: Record<string, string | number> | undefined
+}
+
+/** A row of one of the OSD's screens of parameters. */
+export interface OsdSlot {
+  /** Which row, from 1. */
+  index: number
+  /** Its parameter, or '' for none. */
+  name: string
+  /** How its values are shown (MAVLink's OSD_PARAM_CONFIG_TYPE). */
+  type: number
+  /** The least it can be set to. */
+  min: number
+  /** The most. */
+  max: number
+  /** How much it changes at a time. */
+  increment: number
+}
+
+/** A row, and the screen it is on (5 or 6). */
+export interface OsdSlotSet extends OsdSlot {
+  /** The screen. */
+  screen: number
+}
+
+/** The rows of a screen, or why they could not be read. */
+export type OsdSlots = { ok: true, slots: OsdSlot[] } | Extract<ControlOutcome, { ok: false }>
 
 /**
  * What a u-blox GPS is set up as to be a base: it finds out where it is (for so long at least, and until it knows to so many
@@ -1126,6 +1169,8 @@ export interface Requests {
   'tracker.start': { params: TrackerSetup, result: ControlOutcome }
   /** Stops it. */
   'tracker.stop': { params: undefined, result: ControlOutcome }
+  /** Turns the antenna tracker's centres, also while it follows: where each axis's centre points (°). */
+  'tracker.trim': { params: { pan: number, tilt: number }, result: ControlOutcome }
   /** Reads the settings of the vehicle's ESP8266 WiFi bridge. */
   'esp.load': { params: undefined, result: EspResult }
   /** Writes them, after they were read; the bridge restarts. Refused while armed. */
@@ -1254,6 +1299,14 @@ export interface Requests {
   'sik.save': { params: SikSave, result: ControlOutcome }
   /** Gives the radio on a port (and the one it talks to) its factory settings. Refused while armed. */
   'sik.reset': { params: ToolPort & { remote: boolean }, result: ControlOutcome }
+  /** Gives them the key they encrypt with (hexadecimal). Refused while armed. */
+  'sik.key': { params: ToolPort & { remote: boolean, key: string }, result: ControlOutcome }
+  /** Begins giving the radio on a port a new firmware; how it goes comes as `sik.updating`. Refused while armed. */
+  'sik.update': { params: SikUpdate, result: ControlOutcome }
+  /** Reads which parameters a screen of the OSD lets the sticks change (screens 5 and 6). */
+  'osd.slots': { params: { screen: number }, result: OsdSlots }
+  /** Gives a row of such a screen its parameter. */
+  'osd.slot': { params: OsdSlotSet, result: ControlOutcome }
   /** Reads the vehicle's mission, or its fences or rally points. Its progress comes as `mission.progress` events. */
   'mission.read': { params: { kind?: MissionKind } & VehicleTarget | undefined, result: MissionReadOutcome }
   /**
@@ -1303,6 +1356,8 @@ export interface Events {
   'rtk.state': RtkState
   /** The antenna tracker was started, stopped or turned. */
   'tracker.state': TrackerState
+  /** The update of a SiK radio went on. */
+  'sik.updating': SikUpdateState
   /** The nodes of the CAN bus that is followed. */
   'can.state': CanState
   /** The other aircraft that are heard. */

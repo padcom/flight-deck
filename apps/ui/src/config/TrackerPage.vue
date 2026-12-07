@@ -29,6 +29,13 @@
       <CommandButton command="tracker.start" look="primary" icon-position="none" />
       <CommandButton command="tracker.stop" icon-position="none" />
     </div>
+    <div v-for="axis in state.on ? AXES : []" :key="axis" class="actions" :data-trim="axis">
+      <span>{{ t('tracker.trimNow', { axis: t(`tracker.${axis}`), trim: setup[axis].trim }) }}</span>
+      <CommandButton
+        v-for="degrees in STEPS" :key="degrees" command="tracker.trim" :args="{ axis, degrees }"
+        :label="`${degrees > 0 ? '+' : '−'}${Math.abs(degrees)}°`" icon-position="none"
+      />
+    </div>
     <p role="status" data-testid="tracker-state">{{ status }}</p>
   </ToolPage>
 </template>
@@ -50,6 +57,7 @@ defineProps<{
 }>()
 
 const AXES = ['pan', 'tilt'] as const
+const STEPS = [-10, -1, 1, 10] as const
 const FIELDS = ['range', 'pulses', 'centre', 'trim', 'speed', 'accel'] as const
 const { t } = useI18n()
 const { setup, state } = useTools().tracker

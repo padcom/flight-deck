@@ -33,6 +33,7 @@
           >{{ item.id }}</Checkbox>
         </fieldset>
       </div>
+      <OsdSlots v-if="screen === 5 || screen === 6" :screen="screen" />
     </template>
     <ConfigPage :page="form" :title="t('osd.settings')" />
   </section>
@@ -49,6 +50,7 @@ import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import ConfigPage from './ConfigPage.vue'
 import OsdPicture from './OsdPicture.vue'
+import OsdSlots from './OsdSlots.vue'
 import type { PageDescriptor } from './descriptor'
 import { type OsdItem, type Place, ROWS, type Video, itemsOf, screensOf, settingsOf } from './osd'
 

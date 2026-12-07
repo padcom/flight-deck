@@ -807,7 +807,16 @@
       "reset": "Give the telemetry radios their factory settings",
       "resetButton": "Factory settings",
       "resetTitle": "Reset the radios?",
-      "resetBody": "Every setting of this radio, and of the far one if it was read, goes back to the factory's. If only one is reset, they may no longer hear each other."
+      "resetBody": "Every setting of this radio, and of the far one if it was read, goes back to the factory's. If only one is reset, they may no longer hear each other.",
+      "key": "Give the telemetry radios an encryption key",
+      "keyButton": "Encryption key…",
+      "keyArg": "Key (32 or 64 hexadecimal digits)",
+      "update": "Update the telemetry radio's firmware",
+      "updateButton": "Update firmware…",
+      "updateTitle": "Update the radio's firmware?",
+      "updateBody": "The radio on this port is erased and given the firmware. Do not unplug it until it is done. The far radio keeps its own: both should have the same version.",
+      "updateFile": "Give the telemetry radio a firmware from a file",
+      "updateFileButton": "Firmware from a file…"
     },
     "rtk": {
       "start": "Send RTK corrections to the vehicle",
@@ -840,7 +849,11 @@
       "start": "Have the antenna tracker follow the vehicle",
       "startButton": "Start",
       "stop": "Stop the antenna tracker",
-      "stopButton": "Stop"
+      "stopButton": "Stop",
+      "trim": "Turn the antenna tracker's centre",
+      "trimButton": "Turn",
+      "axisArg": "Axis",
+      "degreesArg": "Degrees"
     },
     "esp": {
       "load": "Read the WiFi bridge's settings",
@@ -1249,6 +1262,19 @@
       "place": "Move a compass",
       "idArg": "Compass",
       "toArg": "Place"
+    },
+    "osd": {
+      "read": "Read the OSD's parameter screen",
+      "readButton": "Read from the vehicle",
+      "set": "Set a row of the OSD's parameter screen",
+      "setButton": "Set",
+      "screenArg": "Screen",
+      "indexArg": "Row",
+      "nameArg": "Parameter",
+      "typeArg": "Shown as",
+      "minArg": "Least",
+      "maxArg": "Most",
+      "incrementArg": "Step"
     }
   },
   "params": {
@@ -1540,6 +1566,17 @@
       "disarmed": "Disarmed",
       "radio": "Radio (1 to 8)",
       "outputs": "Outputs (1 to 8)"
+    },
+    "tuning": {
+      "lock": "Change roll and pitch together",
+      "feel": "Softness of the sticks",
+      "feelHelp": "To the left for a crisper answer to the sticks, to the right for a softer one.",
+      "rollPitch": "Roll and pitch",
+      "rollPitchHelp": "To the right if the copter is sluggish, to the left if it twitches.",
+      "hover": "Throttle in a hover",
+      "hoverHelp": "How much throttle keeps the copter at a steady height.",
+      "climb": "Climbing",
+      "climbHelp": "To the right to climb more briskly, to the left to climb more gently."
     }
   },
   "cal": {
@@ -2137,7 +2174,17 @@
       "noRadio": "No SiK radio answered. Check the port and the speed, then try again.",
       "refused": "The radio refused {command}. Nothing was changed.",
       "notKept": "The radio did not keep the settings.",
-      "half": "The far radio has the new settings, this one does not: load and save again, or connect the far one by cable."
+      "half": "The far radio has the new settings, this one does not: load and save again, or connect the far one by cable.",
+      "key": "The key must be 32 or 64 hexadecimal digits.",
+      "board": "There is no firmware here for this radio (kind {id}).",
+      "update": "{why}. If the radio was erased already, it waits for a firmware: update it again.",
+      "noBootloader": "The radio's bootloader did not answer. Unplug the radio, plug it in and try again."
+    },
+    "update": {
+      "writing": "Updating the radio…",
+      "done": "The radio has the new firmware. Load its settings to check them.",
+      "failed": "The update failed.",
+      "nothing": ""
     }
   },
   "ports": {
@@ -2279,7 +2326,8 @@
       "running": "It follows the vehicle already.",
       "off": "It is not following.",
       "setup": "Check the numbers: the pulses must stay between 500 and 2500 µs, the range between 1 and 360°, and the speed and acceleration between 0 and 255."
-    }
+    },
+    "trimNow": "{axis}: the centre points at {trim}°"
   },
   "esp": {
     "help": "The settings of an ESP8266 WiFi bridge (mavesp8266) on the vehicle.",
@@ -2402,7 +2450,32 @@
     "outside": "Below the picture in this video system: {names}",
     "items": "Shown on this screen",
     "place": "{name}, column {x}, row {y}",
-    "settings": "Other OSD parameters"
+    "settings": "Other OSD parameters",
+    "slots": {
+      "help": "The parameters of this screen, which the sticks change in flight. Where each is shown is set in the picture above (PARAM1 to PARAM9).",
+      "row": "Row",
+      "name": "Parameter",
+      "type": "Shown as",
+      "min": "Least",
+      "max": "Most",
+      "increment": "Step",
+      "set": "",
+      "types": {
+        "0": "Number",
+        "1": "Serial protocol",
+        "2": "Servo function",
+        "3": "Auxiliary function",
+        "4": "Flight mode",
+        "5": "Failsafe action",
+        "6": "Failsafe action 1",
+        "7": "Failsafe action 2"
+      }
+    },
+    "reason": {
+      "busy": "The vehicle is being asked.",
+      "silent": "The vehicle did not answer. Its firmware may have no OSD.",
+      "refused": "The vehicle did not take {name}: check its name."
+    }
   },
   "ftp": {
     "help": "The files on the vehicle's card, and the ones ArduPilot makes. Double-click a folder to open it.",

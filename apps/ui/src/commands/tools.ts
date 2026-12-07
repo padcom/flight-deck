@@ -1,7 +1,7 @@
 // The commands of Setup's smaller tools: the RTK corrections, the compass/motor calibration (which arms the motors: held to
 // confirm), the terminal and the Bluetooth module.
 import type { ControlOutcome } from '@flight-deck/contract'
-import { type Args, type Command, ENABLED, disabled } from '@flight-deck/commands'
+import { type Args, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { SavedBase } from '../backend/rtkBases'
 import { type RtkStore, rtkSource } from '../backend/toolStores'
 import { calibrating } from './calibration'
@@ -197,6 +197,16 @@ function vehicleToolCommands(): Command<FlightContext>[] {
       given(ctx => ctx.tools.tracker.setup.value.path !== '', 'ports.reason.none'),
     ], ctx => ctx.tools.tracker.start()),
     toolCommand('tracker.stop', [given(following, 'tracker.reason.off')], ctx => ctx.tools.tracker.stop()),
+    {
+      ...toolCommand('tracker.trim', [given(following, 'tracker.reason.off')], (ctx, args) => (
+        ctx.tools.tracker.trim(args.axis === 'tilt' ? 'tilt' : 'pan', Number(args.degrees))
+      )),
+      listed: false,
+      args: {
+        axis: { type: 'string', labelKey: 'cmd.tracker.axisArg' },
+        degrees: { type: 'number', labelKey: 'cmd.tracker.degreesArg' },
+      },
+    },
     toolCommand('esp.load', [linked, free], ctx => ctx.tools.esp.load()),
     asked(toolCommand('esp.save', [linked, free, read, disarmed], ctx => ctx.tools.esp.save()), false),
   ]
@@ -272,6 +282,37 @@ function canCommands(): Command<FlightContext>[] {
   ]
 }
 
+/** A number of a row of the OSD's. */
+const SLOT_NUMBERS = ['screen', 'index', 'type', 'min', 'max', 'increment'] as const
+
+/**
+ * The commands of the OSD's screens of parameters.
+ *
+ * @returns the commands
+ */
+function osdCommands(): Command<FlightContext>[] {
+  const free = given(ctx => !ctx.tools.osd.busy.value, 'osd.reason.busy')
+  const number = (name: string): ArgsSchema => ({ [name]: { type: 'number', labelKey: `cmd.osd.${name}Arg` } })
+  const numbers = Object.assign({}, ...SLOT_NUMBERS.map(number)) as ArgsSchema
+
+  return [
+    {
+      ...toolCommand('osd.read', [linked, free], (ctx, args) => ctx.tools.osd.read(Number(args.screen))),
+      listed: false, args: number('screen'),
+    },
+    {
+      ...toolCommand('osd.set', [linked, free], (ctx, args) => {
+        const [screen, index, type, min, max, increment] = SLOT_NUMBERS.map(name => Number(args[name]))
+
+        return ctx.tools.osd.set(screen!, {
+          index: index!, name: String(args.name), type: type!, min: min!, max: max!, increment: increment!,
+        })
+      }),
+      listed: false, args: { ...numbers, name: { type: 'string', labelKey: 'cmd.osd.nameArg' } },
+    },
+  ]
+}
+
 /**
  * The commands of the tools.
  *
@@ -285,5 +326,6 @@ export function toolCommands(): Command<FlightContext>[] {
     ...vehicleToolCommands(),
     ...deviceCommands(),
     ...canCommands(),
+    ...osdCommands(),
   ]
 }

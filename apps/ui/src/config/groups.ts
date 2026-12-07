@@ -15,7 +15,7 @@ const GROUPS: Readonly<Record<string, RegExp>> = {
   'setup.osd': /^(?:SR\d|MAV\d)_/u,
   'setup.camera-gimbal': /^(?:MNT|CAM)\d?_/u,
   'config.basic-tuning-copter':
-    /^(?:ATC_INPUT_TC|ATC_RAT_(?:RLL|PIT)_[PID]|PILOT_ACC\w*_Z|PSC_ACCZ_[PI]|MOT_THST_HOVER)$/u,
+    /^(?:ATC_INPUT_TC|ATC_RAT_(?:RLL|PIT)_[PID]|PILOT_ACC\w*_Z|PSC_(?:ACCZ|D_ACC)_[PI]|MOT_THST_HOVER)$/u,
   'setup.fft-setup': /^(?:FFT|INS_HNTCH|INS_HNTC2)_/u,
 }
 

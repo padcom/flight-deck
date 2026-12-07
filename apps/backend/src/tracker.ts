@@ -129,7 +129,7 @@ function sensible(axis: TrackerAxis): boolean {
 
 /** The tracker. */
 export class Tracker {
-  private run: { release: () => void, timer: NodeJS.Timeout } | null = null
+  private run: { release: () => void, timer: NodeJS.Timeout, setup: TrackerSetup } | null = null
   private now: TrackerState = { on: false, pan: null, tilt: null }
   private opening = false
 
@@ -178,8 +178,8 @@ export class Tracker {
     if (!opened.ok) {
       return opened
     }
-    const timer = setInterval(() => void this.turn(opened.stream, setup), this.every)
-    this.run = { release: opened.release, timer }
+    const timer = setInterval(() => void this.turn(opened.stream), this.every)
+    this.run = { release: opened.release, timer, setup }
     this.set({ on: true })
     await this.write(opened.stream, trackerStart(setup))
 
@@ -200,15 +200,14 @@ export class Tracker {
    * Turns the tracker to the vehicle, once home and the vehicle's place are known.
    *
    * @param stream the port
-   * @param setup the tracker
    */
-  private async turn(stream: ByteStream, setup: TrackerSetup): Promise<void> {
+  private async turn(stream: ByteStream): Promise<void> {
     const { home, position } = this.vehicle()
 
     if (home !== null && position !== null) {
       const to = directionOf(home, position)
       this.set(to)
-      await this.write(stream, trackerBytes(setup, to))
+      await this.write(stream, this.run === null ? new Uint8Array(0) : trackerBytes(this.run.setup, to))
     }
   }
 
@@ -227,6 +226,24 @@ export class Tracker {
       this.stop()
       this.set({ reasonKey: 'ports.reason.failed', reasonParams: { why: String(error) } })
     }
+  }
+
+  /**
+   * Turns the centres, while it follows.
+   *
+   * @param to where each points (°)
+   * @param to.pan the pan's
+   * @param to.tilt the tilt's
+   * @returns how it went
+   */
+  trim({ pan, tilt }: { pan: number, tilt: number }): ControlOutcome {
+    if (this.run === null) {
+      return refusal('tracker.reason.off')
+    }
+    const { setup } = this.run
+    this.run.setup = { ...setup, pan: { ...setup.pan, trim: pan }, tilt: { ...setup.tilt, trim: tilt } }
+
+    return DONE
   }
 
   /**

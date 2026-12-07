@@ -22,5 +22,5 @@ it('shows the servos\' pulses live', () => {
 })
 
 it('knows what a board calls its ports', () => {
-  expect(portNames('UARTV1\nSERIAL0 OTG1  TX*=1\nSERIAL3 USART1 TX = 2\n')).toEqual({ 0: 'OTG1', 3: 'USART1' })
+  expect(portNames('UARTV1\nSERIAL0 OTG1  TX*=1\nSERIAL3 USART1 TX = 2\nSERIAL4 TX =3\n')).toEqual({ 0: 'OTG1', 3: 'USART1' })
 })

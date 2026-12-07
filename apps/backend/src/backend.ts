@@ -48,9 +48,11 @@ import { Outputs } from './outputs'
 import { Recordings } from './recordings'
 import { Replay } from './replay'
 import { Rtk } from './rtk'
+import { OsdSlots } from './osdSlots'
 import { Tracker } from './tracker'
 import { Sik } from './sik'
 import type { SikWaits } from './sikTalk'
+import { SikUpdater } from './sikUpdate'
 import { simOpener } from './sim'
 
 /** What the backend knows of where it runs, given by whoever starts it. */
@@ -191,7 +193,7 @@ type Tool
   = 'traffic' | 'sitl' | 'inspect' | 'output' | 'signing'
     | 'follow' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
-    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp'
+    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** The tools' requests. */
@@ -237,15 +239,49 @@ function vehicleToolHandlers(
   link: VehicleLink,
   ports: ToolPorts,
   events: { server: Server<Requests, Events> | null },
-): Pick<VehicleHandlers, `${'tracker' | 'esp'}.${string}` & keyof VehicleHandlers> {
+): Pick<VehicleHandlers, `${'tracker' | 'esp' | 'osd'}.${string}` & keyof VehicleHandlers> {
   const tracker = new Tracker(ports, () => link.vehicle(), state => events.server?.emit('tracker.state', state))
   const esp = new Esp(link)
+  const slots = new OsdSlots(link)
 
   return {
     'tracker.start': setup => tracker.start(setup),
     'tracker.stop': () => tracker.stop(),
+    'tracker.trim': to => tracker.trim(to),
+    'osd.slots': ({ screen }) => slots.read(screen),
+    'osd.slot': slot => slots.set(slot),
     'esp.load': () => esp.load(),
     'esp.save': settings => esp.save(settings),
+  }
+}
+
+/**
+ * The handlers of the telemetry radios.
+ *
+ * @param link the link to the vehicle
+ * @param ports opens the radio's port
+ * @param parts how long the radio is waited for
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function sikHandlers(
+  link: VehicleLink,
+  ports: ToolPorts,
+  parts: Pick<BackendParts, 'sik'>,
+  events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `sik.${string}` & keyof VehicleHandlers> {
+  const sik = new Sik(ports, () => link.vehicle(), parts.sik)
+  const updater = new SikUpdater({
+    ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('sik.updating', state),
+  })
+
+  return {
+    'sik.load': port => sik.load(port),
+    'sik.save': save => sik.save(save),
+    'sik.reset': what => sik.reset(what),
+    'sik.key': what => sik.key(what),
+    'sik.update': update => updater.start(update),
   }
 }
 
@@ -482,7 +518,6 @@ function toolHandlers(
   const ports = new ToolPorts({
     link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openSerial(path, baud, parts.serialPort),
   })
-  const sik = new Sik(ports, () => link.vehicle(), parts.sik)
   const bluetooth = new Bluetooth(ports)
   const rtk = new Rtk({
     ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('rtk.state', state),
@@ -493,16 +528,14 @@ function toolHandlers(
   })
 
   return {
-    ...terminalHandlers(ports, events), ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
+    ...sikHandlers(link, ports, parts, events), ...terminalHandlers(ports, events),
+    ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
     ...canHandlers(link, events), ...logHandlers(link, events), ...linkToolHandlers(link, ports, parts, events),
     'scripting.stop': ({ restart }) => stopScripts(link, restart),
     'rtk.start': source => rtk.start(source),
     'rtk.stop': () => rtk.stop(),
     'rtk.state': () => rtk.state(),
     'bluetooth.setup': setup => bluetooth.setUp(setup),
-    'sik.load': port => sik.load(port),
-    'sik.save': save => sik.save(save),
-    'sik.reset': what => sik.reset(what),
   }
 }
 

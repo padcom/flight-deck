@@ -7,6 +7,14 @@
       <CommandButton command="sik.load" look="primary" icon-position="none" />
       <span class="note" role="status">{{ busy ? t('sik.busy') : '' }}</span>
     </div>
+    <div class="actions">
+      <CommandButton command="sik.update" icon-position="none" />
+      <CommandButton command="sik.updateFile" icon-position="none" />
+    </div>
+    <div v-if="updating !== null" data-testid="sik-updating" :data-phase="updating.phase">
+      <ProgressBar v-if="updating.phase === 'writing'" :value="updating.done * 100" :label="t('sik.update.writing')" />
+      <p role="status">{{ t(`sik.update.${updating.phase}`) }} {{ why }}</p>
+    </div>
     <template v-if="radios !== null">
       <p class="note" data-testid="sik-signal">{{ radios.signal }}</p>
       <p v-if="radios.remote === null" class="note">{{ t('sik.alone') }}</p>
@@ -37,6 +45,7 @@
       <div class="actions">
         <CommandButton command="sik.save" look="primary" icon-position="none" />
         <CommandButton command="sik.copy" icon-position="none" />
+        <CommandButton command="sik.key.ask" icon-position="none" />
         <CommandButton command="sik.reset" icon-position="none" />
       </div>
     </template>
@@ -47,7 +56,7 @@
 // Mission Planner's Sik Radio: the settings of the telemetry radio on a serial port and of the one it talks to, side by side, as
 // the radios list them. The buttons are commands (commands/sik.ts); the backend talks to the radios (sik.*).
 import type { SikSide } from '@flight-deck/contract'
-import { Banner, NumberInput } from '@flight-deck/design'
+import { Banner, NumberInput, ProgressBar } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -62,7 +71,13 @@ defineProps<{
 
 const { t } = useI18n()
 const { sik } = useTools()
-const { radios, typed, busy } = sik
+const { radios, typed, busy, updating } = sik
+
+const why = computed(() => {
+  const { reasonKey = 'sik.update.nothing', reasonParams = {} } = { ...updating.value }
+
+  return t(reasonKey, reasonParams)
+})
 
 /** The radios there are. */
 const sides = computed(() => (['local', 'remote'] as SikEnd[]).flatMap(end => {

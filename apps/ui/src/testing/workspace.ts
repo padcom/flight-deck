@@ -88,7 +88,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 type Tool
   = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'remoteId' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
-    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp'
+    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd'
     | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** Their requests. */
@@ -103,6 +103,9 @@ const DONE_REQUESTS = [
   'terminal.write',
   'tracker.start',
   'tracker.stop',
+  'tracker.trim',
+  'osd.slot',
+  'sik.update',
   'esp.save',
   'sitl.start',
   'sitl.stop',
@@ -141,6 +144,7 @@ const DONE_REQUESTS = [
   'bluetooth.setup',
   'sik.save',
   'sik.reset',
+  'sik.key',
 ] as const
 
 /** Their handlers. */
@@ -178,6 +182,7 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'ftp.list': () => ({ ok: true, entries: [] }),
     'ftp.read': () => ({ ok: true, data: new Uint8Array(0) }),
     'can.params': () => ({ ok: true, params: [] }),
+    'osd.slots': () => ({ ok: true, slots: [] }),
     'sik.load': () => ({ ok: false, reasonKey: 'sik.reason.noRadio' }),
   }
 }

@@ -9,7 +9,7 @@
     <PanelForm
       class="form"
       :rows="rows"
-      @change="(id, value) => params.draft(id, Number(value))"
+      @change="(id, value) => change(id, Number(value))"
       @keep="id => params.settle(id, 'keep')"
       @take="id => params.settle(id, 'take')"
     />
@@ -43,9 +43,25 @@ const props = defineProps<{
   title: string
 }>()
 
+const emit = defineEmits<{
+  /** A parameter was changed by its field. */
+  changed: [name: string, value: number]
+}>()
+
 const { t } = useI18n()
 const params = useParams()
 const vehicle = useVehicle()
+
+/**
+ * Changes a parameter.
+ *
+ * @param name the parameter
+ * @param value its value
+ */
+function change(name: string, value: number): void {
+  params.draft(name, value)
+  emit('changed', name, value)
+}
 
 /**
  * Why a write was rejected, in words.

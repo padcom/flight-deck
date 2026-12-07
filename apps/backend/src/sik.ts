@@ -197,7 +197,7 @@ export class Sik {
       await talk.tell('RTZ')
       await talk.tell('ATZ')
 
-      return refusal('sik.reason.refused', { command: refused })
+      return refusal('sik.reason.refused', { command: refused.replace(/&E=.*/u, '&E') })
     })
   }
 
@@ -221,5 +221,22 @@ export class Sik {
    */
   reset(what: PortChoice & { remote: boolean }): Promise<ControlOutcome> {
     return this.change(what, [{ end: 'RT', commands: what.remote ? ['RT&F'] : [] }, { end: 'AT', commands: ['AT&F'] }])
+  }
+
+  /**
+   * Gives the radios the key they encrypt with; they restart.
+   *
+   * @param what the port, whether the far radio is given it too, and the key
+   * @returns how it went
+   */
+  key(what: PortChoice & { remote: boolean, key: string }): Promise<ControlOutcome> {
+    const key = what.key.toUpperCase()
+    if (!/^(?:[0-9A-F]{32}){1,2}$/u.test(key)) {
+      return Promise.resolve(refusal('sik.reason.key'))
+    }
+
+    return this.change(what, [
+      { end: 'RT', commands: what.remote ? [`RT&E=${key}`] : [] }, { end: 'AT', commands: [`AT&E=${key}`] },
+    ])
   }
 }

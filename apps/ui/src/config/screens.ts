@@ -29,6 +29,7 @@ import RtkPage from './RtkPage.vue'
 import SikPage from './SikPage.vue'
 import TerminalPage from './TerminalPage.vue'
 import TrackerPage from './TrackerPage.vue'
+import TuningPage from './TuningPage.vue'
 import UserParamsPage from './UserParamsPage.vue'
 
 /** A page's own screen: the component, and the props it takes besides its title. */
@@ -74,6 +75,9 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.hw-id': { component: HwIdPage },
   'config.mavftp': { component: FtpPage, always: true },
   'config.onboard-osd': { component: OsdPage },
+  'config.basic-tuning-copter': { component: TuningPage, props: { basic: true } },
+  'config.extended-tuning': { component: TuningPage },
+  'config.qp-extended-tuning': { component: TuningPage },
   'config.user-params': { component: UserParamsPage },
   'config.planner': { component: PlannerPage, always: true },
   'config.full-parameter-list': { component: FullParamsPage, always: true },

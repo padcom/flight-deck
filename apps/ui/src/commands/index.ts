@@ -29,7 +29,7 @@ import { preflightCommands, preflightPairs } from './preflight'
 import { replayCommands } from './replay'
 import { quickCommands } from './quick'
 import { settingsCommands } from './settings'
-import { sikCommands } from './sik'
+import { sikCommands, sikKey } from './sik'
 import { simulationCommands } from './simulation'
 import { TOGGLE_TUNING } from './tuning'
 import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
@@ -97,7 +97,12 @@ function flightCommands(): ReturnType<typeof moreTools> {
 
   return {
     commands: groups.flatMap(({ commands }) => commands),
-    pairs: [...groups.flatMap(({ pairs }) => pairs), ...hudCommands(), ...preflightPairs(), ...baroPairs(), framePair()],
+    pairs: [...groups.flatMap(({ pairs }) => pairs),
+      ...hudCommands(),
+      ...preflightPairs(),
+      ...baroPairs(),
+      framePair(),
+      sikKey()],
   }
 }
 

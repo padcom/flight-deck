@@ -107,7 +107,7 @@ export function tableRows(table: ParamTable, has: (name: string) => boolean): Ta
  * @returns the names by the ports' numbers
  */
 export function portNames(text: string): Record<number, string> {
-  const found = text.matchAll(/^SERIAL(?<n>\d+)\s+(?<name>\S+)/gmu)
+  const found = text.matchAll(/^SERIAL(?<n>\d+)\s+(?!TX)(?<name>\S+)/gmu)
 
   return Object.fromEntries([...found].map(({ groups }) => [Number(groups!.n), groups!.name!]))
 }
