@@ -43,12 +43,10 @@ Editing:
 - (L) Spline by default, fast write, write by MAVFTP, stopping a transfer, tracker home, waypoints as text, spline circle, circle survey
 
 Fences and polygons:
-- (M) Fence and rally files; inserting a corner, changing inclusion and exclusion
 - (L) Fence return point, growing a polygon, polygon of the waypoints
 
 Survey:
 - (L) Saving cameras of the user's own by name
-- (M) Editing a survey made before; cross grid; corridor; start corner; speed; splitting; heading hold; other triggers; lead-in
 - (L) Spiral, camera turned, façades, simple grid
 
 Files and terrain:

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { FIRST_FORM, formSetting, surveyOf, withCamera } from './surveyForm'
+import { FIRST_FORM, formSetting, readSurveyFile, surveyArgs, surveyFile, surveyOf, withCamera } from './surveyForm'
 
 const POLYGON = [{ lat: 52, lon: 21 }, { lat: 52.001, lon: 21 }, { lat: 52.001, lon: 21.001 }, { lat: 52, lon: 21.001 }]
 
@@ -21,4 +21,12 @@ it('has none without a polygon, and reads only a form that is one', () => {
   expect(surveyOf([], FIRST_FORM)).toMatchObject({ route: [], lines: 0 })
   expect(formSetting(JSON.parse(JSON.stringify(FIRST_FORM)))).toEqual(FIRST_FORM)
   expect([null, 3, {}, { ...FIRST_FORM, numbers: {} }].map(formSetting)).toEqual([undefined, undefined, undefined, undefined])
+})
+
+it('is kept in a file, and told to the command', () => {
+  const form = { ...FIRST_FORM, cross: true }
+  expect(readSurveyFile(surveyFile(POLYGON, form))).toEqual({ polygon: POLYGON, form })
+  expect([readSurveyFile('{'), readSurveyFile('{"file":1}')]).toEqual([null, null])
+  expect(surveyArgs(form)).toMatchObject({ altitude: 50, cross: true, speed: 0, overlap: 75, start: 'any' })
+  expect(surveyArgs({ ...form, setSpeed: true, camera: 'none' })).toMatchObject({ speed: 5, spacing: 30 })
 })

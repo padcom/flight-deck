@@ -1,7 +1,7 @@
 // Surveys of a polygon, and circles.
 import { expect, it } from 'vitest'
 import { distanceBetween, offsetPlace } from './geometry'
-import { areaOf, cameraSpacing, circlePlaces, surveyFigures, surveyItems, surveyRoute } from './survey'
+import { areaOf, cameraSpacing, circlePlaces, surveyFigures, surveyItems, surveyLines, surveyRoute } from './survey'
 
 const ORIGIN = { lat: 52, lon: 21 }
 const place = ([north, east]: number[]) => offsetPlace(offsetPlace(ORIGIN, north!, 0), east!, 90)
@@ -64,7 +64,36 @@ it('measures the area of a polygon', () => {
 })
 
 it('says what a survey comes to', () => {
-  const { area, distance, lines, pictures } = surveyFigures(SQUARE, surveyRoute(SQUARE, PLAN), 50)
+  const { area, distance, lines, pictures } = surveyFigures(SQUARE, surveyLines(SQUARE, PLAN), 50)
   expect([Math.round(area / 100), Math.round(distance), lines, pictures]).toEqual([100, 475, 4, 10])
   expect(surveyFigures([], [], 50)).toEqual({ area: 0, distance: 0, lines: 0, pictures: 0 })
+})
+
+it('begins where it is asked to, and is flown across too', () => {
+  const at = (start: 'northEast' | 'southWest' | 'home') => surveyRoute(SQUARE, { ...PLAN, start, home: SQUARE[1]! })[0]!
+  expect(at('northEast').lat).toBeGreaterThan(52.0008)
+  expect(at('northEast').lon).toBeGreaterThan(21.001)
+  expect(at('southWest').lat).toBeCloseTo(52, 5)
+  expect(at('home').lon).toBeLessThan(21.0003)
+  expect(surveyLines(SQUARE, { ...PLAN, cross: true })).toHaveLength(8)
+  const [line] = surveyLines(SQUARE, { ...PLAN, leadIn: 20 })
+  expect(distanceBetween(line![0]!, line![1]!)).toBeCloseTo(120, 0)
+})
+
+it('flies along a corridor', () => {
+  const lines = surveyLines([[0, 0], [100, 0], [100, 100]].map(place), { ...PLAN, spacing: 10, corridor: 20 })
+  expect(lines.map(line => line.length)).toEqual([3, 3])
+  const [left, right] = [lines[0]!, lines[1]!.toReversed()]
+  expect(distanceBetween(left[0]!, right[0]!)).toBeCloseTo(10, 0)
+  expect(distanceBetween(left[1]!, right[1]!)).toBeCloseTo(14.1, 0)
+  expect(left[0]!.lon).toBeLessThan(21)
+})
+
+it('takes pictures in other ways, at a speed, looking one way, in several flights', () => {
+  const commands = (more: object) => surveyItems(SQUARE, { ...PLAN, spacing: 50, trigger: 40, ...more }).map(one => one.command)
+  expect(commands({ shutter: 'lines' })).toEqual([16, 206, 16, 206, 16, 206, 16, 206])
+  expect(commands({ shutter: 'camera' }).filter(one => one === 203)).toHaveLength(8)
+  expect(commands({ shutter: 'servo', servo: 9, pwm: 1900 }).filter(one => one === 184)).toHaveLength(8)
+  expect(commands({ trigger: 0, heading: 90, speed: 5 })).toEqual([178, 16, 115, 16, 115, 16, 115, 16, 115])
+  expect(commands({ trigger: 0, takeoff: true, split: 2 })).toEqual([22, 16, 16, 20, 22, 16, 16, 20])
 })

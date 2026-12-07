@@ -16,6 +16,8 @@
         <CommandButton v-for="id in POLYGON_COMMANDS" :key="id" :command="id" icon-position="none" />
       </template>
       <CommandButton v-if="drawing !== null" command="area.done" look="primary" icon-position="none" />
+      <CommandButton v-if="layer !== 'polygon'" command="area.open" icon-position="none" />
+      <CommandButton v-if="layer !== 'polygon'" command="area.save" icon-position="none" />
       <CommandButton command="area.clear" icon-position="none" />
       <CommandButton command="mission.undo" icon-position="none" />
       <CommandButton command="mission.redo" icon-position="none" />
@@ -29,6 +31,7 @@
             <NumberInput :model-value="fence.radius" @update:model-value="radius => setRadius(i, radius)" />
           </label>
           <span v-else>{{ t('plan.area.corners', { count: fence.points.length }) }}</span>
+          <Button @click="turn(i)">{{ t(`plan.area.turn.${fence.kind}`) }}</Button>
           <Button @click="change({ fences: areas.fences.filter((_, n) => n !== i) })">{{ t('plan.area.remove') }}</Button>
         </div>
       </template>
@@ -42,7 +45,7 @@
         </div>
       </template>
       <p v-if="layer === 'polygon'" class="area-note">{{ t('plan.area.measured', { count: areas.polygon.length, hectares }) }}</p>
-      <SurveyPanel v-if="layer === 'polygon' && areas.polygon.length > 2" />
+      <SurveyPanel v-if="layer === 'polygon' && areas.polygon.length > 1" />
       <p v-if="empty" class="area-note">{{ t(`plan.area.empty.${layer}`) }}</p>
     </div>
   </section>
@@ -70,6 +73,19 @@ const empty = computed(() => {
 
   return { mission: 0, fence: fences.length, rally: rally.length, polygon: polygon.length }[layer.value] === 0
 })
+
+/**
+ * Makes a fence one to stay out of, or in.
+ *
+ * @param index the fence
+ */
+function turn(index: number): void {
+  change({
+    fences: areas.value.fences.map((fence, i) => (
+      i === index ? { ...fence, kind: fence.kind === 'inclusion' ? 'exclusion' : 'inclusion' } : fence
+    )),
+  })
+}
 
 /**
  * Sets a circle's radius.

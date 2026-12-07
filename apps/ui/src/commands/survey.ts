@@ -2,9 +2,11 @@
 // mission the other way round or at another altitude; and the files polygons and routes are taken from.
 import { type Args, type ArgSpec, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import {
-  type BareItem, MAX_ITEMS, type Position, ShapeFileError, type Shape, cameraSpacing, circlePlaces, formatPolygon, parseShapes,
+  type BareItem, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, ShapeFileError, type Shape,
+  type SurveyPlan, cameraSpacing, circlePlaces, formatPolygon, parseShapes,
   placeOf, surveyItems, waypointsAt,
 } from '@flight-deck/mission'
+import { FIRST_FORM, readSurveyFile, surveyFile } from '../plan/surveyForm'
 import { unzipped } from '../kmz'
 import { type Check, type FlightContext, allOf, report } from './context'
 
@@ -24,12 +26,36 @@ function number(name: string, min: number, max: number, unit = 'm'): ArgSpec {
   return { type: 'number', labelKey: `cmd.survey.arg.${name}`, min, max, unit }
 }
 
+/**
+ * An argument that is one of a few.
+ *
+ * @param name its name
+ * @param values what it may be
+ * @returns the argument
+ */
+function choice(name: 'start' | 'shutter', values: readonly string[]): ArgSpec {
+  return {
+    type: 'enum', labelKey: `cmd.survey.arg.${name}`, optional: true,
+    options: values.map(value => ({ value, labelKey: `plan.survey.${name}s.${value}` })),
+  }
+}
+
 /** The arguments of every survey. */
 const SURVEY_ARGS: ArgsSchema = {
   altitude: number('altitude', 1, 10_000),
   angle: number('angle', -360, 360, '°'),
   overshoot: number('overshoot', 0, 1000),
   takeoff: { type: 'boolean', labelKey: 'cmd.survey.arg.takeoff', optional: true },
+  cross: { type: 'boolean', labelKey: 'plan.survey.cross', optional: true },
+  leadIn: { ...number('leadIn', 0, 1000), optional: true },
+  corridor: { ...number('corridor', 0, 10_000), optional: true },
+  speed: { ...number('speed', 0, 100, 'm/s'), optional: true },
+  heading: { ...number('heading', -1, 360, '°'), optional: true },
+  split: { type: 'number', labelKey: 'cmd.survey.arg.split', min: 1, max: 100, integer: true, optional: true },
+  start: choice('start', SURVEY_STARTS),
+  shutter: choice('shutter', SURVEY_SHUTTERS),
+  servo: { type: 'number', labelKey: 'cmd.survey.arg.servo', min: 1, max: 32, integer: true, optional: true },
+  pwm: { ...number('pwm', 500, 2500, 'µs'), optional: true },
 }
 
 /** The arguments of a survey of so many metres. */
@@ -66,6 +92,7 @@ export const SURVEY_DEFAULTS: Readonly<Record<string, Args>> = {
   'mission.raise': { by: 10 },
 }
 
+const line: Check = ctx => (ctx.areas.areas.value.polygon.length >= 2 ? ENABLED : disabled('plan.reason.noPolygon'))
 const polygon: Check = ctx => (ctx.areas.areas.value.polygon.length >= 3 ? ENABLED : disabled('plan.reason.noPolygon'))
 const some: Check = ctx => (ctx.plan.plan.value.items.length > 0 ? ENABLED : disabled('plan.reason.empty'))
 
@@ -84,17 +111,40 @@ function centreOf(ctx: FlightContext): Position | null {
 const centred: Check = ctx => (centreOf(ctx) === null ? disabled('plan.reason.noCentre') : ENABLED)
 
 /**
- * Puts items after the mission's.
+ * An item without its name.
+ *
+ * @param item the item
+ * @returns it
+ */
+function bare(item: PlanItem): BareItem {
+  const { command, frame, lat, lon, alt, p1, p2, p3, p4, autocontinue } = item
+
+  return { command, frame, lat, lon, alt, p1, p2, p3, p4, autocontinue }
+}
+
+/**
+ * Where items are one after the other in a mission, as they were put there.
+ *
+ * @param all the mission's items
+ * @param run the items
+ * @returns where the first is, or -1 when they are not there (any more)
+ */
+function runIn(all: readonly BareItem[], run: readonly BareItem[]): number {
+  const text = (item: BareItem | undefined): string => JSON.stringify(Object.entries({ ...item }).sort())
+
+  return run.length === 0 ? -1 : all.findIndex((_, i) => run.every((one, n) => text(all[i + n]) === text(one)))
+}
+
+/**
+ * Makes the mission of items.
  *
  * @param ctx the context
- * @param items the items
+ * @param all the items
  * @param labelKey what did it
  */
-async function append(ctx: FlightContext, items: readonly BareItem[], labelKey: string): Promise<void> {
-  const all = [...ctx.plan.plan.value.items, ...items]
-  if (items.length === 0 || all.length > MAX_ITEMS) {
-    const reasonKey = items.length === 0 ? 'plan.reason.noRoute' : 'plan.reason.tooMany'
-    report(ctx, { ok: false, reasonKey, reasonParams: { count: all.length, most: MAX_ITEMS } })
+async function put(ctx: FlightContext, all: readonly BareItem[], labelKey: string): Promise<void> {
+  if (all.length > MAX_ITEMS) {
+    report(ctx, { ok: false, reasonKey: 'plan.reason.tooMany', reasonParams: { count: all.length, most: MAX_ITEMS } })
 
     return
   }
@@ -104,7 +154,22 @@ async function append(ctx: FlightContext, items: readonly BareItem[], labelKey: 
 }
 
 /**
- * Makes a survey.
+ * Puts items after the mission's.
+ *
+ * @param ctx the context
+ * @param items the items
+ * @param labelKey what did it
+ */
+async function append(ctx: FlightContext, items: readonly BareItem[], labelKey: string): Promise<void> {
+  if (items.length === 0) {
+    report(ctx, { ok: false, reasonKey: 'plan.reason.noRoute' })
+  } else {
+    await put(ctx, [...ctx.plan.plan.value.items, ...items], labelKey)
+  }
+}
+
+/**
+ * Makes a survey, in place of the one made before while that is in the mission as it was made.
  *
  * @param ctx the context
  * @param args how
@@ -114,10 +179,16 @@ async function append(ctx: FlightContext, items: readonly BareItem[], labelKey: 
  * @returns done
  */
 function survey(ctx: FlightContext, args: Args, lines: { spacing: number, trigger: number }): Promise<void> {
-  const [altitude, angle, overshoot] = ['altitude', 'angle', 'overshoot'].map(name => Number(args[name]))
-  const plan = { altitude: altitude!, angle: angle!, overshoot: overshoot!, takeoff: args.takeoff === true, ...lines }
+  const home = ctx.vehicle.state.value.home ?? ctx.plan.home.value
+  const items = surveyItems(ctx.areas.areas.value.polygon, { ...args as unknown as SurveyPlan, ...lines, home })
+  const before = ctx.plan.plan.value.items.map(bare)
+  const last = ctx.areas.made.value
+  const at = runIn(before, last)
+  ctx.areas.made.value = items
 
-  return append(ctx, surveyItems(ctx.areas.areas.value.polygon, plan), 'plan.edit.survey')
+  return at < 0 || items.length === 0
+    ? append(ctx, items, 'plan.edit.survey')
+    : put(ctx, before.toSpliced(at, last.length, ...items), 'plan.edit.survey')
 }
 
 /**
@@ -141,10 +212,10 @@ export function surveyPairs(): Command<FlightContext>[] {
   ): Command<FlightContext> => ({ id, labelKey: `cmd.${id}`, groupKey: GROUP, args, isEnabled: ctx => allOf(ctx, checks), run })
 
   return [
-    pair('survey.grid', GRID_ARGS, [polygon], (ctx, args) => (
+    pair('survey.grid', GRID_ARGS, [line], (ctx, args) => (
       survey(ctx, args, { spacing: Number(args.spacing), trigger: Number(args.trigger) })
     )),
-    pair('survey.camera', CAMERA_ARGS, [polygon], (ctx, args) => {
+    pair('survey.camera', CAMERA_ARGS, [line], (ctx, args) => {
       const [sensorWidth, sensorHeight, focal, overlap, sidelap] = ['sensorWidth', 'sensorHeight', 'focal', 'overlap', 'sidelap']
         .map(name => Number(args[name]))
       const camera = {
@@ -231,6 +302,24 @@ async function importRoute(ctx: FlightContext): Promise<void> {
 }
 
 /**
+ * Takes a survey from a file: its polygon, and how it is flown.
+ *
+ * @param ctx the context
+ */
+async function openSurvey(ctx: FlightContext): Promise<void> {
+  const text = await ctx.files.open('.json')
+  const read = text === null ? null : readSurveyFile(text)
+  if (read !== null) {
+    ctx.areas.change({ polygon: read.polygon })
+    ctx.areas.survey.value = read.form
+    ctx.areas.layer.value = 'polygon'
+    await ctx.go('plan')
+  } else if (text !== null) {
+    report(ctx, { ok: false, reasonKey: 'plan.reason.noSurvey' })
+  }
+}
+
+/**
  * The commands that ask for nothing.
  *
  * @returns the commands
@@ -244,6 +333,10 @@ export function surveyCommands(): Command<FlightContext>[] {
     plain('mission.reverse', [some], ctx => ctx.plan.replace(ctx.plan.plan.value.items.toReversed(), 'plan.edit.reverse')),
     plain('mission.import', [], importRoute),
     plain('polygon.import', [], importPolygon),
+    plain('survey.open', [], openSurvey),
+    plain('survey.save', [line], ctx => ctx.files.save(
+      'survey.json', surveyFile(ctx.areas.areas.value.polygon, ctx.areas.survey.value ?? FIRST_FORM),
+    )),
     plain('polygon.save', [polygon], ctx => ctx.files.save('polygon.poly', formatPolygon(ctx.areas.areas.value.polygon))),
     plain('polygon.toFence', [polygon], ctx => {
       const { fences, polygon: points } = ctx.areas.areas.value

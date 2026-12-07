@@ -1,8 +1,12 @@
 // The fences, the rally points and the survey polygon the Flight Planner edits, kept while the app runs. Each change makes new
 // areas of the ones before, so Undo is only going back to those. Nothing here is sent to a vehicle.
 import { injectable } from '../injectable'
-import { type Areas, type Fence, type FenceKind, NO_AREAS, type Position, isSoundFence } from '@flight-deck/mission'
+import {
+  type Areas, type BareItem, type Fence, type FenceKind, NO_AREAS, type Position, isSoundFence,
+} from '@flight-deck/mission'
 import { type ComputedRef, type Ref, type ShallowRef, computed, ref, shallowRef } from 'vue'
+
+import type { SurveyForm } from './surveyForm'
 
 /** What the Flight Planner edits: the mission, the fences, the rally points or the polygon. */
 export const LAYERS = ['mission', 'fence', 'rally', 'polygon'] as const
@@ -37,8 +41,14 @@ export interface AreasState {
   readonly drawing: ShallowRef<Drawing | null>
   /** The route of the survey being thought of (none: empty). */
   readonly preview: ShallowRef<readonly Position[]>
+  /** The survey being thought of (null: not yet). */
+  readonly survey: ShallowRef<SurveyForm | null>
+  /** The items of the survey made last, as they were put in the mission. */
+  readonly made: ShallowRef<readonly BareItem[]>
   /** The points that can be dragged. */
   readonly handles: ComputedRef<Handle[]>
+  /** The middles of the edges, where a corner can be put in; each is named by the corner before it. */
+  readonly edges: ComputedRef<Handle[]>
   /** Whether every fence can be written. */
   readonly sound: ComputedRef<boolean>
   /** Whether there is a change to take back. */
@@ -51,6 +61,8 @@ export interface AreasState {
   clickAt(at: Position, alt: number): void
   /** Moves a point. */
   move(id: string, to: Position): void
+  /** Puts a corner in after another. */
+  insert(id: string, at: Position): void
   /** Takes a point out (a polygon with no corners left goes, and so does a circle). */
   remove(id: string): void
   /** Begins a polygon fence, drawn by the clicks that follow. */
@@ -152,6 +164,35 @@ export function handlesOf(areas: Areas): Handle[] {
   ]
 }
 
+/**
+ * The middles of the edges round some corners.
+ *
+ * @param corners the corners
+ * @returns the middles
+ */
+function middles(corners: readonly Handle[]): Handle[] {
+  return corners.length < 2
+    ? []
+    : corners.map((from, i) => {
+      const to = corners[(i + 1) % corners.length]!
+
+      return { ...from, lat: (from.lat + to.lat) / 2, lon: (from.lon + to.lon) / 2, text: '+' }
+    })
+}
+
+/**
+ * The middles of the edges of the areas.
+ *
+ * @param areas the areas
+ * @returns the middles
+ */
+export function edgesOf(areas: Areas): Handle[] {
+  const fences = areas.fences.map((fence, i) => (fence.shape === 'polygon' ? fenceHandles(fence, i) : []))
+  const polygon = handlesOf({ ...areas, fences: [], rally: [], returnPoint: null })
+
+  return [...fences, polygon].flatMap(middles)
+}
+
 /** The areas, with their history. */
 class AreaEditor {
   readonly areas = shallowRef<Areas>(NO_AREAS)
@@ -195,6 +236,19 @@ class AreaEditor {
     this.change(CHANGES[what!]!(this.areas.value, Number(index), Number(corner), to && rounded(to)))
   }
 
+  insert(id: string, place: Position): void {
+    const at = rounded(place)
+    const [what, index, corner] = id.split('.')
+    const { fences, polygon } = this.areas.value
+    const fence = fences[Number(index)]
+    if (what === 'polygon') {
+      this.change({ polygon: polygon.toSpliced(Number(index) + 1, 0, at) })
+    } else if (fence?.shape === 'polygon') {
+      const points = fence.points.toSpliced(Number(corner) + 1, 0, at)
+      this.change({ fences: spliced(fences, Number(index), { ...fence, points }) })
+    }
+  }
+
   step(from: typeof this.past, to: typeof this.past): void {
     const areas = from.value.at(-1)
     if (areas !== undefined) {
@@ -229,6 +283,8 @@ export function createAreasState(): AreasState {
 
   return {
     areas: e.areas, layer: e.layer, drawing: e.drawing, preview: shallowRef<readonly Position[]>([]),
+    survey: shallowRef(null), made: shallowRef([]), edges: computed(() => edgesOf(e.areas.value)),
+    insert: (id, at) => e.insert(id, at),
     handles: computed(() => handlesOf(e.areas.value)),
     sound: computed(() => e.areas.value.fences.every(isSoundFence)),
     canUndo: computed(() => e.past.value.length > 0), canRedo: computed(() => e.future.value.length > 0),

@@ -455,3 +455,11 @@
   justify-content: flex-end;
   font-family: var(--font-mono);
 }
+
+.area-edge {
+  opacity: 0.75;
+}
+
+.area-edge text {
+  font-size: 11px;
+}

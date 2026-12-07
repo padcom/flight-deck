@@ -1,5 +1,7 @@
 // @flight-deck/mission: a mission as it is edited. Copied once from Drone Configurator's frontend (`lib/plan`; MIT, same author)
 // on 2026-12-06; from then on it is Flight Deck's own.
+export * from './areaFiles'
+
 export * from './areas'
 
 export * from './catalog'

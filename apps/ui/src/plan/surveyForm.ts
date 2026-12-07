@@ -1,11 +1,16 @@
 // The survey that is thought of: what is asked for, what is flown for it, and what it comes to. Pure.
 import {
-  type Position, type SurveyFigures, cameraSpacing, surveyFigures, surveyRoute,
+  type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type SurveyFigures, type SurveyPlan, type SurveyShape, cameraSpacing,
+  surveyFigures,
+  surveyLines,
 } from '@flight-deck/mission'
 import { CAMERAS } from './cameras'
 
 /** The numbers asked for of every survey. */
-export const COMMON_FIELDS = ['altitude', 'angle', 'overshoot'] as const
+export const COMMON_FIELDS = ['altitude', 'angle', 'overshoot', 'leadIn', 'corridor', 'heading', 'split'] as const
+
+/** Those of a servo that takes the pictures. */
+export const SERVO_FIELDS = ['servo', 'pwm'] as const
 
 /** Those of a survey of so many metres. */
 export const GRID_FIELDS = ['spacing', 'trigger'] as const
@@ -14,7 +19,8 @@ export const GRID_FIELDS = ['spacing', 'trigger'] as const
 export const CAMERA_FIELDS = ['sensorWidth', 'sensorHeight', 'focal', 'overlap', 'sidelap'] as const
 
 /** A number asked for. */
-export type SurveyField = typeof COMMON_FIELDS[number] | typeof GRID_FIELDS[number] | typeof CAMERA_FIELDS[number] | 'speed'
+export type SurveyField = typeof COMMON_FIELDS[number] | typeof SERVO_FIELDS[number] | typeof GRID_FIELDS[number]
+  | typeof CAMERA_FIELDS[number] | 'speed'
 
 /** What is asked for. */
 export interface SurveyForm {
@@ -22,16 +28,24 @@ export interface SurveyForm {
   camera: string
   /** Whether it begins with a takeoff and ends with a return. */
   takeoff: boolean
+  /** Whether it is flown across too. */
+  cross: boolean
+  /** Whether the mission sets the speed. */
+  setSpeed: boolean
+  /** Where it begins. */
+  start: NonNullable<SurveyShape['start']>
+  /** What takes the pictures. */
+  shutter: NonNullable<SurveyPlan['shutter']>
   /** The numbers. */
   numbers: Record<SurveyField, number>
 }
 
 /** What is asked for at first. */
 export const FIRST_FORM: SurveyForm = {
-  camera: 'own', takeoff: true,
+  camera: 'own', takeoff: true, cross: false, setSpeed: false, start: 'any', shutter: 'distance',
   numbers: {
     altitude: 50, angle: 0, overshoot: 0, spacing: 30, trigger: 0, sensorWidth: 13.2, sensorHeight: 8.8, focal: 8.8, overlap: 75,
-    sidelap: 65, speed: 5,
+    sidelap: 65, speed: 5, leadIn: 0, corridor: 0, heading: -1, split: 1, servo: 9, pwm: 1900,
   },
 }
 
@@ -77,15 +91,17 @@ function resolutionOf(form: SurveyForm): number | null {
  *
  * @param polygon the polygon's corners
  * @param form the form
+ * @param home where home is
  * @returns the survey
  */
-export function surveyOf(polygon: readonly Position[], form: SurveyForm): SurveyOutcome {
+export function surveyOf(polygon: readonly Position[], form: SurveyForm, home: Position | null = null): SurveyOutcome {
   const { numbers } = form
   const { spacing, trigger } = form.camera === 'none' ? numbers : cameraSpacing(numbers, numbers.altitude)
-  const route = surveyRoute(polygon, { angle: numbers.angle, overshoot: numbers.overshoot, spacing })
-  const figures = surveyFigures(polygon, route, trigger)
+  const { cross, start } = form
+  const lines = surveyLines(polygon, { ...numbers, spacing, cross, start, home })
+  const figures = surveyFigures(polygon, lines, trigger)
 
-  return { ...figures, route, spacing, seconds: figures.distance / numbers.speed, resolution: resolutionOf(form) }
+  return { ...figures, route: lines.flat(), spacing, seconds: figures.distance / numbers.speed, resolution: resolutionOf(form) }
 }
 
 /**
@@ -95,8 +111,63 @@ export function surveyOf(polygon: readonly Position[], form: SurveyForm): Survey
  * @returns the form, or undefined when it is none
  */
 export function formSetting(raw: unknown): SurveyForm | undefined {
-  const stored = raw as SurveyForm | null
-  const sound = Object.keys(FIRST_FORM.numbers).every(name => Number.isFinite(stored?.numbers?.[name as SurveyField]))
+  const { camera, numbers, ...rest } = Object(raw) as SurveyForm
+  const form = {
+    ...FIRST_FORM, ...rest, camera, takeoff: rest.takeoff === true, numbers: { ...FIRST_FORM.numbers, ...numbers },
+  }
+  const sound = [
+    typeof camera === 'string',
+    Number.isFinite(numbers?.altitude),
+    Object.values(form.numbers).every(Number.isFinite),
+    SURVEY_STARTS.includes(form.start),
+    SURVEY_SHUTTERS.includes(form.shutter),
+  ].every(Boolean)
 
-  return sound && typeof stored!.camera === 'string' ? { ...stored!, takeoff: stored!.takeoff === true } : undefined
+  return sound ? form : undefined
+}
+
+/**
+ * What the command that makes the survey is given.
+ *
+ * @param form the form
+ * @returns its arguments
+ */
+export function surveyArgs(form: SurveyForm): Record<string, number | boolean | string> {
+  const { takeoff, cross, setSpeed, start, shutter, numbers } = form
+  const own = form.camera === 'none' ? GRID_FIELDS : CAMERA_FIELDS
+  const asked = [...COMMON_FIELDS, ...SERVO_FIELDS, ...own].map(name => [name, numbers[name]] as const)
+
+  return { ...Object.fromEntries(asked), takeoff, cross, start, shutter, speed: setSpeed ? numbers.speed : 0 }
+}
+
+/** What a survey's file begins with. */
+const FILE = 'Flight Deck survey'
+
+/**
+ * A survey as a file.
+ *
+ * @param polygon the polygon's corners
+ * @param form the form
+ * @returns the text
+ */
+export function surveyFile(polygon: readonly Position[], form: SurveyForm): string {
+  return `${JSON.stringify({ file: FILE, polygon, form }, null, 2)}\n`
+}
+
+/**
+ * Reads a survey's file.
+ *
+ * @param text the text
+ * @returns the polygon and the form, or null when it is none
+ */
+export function readSurveyFile(text: string): { polygon: Position[], form: SurveyForm } | null {
+  try {
+    const { file, polygon, form } = JSON.parse(text) as { file: string, polygon: Position[], form: unknown }
+    const read = formSetting(form)
+    const points = polygon.map(({ lat, lon }) => ({ lat: Number(lat), lon: Number(lon) }))
+
+    return file === FILE && read ? { polygon: points, form: read } : null
+  } catch {
+    return null
+  }
 }

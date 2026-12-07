@@ -139,5 +139,8 @@ export function parseWaypoints(text: string): BareItem[] {
   }
   const numbered = lines.map((line, i) => ({ text: line, line: i + 2 })).filter(entry => entry.text.trim() !== '')
 
-  return numbered.map(entry => itemOf(entry.text, entry.line)).slice(1)
+  const items = numbered.map(entry => itemOf(entry.text, entry.line))
+
+  // (a file of fences may have no line of home)
+  return Number(items[0]?.command) >= 5000 ? items : items.slice(1)
 }

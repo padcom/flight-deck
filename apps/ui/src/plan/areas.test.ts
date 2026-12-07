@@ -54,3 +54,18 @@ it('takes changes back and does them again', () => {
   state.change({ polygon: [at(9)] })
   expect(state.canRedo.value).toBe(false)
 })
+
+it('puts a corner in on an edge', () => {
+  const state = createAreasState()
+  state.change({
+    polygon: [{ lat: 0, lon: 0 }, { lat: 0, lon: 2 }],
+    fences: [{ shape: 'polygon', kind: 'inclusion', points: [{ lat: 0, lon: 0 }, { lat: 0, lon: 4 }, { lat: 4, lon: 0 }] }],
+  })
+  expect(state.edges.value.map(({ id, lat, lon }) => [id, lat, lon])).toEqual([
+    ['fence.0.0', 0, 2], ['fence.0.1', 2, 2], ['fence.0.2', 2, 0], ['polygon.0', 0, 1], ['polygon.1', 0, 1],
+  ])
+  state.insert('fence.0.0', { lat: 1, lon: 1 })
+  state.insert('polygon.1', { lat: 3, lon: 3 })
+  expect(state.areas.value.polygon[2]).toEqual({ lat: 3, lon: 3 })
+  expect(state.areas.value.fences[0]).toMatchObject({ points: [{ lat: 0 }, { lat: 1 }, { lon: 4 }, { lat: 4 }] })
+})

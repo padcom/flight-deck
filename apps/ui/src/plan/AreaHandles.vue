@@ -1,6 +1,14 @@
 <template>
   <svg ref="root" class="map-svg" :width="size.width" :height="size.height">
     <g
+      v-for="edge in middles" :key="`edge.${edge.id}`" class="plan-pin area-edge" :data-edge="edge.id" aria-hidden="true"
+      :transform="`translate(${edge.at.x.toFixed(1)} ${edge.at.y.toFixed(1)})`"
+      @pointerdown.stop="grip.begin($event, 'insert', edge.index)" @pointermove="grip.move($event)"
+      @pointerup="grip.end($event)" @pointercancel="grip.lost($event)" @lostpointercapture="grip.lost($event)"
+    >
+      <circle r="7" /><text y="4" text-anchor="middle">+</text>
+    </g>
+    <g
       v-for="handle in placed" :key="handle.id" class="plan-pin area-handle" :class="handle.layer" role="button" tabindex="0"
       :transform="`translate(${handle.at.x.toFixed(1)} ${handle.at.y.toFixed(1)})`" :data-handle="handle.id"
       :aria-label="t('plan.area.handle', { name: handle.text })"
@@ -14,7 +22,8 @@
 </template>
 
 <script setup lang="ts">
-// The points of the areas of the layer being edited, to be dragged; Delete takes one out.
+// The points of the areas of the layer being edited, to be dragged; Delete takes one out. The plus in the middle of an edge is
+// dragged to put a corner in.
 import { type Point, type Size, type View, placeAt } from '@flight-deck/ui-map'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -31,7 +40,8 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { handles, layer, move, remove } = useAreas()
+const { handles, edges, layer, drawing, move, remove, insert } = useAreas()
+const ownEdges = computed(() => (drawing.value === null ? edges.value.filter(edge => edge.layer === layer.value) : []))
 const root = ref<SVGElement | null>(null)
 const own = computed(() => handles.value.filter(handle => handle.layer === layer.value))
 const grip = usePlanDrag({
@@ -41,14 +51,20 @@ const grip = usePlanDrag({
     return { x: event.clientX - box.left, y: event.clientY - box.top }
   },
   placeAt: point => placeAt(props.view, props.size, point),
-  canInsert: () => false,
+  canInsert: () => true,
   moved: (index, to) => move(own.value[index]!.id, to),
-  inserted: () => undefined,
+  inserted: (index, to) => insert(ownEdges.value[index]!.id, to),
 })
 const placed = computed(() => own.value.map((handle, index) => {
   const held = grip.moving.value
 
   return { ...handle, index, at: held?.id === index ? held.at : props.place(handle.lat, handle.lon) }
+}))
+
+const middles = computed(() => ownEdges.value.map((edge, index) => {
+  const held = grip.inserting.value
+
+  return { ...edge, index, at: held?.id === index ? held.at : props.place(edge.lat, edge.lon) }
 }))
 
 /**

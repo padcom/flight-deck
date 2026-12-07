@@ -946,7 +946,9 @@
     },
     "area": {
       "done": "Done drawing",
-      "clear": "Remove all"
+      "clear": "Remove all",
+      "open": "Open from a file",
+      "save": "Save to a file"
     },
     "survey": {
       "grid": "Make a survey",
@@ -965,10 +967,20 @@
         "sidelap": "Overlap between lines",
         "radius": "Radius",
         "points": "Waypoints",
-        "start": "Direction of the first",
+        "start": "Begin",
         "clockwise": "Clockwise",
-        "by": "By (below 0: lower)"
-      }
+        "by": "By (below 0: lower)",
+        "leadIn": "Begin lines earlier by",
+        "corridor": "Corridor along the points (0: the polygon)",
+        "speed": "Speed",
+        "heading": "Look this way (-1: as set up)",
+        "split": "Flights",
+        "shutter": "Pictures",
+        "servo": "Servo",
+        "pwm": "Servo position"
+      },
+      "open": "Open a survey",
+      "save": "Save the survey"
     },
     "act": {
       "lat": "Latitude",
@@ -1516,7 +1528,8 @@
       "noGround": "How high the ground is there is not known.",
       "otherLayer": "Show the mission first.",
       "noneMarked": "No item is marked.",
-      "notAPlace": "That is no place: type degrees, UTM or MGRS."
+      "notAPlace": "That is no place: type degrees, UTM or MGRS.",
+      "noSurvey": "That file is no survey."
     },
     "table": {
       "label": "The waypoints",
@@ -1858,7 +1871,12 @@
         "armed": "The vehicle is armed. What it has is replaced at once.",
         "empty": "There are none here: this takes away those the vehicle has."
       },
-      "measured": "{count} corners, {hectares} ha"
+      "measured": "{count} corners, {hectares} ha",
+      "turn": {
+        "inclusion": "Stay out instead",
+        "exclusion": "Stay in instead"
+      },
+      "notAFile": "That file has no fences or rally points."
     },
     "elevation": {
       "label": "Elevation",
@@ -1884,7 +1902,24 @@
       "spacing": "Spacing {value} m",
       "pictures": "Pictures: {value}",
       "time": "Time {value} min",
-      "resolution": "Resolution {value} cm/px"
+      "resolution": "Resolution {value} cm/px",
+      "takeoff": "Take off first, and return after",
+      "cross": "Fly across too",
+      "setSpeed": "Set the speed",
+      "starts": {
+        "any": "Anywhere",
+        "home": "Near home",
+        "northWest": "North-west",
+        "northEast": "North-east",
+        "southWest": "South-west",
+        "southEast": "South-east"
+      },
+      "shutters": {
+        "distance": "By the distance flown",
+        "lines": "By the distance, on the lines only",
+        "camera": "The camera's shutter",
+        "servo": "A servo"
+      }
     },
     "lowAlt": "Warn under this altitude ({unit}, 0: never)",
     "verify": "Keep heights over the ground on the map",

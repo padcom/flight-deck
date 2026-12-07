@@ -2,7 +2,9 @@
   <div class="survey" data-testid="survey">
     <div class="survey-do">
       <CommandButton :command="command" :args="args" look="primary" icon-position="none" />
-      <Checkbox v-model="form.takeoff">{{ t('cmd.survey.arg.takeoff') }}</Checkbox>
+      <CommandButton command="survey.open" icon-position="none" />
+      <CommandButton command="survey.save" icon-position="none" />
+      <Checkbox v-for="name in CHECKS" :key="name" v-model="form[name]">{{ t(`plan.survey.${name}`) }}</Checkbox>
     </div>
     <ul class="survey-figures" data-testid="survey-figures" role="status">
       <li v-for="(value, name) in figures" :key="name">{{ t(`plan.survey.${name}`, { value }) }}</li>
@@ -10,6 +12,12 @@
     <div class="survey-fields">
       <label>{{ t('plan.survey.camera') }}
         <Select :model-value="form.camera" :options="cameras" data-testid="survey-camera" @update:model-value="take" />
+      </label>
+      <label v-for="(options, name) in choices" :key="name">{{ t(`cmd.survey.arg.${name}`) }}
+        <Select
+          :model-value="form[name]" :options="options" :data-survey="name"
+          @update:model-value="value => form = { ...form, [name]: value }"
+        />
       </label>
       <label v-for="name in fields" :key="name">{{ label(name) }}
         <NumberInput :model-value="form.numbers[name]" :data-survey="name" @update:model-value="value => set(name, value)" />
@@ -22,18 +30,22 @@
 // The survey of the polygon: the camera and the numbers it is made from, its route on the map while it is thought of, and what
 // it comes to. The button is the command that makes the mission.
 import { Checkbox, NumberInput, Select } from '@flight-deck/design'
+import { SURVEY_SHUTTERS, SURVEY_STARTS } from '@flight-deck/mission'
 import { CommandButton } from '@flight-deck/ui-commands'
-import { computed, onBeforeUnmount, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useVehicle } from '../backend/vehicle'
 import { persisted } from '../settings'
 import { useAreas } from './areas'
+import { usePlan } from './state'
 import { CAMERAS } from './cameras'
 import {
-  CAMERA_FIELDS, COMMON_FIELDS, FIRST_FORM, GRID_FIELDS, type SurveyField, formSetting, surveyOf, withCamera,
+  CAMERA_FIELDS, COMMON_FIELDS, FIRST_FORM, GRID_FIELDS, SERVO_FIELDS, type SurveyField, formSetting, surveyArgs, surveyOf,
+  withCamera,
 } from './surveyForm'
 
 const { t } = useI18n()
-const { areas, preview } = useAreas()
+const { areas, preview, survey: opened } = useAreas()
 const form = persisted(localStorage, 'flight-deck:survey', FIRST_FORM, formSetting)
 const cameras = [
   { value: 'own', label: t('plan.survey.own') },
@@ -41,14 +53,20 @@ const cameras = [
   ...[...CAMERAS.keys()].map(name => ({ value: name, label: name })),
 ]
 const grid = computed(() => form.value.camera === 'none')
-const fields = computed<SurveyField[]>(() => [...COMMON_FIELDS, ...grid.value ? GRID_FIELDS : CAMERA_FIELDS, 'speed'])
+const CHECKS = ['takeoff', 'cross', 'setSpeed'] as const
+const choices = {
+  start: SURVEY_STARTS.map(value => ({ value, label: t(`plan.survey.starts.${value}`) })),
+  shutter: SURVEY_SHUTTERS.map(value => ({ value, label: t(`plan.survey.shutters.${value}`) })),
+}
+const fields = computed<SurveyField[]>(() => [
+  ...COMMON_FIELDS, ...grid.value ? GRID_FIELDS : CAMERA_FIELDS, ...form.value.shutter === 'servo' ? SERVO_FIELDS : [], 'speed',
+])
 const command = computed(() => (grid.value ? 'survey.grid' : 'survey.camera'))
-const args = computed(() => {
-  const asked = fields.value.filter(name => name !== 'speed').map(name => [name, form.value.numbers[name]])
-
-  return { ...Object.fromEntries(asked), takeoff: form.value.takeoff }
-})
-const survey = computed(() => surveyOf(areas.value.polygon, form.value))
+const args = computed(() => surveyArgs(form.value))
+const { state: vehicle } = useVehicle()
+const { home: planned } = usePlan()
+const home = computed(() => vehicle.value.home ?? planned.value)
+const survey = computed(() => surveyOf(areas.value.polygon, form.value, home.value))
 const figures = computed(() => {
   const { area, distance, lines, pictures, spacing, seconds, resolution } = survey.value
 
@@ -89,6 +107,14 @@ function set(name: SurveyField, value: number | null): void {
     form.value = { ...form.value, camera, numbers: { ...form.value.numbers, [name]: value } }
   }
 }
+
+// (a survey opened from a file is taken, and the one seen is the one saved)
+watch(opened, value => {
+  form.value = value ?? form.value
+}, { immediate: true })
+watch(form, value => {
+  opened.value = value
+}, { immediate: true, deep: true })
 
 watchEffect(() => {
   preview.value = survey.value.route

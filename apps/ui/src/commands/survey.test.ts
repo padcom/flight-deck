@@ -67,3 +67,19 @@ it('takes a polygon and a route from files, and says what is wrong with one', as
   await registry.invoke('polygon.import')
   expect(ctx.pushed).toMatchObject([{ severity: 'error' }])
 })
+
+it('makes a survey again in place of the one before, and keeps it in a file', async () => {
+  const { ctx, registry } = drawn()
+  await registry.invoke('mission.add')
+  await registry.invoke('survey.grid', SURVEY_DEFAULTS['survey.grid']!)
+  await registry.invoke('survey.grid', { ...SURVEY_DEFAULTS['survey.grid'], altitude: 60 })
+  expect(ctx.plan.plan.value.items.filter(item => item.command === 22)).toMatchObject([{ alt: 60 }])
+  await registry.invoke('survey.save')
+  ctx.areas.change({ polygon: [] })
+  ctx.chosenFile.value = ctx.saved[0]!.text
+  await registry.invoke('survey.open')
+  expect(ctx.areas.areas.value.polygon).toEqual(POLYGON)
+  ctx.chosenFile.value = 'no'
+  await registry.invoke('survey.open')
+  expect(ctx.pushed).toMatchObject([{ severity: 'error' }])
+})
