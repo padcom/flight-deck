@@ -39,7 +39,6 @@ Map:
 
 ## Connecting and the application
 
-- (H) Running on Linux and Windows on ARM64, in CI too (asked for by the user, 2026-12-07)
 - (H) Packages, installers, updates and a change log: none yet (R1, R8b)
 - (M) Finding the port and speed; connecting by itself at the start; Bluetooth LE
 - (M) Warning on disconnecting in flight; connection statistics; read-only mode; newer firmware notice

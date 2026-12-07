@@ -11,8 +11,8 @@
       <StatCell :label="t('flight.hud.state')" :tone="model.armed ? 'warn' : 'default'">
         <span data-testid="hud-armed">{{ heard ? t(model.armed ? 'flight.hud.armed' : 'flight.hud.disarmed') : dash }}</span>
       </StatCell>
-      <StatCell :label="t('flight.hud.battery')" :tone="batteryLook.tone">{{ batteryLook.text }}</StatCell>
-      <StatCell v-if="second" :label="t('flight.hud.battery2')" data-testid="hud-battery2">{{ second }}</StatCell>
+      <StatCell class="wide" :label="t('flight.hud.battery')" :tone="batteryLook.tone">{{ batteryLook.text }}</StatCell>
+      <StatCell v-if="second" class="wide" :label="t('flight.hud.battery2')" data-testid="hud-battery2">{{ second }}</StatCell>
       <StatCell v-for="field in FIELDS" :key="field.id" :label="field.label">{{ field.text() }}</StatCell>
       <StatCell v-for="one in cells" :key="one.id" :label="t(`flight.health.${one.id}`)" :tone="one.tone">
         {{ one.text }}
@@ -118,7 +118,7 @@ const second = computed(() => {
   return typeof battery2Voltage === 'number' ? batteryWords(battery2Remaining, battery2Voltage, battery2Current) : ''
 })
 /** More numbers of the flight. */
-const FIELDS = ['airspeed', 'climb', 'wpDist'].map(id => {
+const FIELDS = ['airspeed'].map(id => {
   const field = quickField(id)!
   const look = computed(() => labelled(t(field.labelKey), units.value))
 
@@ -161,6 +161,10 @@ const cells = computed(() => healthCells(state.value).map(({ id, says, tone }) =
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: var(--space-2) var(--space-3);
+}
+
+.wide {
+  grid-column: span 2;
 }
 
 .hud-alarms {

@@ -1,0 +1,233 @@
+// ArduPilot's own simulator (SITL), one kind of vehicle after the other: only where FLIGHT_DECK_SITL says where ArduPilot was
+// built (`./waf configure --board sitl && ./waf copter plane rover sub`).
+import { type ChildProcess, spawn } from 'node:child_process'
+import { mkdir, mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { type Page, _electron as electron, expect, test } from '@playwright/test'
+
+const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
+const SHOTS = fileURLToPath(new URL('../test-results/screenshots/', import.meta.url))
+const ARDUPILOT = process.env.FLIGHT_DECK_SITL
+
+/** The Copter's parameters. */
+const COPTER = 'default_params/copter.parm'
+
+/** The QuadPlane's parameters. */
+const QUADPLANE = 'default_params/quadplane.parm'
+
+/** The vehicles: how each is simulated, the modes it is armed in and flies its mission in, and the mode it ends in. */
+const VEHICLES = [
+  { name: 'copter', program: 'arducopter', model: '+', params: COPTER, arm: 'Guided', home: 'Return to launch' },
+  { name: 'plane', program: 'arduplane', model: 'plane', params: 'models/plane.parm', arm: 'AUTO', home: 'RTL' },
+  { name: 'quadplane', program: 'arduplane', model: 'quadplane', params: QUADPLANE, arm: 'AUTO', home: 'QRTL' },
+  { name: 'rover', program: 'ardurover', model: 'rover', params: 'default_params/rover.parm', arm: 'GUIDED', home: 'RTL' },
+  { name: 'sub', program: 'ardusub', model: 'vectored', params: 'default_params/sub.parm', arm: 'GUIDED', home: 'POSHOLD' },
+]
+
+/**
+ * Starts a simulator.
+ *
+ * @param vehicle the vehicle
+ * @param instance which, so that each has its own port
+ * @returns the simulator
+ */
+async function simulate(vehicle: typeof VEHICLES[number], instance: number): Promise<ChildProcess> {
+  const cwd = await mkdtemp(path.join(tmpdir(), `flight-deck-${vehicle.name}-`))
+  const defaults = path.join(ARDUPILOT!, 'Tools/autotest', vehicle.params)
+
+  const simulator = spawn(path.join(ARDUPILOT!, 'build/sitl/bin', vehicle.program), [
+    '--model', vehicle.model, '--home', '52.2297,21.0122,100,0', '--speedup', '1', `-I${instance}`, '--defaults', defaults,
+  ], { cwd, stdio: ['ignore', 'pipe', 'ignore'] })
+  await new Promise<void>((resolve, reject) => {
+    simulator.stdout.on('data', data => String(data).includes('Waiting for connection') && resolve())
+    simulator.once('exit', code => reject(new Error(`the simulator ended: ${code}`)))
+    simulator.once('error', reject)
+  })
+
+  return simulator
+}
+
+/**
+ * Connects over TCP.
+ *
+ * @param window the window
+ * @param port the port
+ */
+async function connect(window: Page, port: number): Promise<void> {
+  await window.locator('[data-command-button="link.connect.ask"]').click()
+  await window.locator('[data-arg="kind"] select').selectOption('4')
+  await window.locator('[data-arg="host"] input').fill('127.0.0.1')
+  await window.locator('[data-arg="port"] input').fill(String(port))
+  await window.locator('dialog [data-answer="yes"]').click()
+  await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_0-9]+$/u, { timeout: 20_000 })
+}
+
+/**
+ * Opens every page of Setup or Config.
+ *
+ * @param window the window
+ * @param view which
+ * @returns the pages that are missing
+ */
+async function missingPages(window: Page, view: 'setup' | 'config'): Promise<string[]> {
+  await window.locator(`[data-command-button="nav.${view}"]`).click()
+  const items = window.locator(`[data-view="${view}"] [data-nav-item]`)
+  await expect(items.first()).toBeVisible()
+  const ids = await items.evaluateAll(all => all.map(one => one.getAttribute('data-nav-item')!))
+  const missing: string[] = []
+  await ids.reduce(async (before, id) => {
+    await before
+    await window.locator(`[data-nav-item="${id}"]`).click()
+    await expect(window.locator(`[data-page="${id}"]`)).toBeVisible()
+    const empty = await window.locator(`[data-page="${id}"] .empty`).count()
+    missing.push(...empty > 0 ? [id] : [])
+  }, Promise.resolve())
+
+  return missing
+}
+
+/**
+ * Answers what is asked before a command, if anything is: holds, or clicks.
+ *
+ * @param window the window
+ */
+async function confirm(window: Page): Promise<void> {
+  const yes = window.locator('.command-confirm [data-answer="yes"]')
+  await window.waitForTimeout(700)
+  await expect(async () => {
+    if (await yes.count() > 0) {
+      await yes.hover({ timeout: 1000 })
+      await window.mouse.down()
+      await window.waitForTimeout(1700)
+      await window.mouse.up()
+    }
+    await expect(yes).toHaveCount(0, { timeout: 500 })
+  }).toPass({ timeout: 15_000 })
+}
+
+/**
+ * Puts the vehicle in a mode, once it lets itself be (some need to know where they are first).
+ *
+ * @param window the window
+ * @param mode the mode's words
+ */
+async function setMode(window: Page, mode: string): Promise<void> {
+  const named = mode === 'Return to launch' ? 'RTL' : mode
+  await expect(async () => {
+    await window.getByTestId('mode-select').selectOption({ label: mode }, { timeout: 2000 })
+    await window.getByRole('button', { name: 'Set mode' }).click()
+    await confirm(window)
+    await expect(window.getByTestId('hud-mode')).toHaveText(new RegExp(`^${named}$`, 'iu'), { timeout: 3000 })
+  }).toPass({ timeout: 60_000 })
+}
+
+/**
+ * Plans three items where the vehicle is, the first a takeoff for what flies, and writes them.
+ *
+ * @param window the window
+ * @param flies whether it flies
+ * @param depth the altitude of every item, if not the planner's
+ */
+async function plan(window: Page, flies: boolean, depth: string | null): Promise<void> {
+  await window.locator('[data-command-button="nav.plan"]').click()
+  await window.locator('[data-command-button="mission.addOnMap"]').click()
+  const { x, y, width, height } = (await window.locator('.plan-map .map').boundingBox())!
+  await [[0.5, 0.45], [0.6, 0.4], [0.55, 0.3]].reduce(async (before, [across, down]) => {
+    await before
+    await window.mouse.click(x + width * across!, y + height * down!)
+  }, Promise.resolve())
+  await expect(window.getByTestId('plan-items')).toHaveText('3')
+
+  if (flies) {
+    await window.locator('[data-row]').first().getByLabel('Command', { exact: true }).selectOption('Take off')
+  }
+  await [0, 1, 2].slice(0, depth === null ? 0 : 3).reduce(async (before, row) => {
+    await before
+    await window.locator('[data-row]').nth(row).locator('[data-col="alt"] input').fill(depth!)
+    await window.keyboard.press('Tab')
+  }, Promise.resolve())
+  await window.locator('[data-command-button="mission.write"]').click()
+  await confirm(window)
+  await expect(window.getByText(/written and checked: 3 items/u)).toBeVisible()
+}
+
+/**
+ * Arms the vehicle, once it lets itself be.
+ *
+ * @param window the window
+ */
+async function arm(window: Page): Promise<void> {
+  await expect(async () => {
+    await window.locator('[data-command-button="vehicle.arm"]').click({ timeout: 1000 })
+    await confirm(window)
+    await expect(window.getByTestId('hud-armed')).toHaveText('ARMED', { timeout: 3000 })
+  }).toPass({ timeout: 60_000 })
+}
+
+/**
+ * Has a vehicle fly its mission, and come home.
+ *
+ * @param window the window
+ * @param vehicle the vehicle
+ */
+async function fly(window: Page, vehicle: typeof VEHICLES[number]): Promise<void> {
+  await window.locator('[data-command-button="nav.flight"]').click()
+  await window.getByRole('tab', { name: 'Actions' }).click()
+  await expect(window.locator('.hud-cells')).toContainText(/3D|RTK/u, { timeout: 60_000 })
+  await expect(window.locator('.flight-data .map')).toHaveAttribute('data-zoom', '16', { timeout: 60_000 })
+  await plan(window, !['rover', 'sub'].includes(vehicle.name), vehicle.name === 'sub' ? '-5' : null)
+  await window.locator('[data-command-button="nav.flight"]').click()
+  await window.getByRole('tab', { name: 'Actions' }).click()
+  await setMode(window, vehicle.arm)
+  await arm(window)
+
+  if (vehicle.arm !== 'AUTO') {
+    await window.locator('.actions-tab [data-command-button="vehicle.missionStart"]').click()
+    await confirm(window)
+  }
+  await expect(window.getByTestId('hud-mode')).toHaveText('AUTO', { timeout: 10_000 })
+  await expect.poll(async () => Number(await window.locator('.hud-frame text.number').first().textContent()), { timeout: 60_000 })
+    .toBeGreaterThan(0.4)
+  await window.screenshot({ path: `${SHOTS}sitl-${vehicle.name}.png` })
+  await setMode(window, vehicle.home)
+}
+
+/**
+ * The whole of a vehicle's test.
+ *
+ * @param vehicle the vehicle
+ * @param instance which simulator it is
+ */
+async function tryOut(vehicle: typeof VEHICLES[number], instance: number): Promise<void> {
+  const simulator = await simulate(vehicle, instance)
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-sitl-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    const errors: string[] = []
+    window.on('pageerror', error => errors.push(String(error)))
+    await mkdir(SHOTS, { recursive: true })
+    await connect(window, 5760 + instance * 10)
+    await window.locator('[data-command-button="nav.setup"]').click()
+    await window.locator('[data-command-button="params.download"]').click()
+    await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded/u, { timeout: 60_000 })
+    const missing = [...await missingPages(window, 'setup'), ...await missingPages(window, 'config')]
+    // (what has no parameters on a vehicle that does not fly)
+    expect(missing.filter(id => !['setup.adsb', 'setup.parachute'].includes(id))).toEqual([])
+    await fly(window, vehicle)
+    expect(errors).toEqual([])
+  } finally {
+    await app.close()
+    simulator.kill()
+  }
+}
+
+VEHICLES.forEach((vehicle, i) => {
+  test(`${vehicle.name}: shows every page, flies a mission and comes home`, async () => {
+    test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')
+    test.setTimeout(240_000)
+    await tryOut(vehicle, 20 + i)
+  })
+})

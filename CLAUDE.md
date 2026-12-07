@@ -7,6 +7,8 @@ changing behaviour.
 ## Commands
 
 - `pnpm dev`: the app with the UI hot-reloading. `pnpm build`, then `pnpm e2e` (Playwright on Electron).
+- `FLIGHT_DECK_SITL=<an ArduPilot built for SITL> pnpm e2e sitl`: Copter, Plane, QuadPlane, Rover and Sub, simulated by ArduPilot,
+  each fly a mission through the app. Skipped without it.
 - `pnpm check`: lint, typecheck, dependency rules (`.dependency-cruiser.cjs`), licence rules
   (`tools/check-licences.mjs`), unit tests (Vitest, one run for the whole repository).
 - Pin exact dependency versions. Commit to main and push.
