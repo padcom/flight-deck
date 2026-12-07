@@ -178,6 +178,7 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'params.frame': () => null,
     'map.layers': () => [],
     'map.picture': () => null,
+    'log.spectrogram': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'log.spectrum': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'logs.list': () => ({ ok: true, logs: [] }),
     'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),

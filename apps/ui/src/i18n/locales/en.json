@@ -1108,7 +1108,14 @@
       "toArg": "To",
       "ready": "Show a ready-made graph",
       "readyButton": "Show",
-      "nameArg": "Graph"
+      "nameArg": "Graph",
+      "waypoints": "Save the log's mission as waypoints",
+      "waypointsButton": "Save waypoints",
+      "params": "Save the log's parameters",
+      "paramsButton": "Save the parameters",
+      "axis": "Choose a graph's axis",
+      "axisButton": "Axis",
+      "axisArg": "Axis"
     },
     "logs": {
       "list": "List the logs on the vehicle",
@@ -2747,7 +2754,8 @@
       "noField": "The expression mentions no field of the log.",
       "short": "There are too few values.",
       "noReady": "The log has not what this graph shows.",
-      "noneTicked": "Tick the logs to save."
+      "noneTicked": "Tick the logs to save.",
+      "noMission": "The log has no mission."
     },
     "spectrumHelp": "How strong each frequency is in the graphs, in the time that is shown: plot accelerations or rates (IMU.AccX, IMU.GyrX) to see where the vehicle shakes. For the whole range of frequencies, have the vehicle take batches of samples (INS_LOG_BAT_MASK) and choose one of the ready-made FFT graphs.",
     "spectrumOf": "{expression}: strongest at {peaks}",
@@ -2916,7 +2924,23 @@
     },
     "marksLabel": "Show on the graph",
     "all": "All",
-    "saved": "{count} logs saved."
+    "saved": "{count} logs saved.",
+    "axes": "The axis of each graph",
+    "axis": {
+      "own": "By its unit",
+      "left": "Left",
+      "right": "Right"
+    },
+    "tracks": "Where each had the vehicle",
+    "spectrogramOf": "{expression}: 0 Hz at the bottom, {hz} Hz at the top",
+    "seconds": "{s} s",
+    "fft": {
+      "view": "Show",
+      "size": "Values at a time",
+      "decibels": "Decibels",
+      "spectrum": "All of the time together",
+      "spectrogram": "From time to time"
+    }
   },
   "replay": {
     "label": "Recording",

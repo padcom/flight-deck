@@ -75,8 +75,8 @@ Maps:
 
 ## Logs
 
-- (M) Spectrogram; FFT options; compass fit from a log; ArduPilot's own log analysis
-- (M) Parameters and waypoints out of a log; log map with several tracks and clicking; field descriptions; library of logs; graph axes
+- (M) Compass fit from a log; ArduPilot's own log analysis
+- (M) Field descriptions; library of logs
 - (M) Anonymizing a log
 - (L) Text `.log` files; GPX; whole tlog to CSV or text; several files; files inside logs; sorting, splitting; DashWare; one table of all
 

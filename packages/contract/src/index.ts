@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 37
+export const CONTRACT_VERSION = 38
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -721,6 +721,8 @@ export interface OpenLog {
   params: { name: string, value: number }[]
   /** Where it flew. */
   track: { time: number, lat: number, lon: number, alt: number }[]
+  /** Where each of its sensors and estimates had the vehicle, by the table they are of. */
+  tracks: { name: string, places: OpenLog['track'] }[]
   /** What it shows that can be looked at. */
   findings: LogFinding[]
 }
@@ -836,6 +838,23 @@ export interface SitlState {
 
 /** How strong each frequency is in a series of values, or why that is not known. */
 export type LogSpectrum = { ok: true, hz: Float64Array, values: Float64Array } | Extract<ControlOutcome, { ok: false }>
+
+/** How strong each frequency is in a series of values, from time to time, or why that is not known. */
+export type LogSpectrogram
+  = | {
+    ok: true
+    /** When it begins and ends (s). */
+    from: number
+    to: number
+    /** The greatest frequency (Hz). */
+    most: number
+    /** How many times and frequencies there are. */
+    columns: number
+    rows: number
+    /** How strong each is: the frequencies of the first time, from 0 Hz up, then those of the next. */
+    values: Float32Array
+  }
+  | Extract<ControlOutcome, { ok: false }>
 
 /** A kind of message heard on the link. */
 export interface HeardMessage {
@@ -1238,8 +1257,10 @@ export interface Requests {
   'log.close': { params: undefined, result: ControlOutcome }
   /** An expression over the log's fields, between two times, as a graph of not too many points. */
   'log.graph': { params: { expression: string, from: number, to: number }, result: LogGraph }
-  /** How strong each frequency is in an expression, between two times. */
-  'log.spectrum': { params: { expression: string, from: number, to: number }, result: LogSpectrum }
+  /** How strong each frequency is in an expression, between two times; taken of pieces of at most `size` values. */
+  'log.spectrum': { params: { expression: string, from: number, to: number, size?: number | undefined }, result: LogSpectrum }
+  /** The same, from time to time. */
+  'log.spectrogram': { params: { expression: string, from: number, to: number, size: number }, result: LogSpectrogram }
   /** Starts an ArduPilot in a simulation. */
   'sitl.start': { params: SitlSetup, result: ControlOutcome }
   /** Stops it. */
@@ -1249,7 +1270,7 @@ export interface Requests {
   /** Where pictures were taken: those a camera's table (CAM, TRIG) notes, or where the vehicle was at times (null: unknown). */
   'log.places': { params: { table: string } | { times: readonly number[] }, result: (LogPlace | null)[] }
   /** The log for other programs. */
-  'log.export': { params: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }, result: FtpData }
+  'log.export': { params: { to: 'kml' | 'matlab' | 'waypoints' } | { to: 'csv', table: string }, result: FtpData }
   /** Looks at the messages of the link, or no more: they come as `inspect.messages`. */
   'inspect.look': { params: { on: boolean }, result: ControlOutcome }
   /** Asks the vehicle for a message so many times a second (0: as it likes; -1: not at all). */

@@ -2,6 +2,8 @@
 import type { ControlOutcome, FtpData, VehicleLog } from '@flight-deck/contract'
 import { type ArgsSchema, type Command } from '@flight-deck/commands'
 import { type Check, type FlightContext, allOf, isArmed, linked } from './context'
+import { numberText } from '@flight-deck/numbers'
+import type { Axis } from '../backend/logs'
 import type { Folder } from '../files'
 import { readyFor } from '../logs/ready'
 import { asked, given, toolCommand } from './tools'
@@ -67,7 +69,7 @@ function showLogs(ctx: FlightContext): Promise<void> {
  * @param extension its extension
  * @returns the command
  */
-function exporting(to: 'kml' | 'matlab', extension: string): Command<FlightContext> {
+function exporting(to: 'kml' | 'matlab' | 'waypoints', extension: string): Command<FlightContext> {
   return toolCommand(`log.${to}`, [opened], async ctx => {
     const name = `${baseName(ctx)}.${extension}`
 
@@ -96,6 +98,13 @@ function hereCommands(): Command<FlightContext>[] {
     toolCommand('log.close', [opened], ctx => ctx.tools.logs.close()),
     exporting('kml', 'kml'),
     exporting('matlab', 'mat'),
+    exporting('waypoints', 'waypoints'),
+    toolCommand('log.params', [opened], ctx => {
+      const lines = ctx.tools.logs.log.value!.params.map(({ name, value }) => `${name},${numberText(value)}\n`)
+      ctx.files.save(`${baseName(ctx)}.param`, lines.join(''))
+
+      return Promise.resolve({ ok: true })
+    }),
     {
       ...toolCommand('log.csv', [opened], async (ctx, args) => saved(
         ctx, `${baseName(ctx)}-${String(args.table)}.csv`, await ctx.tools.logs.export({ to: 'csv', table: String(args.table) }),
@@ -120,6 +129,24 @@ function readyCommand(): Command<FlightContext> {
         : ctx.tools.logs.plotAll(found.name, found.expressions)
     }),
     listed: false, args: { name: { type: 'string', labelKey: 'cmd.log.nameArg' } },
+  }
+}
+
+/**
+ * The command that chooses a graph's axis.
+ *
+ * @returns the command
+ */
+function axisCommand(): Command<FlightContext> {
+  return {
+    ...toolCommand('log.axis', [plotted], (ctx, args) => {
+      const others = [...ctx.tools.logs.axes.value].filter(([expression]) => expression !== args.expression)
+      const own = args.axis === 'own' ? [] : [[String(args.expression), args.axis as Axis] as const]
+      ctx.tools.logs.axes.value = new Map([...others, ...own])
+
+      return Promise.resolve({ ok: true })
+    }),
+    listed: false, args: { ...EXPRESSION_ARGS, axis: { type: 'string', labelKey: 'cmd.log.axisArg' } },
   }
 }
 
@@ -155,6 +182,7 @@ function graphCommands(): Command<FlightContext>[] {
         from: { type: 'number', labelKey: 'cmd.log.fromArg' }, to: { type: 'number', labelKey: 'cmd.log.toArg' },
       },
     },
+    axisCommand(),
     toolCommand('log.showAll', [plotted], ctx => show(ctx, null)),
   ]
 }

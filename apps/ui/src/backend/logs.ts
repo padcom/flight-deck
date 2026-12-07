@@ -1,7 +1,12 @@
 // Logs as the UI has them: the one that is open, its graphs, and those on the vehicle.
-import type { ControlOutcome, FtpData, LogProgress, LogSpectrum, OpenLog, VehicleLog } from '@flight-deck/contract'
+import type {
+  ControlOutcome, FtpData, LogProgress, LogSpectrogram, LogSpectrum, OpenLog, VehicleLog,
+} from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
+
+/** The axis of a graph: one on either side, whatever its unit. */
+export type Axis = 'left' | 'right'
 
 /** A graph of the log. */
 export interface Graph {
@@ -29,6 +34,8 @@ export interface LogStore {
   opening: ShallowRef<boolean>
   /** Its graphs. */
   graphs: ShallowRef<readonly Graph[]>
+  /** The graphs that have an axis chosen for them. */
+  axes: ShallowRef<ReadonlyMap<string, Axis>>
   /** The ready-made graph they are of ('' for none). */
   ready: ShallowRef<string>
   /** The time that is shown, or null for all of it. */
@@ -52,11 +59,13 @@ export interface LogStore {
   /** Shows a stretch of time, or all of it. */
   show(stretch: Stretch | null): Promise<void>
   /** How strong each frequency is in an expression, in the time that is shown. */
-  spectrum(expression: string): Promise<LogSpectrum>
+  spectrum(expression: string, size: number): Promise<LogSpectrum>
+  /** The same, from time to time. */
+  spectrogram(expression: string, size: number): Promise<LogSpectrogram>
   /** Rows of a table. */
   rows(table: string, from: number, count: number): Promise<string[][]>
   /** The log for other programs. */
-  export(what: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }): Promise<FtpData>
+  export(what: { to: 'kml' | 'matlab' | 'waypoints' } | { to: 'csv', table: string }): Promise<FtpData>
   /** Lists the logs on the vehicle. */
   list(): Promise<ControlOutcome>
   /** Downloads one. */
@@ -68,10 +77,10 @@ export interface LogStore {
 }
 
 /** The parts that hold something. */
-type State = Pick<LogStore, 'log' | 'opening' | 'graphs' | 'ready' | 'shown' | 'there' | 'ticked' | 'progress' | 'busy'>
+type State = Pick<LogStore, 'log' | 'opening' | 'graphs' | 'axes' | 'ready' | 'shown' | 'there' | 'ticked' | 'progress' | 'busy'>
 
 /** The parts that do something. */
-type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'plotAll' | 'show' | 'rows' | 'spectrum' | 'export'>
+type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'plotAll' | 'show' | 'rows' | 'spectrum' | 'spectrogram' | 'export'>
 
 /**
  * What says that something is being done while it is.
@@ -173,6 +182,20 @@ function allPlotter(client: ToolClient, state: State): LogStore['plotAll'] {
 }
 
 /**
+ * What asks for spectra.
+ *
+ * @param client the client
+ * @param state the refs
+ * @returns it
+ */
+function spectra(client: ToolClient, state: State): Pick<LogStore, 'spectrogram' | 'spectrum'> {
+  return {
+    spectrum: (expression, size) => client.request('log.spectrum', { expression, size, ...stretchOf(state) }),
+    spectrogram: (expression, size) => client.request('log.spectrogram', { expression, size, ...stretchOf(state) }),
+  }
+}
+
+/**
  * What is done with the log that is open.
  *
  * @param client the client
@@ -206,7 +229,7 @@ function here(client: ToolClient, state: State): Here {
     plot: plotter(client, state),
     plotAll: allPlotter(client, state),
     show: shower(client, state),
-    spectrum: expression => client.request('log.spectrum', { expression, ...stretchOf(state) }),
+    ...spectra(client, state),
     rows: (table, from, count) => client.request('log.rows', { table, from, count }),
     export: what => client.request('log.export', what),
   }
@@ -219,7 +242,8 @@ function here(client: ToolClient, state: State): Here {
  */
 function emptyState(): State {
   return {
-    log: shallowRef(null), opening: shallowRef(false), graphs: shallowRef([]), ready: shallowRef(''), shown: shallowRef(null),
+    log: shallowRef(null), opening: shallowRef(false), graphs: shallowRef([]), axes: shallowRef(new Map()),
+    ready: shallowRef(''), shown: shallowRef(null),
     there: shallowRef(null), ticked: shallowRef([]), progress: shallowRef(null), busy: shallowRef(false),
   }
 }

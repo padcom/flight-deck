@@ -7,6 +7,7 @@
         <span class="muted">{{ about }}</span>
         <CommandButton command="log.kml" icon-position="none" />
         <CommandButton command="log.matlab" icon-position="none" />
+        <CommandButton command="log.waypoints" icon-position="none" />
         <CommandButton command="log.close" icon-position="none" />
       </template>
       <span v-else-if="logs.opening.value">{{ t('logs.opening') }}</span>
@@ -31,12 +32,14 @@
                 <input v-model="kinds" type="checkbox" :value="kind"> {{ t(`logs.marks.${kind}`) }}
               </label>
             </div>
+            <LogAxes v-if="graphs.length > 1" :graphs="graphs" :axes="logs.axes.value" />
             <p v-if="graphs.length === 0" class="muted">{{ t('logs.nothing') }}</p>
             <LogChart
-              :log="log" :graphs="graphs" :shown="logs.shown.value" :marks="marked" class="chart"
+              :log="log" :graphs="graphs" :shown="logs.shown.value" :marks="marked"
+              :axes="logs.axes.value" :time="picked" class="chart"
               @show="show" @point="at => time = at"
             />
-            <div v-if="log.track.length > 0" class="log-map"><LogMap :track="log.track" :time="time" /></div>
+            <div v-if="log.track.length > 0" class="log-map"><LogMap :log="log" :time="time" @pick="pick" /></div>
           </template>
           <template #spectrum><LogSpectrum v-if="tab === 'spectrum'" /></template>
           <template #data><LogRows v-if="tab === 'data'" :tables="log.tables" /></template>
@@ -51,6 +54,7 @@
             </ol>
           </template>
           <template #params>
+            <div class="bar"><CommandButton command="log.params" icon-position="none" /></div>
             <dl class="params">
               <template v-for="one in log.params" :key="one.name">
                 <dt>{{ one.name }}</dt>
@@ -85,6 +89,7 @@ import { namesSetting, persisted } from '../settings'
 import { useI18n } from 'vue-i18n'
 import type { Stretch } from '../backend/logs'
 import { useTools } from '../backend/tools'
+import LogAxes from './LogAxes.vue'
 import LogChart from './LogChart.vue'
 import LogMap from './LogMap.vue'
 import LogPictures from './LogPictures.vue'
@@ -103,6 +108,7 @@ const split = ref(22)
 const tab = ref('graph')
 const typed = ref('')
 const time = ref<number | null>(null)
+const picked = ref<number | null>(null)
 const TABS = ['graph', 'spectrum', 'data', 'messages', 'params', 'analysis', 'pictures']
 const tabs = computed(() => TABS.map(id => ({ id, label: t(`logs.tab.${id}`) })))
 const expressions = computed(() => graphs.value.map(graph => graph.expression))
@@ -136,6 +142,16 @@ const ready = computed({
 /** Graphs the expression typed. */
 function plot(): void {
   void run('log.plot', { expression: typed.value })
+}
+
+/**
+ * Points at a time.
+ *
+ * @param at the time
+ */
+function pick(at: number): void {
+  time.value = at
+  picked.value = at
 }
 
 /**

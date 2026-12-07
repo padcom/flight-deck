@@ -1,12 +1,18 @@
 // The log browser's log: read into tables here, so that the UI gets only what it draws.
-import type { ControlOutcome, FtpData, LogGraph, LogOpened, LogPlace, LogSpectrum, OpenLog } from '@flight-deck/contract'
+import type {
+  ControlOutcome, FtpData, LogGraph, LogOpened, LogPlace, LogSpectrogram, LogSpectrum, OpenLog,
+} from '@flight-deck/contract'
 import {
-  ExpressionError, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf, parseExpression,
-  placesAt, readDataFlash, readTlog, reduced, shotsOf, spectrumOf, textsOf, toCsv, toKml, toMatlab, trackOf,
+  ExpressionError, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf,
+  parseExpression, placesAt, readDataFlash, readTlog, reduced, shotsOf, spectrogramOf, spectrumOf, textsOf,
+  toCsv, toKml, toMatlab, toWaypoints, trackOf, tracksOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
 import { FIELD_FUNCTIONS } from './earthField'
 import { DONE, refusal } from './outcomes'
+
+/** A part of the time (s). */
+type Stretch = { from: number, to: number }
 
 /** A refusal. */
 type Refused = Extract<ControlOutcome, { ok: false }>
@@ -46,7 +52,8 @@ function described(name: string, log: Log): OpenLog {
       name: table.name, count: table.time.length,
       fields: table.columns.map(column => ({ name: column.name, unit: column.unit, text: column.texts !== undefined })),
     })),
-    modes: modesOf(log), notes: notesOf(log), texts: textsOf(log), track: trackOf(log), findings: findings(log),
+    modes: modesOf(log), notes: notesOf(log), texts: textsOf(log), track: trackOf(log), tracks: tracksOf(log),
+    findings: findings(log),
     params: [...paramsOf(log)].map(([key, value]) => ({ name: key, value })),
   }
 }
@@ -61,6 +68,19 @@ function described(name: string, log: Log): OpenLog {
 function rowOf(table: LogTable, i: number): string[] {
   return [table.time[i]!.toFixed(3), ...table.columns.map(column => column.texts?.[i] ?? String(column.values[i]))]
 }
+
+/**
+ * A text as a file.
+ *
+ * @param text the text, or null when the log has nothing for it
+ * @returns the file, or why not
+ */
+function filed(text: string | null): FtpData {
+  return text === null ? refusal('logs.reason.noMission') as Refused : { ok: true, data: new TextEncoder().encode(text) }
+}
+
+/** What writes a log as a text. */
+const WRITERS = { kml: toKml, waypoints: toWaypoints }
 
 /** The log that is open. */
 export class Logs {
@@ -110,16 +130,40 @@ export class Logs {
    * How strong each frequency is in an expression.
    *
    * @param expression the expression
-   * @param from the first time (s)
-   * @param to the last
+   * @param stretch the part of the time
+   * @param size the most values a spectrum is taken of
    * @returns the spectrum, or why not
    */
-  spectrum(expression: string, from: number, to: number): LogSpectrum {
-    return this.calculated<LogSpectrum>(expression, ({ time, values }) => {
-      const [first, end] = [time.findIndex(t => t >= from), time.findLastIndex(t => t <= to) + 1]
-      const part = first < 0 ? null : spectrumOf({ time: time.subarray(first, end), values: values.subarray(first, end) })
+  spectrum(expression: string, stretch: Stretch, size?: number): LogSpectrum {
+    return this.analysed(expression, stretch, graph => spectrumOf(graph, size))
+  }
 
-      return part === null ? refusal('logs.reason.short') as Refused : { ok: true, ...part }
+  /**
+   * The same, from time to time.
+   *
+   * @param expression the expression
+   * @param stretch the part of the time
+   * @param size the most values a spectrum is taken of
+   * @returns the spectra, or why not
+   */
+  spectrogram(expression: string, stretch: Stretch, size: number): LogSpectrogram {
+    return this.analysed(expression, stretch, graph => spectrogramOf(graph, size))
+  }
+
+  /**
+   * Makes something of a part of an expression's values.
+   *
+   * @param expression the expression
+   * @param stretch the part of the time
+   * @param make makes it, or null of too few values
+   * @returns it, or why not
+   */
+  private analysed<T>(expression: string, stretch: Stretch, make: (graph: Graph) => T | null): Refused | T & { ok: true } {
+    return this.calculated<Refused | T & { ok: true }>(expression, ({ time, values }) => {
+      const [first, end] = [time.findIndex(t => t >= stretch.from), time.findLastIndex(t => t <= stretch.to) + 1]
+      const made = first < 0 ? null : make({ time: time.subarray(first, end), values: values.subarray(first, end) })
+
+      return made === null ? refusal('logs.reason.short') as Refused : { ok: true, ...made }
     })
   }
 
@@ -183,7 +227,7 @@ export class Logs {
    * @param what the kind of file, and the table of one that holds a table
    * @returns the file, or why not
    */
-  export(what: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }): FtpData {
+  export(what: { to: 'kml' | 'matlab' | 'waypoints' } | { to: 'csv', table: string }): FtpData {
     if (this.open === null) {
       return refusal('logs.reason.none') as Refused
     }
@@ -191,9 +235,8 @@ export class Logs {
     if (what.to === 'matlab') {
       return { ok: true, data: toMatlab(log) }
     }
-    const text = 'table' in what ? this.csv(what.table) : toKml(log, name)
 
-    return { ok: true, data: new TextEncoder().encode(text) }
+    return filed('table' in what ? this.csv(what.table) : WRITERS[what.to](log, name))
   }
 
   /**

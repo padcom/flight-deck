@@ -9,15 +9,15 @@ export { ExpressionError, type Node, parseExpression } from './expression'
 
 export { type Graph, type MoreFunctions, evaluate, reduced } from './evaluate'
 
-export { type Spectrum, spectrumOf } from './spectrum'
+export { type Spectrogram, type Spectrum, spectrogramOf, spectrumOf } from './spectrum'
 
-export { type Note, type Place, type Stamped, modesOf, notesOf, paramsOf, textsOf, trackOf } from './story'
+export { type Note, type Place, type Stamped, modesOf, notesOf, paramsOf, textsOf, trackOf, tracksOf } from './story'
 
 export { type Finding, findings } from './findings'
 
 export { type Shot, placesAt, shotsOf } from './shots'
 
-export { toCsv, toKml } from './exports'
+export { toCsv, toKml, toWaypoints } from './exports'
 
 export { toMatlab } from './matlab'
 

@@ -1,7 +1,7 @@
 // The graphs of a log as uPlot takes them. Pure.
 import type { OpenLog } from '@flight-deck/contract'
 import type uPlot from 'uplot'
-import type { Graph } from '../backend/logs'
+import type { Axis, Graph } from '../backend/logs'
 import { colourOf } from './colours'
 
 /**
@@ -19,18 +19,37 @@ export function unitOf(log: Pick<OpenLog, 'tables'> | null, expression: string):
 }
 
 /**
- * The scale of each graph: those of one unit share it, and the rest have one each.
+ * The scale of each graph: that of its unit, its own, or the axis chosen for it.
  *
  * @param log the log
  * @param graphs the graphs
- * @returns the names of the scales
+ * @param chosen the axes chosen, by the expression
+ * @returns the scales
  */
-export function scalesOf(log: Pick<OpenLog, 'tables'> | null, graphs: readonly Pick<Graph, 'expression'>[]): string[] {
-  return graphs.map(({ expression }) => unitOf(log, expression) || expression)
+export function scalesOf(
+  log: Pick<OpenLog, 'tables'> | null, graphs: readonly Pick<Graph, 'expression'>[],
+  chosen: ReadonlyMap<string, Axis> = new Map(),
+): string[] {
+  return graphs.map(({ expression }) => chosen.get(expression) ?? (unitOf(log, expression) || expression))
 }
 
 /**
- * The axes: the first two scales', at the left and the right.
+ * The scales that have an axis, on the left and on the right: those chosen, and the first of the others.
+ *
+ * @param scales the scale of each graph
+ * @returns the two, or fewer
+ */
+function sidesOf(scales: readonly string[]): { scale: string, side: 1 | 3 }[] {
+  const rest = [...new Set(scales)].filter(scale => scale !== 'left' && scale !== 'right')
+  const left = scales.includes('left') ? 'left' : rest.shift()
+  const right = scales.includes('right') ? 'right' : rest.shift()
+
+  return [{ scale: left, side: 3 as const }, { scale: right, side: 1 as const }]
+    .flatMap(({ scale, side }) => (scale === undefined ? [] : [{ scale, side }]))
+}
+
+/**
+ * The axes: the time's, and those of up to two scales.
  *
  * @param scales the scale of each graph
  * @returns the axes
@@ -38,9 +57,8 @@ export function scalesOf(log: Pick<OpenLog, 'tables'> | null, graphs: readonly P
 function axesOf(scales: readonly string[]): uPlot.Axis[] {
   const ink = { stroke: '#9fb0c3', grid: { stroke: '#26303c', width: 1 }, ticks: { stroke: '#26303c' } }
 
-  return [ink, ...[...new Set(scales)].slice(0, 2).map((scale, i) => ({
-    ...ink, scale, side: i === 0 ? 3 as const : 1 as const, size: 64, grid: { ...ink.grid, show: i === 0 },
-    stroke: colourOf(scales.indexOf(scale)),
+  return [ink, ...sidesOf(scales).map(({ scale, side }, i) => ({
+    ...ink, scale, side, size: 64, grid: { ...ink.grid, show: i === 0 }, stroke: colourOf(scales.indexOf(scale)),
   }))]
 }
 

@@ -10,8 +10,37 @@ export interface Spectrum {
   values: Float64Array
 }
 
-/** The longest piece (a power of two). */
+/** How strong each frequency is, from time to time. */
+export interface Spectrogram {
+  /** When it begins (s). */
+  from: number
+  /** When it ends. */
+  to: number
+  /** The greatest frequency (Hz). */
+  most: number
+  /** How many times there are. */
+  columns: number
+  /** How many frequencies there are. */
+  rows: number
+  /** How strong each is: the frequencies of the first time, from 0 Hz up, then those of the next. */
+  values: Float32Array
+}
+
+/** A graph in pieces whose spectra are taken. */
+interface Pieces {
+  /** The size of a piece. */
+  size: number
+  /** The time between two values. */
+  step: number
+  /** The pieces, and when each begins. */
+  all: { time: number, values: Float64Array }[]
+}
+
+/** The longest piece usually taken (a power of two). */
 const PIECE = 1024
+
+/** The most times and frequencies of a spectrogram. */
+const [COLUMNS, ROWS] = [800, 512]
 
 /** The shortest. */
 const LEAST = 32
@@ -153,29 +182,91 @@ function stepOf(time: Float64Array): number | undefined {
 }
 
 /**
- * The spectrum of a graph.
+ * Fills times no piece begins in with those before them, but not a pause.
+ *
+ * @param values the values, changed
+ * @param counts how many pieces begin in each time
+ * @returns the values
+ */
+function held(values: Float32Array, counts: Uint32Array): Float32Array {
+  const rows = values.length / counts.length
+  counts.forEach((count, column) => {
+    if (count === 0 && column > 0 && counts[column - 1]! > 0) {
+      values.copyWithin(column * rows, (column - 1) * rows, column * rows)
+    }
+  })
+
+  return values
+}
+
+/**
+ * A graph in pieces.
  *
  * @param graph the graph
- * @returns the spectrum, or null when the graph is too short
+ * @param most the longest a piece may be
+ * @returns the pieces, or null when the graph is too short
  */
-export function spectrumOf(graph: Graph): Spectrum | null {
+function pieced(graph: Graph, most: number): Pieces | null {
   const step = stepOf(graph.time)
   if (step === undefined) {
     return null
   }
-  const runs = runsOf(graph, step).map(run => even(run, step))
-  const longest = runs.reduce((most, run) => Math.max(most, run.length), 0)
-  const size = Math.min(PIECE, 2 ** Math.floor(Math.log2(longest)))
-  if (size < LEAST) {
+  const runs = runsOf(graph, step).map(run => ({ time: run.time[0]!, values: even(run, step) }))
+  const longest = runs.reduce((length, run) => Math.max(length, run.values.length), 0)
+  const size = Math.min(most, 2 ** Math.floor(Math.log2(longest)))
+  const all = runs.flatMap(run => piecesOf(run.values, size)
+    .map((values, i) => ({ time: run.time + i * size * step / 2, values })))
+
+  return size < LEAST ? null : { size, step, all }
+}
+
+/**
+ * The spectrum of a graph.
+ *
+ * @param graph the graph
+ * @param most the longest piece its spectrum is taken of: a longer one tells nearer frequencies apart, but not when they were
+ * @returns the spectrum, or null when the graph is too short
+ */
+export function spectrumOf(graph: Graph, most = PIECE): Spectrum | null {
+  const of = pieced(graph, most)
+  if (of === null) {
     return null
   }
-  const pieces = runs.flatMap(run => piecesOf(run, size))
+  const { size, step, all } = of
   const sum = new Float64Array(size / 2)
-  pieces.forEach(piece => powers(piece).forEach((power, k) => {
+  all.forEach(({ values }) => powers(values).forEach((power, k) => {
     sum[k]! += power
   }))
 
   return {
-    hz: sum.map((_, k) => k / (size * step)), values: sum.map(power => Math.sqrt(power / pieces.length) * 4 / size),
+    hz: sum.map((_, k) => k / (size * step)), values: sum.map(power => Math.sqrt(power / all.length) * 4 / size),
   }
+}
+
+/**
+ * The spectra of a graph, from time to time.
+ *
+ * @param graph the graph
+ * @param most the longest piece a spectrum is taken of
+ * @returns the spectra, or null when the graph is too short
+ */
+export function spectrogramOf(graph: Graph, most = PIECE): Spectrogram | null {
+  const of = pieced(graph, most)
+  if (of === null) {
+    return null
+  }
+  const { size, step, all } = of
+  const [from, to] = [all[0]!.time, all.at(-1)!.time + size * step]
+  const [columns, rows] = [Math.min(COLUMNS, all.length), Math.min(ROWS, size / 2)]
+  const [values, counts] = [new Float32Array(columns * rows), new Uint32Array(columns)]
+  all.forEach(({ time, values: piece }) => {
+    const column = Math.min(columns - 1, Math.floor((time - from) / (to - from) * columns))
+    counts[column]! += 1
+    powers(piece).forEach((power, k) => {
+      const at = column * rows + Math.floor(k * 2 * rows / size)
+      values[at] = Math.max(values[at]!, power)
+    })
+  })
+
+  return { from, to, most: 1 / (2 * step), columns, rows, values: held(values, counts).map(power => Math.sqrt(power) * 4 / size) }
 }

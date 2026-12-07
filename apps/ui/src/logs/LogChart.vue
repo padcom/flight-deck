@@ -10,7 +10,7 @@ import type uPlot from 'uplot'
 import Plot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
-import type { Graph, Stretch } from '../backend/logs'
+import type { Axis, Graph, Stretch } from '../backend/logs'
 import { optionsOf, scalesOf } from './chart'
 import { marker } from './marks'
 import type { Mark } from './notes'
@@ -24,6 +24,10 @@ const props = defineProps<{
   shown: Stretch | null
   /** What is marked on them. */
   marks: readonly Mark[]
+  /** The axes chosen for graphs. */
+  axes: ReadonlyMap<string, Axis>
+  /** The time to point at. */
+  time: number | null
 }>()
 
 const emit = defineEmits<{
@@ -86,7 +90,7 @@ function drawn(into: HTMLElement): uPlot {
   const data = Plot.join(props.graphs.map(graph => [graph.time, graph.values] as uPlot.AlignedData))
 
   return new Plot({
-    ...optionsOf(scalesOf(props.log, props.graphs), props.graphs, [from, to]), ...size(),
+    ...optionsOf(scalesOf(props.log, props.graphs, props.axes), props.graphs, [from, to]), ...size(),
     hooks: { setSelect: [dragged], setCursor: [pointed], draw: [marker(props.marks)] },
   }, data, into)
 }
@@ -101,7 +105,12 @@ function draw(): void {
   }
 }
 
-watch(() => [props.graphs, props.shown, props.log, props.marks], draw)
+watch(() => [props.graphs, props.shown, props.log, props.marks, props.axes], draw)
+watch(() => props.time, time => {
+  if (plot !== null && time !== null) {
+    plot.setCursor({ left: plot.valToPos(time, 'x'), top: 1 }, false)
+  }
+})
 
 onMounted(draw)
 useEventListener(box, 'dblclick', () => emit('show', null))

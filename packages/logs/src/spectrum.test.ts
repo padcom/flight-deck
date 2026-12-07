@@ -2,7 +2,7 @@
 import { DfEncoder } from '@flight-deck/vehicle'
 import { expect, it } from 'vitest'
 import { evaluate, parseExpression, readDataFlash } from './index'
-import { spectrumOf } from './spectrum'
+import { spectrogramOf, spectrumOf } from './spectrum'
 
 it('finds the frequency and the strength of a vibration', () => {
   const time = Float64Array.from({ length: 4096 }, (_, i) => i / 400)
@@ -41,4 +41,20 @@ it('finds a vibration in batches of samples, with pauses between them', async ()
   const peak = values.indexOf(Math.max(...values))
   expect(hz[peak]).toBeCloseTo(250, 6)
   expect(values[peak]).toBeCloseTo(4, 1)
+})
+
+it('finds when a frequency changes', () => {
+  const time = Float64Array.from({ length: 8192 }, (_, i) => i / 400)
+  const values = time.map(t => Math.sin(2 * Math.PI * (t < 10 ? 50 : 100) * t))
+  const { columns, rows, values: all, most, from, to } = spectrogramOf({ time, values }, 256)!
+  expect([rows, Math.round(most), from]).toEqual([128, 200, 0])
+  expect(to).toBeCloseTo(20.48, 1)
+
+  const peak = (column: number): number => {
+    const of = all.slice(column * rows, (column + 1) * rows)
+
+    return Math.round(of.indexOf(Math.max(...of)) / rows * most)
+  }
+  expect([peak(2), peak(columns - 3)]).toEqual([50, 100])
+  expect(spectrogramOf({ time: new Float64Array(5), values: new Float64Array(5) })).toBeNull()
 })

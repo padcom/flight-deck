@@ -165,15 +165,26 @@ const PLACES: readonly [table: string, columns: string[], factors: [number, numb
   ['GLOBAL_POSITION_INT', ['lat', 'lon', 'relative_alt'], [1e-7, 1e-7, 1e-3]],
 ]
 
+/** Where else a place is said. */
+const OTHERS: typeof PLACES = [
+  ['AHR2', ['Lat', 'Lng', 'Alt'], [1, 1, 1]],
+  ['SIM', ['Lat', 'Lng', 'Alt'], [1, 1, 1]],
+  ['GPS_RAW_INT', ['lat', 'lon', 'alt'], [1e-7, 1e-7, 1e-3]],
+  ['GPS2_RAW', ['lat', 'lon', 'alt'], [1e-7, 1e-7, 1e-3]],
+  ['AHRS2', ['lat', 'lng', 'altitude'], [1e-7, 1e-7, 1]],
+  ['SIMSTATE', ['lat', 'lng', 'lat'], [1e-7, 1e-7, 0]],
+]
+
 /**
- * Where the vehicle flew.
+ * The places a table says.
  *
  * @param log the log
- * @param most how many places at most
- * @returns the places
+ * @param of the table, its columns, and what each is multiplied by
+ * @param most about how many places there may be
+ * @returns the places (none when it has not that table)
  */
-export function trackOf(log: Log, most = 5000): Place[] {
-  const [table, columns, factors] = PLACES.find(([name, names]) => columnsOf(log, name, names) !== null) ?? PLACES[0]!
+function placesOf(log: Log, of: typeof PLACES[number], most: number): Place[] {
+  const [table, columns, factors] = of
   const found = columnsOf(log, table, columns)
   if (found === null) {
     return []
@@ -182,5 +193,33 @@ export function trackOf(log: Log, most = 5000): Place[] {
   const step = Math.max(1, Math.ceil(found.table.time.length / most))
 
   return Array.from(found.table.time, (time, i) => ({ time, lat: lat![i]!, lon: lon![i]!, alt: alt![i]! }))
-    .filter((place, i) => i % step === 0 && (place.lat !== 0 || place.lon !== 0))
+    // (a GPS without a fix may say a place near 0, 0)
+    .filter((place, i) => i % step === 0 && Math.hypot(place.lat, place.lon) > 0.01)
+}
+
+/**
+ * Where a log's vehicle flew.
+ *
+ * @param log the log
+ * @param most about how many places there may be
+ * @returns the places
+ */
+export function trackOf(log: Log, most = 5000): Place[] {
+  return placesOf(log, PLACES.find(([name, names]) => columnsOf(log, name, names) !== null) ?? PLACES[0]!, most)
+}
+
+/**
+ * Where each of a log's sensors and estimates had the vehicle.
+ *
+ * @param log the log
+ * @param most about how many places each may have
+ * @returns the places, by the table they are of
+ */
+export function tracksOf(log: Log, most = 3000): { name: string, places: Place[] }[] {
+  const names = (table: string): string[] => [...log.tables.keys()].filter(name => name.replace(/\[\d+\]$/u, '') === table)
+
+  return [...PLACES, ...OTHERS]
+    .flatMap(([table, columns, factors]) => names(table)
+      .map(name => ({ name, places: placesOf(log, [name, columns, factors], most) })))
+    .filter(({ places }) => places.length > 1)
 }

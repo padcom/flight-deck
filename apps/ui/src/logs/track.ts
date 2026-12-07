@@ -40,3 +40,17 @@ export function headingAt(track: readonly Place[], i: number): number {
 
   return (Math.atan2(east, next.lat - here.lat) * 180 / Math.PI + 360) % 360
 }
+
+/**
+ * The place of a path that is nearest to another.
+ *
+ * @param track the path
+ * @param to the other
+ * @returns the place; undefined when the path is empty
+ */
+export function nearest<T extends Place>(track: readonly T[], to: Omit<Place, 'time'>): T | undefined {
+  const narrow = Math.cos(to.lat * Math.PI / 180)
+  const far = (place: T): number => Math.hypot(place.lat - to.lat, (place.lon - to.lon) * narrow)
+
+  return track.reduce<T | undefined>((best, place) => (best === undefined || far(place) < far(best) ? place : best), undefined)
+}

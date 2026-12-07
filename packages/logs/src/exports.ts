@@ -1,6 +1,6 @@
 // A log for other programs: a table as CSV, and the flight as KML.
 import { modesOf, trackOf } from './story'
-import type { Log, LogTable } from './table'
+import { type Log, type LogTable, columnOf } from './table'
 
 /** The colours of the modes' lines (KML's order: alpha, blue, green, red). */
 const COLOURS = ['ff0000ff', 'ff00ff00', 'ffff0000', 'ff00ffff', 'ffff00ff', 'ffffff00', 'ff0080ff', 'ffff8000']
@@ -69,4 +69,39 @@ export function toKml(log: Log, name: string): string {
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escaped(name)}</name>
 ${lines.join('')}</Document></kml>
 `
+}
+
+/** The columns of the vehicle's commands a waypoint file has, by the kind of log; and what each is multiplied by. */
+const COMMANDS: Readonly<Record<Log['kind'], { table: string, seq: string, columns: string[], factor: number }>> = {
+  dataflash: {
+    table: 'CMD', seq: 'CNum', columns: ['Frame', 'CId', 'Prm1', 'Prm2', 'Prm3', 'Prm4', 'Lat', 'Lng', 'Alt'], factor: 1,
+  },
+  tlog: {
+    table: 'MISSION_ITEM_INT', seq: 'seq', factor: 1e-7,
+    columns: ['frame', 'command', 'param1', 'param2', 'param3', 'param4', 'x', 'y', 'z'],
+  },
+}
+
+/**
+ * The mission a log has (the last there was of each command), as a waypoint file.
+ *
+ * @param log the log
+ * @returns the text, or null when it has none
+ */
+export function toWaypoints(log: Log): string | null {
+  const { table, seq, columns, factor } = COMMANDS[log.kind]
+  const numbers = columnOf(log, table, seq)
+  const found = columns.map(name => columnOf(log, table, name))
+  if (numbers === null || found.includes(null)) {
+    return null
+  }
+  const line = (i: number): string => found.map((one, at) => {
+    const value = one!.column.values[i]!
+
+    return at === 6 || at === 7 ? (value * factor).toFixed(8) : String(value)
+  }).join('\t')
+  const last = new Map(Array.from(numbers.column.values, (number, i) => [number, line(i)] as const))
+  const lines = [...last].sort(([a], [b]) => a - b).map(([number, text]) => `${number}\t${Number(number === 0)}\t${text}\t1`)
+
+  return `${['QGC WPL 110', ...lines].join('\n')}\n`
 }

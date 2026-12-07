@@ -4,6 +4,7 @@ import { DfEncoder } from '@flight-deck/vehicle'
 import { expect, it } from 'vitest'
 import {
   ExpressionError, type Log, evaluate, findings, modesOf, paramsOf, parseExpression, readDataFlash, readTlog, reduced, textsOf,
+  toWaypoints, tracksOf,
   toCsv, toKml, toMatlab, trackOf,
 } from './index'
 
@@ -124,4 +125,23 @@ it('exports CSV, KML and MATLAB', async () => {
   expect(mat.length % 8).toBe(0)
   expect(new TextDecoder().decode(mat.subarray(0, 10))).toBe('MATLAB 5.0')
   expect([...mat.subarray(128, 132)]).toEqual([14, 0, 0, 0])
+})
+
+it('gives the mission of a log, and every track', async () => {
+  const e = new DfEncoder()
+  e.define(1, 'CMD', 'QHHHffffLLfB', 'TimeUS,CTot,CNum,CId,Prm1,Prm2,Prm3,Prm4,Lat,Lng,Alt,Frame')
+  e.define(2, 'AHR2', 'QffLLf', 'TimeUS,Roll,Pitch,Lat,Lng,Alt')
+  e.add(1, [1, 2, 1, 16, 0, 0, 0, 0, 52, 21, 30, 3], [])
+  e.add(1, [2, 2, 0, 16, 0, 0, 0, 0, 52, 21, 0, 0], [])
+  e.add(1, [3, 2, 1, 22, 0, 0, 0, 0, 52.5, 21, 40, 3], [])
+  e.add(2, [4, 0, 0, 52, 21, 0], [])
+  e.add(2, [5, 0, 0, 52.1, 21, 0], [])
+  const log = await readDataFlash(e.bytes(), () => Promise.resolve())
+  expect(toWaypoints(log)?.split('\n').slice(0, 3)).toEqual([
+    'QGC WPL 110',
+    '0\t1\t0\t16\t0\t0\t0\t0\t52.00000000\t21.00000000\t0\t1',
+    '1\t0\t3\t22\t0\t0\t0\t0\t52.50000000\t21.00000000\t40\t1',
+  ])
+  expect(tracksOf(log).map(({ name, places }) => [name, places.length])).toEqual([['AHR2', 2]])
+  expect(toWaypoints({ ...log, tables: new Map() })).toBeNull()
 })

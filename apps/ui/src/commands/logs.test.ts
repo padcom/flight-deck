@@ -4,6 +4,7 @@ import { connectTo, heard, testContext, testRegistry } from './testing'
 
 const LOG = {
   name: 'a.bin', seconds: 9, beginsAt: null, skipped: 0, tables: [], modes: [], notes: [], texts: [], params: [], track: [],
+  tracks: [],
   findings: [],
 }
 
@@ -53,4 +54,18 @@ it('saves the ticked logs in a folder, one after another, and stops at one that 
   await registry.invoke('logs.saveTicked')
   expect(ctx.saved).toHaveLength(2)
   expect(logs.ticked.value).toEqual([2, 3])
+})
+
+it('saves the parameters of a log, and puts a graph on an axis', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  const { logs } = ctx.tools
+  logs.log.value = { ...LOG, params: [{ name: 'A', value: 1.5 }] }
+  await registry.invoke('log.params')
+  expect(ctx.saved).toEqual([{ name: 'a.param', text: 'A,1.5\n' }])
+  await registry.invoke('log.plot', { expression: 'ATT.Roll' })
+  await registry.invoke('log.axis', { expression: 'ATT.Roll', axis: 'right' })
+  expect([...logs.axes.value]).toEqual([['ATT.Roll', 'right']])
+  await registry.invoke('log.axis', { expression: 'ATT.Roll', axis: 'own' })
+  expect(logs.axes.value.size).toBe(0)
 })
