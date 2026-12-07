@@ -15,6 +15,7 @@ import {
   type WriteState, initialOf, listParams, parseMetadata, settled,
 } from '@flight-deck/param-metadata'
 import { type Ref, type ShallowRef, ref, shallowRef, watch } from 'vue'
+import { withChips } from './chips'
 import type { BackendClient } from './client'
 
 /** Why the vehicle did not take a value: a message key of the UI and its parameters. */
@@ -123,7 +124,7 @@ export function metadataOf(result: MetadataResult): MetadataState {
   const parsed = parseMetadata(result.text)
 
   return parsed instanceof Map
-    ? { kind: 'ready', metadata: parsed, source: result.source, version: result.version }
+    ? { kind: 'ready', metadata: withChips(parsed), source: result.source, version: result.version }
     : { kind: 'missing', reasonKey: 'setup.metadata.unreadable', problem: parsed.code }
 }
 

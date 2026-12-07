@@ -2132,8 +2132,8 @@
     }
   },
   "osd": {
-    "help": "What ArduPilot draws over the analog video. Drag things in the picture, or move them with the arrow keys. The letters only show about how much room each takes.",
-    "off": "The vehicle has no OSD screens yet. Choose the OSD type below (OSD_TYPE), write it, restart the vehicle and download its parameters.",
+    "help": "What ArduPilot draws over the analog video, with the AT7456E or MAX7456 chip of most boards. Drag things in the picture, or move them with the arrow keys. The letters only show about how much room each takes.",
+    "off": "The vehicle has no OSD screens yet. Choose the OSD type below (OSD_TYPE: MAX7456 / AT7456E for the chip most boards have), write it, restart the vehicle and download its parameters.",
     "screen": "Screen",
     "video": "Video",
     "discard": "Discard OSD changes",
