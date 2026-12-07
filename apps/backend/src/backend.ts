@@ -16,7 +16,8 @@ import { Firmware, type FirmwareParts } from './firmware'
 import type { FirmwareWaits } from './firmwareBoard'
 import { FirmwareSource, type FirmwareSourceOptions } from './firmwareSource'
 import { type LinkListener, type LinkOptions, type StreamOpener, VehicleLink } from './link'
-import { Logs, anonymized } from './logs'
+import { filesIn } from '@flight-deck/logs'
+import { Logs, anonymized, converted, sortedInto } from './logs'
 import { LogWordsSource } from './logWords'
 import { Missions } from './missions'
 import { MovingBase } from './movingBase'
@@ -409,6 +410,9 @@ function logHandlers(
     'log.export': what => logs.export(what),
     'log.describe': () => words.of(logs.vehicle() ?? Number.NaN),
     'log.anonymize': ({ name, data }) => anonymized(name, data),
+    'log.convert': ({ name, data, to }) => converted(name, data, to),
+    'log.folder': ({ name, data }) => sortedInto(name, data),
+    'log.inside': ({ data }) => filesIn(data),
     'logs.list': () => there.list(),
     'logs.download': ({ id, size }) => there.download(id, size),
     'logs.erase': () => there.erase(),

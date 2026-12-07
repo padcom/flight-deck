@@ -6,7 +6,7 @@ import { useFileDialog } from '@vueuse/core'
 
 /** A folder the user chose. */
 export interface Folder {
-  /** Saves a file in it: never over another, which keeps its name. */
+  /** Saves a file in it, or in a folder there when the name has one: never over another, which keeps its name. */
   save(name: string, data: Uint8Array): Promise<void>
 }
 
@@ -115,6 +115,19 @@ async function freeName(folder: FileSystemDirectoryHandle, name: string, n = 1):
 }
 
 /**
+ * A folder inside a folder, made when it isn't there.
+ *
+ * @param folder the folder
+ * @param path the folders to go through
+ * @returns the last of them
+ */
+async function within(folder: FileSystemDirectoryHandle, path: readonly string[]): Promise<FileSystemDirectoryHandle> {
+  const [first, ...rest] = path
+
+  return first === undefined ? folder : within(await folder.getDirectoryHandle(first, { create: true }), rest)
+}
+
+/**
  * Asks for a folder.
  *
  * @param picker what has the dialog
@@ -127,7 +140,9 @@ async function chooseFolder(picker: Picker): Promise<Folder | null> {
     ? null
     : {
       save: async (name, data) => {
-        const file = await folder.getFileHandle(await freeName(folder, name), { create: true })
+        const [own, ...path] = name.split('/').filter(part => !['', '.', '..'].includes(part)).reverse()
+        const at = await within(folder, path.reverse())
+        const file = await at.getFileHandle(await freeName(at, own!), { create: true })
         const writer = await file.createWritable()
         await writer.write(Uint8Array.from(data))
         await writer.close()

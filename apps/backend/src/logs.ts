@@ -1,11 +1,13 @@
 // The log browser's log: read into tables here, so that the UI gets only what it draws.
-import type {
-  ControlOutcome, FtpData, LogGraph, LogOpened, LogPlace, LogSpectrogram, LogSpectrum, OpenLog, Requests,
+import {
+  ALL_TABLES, type ControlOutcome, type FtpData, type LogExport, type LogFormat, type LogGraph, type LogOpened,
+  type LogPlace, type LogSpectrogram, type LogSpectrum, type OpenLog, type Requests,
 } from '@flight-deck/contract'
 import {
-  ExpressionError, anonymous, compassFits, type Graph, type Log, type LogTable, evaluate, findings, modesOf, notesOf, paramsOf,
-  parseExpression, placesAt, readDataFlash, readTlog, reduced, shotsAfter, shotsOf, spectrogramOf, spectrumOf, textsOf,
-  toCsv, toKml, toMatlab, toWaypoints, trackOf, tracksOf, typeOf,
+  anonymous, cellsOf, compassFits, evaluate, ExpressionError, findings, folderOf, type Graph, type Log,
+  type LogTable, modesOf, notesOf, type Order, orderOf, paramsOf, parseExpression, placesAt, readDataFlash,
+  readTextLog, readTlog, reduced, shotsAfter, shotsOf, spectrogramOf, spectrumOf, textsOf, toAllCsv, toCsv, toGpx,
+  toKml, toMatlab, toTextLog, toWaypoints, toWideCsv, trackOf, tracksOf, typeOf,
 } from '@flight-deck/logs'
 import { setImmediate } from 'node:timers/promises'
 import { FIELD_FUNCTIONS, earthField } from './earthField'
@@ -16,6 +18,9 @@ type Stretch = { from: number, to: number }
 
 /** A refusal. */
 type Refused = Extract<ControlOutcome, { ok: false }>
+
+/** The byte a DataFlash log's messages begin with. */
+const DATAFLASH = 0xA3
 
 /** About how many points a graph has at most. */
 const POINTS = 4000
@@ -84,13 +89,13 @@ function rowOf(table: LogTable, i: number): string[] {
 }
 
 /**
- * A text as a file.
+ * A file that was made.
  *
- * @param text the text, or null when the log has nothing for it
- * @returns the file, or why not
+ * @param file its bytes or text
+ * @returns the answer
  */
-function filed(text: string | null): FtpData {
-  return text === null ? refusal('logs.reason.noMission') as Refused : { ok: true, data: new TextEncoder().encode(text) }
+function filed(file: string | Uint8Array): FtpData {
+  return { ok: true, data: typeof file === 'string' ? new TextEncoder().encode(file) : file }
 }
 
 /**
@@ -107,12 +112,88 @@ export async function anonymized(name: string, data: Uint8Array): Promise<FtpDat
   return moved.length === 0 ? refusal('logs.reason.notLog', { name }) as Refused : { ok: true, data: moved }
 }
 
-/** What writes a log as a text. */
-const WRITERS = { kml: toKml, waypoints: toWaypoints }
+/** What writes a log as a file. */
+const WRITERS: Readonly<Record<LogFormat, (log: Log, name: string) => Uint8Array | string | null>> = {
+  kml: toKml, gpx: toGpx, waypoints: toWaypoints, matlab: toMatlab, all: toAllCsv, text: toTextLog,
+}
+
+/** What a log without it can't be saved as, as words. */
+const LACKING: Readonly<Partial<Record<LogFormat, string>>> = { waypoints: 'logs.reason.noMission', gpx: 'logs.reason.noPlace' }
+
+/**
+ * A log as a file.
+ *
+ * @param name its name
+ * @param log the log
+ * @param to the kind of file
+ * @returns the file, or why not
+ */
+function written(name: string, log: Log, to: LogFormat): FtpData {
+  const file = WRITERS[to](log, name)
+
+  return file === null ? refusal(LACKING[to]!) as Refused : filed(file)
+}
+
+/**
+ * What reads a log.
+ *
+ * @param name the file's name
+ * @param data the file
+ * @returns it
+ */
+function readerOf(name: string, data: Uint8Array): typeof readDataFlash {
+  if (/\.r?tlog$/iu.test(name)) {
+    return readTlog
+  }
+
+  // (a .log may be a .bin under another name)
+  return /\.log$/iu.test(name) && data[0] !== DATAFLASH ? readTextLog : readDataFlash
+}
+
+/**
+ * Reads a log.
+ *
+ * @param name the file's name
+ * @param data the file
+ * @returns the log, or null when it is none
+ */
+async function logOf(name: string, data: Uint8Array): Promise<Log | null> {
+  const log = await readerOf(name, data)(data, pause)
+
+  return log.tables.size === 0 ? null : log
+}
+
+/**
+ * A log's file as another kind of file.
+ *
+ * @param name its name
+ * @param data the file
+ * @param to the kind
+ * @returns the file, or why not
+ */
+export async function converted(name: string, data: Uint8Array, to: LogFormat): Promise<FtpData> {
+  const log = await logOf(name, data)
+
+  return log === null ? refusal('logs.reason.notLog', { name }) as Refused : written(name, log, to)
+}
+
+/**
+ * The folder a log's file belongs in.
+ *
+ * @param name its name
+ * @param data the file
+ * @returns the folder, or null when it is no log
+ */
+export async function sortedInto(name: string, data: Uint8Array): Promise<string | null> {
+  const log = await logOf(name, data)
+
+  return log === null ? null : folderOf(log)
+}
 
 /** The log that is open. */
 export class Logs {
   private open: { name: string, log: Log } | null = null
+  private order: Order | null = null
 
   /**
    * Opens a log.
@@ -122,11 +203,12 @@ export class Logs {
    * @returns what is said of it, or why not
    */
   async load(name: string, data: Uint8Array): Promise<LogOpened> {
-    const log = await (/\.r?tlog$/iu.test(name) ? readTlog : readDataFlash)(data, pause)
-    if (log.tables.size === 0) {
+    const log = await logOf(name, data)
+    if (log === null) {
       return refusal('logs.reason.notLog', { name }) as Refused
     }
     this.open = { name, log }
+    this.order = null
 
     return { ok: true, log: described(name, log) }
   }
@@ -227,6 +309,21 @@ export class Logs {
   }
 
   /**
+   * Rows of the whole log, in the order the messages came.
+   *
+   * @param from the first
+   * @param count how many
+   * @returns the rows
+   */
+  private allRows(from: number, count: number): string[][] {
+    this.order ??= orderOf(this.open?.log ?? { tables: new Map() })
+    const { order } = this
+    const many = Math.max(0, Math.min(ROWS, count, order.count - from))
+
+    return Array.from({ length: many }, (_, i) => cellsOf(order.at(from + i)))
+  }
+
+  /**
    * Rows of a table.
    *
    * @param name the table
@@ -235,6 +332,9 @@ export class Logs {
    * @returns the rows
    */
   rows(name: string, from: number, count: number): string[][] {
+    if (name === ALL_TABLES) {
+      return this.allRows(from, count)
+    }
     const table = this.open?.log.tables.get(name)
     if (table === undefined) {
       return []
@@ -277,16 +377,16 @@ export class Logs {
    * @param what the kind of file, and the table of one that holds a table
    * @returns the file, or why not
    */
-  export(what: { to: 'kml' | 'matlab' | 'waypoints' } | { to: 'csv', table: string }): FtpData {
+  export(what: LogExport): FtpData {
     if (this.open === null) {
       return refusal('logs.reason.none') as Refused
     }
     const { name, log } = this.open
-    if (what.to === 'matlab') {
-      return { ok: true, data: toMatlab(log) }
+    if (what.to === 'csv') {
+      return filed(this.csv(what.table))
     }
 
-    return filed('table' in what ? this.csv(what.table) : WRITERS[what.to](log, name))
+    return what.to === 'wide' ? filed(toWideCsv(log, what.tables)) : written(name, log, what.to)
   }
 
   /**

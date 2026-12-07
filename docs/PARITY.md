@@ -35,10 +35,6 @@ Map:
 - **Antenna Tracker:** (L) finding by signal
 - (L) **Remote ID:** its state on the map. It is there, but was never tried with a transmitter
 
-## Logs
-
-- (L) Text `.log` files; GPX; whole tlog to CSV or text; several files; files inside logs; sorting, splitting; DashWare; one table of all
-
 ## Tools
 
 - (L) **Send on:** starting by itself with the app

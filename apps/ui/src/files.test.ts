@@ -45,7 +45,13 @@ it('reads the file chosen, and gives null when none was', async () => {
 
 it('saves files in a folder, none over another', async () => {
   const files = new Map([['a.bin', 'old']])
-  const folder = {
+  const entered: string[] = []
+  const folder: object = {
+    getDirectoryHandle: (name: string) => {
+      entered.push(name)
+
+      return Promise.resolve(folder)
+    },
     getFileHandle: (name: string, options?: { create: boolean }) => (files.has(name) || options?.create === true
       ? Promise.resolve({
         createWritable: () => Promise.resolve({
@@ -59,6 +65,8 @@ it('saves files in a folder, none over another', async () => {
   const chosen = await at(() => Promise.resolve(folder))
   await chosen!.save('a.bin', new TextEncoder().encode('new'))
   await chosen!.save('b.bin', new TextEncoder().encode('b'))
-  expect([...files]).toEqual([['a.bin', 'old'], ['a (2).bin', 'new'], ['b.bin', 'b']])
+  await chosen!.save('/x/../y/c.bin', new TextEncoder().encode('c'))
+  expect([...files]).toEqual([['a.bin', 'old'], ['a (2).bin', 'new'], ['b.bin', 'b'], ['c.bin', 'c']])
+  expect(entered).toEqual(['x', 'y'])
   expect(await at(() => Promise.reject(new DOMException('', 'AbortError')))).toBeNull()
 })

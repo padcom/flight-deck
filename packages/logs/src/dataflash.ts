@@ -71,7 +71,7 @@ function fieldsOf(decoder: DfDecoder, format: DfFormat, shape: Shape): FieldSpec
 }
 
 /** Puts the messages of a log in its tables. */
-class Reader {
+export class Reader {
   readonly decoder = new DfDecoder()
   readonly builder = new LogBuilder()
   private readonly batches = new Batches(this.builder)

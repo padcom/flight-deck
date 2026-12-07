@@ -5,7 +5,7 @@
       <Button :disabled="from === 0" @click="from = Math.max(0, from - PAGE)">{{ t('logs.before') }}</Button>
       <span>{{ t('logs.rows', { from: from + 1, to: from + rows.length, count }) }}</span>
       <Button :disabled="from + PAGE >= count" @click="from += PAGE">{{ t('logs.after') }}</Button>
-      <CommandButton command="log.csv" :args="{ table: name }" icon-position="none" />
+      <CommandButton v-if="!all" command="log.csv" :args="{ table: name }" icon-position="none" />
     </div>
     <DataTable :rows="rows" :columns="columns" :row-key="row => row.key" :label="name" class="table" />
   </div>
@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 // The messages of a log, a table at a time.
-import type { LogTableInfo } from '@flight-deck/contract'
+import { ALL_TABLES, type LogTableInfo } from '@flight-deck/contract'
 import { Button, type Column, DataTable, Select } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed, ref, shallowRef, watch } from 'vue'
@@ -39,11 +39,19 @@ const { logs } = useTools()
 const name = ref('')
 const from = ref(0)
 const rows = shallowRef<Row[]>([])
-const names = computed(() => props.tables.map(table => ({ value: table.name, label: table.name })))
+const names = computed(() => [
+  ...props.tables.map(table => ({ value: table.name, label: table.name })), { value: ALL_TABLES, label: t('logs.allTables') },
+])
 const table = computed(() => props.tables.find(one => one.name === name.value))
-const count = computed(() => table.value?.count ?? 0)
-const columns = computed((): Column<Row>[] => ['s', ...(table.value?.fields ?? []).map(field => field.name)].map((header, i) => ({
-  id: header, header, width: 110, value: row => row.cells[i] ?? '',
+const all = computed(() => name.value === ALL_TABLES)
+const count = computed(() => (all.value
+  ? props.tables.reduce((sum, one) => sum + one.count, 0)
+  : table.value?.count ?? 0))
+const heads = computed(() => (all.value
+  ? [t('logs.table'), t('logs.values')]
+  : (table.value?.fields ?? []).map(field => field.name)))
+const columns = computed((): Column<Row>[] => ['s', ...heads.value].map((header, i) => ({
+  id: header, header, width: all.value && i === 2 ? 900 : 110, value: row => row.cells[i] ?? '',
 })))
 
 /** Reads the rows shown. */
@@ -56,8 +64,8 @@ async function read(): Promise<void> {
   }
 }
 
-watch(() => props.tables, all => {
-  name.value = all[0]?.name ?? ''
+watch(() => props.tables, tables => {
+  name.value = tables[0]?.name ?? ''
 }, { immediate: true })
 watch(name, () => {
   from.value = 0

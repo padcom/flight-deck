@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 51
+export const CONTRACT_VERSION = 52
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -785,6 +785,15 @@ export interface LogPlace {
   attitude: { roll: number, pitch: number, yaw: number } | null
 }
 
+/** The kinds of files a whole log can be saved as. */
+export type LogFormat = 'kml' | 'gpx' | 'matlab' | 'waypoints' | 'all' | 'text'
+
+/** What is saved of a log: all of it, a table as CSV, or tables as one wide CSV. */
+export type LogExport = { to: LogFormat } | { to: 'csv', table: string } | { to: 'wide', tables: readonly string[] }
+
+/** The table that stands for all of them, in the order the messages came. */
+export const ALL_TABLES = '*'
+
 /** The log opened, or why not. */
 export type LogOpened = { ok: true, log: OpenLog } | Extract<ControlOutcome, { ok: false }>
 
@@ -1440,7 +1449,13 @@ export interface Requests {
   /** A log without where it was flown. */
   'log.anonymize': { params: { name: string, data: Uint8Array }, result: FtpData }
   /** The log for other programs. */
-  'log.export': { params: { to: 'kml' | 'matlab' | 'waypoints' } | { to: 'csv', table: string }, result: FtpData }
+  'log.export': { params: LogExport, result: FtpData }
+  /** A log's file as another kind of file; the log that is open stays as it is. */
+  'log.convert': { params: { name: string, data: Uint8Array, to: LogFormat }, result: FtpData }
+  /** The folder a log's file belongs in, by its vehicle; null when it is no log. */
+  'log.folder': { params: { name: string, data: Uint8Array }, result: string | null }
+  /** The files inside a DataFlash log's file. */
+  'log.inside': { params: { data: Uint8Array }, result: { name: string, data: Uint8Array }[] }
   /** Looks at the messages of the link, or no more: they come as `inspect.messages`. */
   'inspect.look': { params: { on: boolean }, result: ControlOutcome }
   /** Asks the vehicle for a message so many times a second (0: as it likes; -1: not at all). */

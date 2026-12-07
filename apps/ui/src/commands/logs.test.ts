@@ -69,3 +69,18 @@ it('saves the parameters of a log, and puts a graph on an axis', async () => {
   await registry.invoke('log.axis', { expression: 'ATT.Roll', axis: 'own' })
   expect(logs.axes.value.size).toBe(0)
 })
+
+it('converts, sorts and takes files out of logs', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  ctx.chosenMany.push(new File(['x'], 'a.bin'))
+  Object.assign(ctx.tools.logs, {
+    convert: () => Promise.resolve({ ok: true, data: new Uint8Array(0) }), folderOf: () => Promise.resolve('Copter/1'),
+    inside: () => Promise.resolve([{ name: 'b.txt', data: new Uint8Array(0) }]),
+  })
+  await registry.invoke('log.convert', { to: 'gpx' })
+  await registry.invoke('log.sort')
+  ctx.chosenBytes.value = { name: 'c.bin', data: new Uint8Array(1) }
+  await registry.invoke('log.inside')
+  expect(ctx.saved.map(one => one.name)).toEqual(['a.gpx', 'Copter/1/a.bin', 'b.txt'])
+})

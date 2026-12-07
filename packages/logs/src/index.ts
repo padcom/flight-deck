@@ -3,6 +3,12 @@ export { type Column, type Log, LogBuilder, type LogTable, columnOf } from './ta
 
 export { type Pause, readDataFlash } from './dataflash'
 
+export { readTextLog } from './textLog'
+
+export { type Order, cellsOf, orderOf, toAllCsv, toGpx, toTextLog, toWideCsv } from './whole'
+
+export { type InsideFile, filesIn, folderOf } from './inside'
+
 export { readTlog } from './tlog'
 
 export { ExpressionError, type Node, parseExpression } from './expression'

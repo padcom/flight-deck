@@ -1187,7 +1187,23 @@
       "anonymize": "Save a log without where it was flown…",
       "anonymizeButton": "Anonymize a log…",
       "compasses": "Save the compasses' calibration, worked out from the log…",
-      "compassesButton": "Save the parameters…"
+      "compassesButton": "Save the parameters…",
+      "gpx": "Save the flight as GPX",
+      "gpxButton": "Save GPX",
+      "all": "Save all of the log as CSV",
+      "allButton": "Save all as CSV",
+      "text": "Save the log as text (.log)",
+      "textButton": "Save as text",
+      "wide": "Save tables of the log as one wide CSV (DashWare)",
+      "wideButton": "Save for DashWare…",
+      "tablesArg": "Tables (none: GPS, ATT, NTUN, CTUN, MODE, BAT)",
+      "convert": "Convert logs to another kind of file…",
+      "convertButton": "Convert logs…",
+      "toFormatArg": "Into",
+      "sort": "Copy logs into folders, by vehicle…",
+      "sortButton": "Sort logs…",
+      "inside": "Save the files inside a log…",
+      "insideButton": "Files inside a log…"
     },
     "logs": {
       "list": "List the logs on the vehicle",
@@ -3010,7 +3026,9 @@
       "noReady": "The log has not what this graph shows.",
       "noneTicked": "Tick the logs to save.",
       "noMission": "The log has no mission.",
-      "noFit": "No compass's calibration can be worked out from this log."
+      "noFit": "No compass's calibration can be worked out from this log.",
+      "noPlace": "The log does not say where it was.",
+      "noFiles": "There are no files in this log."
     },
     "spectrumHelp": "How strong each frequency is in the graphs, in the time that is shown: plot accelerations or rates (IMU.AccX, IMU.GyrX) to see where the vehicle shakes. For the whole range of frequencies, have the vehicle take batches of samples (INS_LOG_BAT_MASK) and choose one of the ready-made FFT graphs.",
     "spectrumOf": "{expression}: strongest at {peaks}",
@@ -3203,6 +3221,17 @@
       "number": "Compass {number}",
       "error": "Away from the Earth's field by {before} mG now, {after} mG with these",
       "covered": "The field was seen from {percent} % of all directions (the more, the surer)"
+    },
+    "saveAs": "Save as",
+    "allTables": "All messages, in order",
+    "values": "Values",
+    "format": {
+      "kml": "KML (Google Earth)",
+      "gpx": "GPX",
+      "matlab": "MATLAB",
+      "waypoints": "Waypoints",
+      "all": "CSV",
+      "text": "Text (.log)"
     }
   },
   "replay": {

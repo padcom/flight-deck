@@ -1,6 +1,6 @@
 // Logs as the UI has them: the one that is open, its graphs, and those on the vehicle.
 import type {
-  ControlOutcome, FtpData, LogProgress, LogSpectrogram, LogSpectrum, LogWords, OpenLog, VehicleLog,
+  ControlOutcome, FtpData, LogExport, LogFormat, LogProgress, LogSpectrogram, LogSpectrum, LogWords, OpenLog, VehicleLog,
 } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
@@ -67,7 +67,13 @@ export interface LogStore {
   /** Rows of a table. */
   rows(table: string, from: number, count: number): Promise<string[][]>
   /** The log for other programs. */
-  export(what: { to: 'kml' | 'matlab' | 'waypoints' } | { to: 'csv', table: string }): Promise<FtpData>
+  export(what: LogExport): Promise<FtpData>
+  /** A log's file as another kind of file. */
+  convert(name: string, data: Uint8Array, to: LogFormat): Promise<FtpData>
+  /** The folder a log's file belongs in, or null when it is no log. */
+  folderOf(name: string, data: Uint8Array): Promise<string | null>
+  /** The files inside a log's file. */
+  inside(data: Uint8Array): Promise<{ name: string, data: Uint8Array }[]>
   /** A log without where it was flown. */
   anonymize(name: string, data: Uint8Array): Promise<FtpData>
   /** Lists the logs on the vehicle. */
@@ -88,7 +94,7 @@ type State = Pick<LogStore,
 type Here = Pick<LogStore, 'open' | 'close' | 'plot' | 'plotAll' | 'show' | 'spectrum' | 'spectrogram' | keyof Files>
 
 /** The parts that have files and rows made. */
-type Files = Pick<LogStore, 'rows' | 'export' | 'anonymize'>
+type Files = Pick<LogStore, 'rows' | 'export' | 'anonymize' | 'convert' | 'folderOf' | 'inside'>
 
 /**
  * What says that something is being done while it is.
@@ -224,6 +230,9 @@ function fileMakers(client: ToolClient): Files {
   return {
     rows: (table, from, count) => client.request('log.rows', { table, from, count }),
     export: what => client.request('log.export', what),
+    convert: (name, data, to) => client.request('log.convert', { name, data, to }),
+    folderOf: (name, data) => client.request('log.folder', { name, data }),
+    inside: data => client.request('log.inside', { data }),
     anonymize: (name, data) => client.request('log.anonymize', { name, data }),
   }
 }

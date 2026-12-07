@@ -2,13 +2,15 @@
   <div class="log-browser">
     <header class="bar">
       <CommandButton command="log.open" icon-position="left" />
-      <CommandButton v-if="!log" command="log.anonymize" icon-position="none" />
+      <template v-if="!log">
+        <CommandButton v-for="command in FILES" :key="command" :command="command" icon-position="none" />
+      </template>
       <template v-if="log">
         <strong data-testid="log-name">{{ log.name }}</strong>
         <span class="muted">{{ about }}</span>
-        <CommandButton command="log.kml" icon-position="none" />
-        <CommandButton command="log.matlab" icon-position="none" />
-        <CommandButton command="log.waypoints" icon-position="none" />
+        <DropPanel icon="save" actions :label="t('logs.saveAs')" :title="t('logs.saveAs')">
+          <CommandButton v-for="command in SAVES" :key="command" :command="command" icon-position="none" />
+        </DropPanel>
         <CommandButton command="log.close" icon-position="none" />
       </template>
       <span v-else-if="logs.opening.value">{{ t('logs.opening') }}</span>
@@ -83,7 +85,7 @@
 // The log browser: a log's fields and expressions over them as graphs, where it flew, its messages, its parameters, and what it
 // shows that deserves a look; or, when none is open, the logs on the vehicle.
 import type { OpenLog } from '@flight-deck/contract'
-import { Button, Select, SplitPane, Tabs, TextInput } from '@flight-deck/design'
+import { Button, DropPanel, Select, SplitPane, Tabs, TextInput } from '@flight-deck/design'
 import { numberText } from '@flight-deck/numbers'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed, ref } from 'vue'
@@ -112,6 +114,9 @@ const tab = ref('graph')
 const typed = ref('')
 const time = ref<number | null>(null)
 const picked = ref<number | null>(null)
+/** What is done with logs that are not open, and what the open one is saved as. */
+const FILES = ['log.convert.ask', 'log.sort', 'log.inside', 'log.anonymize']
+const SAVES = ['kml', 'gpx', 'matlab', 'waypoints', 'all', 'text', 'wide.ask'].map(id => `log.${id}`)
 const TABS = ['graph', 'spectrum', 'data', 'messages', 'params', 'analysis', 'pictures']
 const tabs = computed(() => TABS.map(id => ({ id, label: t(`logs.tab.${id}`) })))
 const expressions = computed(() => graphs.value.map(graph => graph.expression))

@@ -11,7 +11,7 @@ const COLOURS = ['ff0000ff', 'ff00ff00', 'ffff0000', 'ff00ffff', 'ffff00ff', 'ff
  * @param text the text
  * @returns it, in quotes when it needs them
  */
-function quoted(text: string): string {
+export function quoted(text: string): string {
   return /[",\r\n]/u.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 

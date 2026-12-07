@@ -1,5 +1,5 @@
 // The commands of the logs: open one, graph its fields, save it for other programs, and those on the vehicle.
-import type { ControlOutcome, FtpData, VehicleLog } from '@flight-deck/contract'
+import type { ControlOutcome, FtpData, LogFormat, VehicleLog } from '@flight-deck/contract'
 import { type ArgsSchema, type Command } from '@flight-deck/commands'
 import { type Check, type FlightContext, allOf, isArmed, linked } from './context'
 import { numberText } from '@flight-deck/numbers'
@@ -9,7 +9,15 @@ import { readyFor } from '../logs/ready'
 import { asked, given, toolCommand } from './tools'
 
 /** The files that are logs. */
-export const LOG_FILES = '.bin,.BIN,.tlog,.rlog'
+export const LOG_FILES = '.bin,.BIN,.tlog,.rlog,.log'
+
+/** The kinds of files a log can be saved as, with their extensions. */
+const FORMATS: Readonly<Record<LogFormat, string>> = {
+  kml: 'kml', gpx: 'gpx', matlab: 'mat', waypoints: 'waypoints', all: 'csv', text: 'log',
+}
+
+/** The tables of a wide CSV file, when none are named. */
+const WIDE = 'GPS ATT NTUN CTUN MODE BAT'
 
 /** The argument that is an expression. */
 const EXPRESSION_ARGS: ArgsSchema = { expression: { type: 'string', labelKey: 'cmd.log.expressionArg' } }
@@ -66,12 +74,11 @@ function showLogs(ctx: FlightContext): Promise<void> {
  * A command that saves the log for another program.
  *
  * @param to the kind of file
- * @param extension its extension
  * @returns the command
  */
-function exporting(to: 'kml' | 'matlab' | 'waypoints', extension: string): Command<FlightContext> {
+function exporting(to: LogFormat): Command<FlightContext> {
   return toolCommand(`log.${to}`, [opened], async ctx => {
-    const name = `${baseName(ctx)}.${extension}`
+    const name = `${baseName(ctx)}.${FORMATS[to]}`
 
     return saved(ctx, name, await ctx.tools.logs.export({ to }))
   })
@@ -86,11 +93,9 @@ const fitted = given(ctx => Boolean(ctx.tools.logs.log.value?.compasses.length),
  */
 function savingCommands(): Command<FlightContext>[] {
   return [
-    exporting('kml', 'kml'),
-    exporting('matlab', 'mat'),
-    exporting('waypoints', 'waypoints'),
+    ...(Object.keys(FORMATS) as LogFormat[]).map(exporting),
     toolCommand('log.anonymize', [], async ctx => {
-      const file = await ctx.files.openBytes(LOG_FILES)
+      const file = await ctx.files.openBytes('.bin,.BIN,.tlog,.rlog')
 
       return file === null
         ? { ok: true }
@@ -314,6 +319,117 @@ function thereCommands(): Command<FlightContext>[] {
   ]
 }
 
+/** Makes a file of another, with its path; or says why it can't. */
+type Maker = (name: string, data: Uint8Array) => Promise<FtpData & { path: string }>
+
+/**
+ * Saves files made of others in a folder, one after the other.
+ *
+ * @param ctx the context
+ * @param files the files
+ * @param make makes the file of one
+ * @param folder the folder
+ * @returns how it went
+ */
+async function made(ctx: FlightContext, files: readonly File[], make: Maker, folder: Folder): Promise<ControlOutcome> {
+  /* eslint-disable no-await-in-loop -- each may be large */
+  for (const file of files) {
+    const result = await make(file.name, new Uint8Array(await file.arrayBuffer()))
+    if (!result.ok) {
+      return result
+    }
+    await folder.save(result.path, result.data)
+  }
+  /* eslint-enable no-await-in-loop */
+  ctx.toasts.push({ id: 'logs-saved', severity: 'success', text: ctx.say('logs.saved', { count: files.length }) })
+
+  return { ok: true }
+}
+
+/**
+ * Saves files made of others in a folder the user chooses.
+ *
+ * @param ctx the context
+ * @param files the files
+ * @param make makes the file of one
+ * @returns how it went
+ */
+async function intoFolder(ctx: FlightContext, files: readonly File[], make: Maker): Promise<ControlOutcome> {
+  const folder = files.length === 0 ? null : await ctx.files.folder()
+
+  return folder === null ? { ok: true } : made(ctx, files, make, folder)
+}
+
+/**
+ * Converts several logs.
+ *
+ * @returns the command, to be registered as a pair
+ */
+function convertPair(): Command<FlightContext> {
+  const options = Object.keys(FORMATS).map(value => ({ value, labelKey: `logs.format.${value}` }))
+
+  return {
+    ...toolCommand('log.convert', [], async (ctx, args) => {
+      const to = args.to as LogFormat
+
+      return intoFolder(ctx, await ctx.files.openMany(LOG_FILES), async (name, data) => ({
+        ...await ctx.tools.logs.convert(name, data, to), path: `${name.replace(/\.\w+$/u, '')}.${FORMATS[to]}`,
+      }))
+    }),
+    args: { to: { type: 'enum', labelKey: 'cmd.log.toFormatArg', options } },
+  }
+}
+
+/**
+ * Saves tables as one wide CSV file.
+ *
+ * @returns the command, to be registered as a pair
+ */
+function widePair(): Command<FlightContext> {
+  return {
+    ...toolCommand('log.wide', [opened], async (ctx, args) => {
+      const tables = String(args.tables ?? WIDE).split(/[\s,;]+/u)
+
+      return saved(ctx, `${baseName(ctx)}-dashware.csv`, await ctx.tools.logs.export({ to: 'wide', tables }))
+    }),
+    args: { tables: { type: 'string', labelKey: 'cmd.log.tablesArg', optional: true } },
+  }
+}
+
+/**
+ * Saves the files inside a log in a folder.
+ *
+ * @param ctx the context
+ * @returns how it went
+ */
+async function saveInside(ctx: FlightContext): Promise<ControlOutcome> {
+  const file = await ctx.files.openBytes('.bin,.BIN')
+  if (file === null) {
+    return { ok: true }
+  }
+  const inside = await ctx.tools.logs.inside(file.data)
+  const files = inside.map(one => new File([Uint8Array.from(one.data)], one.name))
+
+  return files.length === 0
+    ? { ok: false, reasonKey: 'logs.reason.noFiles' }
+    : intoFolder(ctx, files, (name, data) => Promise.resolve({ ok: true, data, path: name }))
+}
+
+/**
+ * The commands of logs that are not opened.
+ *
+ * @returns the commands
+ */
+function manyCommands(): Command<FlightContext>[] {
+  return [
+    toolCommand('log.sort', [], async ctx => (
+      intoFolder(ctx, await ctx.files.openMany(LOG_FILES), async (name, data) => ({
+        ok: true, data, path: `${await ctx.tools.logs.folderOf(name, data) ?? 'Other'}/${name}`,
+      })))),
+    toolCommand('log.inside', [], saveInside),
+  ]
+}
+
 /**
  * The commands of the logs.
  *
@@ -325,5 +441,8 @@ export function logCommands(): { commands: Command<FlightContext>[], pairs: Comm
     isEnabled: ctx => allOf(ctx, [opened]),
   }
 
-  return { commands: [...hereCommands(), ...savingCommands(), ...graphCommands(), ...thereCommands()], pairs: [plot] }
+  return {
+    commands: [...hereCommands(), ...savingCommands(), ...manyCommands(), ...graphCommands(), ...thereCommands()],
+    pairs: [plot, convertPair(), widePair()],
+  }
 }
