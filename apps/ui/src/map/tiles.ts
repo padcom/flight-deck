@@ -1,6 +1,7 @@
 // The maps' tiles, of the map chosen in the settings, as the backend fetches and keeps them.
+import { injectable } from '../injectable'
 import { type LatLon, type MapSourcesInfo, type MapTiles, TileError, httpTiles, project, worldSize } from '@flight-deck/ui-map'
-import { type ComputedRef, type InjectionKey, computed, inject, ref } from 'vue'
+import { type ComputedRef, computed, ref } from 'vue'
 import type { ToolClient } from '../backend/toolStores'
 import type { Preferences } from '../preferences'
 import { PROVIDERS, type Provider, tileAddress } from './providers'
@@ -81,14 +82,5 @@ export function createTiles(client: Pick<ToolClient, 'request'>, settings: Prefe
   }
 }
 
-/** Where the tiles are provided. */
-export const TILES: InjectionKey<AppTiles> = Symbol('tiles')
-
-/**
- * The tiles the app provided.
- *
- * @returns the tiles
- */
-export function useTiles(): MapTiles {
-  return inject(TILES) ?? httpTiles()
-}
+/** The tiles (the network's where none were provided): what makes and provides it, what injects it, and its key. */
+export const [provideTiles, useTiles, TILES] = injectable('tiles', createTiles, (): MapTiles => httpTiles())

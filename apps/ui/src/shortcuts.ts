@@ -1,10 +1,11 @@
 // The user's keyboard shortcuts (R28 to R32): the commands' default keys with the user's changes over them, kept in this window's
 // storage as the changes alone, so new defaults of an update still arrive.
+import { injectable } from './injectable'
 import {
   type Args, type Binding, type Command, type KeyOverrides, bindingProblem, bindingSlot, defaultBindings, effectiveBindings,
   formatChord, parseChord,
 } from '@flight-deck/commands'
-import { type ComputedRef, type InjectionKey, type Ref, computed, inject, ref } from 'vue'
+import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import { type SettingsStorage, persisted } from './settings'
 
 /** What a shortcut is for: a command with its arguments, in a scope. */
@@ -147,19 +148,5 @@ export function createShortcuts(storage: SettingsStorage, mac: boolean): Shortcu
   }
 }
 
-/** Where the shortcuts are provided. */
-export const SHORTCUTS: InjectionKey<Shortcuts> = Symbol('shortcuts')
-
-/**
- * The shortcuts the app provided.
- *
- * @returns the shortcuts
- */
-export function useShortcuts(): Shortcuts {
-  const shortcuts = inject(SHORTCUTS)
-  if (shortcuts === undefined) {
-    throw new Error('no shortcuts were provided')
-  }
-
-  return shortcuts
-}
+/** The shortcuts: what makes and provides it, what injects it, and its key. */
+export const [provideShortcuts, useShortcuts, SHORTCUTS] = injectable('shortcuts', createShortcuts)

@@ -26,6 +26,7 @@
 // (kept in this window's storage), the questions the registry asks (a confirmation, an asking command's dialog), the toasts, and
 // the screen. The frames of the frame path (attitude, position, HUD) are taken off their own port for the HUD and the map to
 // draw from.
+import { useStorage } from '@vueuse/core'
 import { paramProvider } from './commands/paramPalette'
 import type { AppInfo } from '@flight-deck/contract'
 import type { Port } from '@flight-deck/ipc'
@@ -34,40 +35,40 @@ import { ToastHost, useToasts } from '@flight-deck/design'
 import {
   CommandDialogs, CommandKeys, CommandPalette, createCommandDialogs, createPaletteState, createRecentList, provideCommands,
 } from '@flight-deck/ui-commands'
-import { computed, defineAsyncComponent, onBeforeUnmount, provide, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CALIBRATION, type CalibrationStore, createCalibrationStore } from './backend/calibration'
+import { provideCalibration } from './backend/calibration'
 import type { BackendClient } from './backend/client'
-import { FIRMWARE, type FirmwareStore, createFirmwareStore } from './backend/firmware'
-import { FRAMES, type FrameStore, createFrameStore } from './backend/frames'
-import { type MissionStore, createMissionStore } from './backend/mission'
-import { PARAMS, type ParamStore, createParamStore } from './backend/params'
-import { TOOLS, createToolsStore } from './backend/tools'
-import { VEHICLE, type VehicleStore, createVehicleStore } from './backend/vehicle'
+import { provideFirmware } from './backend/firmware'
+import { provideFrames } from './backend/frames'
+import { createMissionStore } from './backend/mission'
+import { provideParams } from './backend/params'
+import { provideTools } from './backend/tools'
+import { provideVehicle } from './backend/vehicle'
 import {
   type FlightContext, PARAMS_SCOPE, PLAN_SCOPE, type Screen, choicesOf, currentOf, prefillOf, registerCatalogue,
 } from './commands'
 import ConfigView from './config/ConfigView.vue'
-import { PARAM_LIST, createParamListState } from './config/paramList'
-import { PROPS_OFF } from './config/motors'
+import { provideParamList } from './config/paramList'
+import { providePropsOff } from './config/motors'
 import { browserFiles } from './files'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import FlightData from './flight/FlightData.vue'
 import ReplayBar from './flight/ReplayBar.vue'
-import { DOCK, createDockState } from './flight/dock'
-import { PREFLIGHT, createPreflightList } from './flight/preflightList'
-import { PRESSED } from './flight/pressed'
-import { QUICK, createQuickState } from './flight/quick'
+import { provideDock } from './flight/dock'
+import { providePreflight } from './flight/preflightList'
+import { providePressed } from './flight/pressed'
+import { provideQuick } from './flight/quick'
 import FlightPlanner from './plan/FlightPlanner.vue'
-import { AREAS, createAreasState } from './plan/areas'
-import { PLAN, createPlanState } from './plan/state'
+import { provideAreas } from './plan/areas'
+import { providePlan } from './plan/state'
 import { followPreferences } from './followPreferences'
 import HelpScreen from './help/HelpScreen.vue'
 import ToolsScreen from './tools/ToolsScreen.vue'
-import { WARNINGS, createWarnings, warner } from './flight/warnings'
-import { TILES, createTiles } from './map/tiles'
-import { PREFERENCES, createPreferences } from './preferences'
-import { SHORTCUTS, createShortcuts } from './shortcuts'
+import { provideWarnings, warner } from './flight/warnings'
+import { provideTiles } from './map/tiles'
+import { providePreferences } from './preferences'
+import { provideShortcuts } from './shortcuts'
 
 const props = defineProps<{
   /** The backend client. */
@@ -85,88 +86,39 @@ const { t } = useI18n()
 const say = (key: string, params?: Record<string, unknown>): string => t(key, params ?? {})
 
 /**
- * The vehicle, parameter and calibration stores, made once over the client this window was given.
+ * What this window was given, once and for all.
  *
- * @returns the stores
+ * @returns the backend client and the frame path's port
  */
-function storesOf(): [VehicleStore, ParamStore, CalibrationStore, MissionStore, FirmwareStore] {
-  const vehicleStore = createVehicleStore(props.client)
-
-  const paramStore = createParamStore(props.client, vehicleStore.selected)
-
-  return [
-    vehicleStore,
-    paramStore,
-    createCalibrationStore(props.client, vehicleStore.state),
-    createMissionStore(props.client),
-    createFirmwareStore(props.client),
-  ]
-}
-
-const [vehicle, params, calibration, mission, firmware] = storesOf()
-provide(VEHICLE, vehicle)
-provide(PARAMS, params)
-provide(CALIBRATION, calibration)
-provide(FIRMWARE, firmware)
-
-/**
- * The tools, made once over the client this window was given.
- *
- * @returns the tools
- */
-const toolsOf = (): ReturnType<typeof createToolsStore> => createToolsStore(props.client)
-const tools = toolsOf()
-provide(TOOLS, tools)
-
-/**
- * The frame store, made once over the frame port this window was given.
- *
- * @returns the store
- */
-function framesOf(): FrameStore {
-  return createFrameStore(props.frames ?? null)
-}
-
-const frames = framesOf()
-provide(FRAMES, frames)
+const given = (): { client: BackendClient, port: Port | null } => ({ client: props.client, port: props.frames ?? null })
+const { client, port } = given()
+const vehicle = provideVehicle(client)
+const params = provideParams(client, vehicle.selected)
+const calibration = provideCalibration(client, vehicle.state)
+const mission = createMissionStore(client)
+const firmware = provideFirmware(client)
+const tools = provideTools(client)
+const frames = provideFrames(port)
 const screen = ref<Screen>('flight')
 const page = ref<string | null>(null)
-const paramList = createParamListState(localStorage)
-provide(PARAM_LIST, paramList)
+const paramList = provideParamList(localStorage)
 /** (Only when it is shown: it brings the library that draws the graphs.) */
 const LogBrowser = defineAsyncComponent(() => import('./logs/LogBrowser.vue'))
-const dock = createDockState(localStorage)
-provide(DOCK, dock)
-const quick = createQuickState(localStorage)
-provide(QUICK, quick)
-const pressed = ref<{ lat: number, lon: number } | null>(null)
-provide(PRESSED, pressed)
-const preflight = createPreflightList(
+const dock = provideDock(localStorage)
+const quick = provideQuick(localStorage)
+const pressed = providePressed()
+const preflight = providePreflight(
   localStorage,
   ['propellers', 'batterySecured', 'area'].map(name => t(`flight.preflight.${name}`)),
 )
-provide(PREFLIGHT, preflight)
-const preferences = createPreferences(localStorage)
-/**
- * What the tiles need of the client.
- *
- * @returns it
- */
-const clientParts = (): Pick<BackendClient, 'request'> => props.client
-provide(PREFERENCES, preferences)
-const warnings = createWarnings(localStorage)
-provide(WARNINGS, warnings)
-const tiles = createTiles(clientParts(), preferences.settings)
-provide(TILES, tiles)
+const preferences = providePreferences(localStorage)
+const warnings = provideWarnings(localStorage)
+const tiles = provideTiles(client, preferences.settings)
 const mac = navigator.userAgent.includes('Mac')
-const shortcuts = createShortcuts(localStorage, mac)
-provide(SHORTCUTS, shortcuts)
-const propsOff = ref(false)
-provide(PROPS_OFF, propsOff)
-const plan = createPlanState()
-provide(PLAN, plan)
-const areas = createAreasState()
-provide(AREAS, areas)
+const shortcuts = provideShortcuts(localStorage, mac)
+const propsOff = providePropsOff()
+const plan = providePlan()
+const areas = provideAreas()
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
   screen, page, pressed, preflight, preferences, tiles, warnings, shortcuts, propsOff, toasts: useToasts(), say,
@@ -182,11 +134,14 @@ const dialogs = createCommandDialogs<FlightContext>({
 const registry = new CommandRegistry<FlightContext>({ context: () => context, confirm: dialogs.confirm, ask: dialogs.ask })
 const palette = createPaletteState()
 registerCatalogue(registry, palette)
-const recent = createRecentList(localStorage.getItem(RECENT_KEY) ?? undefined, text => localStorage.setItem(RECENT_KEY, text))
+const keptRecent = useStorage(RECENT_KEY, '')
+const recent = createRecentList(keptRecent.value, text => {
+  keptRecent.value = text
+})
 shortcuts.use(registry.list() as Command<unknown>[])
 // No key runs anything while the new keys of a shortcut are waited for.
 const bindings = (): readonly Binding[] => (shortcuts.capturing.value === null ? shortcuts.bindings.value : [])
-const stopFollowing = followPreferences(context, rates => props.client.request('link.rates', rates))
+const stopFollowing = followPreferences(context, rates => client.request('link.rates', rates))
 const providers = [paramProvider(context)]
 provideCommands<FlightContext>({
   registry, context: () => context, say, recent, palette, bindings, mac, providers: () => providers,

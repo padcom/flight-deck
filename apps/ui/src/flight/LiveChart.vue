@@ -2,6 +2,7 @@
 
 <script setup lang="ts">
 // Values as they come, drawn by uPlot: each on a scale of its own.
+import { useResizeObserver } from '@vueuse/core'
 import type uPlot from 'uplot'
 import Plot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
@@ -21,7 +22,6 @@ const LEGEND = 60
 
 const box = useTemplateRef<HTMLElement>('box')
 let plot: uPlot | null = null
-let watcher: ResizeObserver | null = null
 
 /**
  * The size of the graphs.
@@ -50,15 +50,11 @@ onMounted(() => {
     }))],
     series: [{ label: 's' }, ...props.names.map((name, i) => ({ label: name, scale: name, stroke: colourOf(i), width: 1.5 }))],
   }, [[], ...props.names.map(() => [])], box.value!)
-  watcher = new ResizeObserver(() => plot?.setSize(size()))
-  watcher.observe(box.value!)
   draw()
 })
 watch(() => props.series, draw)
-onBeforeUnmount(() => {
-  watcher?.disconnect()
-  plot?.destroy()
-})
+useResizeObserver(box, () => plot?.setSize(size()))
+onBeforeUnmount(() => plot?.destroy())
 </script>
 
 <style lang="postcss" scoped>

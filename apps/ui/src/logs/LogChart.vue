@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 // The graphs of a log over time, drawn by uPlot. A drag across them shows that stretch of time; a double click shows all.
+import { useEventListener, useResizeObserver } from '@vueuse/core'
 import type { OpenLog } from '@flight-deck/contract'
 import type uPlot from 'uplot'
 import Plot from 'uplot'
@@ -36,7 +37,6 @@ const LEAST = 5
 
 const box = useTemplateRef<HTMLElement>('box')
 let plot: uPlot | null = null
-let watcher: ResizeObserver | null = null
 
 /**
  * The size of the graphs.
@@ -99,17 +99,11 @@ function draw(): void {
 
 watch(() => [props.graphs, props.shown, props.log], draw)
 
-onMounted(() => {
-  draw()
-  watcher = new ResizeObserver(() => plot?.setSize(size()))
-  watcher.observe(box.value!)
-  box.value!.addEventListener('dblclick', () => emit('show', null))
-})
+onMounted(draw)
+useEventListener(box, 'dblclick', () => emit('show', null))
 
-onBeforeUnmount(() => {
-  watcher?.disconnect()
-  plot?.destroy()
-})
+useResizeObserver(box, () => plot?.setSize(size()))
+onBeforeUnmount(() => plot?.destroy())
 </script>
 
 <style lang="postcss" scoped>

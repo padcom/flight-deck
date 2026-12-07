@@ -3,10 +3,11 @@
 // the view, the grouping, the starred parameters and the recently used ones (by name, of every vehicle). Also the file under
 // review (one loaded, or one to compare with) and the panes of the page while it is shown, so the commands can open a review
 // and move the focus. The page and the commands share it: it is in the commands' context.
+import { injectable } from '../injectable'
 import type { ParamsState } from '@flight-deck/contract'
 import type { FieldFacts, GroupBy, View } from '@flight-deck/param-metadata'
 import type { CompareWith, ListState } from '@flight-deck/ui-forms'
-import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef } from 'vue'
+import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import type { ParamStore } from '../backend/params'
 import { type SettingsStorage, namesSetting, oneOfSetting, persisted } from '../settings'
 
@@ -163,19 +164,5 @@ export function rejectionWords(
     : [[name, say(edit.rejection.key, edit.rejection.params)]])))
 }
 
-/** Where the list's state is provided. */
-export const PARAM_LIST: InjectionKey<ParamListState> = Symbol('paramList')
-
-/**
- * The list's state the app provided.
- *
- * @returns the state
- */
-export function useParamList(): ParamListState {
-  const state = inject(PARAM_LIST)
-  if (state === undefined) {
-    throw new Error('No parameter list state was provided')
-  }
-
-  return state
-}
+/** The parameter list's state: what makes and provides it, what injects it, and its key. */
+export const [provideParamList, useParamList, PARAM_LIST] = injectable('parameter list state', createParamListState)

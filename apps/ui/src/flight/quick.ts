@@ -1,6 +1,7 @@
 // The Quick view's layout: how many columns and rows of cells it has and which value each shows, kept in this window's storage,
 // and which cell's value is being chosen. It begins as Mission Planner's does: two columns of three.
-import { type ComputedRef, type InjectionKey, type Ref, computed, inject, ref } from 'vue'
+import { injectable } from '../injectable'
+import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import { type SettingReader, type SettingsStorage, namesSetting, persisted } from '../settings'
 import { QUICK_FIELDS, type QuickField, quickField } from './fields'
 
@@ -127,19 +128,5 @@ export function createQuickState(storage: SettingsStorage): QuickState {
   }
 }
 
-/** Where the state is provided. */
-export const QUICK: InjectionKey<QuickState> = Symbol('quick')
-
-/**
- * The Quick view's state the app provided.
- *
- * @returns the state
- */
-export function useQuick(): QuickState {
-  const quick = inject(QUICK)
-  if (quick === undefined) {
-    throw new Error('no Quick view state was provided')
-  }
-
-  return quick
-}
+/** The Quick view's state: what makes and provides it, what injects it, and its key. */
+export const [provideQuick, useQuick, QUICK] = injectable('Quick view state', createQuickState)

@@ -1,4 +1,5 @@
 // The commands of the simulation: ArduPilot's own (SITL), a program of the user's.
+import { promiseTimeout } from '@vueuse/core'
 import type { ControlOutcome } from '@flight-deck/contract'
 import type { Command } from '@flight-deck/commands'
 import type { FlightContext } from './context'
@@ -25,9 +26,7 @@ const named = given(ctx => ctx.tools.link.sitlForm.value.program !== '', 'sitl.r
  * @returns how it went
  */
 async function connect(ctx: FlightContext, left: number, wait: number): Promise<ControlOutcome> {
-  await new Promise<void>(resolve => {
-    setTimeout(resolve, wait)
-  })
+  await promiseTimeout(wait)
   const link = await ctx.vehicle.connect(TARGET)
   if (link.kind !== 'failed') {
     return { ok: true }

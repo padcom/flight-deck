@@ -314,6 +314,7 @@ export function testContext(): TestContext {
     setItem: (key: string, value: string) => {
       stored[key] = value
     },
+    removeItem: () => undefined,
   }
   const paramList = createParamListState(storage)
 

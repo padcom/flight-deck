@@ -45,9 +45,10 @@
 
 <script setup lang="ts">
 // Mission Planner's Joystick: which stick or button moves which channel of the vehicle's radio, and what it comes to now.
+import { useIntervalFn } from '@vueuse/core'
 import { Banner, Checkbox, NumberInput, Select } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
-import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type JoystickChannel, type Pad, limitsOf, pulseOf } from '../backend/joystick'
 import { useParams } from '../backend/params'
@@ -80,13 +81,9 @@ function look(): Pad | null {
 }
 
 const pad = shallowRef(look())
-const timer = { id: 0 }
-onMounted(() => {
-  timer.id = window.setInterval(() => {
-    pad.value = look()
-  }, LOOK_MS)
-})
-onBeforeUnmount(() => window.clearInterval(timer.id))
+useIntervalFn(() => {
+  pad.value = look()
+}, LOOK_MS)
 
 /**
  * A source's name.

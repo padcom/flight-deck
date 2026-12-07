@@ -113,7 +113,8 @@
 // A table can have a SELECTED row (`v-model:selected`, the row's key): it is the row the cursor is in, and the other way
 // round. A row selected from outside (a map, a list) is scrolled into view and the cursor goes to it, in the column it
 // was in; the focus is not taken. `rowClass` and `rowAttrs` mark a row (a problem, an id for the page).
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { useEventListener, useResizeObserver } from '@vueuse/core'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   BIG_NUDGE_PX,
@@ -702,8 +703,10 @@ function dragMove(event: PointerEvent): void {
 /** The pointer is up: the drag is over. */
 function dragEnd(): void {
   dragging = null
-  window.removeEventListener('pointermove', dragMove)
 }
+
+useEventListener('pointermove', dragMove)
+useEventListener('pointerup', dragEnd)
 
 /**
  * The pointer is down on the edge of a column: it is dragged until the pointer is up.
@@ -714,8 +717,6 @@ function dragEnd(): void {
 function dragStart(event: PointerEvent, column: Column<Row>): void {
   event.preventDefault()
   dragging = { column, from: widthOf(column, given.value), at: event.clientX }
-  window.addEventListener('pointermove', dragMove)
-  window.addEventListener('pointerup', dragEnd, { once: true })
 }
 
 /**
@@ -790,21 +791,13 @@ function followSelected(key: string | number | null | undefined): void {
 
 watch(selected, followSelected)
 
-const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+useResizeObserver(scroller, measure)
 
 onMounted(() => {
   measure()
   scrolled()
-
-  if (scroller.value) {
-    observer?.observe(scroller.value)
-  }
   // (the table opens at the selected row)
   followSelected(selected.value)
 })
 
-onBeforeUnmount(() => {
-  observer?.disconnect()
-  dragEnd()
-})
 </script>

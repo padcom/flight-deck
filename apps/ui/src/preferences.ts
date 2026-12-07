@@ -1,7 +1,8 @@
 // The user's settings of Flight Deck (Mission Planner's Planner page), kept in this window's storage: the units values are shown
 // in, how often the vehicles are asked for their telemetry, what is done on connecting, and which messages are shown.
+import { injectable } from './injectable'
 import type { TelemetryRates } from '@flight-deck/contract'
-import { type ComputedRef, type InjectionKey, type Ref, computed, inject } from 'vue'
+import { type ComputedRef, type Ref, computed } from 'vue'
 import { PROVIDER_IDS } from './map/providers'
 import { type SettingReader, type SettingsStorage, oneOfSetting, persisted } from './settings'
 import { LENGTHS, type LengthUnit, SPEEDS, type SpeedUnit, type Units } from './units'
@@ -139,19 +140,5 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
   }
 }
 
-/** Where the settings are provided. */
-export const PREFERENCES: InjectionKey<PreferencesState> = Symbol('preferences')
-
-/**
- * The settings the app provided.
- *
- * @returns the settings
- */
-export function usePreferences(): PreferencesState {
-  const state = inject(PREFERENCES)
-  if (state === undefined) {
-    throw new Error('no settings were provided')
-  }
-
-  return state
-}
+/** The settings: what makes and provides it, what injects it, and its key. */
+export const [providePreferences, usePreferences, PREFERENCES] = injectable('settings', createPreferences)

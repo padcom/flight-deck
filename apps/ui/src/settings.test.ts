@@ -16,6 +16,7 @@ function memory(kept: Record<string, string> = {}): SettingsStorage & { kept: Re
     setItem: (key, value) => {
       kept[key] = value
     },
+    removeItem: () => undefined,
   }
 }
 

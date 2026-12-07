@@ -17,7 +17,9 @@ const slot = (id: string) => ({ id, args: {}, scope: 'global' })
  * @returns the shortcuts
  */
 function shortcuts(kept: Record<string, string> = {}) {
-  const made = createShortcuts({ getItem: key => kept[key] ?? null, setItem: (key, value) => { kept[key] = value } }, false)
+  const made = createShortcuts({
+    getItem: key => kept[key] ?? null, setItem: (key, value) => { kept[key] = value }, removeItem: () => undefined,
+  }, false)
   made.use(COMMANDS)
 
   return made

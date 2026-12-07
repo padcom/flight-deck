@@ -22,7 +22,7 @@ function rig() {
  * @param text the text
  * @returns the storage
  */
-const holding = (text: string | null) => ({ getItem: () => text, setItem: () => undefined })
+const holding = (text: string | null) => ({ getItem: () => text, setItem: () => undefined, removeItem: () => undefined })
 
 it('begins as Mission Planner\'s: two columns of three', () => {
   const { ctx, ids } = rig()

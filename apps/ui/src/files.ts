@@ -2,6 +2,7 @@
 // dialogs, and the main process only joins the two, so the files go the way a web page's do, which Electron's renderer has:
 // saving is a download of the text (Electron asks where with its own Save dialog), opening is a file input (its Open dialog),
 // read with the File API. Nothing here touches Node.
+import { useFileDialog } from '@vueuse/core'
 
 /** Saving and opening text files. */
 export interface FileAccess {
@@ -41,20 +42,14 @@ function download(doc: Document, name: string, blob: Blob): void {
  * @param accept the extensions offered (`.param,.parm`; none: any)
  * @returns the file, or null when none was chosen
  */
-async function choose(doc: Document, accept: string): Promise<File | null> {
-  const input = doc.createElement('input')
-  input.type = 'file'
-  input.accept = accept
-  input.hidden = true
-  doc.body.append(input)
-  const file = await new Promise<File | null>(resolve => {
-    input.addEventListener('change', () => resolve(input.files?.[0] ?? null), { once: true })
-    input.addEventListener('cancel', () => resolve(null), { once: true })
-    input.click()
-  })
-  input.remove()
+function choose(doc: Document, accept: string): Promise<File | null> {
+  const { open, onChange, onCancel } = useFileDialog({ accept, multiple: false, document: doc })
 
-  return file
+  return new Promise(resolve => {
+    onChange(files => resolve(files?.[0] ?? null))
+    onCancel(() => resolve(null))
+    open()
+  })
 }
 
 /**

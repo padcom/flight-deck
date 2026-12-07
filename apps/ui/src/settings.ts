@@ -1,31 +1,24 @@
 // The UI's own settings, kept in the window's storage (localStorage): small values of the interface alone (the parameter list's
-// favourites, its recently used, its view and grouping), never anything the vehicle owns. Each is a ref read once from its key
-// and written back whenever it changes; a value that is missing, not JSON or not of its shape gives the default.
-import { type Ref, ref, watch } from 'vue'
+// favourites, its recently used, its view and grouping), never anything the vehicle owns. Each is a ref (VueUse's
+// useStorage); a value that is missing, not JSON or not of its shape gives the default.
+import { type StorageLike, useStorage } from '@vueuse/core'
+import type { Ref } from 'vue'
 
 /** Where settings are kept: localStorage, or a stand-in in a test. */
-export interface SettingsStorage {
-  /** The text kept under a key, or null. */
-  getItem(key: string): string | null
-  /** Keeps a text under a key. */
-  setItem(key: string, value: string): void
-}
+export type SettingsStorage = StorageLike
 
 /** Reads a stored value: the value when it has the setting's shape, else undefined. */
 export type SettingReader<T> = (raw: unknown) => T | undefined
 
 /**
- * The JSON kept under a key.
+ * The value of a JSON text.
  *
- * @param storage the storage
- * @param key the key
- * @returns the value, or undefined when there is none or it is not JSON
+ * @param text the text
+ * @returns the value, or undefined when it is not JSON
  */
-function storedValue(storage: SettingsStorage, key: string): unknown {
+function parsed(text: string): unknown {
   try {
-    const text = storage.getItem(key)
-
-    return text === null ? undefined : JSON.parse(text) as unknown
+    return JSON.parse(text) as unknown
   } catch {
     return undefined
   }
@@ -42,10 +35,9 @@ function storedValue(storage: SettingsStorage, key: string): unknown {
  * @returns the setting
  */
 export function persisted<T>(storage: SettingsStorage, key: string, fallback: T, read: SettingReader<T>): Ref<T> {
-  const setting = ref(read(storedValue(storage, key)) ?? fallback) as Ref<T>
-  watch(setting, value => storage.setItem(key, JSON.stringify(value)), { deep: true })
-
-  return setting
+  return useStorage<T>(key, fallback, storage, {
+    writeDefaults: false, serializer: { read: text => read(parsed(text)) ?? fallback, write: value => JSON.stringify(value) },
+  })
 }
 
 /**

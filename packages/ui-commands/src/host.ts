@@ -1,7 +1,8 @@
 // The one thing the kit's command parts (CommandButton, CommandPalette, the keys) need from the application: its registry and
 // everything around it, given once with `provideCommands(host)` at the root and read with `useCommands()` below it. The kit
 // knows no command, no vehicle and no catalogue: the app gives them here (docs/ELECTRON-UI.md, "Commands").
-import { type InjectionKey, type Ref, inject, provide } from 'vue'
+import { createInjectionState } from '@vueuse/core'
+import { type Ref } from 'vue'
 import type { Binding, CommandRegistry, PaletteProvider, RecentEntry } from '@flight-deck/commands'
 
 /** The recently used entries, as the palette reads them and the runner adds to them. */
@@ -42,7 +43,7 @@ export interface CommandHost<C = unknown> {
   hrefOf?(route: string): string
 }
 
-const KEY: InjectionKey<CommandHost> = Symbol('flight-deck:commands')
+const [provideHost, injectHost] = createInjectionState((host: CommandHost) => host)
 
 /**
  * Gives the kit's command parts below this component what they need. Call it in the root's `setup`.
@@ -50,7 +51,7 @@ const KEY: InjectionKey<CommandHost> = Symbol('flight-deck:commands')
  * @param host the registry, the context and the rest
  */
 export function provideCommands<C>(host: CommandHost<C>): void {
-  provide(KEY, host as unknown as CommandHost)
+  provideHost(host as unknown as CommandHost)
 }
 
 /**
@@ -59,8 +60,8 @@ export function provideCommands<C>(host: CommandHost<C>): void {
  * @returns the host
  */
 export function useCommands(): CommandHost {
-  const host = inject(KEY, null)
-  if (host === null) {
+  const host = injectHost()
+  if (host === undefined) {
     throw new Error('useCommands() needs provideCommands(host) in a component above it')
   }
 

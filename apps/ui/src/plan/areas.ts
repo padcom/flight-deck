@@ -1,7 +1,8 @@
 // The fences, the rally points and the survey polygon the Flight Planner edits, kept while the app runs. Each change makes new
 // areas of the ones before, so Undo is only going back to those. Nothing here is sent to a vehicle.
+import { injectable } from '../injectable'
 import { type Areas, type Fence, type FenceKind, NO_AREAS, type Position, isSoundFence } from '@flight-deck/mission'
-import { type ComputedRef, type InjectionKey, type Ref, type ShallowRef, computed, inject, ref, shallowRef } from 'vue'
+import { type ComputedRef, type Ref, type ShallowRef, computed, ref, shallowRef } from 'vue'
 
 /** What the Flight Planner edits: the mission, the fences, the rally points or the polygon. */
 export const LAYERS = ['mission', 'fence', 'rally', 'polygon'] as const
@@ -235,19 +236,5 @@ export function createAreasState(): AreasState {
   }
 }
 
-/** Where the areas are provided. */
-export const AREAS: InjectionKey<AreasState> = Symbol('areas')
-
-/**
- * The areas the app provided.
- *
- * @returns their state
- */
-export function useAreas(): AreasState {
-  const state = inject(AREAS)
-  if (state === undefined) {
-    throw new Error('no areas were provided')
-  }
-
-  return state
-}
+/** The areas: what makes and provides it, what injects it, and its key. */
+export const [provideAreas, useAreas, AREAS] = injectable('areas', createAreasState)

@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { useFrameLoop } from '@flight-deck/design'
+import { useRafFn } from '@vueuse/core'
 import { computed, onUpdated, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatNumber } from '../lib/format'
@@ -117,7 +117,7 @@ function nextFrame(): HudFrame | null {
   return unseen(read())
 }
 
-useFrameLoop(() => {
+useRafFn(() => {
   const latest = nextFrame()
   if (latest !== null) {
     drawn = latest.seq

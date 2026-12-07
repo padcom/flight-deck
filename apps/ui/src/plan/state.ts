@@ -1,12 +1,13 @@
 // The mission the Flight Planner edits: one for the window, kept while the app runs (it is not lost by looking at another
 // screen). Every change is an edit (@flight-deck/mission) done through the history, so Undo and Redo take back and do again
 // whatever was done, a mission read from the vehicle or a file included. Nothing here is sent to a vehicle.
+import { injectable } from '../injectable'
 import {
   AddItem, type BareItem, type Edit, History, MAX_ITEMS, MoveItem, type Pin, type Plan, type PlanDocument, type PlanItem,
   type Problem, RemoveItem, ReplaceItems, type Stats, UpdateItem, definitionOf, emptyPlan, freshItem, indexOfItem, pinsOf,
   problemsOf, statsOf,
 } from '@flight-deck/mission'
-import { type ComputedRef, type InjectionKey, type Ref, computed, inject, reactive, ref } from 'vue'
+import { type ComputedRef, type Ref, computed, reactive, ref } from 'vue'
 
 /** What is read of the mission. */
 export interface PlanView {
@@ -270,19 +271,5 @@ export function createPlanState(): PlanState {
   }
 }
 
-/** Where the mission's state is provided. */
-export const PLAN: InjectionKey<PlanState> = Symbol('plan')
-
-/**
- * The mission the app provided.
- *
- * @returns its state
- */
-export function usePlan(): PlanState {
-  const state = inject(PLAN)
-  if (state === undefined) {
-    throw new Error('No mission was provided')
-  }
-
-  return state
-}
+/** The mission's state: what makes and provides it, what injects it, and its key. */
+export const [providePlan, usePlan, PLAN] = injectable('mission', createPlanState)

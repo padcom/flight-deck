@@ -30,8 +30,9 @@
 //
 // The layout is a model, kept by the caller as it is (dockview's JSON); null, or one that is not of these panels, is the default
 // arrangement. The windows close with the page: that is not a change of the layout, so it is not kept.
+import { useEventListener } from '@vueuse/core'
 import { type DockviewApi, type DockviewReadyEvent, DockviewVue, type SerializedDockview, themeDark } from 'dockview-vue'
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { onBeforeUnmount, ref, shallowRef } from 'vue'
 import { type DockPanel, type DockResize, isLayoutOf, resized } from '../../lib/dockLayout'
 
 const props = defineProps<{
@@ -174,12 +175,8 @@ function reset(): void {
 }
 
 // Before any window of a panel opens: dockview closes them as the page closes, which must come after this.
-onMounted(() => window.addEventListener('beforeunload', close))
-
-onBeforeUnmount(() => {
-  close()
-  window.removeEventListener('beforeunload', close)
-})
+useEventListener('beforeunload', close)
+onBeforeUnmount(close)
 
 defineExpose({ popOut, dockBack, resize, reset, poppedOut })
 </script>

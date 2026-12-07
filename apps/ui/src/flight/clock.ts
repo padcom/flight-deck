@@ -1,23 +1,13 @@
-// The time now, as a ref that moves on every period while the component that asks for it is mounted: what makes a value that
-// has stopped coming turn stale on the screen (ages are worked out from it), with no change of the vehicle's state.
-import { type Ref, onBeforeUnmount, onMounted, ref } from 'vue'
+// How often the time on the screen moves (VueUse's useTimestamp): what makes a value that has stopped coming turn stale (ages are
+// worked out from it), with no change of the vehicle's state.
+import { type Pausable, useIntervalFn } from '@vueuse/core'
 
 /**
- * The time now (ms), updated every `periodMs`. Call it in a component's `setup`.
+ * Runs something every second while the component that asks for it is there.
  *
- * @param periodMs how often it moves
- * @param clock the clock
- * @returns the ref
+ * @param run what
+ * @returns what pauses it
  */
-export function useNow(periodMs = 1000, clock: () => number = Date.now): Readonly<Ref<number>> {
-  const now = ref(clock())
-  let timer: ReturnType<typeof setInterval> | undefined = undefined
-  onMounted(() => {
-    timer = setInterval(() => {
-      now.value = clock()
-    }, periodMs)
-  })
-  onBeforeUnmount(() => clearInterval(timer))
-
-  return now
+export function everySecond(run: () => void): Pausable {
+  return useIntervalFn(run, 1000)
 }

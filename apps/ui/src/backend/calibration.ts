@@ -2,8 +2,9 @@
 // state from `cal.accel.state` and `cal.compass.state`, then their events), the requests that drive them and the reboot, and
 // the radio calibration, which is the UI's own (config/radioCal.ts: the extremes of the RC channels the vehicle reports while
 // the user moves the sticks, then their trims).
+import { injectable } from '../injectable'
 import type { AccelCalState, CompassCalState, ControlOutcome, VehicleState } from '@flight-deck/contract'
-import { type InjectionKey, type Ref, type ShallowRef, inject, shallowRef, watch } from 'vue'
+import { type Ref, type ShallowRef, shallowRef, watch } from 'vue'
 import { RADIO_IDLE, type RadioCal, centred, recorded, startRadio, stopRecording } from '../config/radioCal'
 import type { BackendClient } from './client'
 
@@ -156,19 +157,5 @@ export function createCalibrationStore(client: BackendClient, vehicle: Ref<Vehic
   }
 }
 
-/** Where the store is provided. */
-export const CALIBRATION: InjectionKey<CalibrationStore> = Symbol('calibration')
-
-/**
- * The calibration store the app provided.
- *
- * @returns the store
- */
-export function useCalibration(): CalibrationStore {
-  const store = inject(CALIBRATION)
-  if (store === undefined) {
-    throw new Error('No calibration store was provided')
-  }
-
-  return store
-}
+/** The calibration store: what makes and provides it, what injects it, and its key. */
+export const [provideCalibration, useCalibration, CALIBRATION] = injectable('calibration store', createCalibrationStore)

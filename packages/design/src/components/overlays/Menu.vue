@@ -47,7 +47,8 @@
 // elsewhere close. An item that cannot be chosen is skipped. `select` says which item was chosen, by its id. A key that is HELD
 // (Enter or Space repeating) never opens the menu or chooses an item: the menu opens and the focus moves to its first item at
 // the first press, so the repeats would land on it; only a fresh press counts.
-import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { refAutoReset, useEventListener } from '@vueuse/core'
+import { nextTick, ref, useId } from 'vue'
 import Button from '../controls/Button.vue'
 import Icon from '../../icons/Icon.vue'
 import { type MenuItem, edge, focusAndShow, pageStep, rowsPerPage, step, typeAhead } from '../../lib/menuKeys'
@@ -79,10 +80,9 @@ const open = ref(false)
 const active = ref(-1)
 /** How high the list may be (px): what the window leaves under the button; it scrolls in that. Unset until it is opened. */
 const room = ref<number | undefined>(undefined)
-let typed = ''
+const typed = refAutoReset('', TYPED_MS)
 // True while an Enter or Space is held down and repeating (until it is released).
 let held = false
-let typedTimer: ReturnType<typeof setTimeout> | undefined
 
 /** Puts the focus on the item that is active, once it is there. */
 async function focusActive(): Promise<void> {
@@ -240,12 +240,8 @@ function go(at: number): void {
  * @param key the character
  */
 function typeLetter(key: string): void {
-  clearTimeout(typedTimer)
-  typed += key
-  typedTimer = setTimeout(() => {
-    typed = ''
-  }, TYPED_MS)
-  go(typeAhead(props.items, active.value, typed))
+  typed.value += key
+  go(typeAhead(props.items, active.value, typed.value))
 }
 
 /**
@@ -338,21 +334,10 @@ function onKey(event: KeyboardEvent): void {
  * @param event the pointer event
  */
 function outside(event: PointerEvent): void {
-  if (!root.value?.contains(event.target as Node)) {
+  if (open.value && !root.value?.contains(event.target as Node)) {
     close(false)
   }
 }
 
-watch(open, now => {
-  if (now) {
-    window.addEventListener('pointerdown', outside)
-  } else {
-    window.removeEventListener('pointerdown', outside)
-  }
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('pointerdown', outside)
-  clearTimeout(typedTimer)
-})
+useEventListener('pointerdown', outside)
 </script>

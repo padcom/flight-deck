@@ -1,8 +1,9 @@
 // Flight Data's docking layout: its panels in Mission Planner's arrangement (the HUD at the top left, the tabs under it, the map
 // on the right), and the state the commands and the screen share: the layout kept in this window's storage, and, while the
 // screen is there, the handle the `view.*` commands act on.
+import { injectable } from '../injectable'
 import type { DockPanel, DockResize } from '@flight-deck/design'
-import { type InjectionKey, type Ref, type ShallowRef, inject, shallowRef } from 'vue'
+import { type Ref, type ShallowRef, shallowRef } from 'vue'
 import { type SettingReader, type SettingsStorage, persisted } from '../settings'
 
 /** The panels of Flight Data. */
@@ -71,19 +72,5 @@ export function createDockState(storage: SettingsStorage): DockState {
   return { layout: persisted<object | null>(storage, LAYOUT_KEY, null, readLayout), handle: shallowRef(null) }
 }
 
-/** Where the state is provided. */
-export const DOCK: InjectionKey<DockState> = Symbol('dock')
-
-/**
- * The docking state the app provided.
- *
- * @returns the state
- */
-export function useDock(): DockState {
-  const state = inject(DOCK)
-  if (state === undefined) {
-    throw new Error('No docking state was provided')
-  }
-
-  return state
-}
+/** The docking state: what makes and provides it, what injects it, and its key. */
+export const [provideDock, useDock, DOCK] = injectable('docking state', createDockState)

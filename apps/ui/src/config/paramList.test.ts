@@ -13,7 +13,10 @@ import { RECENT_MAX, createParamListState, editedFacts, listStateOf, rejectionWo
 function memory() {
   const kept: Record<string, string> = {}
 
-  return { kept, getItem: (key: string) => kept[key] ?? null, setItem: (key: string, value: string) => { kept[key] = value } }
+  return {
+    kept, getItem: (key: string) => kept[key] ?? null, setItem: (key: string, value: string) => { kept[key] = value },
+    removeItem: () => undefined,
+  }
 }
 
 it('stars and unstars a parameter', () => {

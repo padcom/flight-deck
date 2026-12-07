@@ -24,6 +24,9 @@ changing behaviour.
 
 ## Code style
 
+What VueUse (`@vueuse/core`) has is taken from there, not written again: injected state (`apps/ui/src/injectable.ts` over
+`createInjectionState`), stored settings, listeners, timers, observers.
+
 The padcom ESLint rules apply unweakened: JSDoc on every exported item and member, functions of at most 32 lines and
 complexity 4. Tests are top-level `it` blocks (a long `describe` breaks the function length rule). English only; every
 user-visible string goes through `apps/ui/src/i18n/locales/en.json`.

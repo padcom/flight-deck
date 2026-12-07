@@ -133,6 +133,7 @@
 // firmware's defaults, the initial values, the favourites and the recently used come in as props; the search, the group, the
 // grouping, the view, "Modified from default" and the selected parameter are the caller's (`v-model:…`); what the person does
 // goes out as events (`star`, `use`, `open`, `reset`). Drone Configurator's store, settings and toasts are not here.
+import { useEventListener, useRafFn, useResizeObserver } from '@vueuse/core'
 import { Button, EmptyState, Icon, type Viewport, movedRow, pageRows, scrollToRow, windowOf } from '@flight-deck/design'
 import {
   FAVOURITES_GROUP,
@@ -164,7 +165,7 @@ import {
   tokensOf,
   visibleParams,
 } from '@flight-deck/param-metadata'
-import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { computed, nextTick, onActivated, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type ListState, listStatusText } from '../../lib/paramListText'
 import Marked from './Marked.vue'
@@ -529,10 +530,11 @@ let pressed = false
 /** The mouse is down on the list: the focus it brings is not a keyboard's. */
 function onPress(): void {
   pressed = true
-  window.addEventListener('mouseup', () => {
-    pressed = false
-  }, { once: true })
 }
+
+useEventListener('mouseup', () => {
+  pressed = false
+})
 
 /** The list takes the focus with nothing selected (or the selected one filtered out): the first row is selected. */
 function onFocus(): void {
@@ -709,35 +711,17 @@ function toTop(): void {
 // its top. The focus stays where it is (the typing in the search goes on).
 watch([query, group, view, groupBy, modifiedOn], toTop)
 
-let frame = 0
-/** Follows the scroll, once a frame at most. */
-function onScroll(): void {
-  if (frame === 0) {
-    frame = requestAnimationFrame(() => {
-      frame = 0
-      measure()
-    })
-  }
-}
-
-let observer: ResizeObserver | undefined
+// The scroll is followed once a frame at most.
+const { resume: onScroll } = useRafFn(measure, { immediate: false, once: true })
+useResizeObserver(scroller, measure)
 onMounted(() => {
   measure()
   void scrollToSelectedOnShow()
-
-  if (scroller.value && typeof ResizeObserver !== 'undefined') {
-    observer = new ResizeObserver(measure)
-    observer.observe(scroller.value)
-  }
 })
 // A list that was kept alive comes back with its scroll box scrolled to wherever the browser put it.
 onActivated(() => {
   measure()
   void scrollToSelectedOnShow()
-})
-onBeforeUnmount(() => {
-  observer?.disconnect()
-  cancelAnimationFrame(frame)
 })
 
 const status = computed(() => listStatusText({

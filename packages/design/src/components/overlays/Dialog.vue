@@ -22,6 +22,7 @@
 // keeps Tab inside the dialog but lets it reach the browser's own UI; the explicit trap wraps it round instead.
 // The element with `data-initial-focus` gets the focus first (else the first control); give it to the safe choice. A dialog may
 // have a cross in its corner (`close-label`) instead of a button that cancels.
+import { promiseTimeout } from '@vueuse/core'
 import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
 
 defineProps<{
@@ -118,7 +119,9 @@ function stillThere(element: Element | null): element is HTMLElement {
  *
  * @param element the element that had the focus
  */
-function giveBack(element: Element | null): void {
+async function giveBack(element: Element | null): Promise<void> {
+  await promiseTimeout(0)
+
   if (stillThere(element) && !focused(element)) {
     focusAround(element)
   }
@@ -150,7 +153,6 @@ onBeforeUnmount(() => {
   // Not before the page has settled: what opened the dialog may be disabled by what the dialog confirmed (the answer
   // is passed on, and only then does the write start and disable the button), and a button that is disabled while it
   // has the focus loses it. A task later all of that has happened.
-  const back = opener
-  setTimeout(() => giveBack(back), 0)
+  void giveBack(opener)
 })
 </script>

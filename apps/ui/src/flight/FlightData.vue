@@ -46,6 +46,8 @@
 // Flight Data, Mission Planner's arrangement: the HUD at the top left, the tabs (Quick, Actions, Messages) under it, the map on
 // the right (the connection bar is the workspace's, over every screen). It fills its place and never scrolls as a page; the
 // panels dock (the kit's DockLayout): they are dragged, resized, and put in windows of their own, and the layout is kept.
+import { useTimestamp } from '@vueuse/core'
+import { everySecond } from './clock'
 import { ContextMenu, DockLayout, Tabs } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { FlightMap, MapOverlay } from '@flight-deck/ui-map'
@@ -67,7 +69,6 @@ import ServoTab from './ServoTab.vue'
 import StatusTab from './StatusTab.vue'
 import TrafficMarks from './TrafficMarks.vue'
 import TuningTab from './TuningTab.vue'
-import { useNow } from './clock'
 import { flightPanels, useDock } from './dock'
 import { liveMapSource } from './mapSource'
 import { usePressed } from './pressed'
@@ -82,7 +83,7 @@ const dock = useDock()
 const layout = useTemplateRef<InstanceType<typeof DockLayout>>('layout')
 const panels = computed(() => flightPanels(panel => t(`flight.panel.${panel}`)))
 const vehicle = useVehicle()
-const now = useNow(1000)
+const now = useTimestamp({ scheduler: everySecond })
 const source = liveMapSource(vehicle, now, useFrames())
 const tiles = useTiles()
 const { tab } = useQuick()

@@ -30,12 +30,12 @@
 // commands (commands/motors.ts). The word that the propellers are off is for as long as the page is shown.
 import { Banner, Checkbox, NumberInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
-import { computed, inject, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import ConfigPage from './ConfigPage.vue'
 import type { PageDescriptor } from './descriptor'
-import { PROPS_OFF, letterOf, motorCount } from './motors'
+import { usePropsOff, letterOf, motorCount } from './motors'
 
 defineProps<{
   /** Its title. */
@@ -46,7 +46,7 @@ const FIELDS = ['throttle', 'seconds'] as const
 
 const { t } = useI18n()
 const params = useParams()
-const propsOff = inject(PROPS_OFF, ref(false))
+const propsOff = usePropsOff()
 const spin = reactive<Record<typeof FIELDS[number], number | null>>({ throttle: 5, seconds: 1 })
 const frame = computed(() => ['FRAME_CLASS', 'Q_FRAME_CLASS'].map(name => params.facts(name).vehicle).find(v => v !== undefined))
 const motors = computed(() => Array.from({ length: motorCount(frame.value) }, (_, i) => i + 1))

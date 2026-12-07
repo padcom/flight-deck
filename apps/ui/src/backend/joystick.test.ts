@@ -47,6 +47,7 @@ function rig() {
       setItem: (key, value) => {
         kept[key] = value
       },
+      removeItem: () => undefined,
     },
   }
   const client = {

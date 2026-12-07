@@ -1,8 +1,9 @@
 // The joystick as the UI has it: what moves each channel (kept in this window's storage), and the sticks' positions, read from
 // the browser's Gamepad API and given to the backend while the joystick flies the vehicle. Their position is only known while the
 // window is in front (a window behind gets no news of them), so it stops, and the radio flies, as soon as it is not.
+import { type StorageLike, useStorage } from '@vueuse/core'
 import type { ControlOutcome } from '@flight-deck/contract'
-import { type ShallowRef, shallowRef, watch } from 'vue'
+import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
 /** What moves a channel. */
@@ -49,7 +50,7 @@ export interface JoystickParts {
   /** Whether the window is in front. */
   inFront: () => boolean
   /** Where the choices are kept. */
-  storage: Pick<Storage, 'getItem' | 'setItem'>
+  storage: StorageLike
 }
 
 /** How many channels there are to choose. */
@@ -184,9 +185,10 @@ class JoystickRun implements JoystickStore {
    * @param parts what it works with
    */
   constructor(private readonly client: ToolClient, offs: (() => void)[], private readonly parts: JoystickParts) {
-    this.channels = shallowRef(channelsOf(parts.storage.getItem(KEY)))
+    this.channels = useStorage(KEY, channelsOf(null), parts.storage, {
+      shallow: true, writeDefaults: false, serializer: { read: channelsOf, write: now => JSON.stringify(now) },
+    })
     offs.push(
-      watch(this.channels, now => parts.storage.setItem(KEY, JSON.stringify(now))),
       client.on('joystick.state', state => {
         if (!state.on) {
           this.end(state.reasonKey)

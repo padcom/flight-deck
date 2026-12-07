@@ -43,10 +43,11 @@
 <script setup lang="ts">
 // The keyboard shortcuts (R29): every command with its keys, found by its words or its keys. New keys are pressed; keys that
 // another command has are said to be, and are moved when the user says so. Escape leaves the keys as they are.
+import { useEventListener } from '@vueuse/core'
 import { type Args, type Command, GLOBAL, bindingProblem, bindingSlot, chordOf, formatChord } from '@flight-deck/commands'
 import { Button, TextInput } from '@flight-deck/design'
 import { CommandButton, useCommandRunner, useCommands } from '@flight-deck/ui-commands'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type Slot, useShortcuts } from '../shortcuts'
 import { type ShortcutRow, shortcutRows } from './shortcutRows'
@@ -195,11 +196,8 @@ function pressed(event: KeyboardEvent): void {
   taking(slot, event)
 }
 
-onMounted(() => window.addEventListener('keydown', pressed, true))
-onBeforeUnmount(() => {
-  end()
-  window.removeEventListener('keydown', pressed, true)
-})
+useEventListener('keydown', pressed, { capture: true })
+onBeforeUnmount(end)
 </script>
 
 <style lang="postcss" scoped>

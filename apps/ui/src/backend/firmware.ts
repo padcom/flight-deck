@@ -1,9 +1,10 @@
 // Install Firmware as the UI has it: what ArduPilot's server has firmware for (asked when the user says), what is chosen of it
 // (or a file of the user's), and where the writing is, which the backend does (firmware.*).
+import { injectable } from '../injectable'
 import type {
   ControlOutcome, FirmwareCatalog, FirmwareRelease, FirmwareState, FirmwareVehicle,
 } from '@flight-deck/contract'
-import { type InjectionKey, type ShallowRef, inject, shallowRef } from 'vue'
+import { type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from './client'
 
 /** No writing. */
@@ -178,19 +179,5 @@ export function createFirmwareStore(client: BackendClient): FirmwareStore {
   }
 }
 
-/** Where the store is provided. */
-export const FIRMWARE: InjectionKey<FirmwareStore> = Symbol('firmware')
-
-/**
- * The firmware store the app provided.
- *
- * @returns the store
- */
-export function useFirmware(): FirmwareStore {
-  const store = inject(FIRMWARE)
-  if (store === undefined) {
-    throw new Error('No firmware store was provided')
-  }
-
-  return store
-}
+/** The firmware store: what makes and provides it, what injects it, and its key. */
+export const [provideFirmware, useFirmware, FIRMWARE] = injectable('firmware store', createFirmwareStore)

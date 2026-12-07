@@ -50,7 +50,7 @@
 // position. The markers say where they are in words for a screen reader (`aria-label`) and in `data-lat` and `data-lon` (what the
 // window tests read). It draws from a map source, so a recorded flight draws the same way (with its path ahead dashed). A source
 // with a frame (the frame path) moves and turns the marker to the latest place at every animation frame, past Vue (lib/frame.ts).
-import { useFrameLoop } from '@flight-deck/design'
+import { useRafFn } from '@vueuse/core'
 import { computed, onUpdated, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type MapFrame, drawVehicleFrame } from '../lib/frame'
@@ -101,7 +101,7 @@ function nextFrame(): MapFrame | null {
   return unseen(read())
 }
 
-useFrameLoop(() => {
+useRafFn(() => {
   const latest = nextFrame()
   if (latest !== null) {
     drawn = latest.seq

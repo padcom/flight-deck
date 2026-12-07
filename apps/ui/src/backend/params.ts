@@ -6,6 +6,7 @@
 // (the vehicle's value, the draft, the value the draft was begun on, where its write is), so param-metadata's statusOf tells a
 // conflict, a write under way, a verified or a rejected one. The parameters are the selected vehicle's (the backend keeps each
 // vehicle's, and sends the events of the selected one): another vehicle selected, the store forgets and reads that one's.
+import { injectable } from '../injectable'
 import type {
   LinkState, MetadataResult, ParamDefault, ParamEntry, ParamSetOutcome, ParamsState,
 } from '@flight-deck/contract'
@@ -13,7 +14,7 @@ import {
   type FieldFacts, type Initial, type KeepOrTake, MAV_PARAM_TYPES, type Metadata, type ParamEntry as ListEntry, type ParamMeta,
   type WriteState, initialOf, listParams, parseMetadata, settled,
 } from '@flight-deck/param-metadata'
-import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef, watch } from 'vue'
+import { type Ref, type ShallowRef, ref, shallowRef, watch } from 'vue'
 import type { BackendClient } from './client'
 
 /** Why the vehicle did not take a value: a message key of the UI and its parameters. */
@@ -452,19 +453,5 @@ export function createParamStore(client: BackendClient, selected?: Readonly<Ref<
   }
 }
 
-/** Where the store is provided. */
-export const PARAMS: InjectionKey<ParamStore> = Symbol('params')
-
-/**
- * The parameter store the app provided.
- *
- * @returns the store
- */
-export function useParams(): ParamStore {
-  const store = inject(PARAMS)
-  if (store === undefined) {
-    throw new Error('No parameter store was provided')
-  }
-
-  return store
-}
+/** The parameter store: what makes and provides it, what injects it, and its key. */
+export const [provideParams, useParams, PARAMS] = injectable('parameter store', createParamStore)

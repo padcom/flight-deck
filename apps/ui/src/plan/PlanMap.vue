@@ -23,6 +23,8 @@
 // mission over it. The map is taken to the mission when it is first shown, and when the whole mission is replaced (read, or
 // opened); otherwise what the user pans to stays where it is. "Add waypoints on the map" is a mode of the map: while it is on, a
 // click (not a drag) adds a waypoint there, after the selected item.
+import { useTimestamp } from '@vueuse/core'
+import { everySecond } from '../flight/clock'
 import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
 import { useTiles } from '../map/tiles'
 import { ContextMenu } from '@flight-deck/design'
@@ -34,7 +36,6 @@ import ElevationPanel from './ElevationPanel.vue'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useFrames } from '../backend/frames'
 import { useVehicle } from '../backend/vehicle'
-import { useNow } from '../flight/clock'
 import { liveMapSource } from '../flight/mapSource'
 import AreaHandles from './AreaHandles.vue'
 import AreaShapes from './AreaShapes.vue'
@@ -49,7 +50,7 @@ const pressed = usePressed()
 /** What can be done where the map is pressed. */
 const menu = ['map.measure', 'vehicle.home.ask'].map(id => ({ id, label: t(`cmd.${id.replace('.ask', '')}`) }))
 const tiles = useTiles()
-const source = liveMapSource(useVehicle(), useNow(), useFrames())
+const source = liveMapSource(useVehicle(), useTimestamp({ scheduler: everySecond }), useFrames())
 const { plan, pins, selected, adding, replaced, addAt } = usePlan()
 const { layer, drawing, clickAt } = useAreas()
 const picking = computed(() => (layer.value === 'mission' ? adding.value : drawing.value !== null))

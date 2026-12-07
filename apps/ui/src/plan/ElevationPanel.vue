@@ -19,9 +19,10 @@
 
 <script setup lang="ts">
 // The mission seen from the side: the ground, and the height it flies at.
+import { watchDebounced } from '@vueuse/core'
 import { type ProfilePoint, leastClearance } from '@flight-deck/mission'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePlan } from './state'
 
@@ -64,12 +65,7 @@ function lineOf(what: 'ground' | 'flown'): string {
   )).join(' ')
 }
 
-let timer: ReturnType<typeof setTimeout> | undefined
-watch(() => plan.value.items, () => {
-  clearTimeout(timer)
-  timer = setTimeout(() => void run('mission.elevation'), SETTLED)
-}, { deep: true })
-onBeforeUnmount(() => clearTimeout(timer))
+watchDebounced(() => plan.value.items, () => void run('mission.elevation'), { deep: true, debounce: SETTLED })
 </script>
 
 <style lang="postcss" scoped>

@@ -17,7 +17,8 @@
 // A button for what cannot be undone (erasing logs) or what goes to a whole group: pressed once it says exactly what it
 // will do ("Confirm: erase 5 logs", in the fault colour), and does it when pressed again. Left alone (a few seconds,
 // another control, Escape) it goes back. A double click does not confirm: the second press has to come after a moment.
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { useTimeoutFn } from '@vueuse/core'
+import { ref, watch } from 'vue'
 import { SECOND_PRESS_MS } from '../../lib/safety'
 import Button from '../controls/Button.vue'
 
@@ -58,14 +59,26 @@ const emit = defineEmits<{
 
 const armed = ref(false)
 let armedAt = 0
-let timer: ReturnType<typeof setTimeout> | undefined
 // While the page reads again (see the watch below) the time of the second press does not run: how long the pause may last.
 let paused = false
-let cap: ReturnType<typeof setTimeout> | undefined
 // The first press arms it for at most PAUSE_CAP_MS and the time of the second press, however often it is paused and let go again
 // (a heartbeat that comes and goes, each time for less than a pause could last, must not keep it armed for ever).
 let armedSince = 0
-let total: ReturnType<typeof setTimeout> | undefined
+/** Goes back to its first state, whatever it was doing (what ends with it is stopped at once). */
+function reset(): void {
+  armed.value = false
+}
+
+const timer = useTimeoutFn(reset, () => props.waitMs, { immediate: false })
+const cap = useTimeoutFn(reset, PAUSE_CAP_MS, { immediate: false })
+const total = useTimeoutFn(reset, () => PAUSE_CAP_MS + props.waitMs, { immediate: false })
+watch(armed, now => {
+  if (!now) {
+    [timer, cap, total].forEach(({ stop }) => stop())
+    paused = false
+  }
+}, { flush: 'sync' })
+
 /**
  * Whether the button was turned off since it last had the focus. A focused button that is turned off loses the focus, but the
  * browser does that later (at a frame it draws, which can be a second away in a window that is not drawn often), when the button
@@ -73,19 +86,10 @@ let total: ReturnType<typeof setTimeout> | undefined
  */
 let offSinceFocus = false
 
-/** Goes back to its first state, whatever it was doing. */
-function reset(): void {
-  clearTimeout(timer)
-  clearTimeout(cap)
-  clearTimeout(total)
-  paused = false
-  armed.value = false
-}
-
 /** Starts the time the second press is waited for. */
 function wait(): void {
   armedAt = Date.now()
-  timer = setTimeout(reset, props.waitMs)
+  timer.start()
 }
 
 // The first press may turn the button off while the page reads again what the second press will act on (`off` is `waiting`),
@@ -96,16 +100,16 @@ function wait(): void {
 /** Stops the time of the second press, for at most PAUSE_CAP_MS. */
 function pause(): void {
   if (!paused) {
-    clearTimeout(timer)
+    timer.stop()
     paused = true
-    cap = setTimeout(reset, PAUSE_CAP_MS)
+    cap.start()
   }
 }
 
 /** Gives the second press its time again, from now. */
 function unpause(): void {
   if (paused) {
-    clearTimeout(cap)
+    cap.stop()
     paused = false
     wait()
   }
@@ -151,7 +155,7 @@ function pressed(): void {
   if (!armed.value) {
     armed.value = true
     armedSince = Date.now()
-    total = setTimeout(reset, PAUSE_CAP_MS + props.waitMs)
+    total.start()
     wait()
     emit('arm')
   } else if (Date.now() - armedSince > PAUSE_CAP_MS + props.waitMs) {
@@ -185,12 +189,6 @@ function key(event: KeyboardEvent): void {
     reset()
   }
 }
-
-onBeforeUnmount(() => {
-  clearTimeout(timer)
-  clearTimeout(cap)
-  clearTimeout(total)
-})
 
 /** The page can take the button back: when what it would do no longer holds (the vehicle armed between the two presses). */
 defineExpose({ reset })

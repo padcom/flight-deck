@@ -57,9 +57,10 @@
 </template>
 
 <script setup lang="ts">
+import { promiseTimeout, useTimeoutFn } from '@vueuse/core'
 import { type PaletteRow, paletteRows } from '@flight-deck/commands'
 import { Dialog, ICONS, Icon, type IconName } from '@flight-deck/design'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCommands } from '../host'
 import { hintFor } from '../keys'
@@ -99,7 +100,10 @@ interface Row extends PaletteRow {
 const query = ref('')
 const active = ref(0)
 const announced = ref('')
-let timer: ReturnType<typeof setTimeout> | undefined
+const wait = ref(0)
+const { start: sayLater } = useTimeoutFn((text: () => string) => {
+  announced.value = text()
+}, wait, { immediate: false })
 /** Whether the palette is just being opened (its state is being put back to the start). */
 let opening = false
 /** Where the pointer was at the last mouse movement over a row, and when the selection was last moved with the keys. */
@@ -165,11 +169,9 @@ function countText(): string {
  * @param after how long to wait first (ms)
  */
 function announce(text: () => string, after: number): void {
-  clearTimeout(timer)
   announced.value = ''
-  timer = setTimeout(() => {
-    announced.value = text()
-  }, after)
+  wait.value = after
+  sayLater(text)
 }
 
 /**
@@ -208,8 +210,6 @@ watch(active, async () => {
   document.getElementById(activeId.value ?? '')?.scrollIntoView?.({ block: 'nearest' })
 })
 
-onBeforeUnmount(() => clearTimeout(timer))
-
 /**
  * Waits until the palette is gone and has given the focus back to what had it before it opened: a confirmation the command
  * asks for opens next, and gives the focus back to what has it when it opens, which must not be the palette's input.
@@ -217,9 +217,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 async function focusSettled(): Promise<void> {
   await nextTick()
   // The dialog gives the focus back a task after it closes: a task queued now runs after it.
-  await new Promise<void>(resolve => {
-    setTimeout(resolve, 0)
-  })
+  await promiseTimeout(0)
 }
 
 /**

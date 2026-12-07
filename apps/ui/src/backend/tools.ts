@@ -1,6 +1,7 @@
 // Setup's tools as the UI has them: the serial ports there are, and each tool's store.
+import { injectable } from '../injectable'
 import type { SerialPortInfo } from '@flight-deck/contract'
-import { type InjectionKey, type ShallowRef, inject, shallowRef } from 'vue'
+import { type ShallowRef, shallowRef } from 'vue'
 import { type CanStore, createCanStore } from './can'
 import { type DeviceStores, createDeviceStores } from './devices'
 import { type FtpStore, createFtpStore } from './ftp'
@@ -87,19 +88,5 @@ export function createToolsStore(client: ToolClient): ToolsStore {
   }
 }
 
-/** Where the store is provided. */
-export const TOOLS: InjectionKey<ToolsStore> = Symbol('tools')
-
-/**
- * The tools the app provided.
- *
- * @returns the store
- */
-export function useTools(): ToolsStore {
-  const store = inject(TOOLS)
-  if (store === undefined) {
-    throw new Error('No tools were provided')
-  }
-
-  return store
-}
+/** The tools: what makes and provides it, what injects it, and its key. */
+export const [provideTools, useTools, TOOLS] = injectable('tools', createToolsStore)

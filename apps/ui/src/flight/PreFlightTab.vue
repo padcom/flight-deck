@@ -26,19 +26,20 @@
 <script setup lang="ts">
 // The PreFlight view: what the app can check of the vehicle before a flight, and the user's own list to tick (kept; the ticks are
 // for this flight only).
+import { useTimestamp } from '@vueuse/core'
+import { everySecond } from './clock'
 import { Button, Checkbox, TextInput } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
-import { useNow } from './clock'
 import { checksOf } from './preflight'
 import { usePreflight } from './preflightList'
 
 const SIGNS = { good: '✓', bad: '✗', unknown: '?' }
 const { t } = useI18n()
 const { state } = useVehicle()
-const now = useNow()
+const now = useTimestamp({ scheduler: everySecond })
 const checks = computed(() => checksOf(state.value, now.value))
 const { names, ticked } = usePreflight()
 const run = useCommandRunner()

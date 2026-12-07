@@ -1,7 +1,8 @@
 // The user's own warnings (Mission Planner's Warning Manager): what is said when a value of the vehicle's goes over or
 // under a limit.
+import { injectable } from '../injectable'
 import type { VehicleState } from '@flight-deck/contract'
-import { type InjectionKey, type Ref, inject } from 'vue'
+import { type Ref } from 'vue'
 import { type SettingsStorage, persisted } from '../settings'
 import { QUICK_FIELDS } from './fields'
 
@@ -19,9 +20,6 @@ export interface Warning {
   /** What is said. */
   text: string
 }
-
-/** Where the warnings are provided. */
-export const WARNINGS: InjectionKey<Ref<Warning[]>> = Symbol('warnings')
 
 /**
  * Whether something is a warning.
@@ -46,15 +44,6 @@ export function createWarnings(storage: SettingsStorage): Ref<Warning[]> {
   return persisted<Warning[]>(storage, 'flight-deck:warnings', [], raw => (
     Array.isArray(raw) && raw.every(isWarning) ? raw : undefined
   ))
-}
-
-/**
- * The warnings the app provided.
- *
- * @returns the warnings
- */
-export function useWarnings(): Ref<Warning[]> {
-  return inject(WARNINGS)!
 }
 
 /**
@@ -86,3 +75,6 @@ export function warner(say: (warning: Warning) => void): (warnings: readonly War
     before = new Set(keys)
   }
 }
+
+/** The warnings: what makes and provides it, what injects it, and its key. */
+export const [provideWarnings, useWarnings, WARNINGS] = injectable('warnings', createWarnings)

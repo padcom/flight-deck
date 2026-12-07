@@ -85,7 +85,8 @@
 // the backend, since the page must not tell a tile server where the vehicle is), which also keeps the switches of the settings;
 // the map only asks for what is on screen. What goes over the map (the vehicle, its trail) is the slot's, placed from a latitude
 // and a longitude.
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { useResizeObserver } from '@vueuse/core'
+import { computed, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MAX_ZOOM, MIN_ZOOM, useFlightMap } from '../composables/useFlightMap'
 import { type Point, fitView, placeAt, screenOf } from '../lib/geo'
@@ -413,17 +414,11 @@ function measure(): void {
 }
 
 /** Follows the size of the box (a window without observers is measured once). */
-const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+useResizeObserver(root, measure)
 
 onMounted(() => {
   measure()
 
-  if (root.value) {
-    observer?.observe(root.value)
-  }
-
   void props.tiles.refresh()
 })
-
-onBeforeUnmount(() => observer?.disconnect())
 </script>

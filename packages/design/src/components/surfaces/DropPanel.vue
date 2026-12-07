@@ -41,7 +41,8 @@
 // takes the focus when it opens, and Tab goes through its controls; it stays open while they are used. Escape closes it and puts
 // the focus back on the button; the focus or a press elsewhere closes it too. Unlike Popover (which only shows what can be read),
 // it holds actions: a panel of buttons (`actions`) closes when one is pressed, as a menu does; one of settings stays open.
-import { nextTick, onBeforeUnmount, ref, useId } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { nextTick, ref, useId } from 'vue'
 import Icon from '../../icons/Icon.vue'
 import type { IconName } from '../../icons/icons'
 
@@ -67,9 +68,6 @@ const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 const open = ref(false)
-/** Ends the listening for a press elsewhere, while the panel is open. */
-let listening: AbortController | undefined
-
 /**
  * Closes the panel.
  *
@@ -77,8 +75,6 @@ let listening: AbortController | undefined
  */
 function close(back: boolean): void {
   open.value = false
-  listening?.abort()
-  listening = undefined
 
   if (back) {
     trigger.value?.focus()
@@ -101,16 +97,16 @@ function isOutside(target: EventTarget | null): boolean {
  * @param event the press
  */
 function outside(event: Event): void {
-  if (isOutside(event.target)) {
+  if (open.value && isOutside(event.target)) {
     close(false)
   }
 }
 
+useEventListener(document, 'pointerdown', outside)
+
 /** Opens the panel and moves the focus into it. */
 async function show(): Promise<void> {
   open.value = true
-  listening = new AbortController()
-  document.addEventListener('pointerdown', outside, { signal: listening.signal })
   await nextTick()
   panel.value?.focus()
 }
@@ -158,6 +154,4 @@ function leave(event: FocusEvent): void {
     close(false)
   }
 }
-
-onBeforeUnmount(() => listening?.abort())
 </script>

@@ -25,7 +25,8 @@
 // a press that was meant for something else under it (the first `armMs` after it appears) and a pointer that leaves the
 // button all fail to confirm. A lighter fill grows across the button while it is held. It is for what changes how the
 // vehicle flies (arming, disarming, an emergency stop), in amber, or for what cannot be undone, in red.
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useEventListener, useTimeoutFn } from '@vueuse/core'
+import { ref } from 'vue'
 
 const props = withDefaults(defineProps<{
   /** How long to hold, in milliseconds. */
@@ -50,22 +51,19 @@ const holding = ref(false)
 // (shown as data-armed: a test waits for it instead of guessing how long the first moments take)
 let armed = props.armMs <= 0
 const ready = ref(armed)
-let timer: ReturnType<typeof setTimeout> | undefined
 let source = ''
-let armTimer: ReturnType<typeof setTimeout> | undefined
+// The hold was long enough (the ring stays full, and nothing more happens, until the button is let go).
+const hold = useTimeoutFn(() => emit('held'), () => props.holdMs, { immediate: false })
+useTimeoutFn(() => {
+  armed = true
+  ready.value = true
+}, () => props.armMs, { immediate: !armed })
 
 /** Stops waiting for the hold to be long enough. */
 function end(): void {
-  clearTimeout(timer)
-  timer = undefined
+  hold.stop()
   holding.value = false
   source = ''
-}
-
-/** The hold was long enough (the ring stays full, and nothing more happens, until the button is let go). */
-function done(): void {
-  timer = undefined
-  emit('held')
 }
 
 /**
@@ -79,14 +77,19 @@ function start(by: string): void {
   }
   source = by
   holding.value = true
-  timer = setTimeout(done, props.holdMs)
+  hold.start()
 }
 
 /** The pointer went down on the button; letting go anywhere ends the hold. */
 function begin(): void {
   start('pointer')
-  window.addEventListener('pointerup', end, { once: true })
 }
+
+useEventListener('pointerup', () => {
+  if (source === 'pointer') {
+    end()
+  }
+})
 
 /**
  * A key went down: Space and Enter hold the button (not their repeats, and not as a click).
@@ -113,19 +116,4 @@ function keyUp(event: KeyboardEvent): void {
     end()
   }
 }
-
-onMounted(() => {
-  if (!armed) {
-    armTimer = setTimeout(() => {
-      armed = true
-      ready.value = true
-    }, props.armMs)
-  }
-})
-
-onBeforeUnmount(() => {
-  clearTimeout(armTimer)
-  clearTimeout(timer)
-  window.removeEventListener('pointerup', end)
-})
 </script>

@@ -21,7 +21,7 @@ it('lists the tiles of an area, no more than can be kept', () => {
 })
 
 it('asks the backend for the tiles of the map chosen', async () => {
-  const { settings } = createPreferences({ getItem: () => null, setItem: () => undefined })
+  const { settings } = createPreferences({ getItem: () => null, setItem: () => undefined, removeItem: () => undefined })
   const asked: unknown[] = []
   const answers = [{ ok: true, data: new Uint8Array(1), type: 'image/png' }, { ok: false, code: 'NOT_FOUND' }]
   const tiles = createTiles({

@@ -37,7 +37,8 @@
 // the menu is for; with no item that can be chosen there is no menu (the system's own is not suppressed). The menu is drawn
 // where it was asked for and moved just far enough to stay in the window (lib/ui/contextPlace.ts); the lists of the dropdown
 // menu and this one look alike.
-import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { refAutoReset, useEventListener } from '@vueuse/core'
+import { nextTick, ref, useId } from 'vue'
 import { type MenuItem, edge, focusAndShow, step, typeAhead } from '../../lib/menuKeys'
 import { type Point, belowLeftOf, placed } from '../../lib/contextPlace'
 
@@ -65,8 +66,7 @@ const active = ref(-1)
 const corner = ref({ left: 0, top: 0 })
 /** What had the focus when the menu opened: it has it again when the menu closes by a key. */
 let origin: HTMLElement | null = null
-let typed = ''
-let typedTimer: ReturnType<typeof setTimeout> | undefined
+const typed = refAutoReset('', TYPED_MS)
 
 /** Puts the focus on the item that is active, once it is there. */
 async function focusActive(): Promise<void> {
@@ -262,12 +262,8 @@ function go(at: number): void {
  * @param key the character
  */
 function typeLetter(key: string): void {
-  clearTimeout(typedTimer)
-  typed += key
-  typedTimer = setTimeout(() => {
-    typed = ''
-  }, TYPED_MS)
-  go(typeAhead(props.items, active.value, typed))
+  typed.value += key
+  go(typeAhead(props.items, active.value, typed.value))
 }
 
 /**
@@ -344,21 +340,10 @@ function onKey(event: KeyboardEvent): void {
  * @param event the pointer event
  */
 function outside(event: PointerEvent): void {
-  if (!insideList(event.target)) {
+  if (open.value && !insideList(event.target)) {
     close(false)
   }
 }
 
-watch(open, now => {
-  if (now) {
-    window.addEventListener('pointerdown', outside)
-  } else {
-    window.removeEventListener('pointerdown', outside)
-  }
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('pointerdown', outside)
-  clearTimeout(typedTimer)
-})
+useEventListener('pointerdown', outside)
 </script>

@@ -2,10 +2,11 @@
 // messages, kept up to date by the backend's events (the reactive path), and the requests that act on it (on the selected
 // vehicle: the backend's selection is the one there is). Screens read these refs; commands call the actions. Another vehicle
 // selected, its state and messages are asked for at once; a link that ends leaves the last ones as they were.
+import { injectable } from '../injectable'
 import type {
   ControlOutcome, LinkState, LinkTarget, SerialPortInfo, VehicleInfo, VehicleList, VehicleAction, VehicleMessage, VehicleState,
 } from '@flight-deck/contract'
-import { type InjectionKey, type Ref, type ShallowRef, inject, ref, shallowRef } from 'vue'
+import { type Ref, type ShallowRef, ref, shallowRef } from 'vue'
 import type { BackendClient } from './client'
 
 /** How many messages the UI keeps. */
@@ -229,19 +230,5 @@ export function createVehicleStore(client: BackendClient): VehicleStore {
   }
 }
 
-/** Where the store is provided. */
-export const VEHICLE: InjectionKey<VehicleStore> = Symbol('vehicle')
-
-/**
- * The vehicle store the app provided.
- *
- * @returns the store
- */
-export function useVehicle(): VehicleStore {
-  const store = inject(VEHICLE)
-  if (store === undefined) {
-    throw new Error('No vehicle store was provided')
-  }
-
-  return store
-}
+/** The vehicle store: what makes and provides it, what injects it, and its key. */
+export const [provideVehicle, useVehicle, VEHICLE] = injectable('vehicle store', createVehicleStore)

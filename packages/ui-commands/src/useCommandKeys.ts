@@ -2,8 +2,8 @@
 // is, in the scopes the app says are active, and runs its command with its arguments through the same path as the palette and
 // the buttons (useCommandRunner). Because it is that path, a key never does what the button would not: a dangerous command
 // confirms, whichever way it was asked for. A key that types is left to the field the focus is in.
+import { useEventListener } from '@vueuse/core'
 import { type Scope, bindingFor } from '@flight-deck/commands'
-import { onBeforeUnmount, onMounted } from 'vue'
 import { useCommands } from './host'
 import { isTypingTarget } from './keys'
 import { useCommandRunner } from './useCommandRunner'
@@ -31,6 +31,5 @@ export function useCommandKeys(scopes: () => readonly Scope[] = () => []): void 
     }
   }
 
-  onMounted(() => window.addEventListener('keydown', onKey, true))
-  onBeforeUnmount(() => window.removeEventListener('keydown', onKey, true))
+  useEventListener('keydown', onKey, { capture: true })
 }

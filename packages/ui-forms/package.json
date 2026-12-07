@@ -18,6 +18,7 @@
   "dependencies": {
     "@flight-deck/design": "workspace:*",
     "@flight-deck/param-metadata": "workspace:*",
+    "@vueuse/core": "15.1.0",
     "vue": "3.5.47",
     "vue-i18n": "11.4.25"
   },
