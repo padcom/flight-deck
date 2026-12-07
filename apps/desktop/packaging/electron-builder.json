@@ -1,0 +1,65 @@
+{
+  "appId": "io.github.padcom.flight-deck",
+  "productName": "Flight Deck",
+  "copyright": "GPL-3.0",
+  "electronVersion": "45.6.1",
+  "directories": {
+    "app": "release/app",
+    "output": "release/out",
+    "buildResources": "packaging"
+  },
+  "icon": "packaging/icon.png",
+  "files": [
+    "**/*"
+  ],
+  "artifactName": "flight-deck-${version}-${os}-${arch}.${ext}",
+  "extraResources": [
+    {
+      "from": "release/packages",
+      "to": "node_modules"
+    },
+    {
+      "from": "release/LICENSE.txt",
+      "to": "LICENSE.txt"
+    },
+    {
+      "from": "release/THIRD-PARTY-NOTICES.txt",
+      "to": "THIRD-PARTY-NOTICES.txt"
+    }
+  ],
+  "publish": {
+    "provider": "github",
+    "owner": "padcom",
+    "repo": "flight-deck"
+  },
+  "mac": {
+    "category": "public.app-category.utilities",
+    "target": [
+      "dmg",
+      "zip"
+    ],
+    "identity": "-",
+    "hardenedRuntime": false,
+    "minimumSystemVersion": "12.0"
+  },
+  "win": {
+    "target": [
+      "nsis"
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "buildUniversalInstaller": false
+  },
+  "linux": {
+    "executableName": "flight-deck",
+    "category": "Utility",
+    "target": [
+      "AppImage",
+      "deb"
+    ],
+    "maintainer": "Flight Deck contributors <noreply@example.invalid>"
+  }
+}

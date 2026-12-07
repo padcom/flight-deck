@@ -4,7 +4,9 @@ import { _electron as electron, expect, test } from '@playwright/test'
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 
 test('starts, and the window reaches the backend', async () => {
-  const app = await electron.launch({ args: [DESKTOP] })
+  // A packaged app, when there is one to try.
+  const packaged = process.env.FLIGHT_DECK_APP
+  const app = await electron.launch(packaged === undefined ? { args: [DESKTOP] } : { executablePath: packaged })
   try {
     const window = await app.firstWindow()
     await expect(window).toHaveTitle('Flight Deck')

@@ -1,6 +1,6 @@
 {
   "name": "@flight-deck/desktop",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -12,17 +12,20 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
+    "package": "node scripts/package.mjs",
     "start": "electron .",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
     "@flight-deck/backend": "workspace:*",
     "@flight-deck/ui": "workspace:*",
+    "electron-updater": "6.8.11",
     "serialport": "13.0.0"
   },
   "devDependencies": {
     "@flight-deck/config": "workspace:*",
     "electron": "45.6.1",
+    "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
     "vite": "8.4.1"
   }

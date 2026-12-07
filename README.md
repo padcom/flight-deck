@@ -16,7 +16,11 @@ pnpm install
 pnpm dev          # the app, with the UI hot-reloading
 pnpm check        # lint, types, dependency and licence rules, unit tests
 pnpm build && pnpm e2e
+pnpm build && pnpm run package   # this system's installer, in apps/desktop/release/out
 ```
+
+**A release:** set the version in `apps/desktop/package.json`, say what changed in `CHANGELOG.md`, push, then push the tag
+(`v0.1.0`). The installers of every system are built and put into a draft release on GitHub; publishing it offers it as an update.
 
 ## Connecting to a vehicle
 

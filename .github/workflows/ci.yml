@@ -57,3 +57,11 @@ jobs:
       - name: End-to-end
         if: runner.os != 'Linux'
         run: pnpm e2e
+      - name: The packaged app
+        run: pnpm run package --dir
+      - name: The packaged app starts (Linux, in a virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum node tools/try-package.mjs
+      - name: The packaged app starts
+        if: runner.os != 'Linux'
+        run: node tools/try-package.mjs
