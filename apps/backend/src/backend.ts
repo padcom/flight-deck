@@ -28,6 +28,8 @@ import { Esp } from './esp'
 import { Flow } from './flow'
 import { stopScripts } from './scripting'
 import { Joystick } from './joystick'
+import { Terrain } from './terrain'
+import { Tiles } from './tiles'
 import { Recordings } from './recordings'
 import { Replay } from './replay'
 import { Rtk } from './rtk'
@@ -64,6 +66,8 @@ export interface BackendParts {
   logsDir?: string | undefined
   /** How the parameter definitions are fetched (tests give a fake fetch and clock). */
   metadata?: Omit<MetadataOptions, 'cacheDir' | 'userAgent'>
+  /** How the maps' tiles and heights are fetched (tests give a fake fetch). */
+  fetch?: typeof fetch
   /** How the firmware is fetched (tests give a fake fetch). */
   firmware?: FirmwareSourceOptions
   /** How the flasher waits and opens the board's port (tests give a simulated bootloader). */
@@ -168,8 +172,10 @@ function firmwareOf(link: VehicleLink, parts: BackendParts, tell: FirmwareParts[
 }
 
 /** The tools. */
-type Tool = 'log' | 'logs' | 'replay' | 'recordings' | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
-  | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
+type Tool
+  = 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
+    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+    | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** The tools' requests. */
 type ToolRequests = Extract<keyof VehicleHandlers, `${Tool}.${string}`>
@@ -357,7 +363,7 @@ function toolHandlers(
   firmware: Firmware,
   parts: BackendParts,
   events: { server: Server<Requests, Events> | null },
-): Omit<ToolHandlers, `${'ftp' | 'replay' | 'recordings'}.${string}`> {
+): Omit<ToolHandlers, `${'ftp' | 'replay' | 'recordings' | 'map' | 'terrain'}.${string}`> {
   const ports = new ToolPorts({
     link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openSerial(path, baud, parts.serialPort),
   })
@@ -486,6 +492,26 @@ function compassMotOf(link: VehicleLink, events: { server: Server<Requests, Even
   return new CompassMot(link, state => events.server?.emit('cal.compassmot', state))
 }
 
+/** The handlers of the maps. */
+type MapHandlers = Pick<VehicleHandlers, 'map.tile' | 'terrain.heights'>
+
+/**
+ * The handlers of the maps: their tiles, and the ground's heights.
+ *
+ * @param parts what the backend is built with
+ * @param userAgent what the servers are told of us
+ * @returns the handlers
+ */
+function mapHandlers(parts: BackendParts, userAgent: string): MapHandlers {
+  const options = { cacheDir: parts.cacheDir ?? null, userAgent, fetch: parts.fetch }
+  const [tiles, terrain] = [new Tiles(options), new Terrain(options)]
+
+  return {
+    'map.tile': ({ url, offline }) => tiles.tile(url, offline),
+    'terrain.heights': ({ places }) => terrain.heights(places),
+  }
+}
+
 /** The handlers of the recordings. */
 type RecordingHandlers = Pick<VehicleHandlers, `${'replay' | 'recordings'}.${string}` & keyof VehicleHandlers>
 
@@ -534,11 +560,8 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     linkChanged: state => cal.calibrations?.linkChanged(state),
     frames: parts.frames,
   }), parts.link)
-  const source = new MetadataSource({
-    cacheDir: parts.cacheDir ?? null,
-    userAgent: `FlightDeck/${environment.version} (+https://github.com/padcom/flight-deck)`,
-    ...parts.metadata,
-  })
+  const userAgent = `FlightDeck/${environment.version} (+https://github.com/padcom/flight-deck)`
+  const source = new MetadataSource({ cacheDir: parts.cacheDir ?? null, userAgent, ...parts.metadata })
   cal.calibrations = new Calibrations(link, {
     accel: state => events.server?.emit('cal.accel', state),
     compass: state => events.server?.emit('cal.compass', state),
@@ -549,7 +572,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     ...firmwareHandlers(firmware, link),
     ...vehicleHandlers(link, source, parts.listPorts),
     ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
-    ...missionHandlers(missions), ...recorded,
+    ...missionHandlers(missions), ...recorded, ...mapHandlers(parts, userAgent),
     ...toolHandlers(link, firmware, parts, events), ...fileHandlers(link, events),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })

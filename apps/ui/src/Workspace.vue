@@ -59,6 +59,7 @@ import FlightPlanner from './plan/FlightPlanner.vue'
 import { AREAS, createAreasState } from './plan/areas'
 import { PLAN, createPlanState } from './plan/state'
 import { followPreferences } from './followPreferences'
+import { TILES, createTiles } from './map/tiles'
 import { PREFERENCES, createPreferences } from './preferences'
 import { SHORTCUTS, createShortcuts } from './shortcuts'
 
@@ -140,7 +141,15 @@ const preflight = createPreflightList(
 )
 provide(PREFLIGHT, preflight)
 const preferences = createPreferences(localStorage)
+/**
+ * What the tiles need of the client.
+ *
+ * @returns it
+ */
+const clientParts = (): Pick<BackendClient, 'request'> => props.client
 provide(PREFERENCES, preferences)
+const tiles = createTiles(clientParts(), preferences.settings)
+provide(TILES, tiles)
 const mac = navigator.userAgent.includes('Mac')
 const shortcuts = createShortcuts(localStorage, mac)
 provide(SHORTCUTS, shortcuts)
@@ -152,7 +161,7 @@ const areas = createAreasState()
 provide(AREAS, areas)
 const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
-  screen, page, pressed, preflight, preferences, shortcuts, propsOff, toasts: useToasts(), say,
+  screen, page, pressed, preflight, preferences, tiles, shortcuts, propsOff, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [

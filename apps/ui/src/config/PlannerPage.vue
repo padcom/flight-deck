@@ -14,6 +14,13 @@
         v-for="name in group.checks" :key="name" :model-value="settings[name].value" :data-setting="name"
         @update:model-value="on => set(name, String(on))"
       >{{ t(`planner.${name}`) }}</Checkbox>
+      <label v-for="name in group.texts ?? []" :key="name" class="setting">
+        <span>{{ t(`planner.${name}`) }}</span>
+        <input
+          class="text" :value="settings[name].value" spellcheck="false" :data-setting="name"
+          @change="event => set(name, (event.target as HTMLInputElement).value)"
+        >
+      </label>
       <p class="note">{{ t(`planner.note.${group.id}`) }}</p>
     </fieldset>
     <ShortcutList />
@@ -26,6 +33,7 @@ import { Checkbox, Select } from '@flight-deck/design'
 import { useCommandRunner } from '@flight-deck/ui-commands'
 import { useI18n } from 'vue-i18n'
 import { severityOf } from '../flight/model'
+import { PROVIDER_IDS, type ProviderKey } from '../map/providers'
 import { LENGTH_UNITS, type PreferenceName, SPEED_UNITS, usePreferences } from '../preferences'
 import ShortcutList from './ShortcutList.vue'
 
@@ -34,10 +42,13 @@ defineProps<{
   title: string
 }>()
 
+/** A setting that is yes or no. */
+type Check = 'loadParams' | 'loadMission' | 'mapOffline'
+
 /** A setting that is chosen from a few values. */
 interface Choice {
   /** Its name. */
-  name: Exclude<PreferenceName, 'loadParams' | 'loadMission'>
+  name: Exclude<PreferenceName, Check | ProviderKey>
   /** The values. */
   values: readonly (string | number)[]
 }
@@ -49,7 +60,9 @@ interface Group {
   /** Those chosen from a few values. */
   settings: Choice[]
   /** Those that are yes or no. */
-  checks: ('loadParams' | 'loadMission')[]
+  checks: Check[]
+  /** Those that are texts. */
+  texts?: ProviderKey[]
 }
 
 const GROUPS: readonly Group[] = [
@@ -60,6 +73,10 @@ const GROUPS: readonly Group[] = [
       { name: 'attitudeHz', values: [0, 2, 5, 10, 20, 50, 100] }],
   },
   { id: 'connecting', checks: ['loadParams', 'loadMission'], settings: [] },
+  {
+    id: 'map', checks: ['mapOffline'], settings: [{ name: 'mapSource', values: PROVIDER_IDS }],
+    texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl'],
+  },
   { id: 'messages', checks: [], settings: [{ name: 'severity', values: [7, 6, 5, 4, 3, 2] }] },
 ]
 const { t } = useI18n()
@@ -67,10 +84,11 @@ const run = useCommandRunner()
 const { settings } = usePreferences()
 
 /** What each value of a setting is called, when it is not itself. */
-const WORDS: Partial<Record<PreferenceName, (value: number) => string>> = {
-  allHz: value => t('planner.hz', { value }),
-  attitudeHz: value => (value === 0 ? t('planner.asAll') : t('planner.hz', { value })),
-  severity: value => t(value === 7 ? 'planner.allMessages' : 'planner.andWorse', { name: t(severityOf(value).key) }),
+const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
+  mapSource: (id: string) => t(`planner.map.${id}`),
+  allHz: (value: number) => t('planner.hz', { value }),
+  attitudeHz: (value: number) => (value === 0 ? t('planner.asAll') : t('planner.hz', { value })),
+  severity: (value: number) => t(value === 7 ? 'planner.allMessages' : 'planner.andWorse', { name: t(severityOf(value).key) }),
 }
 
 /**
@@ -82,7 +100,7 @@ const WORDS: Partial<Record<PreferenceName, (value: number) => string>> = {
 function optionsOf(choice: Choice): { value: string, label: string }[] {
   const words = WORDS[choice.name] ?? String
 
-  return choice.values.map(value => ({ value: String(value), label: words(value as number) }))
+  return choice.values.map(value => ({ value: String(value), label: words(value as never) }))
 }
 
 /**
@@ -130,5 +148,13 @@ function set(name: PreferenceName, value: string): void {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+.text {
+  min-width: 20rem;
+  padding: var(--space-1) var(--space-2);
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 4px);
 }
 </style>

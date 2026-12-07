@@ -7,7 +7,8 @@
 <script setup lang="ts">
 // Where a log's vehicle flew, and where it was at the time under the pointer.
 import type { OpenLog } from '@flight-deck/contract'
-import { FlightMap, MapOverlay, type MapSource, httpTiles, markOf } from '@flight-deck/ui-map'
+import { FlightMap, MapOverlay, type MapSource, markOf } from '@flight-deck/ui-map'
+import { useTiles } from '../map/tiles'
 import { computed } from 'vue'
 import { headingAt, placeAt } from './track'
 
@@ -18,7 +19,7 @@ const props = defineProps<{
   time: number | null
 }>()
 
-const tiles = httpTiles()
+const tiles = useTiles()
 const source: MapSource = {
   kind: 'log',
   trail: computed(() => props.track),

@@ -46,7 +46,8 @@
 // panels dock (the kit's DockLayout): they are dragged, resized, and put in windows of their own, and the layout is kept.
 import { ContextMenu, DockLayout, Tabs } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
-import { FlightMap, MapOverlay, httpTiles } from '@flight-deck/ui-map'
+import { FlightMap, MapOverlay } from '@flight-deck/ui-map'
+import { useTiles } from '../map/tiles'
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFrames } from '../backend/frames'
@@ -79,7 +80,7 @@ const panels = computed(() => flightPanels(panel => t(`flight.panel.${panel}`)))
 const vehicle = useVehicle()
 const now = useNow(1000)
 const source = liveMapSource(vehicle, now, useFrames())
-const tiles = httpTiles()
+const tiles = useTiles()
 const { tab } = useQuick()
 /** Mission Planner's tabs, in its order. */
 const TABS = ['quick', 'actions', 'messages', 'preflight', 'gauges', 'status', 'servo', 'payload']

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 24
+export const CONTRACT_VERSION = 25
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -653,6 +653,9 @@ export interface VehicleLog {
 /** The logs on the vehicle, or why they could not be listed. */
 export type VehicleLogList = { ok: true, logs: VehicleLog[] } | Extract<ControlOutcome, { ok: false }>
 
+/** A tile of a map, or why there is none (a code of the map's: `NOT_FOUND`, `OFFLINE_MISS`, `UNAVAILABLE`…). */
+export type TileResult = { ok: true, data: Uint8Array, type: string } | { ok: false, code: string }
+
 /** A recording that is played. */
 export interface ReplayState {
   /** Its name. */
@@ -858,6 +861,10 @@ export interface Requests {
   'log.rows': { params: { table: string, from: number, count: number }, result: string[][] }
   /** The log for other programs. */
   'log.export': { params: { to: 'kml' | 'matlab' } | { to: 'csv', table: string }, result: FtpData }
+  /** A tile of a map, by its address: of the cache when it is there, and then only of it when offline. */
+  'map.tile': { params: { url: string, offline: boolean }, result: TileResult }
+  /** How high the ground is at places (m above the sea; null: not known). */
+  'terrain.heights': { params: { places: { lat: number, lon: number }[] }, result: (number | null)[] }
   /** Takes a recording to play (a tlog): the link is then connected to `replay`. */
   'replay.load': { params: { name: string, data: Uint8Array }, result: ControlOutcome }
   /** Plays it at a speed (0 pauses it). */

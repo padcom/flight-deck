@@ -69,6 +69,8 @@ const IDS = [
   'logs.open',
   'logs.save',
   'logs.stop',
+  'map.keep',
+  'map.use',
   'mission.add',
   'mission.addOnMap',
   'mission.altitudes',

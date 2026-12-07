@@ -21,6 +21,7 @@ import { createDockState } from '../flight/dock'
 import { createPreflightList } from '../flight/preflightList'
 import { createQuickState } from '../flight/quick'
 import type { SettingsStorage } from '../settings'
+import { createTiles } from '../map/tiles'
 import { createPreferences } from '../preferences'
 import { createShortcuts } from '../shortcuts'
 import { createAreasState } from '../plan/areas'
@@ -276,8 +277,11 @@ function contextRefs() {
  * @returns the parts
  */
 function storedParts(storage: SettingsStorage) {
+  const preferences = createPreferences(storage)
+  const tiles = createTiles({ request: () => Promise.resolve({ ok: false, code: 'UNAVAILABLE' } as never) }, preferences.settings)
+
   return {
-    preflight: createPreflightList(storage, []), quick: createQuickState(storage), preferences: createPreferences(storage),
+    preflight: createPreflightList(storage, []), quick: createQuickState(storage), preferences, tiles,
     shortcuts: createShortcuts(storage, false),
   }
 }

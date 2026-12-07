@@ -2,6 +2,7 @@
 // in, how often the vehicles are asked for their telemetry, what is done on connecting, and which messages are shown.
 import type { TelemetryRates } from '@flight-deck/contract'
 import { type ComputedRef, type InjectionKey, type Ref, computed, inject } from 'vue'
+import { PROVIDER_IDS } from './map/providers'
 import { type SettingReader, type SettingsStorage, oneOfSetting, persisted } from './settings'
 import { LENGTHS, type LengthUnit, SPEEDS, type SpeedUnit, type Units } from './units'
 
@@ -19,6 +20,18 @@ export interface Preferences {
   readonly severity: Ref<number>
   /** Whether the parameters are downloaded on connecting. */
   readonly loadParams: Ref<boolean>
+  /** Where the map comes from. */
+  readonly mapSource: Ref<string>
+  /** Whether only the tiles that were kept are shown. */
+  readonly mapOffline: Ref<boolean>
+  /** The user's key of Mapbox. */
+  readonly mapboxKey: Ref<string>
+  /** The user's key of MapTiler. */
+  readonly maptilerKey: Ref<string>
+  /** The user's key of Thunderforest. */
+  readonly thunderforestKey: Ref<string>
+  /** The address of the user's own map. */
+  readonly mapUrl: Ref<string>
   /** Whether the mission is read on connecting (into an empty Flight Planner). */
   readonly loadMission: Ref<boolean>
 }
@@ -63,6 +76,17 @@ const wholeNumber = (min: number, max: number): SettingReader<number> => {
  */
 const yesNo: SettingReader<boolean> = raw => (typeof raw === 'boolean' ? raw : undefined)
 
+/**
+ * Reads a text.
+ *
+ * @param raw the stored value
+ * @returns it, or undefined
+ */
+const anyText: SettingReader<string> = raw => (typeof raw === 'string' ? raw : undefined)
+
+/** The settings that are texts, whatever they look like. */
+export const TEXT_SETTINGS = ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl'] as const
+
 /** What each setting may be. */
 const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> } = {
   length: oneOfSetting(LENGTH_UNITS),
@@ -72,6 +96,12 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   severity: wholeNumber(0, 7),
   loadParams: yesNo,
   loadMission: yesNo,
+  mapSource: oneOfSetting(PROVIDER_IDS),
+  mapOffline: yesNo,
+  mapboxKey: anyText,
+  maptilerKey: anyText,
+  thunderforestKey: anyText,
+  mapUrl: anyText,
 }
 
 /**
@@ -98,6 +128,8 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
   const settings: Preferences = {
     length: kept('length', 'm'), speed: kept('speed', 'm/s'), allHz: kept('allHz', 10), attitudeHz: kept('attitudeHz', 50),
     severity: kept('severity', 7), loadParams: kept('loadParams', false), loadMission: kept('loadMission', false),
+    mapSource: kept('mapSource', 'osm'), mapOffline: kept('mapOffline', false), mapboxKey: kept('mapboxKey', ''),
+    maptilerKey: kept('maptilerKey', ''), thunderforestKey: kept('thunderforestKey', ''), mapUrl: kept('mapUrl', ''),
   }
 
   return {

@@ -32,6 +32,8 @@ export interface MapSourceInfo {
 export interface MapSourcesInfo {
   /** The sources there are. */
   sources: readonly MapSourceInfo[]
+  /** What else they depend on (a key). */
+  key?: string
 }
 
 /** What the tile service is doing. */

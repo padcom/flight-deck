@@ -19,7 +19,8 @@
 // mission over it. The map is taken to the mission when it is first shown, and when the whole mission is replaced (read, or
 // opened); otherwise what the user pans to stays where it is. "Add waypoints on the map" is a mode of the map: while it is on, a
 // click (not a drag) adds a waypoint there, after the selected item.
-import { FlightMap, type LatLon, MapOverlay, httpTiles } from '@flight-deck/ui-map'
+import { FlightMap, type LatLon, MapOverlay } from '@flight-deck/ui-map'
+import { useTiles } from '../map/tiles'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useFrames } from '../backend/frames'
@@ -32,7 +33,7 @@ import PlanOverlay from './PlanOverlay.vue'
 import { useAreas } from './areas'
 import { usePlan } from './state'
 
-const tiles = httpTiles()
+const tiles = useTiles()
 const source = liveMapSource(useVehicle(), useNow(), useFrames())
 const { plan, pins, selected, adding, replaced, addAt } = usePlan()
 const { layer, drawing, clickAt } = useAreas()

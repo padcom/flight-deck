@@ -1,6 +1,7 @@
 // What the app's commands run in (the registry's context): the vehicle and parameter stores, through which they reach the
 // backend, the screen and page shown, the toasts they tell the user with, and the interface's words. Helpers the catalogue's
 // areas share: the preconditions and how a request's outcome is told.
+import type { AppTiles } from '../map/tiles'
 import type { ControlOutcome } from '@flight-deck/contract'
 import { type Availability, ENABLED, disabled } from '@flight-deck/commands'
 import type { Toasts } from '@flight-deck/design'
@@ -26,6 +27,8 @@ export type Screen = 'flight' | 'plan' | 'setup' | 'config' | 'logs'
 
 /** The context of the app's commands. */
 export interface FlightContext {
+  /** The maps' tiles. */
+  readonly tiles: AppTiles
   /** The vehicle: its link, its state and the requests that act on it. */
   readonly vehicle: VehicleStore
   /** The vehicle's parameters: their values, definitions, drafts and writes. */

@@ -80,8 +80,10 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 }
 
 /** Setup's tools. */
-type Tool = 'log' | 'logs' | 'replay' | 'recordings' | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
-  | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
+type Tool
+  = 'map' | 'terrain' | 'log' | 'logs' | 'replay' | 'recordings'
+    | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'joystick' | 'tracker' | 'esp'
+    | 'cubeid' | 'flow' | 'scripting' | 'can' | 'ftp'
 
 /** Their requests. */
 type ToolRequests = Extract<keyof Requests, `${Tool}.${string}`>
@@ -145,6 +147,8 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'log.export': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'recordings.list': () => [],
     'recordings.read': () => ({ ok: false, reasonKey: 'logs.reason.noSuch' }),
+    'map.tile': () => ({ ok: false, code: 'UNAVAILABLE' }),
+    'terrain.heights': () => [],
     'logs.list': () => ({ ok: true, logs: [] }),
     'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'ftp.list': () => ({ ok: true, entries: [] }),

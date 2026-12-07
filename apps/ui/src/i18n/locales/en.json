@@ -760,6 +760,12 @@
       "speedArg": "Speed",
       "positionArg": "Place (s)",
       "playAt": "Play the recording at {speed}×"
+    },
+    "map": {
+      "use": "Choose the map",
+      "useOf": "Map: {name}",
+      "mapArg": "Map",
+      "keep": "Keep the map of the mission's area"
     }
   },
   "params": {
@@ -1687,7 +1693,8 @@
       "units": "Units",
       "telemetry": "Telemetry",
       "connecting": "On connecting",
-      "messages": "Messages"
+      "messages": "Messages",
+      "map": "Map"
     },
     "length": "Heights and distances",
     "speed": "Speeds",
@@ -1705,7 +1712,27 @@
       "units": "For the HUD and the Quick view. The Flight Planner and what is sent to the vehicle stay in metres.",
       "telemetry": "How often the vehicle is asked for its telemetry. A slow radio may need less.",
       "connecting": "The mission is read only while the Flight Planner is empty.",
-      "messages": "The messages in Flight Data that are less severe are hidden."
+      "messages": "The messages in Flight Data that are less severe are hidden.",
+      "map": "OpenStreetMap and Esri need no key; the others need your own. The address of a map of your own has {'{z}'}, {'{x}'} and {'{y}'} where the tile's zoom, column and row go, or {'{bbox}'} for a WMS."
+    },
+    "mapSource": "Map",
+    "mapOffline": "Show only what is kept on this computer",
+    "mapboxKey": "Key of Mapbox",
+    "maptilerKey": "Key of MapTiler",
+    "thunderforestKey": "Key of Thunderforest",
+    "mapUrl": "Address of a map of your own",
+    "map": {
+      "osm": "OpenStreetMap",
+      "esri": "Esri World Imagery (satellite)",
+      "mapbox": "Mapbox Satellite Streets",
+      "maptiler": "MapTiler Hybrid",
+      "thunderforest": "Thunderforest Outdoors",
+      "custom": "A map of your own"
+    },
+    "keep": {
+      "tooMany": "That area is too large: more than {most} tiles.",
+      "done": "{done} of {total} tiles of the map are kept.",
+      "notAllowed": "Only a map of your own can be kept ahead: the others don't allow it. What you look at is kept."
     }
   },
   "action": {
