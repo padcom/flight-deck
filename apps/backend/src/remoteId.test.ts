@@ -46,6 +46,7 @@ it('tells the transmitter who flies and where they are, and hears whether it may
     operatorLatitude: 525_000_000, operatorLongitude: 212_500_000, operatorAltitudeGeo: 140, operatorLocationType: 2,
     targetSystem: vehicle.protocol.sysid,
   }))
+  await vi.waitFor(() => expect([last(OpenDroneIdBasicId), last(OpenDroneIdOperatorId)]).not.toContain(undefined))
   expect(String.fromCodePoint(...last(OpenDroneIdBasicId)!.uasId).replaceAll('\0', '')).toBe('SERIAL-1')
   expect(last(OpenDroneIdOperatorId)!.operatorId).toBe('OP-1')
   await vehicle.send(Object.assign(new OpenDroneIdArmStatus(), { status: 1, error: 'no GPS' }))
