@@ -86,7 +86,7 @@ function rig() {
   }
   const rtk = new Rtk({
     ports: new ToolPorts({ link: () => ({ kind: 'disconnected' }), busy: () => false, open }),
-    connect: open, vehicle: () => unknownState(), tell: state => states.push(state),
+    connect: open, udp: open, vehicle: () => unknownState(), tell: state => states.push(state),
     send: message => {
       sent.push(message)
 
@@ -106,6 +106,7 @@ it('sends a base station\'s messages on, opens it again when it ends, and stops'
   await ends[0]!.write(frame(1005))
   await vi.waitFor(() => expect(sent).toHaveLength(1))
   expect(rtk.state()).toMatchObject({ phase: 'on', bytes: 25, messages: { 1005: 1 } })
+  expect(rtk.recorded()).toEqual(frame(1005))
   ends[0]!.close()
   await vi.waitFor(() => expect(ends).toHaveLength(2))
   expect(rtk.stop()).toEqual({ ok: true })

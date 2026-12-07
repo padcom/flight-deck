@@ -5,6 +5,8 @@ import { type ByteStream, CanFrame, MavCmd, type MavLinkConnection, delay } from
 import { CommandCall, type Target } from '@flight-deck/vehicle'
 import type { CalibrationLink } from './calibration'
 import type { CanInspector } from './canInspector'
+import { CanAllocator } from './canAllocate'
+import { CanShare, SHARE_PORT } from './canShare'
 import { CanUpdate, UPDATE_WAITS, type UpdateWaits } from './canUpdate'
 import {
   Assembler, type Frame, RESTART_REQUEST, SAVE_REQUEST, SERVICES, type Service, type Transfer, infoOf, paramOf, readRequest,
@@ -78,6 +80,8 @@ export interface CanParts {
   ports?: Pick<ToolPorts, 'open'>
   /** Hears what is said on the bus. */
   inspector?: CanInspector
+  /** Listens on a port of this computer's. */
+  listen?: (port: number) => Promise<ByteStream>
 }
 
 /** The nodes. */
@@ -87,6 +91,8 @@ export class CanNodes {
   private readonly waiters = new Map<string, (payload: Uint8Array) => void>()
   private transfer = 0
   private starting = false
+  private allocate = false
+  private shared: CanShare | null = null
   private adapter: PortChoice | undefined
   private update: { node: number, done: number, work: CanUpdate } | null = null
 
@@ -105,10 +111,23 @@ export class CanNodes {
     private readonly parts: CanParts = {},
   ) {}
 
+  /**
+   * What goes on besides.
+   *
+   * @returns a firmware that is replaced, and the port where the bus is shared
+   */
+  private going(): Pick<CanState, 'update' | 'shared'> {
+    const { update, shared } = this
+
+    return {
+      update: update === null ? undefined : { node: update.node, done: update.done },
+      shared: shared === null ? undefined : SHARE_PORT,
+    }
+  }
+
   /** Tells which nodes there are. */
   private say(): void {
-    const update = this.update === null ? undefined : { node: this.update.node, done: this.update.done }
-    this.tell({ bus: this.run?.bus ?? null, nodes: [...this.nodes.values()].sort((a, b) => a.id - b.id), update })
+    this.tell({ bus: this.run?.bus ?? null, nodes: [...this.nodes.values()].sort((a, b) => a.id - b.id), ...this.going() })
   }
 
   /**
@@ -140,11 +159,13 @@ export class CanNodes {
    *
    * @param bus the bus (1 or 2)
    * @param adapter the adapter it is on; undefined for the vehicle's
+   * @param allocate whether an adapter's nodes without a number are given one
    * @returns how it went
    */
-  async start(bus: number, adapter?: PortChoice): Promise<ControlOutcome> {
+  async start(bus: number, adapter?: PortChoice, allocate?: boolean): Promise<ControlOutcome> {
     const { adapter: before } = this
     this.adapter = adapter
+    this.allocate = [allocate, adapter !== undefined].every(Boolean)
     const why = this.unable()
     if (why !== null) {
       this.adapter = before
@@ -215,16 +236,73 @@ export class CanNodes {
   }
 
   /**
+   * Sends frames, if the bus is followed.
+   *
+   * @param frames the frames
+   */
+  private sendNow(frames: Frame[]): void {
+    if (this.run !== null && frames.length > 0) {
+      void this.send(this.run, frames)
+    }
+  }
+
+  /**
+   * Passes a frame on to those who listen.
+   *
+   * @param frame the frame
+   */
+  private pass(frame: Frame): void {
+    this.parts.inspector?.hear(frame)
+    void this.shared?.hear(frame)
+  }
+
+  /**
+   * Begins giving the bus to other programs, or ends it.
+   *
+   * @param on whether it begins
+   */
+  private async sharing(on: boolean): Promise<void> {
+    this.shared?.close()
+    this.shared = null
+
+    if (on) {
+      this.shared = new CanShare(await this.parts.listen!(SHARE_PORT), frame => this.sendNow([frame]))
+    }
+  }
+
+  /**
+   * Gives the bus to other programs, or no more.
+   *
+   * @param on whether it does
+   * @returns how it went
+   */
+  async share(on: boolean): Promise<ControlOutcome> {
+    if (this.run === null) {
+      return refusal('can.reason.off')
+    }
+    try {
+      await this.sharing(on)
+      this.say()
+
+      return DONE
+    } catch (error) {
+      return refusal('ports.reason.failed', { why: String(error) })
+    }
+  }
+
+  /**
    * What hears the frames of a bus.
    *
    * @returns it
    */
   private ear(): (frame: Frame) => void {
     const assembler = new Assembler()
+    const allocator = this.allocate ? new CanAllocator(id => this.nodes.has(id)) : null
     this.parts.inspector?.clear()
 
     return frame => {
-      this.parts.inspector?.hear(frame)
+      this.pass(frame)
+      this.sendNow(allocator?.hear(frame, Date.now()) ?? [])
       this.hear(assembler.add(frame))
     }
   }
@@ -605,6 +683,8 @@ export class CanNodes {
   private end(): void {
     this.run?.stopper.abort()
     this.run?.undo()
+    this.shared?.close()
+    this.shared = null
     this.run = null
     this.nodes.clear()
     this.say()

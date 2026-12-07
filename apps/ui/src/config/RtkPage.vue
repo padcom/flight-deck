@@ -24,6 +24,7 @@
           @update:model-value="port => edit({ port: port ?? 0 })"
         />
       </label>
+      <p v-if="form.kind === 'udp'" class="note">{{ t('rtk.udpNote') }}</p>
       <template v-if="form.kind === 'ntrip'">
         <Checkbox
           :model-value="form.sendPosition" :disabled="running"
@@ -38,6 +39,7 @@
     <div class="actions">
       <CommandButton command="rtk.start" look="primary" icon-position="none" />
       <CommandButton command="rtk.stop" icon-position="none" />
+      <CommandButton command="rtk.save" icon-position="none" />
     </div>
     <p role="status" class="note" data-testid="rtk-status">{{ status }}</p>
     <p v-if="state.bytes > 0" class="note" data-testid="rtk-counts">
@@ -77,12 +79,12 @@ defineProps<{
 const { t } = useI18n()
 const { form, state } = useTools().rtk
 const vehicle = useVehicle()
-const kinds = (['serial', 'tcp', 'ntrip'] as const).map(value => ({ value, label: t(`rtk.kind.${value}`) }))
+const kinds = (['serial', 'tcp', 'udp', 'ntrip'] as const).map(value => ({ value, label: t(`rtk.kind.${value}`) }))
 const running = computed(() => ['opening', 'on'].includes(state.value.phase))
 const connected = computed(() => vehicle.link.value.kind === 'connected')
 /** The texts of the source that is chosen. */
 const names = computed<('host' | 'mount' | 'user' | 'password')[]>(() => (
-  form.value.kind === 'tcp' ? ['host'] : ['host', 'mount', 'user', 'password']
+  form.value.kind !== 'ntrip' ? ['host'] : ['host', 'mount', 'user', 'password']
 ))
 const messages = computed(() => Object.entries(state.value.messages).map(([kind, count]) => `${kind} × ${count}`).join(', '))
 const now = useTimestamp({ scheduler: everySecond })

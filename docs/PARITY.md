@@ -29,9 +29,8 @@ Map:
 ## Setup and Config
 
 - **Parameters:** (L) commit, editing a file without a vehicle
-- **RTK:** u-blox, Septentrio and Unicore bases are there, but were never tried with one; (L) UDP, recording, message choice
-- **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one; (L) node parameter files, passthrough,
-  statistics, node ids
+- **RTK:** u-blox, Septentrio and Unicore bases are there, but were never tried with one
+- **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one
 - **Firmware:** DFU is there, but was never tried with a board; (L) AP_Periph, .dfu and other files
 - **SiK Radio:** the firmware is replaced, but that was never tried with a radio
 - **Antenna Tracker:** (L) finding by signal

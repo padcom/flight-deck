@@ -31,7 +31,7 @@ import { cardFiles, fileOf } from './webFiles'
 import { KmlServer } from './kmlServer'
 import { askNetwork } from './mdns'
 import { Ble } from './ble'
-import { ANY_ADDRESS, type SimTarget, openerWith } from './openers'
+import { ANY_ADDRESS, type SimTarget, openerWith, openUdp } from './openers'
 import { ToolPorts, vehiclePort } from './ports'
 import { VehicleFiles } from './vehicleFiles'
 import { VehicleLogs } from './vehicleLogs'
@@ -355,13 +355,16 @@ function canHandlers(
   const inspector = new CanInspector({
     messages: list => events.server?.emit('can.messages', list), log: log => events.server?.emit('can.log', log),
   })
-  const nodes = new CanNodes(link, state => events.server?.emit('can.state', state), undefined, { ports, inspector })
+  const nodes = new CanNodes(link, state => events.server?.emit('can.state', state), undefined, {
+    ports, inspector, listen: port => listenTcp(port, '127.0.0.1'),
+  })
   const updates = new CanUpdates(nodes, new FirmwareSource(parts.firmware), outcome => {
     events.server?.emit('can.updated', outcome)
   })
 
   return {
-    'can.start': ({ bus, adapter }) => nodes.start(bus, adapter),
+    'can.start': ({ bus, adapter, allocate }) => nodes.start(bus, adapter, allocate),
+    'can.share': ({ on }) => nodes.share(on),
     'can.stop': () => nodes.stop(),
     'can.params': ({ node }) => nodes.params(node),
     'can.write': ({ node, params }) => nodes.write(node, params),
@@ -586,6 +589,35 @@ function openPort(link: VehicleLink, path: string, baud: number, serialPort: Bac
 }
 
 /**
+ * The handlers of the RTK corrections.
+ *
+ * @param link the link to the vehicle
+ * @param ports the serial ports
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function rtkHandlers(
+  link: VehicleLink, ports: ToolPorts, events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, `rtk.${string}` & keyof VehicleHandlers> {
+  const rtk = new Rtk({
+    ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('rtk.state', state),
+    connect: async (host, port) => new TcpStream(await connect(port, host)),
+    udp: (host, port) => openUdp(host, port),
+    send: async message => {
+      await link.connection()?.conn.send(message)
+    },
+  })
+
+  return {
+    'rtk.start': source => rtk.start(source),
+    'rtk.stop': () => rtk.stop(),
+    'rtk.state': () => rtk.state(),
+    'rtk.recorded': () => rtk.recorded(),
+  }
+}
+
+/**
  * The handlers of the tools that open a serial port of their own.
  *
  * @param link the link
@@ -607,24 +639,14 @@ function toolHandlers(
     link: () => link.state(), busy: () => firmware.busy(), open: (path, baud) => openPort(link, path, baud, parts.serialPort),
   })
   const bluetooth = new Bluetooth(ports)
-  const rtk = new Rtk({
-    ports, vehicle: () => link.vehicle(), tell: state => events.server?.emit('rtk.state', state),
-    connect: async (host, port) => new TcpStream(await connect(port, host)),
-    send: async message => {
-      await link.connection()?.conn.send(message)
-    },
-  })
 
   return {
-    ...sikHandlers(link, ports, parts, events), ...terminalHandlers(ports, events),
+    ...sikHandlers(link, ports, parts, events), ...terminalHandlers(ports, events), ...rtkHandlers(link, ports, events),
     ...vehicleToolHandlers(link, ports, events), ...deviceHandlers(ports, events),
     ...canHandlers(link, ports, parts, events), ...logHandlers(link, parts, events),
     ...linkToolHandlers(link, ports, parts, events),
     ...aroundHandlers(link, ports, missions, events),
     'scripting.stop': ({ restart }) => stopScripts(link, restart),
-    'rtk.start': source => rtk.start(source),
-    'rtk.stop': () => rtk.stop(),
-    'rtk.state': () => rtk.state(),
     'bluetooth.setup': setup => bluetooth.setUp(setup),
   }
 }

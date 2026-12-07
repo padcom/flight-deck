@@ -150,6 +150,7 @@ const DONE_REQUESTS = [
   'can.update',
   'can.updateOnline',
   'can.look',
+  'can.share',
   'cubeid.start',
   'cubeid.stop',
   'flow.start',
@@ -188,6 +189,7 @@ const NO_LOGS = {
 function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers<Requests>, ToolRequests> {
   return {
     ...Object.fromEntries(DONE_REQUESTS.map(method => [method, ok(method)])) as Done,
+    'rtk.recorded': () => new Uint8Array(0),
     'rtk.state': () => ({ phase: 'off', bytes: 0, dropped: 0, messages: {}, heard: {}, satellites: {} }),
     'terminal.state': () => ({ path: null }),
     'esp.load': () => ({ ok: false, reasonKey: 'esp.reason.none' }),

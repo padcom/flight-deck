@@ -1,7 +1,7 @@
 // RTK corrections for the vehicle's GPS (Mission Planner's RTK/GPS Inject): a base station's RTCM 3 messages, from a serial port,
 // a TCP connection or an NTRIP caster, sent on to the vehicle. A source that ends is opened again until the user stops it; one
 // that says no (a wrong password) is not. A u-blox GPS on a serial port is made a base first, when the user wants that.
-import type { ControlOutcome, RtkBase, RtkReceiver, RtkSource, RtkState, VehicleState } from '@flight-deck/contract'
+import type { ControlOutcome, RtkBase, RtkReceiver, RtkSource, RtkState, ToolPort, VehicleState } from '@flight-deck/contract'
 import { type ByteStream, type GpsRtcmData, chunks, delay } from '@flight-deck/mavlink'
 import { type NtripSource, ggaOf, ntripAnswer, ntripRequest } from './ntrip'
 import { DONE, refusal } from './outcomes'
@@ -16,6 +16,8 @@ export interface RtkParts {
   ports: Pick<ToolPorts, 'open'>
   /** Opens TCP connections. */
   connect: (host: string, port: number) => Promise<ByteStream>
+  /** Opens UDP: to a computer, or (no host) from any. */
+  udp: (host: string, port: number) => Promise<ByteStream>
   /** Sends to the vehicle; nothing without one. */
   send: (message: GpsRtcmData) => Promise<void>
   /** What is known of the vehicle. */
@@ -47,6 +49,9 @@ const OFF: RtkState = { phase: 'off', bytes: 0, dropped: 0, messages: {}, heard:
 /** A source that will not do, however often it is asked. */
 class Refused extends Error {}
 
+/** The most that is kept of what came (bytes): more than a day's. */
+const RECORD_MOST = 64 * 1024 * 1024
+
 /** An open source. */
 interface Opened { stream: ByteStream, release: () => void }
 
@@ -62,9 +67,9 @@ function setupOf(source: RtkSource): Uint8Array[] {
   }
   const lines = (texts: string[]): Uint8Array[] => texts.map(text => new TextEncoder().encode(`${text}\r\n`))
   const setups: Record<RtkReceiver, (base: RtkBase) => Uint8Array[]> = {
-    ublox: base => baseSetup(base, source.baud),
-    septentrio: base => lines(septentrioSetup(base)),
-    unicore: base => lines(unicoreSetup(base)),
+    ublox: base => baseSetup(base, source.baud, source.messages),
+    septentrio: base => lines(septentrioSetup(base, source.messages)),
+    unicore: base => lines(unicoreSetup(base, source.messages)),
   }
 
   return setups[source.receiver ?? 'ublox'](source.base)
@@ -107,6 +112,7 @@ export class Rtk {
   private now: RtkState = OFF
   private run: { stop: AbortController, opened: Opened | null } | null = null
   private sequence = 0
+  private record: Uint8Array[] = []
 
   /**
    * The corrections.
@@ -135,6 +141,26 @@ export class Rtk {
   }
 
   /**
+   * All that came from the source.
+   *
+   * @returns its bytes
+   */
+  recorded(): Uint8Array {
+    return new Uint8Array(Buffer.concat(this.record))
+  }
+
+  /**
+   * Keeps what came, for a file; not without an end.
+   *
+   * @param bytes what came
+   */
+  private keep(bytes: Uint8Array): void {
+    if (this.now.bytes < RECORD_MOST) {
+      this.record.push(bytes)
+    }
+  }
+
+  /**
    * Starts.
    *
    * @param source where the corrections come from
@@ -145,6 +171,7 @@ export class Rtk {
       return refusal('rtk.reason.running')
     }
     this.run = { stop: new AbortController(), opened: null }
+    this.record = []
     this.now = OFF
     this.set({ phase: 'opening' })
     void this.keepOpen(source, this.run.stop.signal)
@@ -258,6 +285,19 @@ export class Rtk {
   }
 
   /**
+   * Opens a source on the network.
+   *
+   * @param source the source
+   * @returns the open source
+   */
+  private async reach(source: Exclude<RtkSource, ToolPort>): Promise<Opened> {
+    const { udp, connect } = this.parts
+    const stream = await (source.kind === 'udp' ? udp : connect)(source.host, source.port)
+
+    return { stream, release: () => stream.close() }
+  }
+
+  /**
    * Opens a source.
    *
    * @param source the source
@@ -265,9 +305,7 @@ export class Rtk {
    */
   private async open(source: RtkSource): Promise<Opened> {
     if (source.kind !== 'serial') {
-      const stream = await this.parts.connect(source.host, source.port)
-
-      return { stream, release: () => stream.close() }
+      return this.reach(source)
     }
     await this.setSpeed(source)
     const opened = await this.parts.ports.open(source)
@@ -404,6 +442,7 @@ export class Rtk {
     for await (const bytes of chunks(stream)) {
       head = head === null ? null : this.answered(head + new TextDecoder('latin1').decode(bytes))
       hear(bytes)
+      this.keep(bytes)
       const frames = splitter.push(bytes)
       this.now = { ...this.now, bytes: this.now.bytes + bytes.length }
       await Promise.all(frames.map(frame => this.pass(frame)))

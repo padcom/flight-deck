@@ -874,7 +874,9 @@
       "baseRemove": "Delete a saved RTK base",
       "baseRemoveButton": "Delete",
       "baseRemoveTitle": "Delete this base?",
-      "baseRemoveBody": "Its place is forgotten."
+      "baseRemoveBody": "Its place is forgotten.",
+      "save": "Save what came from the RTK base",
+      "saveButton": "Save what came…"
     },
     "terminal": {
       "open": "Open the terminal",
@@ -960,7 +962,13 @@
       "updateOnline": "Replace the DroneCAN node's firmware by ArduPilot's",
       "updateOnlineButton": "Update from ArduPilot…",
       "updateOnlineTitle": "Replace the node's firmware by ArduPilot's?",
-      "updateOnlineBody": "The newest official firmware for this device is downloaded. Do not switch anything off until it is done. If it fails, the node waits in its bootloader, and the vehicle must not be flown until it has a firmware again."
+      "updateOnlineBody": "The newest official firmware for this device is downloaded. Do not switch anything off until it is done. If it fails, the node waits in its bootloader, and the vehicle must not be flown until it has a firmware again.",
+      "share": "Share the CAN bus with other programs, or no more",
+      "shareButton": "Share",
+      "fileSave": "Save a CAN node's parameters to a file",
+      "fileSaveButton": "Save to a file…",
+      "fileLoad": "Load a CAN node's parameters from a file",
+      "fileLoadButton": "Load from a file…"
     },
     "ftp": {
       "open": "Show a directory of the vehicle",
@@ -2423,7 +2431,8 @@
     "kind": {
       "serial": "Base station on a serial port",
       "tcp": "Network (TCP)",
-      "ntrip": "NTRIP caster"
+      "ntrip": "NTRIP caster",
+      "udp": "Network (UDP)"
     },
     "host": "Address",
     "port": "Port",
@@ -2452,7 +2461,8 @@
       "noBase": "This GPS can’t be a base: that takes a u-blox M8P or F9P.",
       "noSaved": "There is no such base.",
       "noPlace": "The base has not said where it is yet.",
-      "noName": "Give the place a name."
+      "noName": "Give the place a name.",
+      "nothing": "Nothing came yet."
     },
     "base": "Base station",
     "bases": {
@@ -2488,7 +2498,16 @@
     },
     "heardNow": "heard",
     "heardNot": "not heard",
-    "satellites": "({n} satellites)"
+    "satellites": "({n} satellites)",
+    "udpNote": "Without an address, Flight Deck listens on the port for whoever sends the corrections.",
+    "systems": "Satellites in the corrections",
+    "system": {
+      "gps": "GPS",
+      "glonass": "GLONASS",
+      "galileo": "Galileo",
+      "beidou": "BeiDou"
+    },
+    "short": "Shorter messages (MSM4), for a slow radio or an M8P since firmware 1.30"
   },
   "compassmot": {
     "warning": "Dangerous: the motors run with the propellers on. The throttle stick drives them directly and the radio failsafe is off until you press Stop.",
@@ -2674,7 +2693,8 @@
       "rejected": "The node did not accept the firmware: it may be for another device. It waits in its bootloader for the right one.",
       "empty": "The file is empty.",
       "noFirmware": "ArduPilot has no firmware for {name}.",
-      "failed": "{why}"
+      "failed": "{why}",
+      "notRead": "Read the node's parameters first."
     },
     "updating": "Replacing the firmware of node {id}",
     "updated": "The node runs the new firmware.",
@@ -2698,7 +2718,11 @@
       "5": "?",
       "6": "?",
       "7": "?"
-    }
+    },
+    "allocate": "Give nodes without a number one (only where no flight controller is on the bus)",
+    "share": "Share with other programs",
+    "shareNot": "Share no more",
+    "shared": "Other programs of this computer find the bus at 127.0.0.1, port {port} (TCP, SLCAN)."
   },
   "osd": {
     "help": "What ArduPilot draws over the analog video, with the AT7456E or MAX7456 chip of most boards. Drag things in the picture, or move them with the arrow keys. The letters only show about how much room each takes.",

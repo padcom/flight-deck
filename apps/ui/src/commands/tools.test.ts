@@ -73,7 +73,7 @@ it('saves where the RTK base is, uses it again, and forgets it', async () => {
   await registry.invoke('rtk.start')
   expect(ctx.calls.at(-1)!.param).toEqual({
     kind: 'serial', path: 'A', baud: 9600, base: { kind: 'fixed', lat: 52, lon: 21, alt: 130 },
-    receiver: 'ublox', setSpeed: false,
+    receiver: 'ublox', setSpeed: false, messages: { systems: ['gps', 'glonass', 'galileo', 'beidou'], short: false },
   })
   await registry.invoke('rtk.baseRemove', { index: 0 })
   expect(bases.value).toEqual([])

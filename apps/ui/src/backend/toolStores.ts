@@ -1,8 +1,7 @@
 // The stores of Setup's smaller tools: the RTK corrections, the compass/motor calibration, the terminal and the Bluetooth module.
 import type {
-  BluetoothSetup, CompassMotState, ControlOutcome, EspResult, EspSettings, RtkBase, RtkReceiver, RtkSource, RtkState,
-  TerminalState, ToolPort,
-  TrackerSetup, TrackerState,
+  BluetoothSetup, CompassMotState, ControlOutcome, EspResult, EspSettings, RtkBase, RtkMessages, RtkReceiver, RtkSource, RtkState,
+  RtkSystem, TerminalState, ToolPort, TrackerSetup, TrackerState,
 } from '@flight-deck/contract'
 import { type Ref, type ShallowRef, shallowRef } from 'vue'
 import type { BackendClient } from './client'
@@ -10,6 +9,9 @@ import { type SavedBase, savedBases } from './rtkBases'
 
 /** What the stores need of the backend client. */
 export type ToolClient = Pick<BackendClient, 'request' | 'on'>
+
+/** The systems of satellites. */
+export const RTK_SYSTEMS: readonly RtkSystem[] = ['gps', 'glonass', 'galileo', 'beidou']
 
 /** Where the corrections come from, as it is typed: the fields of every kind. */
 export interface RtkForm {
@@ -23,6 +25,8 @@ export interface RtkForm {
   receiver: RtkReceiver
   /** Whether a u-blox is given the port's speed. */
   setSpeed: boolean
+  /** What the base tells of the satellites. */
+  messages: RtkMessages
   /** How long it finds out where it is at least (s), and to how many metres. */
   seconds: number
   /**
@@ -67,6 +71,8 @@ export interface RtkStore {
   start(): Promise<ControlOutcome>
   /** Stops them. */
   stop(): Promise<ControlOutcome>
+  /** All that came from the source. */
+  recorded(): Promise<Uint8Array>
 }
 
 /** The compass/motor calibration. */
@@ -115,16 +121,15 @@ const MOST_TEXT = 100_000
  * @returns the source; null when something is missing
  */
 function networkSource(form: RtkForm): RtkSource | null {
-  const { port, user, password, sendPosition } = form
+  const { kind, port, user, password, sendPosition } = form
   const [host, mount] = [form.host.trim(), form.mount.trim()]
-  if (host === '') {
-    return null
-  }
-  if (form.kind === 'tcp') {
-    return { kind: 'tcp', host, port }
+  // Over UDP it may be anyone.
+  const sources = {
+    udp: { kind: 'udp' as const, host, port }, serial: null, tcp: { kind: 'tcp' as const, host, port },
+    ntrip: mount === '' ? null : { kind: 'ntrip' as const, host, port, mount, user, password, sendPosition },
   }
 
-  return mount === '' ? null : { kind: 'ntrip', host, port, mount, user, password, sendPosition }
+  return kind !== 'udp' && host === '' ? null : sources[kind]
 }
 
 /**
@@ -159,7 +164,7 @@ export function rtkSource(form: RtkForm): RtkSource | null {
     return null
   }
 
-  return { kind: 'serial', ...form.serial, ...base, receiver: form.receiver, setSpeed: form.setSpeed }
+  return { kind: 'serial', ...form.serial, ...base, receiver: form.receiver, setSpeed: form.setSpeed, messages: form.messages }
 }
 
 /**
@@ -172,6 +177,7 @@ export function rtkSource(form: RtkForm): RtkSource | null {
 export function createRtkStore(client: ToolClient, offs: (() => void)[]): RtkStore {
   const form = shallowRef<RtkForm>({
     kind: 'serial', serial: { path: '', baud: 115_200 }, base: 'none', receiver: 'ublox', setSpeed: false,
+    messages: { systems: RTK_SYSTEMS, short: false },
     seconds: 60, accuracy: 2, lat: 0, lon: 0, alt: 0,
     host: '', port: 2101, mount: '', user: '', password: '',
     sendPosition: false,
@@ -194,6 +200,7 @@ export function createRtkStore(client: ToolClient, offs: (() => void)[]): RtkSto
         : client.request('rtk.start', source)
     },
     stop: () => client.request('rtk.stop'),
+    recorded: () => client.request('rtk.recorded'),
   }
 }
 

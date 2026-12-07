@@ -35,6 +35,21 @@ export type SimTarget = TargetOf<'sim'>
 type Openers = { [K in LinkTarget['kind']]: (target: TargetOf<K>) => Promise<ByteStream> }
 
 /**
+ * Opens UDP to a computer, or from whoever sends to a port of this one's.
+ *
+ * @param host the computer; empty for this one's port
+ * @param port the port
+ * @returns the stream
+ */
+export async function openUdp(host: string, port: number): Promise<ByteStream> {
+  if (host === '') {
+    return new UdpStream(await bind(port, ANY_ADDRESS))
+  }
+
+  return new UdpStream(await bind(0, host.includes(':') ? '::' : ANY_ADDRESS), port, host)
+}
+
+/**
  * The opener of network and serial targets, with another for the simulator.
  *
  * @param sim opens the simulator's stream
@@ -45,11 +60,7 @@ export function openerWith(sim: (target: SimTarget) => Promise<ByteStream>, part
   const openers: Openers = {
     sim,
     udp: async target => new UdpStream(await bind(target.port, target.host ?? ANY_ADDRESS)),
-    udpout: async target => {
-      const socket = await bind(0, target.host.includes(':') ? '::' : ANY_ADDRESS)
-
-      return new UdpStream(socket, target.port, target.host)
-    },
+    udpout: target => openUdp(target.host, target.port),
     tcp: async target => new TcpStream(await connect(target.port, target.host)),
     replay: () => parts.replay?.() ?? Promise.reject(new Error('There is no recording to play')),
     ble: target => parts.ble?.(target) ?? Promise.reject(new Error('There is no Bluetooth')),

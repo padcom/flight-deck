@@ -3,6 +3,7 @@
 import type { ControlOutcome } from '@flight-deck/contract'
 import { type Args, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { SavedBase } from '../backend/rtkBases'
+import { canText, canTyped } from '../backend/can'
 import { type RtkStore, rtkSource } from '../backend/toolStores'
 import { calibrating } from './calibration'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
@@ -129,6 +130,12 @@ function rtkCommands(): Command<FlightContext>[] {
       given(ctx => rtkSource(ctx.tools.rtk.form.value) !== null, 'rtk.reason.missing'),
     ], ctx => ctx.tools.rtk.start()),
     toolCommand('rtk.stop', [given(sending, 'rtk.reason.notRunning')], ctx => ctx.tools.rtk.stop()),
+    toolCommand('rtk.save', [given(ctx => ctx.tools.rtk.state.value.bytes > 0, 'rtk.reason.nothing')], async ctx => {
+      const when = new Date().toISOString().slice(0, 19).replaceAll(':', '-')
+      ctx.files.saveBytes(`base-${when}.rtcm3`, await ctx.tools.rtk.recorded())
+
+      return { ok: true }
+    }),
     ...baseCommands(given(ctx => !sending(ctx), 'rtk.reason.running')),
   ]
 }
@@ -271,6 +278,29 @@ async function replaceFirmware(ctx: FlightContext): Promise<ControlOutcome> {
 }
 
 /**
+ * The commands of the files of a node's parameters.
+ *
+ * @param chosen that a node is chosen, and can be talked to
+ * @returns the commands
+ */
+function canFiles(chosen: readonly Check[]): Command<FlightContext>[] {
+  const read = given(ctx => ctx.tools.can.params.value !== null, 'can.reason.notRead')
+
+  return [
+    toolCommand('can.fileSave', [...chosen, read], ({ files, tools: { can } }) => {
+      files.save(`node-${can.node.value}.param`, canText(can.params.value!, can.typed.value))
+
+      return Promise.resolve({ ok: true })
+    }),
+    toolCommand('can.fileLoad', [...chosen, read], async ({ files, tools: { can } }) => {
+      canTyped(await files.open('.param,.txt') ?? '', can.params.value!).forEach(([name, value]) => can.type(name, value))
+
+      return { ok: true }
+    }),
+  ]
+}
+
+/**
  * The commands of the DroneCAN nodes.
  *
  * @returns the commands
@@ -287,6 +317,8 @@ function canCommands(): Command<FlightContext>[] {
 
   return [
     toolCommand('can.start', [reached, disarmed], ctx => ctx.tools.can.start()),
+    toolCommand('can.share', [given(ctx => ctx.tools.can.on.value !== null, 'can.reason.off')], ctx => ctx.tools.can.share()),
+    ...canFiles(chosen),
     toolCommand('can.look', [], ctx => ctx.tools.can.look(!ctx.tools.can.looking.value)),
     asked(toolCommand('can.updateOnline', [...chosen, disarmed], async ctx => (
       told(ctx, await ctx.tools.can.updateOnline())

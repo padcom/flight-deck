@@ -12,6 +12,9 @@
       v-if="can.via.value === 'adapter'" :port="can.adapter.value" :disabled="on !== null"
       @update:port="port => (can.adapter.value = port)"
     />
+    <Checkbox v-if="can.via.value === 'adapter'" v-model="can.allocate.value" :disabled="on !== null">
+      {{ t('can.allocate') }}
+    </Checkbox>
     <label v-else class="field">
       <span>{{ t('can.bus') }}</span>
       <Select
@@ -22,8 +25,12 @@
     <div class="actions">
       <CommandButton command="can.start" look="primary" icon-position="none" />
       <CommandButton command="can.stop" icon-position="none" />
+      <CommandButton
+        command="can.share" :label="t(shared === undefined ? 'can.share' : 'can.shareNot')" icon-position="none"
+      />
       <span class="note" role="status">{{ on === null ? '' : t('can.count', { n: nodes.length }) }}</span>
     </div>
+    <p v-if="shared !== undefined" class="note" data-testid="can-shared">{{ t('can.shared', { port: shared }) }}</p>
     <table v-if="nodes.length > 0" class="nodes">
       <thead>
         <tr><th v-for="name in HEADS" :key="name" scope="col">{{ t(`can.${name}`) }}</th></tr>
@@ -51,6 +58,8 @@
       <div class="actions">
         <CommandButton command="can.read" icon-position="none" />
         <CommandButton command="can.write" icon-position="none" />
+        <CommandButton command="can.fileSave" icon-position="none" />
+        <CommandButton command="can.fileLoad" icon-position="none" />
         <CommandButton command="can.restart" icon-position="none" />
         <CommandButton command="can.updateOnline" icon-position="none" />
         <CommandButton command="can.update" icon-position="none" />
@@ -78,7 +87,7 @@
 // Mission Planner's DroneCAN/UAVCAN: the nodes on the vehicle's CAN bus and their parameters; below, the vehicle's own for its
 // buses. Leaving the page ends the forwarding of the bus.
 import type { CanParam } from '@flight-deck/contract'
-import { Button, NumberInput, ProgressBar, Select, TextInput } from '@flight-deck/design'
+import { Button, Checkbox, NumberInput, ProgressBar, Select, TextInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -101,7 +110,7 @@ const { t } = useI18n()
 const ways = (['vehicle', 'adapter'] as const).map(value => ({ value, label: t(`can.ways.${value}`) }))
 const vehicle = useParams()
 const { can } = useTools()
-const { on, nodes, node, params, busy, updating } = can
+const { on, nodes, node, params, busy, updating, shared } = can
 const own = computed(() => groupPage('setup.dronecan', 'ConfigDroneCAN', vehicle.values.value.keys())!)
 
 /**

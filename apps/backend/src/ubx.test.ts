@@ -44,3 +44,14 @@ it('reads where the base is', () => {
   expect((n + alt) * Math.cos(p) * Math.sin(l)).toBeCloseTo(-4_850_729.7108, 3)
   expect((n * (1 - 0.006_694_379_990_14) + alt) * Math.sin(p)).toBeCloseTo(3_975_521.4643, 3)
 })
+
+const SURVEY = { kind: 'survey', seconds: 60, accuracy: 2 } as const
+
+it('tells of the satellites that are wanted, in the messages that are', () => {
+  const told = (messages?: Parameters<typeof baseSetup>[2]) => baseSetup(SURVEY, 9600, messages)
+    .flatMap(message => new UbxSplitter().push(message))
+    .filter(({ kind, payload }) => kind === 0x06_01 && payload[0] === 0xF5 && payload[3] === 1)
+    .map(({ payload }) => payload[1]! + 1000)
+  expect(told()).toEqual([1077, 1087, 1097, 1127])
+  expect(told({ systems: ['gps', 'galileo'], short: true })).toEqual([1074, 1094])
+})

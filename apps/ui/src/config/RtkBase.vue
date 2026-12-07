@@ -21,6 +21,19 @@
       >
         {{ t('rtk.setSpeed') }}
       </Checkbox>
+      <fieldset class="systems">
+        <legend>{{ t('rtk.systems') }}</legend>
+        <Checkbox
+          v-for="system in RTK_SYSTEMS" :key="system" :model-value="form.messages.systems.includes(system)" :disabled="running"
+          :data-system="system" @update:model-value="on => choose(system, on)"
+        >{{ t(`rtk.system.${system}`) }}</Checkbox>
+      </fieldset>
+      <Checkbox
+        v-if="form.receiver === 'ublox'" :model-value="form.messages.short" :disabled="running"
+        @update:model-value="short => edit({ messages: { ...form.messages, short } })"
+      >
+        {{ t('rtk.short') }}
+      </Checkbox>
     </template>
     <label v-for="name in fields" :key="name" class="field">
       <span>{{ t(`rtk.${name}`) }}</span>
@@ -59,7 +72,8 @@ import { Checkbox, NumberInput, Select, TextInput } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { RtkForm } from '../backend/toolStores'
+import type { RtkSystem } from '@flight-deck/contract'
+import { type RtkForm, RTK_SYSTEMS } from '../backend/toolStores'
 import { useTools } from '../backend/tools'
 
 defineProps<{
@@ -102,9 +116,27 @@ function placeOf({ lat, lon, alt }: { lat: number, lon: number, alt: number }): 
 function edit(change: Partial<RtkForm>): void {
   form.value = { ...form.value, ...change }
 }
+
+/**
+ * Chooses a system of satellites, or not.
+ *
+ * @param system the system
+ * @param on whether the base tells of it
+ */
+function choose(system: RtkSystem, on: boolean): void {
+  const { messages } = form.value
+  edit({ messages: { ...messages, systems: RTK_SYSTEMS.filter(one => (one === system ? on : messages.systems.includes(one))) } })
+}
 </script>
 
 <style lang="postcss" scoped>
+.systems {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+}
+
 .list {
   padding: 0;
   list-style: none;

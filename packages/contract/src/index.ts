@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 49
+export const CONTRACT_VERSION = 50
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -186,14 +186,26 @@ export type RtkBase
 /** Whose GPS receiver a base is. */
 export type RtkReceiver = 'ublox' | 'septentrio' | 'unicore'
 
+/** A system of satellites. */
+export type RtkSystem = 'gps' | 'glonass' | 'galileo' | 'beidou'
+
+/** What a base tells of the satellites: of which systems, and whether in the shorter messages (RTCM's MSM4, not MSM7). */
+export interface RtkMessages {
+  /** The systems. */
+  systems: readonly RtkSystem[]
+  /** Whether they are the shorter ones. A Septentrio's and a Unicore's always are. */
+  short: boolean
+}
+
 /**
  * Where RTK corrections come from. `base`: what the GPS is set up as first, `receiver`: whose it is (default: u-blox's), and
  * `setSpeed`: whether a u-blox is given the port's speed, whichever it has.
+ * A UDP source without a host is whoever sends to the port of this computer's.
  * `sendPosition`: the caster is told where the vehicle is (some need it).
  */
 export type RtkSource
-  = | ({ kind: 'serial', base?: RtkBase, receiver?: RtkReceiver, setSpeed?: boolean } & ToolPort)
-    | { kind: 'tcp', host: string, port: number }
+  = | ({ kind: 'serial', base?: RtkBase, receiver?: RtkReceiver, setSpeed?: boolean, messages?: RtkMessages } & ToolPort)
+    | { kind: 'tcp' | 'udp', host: string, port: number }
     | { kind: 'ntrip', host: string, port: number, mount: string, user: string, password: string, sendPosition: boolean }
 
 /** How the RTK corrections go: `opening` also while a source that ended is waited for (why it ended is the reason). */
@@ -327,6 +339,8 @@ export interface CanState {
   nodes: readonly CanNode[]
   /** The node whose firmware is replaced, and how much of it is there (0 to 1). */
   update?: { node: number, done: number } | undefined
+  /** The port of this computer's where other programs find the bus. */
+  shared?: number | undefined
 }
 
 /** A message on the CAN bus: who says it, how often, and what it says. */
@@ -1352,6 +1366,8 @@ export interface Requests {
   'rtk.stop': { params: undefined, result: ControlOutcome }
   /** How they go. */
   'rtk.state': { params: undefined, result: RtkState }
+  /** All that came from the source since it was started, as it came. */
+  'rtk.recorded': { params: undefined, result: Uint8Array }
   /**
    * Starts the compass/motor calibration. The vehicle arms its motors, and the throttle stick drives them, until it is stopped;
    * it is stopped by itself after three minutes, and when the link is closed.
@@ -1375,9 +1391,12 @@ export interface Requests {
   'esp.save': { params: EspSettings, result: ControlOutcome }
   /**
    * Follows a CAN bus of the vehicle's, or of an adapter on a serial port (SLCAN): its nodes come as `can.state` events.
+   * `allocate`: the adapter's nodes without a number are given one (on a bus where nobody else does that).
    * Refused while armed.
    */
-  'can.start': { params: { bus: number, adapter?: ToolPort | undefined }, result: ControlOutcome }
+  'can.start': { params: { bus: number, adapter?: ToolPort | undefined, allocate?: boolean }, result: ControlOutcome }
+  /** Gives the bus to other programs of this computer's (SLCAN over TCP), or no more. */
+  'can.share': { params: { on: boolean }, result: ControlOutcome }
   /** Follows it no more. */
   'can.stop': { params: undefined, result: ControlOutcome }
   /** Reads a node's parameters. */

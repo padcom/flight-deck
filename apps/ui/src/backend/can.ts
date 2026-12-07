@@ -11,6 +11,12 @@ export interface CanStore {
   bus: ShallowRef<number>
   /** Whether the bus is the vehicle's, or an adapter's. */
   via: ShallowRef<'vehicle' | 'adapter'>
+  /** Whether the adapter's nodes without a number are given one. */
+  allocate: ShallowRef<boolean>
+  /** The port of this computer's where other programs find the bus; undefined when they don't. */
+  shared: ShallowRef<number | undefined>
+  /** Gives the bus to other programs, or no more. */
+  share(): Promise<ControlOutcome>
   /** The adapter's port. */
   adapter: ShallowRef<ToolPort>
   /** What nodes logged, the last first. */
@@ -58,6 +64,52 @@ export interface CanStore {
 }
 
 /**
+ * A node's parameters as a file: a line each, the name and the value.
+ *
+ * @param params the parameters
+ * @param typed the values typed
+ * @returns the text
+ */
+export function canText(params: readonly CanParam[], typed: ReadonlyMap<string, CanParam['value']>): string {
+  return params.map(({ name, value }) => `${name},${typed.get(name) ?? value}\n`).join('')
+}
+
+/**
+ * A value as a file says it.
+ *
+ * @param kind the parameter's kind
+ * @param said what the file says
+ * @returns the value; null for none
+ */
+function canValue(kind: CanParam['kind'], said: string): CanParam['value'] | null {
+  if (kind === 'text') {
+    return said
+  }
+  // (an empty text would be 0)
+  const value = Number.parseFloat(said)
+
+  return Number.isNaN(value) ? null : value
+}
+
+/**
+ * The values of a file for a node's parameters.
+ *
+ * @param text the file
+ * @param params the parameters
+ * @returns those the node has, each with its value
+ */
+export function canTyped(text: string, params: readonly CanParam[]): [string, CanParam['value']][] {
+  const lines = new Map([...text.matchAll(/^(?<name>[^#,\s][^,]*),(?<value>.*?)\r?$/gmu)]
+    .map(({ groups }) => [groups!.name!, groups!.value!]))
+
+  return params.flatMap(({ name, kind }): [string, CanParam['value']][] => {
+    const value = lines.has(name) ? canValue(kind, lines.get(name)!) : null
+
+    return value === null ? [] : [[name, value]]
+  })
+}
+
+/**
  * The state of the store.
  *
  * @returns it
@@ -69,6 +121,7 @@ function refs() {
     typed: shallowRef<ReadonlyMap<string, CanParam['value']>>(new Map()), busy: shallowRef(false),
     updating: shallowRef<CanState['update']>(),
     via: shallowRef<'vehicle' | 'adapter'>('vehicle'), adapter: shallowRef({ path: '', baud: 115_200 }),
+    allocate: shallowRef(false), shared: shallowRef<number>(),
     logs: shallowRef<readonly CanLog[]>([]), looking: shallowRef(false), messages: shallowRef<readonly CanMessage[]>([]),
   }
 }
@@ -211,10 +264,29 @@ function nodeActions(
  * @returns how it went
  */
 function start(client: ToolClient, state: ReturnType<typeof refs>): Promise<ControlOutcome> {
-  const { bus, via, adapter, logs } = state
+  const { bus, via, adapter, logs, allocate } = state
   logs.value = []
 
-  return client.request('can.start', { bus: bus.value, adapter: via.value === 'adapter' ? adapter.value : undefined })
+  return client.request('can.start', {
+    bus: bus.value, adapter: via.value === 'adapter' ? adapter.value : undefined, allocate: allocate.value,
+  })
+}
+
+/**
+ * What is done with the bus.
+ *
+ * @param client the client
+ * @param state the store's state
+ * @returns it
+ */
+function busActions(
+  client: ToolClient, state: ReturnType<typeof refs>,
+): Pick<CanStore, 'look' | 'start' | 'stop' | 'share'> {
+  return {
+    look: yes => look(client, state, yes), start: () => start(client, state),
+    stop: () => client.request('can.stop'),
+    share: () => client.request('can.share', { on: state.shared.value === undefined }),
+  }
 }
 
 /**
@@ -241,6 +313,7 @@ export function createCanStore(client: ToolClient, offs: (() => void)[]): CanSto
     on.value = now.bus
     nodes.value = now.nodes
     state.updating.value = now.update
+    state.shared.value = now.shared
 
     if (node.value !== null && !now.nodes.some(n => n.id === node.value)) {
       choose(null)
@@ -252,7 +325,6 @@ export function createCanStore(client: ToolClient, offs: (() => void)[]): CanSto
     type: (name, value) => {
       typed.value = new Map([...typed.value, [name, value]])
     },
-    look: yes => look(client, state, yes), start: () => start(client, state),
-    stop: () => client.request('can.stop'),
+    ...busActions(client, state),
   }
 }

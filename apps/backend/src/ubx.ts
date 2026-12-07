@@ -2,6 +2,7 @@
 // ubx_m8p.cs does: either it finds out where it is (a survey-in), or it is told. Nothing is saved in the GPS, and its speed is
 // kept.
 import type { RtkBase, RtkState } from '@flight-deck/contract'
+import { ALL_MESSAGES, msmChoice } from './msm'
 
 /** The bytes before a message's own, and after. */
 const HEAD = 6
@@ -17,10 +18,11 @@ const CFG_RATE = [0x06, 0x08] as const
 const CFG_NAV5 = [0x06, 0x24] as const
 const CFG_TMODE3 = [0x06, 0x71] as const
 
-/** What is told once a second or less often: NAV-SVIN, and RTCM's 1005, 1077, 1087, 1097, 1127 and 1230; [class, id, every]. */
-const TOLD = [
-  [0x01, 0x3B, 1], [0xF5, 0x05, 5], [0xF5, 0x4D, 1], [0xF5, 0x57, 1], [0xF5, 0x61, 1], [0xF5, 0x7F, 1], [0xF5, 0xE6, 5],
-] as const
+/** What is told once a second or less often: NAV-SVIN, and RTCM's 1005 and 1230; [class, id, every]. */
+const TOLD = [[0x01, 0x3B, 1], [0xF5, 0x05, 5], [0xF5, 0xE6, 5]] as const
+
+/** u-blox's class of RTCM's messages; a message's id is its number without the thousand. */
+const RTCM = 0xF5
 
 /** NMEA's messages (class 0xF0) that are told no more. */
 const NMEA = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 15]
@@ -134,9 +136,10 @@ export function speedSetup(baud: number): Uint8Array {
  *
  * @param base what it is to be
  * @param baud its port's speed
+ * @param messages what it tells of the satellites
  * @returns the messages
  */
-export function baseSetup(base: RtkBase, baud: number): Uint8Array[] {
+export function baseSetup(base: RtkBase, baud: number, messages = ALL_MESSAGES): Uint8Array[] {
   const tell = (kind: number, id: number, every: number): Uint8Array => ubx(CFG_MSG, [kind, id, 0, every, 0, every, 0, 0])
   // It stands still (only that of NAV5 is set).
   const still = Object.assign(new Uint8Array(36), { 0: 1, 2: 2 })
@@ -147,6 +150,7 @@ export function baseSetup(base: RtkBase, baud: number): Uint8Array[] {
     ubx(CFG_NAV5, still),
     ...NMEA.map(id => tell(0xF0, id, 0)),
     ...TOLD.map(([kind, id, every]) => tell(kind, id, every)),
+    ...msmChoice(messages).map(([kind, wanted]) => tell(RTCM, kind - 1000, Number(wanted))),
     // What it was before ends first: a survey begins anew.
     ubx(CFG_TMODE3, tmode3(null)),
     ubx(CFG_TMODE3, tmode3(base)),
