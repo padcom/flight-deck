@@ -9,6 +9,7 @@ reasoning and the details are in the document named after it. The decision numbe
 - **R1. Targets:** Windows, Linux and macOS, each on x64 and arm64 (six packages), built and smoke-tested in CI.
 - **R1a. Minimum versions:** ArduPilot 4.4 and newer (older firmware isn't tested); Windows 10 and 11; macOS 12 and
   newer; Linux with glibc 2.31 or newer, as AppImage and .deb (D26).
+  The AppImage needs FUSE 2 (`libfuse2t64` on Debian and Ubuntu, `libfuse2` on their older releases).
 - **R2. Technology:** Electron with TypeScript end to end; Vue 3 and Vite for the UI (D2, D3). `ELECTRON-UI.md`
 - **R3. Repository:** this repository, as a pnpm monorepo of thin apps and packages, each package declaring its
   environment (`pure`, `node`, `dom`); the UI never talks MAVLink directly (D1, D4). `MONOREPO.md`

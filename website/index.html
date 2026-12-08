@@ -124,7 +124,8 @@
           <p>The installers aren't signed yet, so your system asks before it opens one:</p>
           <p><strong>Windows:</strong> choose <em>More info</em>, then <em>Run anyway</em>.</p>
           <p><strong>macOS:</strong> try to open Flight Deck once, then go to <em>System Settings › Privacy &amp; Security</em> and choose <em>Open Anyway</em>.</p>
-          <p><strong>Linux:</strong> make an AppImage executable with <code>chmod +x</code>. To use a USB connection you may need to join the <code>dialout</code> group (<code>sudo usermod -aG dialout $USER</code>), then log out and in again.</p>
+          <p><strong>Linux:</strong> make an AppImage executable with <code>chmod +x</code>. On Debian and Ubuntu an AppImage also needs FUSE 2: <code>sudo apt install libfuse2t64</code> (on releases before Debian 13 and Ubuntu 24.04 the package is <code>libfuse2</code>). The <code>.deb</code> doesn't need it.</p>
+          <p><strong>Linux, over USB:</strong> to use a USB connection you may need to join the <code>dialout</code> group (<code>sudo usermod -aG dialout $USER</code>), then log out and in again.</p>
         </div></li>
         <li id="simulator"><div>
           <h3>Try it without a drone</h3>

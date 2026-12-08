@@ -38,8 +38,11 @@ to change it, go to **Config › Planner**. The translations are machine-made, s
 2. **Open it.** The installers aren't signed yet, so your system asks first:
    - Windows: choose **More info**, then **Run anyway**.
    - macOS: try to open it once, then choose **Open Anyway** in **System Settings › Privacy & Security**.
-   - Linux: make an AppImage executable (`chmod +x`). For USB connections you may need to join the `dialout` group
-     (`sudo usermod -aG dialout $USER`), then log out and in again.
+   - Linux: make an AppImage executable (`chmod +x`). On Debian and Ubuntu an AppImage also needs FUSE 2:
+     `sudo apt install libfuse2t64` (on releases before Debian 13 and Ubuntu 24.04 the package is `libfuse2`). The `.deb`
+     doesn't need it.
+   - Linux, for USB connections: you may need to join the `dialout` group (`sudo usermod -aG dialout $USER`), then log out
+     and in again.
 3. **Try it without a drone.** Choose **Simulator** at the top right for a simple simulated copter.
 4. **Connect your vehicle.** Take the propellers off, plug the flight controller in over USB, choose **Connect…** and pick its
    serial port. Then download the parameters from Setup. For other connections, see
