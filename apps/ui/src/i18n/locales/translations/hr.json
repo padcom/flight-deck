@@ -2476,6 +2476,7 @@
       "current": "Trenutni način: {mode}",
       "noMode": "ništa se ne čuje",
       "pwm": "Kanal {channel}: {pwm} µs",
+      "channel": "Kanal letnog načina",
       "switch": "Položaj prekidača",
       "mode": "Način",
       "row": "Letni način {n}",

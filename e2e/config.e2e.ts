@@ -94,6 +94,22 @@ test('finds FENCE_RADIUS by "fencrad" in the palette and in the list, and lists 
   }
 })
 
+/**
+ * Sees that Simple is as the vehicle has it, puts the mode switch on channel 6, on the Flight Modes page, and writes it.
+ *
+ * @param page the page
+ */
+async function changeModeChannel(page: Locator): Promise<void> {
+  await expect(page.locator('[data-param="SIMPLE"]')).toHaveAttribute('data-status', 'vehicle')
+  const channel = page.locator('[data-param="FLTMODE_CH"]')
+  await channel.locator('input').click()
+  await channel.getByRole('option', { name: /Channel 6$/u }).click()
+  await expect(channel).toHaveAttribute('data-status', 'draft')
+  await page.locator('[data-command-button="params.write"]').click()
+  await expect(channel).toHaveAttribute('data-status', 'verified')
+  await expect(page.getByTestId('mode-pwm')).toHaveText(/^Channel 6: /u)
+}
+
 // Flight Modes is a page Mission Planner builds in code: the six modes of the switch, its channel's pulse live from RC_CHANNELS
 // (the simulator's channel 5 at 1000 µs: the first row), and a mode changed, written and read back. Frame Type shows the class
 // and type as MP's pictures.
@@ -117,7 +133,7 @@ test('opens Flight Modes, sees the switch\'s row lit, changes Flight Mode 1 and 
     await expect(mode1).toHaveAttribute('data-status', 'draft')
     await page.locator('[data-command-button="params.write"]').click()
     await expect(mode1).toHaveAttribute('data-status', 'verified')
-    await expect(page.locator('[data-param="SIMPLE"]')).toHaveAttribute('data-status', 'vehicle')
+    await changeModeChannel(page)
     await mkdir(SHOTS, { recursive: true })
     await window.screenshot({ path: `${SHOTS}setup-flight-modes.png` })
     await window.locator('[data-nav-item="setup.frame-type"]').click()

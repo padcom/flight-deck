@@ -2476,6 +2476,7 @@
       "current": "Mod curent: {mode}",
       "noMode": "niciunul auzit",
       "pwm": "Canal {channel}: {pwm} µs",
+      "channel": "Canalul modului de zbor",
       "switch": "Poziția comutatorului",
       "mode": "Mod",
       "row": "Mod de zbor {n}",

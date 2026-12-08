@@ -1674,6 +1674,7 @@
       "current": "Current mode: {mode}",
       "noMode": "none heard",
       "pwm": "Channel {channel}: {pwm} µs",
+      "channel": "Flight mode channel",
       "switch": "Switch position",
       "mode": "Mode",
       "row": "Flight Mode {n}",

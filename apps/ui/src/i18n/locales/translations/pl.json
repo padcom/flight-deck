@@ -2476,6 +2476,7 @@
       "current": "Bieżący tryb: {mode}",
       "noMode": "brak sygnału",
       "pwm": "Kanał {channel}: {pwm} µs",
+      "channel": "Kanał trybu lotu",
       "switch": "Położenie przełącznika",
       "mode": "Tryb",
       "row": "Tryb lotu {n}",

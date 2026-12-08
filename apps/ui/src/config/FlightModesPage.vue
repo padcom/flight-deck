@@ -10,6 +10,26 @@
         {{ t('setup.flightModes.pwm', { channel: channel ?? '?', pwm }) }}
       </span>
     </p>
+    <div v-if="names.channel !== undefined" class="channel">
+      <label class="channel-label" for="flight-mode-channel">{{ t('setup.flightModes.channel') }}</label>
+      <PanelField
+        :id="names.channel"
+        class="channel-field"
+        kind="enum"
+        input-id="flight-mode-channel"
+        :label="t('setup.flightModes.channel')"
+        :facts="params.facts(names.channel)"
+        :options="channels"
+        :type="params.typeOf(names.channel)"
+        :rejection="rejected(names.channel)"
+        :disabled="off"
+        closed
+        compact
+        @draft="draftChannel"
+        @keep="settleChannel('keep')"
+        @take="settleChannel('take')"
+      />
+    </div>
     <table class="modes">
       <thead>
         <tr>
@@ -91,7 +111,9 @@
 <script setup lang="ts">
 // Mission Planner's Flight Modes page (ConfigFlightModes): the mode of each of the six positions of the mode switch, with
 // Copter's Simple and Super Simple for each (the bits of SIMPLE and SUPER_SIMPLE), the pulse of the switch's channel live and
-// its row lit, MP's pulse bands beside the rows, and the mode the vehicle is in. A change is a draft in the parameter store and
+// its row lit, MP's pulse bands beside the rows, and the mode the vehicle is in. The
+// switch's channel can be chosen too, which MP's page doesn't let one (the user's wish). A change is a draft in the
+// parameter store and
 // the Write command writes the drafts (each read back), as on every Setup page (ConfigPage). The logic is in flightModes.ts.
 import { Checkbox } from '@flight-deck/design'
 import { type EnumOption, shownValue, statusOf } from '@flight-deck/param-metadata'
@@ -102,7 +124,8 @@ import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
 import {
-  ROWS, bandOf, channelPulse, choiceName, flightModeParams, hasBit, modeChoices, simpleApplies, switchPosition, withBit,
+  ROWS, bandOf, channelPulse, channelValues, choiceName, flightModeParams, hasBit, modeChoices, simpleApplies, switchPosition,
+  withBit,
 } from './flightModes'
 
 defineProps<{
@@ -156,6 +179,37 @@ function rejected(name: string): string | undefined {
   const rejection = params.rejection(name)
 
   return rejection === undefined ? undefined : t(rejection.key, rejection.params)
+}
+
+/** The channels the switch can be on. */
+const channels = computed<EnumOption[]>(() => {
+  const name = names.value.channel
+
+  return channelValues(name === undefined ? undefined : params.meta(name), channel.value).map(value => ({
+    value, label: value === 0 ? t('setup.pick.none') : t('setup.radio.channel', { n: value }),
+  }))
+})
+
+/**
+ * Drafts the switch's channel.
+ *
+ * @param value the channel (0: none)
+ */
+function draftChannel(value: number): void {
+  if (names.value.channel !== undefined) {
+    params.draft(names.value.channel, value)
+  }
+}
+
+/**
+ * Settles a conflict over the switch's channel.
+ *
+ * @param how keep the draft, or take the vehicle's
+ */
+function settleChannel(how: 'keep' | 'take'): void {
+  if (names.value.channel !== undefined) {
+    params.settle(names.value.channel, how)
+  }
 }
 
 /**
@@ -232,6 +286,20 @@ function bandText(index: number): string {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+.channel {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.channel-label {
+  font-size: var(--font-size-sm);
+}
+
+.channel-field {
+  width: 240px;
 }
 
 .modes {

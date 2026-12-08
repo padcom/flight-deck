@@ -25,6 +25,9 @@ export interface FlightModeParams {
 /** The highest pulse (µs) of each switch position but the last (MP's readSwitch; the last is 1750 and up). */
 const BAND_TOPS = [1230, 1360, 1490, 1620, 1749]
 
+/** The channels of a receiver that a switch can be on. */
+const CHANNELS = 16
+
 /** The modes in which Simple and Super Simple mean something (MP's flightmode_SelectedIndexChanged, its names lowercased). */
 const SIMPLE_MODES = [
   'althold', 'auto', 'autotune', 'land', 'loiter', 'ofloiter', 'poshold', 'rtl', 'sport', 'stabilize', 'flowhold', 'zigzag',
@@ -80,6 +83,28 @@ export function bandOf(row: number): { from: number, to: number | null } {
  */
 export function channelPulse(channels: readonly number[] | undefined, channel: number | undefined): number {
   return channel === undefined ? 0 : channels?.[channel - 1] ?? 0
+}
+
+/**
+ * The values a parameter's description names.
+ *
+ * @param meta the description
+ * @returns the values
+ */
+const namedValues = (meta: ParamMeta | undefined): number[] => Object.keys(meta?.values ?? {}).map(Number)
+
+/**
+ * The channels the mode switch can be on: those the channel's parameter names, else none (0) and all 16; with the one it is on.
+ *
+ * @param meta the parameter's description
+ * @param now the channel it is on
+ * @returns the channels, the lowest first
+ */
+export function channelValues(meta: ParamMeta | undefined, now: number | undefined): number[] {
+  const named = namedValues(meta)
+  const all = named.length > 0 ? named : Array.from({ length: CHANNELS + 1 }, (_, i) => i)
+
+  return [...new Set([...all, now ?? 0])].sort((a, b) => a - b)
 }
 
 /**

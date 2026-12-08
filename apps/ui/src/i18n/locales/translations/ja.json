@@ -2476,6 +2476,7 @@
       "current": "現在のモード: {mode}",
       "noMode": "応答なし",
       "pwm": "チャンネル {channel}: {pwm} µs",
+      "channel": "フライトモードのチャンネル",
       "switch": "スイッチ位置",
       "mode": "モード",
       "row": "フライトモード {n}",

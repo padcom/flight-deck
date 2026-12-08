@@ -2476,6 +2476,7 @@
       "current": "Aktuální režim: {mode}",
       "noMode": "žádný nebyl slyšet",
       "pwm": "Kanál {channel}: {pwm} µs",
+      "channel": "Kanál letových režimů",
       "switch": "Poloha přepínače",
       "mode": "Režim",
       "row": "Letový režim {n}",

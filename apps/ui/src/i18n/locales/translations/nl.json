@@ -2476,6 +2476,7 @@
       "current": "Huidige modus: {mode}",
       "noMode": "niets gehoord",
       "pwm": "Kanaal {channel}: {pwm} µs",
+      "channel": "Vliegmoduskanaal",
       "switch": "Schakelaarstand",
       "mode": "Modus",
       "row": "Vliegmodus {n}",

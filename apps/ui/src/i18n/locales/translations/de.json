@@ -2476,6 +2476,7 @@
       "current": "Aktueller Modus: {mode}",
       "noMode": "nichts gehört",
       "pwm": "Kanal {channel}: {pwm} µs",
+      "channel": "Flugmodus-Kanal",
       "switch": "Schalterstellung",
       "mode": "Modus",
       "row": "Flugmodus {n}",

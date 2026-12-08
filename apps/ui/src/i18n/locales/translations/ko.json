@@ -2476,6 +2476,7 @@
       "current": "현재 모드: {mode}",
       "noMode": "수신 없음",
       "pwm": "채널 {channel}: {pwm} µs",
+      "channel": "비행 모드 채널",
       "switch": "스위치 위치",
       "mode": "모드",
       "row": "비행 모드 {n}",

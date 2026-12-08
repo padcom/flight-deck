@@ -2476,6 +2476,7 @@
       "current": "Trenutni režim: {mode}",
       "noMode": "ništa se ne čuje",
       "pwm": "Kanal {channel}: {pwm} µs",
+      "channel": "Kanal režima leta",
       "switch": "Položaj prekidača",
       "mode": "Režim",
       "row": "Režim leta {n}",

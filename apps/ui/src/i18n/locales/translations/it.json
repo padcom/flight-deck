@@ -2476,6 +2476,7 @@
       "current": "Modalità attuale: {mode}",
       "noMode": "nessuna ricevuta",
       "pwm": "Canale {channel}: {pwm} µs",
+      "channel": "Canale della modalità di volo",
       "switch": "Posizione dell'interruttore",
       "mode": "Modalità",
       "row": "Modalità di volo {n}",

@@ -2476,6 +2476,7 @@
       "current": "Jelenlegi mód: {mode}",
       "noMode": "nem hallható",
       "pwm": "{channel}. csatorna: {pwm} µs",
+      "channel": "Repülési mód csatornája",
       "switch": "Kapcsolóállás",
       "mode": "Mód",
       "row": "{n}. repülési mód",

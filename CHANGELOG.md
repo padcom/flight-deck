@@ -5,6 +5,7 @@ What changed for those who use Flight Deck, newest first.
 ## 0.4.1
 
 - A list opens only from its field: a press beside it, or on its label, closes it and opens no other.
+- Flight Modes: the channel of the mode switch can be chosen.
 
 ## 0.4.0
 

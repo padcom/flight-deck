@@ -2476,6 +2476,7 @@
       "current": "Trenutni način: {mode}",
       "noMode": "ni podatka",
       "pwm": "Kanal {channel}: {pwm} µs",
+      "channel": "Kanal načina letenja",
       "switch": "Položaj stikala",
       "mode": "Način",
       "row": "Način letenja {n}",

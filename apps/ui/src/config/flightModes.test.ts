@@ -1,6 +1,7 @@
+import type { ParamMeta } from '@flight-deck/param-metadata'
 import { expect, it } from 'vitest'
 import {
-  bandOf, channelPulse, choiceName, flightModeParams, hasBit, modeChoices, simpleApplies, switchPosition, withBit,
+  bandOf, channelPulse, channelValues, choiceName, flightModeParams, hasBit, modeChoices, simpleApplies, switchPosition, withBit,
 } from './flightModes'
 
 it('takes FLTMODE1..6 on Copter and Plane, MODE1..6 on Rover, with the channel each has', () => {
@@ -53,4 +54,11 @@ it('names the modes from the description, else from the vehicle\'s table', () =>
   expect(choiceName(modeChoices(undefined, 10), 4)).toBe('HOLD')
   expect(choiceName(copter, 99)).toBe('99')
   expect(choiceName(copter, undefined)).toBe('')
+})
+
+it('offers the channels the parameter names, else none and all 16, and always the one it is on', () => {
+  expect(channelValues(undefined, undefined)).toEqual(Array.from({ length: 17 }, (_, i) => i))
+  const meta = { values: { 0: 'Disabled', 5: 'Channel5', 10: 'Channel10', 8: 'Channel8' } } as unknown as ParamMeta
+  expect(channelValues(meta, 8)).toEqual([0, 5, 8, 10])
+  expect(channelValues(meta, 3)).toEqual([0, 3, 5, 8, 10])
 })

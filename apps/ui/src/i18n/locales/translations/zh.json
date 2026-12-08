@@ -2476,6 +2476,7 @@
       "current": "当前模式：{mode}",
       "noMode": "未收到",
       "pwm": "通道 {channel}：{pwm} µs",
+      "channel": "飞行模式通道",
       "switch": "开关位置",
       "mode": "模式",
       "row": "飞行模式 {n}",
