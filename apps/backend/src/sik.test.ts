@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import { unknownState } from './firmware.testdata'
 import { ToolPorts } from './ports'
 import { Sik, signalOf } from './sik'
+import { settingsOf, withRanges } from './sikSettings'
 
 const WAITS = { guard: 5, quiet: 20, remoteQuiet: 25, limit: 60 }
 const PORT = { path: '/dev/radio', baud: 57_600 }
@@ -50,6 +51,7 @@ function answer(radio: Simulated, verb: string): string {
     'I': () => 'SiK 2.2 on HM-TRP',
     'I5': () => Object.entries(radio.used).map(([n, v]) => `S${n}:${NAMES[n]}=${v}`).join('\r\n'),
     'I7': () => 'L/R RSSI: 200/190',
+    '&R': () => 'OK',
     '&F': () => {
       radio.used = { 0: 25, 1: 57, 3: 25 }
 
@@ -177,4 +179,31 @@ it('opens no port that the link has, that another tool has, or while a firmware 
 it('reads how well the radios hear', () => {
   expect(signalOf('L/R RSSI: 200/190  L/R noise: 50/52 pkts: 9')).toEqual([200, 190, 50, 52])
   expect(signalOf('ERROR')).toBeUndefined()
+})
+
+it('reads what the settings of a radio can be', () => {
+  const said = settingsOf([
+    '[1] S1:SERIAL_SPEED(L)[1..460]=57{1200,57600,460800,}',
+    'S2:AIR_SPEED(L)[12..500]=64{12,64}',
+    'S5:RESERVED=0',
+    'S6:MAVLINK(N)[0..2]=1{RawData,Mavlink,LowLatency,}',
+    'R0:TARGET_RSSI(N)[50..255]=255',
+    'S16:GPI1_1R/CIN(N)[0..1]=0{Off,On}',
+    'S22:Rate/FreqBand(N)[0..3]=0{a,b}',
+    'nonsense',
+  ].join('\n'))
+  expect(said.map(({ id }) => id)).toEqual([1, 2, 6, 'R0', 16, 22])
+  expect(said[0]!.choices!.map(({ value }) => value)).toEqual([1, 57, 460])
+  expect(said[1]!.choices!.map(({ value }) => value)).toEqual([12, 64])
+  expect(said[2]!.choices![2]).toEqual({ value: 2, label: 'LowLatency' })
+  expect(said[3]).toEqual({ id: 'R0', name: 'TARGET_RSSI', value: 255, range: [50, 255] })
+  expect(withRanges([{ id: 6, name: 'MAVLINK', value: 2 }, { id: 9, name: 'X', value: 1 }], said)).toEqual([
+    { ...said[2], value: 2 }, { id: 9, name: 'X', value: 1 },
+  ])
+})
+
+it('keeps the RC output of a radio for when it hears nothing', async () => {
+  const { sik, told } = rig()
+  expect(await sik.failsafe({ ...PORT, remote: true })).toEqual({ ok: true })
+  expect(told.slice(-3)).toEqual(['RT&R', 'RT&W', 'RTZ'])
 })

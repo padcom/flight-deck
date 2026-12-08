@@ -1676,7 +1676,15 @@
       "fileSaveButton": "Opslaan in een bestand…",
       "fileLoad": "De instellingen van een telemetrieradio laden uit een bestand",
       "fileLoadButton": "Laden uit een bestand…",
-      "endArg": "Radio"
+      "endArg": "Radio",
+      "mavlink": "Instellingen voor gewone MAVLink",
+      "lowLatency": "Instellingen voor weinig vertraging",
+      "randomKey": "Nieuwe willekeurige sleutel",
+      "randomKeyTitle": "De radio's een nieuwe willekeurige sleutel geven?",
+      "randomKeyBody": "De radio's starten opnieuw. Krijgt maar één de sleutel, dan horen ze elkaar niet meer.",
+      "failsafe": "RC-failsafe instellen",
+      "failsafeTitle": "De huidige RC-uitgang als failsafe bewaren?",
+      "failsafeBody": "Verliest de radio de verbinding, dan geeft die door wat de RC-zender nu stuurt. De radio start opnieuw."
     },
     "rtk": {
       "start": "RTK-correcties naar het voertuig sturen",
@@ -1701,7 +1709,8 @@
       "close": "De terminal sluiten",
       "closeButton": "Sluiten",
       "send": "Een regel naar de terminal sturen",
-      "sendButton": "Verzenden"
+      "sendButton": "Verzenden",
+      "clear": "Wissen"
     },
     "bluetooth": {
       "setup": "De Bluetooth-module instellen",
@@ -1901,11 +1910,20 @@
         "pictures": "Foto's per ronde",
         "grow": "Randen naar buiten met (onder 0: naar binnen)",
         "facade": "Afstand tot de muur",
-        "side": "Kant van de lijn om op te vliegen"
+        "side": "Kant van de lijn om op te vliegen",
+        "overshoot2": "Voorbij de andere rand (-1: gelijk)",
+        "leadIn2": "Teruglijnen eerder beginnen (-1: gelijk)",
+        "lanes": "Overgeslagen lijnen per bocht",
+        "laps": "Rondes (0: tot het midden)",
+        "clockwiseLaps": "Eerste rondes met de klok mee (-1: alle)",
+        "delay": "Wachten bij elk waypoint",
+        "pwm2": "Servostand tussen de lijnen",
+        "cycle": "Servo, tijd heen en terug"
       },
       "open": "Een survey openen",
       "save": "De survey opslaan",
-      "facade": "Een survey van een muur maken"
+      "facade": "Een survey van een muur maken",
+      "longest": "Lijnen langs de langste zijde"
     },
     "act": {
       "lat": "Breedtegraad",
@@ -2254,7 +2272,8 @@
       "save": "De camera opslaan",
       "remove": "Een camera verwijderen",
       "name": "Naam",
-      "pixels": "Pixels over de breedte van een foto"
+      "pixels": "Pixels over de breedte van een foto",
+      "photo": "Camera uit een foto…"
     },
     "terrain": {
       "card": "Terreinbestanden opslaan voor de geheugenkaart van het voertuig"
@@ -2562,7 +2581,8 @@
       "flame": "T-Motor Flame ESC's",
       "safety": "Ook de accu-failsafe en de fence instellen",
       "proposed": "Waarden die zouden veranderen",
-      "after": "Er wordt nog niets geschreven: controleer de waarden en druk dan op Schrijven."
+      "after": "Er wordt nog niets geschreven: controleer de waarden en druk dan op Schrijven.",
+      "flown": "Land en ontwapen na de eerste vlucht. Zet dan {mix} op 0.5, {p} op {timesP} × {hover} en {i} op {timesI} × {hover}."
     },
     "waiting": {
       "title": "De parameters downloaden",
@@ -2707,7 +2727,8 @@
       "noCameras": "Er is geen eigen camera.",
       "noWebFile": "Op dat adres staat geen KML- of KMZ-bestand met vormen.",
       "tooClose": "De route eromheen komt te dicht bij een muur: wijzig de afstand of de omtrek.",
-      "noPattern": "Selecteer eerst een item van een hier gemaakte survey of patroon."
+      "noPattern": "Selecteer eerst een item van een hier gemaakte survey of patroon.",
+      "noPictureCamera": "De foto zegt niet met welke lens en sensor die gemaakt is."
     },
     "table": {
       "label": "De waypoints",
@@ -3102,14 +3123,24 @@
         "distance": "Op afgelegde afstand",
         "lines": "Op afstand, alleen op de lijnen",
         "camera": "De sluiter van de camera",
-        "servo": "Een servo"
+        "servo": "Een servo",
+        "servoLines": "Een servo, vastgehouden langs de lijnen",
+        "servoRepeat": "Een servo, heen en weer langs de lijnen"
       },
       "spiral": "Rond en rond naar binnen",
       "turned": "Lange zijde langs de vlucht",
       "sides": {
         "left": "Links",
         "right": "Rechts"
-      }
+      },
+      "edge": "Op de rand beginnen",
+      "spline": "Route met bochten",
+      "land": "Thuis landen in plaats van terugkeren",
+      "footprints": "De foto's op de kaart tonen",
+      "footprint": "Eén foto: {value} m",
+      "every": "Elke {value} s een foto",
+      "exposure": "Belichting hoogstens {value} s",
+      "turn": "Bocht van een vliegtuig: {value} m breed"
     },
     "lowAlt": "Waarschuwen onder deze hoogte ({unit}, 0: nooit)",
     "verify": "Hoogtes boven de grond op de kaart houden",
@@ -3336,7 +3367,8 @@
         "local": "De instellingen van deze radio uit een bestand…",
         "remote": "Die van de verre radio uit een bestand…"
       }
-    }
+    },
+    "key": "Sleutel: {key}"
   },
   "ports": {
     "port": "Poort",

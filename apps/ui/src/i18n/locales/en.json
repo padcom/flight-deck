@@ -874,7 +874,15 @@
       "fileSaveButton": "Save to a file…",
       "fileLoad": "Load a telemetry radio's settings from a file",
       "fileLoadButton": "Load from a file…",
-      "endArg": "Radio"
+      "endArg": "Radio",
+      "mavlink": "Settings for usual MAVLink",
+      "lowLatency": "Settings for low latency",
+      "randomKey": "New random key",
+      "randomKeyTitle": "Give the radios a new random key?",
+      "randomKeyBody": "The radios restart. If only one gets the key, they no longer hear each other.",
+      "failsafe": "Set the RC failsafe",
+      "failsafeTitle": "Keep the present RC output as the failsafe?",
+      "failsafeBody": "Whenever the radio loses the link, it puts out what the RC transmitter sends now. The radio restarts."
     },
     "rtk": {
       "start": "Send RTK corrections to the vehicle",
@@ -899,7 +907,8 @@
       "close": "Close the terminal",
       "closeButton": "Close",
       "send": "Send a line to the terminal",
-      "sendButton": "Send"
+      "sendButton": "Send",
+      "clear": "Clear"
     },
     "bluetooth": {
       "setup": "Set up the Bluetooth module",
@@ -1099,11 +1108,20 @@
         "pictures": "Pictures each time round",
         "grow": "Edges out by (below 0: in)",
         "facade": "Distance from the wall",
-        "side": "Side of the line to fly on"
+        "side": "Side of the line to fly on",
+        "overshoot2": "Past the other edge (-1: the same)",
+        "leadIn2": "Begin lines back earlier by (-1: the same)",
+        "lanes": "Lines skipped at each turn",
+        "laps": "Rounds (0: to the middle)",
+        "clockwiseLaps": "First rounds clockwise (-1: all)",
+        "delay": "Wait at each waypoint",
+        "pwm2": "Servo position between lines",
+        "cycle": "Servo, time to and fro"
       },
       "open": "Open a survey",
       "save": "Save the survey",
-      "facade": "Make a survey of a wall"
+      "facade": "Make a survey of a wall",
+      "longest": "Lines along the longest side"
     },
     "act": {
       "lat": "Latitude",
@@ -1452,7 +1470,8 @@
       "save": "Save the camera",
       "remove": "Remove a camera",
       "name": "Name",
-      "pixels": "Pixels across a picture"
+      "pixels": "Pixels across a picture",
+      "photo": "Camera from a picture…"
     },
     "terrain": {
       "card": "Save terrain files for the vehicle's card"
@@ -1760,7 +1779,8 @@
       "flame": "T-Motor Flame ESCs",
       "safety": "Set the battery failsafe and the fence too",
       "proposed": "Values that would change",
-      "after": "Nothing is written yet: check the values, then press Write."
+      "after": "Nothing is written yet: check the values, then press Write.",
+      "flown": "After the first flight, land and disarm. Then set {mix} to 0.5, {p} to {timesP} × {hover} and {i} to {timesI} × {hover}."
     },
     "waiting": {
       "title": "Downloading the parameters",
@@ -1905,7 +1925,8 @@
       "noCameras": "There is no camera of your own.",
       "noWebFile": "There is no KML or KMZ file with shapes at that address.",
       "tooClose": "The way round comes too close to a wall: change the distance or the outline.",
-      "noPattern": "Select an item of a survey or pattern made here first."
+      "noPattern": "Select an item of a survey or pattern made here first.",
+      "noPictureCamera": "The picture doesn't say which lens and sensor it was taken with."
     },
     "table": {
       "label": "The waypoints",
@@ -2300,14 +2321,24 @@
         "distance": "By the distance flown",
         "lines": "By the distance, on the lines only",
         "camera": "The camera's shutter",
-        "servo": "A servo"
+        "servo": "A servo",
+        "servoLines": "A servo, held along the lines",
+        "servoRepeat": "A servo, to and fro along the lines"
       },
       "spiral": "Round and round inwards",
       "turned": "Long side along the flight",
       "sides": {
         "left": "Left",
         "right": "Right"
-      }
+      },
+      "edge": "Begin on the edge",
+      "spline": "Curved route",
+      "land": "Land at home instead of returning",
+      "footprints": "Show the pictures on the map",
+      "footprint": "One picture: {value} m",
+      "every": "A picture every {value} s",
+      "exposure": "Exposure at most {value} s",
+      "turn": "A plane's turn: {value} m wide"
     },
     "lowAlt": "Warn under this altitude ({unit}, 0: never)",
     "verify": "Keep heights over the ground on the map",
@@ -2534,7 +2565,8 @@
         "local": "This radio's settings from a file…",
         "remote": "The far radio's from a file…"
       }
-    }
+    },
+    "key": "Encryption key: {key}"
   },
   "ports": {
     "port": "Port",

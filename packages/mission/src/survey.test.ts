@@ -1,7 +1,9 @@
 // Surveys of a polygon, and circles.
 import { expect, it } from 'vitest'
 import { distanceBetween, offsetPlace } from './geometry'
-import { areaOf, cameraSpacing, circlePlaces, surveyFigures, surveyItems, surveyLines, surveyRoute } from './survey'
+import {
+  areaOf, cameraSpacing, circlePlaces, longestSide, surveyFigures, surveyFootprints, surveyItems, surveyLines, surveyRoute,
+} from './survey'
 
 const ORIGIN = { lat: 52, lon: 21 }
 const place = ([north, east]: number[]) => offsetPlace(offsetPlace(ORIGIN, north!, 0), east!, 90)
@@ -41,7 +43,7 @@ it('has no route without a polygon or a spacing', () => {
 
 it('takes off, has the camera take pictures along the route, and returns', () => {
   const items = surveyItems(SQUARE, { ...PLAN, spacing: 100, trigger: 12, takeoff: true })
-  expect(items.map(one => [one.command, one.p1])).toEqual([[22, 0], [16, 0], [206, 12], [16, 0], [206, 0], [20, 0]])
+  expect(items.map(one => [one.command, one.p1])).toEqual([[22, 20], [16, 0], [206, 12], [16, 0], [206, 0], [20, 0]])
 })
 
 it('works the spacing out from the camera', () => {
@@ -96,4 +98,59 @@ it('takes pictures in other ways, at a speed, looking one way, in several flight
   expect(commands({ shutter: 'servo', servo: 9, pwm: 1900 }).filter(one => one === 184)).toHaveLength(8)
   expect(commands({ trigger: 0, heading: 90, speed: 5 })).toEqual([178, 16, 115, 16, 115, 16, 115, 16, 115])
   expect(commands({ trigger: 0, takeoff: true, split: 2 })).toEqual([22, 16, 16, 20, 22, 16, 16, 20])
+})
+
+it('goes past the two edges, and begins early, by different lengths', () => {
+  const [there, back] = surveyLines(SQUARE, { ...PLAN, spacing: 50, overshoot: 10, overshoot2: 30 })
+  expect(distanceBetween(there![0]!, there![1]!)).toBeCloseTo(140, 0)
+  expect(there![0]!.lat).toBeLessThan(52)
+  expect(distanceBetween(there![0]!, { ...SQUARE[0]!, lon: there![0]!.lon })).toBeCloseTo(30, 0)
+  expect(distanceBetween(back![0]!, back![1]!)).toBeCloseTo(140, 0)
+  const lengths = (more: object) => surveyLines(SQUARE, { ...PLAN, spacing: 50, leadIn: 20, ...more })
+    .map(line => Math.round(distanceBetween(line[0]!, line[1]!)))
+  expect([lengths({}), lengths({ leadIn2: 5 }), lengths({ leadIn2: -1 })]).toEqual([[120, 120], [120, 105], [120, 120]])
+})
+
+it('leaves lines out for a vehicle that turns widely, and flies every one', () => {
+  const east = (lanes: number) => surveyLines(SQUARE, { ...PLAN, spacing: 20, lanes })
+    .map(([at]) => Math.round(distanceBetween(ORIGIN, { lat: 52, lon: at!.lon })))
+  expect(east(0)).toEqual([10, 30, 50, 70, 90])
+  expect(east(1)).toEqual([10, 50, 90, 30, 70])
+  expect(east(9).toSorted((a, b) => a - b)).toEqual([10, 30, 50, 70, 90])
+})
+
+it('spirals as many rounds as it is told, the way it is told, from the edge', () => {
+  const rounds = (more: object) => surveyLines(SQUARE, { ...PLAN, spacing: 10, spiral: true, ...more })
+  expect([rounds({}).length, rounds({ laps: 2 }).length]).toEqual([5, 2])
+  const [edge] = rounds({ edge: true, clockwiseLaps: -1 })
+  expect(distanceBetween(edge![0]!, SQUARE[0]!)).toBeLessThan(0.5)
+  expect(edge![1]!.lat).toBeGreaterThan(52.0008)
+  const [first, second] = rounds({ clockwiseLaps: 1 })
+  expect(first![1]!.lat).toBeGreaterThan(first![0]!.lat + 0.0005)
+  expect(second![1]!.lon).toBeGreaterThan(second![0]!.lon + 0.0005)
+})
+
+it('moves a servo along the lines, waits, curves, lands at home and goes on as fast as before', () => {
+  const items = (more: object) => surveyItems(SQUARE, { ...PLAN, spacing: 100, trigger: 40, ...more })
+  const said = (more: object) => items(more).map(({ command, p1, p2, p3, p4 }) => [command, p1, p2, p3, p4])
+  const servo = { servo: 9, pwm: 1100, pwm2: 1900, cycle: 2 }
+  expect(said({ ...servo, shutter: 'servoLines' }).filter(([command]) => command === 183))
+    .toEqual([[183, 9, 1100, 0, 0], [183, 9, 1900, 0, 0]])
+  expect(said({ ...servo, shutter: 'servoRepeat' }).filter(([command]) => command === 184))
+    .toEqual([[184, 9, 1100, 999, 2], [184, 9, 1100, 0, 2]])
+  expect(items({ trigger: 0, delay: 3, spline: true }).map(({ command, p1 }) => [command, p1])).toEqual([[16, 3], [16, 3]])
+  expect(items({ trigger: 0, spline: true }).map(({ command }) => command)).toEqual([82, 82])
+  const whole = items({ trigger: 0, takeoff: true, land: true, home: ORIGIN, speed: 8, speedAfter: 5 })
+  expect(whole.map(({ command, p2 }) => [command, p2])).toEqual([[22, 0], [178, 8], [16, 0], [16, 0], [178, 5], [21, 0]])
+  expect(whole.at(-1)).toMatchObject({ lat: 52, lon: 21, alt: 0 })
+})
+
+it('knows what ground the pictures show, and the longest side', () => {
+  const lines = surveyLines(SQUARE, { ...PLAN, spacing: 100 })
+  const shown = surveyFootprints(lines, { trigger: 60, heading: -1, across: 40, along: 20 })
+  expect(shown).toHaveLength(3)
+  const [a, b, c] = shown[0]!
+  expect([distanceBetween(a!, b!), distanceBetween(b!, c!)].map(Math.round)).toEqual([20, 40])
+  expect(surveyFootprints([], { trigger: 0, heading: -1, across: 1, along: 1 })).toEqual([])
+  expect([longestSide([[0, 0], [0, 50], [20, 50], [20, 0]].map(place)), longestSide([])].map(Math.round)).toEqual([90, 0])
 })

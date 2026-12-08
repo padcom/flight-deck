@@ -21,7 +21,8 @@ The pages are laid out as Mission Planner's since 0.1.4 ([`SETUP.md`](SETUP.md))
 - **RTK:** u-blox, Septentrio and Unicore bases are there, but were never tried with one
 - **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one
 - **Firmware:** DFU is there, but was never tried with a board
-- **SiK Radio:** the firmware is replaced, but that was never tried with a radio
+- **SiK Radio:** the firmware is replaced, and what each setting can be, the key and the RC failsafe are read and set, but that was
+  never tried with a radio
 - **Remote ID** is there, but was never tried with a transmitter
 
 ## Left out by decision
@@ -38,11 +39,11 @@ Dropped while the list was closed, each for a reason:
 - the parameter commit: ArduPilot refuses it
 - splitting logs: Mission Planner has no such thing in its code
 - the generator: it is a plugin
+- the terminal's SSH, its shell of PX4 and the buttons of APM's command line: for firmware that ArduPilot no longer makes
+- the SiK radios' country lock: it can't be undone
+- the survey's jumps between split flights (a mission goes on from any waypoint) and its range of the ground's height (the Elevation
+  panel shows it)
+- FaceMap, Simple Grid and Terrain Maker: plugins; the survey of a wall, a survey without a camera and the terrain card's files do the same
 
 A component other than the autopilot is not flown with, as Mission Planner lets one: only its parameters are read and set, so that
 what may be done in the air is still judged by the autopilot.
-
-## Not compared in full
-
-Beyond their looks: Initial Tune, Bluetooth, PX4Flow, Terminal, the inside of the SiK tool, the second battery monitor; the calculations of the
-survey; whether Mission Planner's installer ships FaceMap, Simple Grid and Terrain Maker.

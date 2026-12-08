@@ -2,7 +2,8 @@
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { ArgChoices } from '@flight-deck/ui-commands'
 import { FIRST_FORM } from '../plan/surveyForm'
-import type { FlightContext } from './context'
+import { type PictureCamera, cameraOfPicture } from '../pictures/exif'
+import { type FlightContext, report } from './context'
 
 /** The group of the commands. */
 const GROUP = 'cmd.group.mission'
@@ -26,6 +27,38 @@ function save(ctx: FlightContext, name: string, pixels: number): void {
   const { focal, sensorWidth, sensorHeight } = form.numbers
   ctx.cameras.value = { ...ctx.cameras.value, [name]: { focal, sensorWidth, sensorHeight, pixels } }
   ctx.areas.survey.value = { ...form, camera: name }
+}
+
+/**
+ * Takes the camera from a picture it took.
+ *
+ * @param ctx the context
+ */
+async function fromPicture(ctx: FlightContext): Promise<void> {
+  const file = await ctx.files.openBytes('.jpg,.jpeg')
+  if (file === null) {
+    return
+  }
+  const camera = cameraOfPicture(file.data)
+  if (camera === null) {
+    report(ctx, { ok: false, reasonKey: 'plan.reason.noPictureCamera' })
+
+    return
+  }
+  const form = ctx.areas.survey.value ?? FIRST_FORM
+  // (what the picture doesn't say stays as it is)
+  const said = Object.entries(camera as PictureCamera & Record<string, number>).filter(([, value]) => value > 0)
+    .map(([name, value]) => [name, Math.round(value * 1000) / 1000])
+  ctx.areas.survey.value = { ...form, camera: 'own', numbers: { ...form.numbers, ...Object.fromEntries(said) } }
+}
+
+/**
+ * The commands that ask for nothing.
+ *
+ * @returns the commands
+ */
+export function cameraCommands(): Command<FlightContext>[] {
+  return [{ id: 'camera.photo', labelKey: 'cmd.camera.photo', groupKey: GROUP, isEnabled: () => ENABLED, run: fromPicture }]
 }
 
 /**

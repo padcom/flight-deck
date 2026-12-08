@@ -4,6 +4,7 @@
       <polygon v-if="shape.points !== ''" class="area" :class="shape.kind" :points="shape.points" />
       <circle v-else class="area" :class="shape.kind" :cx="shape.x" :cy="shape.y" :r="shape.r" />
     </template>
+    <polygon v-for="(points, i) in pictures" :key="`picture-${i}`" class="survey-picture" :points="points" />
     <polyline v-if="route !== ''" class="survey-preview" data-testid="survey-preview" :points="route" />
     <g v-for="(point, i) in rally" :key="`rally-${i}`" :transform="`translate(${point.x} ${point.y})`" class="rally">
       <circle r="9" /><text y="4" text-anchor="middle">R</text>
@@ -39,7 +40,7 @@ interface Shape {
   r: number
 }
 
-const { areas, preview } = useAreas()
+const { areas, preview, footprints } = useAreas()
 const { areas: vehicles } = useHeld()
 const drawn = computed(() => (props.held ? vehicles.value : areas.value))
 
@@ -79,5 +80,6 @@ const shapes = computed(() => [
   ...props.polygon ? [polygonShape('survey', areas.value.polygon)] : [],
 ])
 const route = computed(() => (props.polygon ? polygonShape('', preview.value).points : ''))
+const pictures = computed(() => (props.polygon ? footprints.value.map(corners => polygonShape('', corners).points) : []))
 const rally = computed(() => drawn.value.rally.map(({ lat, lon }) => props.place(lat, lon)))
 </script>

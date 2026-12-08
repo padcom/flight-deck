@@ -1676,7 +1676,15 @@
       "fileSaveButton": "Mentés fájlba…",
       "fileLoad": "Telemetriarádió beállításainak betöltése fájlból",
       "fileLoadButton": "Betöltés fájlból…",
-      "endArg": "Rádió"
+      "endArg": "Rádió",
+      "mavlink": "Beállítások szokásos MAVLinkhez",
+      "lowLatency": "Beállítások kis késleltetéshez",
+      "randomKey": "Új véletlen kulcs",
+      "randomKeyTitle": "Új véletlen kulcsot adjunk a rádióknak?",
+      "randomKeyBody": "A rádiók újraindulnak. Ha csak az egyik kapja meg a kulcsot, nem hallják többé egymást.",
+      "failsafe": "RC failsafe beállítása",
+      "failsafeTitle": "Megőrizzük a mostani RC-kimenetet failsafe-ként?",
+      "failsafeBody": "Ha a rádió elveszti a kapcsolatot, azt adja ki, amit az RC-adó most küld. A rádió újraindul."
     },
     "rtk": {
       "start": "RTK-korrekciók küldése a járműnek",
@@ -1701,7 +1709,8 @@
       "close": "Terminál bezárása",
       "closeButton": "Bezárás",
       "send": "Sor küldése a terminálnak",
-      "sendButton": "Küldés"
+      "sendButton": "Küldés",
+      "clear": "Törlés"
     },
     "bluetooth": {
       "setup": "A Bluetooth-modul beállítása",
@@ -1901,11 +1910,20 @@
         "pictures": "Képek minden körben",
         "grow": "Szélek kifelé ennyivel (0 alatt: befelé)",
         "facade": "Távolság a faltól",
-        "side": "A vonal melyik oldalán repüljön"
+        "side": "A vonal melyik oldalán repüljön",
+        "overshoot2": "Túl a másik szélen (-1: ugyanannyi)",
+        "leadIn2": "Visszafelé korábbi kezdés (-1: ugyanannyi)",
+        "lanes": "Kihagyott vonalak fordulónként",
+        "laps": "Körök (0: középig)",
+        "clockwiseLaps": "Első körök órairányban (-1: mind)",
+        "delay": "Várakozás minden pontnál",
+        "pwm2": "Szervóállás a vonalak között",
+        "cycle": "Szervó, oda-vissza idő"
       },
       "open": "Felmérés megnyitása",
       "save": "Felmérés mentése",
-      "facade": "Fal felmérésének készítése"
+      "facade": "Fal felmérésének készítése",
+      "longest": "Vonalak a leghosszabb oldal mentén"
     },
     "act": {
       "lat": "Szélesség",
@@ -2254,7 +2272,8 @@
       "save": "Kamera mentése",
       "remove": "Kamera eltávolítása",
       "name": "Név",
-      "pixels": "Képpontok egy kép szélességében"
+      "pixels": "Képpontok egy kép szélességében",
+      "photo": "Kamera egy képből…"
     },
     "terrain": {
       "card": "Terepfájlok mentése a jármű kártyájára"
@@ -2562,7 +2581,8 @@
       "flame": "T-Motor Flame ESC-k",
       "safety": "Az akkumulátor-failsafe és a kerítés beállítása is",
       "proposed": "Megváltozó értékek",
-      "after": "Még nincs kiírva semmi: ellenőrizze az értékeket, majd nyomja meg az Írás gombot."
+      "after": "Még nincs kiírva semmi: ellenőrizze az értékeket, majd nyomja meg az Írás gombot.",
+      "flown": "Az első repülés után szálljon le és hatástalanítson. Ezután állítsa: {mix} = 0.5, {p} = {timesP} × {hover}, {i} = {timesI} × {hover}."
     },
     "waiting": {
       "title": "Paraméterek letöltése",
@@ -2707,7 +2727,8 @@
       "noCameras": "Nincs saját kamera.",
       "noWebFile": "Ezen a címen nincs alakzatokat tartalmazó KML- vagy KMZ-fájl.",
       "tooClose": "Az útvonal túl közel megy egy falhoz: módosítsa a távolságot vagy a körvonalat.",
-      "noPattern": "Előbb válassza ki egy itt készített felmérés vagy minta elemét."
+      "noPattern": "Előbb válassza ki egy itt készített felmérés vagy minta elemét.",
+      "noPictureCamera": "A kép nem mondja meg, milyen objektívvel és érzékelővel készült."
     },
     "table": {
       "label": "Az útpontok",
@@ -3102,14 +3123,24 @@
         "distance": "A megtett távolság szerint",
         "lines": "A távolság szerint, csak a vonalakon",
         "camera": "A kamera zárja",
-        "servo": "Egy szervo"
+        "servo": "Egy szervo",
+        "servoLines": "Szervó, a vonalakon tartva",
+        "servoRepeat": "Szervó, a vonalakon oda-vissza"
       },
       "spiral": "Körbe-körbe befelé",
       "turned": "A hosszú oldal a repülés mentén",
       "sides": {
         "left": "Bal",
         "right": "Jobb"
-      }
+      },
+      "edge": "Kezdés a szélen",
+      "spline": "Ívelt útvonal",
+      "land": "Leszállás otthon visszatérés helyett",
+      "footprints": "Képek megjelenítése a térképen",
+      "footprint": "Egy kép: {value} m",
+      "every": "Kép {value} másodpercenként",
+      "exposure": "Expozíció legfeljebb {value} s",
+      "turn": "Repülőgép fordulója: {value} m széles"
     },
     "lowAlt": "Figyelmeztetés e magasság alatt ({unit}, 0: soha)",
     "verify": "A talaj feletti magasság tartása a térképen",
@@ -3336,7 +3367,8 @@
         "local": "Ennek a rádiónak a beállításai fájlból…",
         "remote": "A távoli rádióé fájlból…"
       }
-    }
+    },
+    "key": "Titkosítási kulcs: {key}"
   },
   "ports": {
     "port": "Port",

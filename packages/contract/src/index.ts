@@ -103,12 +103,28 @@ export interface ToolPort {
 /** A SiK radio's settings to be written, by number. */
 export type SikSettings = Record<string, number>
 
+/** A setting of a SiK radio. */
+export interface SikSetting {
+  /** Its number; with a letter before it when that is not S. */
+  id: number | string
+  /** Its name. */
+  name: string
+  /** Its value. */
+  value: number
+  /** The least and the most it can be, when the radio says. */
+  range?: [number, number]
+  /** What it can be, when the radio says. */
+  choices?: { value: number, label: string }[]
+}
+
 /** What a SiK radio says of itself. */
 export interface SikSide {
   /** Its firmware and board. */
   version: string
   /** Its settings, as it lists them. */
-  settings: { id: number, name: string, value: number }[]
+  settings: SikSetting[]
+  /** The key it encrypts with (hexadecimal), when it has one. */
+  key?: string
 }
 
 /** The two radios: the one on the port, and the one it talks to (null out of reach); or why they could not be read. */
@@ -1691,6 +1707,8 @@ export interface Requests {
   'sik.reset': { params: ToolPort & { remote: boolean }, result: ControlOutcome }
   /** Gives them the key they encrypt with (hexadecimal). Refused while armed. */
   'sik.key': { params: ToolPort & { remote: boolean, key: string }, result: ControlOutcome }
+  /** Has a radio put out what its RC output is now whenever it hears nothing. Refused while armed. */
+  'sik.failsafe': { params: ToolPort & { remote: boolean }, result: ControlOutcome }
   /** Begins giving the radio on a port a new firmware; how it goes comes as `sik.updating`. Refused while armed. */
   'sik.update': { params: SikUpdate, result: ControlOutcome }
   /** Reads registers of a device on a bus of the vehicle's. */

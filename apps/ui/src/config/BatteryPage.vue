@@ -21,6 +21,9 @@
         </div>
         <div class="lines">
           <ParamLine :names="[`${prefix}_CAPACITY`]" />
+          <template v-if="battery > 1">
+            <ParamLine v-for="name in pins" :key="name" :names="[name]" />
+          </template>
         </div>
       </div>
       <fieldset>

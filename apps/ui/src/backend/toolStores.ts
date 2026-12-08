@@ -99,6 +99,8 @@ export interface TerminalStore {
   close(): Promise<ControlOutcome>
   /** Sends a line. */
   send(line: string): Promise<ControlOutcome>
+  /** Takes away what was said. */
+  clear(): void
 }
 
 /** The Bluetooth module's setup. */
@@ -245,7 +247,11 @@ export function createTerminalStore(client: ToolClient, offs: (() => void)[]): T
     text,
     open: () => client.request('terminal.open', port.value),
     close: () => client.request('terminal.close'),
-    send: line => client.request('terminal.write', { text: `${line}\r\n` }),
+    // (a radio takes `+++` only by itself)
+    send: line => client.request('terminal.write', { text: line === '+++' ? line : `${line}\r\n` }),
+    clear: () => {
+      text.value = ''
+    },
   }
 }
 

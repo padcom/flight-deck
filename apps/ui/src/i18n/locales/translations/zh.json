@@ -1676,7 +1676,15 @@
       "fileSaveButton": "保存到文件…",
       "fileLoad": "从文件加载数传电台的设置",
       "fileLoadButton": "从文件加载…",
-      "endArg": "电台"
+      "endArg": "电台",
+      "mavlink": "普通 MAVLink 设置",
+      "lowLatency": "低延迟设置",
+      "randomKey": "新的随机密钥",
+      "randomKeyTitle": "给电台一个新的随机密钥?",
+      "randomKeyBody": "电台会重启。如果只有一个得到密钥,它们将无法互相通信。",
+      "failsafe": "设置 RC 失控保护",
+      "failsafeTitle": "将当前 RC 输出保存为失控保护?",
+      "failsafeBody": "电台失去连接时,会输出 RC 遥控器现在发送的值。电台会重启。"
     },
     "rtk": {
       "start": "向载具发送 RTK 差分数据",
@@ -1701,7 +1709,8 @@
       "close": "关闭终端",
       "closeButton": "关闭",
       "send": "向终端发送一行",
-      "sendButton": "发送"
+      "sendButton": "发送",
+      "clear": "清除"
     },
     "bluetooth": {
       "setup": "设置蓝牙模块",
@@ -1901,11 +1910,20 @@
         "pictures": "每圈拍照数",
         "grow": "边缘外扩（小于 0：内缩）",
         "facade": "离墙距离",
-        "side": "航线飞行的一侧"
+        "side": "航线飞行的一侧",
+        "overshoot2": "超出另一边缘(-1:相同)",
+        "leadIn2": "返程航线提前开始(-1:相同)",
+        "lanes": "每次转弯跳过的航线数",
+        "laps": "圈数(0:到中心)",
+        "clockwiseLaps": "开头顺时针的圈数(-1:全部)",
+        "delay": "每个航点等待",
+        "pwm2": "航线之间的舵机位置",
+        "cycle": "舵机往返时间"
       },
       "open": "打开测绘航线",
       "save": "保存测绘航线",
-      "facade": "生成墙面测绘航线"
+      "facade": "生成墙面测绘航线",
+      "longest": "航线沿最长边"
     },
     "act": {
       "lat": "纬度",
@@ -2254,7 +2272,8 @@
       "save": "保存相机",
       "remove": "移除相机",
       "name": "名称",
-      "pixels": "照片横向像素数"
+      "pixels": "照片横向像素数",
+      "photo": "从照片读取相机…"
     },
     "terrain": {
       "card": "为载具存储卡保存地形文件"
@@ -2562,7 +2581,8 @@
       "flame": "T-Motor Flame 电调",
       "safety": "同时设置电池失效保护和围栏",
       "proposed": "将要更改的值",
-      "after": "尚未写入任何内容：请检查这些值，然后按“写入”。"
+      "after": "尚未写入任何内容：请检查这些值，然后按“写入”。",
+      "flown": "首次飞行后,降落并上锁。然后将 {mix} 设为 0.5,{p} 设为 {timesP} × {hover},{i} 设为 {timesI} × {hover}。"
     },
     "waiting": {
       "title": "正在下载参数",
@@ -2707,7 +2727,8 @@
       "noCameras": "没有您自己的相机。",
       "noWebFile": "该地址没有带形状的 KML 或 KMZ 文件。",
       "tooClose": "环绕航线离墙太近:请更改距离或轮廓。",
-      "noPattern": "请先选择在此创建的测绘或图案中的一个项目。"
+      "noPattern": "请先选择在此创建的测绘或图案中的一个项目。",
+      "noPictureCamera": "照片没有说明拍摄所用的镜头和传感器。"
     },
     "table": {
       "label": "航点",
@@ -3102,14 +3123,24 @@
         "distance": "按飞行距离",
         "lines": "按距离，仅在航线上",
         "camera": "相机快门",
-        "servo": "舵机"
+        "servo": "舵机",
+        "servoLines": "舵机,沿航线保持",
+        "servoRepeat": "舵机,沿航线往返"
       },
       "spiral": "由外向内螺旋",
       "turned": "长边沿飞行方向",
       "sides": {
         "left": "左",
         "right": "右"
-      }
+      },
+      "edge": "从边缘开始",
+      "spline": "曲线航线",
+      "land": "在家降落而不是返航",
+      "footprints": "在地图上显示照片范围",
+      "footprint": "一张照片:{value} 米",
+      "every": "每 {value} 秒一张照片",
+      "exposure": "曝光最长 {value} 秒",
+      "turn": "固定翼转弯:宽 {value} 米"
     },
     "lowAlt": "低于此高度时警告（{unit}，0：从不）",
     "verify": "在地图上添加或移动航点时保持离地高度",
@@ -3336,7 +3367,8 @@
         "local": "从文件加载本端电台的设置…",
         "remote": "从文件加载远端电台的设置…"
       }
-    }
+    },
+    "key": "加密密钥:{key}"
   },
   "ports": {
     "port": "端口",

@@ -42,6 +42,8 @@ export interface AreasState {
   readonly drawing: ShallowRef<Drawing | null>
   /** The route of the survey being thought of (none: empty). */
   readonly preview: ShallowRef<readonly Position[]>
+  /** The ground each picture of that survey shows. */
+  readonly footprints: ShallowRef<readonly Position[][]>
   /** The survey being thought of (null: not yet). */
   readonly survey: ShallowRef<SurveyForm | null>
   /** The points that can be dragged. */
@@ -286,6 +288,7 @@ export function createAreasState(): AreasState {
 
   return {
     areas: e.areas, layer: e.layer, drawing: e.drawing, preview: shallowRef<readonly Position[]>([]),
+    footprints: shallowRef<readonly Position[][]>([]),
     survey: shallowRef(null), edges: computed(() => edgesOf(e.areas.value)),
     insert: (id, at) => e.insert(id, at),
     handles: computed(() => handlesOf(e.areas.value)),

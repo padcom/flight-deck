@@ -1676,7 +1676,15 @@
       "fileSaveButton": "Uložiť do súboru…",
       "fileLoad": "Načítať nastavenia telemetrického rádia zo súboru",
       "fileLoadButton": "Načítať zo súboru…",
-      "endArg": "Rádio"
+      "endArg": "Rádio",
+      "mavlink": "Nastavenia pre bežný MAVLink",
+      "lowLatency": "Nastavenia pre malé oneskorenie",
+      "randomKey": "Nový náhodný kľúč",
+      "randomKeyTitle": "Dať rádiám nový náhodný kľúč?",
+      "randomKeyBody": "Rádiá sa reštartujú. Ak kľúč dostane len jedno, prestanú sa počuť.",
+      "failsafe": "Nastaviť failsafe RC",
+      "failsafeTitle": "Uložiť terajší výstup RC ako failsafe?",
+      "failsafeBody": "Keď rádio stratí spojenie, vydá to, čo RC vysielač posiela teraz. Rádio sa reštartuje."
     },
     "rtk": {
       "start": "Posielať korekcie RTK vozidlu",
@@ -1701,7 +1709,8 @@
       "close": "Zavrieť terminál",
       "closeButton": "Zavrieť",
       "send": "Poslať riadok do terminálu",
-      "sendButton": "Poslať"
+      "sendButton": "Poslať",
+      "clear": "Vymazať"
     },
     "bluetooth": {
       "setup": "Nastaviť modul Bluetooth",
@@ -1901,11 +1910,20 @@
         "pictures": "Snímky na každé kolo",
         "grow": "Okraje von o (pod 0: dovnútra)",
         "facade": "Vzdialenosť od steny",
-        "side": "Strana čiary, po ktorej letieť"
+        "side": "Strana čiary, po ktorej letieť",
+        "overshoot2": "Za druhý okraj (-1: rovnako)",
+        "leadIn2": "Skorší začiatok spiatočných čiar (-1: rovnako)",
+        "lanes": "Čiary vynechané pri každej otočke",
+        "laps": "Kolá (0: do stredu)",
+        "clockwiseLaps": "Prvé kolá v smere hodín (-1: všetky)",
+        "delay": "Čakanie v každom bode",
+        "pwm2": "Poloha serva medzi čiarami",
+        "cycle": "Servo, čas tam a späť"
       },
       "open": "Otvoriť prieskum",
       "save": "Uložiť prieskum",
-      "facade": "Vytvoriť prieskum steny"
+      "facade": "Vytvoriť prieskum steny",
+      "longest": "Čiary pozdĺž najdlhšej strany"
     },
     "act": {
       "lat": "Zemepisná šírka",
@@ -2254,7 +2272,8 @@
       "save": "Uložiť kameru",
       "remove": "Odstrániť kameru",
       "name": "Názov",
-      "pixels": "Pixely naprieč snímkou"
+      "pixels": "Pixely naprieč snímkou",
+      "photo": "Fotoaparát zo snímky…"
     },
     "terrain": {
       "card": "Uložiť súbory terénu pre kartu vozidla"
@@ -2562,7 +2581,8 @@
       "flame": "ESC T-Motor Flame",
       "safety": "Nastaviť aj failsafe batérie a geofence",
       "proposed": "Hodnoty, ktoré by sa zmenili",
-      "after": "Zatiaľ sa nič nezapísalo: skontrolujte hodnoty a stlačte Zapísať."
+      "after": "Zatiaľ sa nič nezapísalo: skontrolujte hodnoty a stlačte Zapísať.",
+      "flown": "Po prvom lete pristaňte a deaktivujte. Potom nastavte {mix} na 0.5, {p} na {timesP} × {hover} a {i} na {timesI} × {hover}."
     },
     "waiting": {
       "title": "Sťahujú sa parametre",
@@ -2707,7 +2727,8 @@
       "noCameras": "Nemáte žiadnu vlastnú kameru.",
       "noWebFile": "Na tejto adrese nie je súbor KML ani KMZ s tvarmi.",
       "tooClose": "Trasa vedie príliš blízko steny: zmeňte vzdialenosť alebo obrys.",
-      "noPattern": "Najprv vyberte položku tu vytvoreného prieskumu alebo vzoru."
+      "noPattern": "Najprv vyberte položku tu vytvoreného prieskumu alebo vzoru.",
+      "noPictureCamera": "Snímka nehovorí, akým objektívom a snímačom vznikla."
     },
     "table": {
       "label": "Trasové body",
@@ -3102,14 +3123,24 @@
         "distance": "Podľa preletenej vzdialenosti",
         "lines": "Podľa vzdialenosti, len na čiarach",
         "camera": "Spúšť kamery",
-        "servo": "Servo"
+        "servo": "Servo",
+        "servoLines": "Servo, držané pozdĺž čiar",
+        "servoRepeat": "Servo, tam a späť pozdĺž čiar"
       },
       "spiral": "Dookola smerom dovnútra",
       "turned": "Dlhá strana pozdĺž letu",
       "sides": {
         "left": "Vľavo",
         "right": "Vpravo"
-      }
+      },
+      "edge": "Začať na okraji",
+      "spline": "Trasa v oblúkoch",
+      "land": "Pristáť doma namiesto návratu",
+      "footprints": "Zobraziť snímky na mape",
+      "footprint": "Jedna snímka: {value} m",
+      "every": "Snímka každých {value} s",
+      "exposure": "Expozícia najviac {value} s",
+      "turn": "Otočka lietadla: šírka {value} m"
     },
     "lowAlt": "Varovať pod touto výškou ({unit}, 0: nikdy)",
     "verify": "Na mape dodržiavať výšky nad zemou",
@@ -3336,7 +3367,8 @@
         "local": "Nastavenia tohto rádia zo súboru…",
         "remote": "Nastavenia vzdialeného rádia zo súboru…"
       }
-    }
+    },
+    "key": "Šifrovací kľúč: {key}"
   },
   "ports": {
     "port": "Port",

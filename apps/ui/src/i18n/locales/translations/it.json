@@ -1676,7 +1676,15 @@
       "fileSaveButton": "Salva su file…",
       "fileLoad": "Carica da file le impostazioni di una radio di telemetria",
       "fileLoadButton": "Carica da file…",
-      "endArg": "Radio"
+      "endArg": "Radio",
+      "mavlink": "Impostazioni per MAVLink normale",
+      "lowLatency": "Impostazioni per bassa latenza",
+      "randomKey": "Nuova chiave casuale",
+      "randomKeyTitle": "Dare alle radio una nuova chiave casuale?",
+      "randomKeyBody": "Le radio si riavviano. Se solo una riceve la chiave, non si sentono più.",
+      "failsafe": "Imposta il failsafe RC",
+      "failsafeTitle": "Tenere l'uscita RC attuale come failsafe?",
+      "failsafeBody": "Quando la radio perde il collegamento, emette ciò che il trasmettitore RC invia ora. La radio si riavvia."
     },
     "rtk": {
       "start": "Invia le correzioni RTK al veicolo",
@@ -1701,7 +1709,8 @@
       "close": "Chiudi il terminale",
       "closeButton": "Chiudi",
       "send": "Invia una riga al terminale",
-      "sendButton": "Invia"
+      "sendButton": "Invia",
+      "clear": "Cancella"
     },
     "bluetooth": {
       "setup": "Configura il modulo Bluetooth",
@@ -1901,11 +1910,20 @@
         "pictures": "Foto a ogni giro",
         "grow": "Bordi verso l'esterno di (sotto 0: verso l'interno)",
         "facade": "Distanza dalla parete",
-        "side": "Lato della linea su cui volare"
+        "side": "Lato della linea su cui volare",
+        "overshoot2": "Oltre l'altro bordo (-1: uguale)",
+        "leadIn2": "Inizio anticipato delle linee di ritorno (-1: uguale)",
+        "lanes": "Linee saltate a ogni virata",
+        "laps": "Giri (0: fino al centro)",
+        "clockwiseLaps": "Primi giri in senso orario (-1: tutti)",
+        "delay": "Attesa a ogni punto",
+        "pwm2": "Posizione del servo tra le linee",
+        "cycle": "Servo, tempo andata e ritorno"
       },
       "open": "Apri un rilievo",
       "save": "Salva il rilievo",
-      "facade": "Crea un rilievo di una parete"
+      "facade": "Crea un rilievo di una parete",
+      "longest": "Linee lungo il lato più lungo"
     },
     "act": {
       "lat": "Latitudine",
@@ -2254,7 +2272,8 @@
       "save": "Salva la camera",
       "remove": "Rimuovi una camera",
       "name": "Nome",
-      "pixels": "Pixel in larghezza di una foto"
+      "pixels": "Pixel in larghezza di una foto",
+      "photo": "Fotocamera da una foto…"
     },
     "terrain": {
       "card": "Salva i file del terreno per la scheda SD del veicolo"
@@ -2562,7 +2581,8 @@
       "flame": "ESC T-Motor Flame",
       "safety": "Imposta anche il failsafe batteria e il fence",
       "proposed": "Valori che cambierebbero",
-      "after": "Non è ancora stato scritto nulla: controlla i valori, poi premi Scrivi."
+      "after": "Non è ancora stato scritto nulla: controlla i valori, poi premi Scrivi.",
+      "flown": "Dopo il primo volo, atterra e disarma. Poi imposta {mix} a 0.5, {p} a {timesP} × {hover} e {i} a {timesI} × {hover}."
     },
     "waiting": {
       "title": "Download dei parametri",
@@ -2707,7 +2727,8 @@
       "noCameras": "Non c'è nessuna camera personale.",
       "noWebFile": "A quell'indirizzo non c'è nessun file KML o KMZ con forme.",
       "tooClose": "Il giro passa troppo vicino a un muro: cambia la distanza o il contorno.",
-      "noPattern": "Seleziona prima un elemento di un rilievo o di uno schema creato qui."
+      "noPattern": "Seleziona prima un elemento di un rilievo o di uno schema creato qui.",
+      "noPictureCamera": "La foto non dice con quale obiettivo e sensore è stata scattata."
     },
     "table": {
       "label": "I waypoint",
@@ -3102,14 +3123,24 @@
         "distance": "In base alla distanza volata",
         "lines": "In base alla distanza, solo sulle linee",
         "camera": "L'otturatore della camera",
-        "servo": "Un servo"
+        "servo": "Un servo",
+        "servoLines": "Un servo, tenuto lungo le linee",
+        "servoRepeat": "Un servo, avanti e indietro lungo le linee"
       },
       "spiral": "A spirale verso l'interno",
       "turned": "Lato lungo nella direzione di volo",
       "sides": {
         "left": "Sinistra",
         "right": "Destra"
-      }
+      },
+      "edge": "Inizia sul bordo",
+      "spline": "Percorso curvo",
+      "land": "Atterra a casa invece di tornare",
+      "footprints": "Mostra le foto sulla mappa",
+      "footprint": "Una foto: {value} m",
+      "every": "Una foto ogni {value} s",
+      "exposure": "Esposizione di {value} s al massimo",
+      "turn": "Virata di un aereo: larga {value} m"
     },
     "lowAlt": "Avvisa sotto questa quota ({unit}, 0: mai)",
     "verify": "Mantieni sulla mappa le altezze dal suolo",
@@ -3336,7 +3367,8 @@
         "local": "Impostazioni di questa radio da file…",
         "remote": "Impostazioni della radio remota da file…"
       }
-    }
+    },
+    "key": "Chiave di cifratura: {key}"
   },
   "ports": {
     "port": "Porta",

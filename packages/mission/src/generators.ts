@@ -105,7 +105,7 @@ function landing(
  */
 function searchItems(places: readonly Position[], values: PatternValues): BareItem[] {
   const alt = values.altitude!
-  const [first, last] = values.takeoff ? [[missionItem(TAKEOFF, { alt })], [missionItem(RETURN, {})]] : [[], []]
+  const [first, last] = values.takeoff ? [[missionItem(TAKEOFF, { alt, p1: 20 })], [missionItem(RETURN, {})]] : [[], []]
 
   return [...first, ...waypointsAt(places, alt), ...last]
 }

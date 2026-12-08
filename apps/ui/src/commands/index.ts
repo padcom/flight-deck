@@ -32,7 +32,7 @@ import { settingsCommands } from './settings'
 import { sikCommands, sikKey } from './sik'
 import { simulationCommands } from './simulation'
 import { TOGGLE_TUNING } from './tuning'
-import { CAMERA_CHOICES, cameraPairs } from './cameras'
+import { CAMERA_CHOICES, cameraCommands, cameraPairs } from './cameras'
 import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
 import { patternCommands } from './patterns'
 import { pictureCommands } from './pictures'
@@ -69,6 +69,7 @@ function planCommands(): Command<FlightContext>[] {
     ...missionCommands(),
     ...areaCommands(),
     ...surveyCommands(),
+    ...cameraCommands(),
     ...patternCommands().commands,
     ...groundCommands().commands,
   ]

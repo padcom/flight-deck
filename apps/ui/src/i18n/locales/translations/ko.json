@@ -1676,7 +1676,15 @@
       "fileSaveButton": "파일로 저장…",
       "fileLoad": "파일에서 텔레메트리 라디오 설정 불러오기",
       "fileLoadButton": "파일에서 불러오기…",
-      "endArg": "라디오"
+      "endArg": "라디오",
+      "mavlink": "일반 MAVLink 설정",
+      "lowLatency": "저지연 설정",
+      "randomKey": "새 무작위 키",
+      "randomKeyTitle": "무전기에 새 무작위 키를 줄까요?",
+      "randomKeyBody": "무전기가 다시 시작됩니다. 하나만 키를 받으면 서로 통신할 수 없습니다.",
+      "failsafe": "RC 페일세이프 설정",
+      "failsafeTitle": "현재 RC 출력을 페일세이프로 저장할까요?",
+      "failsafeBody": "무전기가 연결을 잃으면 지금 RC 송신기가 보내는 값을 출력합니다. 무전기가 다시 시작됩니다."
     },
     "rtk": {
       "start": "기체로 RTK 보정 데이터 전송",
@@ -1701,7 +1709,8 @@
       "close": "터미널 닫기",
       "closeButton": "닫기",
       "send": "터미널로 한 줄 보내기",
-      "sendButton": "보내기"
+      "sendButton": "보내기",
+      "clear": "지우기"
     },
     "bluetooth": {
       "setup": "블루투스 모듈 설정",
@@ -1901,11 +1910,20 @@
         "pictures": "한 바퀴당 사진 수",
         "grow": "가장자리 확장량 (0 미만: 안쪽)",
         "facade": "벽까지 거리",
-        "side": "측선의 어느 쪽에서 비행할지"
+        "side": "측선의 어느 쪽에서 비행할지",
+        "overshoot2": "반대쪽 가장자리 너머 (-1: 같음)",
+        "leadIn2": "돌아오는 선을 일찍 시작 (-1: 같음)",
+        "lanes": "선회마다 건너뛸 선",
+        "laps": "바퀴 수 (0: 가운데까지)",
+        "clockwiseLaps": "처음 시계 방향 바퀴 수 (-1: 모두)",
+        "delay": "각 웨이포인트에서 대기",
+        "pwm2": "선 사이의 서보 위치",
+        "cycle": "서보 왕복 시간"
       },
       "open": "측량 임무 열기",
       "save": "측량 임무 저장",
-      "facade": "벽면 측량 임무 만들기"
+      "facade": "벽면 측량 임무 만들기",
+      "longest": "가장 긴 변을 따라 선 배치"
     },
     "act": {
       "lat": "위도",
@@ -2254,7 +2272,8 @@
       "save": "카메라 저장",
       "remove": "카메라 제거",
       "name": "이름",
-      "pixels": "사진 가로 픽셀 수"
+      "pixels": "사진 가로 픽셀 수",
+      "photo": "사진에서 카메라 읽기…"
     },
     "terrain": {
       "card": "기체 카드용 지형 파일 저장"
@@ -2562,7 +2581,8 @@
       "flame": "T-Motor Flame ESC",
       "safety": "배터리 페일세이프와 펜스도 설정",
       "proposed": "변경될 값",
-      "after": "아직 아무것도 기록되지 않았습니다. 값을 확인한 후 쓰기를 누르세요."
+      "after": "아직 아무것도 기록되지 않았습니다. 값을 확인한 후 쓰기를 누르세요.",
+      "flown": "첫 비행 후 착륙하고 시동을 끄세요. 그런 다음 {mix}를 0.5로, {p}를 {timesP} × {hover}로, {i}를 {timesI} × {hover}로 설정하세요."
     },
     "waiting": {
       "title": "파라미터 다운로드 중",
@@ -2707,7 +2727,8 @@
       "noCameras": "직접 추가한 카메라가 없습니다.",
       "noWebFile": "그 주소에 도형이 있는 KML 또는 KMZ 파일이 없습니다.",
       "tooClose": "둘레 경로가 벽에 너무 가깝습니다. 거리나 윤곽을 변경하세요.",
-      "noPattern": "먼저 여기서 만든 측량이나 패턴의 항목을 선택하세요."
+      "noPattern": "먼저 여기서 만든 측량이나 패턴의 항목을 선택하세요.",
+      "noPictureCamera": "사진에 촬영한 렌즈와 센서 정보가 없습니다."
     },
     "table": {
       "label": "웨이포인트",
@@ -3102,14 +3123,24 @@
         "distance": "비행 거리 기준",
         "lines": "거리 기준 (측선에서만)",
         "camera": "카메라 셔터",
-        "servo": "서보"
+        "servo": "서보",
+        "servoLines": "서보, 선을 따라 유지",
+        "servoRepeat": "서보, 선을 따라 왕복"
       },
       "spiral": "안쪽으로 나선형",
       "turned": "긴 변을 비행 방향으로",
       "sides": {
         "left": "왼쪽",
         "right": "오른쪽"
-      }
+      },
+      "edge": "가장자리에서 시작",
+      "spline": "곡선 경로",
+      "land": "복귀 대신 홈에 착륙",
+      "footprints": "지도에 사진 범위 표시",
+      "footprint": "사진 한 장: {value} m",
+      "every": "{value}초마다 사진 한 장",
+      "exposure": "노출 최대 {value}초",
+      "turn": "고정익 선회: 폭 {value} m"
     },
     "lowAlt": "이 고도 미만이면 경고 ({unit}, 0: 사용 안 함)",
     "verify": "지도에서 편집할 때 지면 위 높이 유지",
@@ -3336,7 +3367,8 @@
         "local": "파일에서 이 라디오 설정…",
         "remote": "파일에서 상대편 라디오 설정…"
       }
-    }
+    },
+    "key": "암호화 키: {key}"
   },
   "ports": {
     "port": "포트",

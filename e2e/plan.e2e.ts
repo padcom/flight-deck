@@ -181,6 +181,8 @@ test('shows a survey on the map before making it', async () => {
     await choose(window.getByTestId('survey-camera'), 'Sony A6000')
     await expect(window.getByTestId('survey-figures')).toContainText('Resolution 1.0 cm/px')
     await expect(window.getByTestId('survey-preview')).not.toHaveAttribute('points', route!)
+    await window.getByText('Show the pictures on the map').click()
+    await expect(window.locator('.survey-picture').first()).toBeVisible()
     await window.screenshot({ path: `${SHOTS}plan-survey.png` })
     await window.locator('[data-command-button="survey.camera"]').click()
     await expect(window.getByTestId('plan-items')).not.toHaveText('0')

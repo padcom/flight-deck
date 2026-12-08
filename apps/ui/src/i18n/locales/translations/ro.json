@@ -1676,7 +1676,15 @@
       "fileSaveButton": "Salvează într-un fișier…",
       "fileLoad": "Încarcă setările unui radio de telemetrie dintr-un fișier",
       "fileLoadButton": "Încarcă dintr-un fișier…",
-      "endArg": "Radio"
+      "endArg": "Radio",
+      "mavlink": "Setări pentru MAVLink obișnuit",
+      "lowLatency": "Setări pentru latență mică",
+      "randomKey": "Cheie aleatoare nouă",
+      "randomKeyTitle": "Dați radiourilor o cheie aleatoare nouă?",
+      "randomKeyBody": "Radiourile repornesc. Dacă doar unul primește cheia, nu se mai aud.",
+      "failsafe": "Setează failsafe RC",
+      "failsafeTitle": "Păstrați ieșirea RC actuală ca failsafe?",
+      "failsafeBody": "Când radioul pierde legătura, emite ce trimite acum emițătorul RC. Radioul repornește."
     },
     "rtk": {
       "start": "Trimite corecții RTK către vehicul",
@@ -1701,7 +1709,8 @@
       "close": "Închide terminalul",
       "closeButton": "Închide",
       "send": "Trimite o linie în terminal",
-      "sendButton": "Trimite"
+      "sendButton": "Trimite",
+      "clear": "Golește"
     },
     "bluetooth": {
       "setup": "Configurează modulul Bluetooth",
@@ -1901,11 +1910,20 @@
         "pictures": "Fotografii la fiecare tură",
         "grow": "Margini în afară cu (sub 0: înăuntru)",
         "facade": "Distanța față de perete",
-        "side": "Partea liniei pe care se zboară"
+        "side": "Partea liniei pe care se zboară",
+        "overshoot2": "Dincolo de cealaltă margine (-1: la fel)",
+        "leadIn2": "Începe mai devreme liniile de întoarcere (-1: la fel)",
+        "lanes": "Linii sărite la fiecare viraj",
+        "laps": "Ture (0: până la mijloc)",
+        "clockwiseLaps": "Primele ture în sens orar (-1: toate)",
+        "delay": "Așteptare la fiecare punct",
+        "pwm2": "Poziția servo între linii",
+        "cycle": "Servo, timp dus-întors"
       },
       "open": "Deschide un survey",
       "save": "Salvează survey-ul",
-      "facade": "Creează un survey al unui perete"
+      "facade": "Creează un survey al unui perete",
+      "longest": "Linii de-a lungul celei mai lungi laturi"
     },
     "act": {
       "lat": "Latitudine",
@@ -2254,7 +2272,8 @@
       "save": "Salvează camera",
       "remove": "Elimină o cameră",
       "name": "Nume",
-      "pixels": "Pixeli pe lățimea unei fotografii"
+      "pixels": "Pixeli pe lățimea unei fotografii",
+      "photo": "Cameră dintr-o fotografie…"
     },
     "terrain": {
       "card": "Salvează fișiere de teren pentru cardul vehiculului"
@@ -2562,7 +2581,8 @@
       "flame": "ESC-uri T-Motor Flame",
       "safety": "Setează și failsafe-ul bateriei și geofence-ul",
       "proposed": "Valori care s-ar schimba",
-      "after": "Încă nu se scrie nimic: verifică valorile, apoi apasă Scrie."
+      "after": "Încă nu se scrie nimic: verifică valorile, apoi apasă Scrie.",
+      "flown": "După primul zbor, aterizați și dezarmați. Apoi puneți {mix} la 0.5, {p} la {timesP} × {hover} și {i} la {timesI} × {hover}."
     },
     "waiting": {
       "title": "Se descarcă parametrii",
@@ -2707,7 +2727,8 @@
       "noCameras": "Nu există nicio cameră proprie.",
       "noWebFile": "La acea adresă nu există un fișier KML sau KMZ cu forme.",
       "tooClose": "Traseul trece prea aproape de un perete: modificați distanța sau conturul.",
-      "noPattern": "Selectați întâi un element al unei ridicări sau al unui model creat aici."
+      "noPattern": "Selectați întâi un element al unei ridicări sau al unui model creat aici.",
+      "noPictureCamera": "Fotografia nu spune cu ce obiectiv și senzor a fost făcută."
     },
     "table": {
       "label": "Waypoint-urile",
@@ -3102,14 +3123,24 @@
         "distance": "După distanța parcursă",
         "lines": "După distanță, doar pe linii",
         "camera": "Declanșatorul camerei",
-        "servo": "Un servo"
+        "servo": "Un servo",
+        "servoLines": "Un servo, ținut de-a lungul liniilor",
+        "servoRepeat": "Un servo, dus-întors de-a lungul liniilor"
       },
       "spiral": "În spirală spre interior",
       "turned": "Latura lungă de-a lungul zborului",
       "sides": {
         "left": "Stânga",
         "right": "Dreapta"
-      }
+      },
+      "edge": "Începe pe margine",
+      "spline": "Traseu curbat",
+      "land": "Aterizează acasă în loc de întoarcere",
+      "footprints": "Arată fotografiile pe hartă",
+      "footprint": "O fotografie: {value} m",
+      "every": "O fotografie la {value} s",
+      "exposure": "Expunere de cel mult {value} s",
+      "turn": "Virajul unui avion: {value} m lățime"
     },
     "lowAlt": "Avertizează sub această altitudine ({unit}, 0: niciodată)",
     "verify": "Păstrează pe hartă înălțimile față de sol",
@@ -3336,7 +3367,8 @@
         "local": "Setările acestui radio dintr-un fișier…",
         "remote": "Setările radioului îndepărtat dintr-un fișier…"
       }
-    }
+    },
+    "key": "Cheie de criptare: {key}"
   },
   "ports": {
     "port": "Port",

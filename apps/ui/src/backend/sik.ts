@@ -1,5 +1,7 @@
 // The SiK radios' setup as the UI has it: the port, the two radios as they were read, and the settings typed for each.
-import type { ControlOutcome, SikResult, SikSettings, SikSide, SikSignal, SikUpdateState, ToolPort } from '@flight-deck/contract'
+import type {
+  ControlOutcome, SikResult, SikSetting, SikSettings, SikSide, SikSignal, SikUpdateState, ToolPort,
+} from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import { type Series, withValues } from '../flight/tuning'
 import type { BackendClient } from './client'
@@ -27,7 +29,7 @@ export interface SikStore {
   /** Reads the radios. */
   load(): Promise<ControlOutcome>
   /** Types a setting; null for what was read. */
-  type(end: SikEnd, id: number, value: number | null): void
+  type(end: SikEnd, id: SikSetting['id'], value: number | null): void
   /** Gives the far radio the settings of this one that must be the same. */
   copy(): void
   /** Writes what was typed. */
@@ -36,6 +38,10 @@ export interface SikStore {
   reset(): Promise<ControlOutcome>
   /** Gives the radios the key they encrypt with. */
   key(key: string): Promise<ControlOutcome>
+  /** Types the settings for MAVLink as it is usually, or with as little delay as can be. */
+  preset(name: keyof typeof SIK_PRESETS): void
+  /** Has a radio put out what its RC output is now whenever it hears nothing. */
+  failsafe(end: SikEnd): Promise<ControlOutcome>
   /** How well the radios hear, over time (s); null when they are not being asked. */
   signal: ShallowRef<Series | null>
   /** Begins asking how well the radios hear. */
@@ -70,8 +76,23 @@ export const SIK_SETTINGS: readonly string[] = [
 
 /** The settings both radios must have alike, or they do not hear each other. */
 export const SHARED_SETTINGS: ReadonlySet<string> = new Set([
-  'AIR_SPEED', 'NETID', 'ECC', 'MAVLINK', 'MIN_FREQ', 'MAX_FREQ', 'NUM_CHANNELS', 'LBT_RSSI', 'MANCHESTER', 'MAX_WINDOW',
+  'AIR_SPEED',
+  'NETID',
+  'ECC',
+  'MAVLINK',
+  'MIN_FREQ',
+  'MAX_FREQ',
+  'NUM_CHANNELS',
+  'LBT_RSSI',
+  'MANCHESTER',
+  'MAX_WINDOW',
+  'ENCRYPTION_LEVEL',
 ])
+
+/** The settings for MAVLink as it is usually, and with as little delay as can be. */
+export const SIK_PRESETS = {
+  mavlink: { MAVLINK: 1, MAX_WINDOW: 131 }, lowLatency: { MAVLINK: 2, MAX_WINDOW: 33 },
+} as const
 
 /**
  * A radio's setting as it is to be.
@@ -95,16 +116,33 @@ const CHOICES: Readonly<Record<string, readonly number[]>> = {
 }
 
 /**
+ * What a setting usually can be, as far as the radio allows it.
+ *
+ * @param setting the setting
+ * @returns its values; none for any number
+ */
+function usualChoices(setting: SikSetting): { value: number, label: string }[] {
+  const [least, most] = setting.range ?? [-Infinity, Infinity]
+  const usual = CHOICES[setting.name] ?? []
+
+  return usual.filter(value => value >= least && value <= most).map(value => ({ value, label: String(value) }))
+}
+
+/**
  * What a setting can be.
  *
- * @param name its name
+ * @param setting the setting
  * @param value what it is
  * @returns its values, what it is among them; null for any number
  */
-export function sikChoices(name: string, value: number): number[] | null {
-  const known = CHOICES[name]
+export function sikChoices(setting: SikSetting, value: number): { value: string, label: string }[] | null {
+  const known = setting.choices ?? usualChoices(setting)
+  if (known.length === 0) {
+    return null
+  }
+  const all = known.some(one => one.value === value) ? known : [...known, { value, label: String(value) }]
 
-  return known === undefined ? null : [...new Set([...known, value])].sort((a, b) => a - b)
+  return all.toSorted((a, b) => a.value - b.value).map(one => ({ value: String(one.value), label: one.label }))
 }
 
 /**
@@ -115,7 +153,9 @@ export function sikChoices(name: string, value: number): number[] | null {
  * @returns the text
  */
 export function sikText(side: SikSide, typed: SikSettings): string {
-  return side.settings.map(({ id, name }) => `S${id}:${name}=${settingOf(side, typed, name)}\n`).join('')
+  const lines = side.settings.map(({ id, name }) => `${id}:${name}=${settingOf(side, typed, name)}\n`.replace(/^(?=\d)/u, 'S'))
+
+  return lines.join('')
 }
 
 /**
@@ -125,7 +165,7 @@ export function sikText(side: SikSide, typed: SikSettings): string {
  * @returns the value of each, by name; but the format's, which is the firmware's own
  */
 export function sikSettings(text: string): Map<string, number> {
-  const found = [...text.matchAll(/^(?:S\d+:\s*)?(?<name>[A-Z][A-Z0-9_/&]*)\s*=\s*(?<value>-?\d+)\s*$/gmu)]
+  const found = [...text.matchAll(/^(?:[A-Z]\d+:\s*)?(?<name>[A-Za-z][\w/&]*)\s*=\s*(?<value>-?\d+)\s*$/gmu)]
 
   return new Map(found.map(({ groups }) => [groups!.name!, Number(groups!.value)] as const).filter(([name]) => name !== 'FORMAT'))
 }
@@ -155,7 +195,7 @@ function sideOf(refs: Refs, end: SikEnd): SikSide | null {
  * @param id the setting's number
  * @param value its value, or null for what was read
  */
-function type(refs: Refs, end: SikEnd, id: number, value: number | null): void {
+function type(refs: Refs, end: SikEnd, id: SikSetting['id'], value: number | null): void {
   const read = sideOf(refs, end)?.settings.find(setting => setting.id === id)?.value
   const rest = Object.entries(refs.typed.value[end]).filter(([other]) => other !== String(id))
   const all = [null, read].includes(value) ? rest : [...rest, [String(id), value!] as const]
@@ -176,6 +216,21 @@ function copy(refs: Refs): void {
       type(refs, 'remote', id, settingOf(local, refs.typed.value.local, name) ?? null)
     })
   }
+}
+
+/**
+ * Types the settings of a preset, for the radios that have them.
+ *
+ * @param refs the store's refs
+ * @param name the preset
+ */
+function preset(refs: Refs, name: keyof typeof SIK_PRESETS): void {
+  const values = new Map<string, number>(Object.entries(SIK_PRESETS[name]))
+  const ends: SikEnd[] = ['local', 'remote']
+  ends.forEach(end => {
+    const settings = sideOf(refs, end)?.settings ?? []
+    settings.filter(one => values.has(one.name)).forEach(one => type(refs, end, one.id, values.get(one.name)!))
+  })
 }
 
 /**
@@ -301,6 +356,8 @@ export function createSikStore(
     },
     type: (end, id, value) => type(refs, end, id, value),
     copy: () => copy(refs),
+    preset: name => preset(refs, name),
+    failsafe: end => changed(() => client.request('sik.failsafe', { ...port.value, remote: end === 'remote' })),
     save: () => changed(() => client.request('sik.save', { ...port.value, ...refs.typed.value })),
     key: key => changed(() => client.request('sik.key', { ...port.value, key, remote: sideOf(refs, 'remote') !== null })),
     update: image => changed(() => client.request('sik.update', { ...port.value, ...image === undefined ? {} : { image } })),

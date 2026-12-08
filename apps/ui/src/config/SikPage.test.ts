@@ -3,6 +3,7 @@ import type { SikResult } from '@flight-deck/contract'
 import { flushPromises } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { connectTo, heard, testContext, testRegistry } from '../commands/testing'
+import { sikChoices } from '../backend/sik'
 import { pick } from '../testing/pick'
 import { setup } from '../testing/workspace'
 
@@ -81,4 +82,31 @@ it("keeps a radio's settings in a file, and takes them from one", async () => {
   ctx.chosenFile.value = 'S0:FORMAT=1\nS3:NETID=77\nS99:OTHER=1\n'
   await registry.invoke('sik.fileLoad', { end: 'remote' })
   expect(ctx.tools.sik.typed.value).toEqual({ local: {}, remote: { 3: 77 } })
+})
+
+it('sets the radios up for MAVLink, gives them a random key, and keeps the RC output for when they hear nothing', async () => {
+  const ctx = testContext()
+  const { registry, asked } = testRegistry(ctx)
+  const { sik } = ctx.tools
+  const read = radios()
+  const window = { id: 15, name: 'MAX_WINDOW', value: 131 }
+  sik.radios.value = { ...read, local: { ...read.local, settings: [window, { id: 'R1', name: 'ENCRYPTION_LEVEL', value: 2 }] } }
+  await registry.invoke('sik.lowLatency')
+  expect(sik.typed.value).toEqual({ local: { 15: 33 }, remote: {} })
+  await registry.invoke('sik.mavlink')
+  expect(sik.typed.value.local).toEqual({})
+  await registry.invoke('sik.randomKey')
+  expect(ctx.calls.at(-1)).toMatchObject({ name: 'sik.key', param: { key: expect.stringMatching(/^[0-9A-F]{64}$/u) } })
+  sik.radios.value = radios()
+  await registry.invoke('sik.failsafe', { end: 'remote' })
+  expect(ctx.calls.at(-1)).toMatchObject({ name: 'sik.failsafe', param: { remote: true } })
+  expect(asked).toHaveLength(2)
+})
+
+it('offers what a radio says a setting can be', () => {
+  const speed = { id: 1, name: 'SERIAL_SPEED', value: 57 }
+  const choices = [{ value: 57, label: '57600' }, { value: 115, label: '115200' }]
+  expect(sikChoices({ ...speed, choices }, 57)).toEqual([{ value: '57', label: '57600' }, { value: '115', label: '115200' }])
+  expect(sikChoices({ ...speed, range: [57, 115] }, 1)?.map(({ value }) => value)).toEqual(['1', '57', '115'])
+  expect(sikChoices({ id: 3, name: 'NETID', value: 1 }, 1)).toBeNull()
 })

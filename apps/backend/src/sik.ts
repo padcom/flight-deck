@@ -1,9 +1,12 @@
 // Setting up SiK telemetry radios (Mission Planner's Sik Radio): the radio on a serial port, and the one it talks to, through it.
 // New settings are all tried first, the far radio's before this one's, and kept (written to the radios' memory) only once both
 // took every one: a setting that is refused leaves both radios as they were.
-import type { ControlOutcome, SikResult, SikSave, SikSettings, SikSide, SikSignal, VehicleState } from '@flight-deck/contract'
+import type {
+  ControlOutcome, SikResult, SikSave, SikSetting, SikSettings, SikSide, SikSignal, VehicleState,
+} from '@flight-deck/contract'
 import { DONE, refusal } from './outcomes'
 import { type OpenedPort, type PortChoice, type ToolPorts, vehiclePort } from './ports'
+import { settingsOf, withRanges } from './sikSettings'
 import { SIK_WAITS, SikTalk, type SikWaits } from './sikTalk'
 
 /** A refusal. */
@@ -12,22 +15,45 @@ type Refused = Extract<ControlOutcome, { ok: false }>
 /** A radio: this one (its commands begin with AT), or the far one (RT). */
 type End = 'AT' | 'RT'
 
-/** The setting's number, name and value in a line of ATI5. */
-const SETTING = /^(?:\[\d+\]\s*)?S(?<id>\d+):\s*(?<name>[A-Z0-9_/&]+)\s*=\s*(?<value>-?\d+)$/u
+/** The most settings a radio has. */
+const MOST = 64
 
 /**
- * The settings a radio listed.
+ * What the settings of an RFD radio can be. Its newer firmware lists that setting by setting.
  *
- * @param text the answer of ATI5
- * @returns the settings
+ * @param talk the conversation
+ * @param end which radio
+ * @returns the settings, with that
  */
-export function settingsOf(text: string): SikSide['settings'] {
-  return text.split('\n').flatMap(line => {
-    const found = SETTING.exec(line.trim())
-    const { id, name, value } = found?.groups ?? {}
+async function rangesOf(talk: SikTalk, end: End): Promise<SikSetting[]> {
+  const lines: string[] = []
 
-    return name === undefined ? [] : [{ id: Number(id), name, value: Number(value) }]
-  })
+  for (let i = 0; i < MOST; i += 1) {
+    // eslint-disable-next-line no-await-in-loop -- one command at a time
+    const line = await talk.ask(`${end}I10:${i}`)
+    if (!line.includes('=')) {
+      break
+    }
+    lines.push(line)
+  }
+
+  return settingsOf(lines.length > 0 ? lines.join('\n') : await talk.ask(`${end}I5?`))
+}
+
+/**
+ * The key a radio encrypts with.
+ *
+ * @param talk the conversation
+ * @param end which radio
+ * @param settings its settings
+ * @returns the key, or none
+ */
+async function keyOf(talk: SikTalk, end: End, settings: readonly SikSetting[]): Promise<{ key?: string }> {
+  const encrypts = settings.some(({ name, value }) => name === 'ENCRYPTION_LEVEL' && value > 0)
+  const said = encrypts ? await talk.ask(`${end}&E?`) : ''
+  const found = /(?:^|\s)(?<key>(?:[0-9A-F]{32}){1,2})$/iu.exec(said)
+
+  return found === null ? {} : { key: found.groups!.key! }
 }
 
 /**
@@ -39,12 +65,15 @@ export function settingsOf(text: string): SikSide['settings'] {
  */
 async function sideOf(talk: SikTalk, end: End): Promise<SikSide | null> {
   const version = await talk.ask(`${end}I`)
-  if (version === '' || version.includes('ERROR')) {
+  const answers = /^(?!.*ERROR)./u.test(version)
+  const settings = answers ? settingsOf(await talk.ask(`${end}I5`)) : []
+
+  if (settings.length === 0) {
     return null
   }
-  const settings = settingsOf(await talk.ask(`${end}I5`))
+  const ranges = version.includes('RFD') ? await rangesOf(talk, end) : []
 
-  return settings.length === 0 ? null : { version, settings }
+  return { version, settings: withRanges(settings, ranges), ...await keyOf(talk, end, settings) }
 }
 
 /**
@@ -74,7 +103,7 @@ async function firstRefused(talk: SikTalk, commands: readonly string[]): Promise
  * @returns true when they are
  */
 function plain([id, value]: [string, number]): boolean {
-  return /^\d{1,2}$/u.test(id) && id !== '0' && Number.isInteger(value)
+  return /^[A-Z]?\d{1,2}$/u.test(id) && id !== '0' && Number.isInteger(value)
 }
 
 /**
@@ -85,7 +114,8 @@ function plain([id, value]: [string, number]): boolean {
  * @returns the commands
  */
 function settersOf(end: End, settings: SikSettings): string[] {
-  return Object.entries(settings).filter(entry => plain(entry)).map(([id, value]) => `${end}S${id}=${value}`)
+  return Object.entries(settings).filter(entry => plain(entry))
+    .map(([id, value]) => `${end}${id.replace(/^(?=\d)/u, 'S')}=${value}`)
 }
 
 /**
@@ -329,5 +359,17 @@ export class Sik {
     return this.change(what, [
       { end: 'RT', commands: what.remote ? [`RT&E=${key}`] : [] }, { end: 'AT', commands: [`AT&E=${key}`] },
     ])
+  }
+
+  /**
+   * Has a radio put out what its RC output is now whenever it hears nothing; it restarts.
+   *
+   * @param what the port, and whether it is the far radio
+   * @returns how it went
+   */
+  failsafe(what: PortChoice & { remote: boolean }): Promise<ControlOutcome> {
+    const end = what.remote ? 'RT' : 'AT'
+
+    return this.change(what, [{ end, commands: [`${end}&R`] }])
   }
 }

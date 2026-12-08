@@ -306,6 +306,7 @@ function sikHandlers(
     'sik.save': save => sik.save(save),
     'sik.reset': what => sik.reset(what),
     'sik.key': what => sik.key(what),
+    'sik.failsafe': what => sik.failsafe(what),
     'sik.update': update => updater.start(update),
   }
 }

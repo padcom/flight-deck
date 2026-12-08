@@ -11,10 +11,16 @@ it('takes a camera, its lines and how much ground its pixels show', () => {
   expect(survey.resolution).toBeCloseTo(0.979, 3)
   expect(survey.pictures).toBeGreaterThan(10)
   expect(survey.seconds).toBeCloseTo(survey.distance / 5)
+  expect(survey.footprint!.map(Math.round)).toEqual([59, 39])
+  expect([survey.shutter, Math.round(survey.turn), survey.footprints]).toEqual([1021, 5, []])
+  expect(surveyOf(POLYGON, { ...form, footprints: true }).footprints.length).toBeGreaterThan(10)
+  expect(surveyOf(POLYGON, { ...form, camera: 'own' }).resolution).toBeCloseTo(0.979, 3)
 })
 
 it('makes one of so many metres, with no pictures', () => {
-  expect(surveyOf(POLYGON, withCamera(FIRST_FORM, 'none'))).toMatchObject({ spacing: 30, pictures: 0, resolution: null })
+  expect(surveyOf(POLYGON, withCamera(FIRST_FORM, 'none'))).toMatchObject({
+    spacing: 30, pictures: 0, resolution: null, footprint: null, shutter: null,
+  })
 })
 
 it('has none without a polygon, and reads only a form that is one', () => {

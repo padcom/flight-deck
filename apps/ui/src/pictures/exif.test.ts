@@ -1,6 +1,6 @@
 // What a picture says of itself.
 import { expect, it } from 'vitest'
-import { PictureError, takenAt, withPlace } from './exif'
+import { PictureError, cameraOfPicture, takenAt, withPlace } from './exif'
 
 const PLACE = { lat: -33.856_789_123, lon: 151.215_3, alt: -12.345, attitude: null }
 const PICTURE = [0xFF, 0xDA, 0, 4, 9, 9, 1, 2, 3, 0xFF, 0xD9]
@@ -101,4 +101,45 @@ it('refuses what is no picture, or has no room', () => {
   expect(() => withPlace(Uint8Array.of(0xFF, 0xD8), PLACE)).toThrow(PictureError)
   const full = [...exif(), ...Array.from({ length: 65_400 }, () => 0)]
   expect(() => withPlace(jpeg(full), PLACE)).toThrow('no room')
+})
+
+/**
+ * A picture that says something of its camera.
+ *
+ * @param entries the entries of Exif's directory
+ * @returns the picture
+ */
+const said = (entries: number[][]): Uint8Array => jpeg([
+  ...text('MM'),
+  0,
+  42,
+  ...long(8),
+  ...short(1),
+  ...short(0x87_69),
+  ...short(4),
+  ...long(1),
+  ...long(26),
+  ...long(0),
+  ...short(entries.length),
+  ...entries.flat(),
+  ...long(0),
+  ...long(88),
+  ...long(10),
+  ...long(10_000),
+  ...long(1),
+])
+
+it("reads the camera's lens and sensor", () => {
+  const at = 26 + 2 + 5 * 12 + 4
+  const lens = [...short(0x92_0A), ...short(5), ...long(1), ...long(at)]
+  const size = [[0xA0_02, 4000], [0xA0_03, 3000]].map(([tag, n]) => [...short(tag!), ...short(4), ...long(1), ...long(n!)])
+  const alike = [...short(0xA4_05), ...short(3), ...long(1), ...short(24), 0, 0]
+  const unit = [...short(0xA2_10), ...short(3), ...long(1), ...short(3), 0, 0]
+  const camera = cameraOfPicture(said([lens, ...size, alike, unit]))!
+  expect(camera).toMatchObject({ focal: 8.8, pixels: 4000 })
+  expect(camera.sensorWidth).toBeCloseTo(12.7, 1)
+  const fine = [0xA2_0E, 0xA2_0F].map(tag => [...short(tag), ...short(5), ...long(1), ...long(at + 8)])
+  // (10 000 pixels a centimetre: the sensor is 4 mm wide)
+  expect(cameraOfPicture(said([...size, ...fine, unit]))).toMatchObject({ sensorWidth: 4, sensorHeight: 3 })
+  expect(cameraOfPicture(jpeg(null))).toBeNull()
 })

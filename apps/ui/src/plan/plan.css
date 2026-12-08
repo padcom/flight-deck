@@ -328,6 +328,13 @@
   stroke-dasharray: 3 4;
 }
 
+.survey-picture {
+  fill: color-mix(in srgb, var(--color-route) 6%, transparent);
+  stroke: var(--color-route);
+  stroke-width: 0.5;
+  opacity: 0.6;
+}
+
 .survey-preview {
   fill: none;
   stroke: var(--color-route);

@@ -1676,7 +1676,15 @@
       "fileSaveButton": "Sačuvaj u datoteku…",
       "fileLoad": "Učitaj postavke telemetrijskog radija iz datoteke",
       "fileLoadButton": "Učitaj iz datoteke…",
-      "endArg": "Radio"
+      "endArg": "Radio",
+      "mavlink": "Podešavanja za uobičajeni MAVLink",
+      "lowLatency": "Podešavanja za malo kašnjenje",
+      "randomKey": "Novi nasumični ključ",
+      "randomKeyTitle": "Dati radijima novi nasumični ključ?",
+      "randomKeyBody": "Radiji se ponovo pokreću. Ako samo jedan dobije ključ, više se ne čuju.",
+      "failsafe": "Postavi RC failsafe",
+      "failsafeTitle": "Zadržati sadašnji RC izlaz kao failsafe?",
+      "failsafeBody": "Kad radio izgubi vezu, daje ono što RC predajnik šalje sada. Radio se ponovo pokreće."
     },
     "rtk": {
       "start": "Šalji RTK korekcije vozilu",
@@ -1701,7 +1709,8 @@
       "close": "Zatvori terminal",
       "closeButton": "Zatvori",
       "send": "Pošalji red terminalu",
-      "sendButton": "Pošalji"
+      "sendButton": "Pošalji",
+      "clear": "Očisti"
     },
     "bluetooth": {
       "setup": "Podesi Bluetooth modul",
@@ -1901,11 +1910,20 @@
         "pictures": "Slika po krugu",
         "grow": "Ivice napolje za (ispod 0: unutra)",
         "facade": "Udaljenost od zida",
-        "side": "Strana linije za let"
+        "side": "Strana linije za let",
+        "overshoot2": "Preko druge ivice (-1: isto)",
+        "leadIn2": "Raniji početak povratnih linija (-1: isto)",
+        "lanes": "Preskočene linije pri svakom okretu",
+        "laps": "Krugovi (0: do sredine)",
+        "clockwiseLaps": "Prvi krugovi u smeru kazaljke (-1: svi)",
+        "delay": "Čekanje na svakoj tački",
+        "pwm2": "Položaj serva između linija",
+        "cycle": "Servo, vreme tamo i nazad"
       },
       "open": "Otvori premer",
       "save": "Sačuvaj premer",
-      "facade": "Napravi premer zida"
+      "facade": "Napravi premer zida",
+      "longest": "Linije duž najduže stranice"
     },
     "act": {
       "lat": "Geografska širina",
@@ -2254,7 +2272,8 @@
       "save": "Sačuvaj kameru",
       "remove": "Ukloni kameru",
       "name": "Naziv",
-      "pixels": "Piksela po širini slike"
+      "pixels": "Piksela po širini slike",
+      "photo": "Kamera iz slike…"
     },
     "terrain": {
       "card": "Sačuvaj datoteke terena za karticu vozila"
@@ -2562,7 +2581,8 @@
       "flame": "T-Motor Flame ESC-ovi",
       "safety": "Postavi i failsafe baterije i ogradu",
       "proposed": "Vrednosti koje bi se promenile",
-      "after": "Ništa još nije upisano: proverite vrednosti, pa pritisnite Upiši."
+      "after": "Ništa još nije upisano: proverite vrednosti, pa pritisnite Upiši.",
+      "flown": "Nakon prvog leta sletite i razoružajte. Zatim postavite {mix} na 0.5, {p} na {timesP} × {hover} i {i} na {timesI} × {hover}."
     },
     "waiting": {
       "title": "Preuzimanje parametara",
@@ -2707,7 +2727,8 @@
       "noCameras": "Nema vaše kamere.",
       "noWebFile": "Na toj adresi nema KML ili KMZ datoteke sa oblicima.",
       "tooClose": "Put prolazi preblizu zida: promenite udaljenost ili obris.",
-      "noPattern": "Prvo izaberite stavku ovde napravljenog snimanja ili obrasca."
+      "noPattern": "Prvo izaberite stavku ovde napravljenog snimanja ili obrasca.",
+      "noPictureCamera": "Slika ne kaže kojim je objektivom i senzorom snimljena."
     },
     "table": {
       "label": "Putne tačke",
@@ -3102,14 +3123,24 @@
         "distance": "Po pređenoj daljini",
         "lines": "Po daljini, samo na linijama",
         "camera": "Zatvarač kamere",
-        "servo": "Servo"
+        "servo": "Servo",
+        "servoLines": "Servo, držan duž linija",
+        "servoRepeat": "Servo, tamo-amo duž linija"
       },
       "spiral": "U krug ka unutra",
       "turned": "Duža strana duž leta",
       "sides": {
         "left": "Levo",
         "right": "Desno"
-      }
+      },
+      "edge": "Počni na ivici",
+      "spline": "Ruta u krivinama",
+      "land": "Sleti kući umesto povratka",
+      "footprints": "Prikaži slike na mapi",
+      "footprint": "Jedna slika: {value} m",
+      "every": "Slika svakih {value} s",
+      "exposure": "Ekspozicija najviše {value} s",
+      "turn": "Okret aviona: širina {value} m"
     },
     "lowAlt": "Upozori ispod ove visine ({unit}, 0: nikad)",
     "verify": "Zadrži visine iznad zemlje na mapi",
@@ -3336,7 +3367,8 @@
         "local": "Postavke ovog radija iz datoteke…",
         "remote": "Postavke udaljenog radija iz datoteke…"
       }
-    }
+    },
+    "key": "Ključ šifrovanja: {key}"
   },
   "ports": {
     "port": "Port",

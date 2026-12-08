@@ -4,8 +4,9 @@ import { type Args, type ArgSpec, type ArgsSchema, type Command, ENABLED, disabl
 import {
   type BareItem, FRAME_ABSOLUTE, type Facade, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type Shape,
   type SurveyPlan, type Tower, cameraSpacing, circlePlaces, circleSurvey, facadeItems, formatPolygon,
-  grownPolygon, placeOf, splineCircle, textPlaces, surveyItems, waypointsAt, withPattern,
+  grownPolygon, placeOf, longestSide, splineCircle, textPlaces, surveyItems, waypointsAt, withPattern,
 } from '@flight-deck/mission'
+import { speedOf } from '../plan/pace'
 import { FIRST_FORM, readSurveyFile, surveyFile } from '../plan/surveyForm'
 import { type Check, type FlightContext, allOf, report } from './context'
 import { shapesOfFile } from './shapeFiles'
@@ -49,6 +50,15 @@ const SURVEY_ARGS: ArgsSchema = {
   spiral: { type: 'boolean', labelKey: 'plan.survey.spiral', optional: true },
   cross: { type: 'boolean', labelKey: 'plan.survey.cross', optional: true },
   leadIn: { ...number('leadIn', 0, 1000), optional: true },
+  overshoot2: { ...number('overshoot2', -1, 1000), optional: true },
+  leadIn2: { ...number('leadIn2', -1, 1000), optional: true },
+  lanes: { type: 'number', labelKey: 'cmd.survey.arg.lanes', min: 0, max: 100, integer: true, optional: true },
+  laps: { type: 'number', labelKey: 'cmd.survey.arg.laps', min: 0, max: 1000, integer: true, optional: true },
+  clockwiseLaps: { type: 'number', labelKey: 'cmd.survey.arg.clockwiseLaps', min: -1, max: 1000, integer: true, optional: true },
+  delay: { ...number('delay', 0, 3600, 's'), optional: true },
+  edge: { type: 'boolean', labelKey: 'plan.survey.edge', optional: true },
+  spline: { type: 'boolean', labelKey: 'plan.survey.spline', optional: true },
+  land: { type: 'boolean', labelKey: 'plan.survey.land', optional: true },
   corridor: { ...number('corridor', 0, 10_000), optional: true },
   speed: { ...number('speed', 0, 100, 'm/s'), optional: true },
   heading: { ...number('heading', -1, 360, '°'), optional: true },
@@ -57,6 +67,8 @@ const SURVEY_ARGS: ArgsSchema = {
   shutter: choice('shutter', SURVEY_SHUTTERS),
   servo: { type: 'number', labelKey: 'cmd.survey.arg.servo', min: 1, max: 32, integer: true, optional: true },
   pwm: { ...number('pwm', 500, 2500, 'µs'), optional: true },
+  pwm2: { ...number('pwm2', 500, 2500, 'µs'), optional: true },
+  cycle: { ...number('cycle', 0.1, 60, 's'), optional: true },
 }
 
 /** The arguments of a survey of so many metres. */
@@ -213,11 +225,13 @@ function survey(ctx: FlightContext, args: Args, lines: { spacing: number, trigge
   const home = ctx.vehicle.state.value.home ?? ctx.plan.home.value
   const { polygon: corners } = areas.areas.value
   const last = patterns.survey.value
-  const id = last !== null && patterns.made.value.has(last) ? last : patterns.newId()
+  const id = [...patterns.made.value.keys()].find(made => made === last) ?? patterns.newId()
   patterns.survey.value = id
   patterns.keep(id, { kind: 'survey', polygon: corners, form: areas.survey.value })
 
-  return putPattern(ctx, id, surveyItems(corners, { ...args as unknown as SurveyPlan, ...lines, home }))
+  return putPattern(ctx, id, surveyItems(corners, {
+    ...args as unknown as SurveyPlan, ...lines, home, speedAfter: Number(speedOf(ctx.params.values.value, 'speed')),
+  }))
 }
 
 /**
@@ -407,6 +421,11 @@ export function surveyCommands(): Command<FlightContext>[] {
     plain('mission.import', [], importRoute),
     plain('polygon.import', [], importPolygon),
     plain('survey.open', [], openSurvey),
+    plain('survey.longest', [polygon], ctx => {
+      const form = ctx.areas.survey.value ?? FIRST_FORM
+      const angle = Math.round(longestSide(ctx.areas.areas.value.polygon))
+      ctx.areas.survey.value = { ...form, numbers: { ...form.numbers, angle } }
+    }),
     plain('survey.save', [line], ctx => ctx.files.save(
       'survey.json', surveyFile(ctx.areas.areas.value.polygon, ctx.areas.survey.value ?? FIRST_FORM),
     )),

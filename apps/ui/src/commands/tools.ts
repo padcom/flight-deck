@@ -173,6 +173,10 @@ function portCommands(): Command<FlightContext>[] {
     ], ctx => ctx.tools.terminal.open()),
     toolCommand('terminal.close', [isOpen], ctx => ctx.tools.terminal.close()),
     {
+      id: 'terminal.clear', labelKey: 'cmd.terminal.clear', groupKey: 'cmd.group.tools', isEnabled: () => ENABLED,
+      run: ctx => ctx.tools.terminal.clear(),
+    },
+    {
       ...toolCommand('terminal.send', [isOpen], (ctx, args) => ctx.tools.terminal.send(String(args.line ?? ''))),
       args: { line: { type: 'string', labelKey: 'terminal.line', optional: true } },
     },

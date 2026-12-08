@@ -167,6 +167,7 @@ const DONE_REQUESTS = [
   'sik.unwatch',
   'sik.reset',
   'sik.key',
+  'sik.failsafe',
 ] as const
 
 /** Their handlers. */

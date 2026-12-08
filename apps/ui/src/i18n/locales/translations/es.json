@@ -1676,7 +1676,15 @@
       "fileSaveButton": "Guardar en archivo…",
       "fileLoad": "Cargar los ajustes de una radio de telemetría desde un archivo",
       "fileLoadButton": "Cargar desde archivo…",
-      "endArg": "Radio"
+      "endArg": "Radio",
+      "mavlink": "Ajustes para MAVLink habitual",
+      "lowLatency": "Ajustes para baja latencia",
+      "randomKey": "Nueva clave aleatoria",
+      "randomKeyTitle": "¿Dar a las radios una nueva clave aleatoria?",
+      "randomKeyBody": "Las radios se reinician. Si solo una recibe la clave, dejan de oírse.",
+      "failsafe": "Fijar el failsafe de RC",
+      "failsafeTitle": "¿Guardar la salida de RC actual como failsafe?",
+      "failsafeBody": "Cuando la radio pierda el enlace, emitirá lo que el transmisor RC envía ahora. La radio se reinicia."
     },
     "rtk": {
       "start": "Enviar correcciones RTK al vehículo",
@@ -1701,7 +1709,8 @@
       "close": "Cerrar el terminal",
       "closeButton": "Cerrar",
       "send": "Enviar una línea al terminal",
-      "sendButton": "Enviar"
+      "sendButton": "Enviar",
+      "clear": "Borrar"
     },
     "bluetooth": {
       "setup": "Configurar el módulo Bluetooth",
@@ -1901,11 +1910,20 @@
         "pictures": "Fotos en cada vuelta",
         "grow": "Bordes hacia fuera en (menos de 0: hacia dentro)",
         "facade": "Distancia a la pared",
-        "side": "Lado de la línea por el que volar"
+        "side": "Lado de la línea por el que volar",
+        "overshoot2": "Más allá del otro borde (-1: igual)",
+        "leadIn2": "Empezar antes las líneas de vuelta (-1: igual)",
+        "lanes": "Líneas omitidas en cada giro",
+        "laps": "Vueltas (0: hasta el centro)",
+        "clockwiseLaps": "Primeras vueltas en sentido horario (-1: todas)",
+        "delay": "Espera en cada punto",
+        "pwm2": "Posición del servo entre líneas",
+        "cycle": "Servo, tiempo de ida y vuelta"
       },
       "open": "Abrir una topografía",
       "save": "Guardar la topografía",
-      "facade": "Crear una topografía de una pared"
+      "facade": "Crear una topografía de una pared",
+      "longest": "Líneas a lo largo del lado más largo"
     },
     "act": {
       "lat": "Latitud",
@@ -2254,7 +2272,8 @@
       "save": "Guardar la cámara",
       "remove": "Quitar una cámara",
       "name": "Nombre",
-      "pixels": "Píxeles de ancho de una foto"
+      "pixels": "Píxeles de ancho de una foto",
+      "photo": "Cámara desde una foto…"
     },
     "terrain": {
       "card": "Guardar archivos de terreno para la tarjeta del vehículo"
@@ -2562,7 +2581,8 @@
       "flame": "ESC T-Motor Flame",
       "safety": "Fijar también el failsafe de batería y la geovalla",
       "proposed": "Valores que cambiarían",
-      "after": "Aún no se escribe nada: compruebe los valores y pulse Escribir."
+      "after": "Aún no se escribe nada: compruebe los valores y pulse Escribir.",
+      "flown": "Tras el primer vuelo, aterrice y desarme. Luego ponga {mix} en 0.5, {p} en {timesP} × {hover} e {i} en {timesI} × {hover}."
     },
     "waiting": {
       "title": "Descargando los parámetros",
@@ -2707,7 +2727,8 @@
       "noCameras": "No hay ninguna cámara propia.",
       "noWebFile": "No hay ningún archivo KML o KMZ con formas en esa dirección.",
       "tooClose": "El recorrido pasa demasiado cerca de una pared: cambie la distancia o el contorno.",
-      "noPattern": "Seleccione primero un elemento de un levantamiento o patrón creado aquí."
+      "noPattern": "Seleccione primero un elemento de un levantamiento o patrón creado aquí.",
+      "noPictureCamera": "La foto no dice con qué objetivo y sensor se tomó."
     },
     "table": {
       "label": "Los puntos de ruta",
@@ -3102,14 +3123,24 @@
         "distance": "Por la distancia volada",
         "lines": "Por la distancia, solo en las líneas",
         "camera": "El obturador de la cámara",
-        "servo": "Un servo"
+        "servo": "Un servo",
+        "servoLines": "Un servo, mantenido en las líneas",
+        "servoRepeat": "Un servo, de ida y vuelta en las líneas"
       },
       "spiral": "En espiral hacia dentro",
       "turned": "Lado largo a lo largo del vuelo",
       "sides": {
         "left": "Izquierda",
         "right": "Derecha"
-      }
+      },
+      "edge": "Empezar en el borde",
+      "spline": "Ruta curva",
+      "land": "Aterrizar en el origen en vez de regresar",
+      "footprints": "Mostrar las fotos en el mapa",
+      "footprint": "Una foto: {value} m",
+      "every": "Una foto cada {value} s",
+      "exposure": "Exposición de {value} s como máximo",
+      "turn": "Giro de un avión: {value} m de ancho"
     },
     "lowAlt": "Avisar por debajo de esta altitud ({unit}, 0: nunca)",
     "verify": "Al editar en el mapa, mantener las alturas sobre el suelo",
@@ -3336,7 +3367,8 @@
         "local": "Ajustes de esta radio desde un archivo…",
         "remote": "Los de la radio remota desde un archivo…"
       }
-    }
+    },
+    "key": "Clave de cifrado: {key}"
   },
   "ports": {
     "port": "Puerto",

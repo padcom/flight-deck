@@ -4,10 +4,12 @@
       <CommandButton :command="command" :args="args" look="primary" icon-position="none" />
       <CommandButton command="survey.open" icon-position="none" />
       <CommandButton command="survey.save" icon-position="none" />
+      <CommandButton command="survey.longest" icon-position="none" />
+      <CommandButton command="camera.photo" icon-position="none" />
       <CommandButton command="camera.save.ask" icon-position="none" />
       <CommandButton command="camera.remove.ask" icon-position="none" />
       <CommandButton command="survey.facade.ask" icon-position="none" />
-      <Checkbox v-for="name in CHECKS" :key="name" v-model="form[name]">{{ t(`plan.survey.${name}`) }}</Checkbox>
+      <Checkbox v-for="name in checks" :key="name" v-model="form[name]">{{ t(`plan.survey.${name}`) }}</Checkbox>
     </div>
     <ul class="survey-figures" data-testid="survey-figures" role="status">
       <li v-for="(value, name) in figures" :key="name">{{ t(`plan.survey.${name}`, { value }) }}</li>
@@ -43,12 +45,12 @@ import { useAreas } from './areas'
 import { usePlan } from './state'
 import { CAMERAS, useOwnCameras } from './cameras'
 import {
-  CAMERA_FIELDS, COMMON_FIELDS, FIRST_FORM, GRID_FIELDS, SERVO_FIELDS, type SurveyField, formSetting, surveyArgs, surveyOf,
-  withCamera,
+  CAMERA_FIELDS, COMMON_FIELDS, FIRST_FORM, GRID_FIELDS, SERVO_FIELDS, SPIRAL_FIELDS, type SurveyField, formSetting, surveyArgs,
+  surveyOf, withCamera,
 } from './surveyForm'
 
 const { t } = useI18n()
-const { areas, preview, survey: opened } = useAreas()
+const { areas, preview, footprints, survey: opened } = useAreas()
 const form = persisted(localStorage, 'flight-deck:survey', FIRST_FORM, formSetting)
 const ownCameras = useOwnCameras()
 const cameras = computed(() => [
@@ -57,13 +59,24 @@ const cameras = computed(() => [
   ...[...Object.keys(ownCameras.value), ...CAMERAS.keys()].map(name => ({ value: name, label: name })),
 ])
 const grid = computed(() => form.value.camera === 'none')
-const CHECKS = ['takeoff', 'cross', 'spiral', 'turned', 'setSpeed'] as const
+const checks = computed(() => [
+  'takeoff',
+  'land',
+  'cross',
+  'spiral',
+  ...form.value.spiral ? ['edge'] as const : [],
+  ...['spline', 'turned', 'setSpeed', 'footprints'] as const,
+] as const)
 const choices = {
   start: SURVEY_STARTS.map(value => ({ value, label: t(`plan.survey.starts.${value}`) })),
   shutter: SURVEY_SHUTTERS.map(value => ({ value, label: t(`plan.survey.shutters.${value}`) })),
 }
 const fields = computed<SurveyField[]>(() => [
-  ...COMMON_FIELDS, ...grid.value ? GRID_FIELDS : CAMERA_FIELDS, ...form.value.shutter === 'servo' ? SERVO_FIELDS : [], 'speed',
+  ...COMMON_FIELDS,
+  ...form.value.spiral ? SPIRAL_FIELDS : [],
+  ...grid.value ? GRID_FIELDS : [...CAMERA_FIELDS, 'pixels'] as const,
+  ...form.value.shutter.startsWith('servo') ? SERVO_FIELDS : [],
+  'speed',
 ])
 const command = computed(() => (grid.value ? 'survey.grid' : 'survey.camera'))
 const args = computed(() => surveyArgs(form.value))
@@ -71,12 +84,23 @@ const { state: vehicle } = useVehicle()
 const { home: planned } = usePlan()
 const home = computed(() => vehicle.value.home ?? planned.value)
 const survey = computed(() => surveyOf(areas.value.polygon, form.value, home.value, ownCameras.value))
-const figures = computed(() => {
-  const { area, distance, lines, pictures, spacing, seconds, resolution } = survey.value
+const pictureFigures = computed(() => {
+  const { resolution, footprint, every, shutter } = survey.value
+  const all: [string, unknown, string][] = [
+    ['resolution', resolution, Number(resolution).toFixed(1)],
+    ['footprint', footprint, [...footprint ?? []].map(side => side.toFixed(1)).join(' × ')],
+    ['every', every, every.toFixed(1)],
+    ['exposure', shutter, `1/${shutter}`],
+  ]
+
+  return Object.fromEntries(all.filter(([, known]) => Boolean(known)).map(([name, , words]) => [name, words]))
+})
+const figures = computed<Record<string, string | number>>(() => {
+  const { area, distance, lines, pictures, spacing, seconds, turn } = survey.value
 
   return {
     area: (area / 10_000).toFixed(2), distance: (distance / 1000).toFixed(2), lines, spacing: spacing.toFixed(1), pictures,
-    time: (seconds / 60).toFixed(1), ...resolution === null ? {} : { resolution: resolution.toFixed(1) },
+    time: (seconds / 60).toFixed(1), turn: turn.toFixed(0), ...pictureFigures.value,
   }
 })
 
@@ -87,7 +111,9 @@ const figures = computed(() => {
  * @returns the words
  */
 function label(name: SurveyField): string {
-  return name === 'speed' ? t('plan.survey.speed') : t(`cmd.survey.arg.${name}`)
+  const others: Partial<Record<SurveyField, string>> = { speed: 'plan.survey.speed', pixels: 'cmd.camera.pixels' }
+
+  return t(others[name] ?? `cmd.survey.arg.${name}`)
 }
 
 /**
@@ -107,7 +133,7 @@ function take(name: string): void {
  */
 function set(name: SurveyField, value: number | null): void {
   if (value !== null) {
-    const camera = ['sensorWidth', 'sensorHeight', 'focal'].includes(name) ? 'own' : form.value.camera
+    const camera = ['sensorWidth', 'sensorHeight', 'focal', 'pixels'].includes(name) ? 'own' : form.value.camera
     form.value = { ...form.value, camera, numbers: { ...form.value.numbers, [name]: value } }
   }
 }
@@ -122,8 +148,10 @@ watch(form, value => {
 
 watchEffect(() => {
   preview.value = survey.value.route
+  footprints.value = survey.value.footprints
 })
 onBeforeUnmount(() => {
   preview.value = []
+  footprints.value = []
 })
 </script>

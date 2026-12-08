@@ -22,6 +22,7 @@
       <Checkbox v-model="safety">{{ t('setup.tune.safety') }}</Checkbox>
       <CommandButton command="params.initialTune" :args="args" icon-position="none" />
     </div>
+    <p class="note" data-testid="tune-flown">{{ t('setup.tune.flown', later) }}</p>
     <template v-if="page.items.length > 0">
       <p class="note">{{ t('setup.tune.after') }}</p>
       <ConfigPage class="proposed" :page="page" :title="t('setup.tune.proposed')" />
@@ -51,7 +52,7 @@ const NUMBERS = ['prop', 'cells', 'full', 'empty'] as const
 
 const { t } = useI18n()
 const params = useParams()
-const numbers = reactive<Record<typeof NUMBERS[number], number | null>>({ prop: 12, cells: 4, ...CHEMISTRIES.lipo })
+const numbers = reactive<Record<typeof NUMBERS[number], number | null>>({ prop: 9, cells: 4, ...CHEMISTRIES.lipo })
 const flame = ref(false)
 const safety = ref(false)
 const chemistries = computed(() => [
@@ -75,6 +76,16 @@ const input = computed(() => {
   return { prop, cells, full, empty }
 })
 const args = computed(() => ({ ...input.value, flame: flame.value, safety: safety.value }))
+
+/** What to set after the first flight: ArduPilot 4.7 has the gains of the height under other names, ten times smaller. */
+const later = computed(() => {
+  const [attitude, height, motors] = params.has('Q_FRAME_CLASS') ? ['Q_A', 'Q_P', 'Q_M'] : ['ATC', 'PSC', 'MOT']
+  const [p, i, timesP, timesI] = params.has(`${height}_D_ACC_P`) ? ['D_ACC_P', 'D_ACC_I', 0.1, 0.2] : ['ACCZ_P', 'ACCZ_I', 1, 2]
+
+  return {
+    mix: `${attitude}_THR_MIX_MAN`, p: `${height}_${p}`, i: `${height}_${i}`, hover: `${motors}_THST_HOVER`, timesP, timesI,
+  }
+})
 
 /** The parameters that have a draft, of those worked out here. */
 const page = computed<PageDescriptor>(() => {

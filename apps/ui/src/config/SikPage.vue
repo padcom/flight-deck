@@ -14,6 +14,9 @@
       <CommandButton command="sik.reset" icon-position="none" />
       <CommandButton command="sik.updateFile" icon-position="none" />
       <CommandButton command="sik.key.ask" icon-position="none" />
+      <CommandButton command="sik.randomKey" icon-position="none" />
+      <CommandButton command="sik.mavlink" icon-position="none" />
+      <CommandButton command="sik.lowLatency" icon-position="none" />
       <CommandButton :command="signal === null ? 'sik.watch' : 'sik.unwatch'" icon-position="none" />
       <span class="note" role="status">{{ busy ? t('sik.busy') : '' }}</span>
     </div>
@@ -44,11 +47,16 @@
               :model-value="side ? settingOf(side, typed[end], name) ?? null : null"
               :disabled="busy || side === null || name === 'FORMAT'"
               :data-sik="end"
+              :title="rangeOf(side, name)"
               @update:model-value="value => side && sik.type(end, idOf(side, name)!, value)"
             />
           </label>
         </div>
+        <p v-if="side?.key" class="note key">{{ t('sik.key', { key: side.key }) }}</p>
         <div class="actions">
+          <CommandButton
+            v-if="side && settingOf(side, {}, RC_OUT) === 1" command="sik.failsafe" :args="{ end }" icon-position="none"
+          />
           <CommandButton command="sik.fileLoad" :args="{ end }" :label="t(`sik.file.load.${end}`)" icon-position="none" />
           <CommandButton command="sik.fileSave" :args="{ end }" :label="t(`sik.file.save.${end}`)" icon-position="none" />
         </div>
@@ -60,7 +68,7 @@
 <script setup lang="ts">
 // Mission Planner's Sik Radio: the settings of the telemetry radio on a serial port and of the one it talks to, side by side, as
 // the radios list them. The buttons are commands (commands/sik.ts); the backend talks to the radios (sik.*).
-import type { SikSide } from '@flight-deck/contract'
+import type { SikSetting, SikSide } from '@flight-deck/contract'
 import { Banner, NumberInput, ProgressBar, Select } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed, defineAsyncComponent, onBeforeUnmount } from 'vue'
@@ -75,6 +83,9 @@ defineProps<{
 }>()
 
 const LiveChart = defineAsyncComponent(() => import('../flight/LiveChart.vue'))
+
+/** The setting that has a radio put RC out. */
+const RC_OUT = 'GPO1_1R/COUT'
 
 const { t } = useI18n()
 const { sik } = useTools()
@@ -120,7 +131,7 @@ function valuesOf(name: string): Set<number> {
  * @param name the setting
  * @returns its number, or undefined when the radio has none of that name
  */
-function idOf(side: SikSide, name: string): number | undefined {
+function idOf(side: SikSide, name: string): SikSetting['id'] | undefined {
   return side.settings.find(setting => setting.name === name)?.id
 }
 
@@ -134,9 +145,20 @@ function idOf(side: SikSide, name: string): number | undefined {
  */
 function choicesOf(side: SikSide, end: SikEnd, name: string): { value: string, label: string }[] | null {
   const now = settingOf(side, typed.value[end], name)
-  const values = now === undefined ? null : sikChoices(name, now)
+  const setting = side.settings.find(one => one.name === name)
 
-  return values?.map(value => ({ value: String(value), label: String(value) })) ?? null
+  return now === undefined || setting === undefined ? null : sikChoices(setting, now)
+}
+
+/**
+ * The range of a setting.
+ *
+ * @param side the radio; null: not read yet
+ * @param name the setting
+ * @returns the least and the most it can be, or undefined when the radio doesn't say
+ */
+function rangeOf(side: SikSide | null, name: string): string | undefined {
+  return side?.settings.find(setting => setting.name === name)?.range?.join('–')
 }
 
 onBeforeUnmount(() => {
@@ -231,5 +253,9 @@ legend {
   min-height: 30px;
   padding-block: 0;
   font-size: var(--font-size-sm);
+}
+
+.key {
+  overflow-wrap: anywhere;
 }
 </style>

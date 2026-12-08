@@ -27,6 +27,18 @@ const DETAILS = 0x87_69
 const TAKEN = 0x90_03
 const FRACTION = 0x92_91
 
+/** The entries of the camera: its lens, the same for a picture 36 mm wide, the picture's size, and how fine the sensor is. */
+const FOCAL = 0x92_0A
+const FOCAL_35 = 0xA4_05
+const [WIDTH, HEIGHT] = [0xA0_02, 0xA0_03]
+const [FINE_X, FINE_Y, FINE_UNIT] = [0xA2_0E, 0xA2_0F, 0xA2_10]
+
+/** The units of how fine the sensor is (mm). */
+const UNITS: Readonly<Record<number, number>> = { 2: 25.4, 3: 10, 4: 1 }
+
+/** The diagonal of a picture 36 mm wide and 24 mm high (mm). */
+const DIAGONAL_35 = Math.hypot(36, 24)
+
 /** The types of values: their numbers in Exif. */
 const [BYTE, ASCII, LONG, RATIONAL] = [1, 2, 4, 5]
 
@@ -128,6 +140,67 @@ class Tiff {
 }
 
 /**
+ * The number an entry holds.
+ *
+ * @param tiff the Exif
+ * @param entry where the entry is (nothing: there is none)
+ * @returns the number; 0 for none
+ */
+function numberIn(tiff: Tiff, entry: number | undefined): number {
+  if (entry === undefined) {
+    return 0
+  }
+  const at = tiff.long(entry + 8)
+  const reads: Record<number, () => number> = {
+    3: () => tiff.short(entry + 8), [LONG]: () => at, [RATIONAL]: () => tiff.long(at) / Math.max(1, tiff.long(at + 4)),
+  }
+
+  return reads[tiff.short(entry + 2)]?.() ?? 0
+}
+
+/** What a picture says of its camera (mm, and pixels across); 0 for what it doesn't say. */
+export interface PictureCamera {
+  /** The lens. */
+  focal: number
+  /** The sensor's width. */
+  sensorWidth: number
+  /** The sensor's height. */
+  sensorHeight: number
+  /** How many pixels wide the picture is. */
+  pixels: number
+}
+
+/**
+ * How large a pixel of the sensor is: as the picture says, or by what its lens is like.
+ *
+ * @param read reads an entry
+ * @returns its width and its height (mm); 0 when that can't be said
+ */
+function pixelOf(read: (tag: number) => number): [number, number] {
+  const unit = UNITS[read(FINE_UNIT)] ?? 25.4
+  const [x, y] = [read(FINE_X), read(FINE_Y)]
+  const alike = read(FOCAL_35) * Math.hypot(read(WIDTH), read(HEIGHT))
+  const guess = alike > 0 ? DIAGONAL_35 * read(FOCAL) / alike : 0
+
+  return Math.min(x, y) > 0 ? [unit / x, unit / y] : [guess, guess]
+}
+
+/**
+ * What an Exif says of the camera.
+ *
+ * @param tiff the Exif
+ * @returns the camera
+ */
+function cameraIn(tiff: Tiff): PictureCamera {
+  const details = tiff.entries(tiff.long(4)).get(DETAILS)
+  const entries = details === undefined ? new Map<number, number>() : tiff.entries(tiff.long(details + 8))
+  const read = (tag: number): number => numberIn(tiff, entries.get(tag))
+  const [x, y] = pixelOf(read)
+
+  return { focal: read(FOCAL), sensorWidth: read(WIDTH) * x, sensorHeight: read(HEIGHT) * y, pixels: read(WIDTH) }
+}
+
+/**
  * When a picture was taken, as an Exif says.
  *
  * @param tiff the Exif
@@ -157,17 +230,18 @@ function sound<T>(work: () => T): T {
 }
 
 /**
- * When a picture was taken.
+ * Reads something of a picture's Exif.
  *
  * @param bytes the picture, or its beginning
- * @returns seconds since 1970 by the camera's clock, or null when it does not say
+ * @param read what is read
+ * @returns it, or null when there is no Exif that is understood
  */
-export function takenAt(bytes: Uint8Array): number | null {
+function readExif<T>(bytes: Uint8Array, read: (tiff: Tiff) => T): T | null {
   try {
     return sound(() => {
       const exif = exifOf(bytes)
 
-      return exif === null ? null : timeIn(new Tiff(bytes.subarray(exif.from + 10, exif.to)))
+      return exif === null ? null : read(new Tiff(bytes.subarray(exif.from + 10, exif.to)))
     })
   } catch (error) {
     if (error instanceof PictureError) {
@@ -175,6 +249,28 @@ export function takenAt(bytes: Uint8Array): number | null {
     }
     throw error
   }
+}
+
+/**
+ * When a picture was taken.
+ *
+ * @param bytes the picture, or its beginning
+ * @returns seconds since 1970 by the camera's clock, or null when it does not say
+ */
+export function takenAt(bytes: Uint8Array): number | null {
+  return readExif(bytes, timeIn)
+}
+
+/**
+ * What a picture says of its camera.
+ *
+ * @param bytes the picture, or its beginning
+ * @returns the camera, or null when it says nothing
+ */
+export function cameraOfPicture(bytes: Uint8Array): PictureCamera | null {
+  const camera = readExif(bytes, cameraIn)
+
+  return camera !== null && Math.max(...Object.values(camera)) > 0 ? camera : null
 }
 
 /** A value of the place's directory. */

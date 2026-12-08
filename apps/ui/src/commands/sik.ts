@@ -51,6 +51,75 @@ export function sikKey(): Command<FlightContext> {
 }
 
 /**
+ * The settings of a radio.
+ *
+ * @param ctx the context
+ * @param end the radio
+ * @returns them; none for one that was not read
+ */
+function settingsAt(ctx: FlightContext, end: SikEnd): SikSide['settings'] {
+  return ctx.tools.sik.radios.value?.[end]?.settings ?? []
+}
+
+/**
+ * The radio a command is for.
+ *
+ * @param given its arguments
+ * @returns the radio
+ */
+function endOf(given: Args): SikEnd {
+  return given.end === 'remote' ? 'remote' : 'local'
+}
+
+/**
+ * A key no one knows, as long as the radio's encryption takes it.
+ *
+ * @param ctx the context
+ * @returns the key (hexadecimal)
+ */
+function randomKey(ctx: FlightContext): string {
+  const level = settingsAt(ctx, 'local').find(({ name }) => name === 'ENCRYPTION_LEVEL')?.value
+  const bytes = crypto.getRandomValues(new Uint8Array(level === 2 ? 32 : 16))
+
+  return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase()
+}
+
+/**
+ * A command whose button says the same.
+ *
+ * @param command the command
+ * @returns it
+ */
+function alike(command: Command<FlightContext>): Command<FlightContext> {
+  return { ...command, buttonLabelKey: command.labelKey }
+}
+
+/**
+ * The commands that set a radio up for something.
+ *
+ * @returns the commands
+ */
+function uses(): Command<FlightContext>[] {
+  const asked = [free, working, disarmed, read]
+
+  return [
+    alike(sikCommand('sik.mavlink', [free, read], ctx => ctx.tools.sik.preset('mavlink'))),
+    alike(sikCommand('sik.lowLatency', [free, read], ctx => ctx.tools.sik.preset('lowLatency'))),
+    {
+      ...alike(sikCommand('sik.randomKey', asked, async ctx => report(ctx, await ctx.tools.sik.key(randomKey(ctx))))),
+      dangerous: true, confirmation: () => ({ titleKey: 'cmd.sik.randomKeyTitle', bodyKey: 'cmd.sik.randomKeyBody' }),
+    },
+    {
+      ...alike(sikCommand('sik.failsafe', asked, async (ctx, args) => (
+        report(ctx, await ctx.tools.sik.failsafe(endOf(args)))
+      ))),
+      args: { end: { type: 'string', labelKey: 'cmd.sik.endArg' } }, listed: false,
+      dangerous: true, confirmation: () => ({ titleKey: 'cmd.sik.failsafeTitle', bodyKey: 'cmd.sik.failsafeBody' }),
+    },
+  ]
+}
+
+/**
  * The commands that give the radio a firmware.
  *
  * @returns the commands
@@ -71,17 +140,6 @@ function updates(): Command<FlightContext>[] {
       ...ask,
     },
   ]
-}
-
-/**
- * The settings of a radio.
- *
- * @param ctx the context
- * @param end the radio
- * @returns them; none for one that was not read
- */
-function settingsAt(ctx: FlightContext, end: SikEnd): SikSide['settings'] {
-  return ctx.tools.sik.radios.value?.[end]?.settings ?? []
 }
 
 /**
@@ -117,7 +175,6 @@ function saveFile(ctx: FlightContext, end: SikEnd): void {
  */
 function files(): Command<FlightContext>[] {
   const args = { end: { type: 'string' as const, labelKey: 'cmd.sik.endArg' } }
-  const endOf = (given: Args): SikEnd => (given.end === 'remote' ? 'remote' : 'local')
 
   return [
     { ...sikCommand('sik.fileSave', [read], (ctx, given) => saveFile(ctx, endOf(given))), args, listed: false },
@@ -133,6 +190,7 @@ function files(): Command<FlightContext>[] {
 export function sikCommands(): Command<FlightContext>[] {
   return [
     ...updates(),
+    ...uses(),
     sikCommand('sik.load', [free, working, ported], async ctx => report(ctx, await ctx.tools.sik.load())),
     ...files(),
     sikCommand('sik.watch', [free, working, ported, quiet], async ctx => report(ctx, await ctx.tools.sik.watch())),

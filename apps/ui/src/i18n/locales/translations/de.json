@@ -1676,7 +1676,15 @@
       "fileSaveButton": "In Datei speichern…",
       "fileLoad": "Einstellungen eines Telemetrie-Funkmoduls aus einer Datei laden",
       "fileLoadButton": "Aus Datei laden…",
-      "endArg": "Funkmodul"
+      "endArg": "Funkmodul",
+      "mavlink": "Einstellungen für übliches MAVLink",
+      "lowLatency": "Einstellungen für kurze Verzögerung",
+      "randomKey": "Neuer Zufallsschlüssel",
+      "randomKeyTitle": "Den Funkgeräten einen neuen Zufallsschlüssel geben?",
+      "randomKeyBody": "Die Funkgeräte starten neu. Bekommt nur eines den Schlüssel, hören sie einander nicht mehr.",
+      "failsafe": "RC-Failsafe setzen",
+      "failsafeTitle": "Den jetzigen RC-Ausgang als Failsafe behalten?",
+      "failsafeBody": "Verliert das Funkgerät die Verbindung, gibt es aus, was der RC-Sender jetzt sendet. Das Funkgerät startet neu."
     },
     "rtk": {
       "start": "RTK-Korrekturen an das Fahrzeug senden",
@@ -1701,7 +1709,8 @@
       "close": "Terminal schließen",
       "closeButton": "Schließen",
       "send": "Zeile an das Terminal senden",
-      "sendButton": "Senden"
+      "sendButton": "Senden",
+      "clear": "Leeren"
     },
     "bluetooth": {
       "setup": "Bluetooth-Modul einrichten",
@@ -1901,11 +1910,20 @@
         "pictures": "Fotos pro Runde",
         "grow": "Ränder nach außen um (unter 0: nach innen)",
         "facade": "Abstand zur Wand",
-        "side": "Seite der Linie, auf der geflogen wird"
+        "side": "Seite der Linie, auf der geflogen wird",
+        "overshoot2": "Über den anderen Rand hinaus (-1: gleich)",
+        "leadIn2": "Rückwege früher beginnen um (-1: gleich)",
+        "lanes": "Ausgelassene Linien je Wende",
+        "laps": "Runden (0: bis zur Mitte)",
+        "clockwiseLaps": "Erste Runden im Uhrzeigersinn (-1: alle)",
+        "delay": "Warten an jedem Wegpunkt",
+        "pwm2": "Servostellung zwischen den Linien",
+        "cycle": "Servo, Zeit hin und zurück"
       },
       "open": "Vermessung öffnen",
       "save": "Vermessung speichern",
-      "facade": "Vermessung einer Wand erzeugen"
+      "facade": "Vermessung einer Wand erzeugen",
+      "longest": "Linien entlang der längsten Seite"
     },
     "act": {
       "lat": "Breitengrad",
@@ -2254,7 +2272,8 @@
       "save": "Kamera speichern",
       "remove": "Kamera entfernen",
       "name": "Name",
-      "pixels": "Pixel quer im Bild"
+      "pixels": "Pixel quer im Bild",
+      "photo": "Kamera aus einem Bild…"
     },
     "terrain": {
       "card": "Geländedateien für die SD-Karte des Fahrzeugs speichern"
@@ -2562,7 +2581,8 @@
       "flame": "T-Motor Flame ESCs",
       "safety": "Auch Akku-Failsafe und Fence setzen",
       "proposed": "Werte, die sich ändern würden",
-      "after": "Es wird noch nichts geschrieben: Prüfen Sie die Werte und drücken Sie dann „Schreiben“."
+      "after": "Es wird noch nichts geschrieben: Prüfen Sie die Werte und drücken Sie dann „Schreiben“.",
+      "flown": "Nach dem ersten Flug landen und deaktivieren. Dann {mix} auf 0.5, {p} auf {timesP} × {hover} und {i} auf {timesI} × {hover} setzen."
     },
     "waiting": {
       "title": "Parameter werden heruntergeladen",
@@ -2707,7 +2727,8 @@
       "noCameras": "Es gibt keine eigene Kamera.",
       "noWebFile": "Unter dieser Adresse gibt es keine KML- oder KMZ-Datei mit Formen.",
       "tooClose": "Der Weg herum kommt einer Wand zu nahe: Ändern Sie den Abstand oder den Umriss.",
-      "noPattern": "Wählen Sie zuerst ein Element einer hier erstellten Vermessung oder eines Musters."
+      "noPattern": "Wählen Sie zuerst ein Element einer hier erstellten Vermessung oder eines Musters.",
+      "noPictureCamera": "Das Bild sagt nicht, mit welchem Objektiv und Sensor es aufgenommen wurde."
     },
     "table": {
       "label": "Die Wegpunkte",
@@ -3102,14 +3123,24 @@
         "distance": "Nach geflogener Strecke",
         "lines": "Nach Strecke, nur auf den Bahnen",
         "camera": "Der Auslöser der Kamera",
-        "servo": "Ein Servo"
+        "servo": "Ein Servo",
+        "servoLines": "Ein Servo, entlang der Linien gehalten",
+        "servoRepeat": "Ein Servo, entlang der Linien hin und her"
       },
       "spiral": "Spiralförmig nach innen",
       "turned": "Lange Seite entlang des Fluges",
       "sides": {
         "left": "Links",
         "right": "Rechts"
-      }
+      },
+      "edge": "Am Rand beginnen",
+      "spline": "Kurvige Route",
+      "land": "Zu Hause landen statt zurückkehren",
+      "footprints": "Bilder auf der Karte zeigen",
+      "footprint": "Ein Bild: {value} m",
+      "every": "Ein Bild alle {value} s",
+      "exposure": "Belichtung höchstens {value} s",
+      "turn": "Wende eines Flugzeugs: {value} m breit"
     },
     "lowAlt": "Unter dieser Höhe warnen ({unit}, 0: nie)",
     "verify": "Höhen über Grund auf der Karte behalten",
@@ -3336,7 +3367,8 @@
         "local": "Einstellungen dieses Funkmoduls aus Datei…",
         "remote": "Die des Gegenmoduls aus Datei…"
       }
-    }
+    },
+    "key": "Schlüssel: {key}"
   },
   "ports": {
     "port": "Port",

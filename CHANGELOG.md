@@ -2,6 +2,16 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.2.1
+
+- Survey: what each picture shows is drawn on the map; lines along the longest side, lines skipped at each turn, a different start and
+  end of the lines back, rounds of a spiral, curves, a wait at each waypoint, a landing at the end, two more ways to use a servo as the
+  shutter; the camera is taken from one of its pictures. A picture's size, the time between pictures and the longest exposure are shown.
+- SiK Radio: settings for usual MAVLink and for low latency, a random key, the RC failsafe, and what each setting can be, when the radio
+  says it.
+- Terminal: the lines sent before come back with the up and down arrows, and `+++` reaches a radio as it must.
+- Battery Monitor 2 shows its pins. Initial Tune says what to set after the first flight.
+
 ## 0.2.0
 
 New tools in the Flight Planner:
