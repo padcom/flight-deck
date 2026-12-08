@@ -9,9 +9,14 @@ exists.
 
 ## Connecting and the application
 
-- (M) **Installers and updates:** 0.1.0 is published, but no update was ever installed; not signed (R8c);
+- (M) **Installers and updates:** no update was ever installed; not signed (R8c);
   macOS's updates are fetched by hand
 - **Bluetooth LE** is there (Nordic's UART service), but was never tried with a device
+
+## Flight Data
+
+- (L) **The voice** (since 0.6.0): it speaks English only, its words can't be changed in the app, and its warning of a low battery goes by
+  the charge, not the voltage (the vehicle's own warning of that is spoken too)
 
 ## Setup and Config
 
@@ -31,9 +36,6 @@ Secure and ESC calibration pages, the joystick, more of simulation (ArduPilot's 
 downloaded ahead, Standard and Advanced Params, Install Firmware Legacy and Script REPL (the user); Python scripts, plugins, themes, HIL, AVR and APM2,
 tlog thumbnails, Dowding, Dronelogbook, MAVFTP as a drive (R4, R10, R11); Google and Bing maps (R39); firmware before 4.4 (R1a); the
 dropped tools of the testing screen (D19). After parity (R4a): video, several vehicles and swarms, Lua scripting.
-
-Spoken alerts were left out too, and are in since 0.6.0: recorded, in English (`tools/voice/README.md`). Not as in Mission Planner: the
-words can't be changed by the user, and the battery's warning goes by its charge (the vehicle's own warning, spoken too, by its voltage).
 
 Dropped while the list was closed, each for a reason:
 - another ground station's change of the fences, the rally points or a mission of the same length: ArduPilot gives no sign of it

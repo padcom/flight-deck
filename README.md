@@ -56,7 +56,7 @@ Mission Planner; Flight Deck's Setup and Config pages have the same names in Eng
 
 ## What works, and what's missing
 
-Version 0.2 covers most of what Mission Planner does day to day. Copter, Plane, QuadPlane, Rover and Sub have each completed a
+Version 0.6 covers most of what Mission Planner does day to day. Copter, Plane, QuadPlane, Rover and Sub have each completed a
 mission with it in ArduPilot's simulator. **It has not been flown on a real aircraft yet.** The simulator, planning, logs and
 bench setup are good places to begin. For your first flights, keep the RC transmitter in hand and a ground station you trust nearby.
 
