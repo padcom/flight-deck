@@ -1670,6 +1670,12 @@
       "help": "{title} ({screen}) has parameter fields, but the vehicle has none of their parameters."
     },
     "actionsLabel": "Not here yet:",
+    "channelActions": {
+      "action": "Action",
+      "note": "What the vehicle does when a switch of the radio is moved. Move a switch to see which channel it is on.",
+      "same": "Channels {channels} have the same action: the vehicle will not arm until they differ.",
+      "clash": "Channel {n} changes the flight mode, so it must have no other action: the vehicle will not arm until it has none."
+    },
     "flightModes": {
       "current": "Current mode: {mode}",
       "noMode": "none heard",

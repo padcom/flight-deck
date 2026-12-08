@@ -16,7 +16,7 @@ it('downloads the simulator\'s parameters, sets one, and refuses an unknown one'
   })
   await link.connect({ kind: 'sim' })
   const params = link.params()!
-  expect(await params.download()).toMatchObject({ kind: 'ready', count: 120, complete: true })
+  expect(await params.download()).toMatchObject({ kind: 'ready', count: 128, complete: true })
   expect(states[0]).toEqual({ kind: 'downloading', received: 0, total: 0, method: null })
   expect(states.some(s => s.kind === 'downloading' && s.method === 'ftp')).toBe(true)
   expect(params.state()).toMatchObject({ source: 'ftp' })
@@ -42,7 +42,7 @@ it('gives the firmware defaults the simulator sends with its parameter file: a v
   expect(params.defaults()).toBeNull()
   await params.download()
   const before = params.defaults()!
-  expect(before).toHaveLength(120)
+  expect(before).toHaveLength(128)
   const rtl = before.find(d => d.name === 'RTL_ALT')!.value
   await params.set('RTL_ALT', rtl + 500)
   await params.download()

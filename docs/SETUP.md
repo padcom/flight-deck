@@ -31,6 +31,7 @@ these pages but the Full Parameter List links to its guide at the top.
 | Servo Output | [Autopilot output functions](https://ardupilot.org/copter/docs/common-rcoutput-mapping.html) |
 | Serial Ports | [Serial port configuration](https://ardupilot.org/copter/docs/common-serial-options.html) |
 | Flight Modes | [Flight modes](https://ardupilot.org/copter/docs/flight-modes.html), [Plane](https://ardupilot.org/plane/docs/flight-modes.html), [Rover](https://ardupilot.org/rover/docs/rover-control-modes.html) |
+| Channel Actions (Flight Deck's own) | [Auxiliary functions](https://ardupilot.org/copter/docs/common-auxiliary-functions.html) |
 | FailSafe | [Failsafes](https://ardupilot.org/copter/docs/failsafe-landing-page.html), [Plane](https://ardupilot.org/plane/docs/apms-failsafe-function.html), [Rover](https://ardupilot.org/rover/docs/rover-failsafes.html) |
 | Initial Tune Parameter | [Setting the aircraft up for tuning](https://ardupilot.org/copter/docs/setting-up-for-tuning.html) |
 | ADSB | [ADS-B](https://ardupilot.org/copter/docs/common-ads-b-receiver.html) |

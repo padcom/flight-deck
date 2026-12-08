@@ -756,6 +756,7 @@
       "servo-output": "Servo-uitgang",
       "serial-ports": "Seriële poorten",
       "flight-modes": "Vliegmodi",
+      "channel-actions": "Kanaalacties",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Initiële tuneparameters",
       "hw-id": "HW-ID",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) heeft parametervelden, maar het voertuig heeft geen van die parameters."
     },
     "actionsLabel": "Nog niet hier:",
+    "channelActions": {
+      "action": "Actie",
+      "note": "Wat het voertuig doet als een schakelaar van de zender wordt omgezet. Zet een schakelaar om en zie op welk kanaal hij zit.",
+      "same": "De kanalen {channels} hebben dezelfde actie: het voertuig kan pas worden ingeschakeld als ze verschillen.",
+      "clash": "Kanaal {n} wisselt de vliegmodus en mag geen andere actie hebben: zolang het die heeft, kan het voertuig niet worden ingeschakeld."
+    },
     "flightModes": {
       "current": "Huidige modus: {mode}",
       "noMode": "niets gehoord",

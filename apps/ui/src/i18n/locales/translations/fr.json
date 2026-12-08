@@ -756,6 +756,7 @@
       "servo-output": "Sorties servo",
       "serial-ports": "Ports série",
       "flight-modes": "Modes de vol",
+      "channel-actions": "Actions des canaux",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Paramètres de réglage initial",
       "hw-id": "ID matériel",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) a des champs de paramètres, mais le véhicule n'a aucun de leurs paramètres."
     },
     "actionsLabel": "Pas encore disponible :",
+    "channelActions": {
+      "action": "Action",
+      "note": "Ce que fait le véhicule quand on bouge un interrupteur de la radio. Bougez un interrupteur pour voir son canal.",
+      "same": "Les canaux {channels} ont la même action : le véhicule ne s'armera pas tant qu'elles ne diffèrent pas.",
+      "clash": "Le canal {n} change le mode de vol et ne doit pas avoir d'autre action : le véhicule ne s'armera pas tant qu'il en a une."
+    },
     "flightModes": {
       "current": "Mode actuel : {mode}",
       "noMode": "aucun reçu",

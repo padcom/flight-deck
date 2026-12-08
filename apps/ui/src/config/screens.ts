@@ -7,6 +7,7 @@ import AdvancedPage from './AdvancedPage.vue'
 import BatteryPage from './BatteryPage.vue'
 import BluetoothPage from './BluetoothPage.vue'
 import CanPage from './CanPage.vue'
+import ChannelActionsPage from './ChannelActionsPage.vue'
 import CompassMotPage from './CompassMotPage.vue'
 import CompassPage from './CompassPage.vue'
 import CubeIdPage from './CubeIdPage.vue'
@@ -79,6 +80,7 @@ function linesOf(page: string, screen: string): PageScreen {
 const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.install-firmware': { component: FirmwarePage, always: true },
   'setup.flight-modes': { component: FlightModesPage },
+  'setup.channel-actions': { component: ChannelActionsPage },
   'setup.frame-type': { component: FrameTypePage },
   'setup.frame-type-legacy': { component: FrameTypePage, props: { legacy: true } },
   // The calibrations: the accelerometer's and the compass's need no parameters (the vehicle runs them); the radio's writes

@@ -756,6 +756,7 @@
       "servo-output": "Izhod servov",
       "serial-ports": "Serijska vrata",
       "flight-modes": "Načini letenja",
+      "channel-actions": "Dejanja kanalov",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Začetni parametri uglaševanja",
       "hw-id": "HW ID",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) ima polja parametrov, vendar vozilo nima nobenega od njihovih parametrov."
     },
     "actionsLabel": "Še ni na voljo:",
+    "channelActions": {
+      "action": "Dejanje",
+      "note": "Kaj naredi plovilo, ko se premakne stikalo oddajnika. Premaknite stikalo, da vidite, na katerem kanalu je.",
+      "same": "Kanali {channels} imajo isto dejanje: plovilo se ne bo aktiviralo, dokler se ne razlikujejo.",
+      "clash": "Kanal {n} menja način letenja, zato ne sme imeti drugega dejanja: plovilo se ne bo aktiviralo, dokler ga ima."
+    },
     "flightModes": {
       "current": "Trenutni način: {mode}",
       "noMode": "ni podatka",

@@ -756,6 +756,7 @@
       "servo-output": "Ieșiri servo",
       "serial-ports": "Porturi seriale",
       "flight-modes": "Moduri de zbor",
+      "channel-actions": "Acțiunile canalelor",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Parametri inițiali de reglaj",
       "hw-id": "ID hardware",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) are câmpuri de parametri, dar vehiculul nu are niciunul dintre parametrii lor."
     },
     "actionsLabel": "Încă nu este aici:",
+    "channelActions": {
+      "action": "Acțiune",
+      "note": "Ce face vehiculul când se mută un comutator al radioului. Mutați un comutator ca să vedeți pe ce canal este.",
+      "same": "Canalele {channels} au aceeași acțiune: vehiculul nu se va arma până nu diferă.",
+      "clash": "Canalul {n} schimbă modul de zbor, deci nu poate avea altă acțiune: vehiculul nu se va arma cât timp o are."
+    },
     "flightModes": {
       "current": "Mod curent: {mode}",
       "noMode": "niciunul auzit",

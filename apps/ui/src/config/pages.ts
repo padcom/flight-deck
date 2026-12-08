@@ -52,9 +52,15 @@ const LEFT_OUT = ['setup.secure']
 /** Flight Deck's own pages, which Mission Planner has not: they come last in Config. */
 const OWN: readonly PageEntry[] = [{ id: 'config.shortcuts', title: 'Keyboard shortcuts', screen: 'Shortcuts' }]
 
-/** Every page, Setup's then Config's, in MP's order; then Flight Deck's own. */
+/** Flight Deck's own page of Setup, which comes after Flight Modes: what each channel of the radio does. */
+const CHANNEL_ACTIONS: PageEntry = {
+  id: 'setup.channel-actions', title: 'Channel Actions', screen: 'ChannelActions', parent: 'setup.mandatory-hardware',
+}
+
+/** Every page, Setup's then Config's, in MP's order, with Flight Deck's own. */
 export const PAGES: readonly PageEntry[] = (FILE.views as { pages: PageEntry[] }[]).flatMap(view => view.pages)
-  .filter(page => !LEFT_OUT.includes(page.id)).concat(OWN)
+  .filter(page => !LEFT_OUT.includes(page.id))
+  .flatMap(page => (page.id === 'setup.flight-modes' ? [page, CHANNEL_ACTIONS] : [page])).concat(OWN)
 
 /** The MAV_TYPEs of each kind: copter as MP's ArduCopter firmware (every multirotor and the helicopter), heli the helicopter. */
 const KINDS: Readonly<Record<Firmware, readonly number[]>> = {

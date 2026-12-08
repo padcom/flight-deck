@@ -756,6 +756,7 @@
       "servo-output": "Servo-Ausgang",
       "serial-ports": "Serielle Ports",
       "flight-modes": "Flugmodi",
+      "channel-actions": "Kanalaktionen",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Anfängliche Tuning-Parameter",
       "hw-id": "HW ID",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) hat Parameterfelder, aber das Fahrzeug hat keinen ihrer Parameter."
     },
     "actionsLabel": "Noch nicht hier:",
+    "channelActions": {
+      "action": "Aktion",
+      "note": "Was das Fahrzeug tut, wenn ein Schalter des Senders bewegt wird. Bewegen Sie einen Schalter, um seinen Kanal zu sehen.",
+      "same": "Die Kanäle {channels} haben dieselbe Aktion: Das Fahrzeug lässt sich erst scharf schalten, wenn sie sich unterscheiden.",
+      "clash": "Kanal {n} wechselt den Flugmodus und darf keine andere Aktion haben: Solange er eine hat, lässt sich das Fahrzeug nicht scharf schalten."
+    },
     "flightModes": {
       "current": "Aktueller Modus: {mode}",
       "noMode": "nichts gehört",

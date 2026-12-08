@@ -756,6 +756,7 @@
       "servo-output": "舵机输出",
       "serial-ports": "串口",
       "flight-modes": "飞行模式",
+      "channel-actions": "通道动作",
       "failsafe": "失效保护",
       "initial-tune-parameters": "初始调参参数",
       "hw-id": "硬件 ID",
@@ -2472,6 +2473,12 @@
       "help": "{title}（{screen}）有参数字段，但载具上没有这些参数。"
     },
     "actionsLabel": "暂未提供：",
+    "channelActions": {
+      "action": "动作",
+      "note": "拨动遥控器开关时飞行器执行的动作。拨动一个开关即可看到它在哪个通道。",
+      "same": "通道 {channels} 的动作相同：设为不同之前无法解锁。",
+      "clash": "通道 {n} 用于切换飞行模式，不能有其他动作：取消该动作之前无法解锁。"
+    },
     "flightModes": {
       "current": "当前模式：{mode}",
       "noMode": "未收到",

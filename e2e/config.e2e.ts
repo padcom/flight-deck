@@ -147,6 +147,46 @@ test('opens Flight Modes, sees the switch\'s row lit, changes Flight Mode 1 and 
 })
 
 /**
+ * Gives a channel the action 9 (the camera's shutter), on the Channel Actions page.
+ *
+ * @param page the page
+ * @param channel the channel
+ */
+async function giveAction(page: Locator, channel: number): Promise<void> {
+  const input = page.locator(`[data-param="RC${channel}_OPTION"] input`)
+  await input.fill('9')
+  await input.press('Enter')
+}
+
+// Channel Actions, Flight Deck's own page: the channel of the flight modes says so, an action is chosen and written, and the same
+// one on a second channel is warned of.
+test('opens Channel Actions, gives channel 7 an action, and is warned of the same one on channel 8', async () => {
+  const app = await electron.launch({ args: [DESKTOP] })
+  try {
+    const window = await app.firstWindow()
+    await window.locator('[data-command-button="link.connect-sim"]').click()
+    await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
+    await window.locator('[data-command-button="nav.setup"]').click()
+    await window.locator('[data-command-button="params.download"]').click()
+    await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded/u)
+    await window.locator('[data-nav-item="setup.channel-actions"]').click()
+    const page = window.locator('[data-page="setup.channel-actions"]')
+    await expect(page.locator('[data-channel="1"]')).toContainText('Roll')
+    await expect(page.locator('[data-channel="5"]')).toContainText('Flight Modes')
+    await expect(page.locator('[data-channel="7"]')).toHaveAttribute('data-at', /low|middle|high/u)
+
+    await giveAction(page, 7)
+    await giveAction(page, 8)
+    await expect(page.getByTestId('channel-warnings')).toContainText('Channels 7, 8 have the same action')
+    await page.locator('[data-command-button="params.write"]').click()
+    await expect(page.locator('[data-param="RC7_OPTION"]')).toHaveAttribute('data-status', 'verified')
+    await window.screenshot({ path: `${SHOTS}setup-channel-actions.png` })
+  } finally {
+    await app.close()
+  }
+})
+
+/**
  * Makes the app save its downloads in a folder, without the Save dialog (Electron shows one for a download by default).
  *
  * @param app the app
@@ -339,7 +379,7 @@ test('scrolls a page as a whole', async () => {
     await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_0-9]+$/u)
     await window.locator('[data-command-button="nav.config"]').click()
     await window.locator('[data-command-button="params.download"]').click()
-    await expect(window.getByTestId('params-state')).toContainText('120 parameters')
+    await expect(window.getByTestId('params-state')).toContainText('128 parameters')
     await window.locator('[data-nav-item="config.user-params"]').click()
     await window.getByTestId('user-params-search').fill('BATT_MONITOR')
     await window.locator('[data-add="BATT_MONITOR"]').click()

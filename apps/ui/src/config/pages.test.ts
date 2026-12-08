@@ -73,3 +73,8 @@ it('makes the navigation\'s tree: the groups with their pages under them, a page
 it('finds the spec of a screen whatever the case of its file name', () => {
   expect(specOf('ConfigHWESP8266')?.name).toBe('ConfigHWesp8266')
 })
+
+it('lists Channel Actions, which Mission Planner has not, after Flight Modes', () => {
+  const ids = shownPages('setup', QUAD).map(page => page.id)
+  expect(ids[ids.indexOf('setup.flight-modes') + 1]).toBe('setup.channel-actions')
+})

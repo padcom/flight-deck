@@ -16,6 +16,7 @@ export const GUIDES: Readonly<Record<string, string>> = {
   'setup.servo-output': 'copter/docs/common-rcoutput-mapping',
   'setup.serial-ports': 'copter/docs/common-serial-options',
   'setup.flight-modes': 'copter/docs/flight-modes',
+  'setup.channel-actions': 'copter/docs/common-auxiliary-functions',
   'setup.failsafe': 'copter/docs/failsafe-landing-page',
   'setup.initial-tune-parameters': 'copter/docs/setting-up-for-tuning',
   'setup.adsb': 'copter/docs/common-ads-b-receiver',

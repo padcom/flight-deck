@@ -756,6 +756,7 @@
       "servo-output": "Szervokimenetek",
       "serial-ports": "Soros portok",
       "flight-modes": "Repülési módok",
+      "channel-actions": "Csatornaműveletek",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Kezdeti hangolási paraméterek",
       "hw-id": "HW ID",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}): vannak paramétermezői, de a járműnek egyik paramétere sincs meg."
     },
     "actionsLabel": "Itt még nincs:",
+    "channelActions": {
+      "action": "Művelet",
+      "note": "Mit tesz a jármű, ha a távirányító egyik kapcsolóját átállítják. Állítson át egy kapcsolót, hogy lássa, melyik csatornán van.",
+      "same": "A(z) {channels} csatornák művelete azonos: a jármű addig nem élesíthető, amíg nem különböznek.",
+      "clash": "A(z) {n}. csatorna a repülési módot váltja, ezért nem lehet más művelete: addig a jármű nem élesíthető."
+    },
     "flightModes": {
       "current": "Jelenlegi mód: {mode}",
       "noMode": "nem hallható",

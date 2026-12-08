@@ -756,6 +756,7 @@
       "servo-output": "Uscite servo",
       "serial-ports": "Porte seriali",
       "flight-modes": "Modalità di volo",
+      "channel-actions": "Azioni dei canali",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Parametri di tuning iniziale",
       "hw-id": "ID hardware",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) ha campi di parametri, ma il veicolo non ha nessuno dei loro parametri."
     },
     "actionsLabel": "Non ancora qui:",
+    "channelActions": {
+      "action": "Azione",
+      "note": "Che cosa fa il veicolo quando si muove un interruttore della radio. Muovete un interruttore per vedere il suo canale.",
+      "same": "I canali {channels} hanno la stessa azione: il veicolo non si armerà finché non saranno diverse.",
+      "clash": "Il canale {n} cambia la modalità di volo e non deve avere altre azioni: il veicolo non si armerà finché ne ha una."
+    },
     "flightModes": {
       "current": "Modalità attuale: {mode}",
       "noMode": "nessuna ricevuta",

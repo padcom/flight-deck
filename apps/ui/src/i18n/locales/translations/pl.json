@@ -756,6 +756,7 @@
       "servo-output": "Wyjścia serw",
       "serial-ports": "Porty szeregowe",
       "flight-modes": "Tryby lotu",
+      "channel-actions": "Akcje kanałów",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Początkowe parametry strojenia",
       "hw-id": "HW ID",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) ma pola parametrów, ale pojazd nie ma żadnego z ich parametrów."
     },
     "actionsLabel": "Jeszcze tu nie ma:",
+    "channelActions": {
+      "action": "Akcja",
+      "note": "Co robi pojazd po przestawieniu przełącznika nadajnika. Przestaw przełącznik, aby zobaczyć, na którym jest kanale.",
+      "same": "Kanały {channels} mają tę samą akcję: pojazd się nie uzbroi, dopóki nie będą różne.",
+      "clash": "Kanał {n} zmienia tryb lotu, więc nie może mieć innej akcji: pojazd się nie uzbroi, dopóki ją ma."
+    },
     "flightModes": {
       "current": "Bieżący tryb: {mode}",
       "noMode": "brak sygnału",

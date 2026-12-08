@@ -61,15 +61,18 @@ function setupSimParams(): SimParam[] {
 }
 
 /**
- * The parameters of the calibration pages: RC1 to RC8's range and trim (ArduPilot's defaults), and the channel map (roll 1,
- * pitch 2, throttle 3, yaw 4).
+ * The parameters of the calibration pages: RC1 to RC8's range and trim (ArduPilot's defaults) and what they do (nothing),
+ * and the channel map (roll 1, pitch 2, throttle 3, yaw 4).
  *
  * @returns the parameters
  */
 export function calibrationSimParams(): SimParam[] {
   const i8 = MavParamType.INT8
   const rc = Array.from({ length: RC_CHANNELS }, (_, i) => [
-    param(`RC${i + 1}_MIN`, 1100), param(`RC${i + 1}_MAX`, 1900), param(`RC${i + 1}_TRIM`, 1500),
+    param(`RC${i + 1}_MIN`, 1100),
+    param(`RC${i + 1}_MAX`, 1900),
+    param(`RC${i + 1}_TRIM`, 1500),
+    param(`RC${i + 1}_OPTION`, 0),
   ]).flat()
 
   return [

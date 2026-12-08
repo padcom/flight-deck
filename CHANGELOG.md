@@ -6,6 +6,7 @@ What changed for those who use Flight Deck, newest first.
 
 - A list opens only from its field: a press beside it, or on its label, closes it and opens no other.
 - Flight Modes: the channel of the mode switch can be chosen.
+- Channel Actions, a new page of Setup: every channel of the radio, where its switch is now, and what it does.
 
 ## 0.4.0
 

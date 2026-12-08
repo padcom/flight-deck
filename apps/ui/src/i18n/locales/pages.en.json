@@ -13,6 +13,7 @@
       "servo-output": "Servo Output",
       "serial-ports": "Serial Ports",
       "flight-modes": "Flight Modes",
+      "channel-actions": "Channel Actions",
       "failsafe": "FailSafe",
       "initial-tune-parameters": "Initial Tune Parameter",
       "hw-id": "HW ID",

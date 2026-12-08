@@ -756,6 +756,7 @@
       "servo-output": "서보 출력",
       "serial-ports": "시리얼 포트",
       "flight-modes": "비행 모드",
+      "channel-actions": "채널 동작",
       "failsafe": "페일세이프",
       "initial-tune-parameters": "초기 튜닝 파라미터",
       "hw-id": "HW ID",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen})에는 파라미터 항목이 있지만 이 기체에는 해당 파라미터가 하나도 없습니다."
     },
     "actionsLabel": "아직 없음:",
+    "channelActions": {
+      "action": "동작",
+      "note": "조종기 스위치를 움직일 때 기체가 하는 동작입니다. 스위치를 움직이면 어느 채널인지 알 수 있습니다.",
+      "same": "채널 {channels}의 동작이 같습니다. 서로 다르게 설정할 때까지 시동되지 않습니다.",
+      "clash": "채널 {n}은(는) 비행 모드를 바꾸므로 다른 동작을 가질 수 없습니다. 동작을 없앨 때까지 시동되지 않습니다."
+    },
     "flightModes": {
       "current": "현재 모드: {mode}",
       "noMode": "수신 없음",

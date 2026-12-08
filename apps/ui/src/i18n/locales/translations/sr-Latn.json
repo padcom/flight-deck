@@ -756,6 +756,7 @@
       "servo-output": "Servo izlaz",
       "serial-ports": "Serijski portovi",
       "flight-modes": "Režimi leta",
+      "channel-actions": "Radnje kanala",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Početni parametri podešavanja",
       "hw-id": "HW ID",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) ima polja parametara, ali vozilo nema nijedan njihov parametar."
     },
     "actionsLabel": "Još nije ovde:",
+    "channelActions": {
+      "action": "Radnja",
+      "note": "Šta letelica radi kada se pomeri prekidač na daljinskom. Pomerite prekidač da vidite na kom je kanalu.",
+      "same": "Kanali {channels} imaju istu radnju: letelica se neće aktivirati dok se ne razlikuju.",
+      "clash": "Kanal {n} menja režim leta, pa ne sme imati drugu radnju: letelica se neće aktivirati dok je ima."
+    },
     "flightModes": {
       "current": "Trenutni režim: {mode}",
       "noMode": "ništa se ne čuje",

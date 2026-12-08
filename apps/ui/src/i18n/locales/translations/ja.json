@@ -756,6 +756,7 @@
       "servo-output": "サーボ出力",
       "serial-ports": "シリアルポート",
       "flight-modes": "フライトモード",
+      "channel-actions": "チャンネルの動作",
       "failsafe": "フェイルセーフ",
       "initial-tune-parameters": "初期チューニングパラメータ",
       "hw-id": "HW ID",
@@ -2472,6 +2473,12 @@
       "help": "{title}({screen})にはパラメータ項目がありますが、機体にそのパラメータがありません。"
     },
     "actionsLabel": "まだ利用できません:",
+    "channelActions": {
+      "action": "動作",
+      "note": "送信機のスイッチを動かしたときの機体の動作です。スイッチを動かすと、そのチャンネルがわかります。",
+      "same": "チャンネル {channels} の動作が同じです。異なる動作にするまでアームできません。",
+      "clash": "チャンネル {n} はフライトモードの切り替えに使われています。ほかの動作を外すまでアームできません。"
+    },
     "flightModes": {
       "current": "現在のモード: {mode}",
       "noMode": "応答なし",

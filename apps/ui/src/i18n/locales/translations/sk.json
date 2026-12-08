@@ -756,6 +756,7 @@
       "servo-output": "Výstup serva",
       "serial-ports": "Sériové porty",
       "flight-modes": "Letové režimy",
+      "channel-actions": "Akcie kanálov",
       "failsafe": "Failsafe",
       "initial-tune-parameters": "Počiatočné parametre ladenia",
       "hw-id": "HW ID",
@@ -2472,6 +2473,12 @@
       "help": "{title} ({screen}) má polia parametrov, ale vozidlo nemá žiadny z ich parametrov."
     },
     "actionsLabel": "Zatiaľ tu nie je:",
+    "channelActions": {
+      "action": "Akcia",
+      "note": "Čo stroj urobí, keď sa na vysielači prepne spínač. Prepnite spínač a uvidíte, na ktorom je kanáli.",
+      "same": "Kanály {channels} majú rovnakú akciu: kým sa nebudú líšiť, stroj sa neodistí.",
+      "clash": "Kanál {n} mení letový režim, nesmie teda mať inú akciu: kým ju má, stroj sa neodistí."
+    },
     "flightModes": {
       "current": "Aktuálny režim: {mode}",
       "noMode": "žiadny nebol počuť",
