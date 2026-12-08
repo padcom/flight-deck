@@ -11,6 +11,9 @@ const CLIPS = new Map(Object.entries(FILES)
 /** The computer's voices that are the most like the recordings'. */
 const LIKE_OURS = /Samantha|Zira|Jenny|Aria|Female/u
 
+/** What is said where nothing can be. */
+const SILENCE: Playing = { done: Promise.resolve(), stop: () => { /* nothing is said */ } }
+
 /**
  * Reads a recording.
  *
@@ -61,6 +64,13 @@ function playClip(sound: AudioContext, volume: number, clip: Promise<AudioBuffer
 }
 
 /**
+ * The computer's voices.
+ *
+ * @returns them, none where it can't speak
+ */
+const voicesNow = (): SpeechSynthesisVoice[] => globalThis.speechSynthesis?.getVoices() ?? []
+
+/**
  * Reads words in the computer's own voice, in English; a computer without one says nothing.
  *
  * @param words the words
@@ -68,10 +78,10 @@ function playClip(sound: AudioContext, volume: number, clip: Promise<AudioBuffer
  * @returns what is said
  */
 function readOut(words: string, volume: number): Playing {
-  const english = speechSynthesis.getVoices().filter(({ lang, localService }) => localService && lang.startsWith('en'))
+  const english = voicesNow().filter(({ lang, localService }) => localService && lang.startsWith('en'))
   const voice = english.find(({ name }) => LIKE_OURS.test(name)) ?? english[0]
   if (voice === undefined) {
-    return { done: Promise.resolve(), stop: () => { /* nothing is said */ } }
+    return SILENCE
   }
   const speech = Object.assign(new SpeechSynthesisUtterance(words), { voice, volume, lang: voice.lang })
   let over = false
@@ -107,7 +117,7 @@ export function createSound(volume: () => number): (speech: Speech) => Playing {
   let sound: AudioContext | null = null
   const read = new Map<string, Promise<AudioBuffer>>()
   // The computer's voices are there only a while after they are first asked for.
-  globalThis.speechSynthesis?.getVoices()
+  voicesNow()
 
   const played = (clip: string): Playing => {
     sound ??= new AudioContext()
@@ -115,6 +125,10 @@ export function createSound(volume: () => number): (speech: Speech) => Playing {
     read.set(clip, buffer)
 
     return playClip(sound, volume(), buffer)
+  }
+
+  if (!('AudioContext' in globalThis)) {
+    return () => SILENCE
   }
 
   return ({ clip, words }) => (clip !== null && CLIPS.has(clip) ? played(clip) : readOut(words, volume()))

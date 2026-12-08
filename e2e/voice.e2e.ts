@@ -36,7 +36,7 @@ async function soundsOf(window: Page): Promise<number> {
   return lengths.filter(one => one > 0.4).length
 }
 
-test('speaks once it is turned on: that it is, and the flight mode', async () => {
+test('speaks: that it is turned on again, and the flight mode', async () => {
   const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-voice-'))
   const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
   try {
@@ -46,6 +46,8 @@ test('speaks once it is turned on: that it is, and the flight mode', async () =>
     await window.locator('[data-command-button="link.connect-sim"]').click()
     await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_]+$/u)
     await listen(window)
+    await command(window, 'turn the voice on')
+    await window.keyboard.press('Enter')
     await command(window, 'turn the voice on')
     await window.keyboard.press('Enter')
     await expect.poll(() => read).toContainEqual(expect.stringMatching(/^voiceOn-.*\.opus$/u))

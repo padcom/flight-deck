@@ -18,11 +18,14 @@ export function show(window: BrowserWindow): void {
   }
 }
 
-/** Has every window unseen, if the app is to be. */
+/** Has every window unseen, and nothing heard, if the app is to be. */
 export function hideAll(): void {
   if (!UNSEEN) {
     return
   }
+
+  app.commandLine.appendSwitch('mute-audio')
+  app.commandLine.appendSwitch('disable-speech-synthesis-api')
 
   if (process.platform === 'darwin') {
     // An app that is never the one in front.

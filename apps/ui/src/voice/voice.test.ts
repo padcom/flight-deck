@@ -144,7 +144,7 @@ function speaking() {
   return { ctx, said, stop: () => scope.stop() }
 }
 
-it('says nothing until it is turned on, and then what the settings have on', async () => {
+it('speaks unless it is turned off, and what the settings have on', async () => {
   const { ctx, said, stop } = speaking()
   const { settings } = ctx.preferences
   const arm = async (armed: boolean): Promise<void> => {
@@ -153,18 +153,21 @@ it('says nothing until it is turned on, and then what the settings have on', asy
   }
   await flushPromises()
   await arm(false)
-  expect(said).toEqual([])
+  expect(said).toEqual(['disarmed'])
+  settings.voice.value = false
+  await arm(true)
+  await arm(false)
+  expect(said).toEqual(['disarmed'])
   settings.voice.value = true
   await arm(true)
   settings.voiceArming.value = false
   await arm(false)
   stop()
-  expect(said.toSorted()).toEqual(['armed', 'voiceOn'])
+  expect(said.toSorted()).toEqual(['armed', 'disarmed', 'voiceOn'])
 })
 
 it("says the vehicle's warnings, reads out those that aren't recorded, and leaves out why it doesn't arm", async () => {
   const { ctx, said, stop } = speaking()
-  ctx.preferences.settings.voice.value = true
   await flushPromises()
   const at = Date.now() + 1
   ctx.vehicle.messages.value = [
@@ -177,5 +180,5 @@ it("says the vehicle's warnings, reads out those that aren't recorded, and leave
   ctx.vehicle.state.value = flying({ values: { fenceBreached: 1 } })
   await flushPromises()
   stop()
-  expect(said.toSorted()).toEqual(['(Something new)', 'ekfVariance', 'fenceBreached', 'voiceOn'])
+  expect(said.toSorted()).toEqual(['(Something new)', 'ekfVariance', 'fenceBreached'])
 })

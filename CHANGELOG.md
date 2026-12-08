@@ -5,8 +5,8 @@ What changed for those who use Flight Deck, newest first.
 ## 0.6.0
 
 - Flight Deck speaks: the flight mode, arming, the next waypoint, the connection, a low battery, the vehicle's warnings and more, in a
-  recorded voice that needs no network. It speaks English, and is off until it is turned on (Config, Planner, or "Turn the voice on or
-  off" in the palette). Height, speed and their warnings are spoken when you ask for them there.
+  recorded voice that needs no network. It speaks English; to silence it, turn it off (Config, Planner, or "Turn the voice on or off" in
+  the palette). Height, speed and their warnings are spoken when you ask for them there.
 
 ## 0.5.0
 

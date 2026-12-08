@@ -244,7 +244,7 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   hudFixed: false,
   fastMission: false,
   batteryCells: 0,
-  voice: false,
+  voice: true,
   voiceArmedOnly: false,
   voiceModes: true,
   voiceWaypoints: true,
