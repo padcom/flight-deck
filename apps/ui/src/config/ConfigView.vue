@@ -18,6 +18,7 @@
     </SearchNav>
     <!-- (the one thing that scrolls; a page begins at its top) -->
     <div v-if="shown !== undefined" :key="shown.id" class="shown" :data-page="shown.id">
+      <ArmingBanner v-if="followed !== null && shown.id !== FULL_LIST_PAGE" :reason="followed" />
       <a v-if="guide !== undefined" class="guide" :href="guide" target="_blank" rel="noreferrer" data-testid="guide">
         {{ t('setup.guide') }}
       </a>
@@ -61,6 +62,9 @@ import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
 import { usePreferences } from '../preferences'
+import { useArming } from '../flight/arming'
+import ArmingBanner from './ArmingBanner.vue'
+import { FULL_LIST_PAGE } from './paramList'
 import ConfigPage from './ConfigPage.vue'
 import { type PageDescriptor, paramsOf } from './descriptor'
 import { pageForm } from './forms'
@@ -79,6 +83,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const run = useCommandRunner()
+const { followed } = useArming()
 const params = useParams()
 const vehicle = useVehicle()
 const { expertPages } = usePreferences().settings

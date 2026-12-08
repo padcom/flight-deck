@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Užitečné zatížení",
       "tuning": "Ladění",
-      "transponder": "Transpondér"
+      "transponder": "Transpondér",
+      "arming": "Armování"
     },
     "fieldGroup": {
       "position": "Výška a poloha",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} z {total} {unit} mise",
     "missionProgressLabel": "Jak daleko je mise",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Překážka"
+    "obstacle": "Překážka",
+    "arming": {
+      "open": "Otevřít {page}",
+      "tried": "Při posledním pokusu o armování:",
+      "again": "Kontroly běží každých 10 sekund. Co je napraveno, zmizí.",
+      "fixing": "Stále brání armování: {reason}",
+      "fixed": "Už se nehlásí: {reason}",
+      "state": {
+        "reasons": "Stroj nejde armovat",
+        "waiting": "Stroj není připraven, ale ještě neřekl proč",
+        "ready": "Připraven k armování",
+        "unsaid": "Stroj nehlásí žádný problém"
+      },
+      "why": {
+        "reboot": "Stroj se musí nejdřív restartovat.",
+        "accelCalibration": "Akcelerometry nejsou zkalibrované.",
+        "busy": "Stroj je zaneprázdněn. Počkejte, až skončí.",
+        "compassField": "Něco ruší kompas. Odneste stroj od kovů a vodičů; pokud to nepomůže, zkalibrujte kompas.",
+        "compass": "Kompas je třeba zkalibrovat.",
+        "still": "Senzory se ještě neustálily. Nechte stroj minutu v klidu.",
+        "sensor": "Senzor na desce nefunguje. Restartujte stroj; pokud to nepomůže, deska může být vadná.",
+        "altitude": "Výška je chybná. Zkalibrujte barometr.",
+        "leaning": "Stroj je nakloněný. Postavte ho na rovný povrch.",
+        "fence": "Brání tomu geofence: má chybné nastavení, stroj je mimo něj, nebo ještě není známa jeho poloha.",
+        "gps": "Poloha není známa dost přesně. Počkejte pod otevřenou oblohou, až GPS polohu dobře určí.",
+        "estimate": "Stroj ještě nezná svou orientaci nebo pohyb. Nechte ho v klidu a počkejte; pokud to nepomůže, restartujte ho.",
+        "throttle": "Plyn je příliš vysoko. Stáhněte páku dolů.",
+        "radio": "Z vysílačky nic nepřichází. Zapněte ji a zkontrolujte přijímač.",
+        "radioCalibration": "Páky nebo nastavení rádia nejsou v pořádku. Dejte páky do středu; pokud to nepomůže, zkalibrujte rádio.",
+        "stopped": "Přepínač na vysílačce drží motory zastavené.",
+        "safety": "Bezpečnostní spínač je zapnutý. Stiskněte ho na stroji, nebo ho vypněte zde.",
+        "battery": "Baterie je slabá, nebo není nastaveno její sledování.",
+        "power": "Napájecí napětí je chybné. Zkontrolujte napájení a vodiče.",
+        "card": "Záznam nefunguje. Zkontrolujte SD kartu.",
+        "mode": "V tomto letovém režimu nelze stroj armovat. Zvolte jiný.",
+        "mission": "Plán je neúplný. Zkontrolujte misi a záchytné body.",
+        "frame": "Typ rámu není nastaven.",
+        "outputs": "Výstupy motorů nebo serv nejsou správně nastavené.",
+        "groundStation": "Failsafe pozemní stanice je aktivní. Zkontrolujte spojení a nastavení failsafe.",
+        "device": "Zařízení nefunguje. Zkontrolujte jeho vodiče a nastavení.",
+        "fault": "V autopilotu je něco špatně. Restartujte ho."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Vložit do mise",
       "cancel": "Zrušit",
       "change": "Změnit vzor položky"
+    },
+    "arming": {
+      "show": "Proč nejde armovat?",
+      "reason": "Důvod"
     }
   },
   "params": {

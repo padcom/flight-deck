@@ -15,6 +15,7 @@ import type { ToolsStore } from '../backend/tools'
 import type { VehicleStore } from '../backend/vehicle'
 import type { ParamListState } from '../config/paramList'
 import type { FileAccess } from '../files'
+import type { ArmingState } from '../flight/arming'
 import type { DockState } from '../flight/dock'
 import type { PreflightList } from '../flight/preflightList'
 import type { OwnCameras } from '../plan/cameras'
@@ -61,6 +62,8 @@ export interface FlightContext extends Navigation {
   readonly dock: DockState
   /** The user's word that the propellers are off, given on the motor test's page. */
   readonly propsOff: Ref<boolean>
+  /** The arming helper. */
+  readonly arming: ArmingState
   /** The user's own checks before a flight. */
   readonly preflight: PreflightList
   /** Where Flight Data's map was pressed last (for a menu), or null. */

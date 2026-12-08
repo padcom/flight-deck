@@ -12,6 +12,7 @@
       <template #tuning="{ visible }"><TuningTab v-if="visible" /></template>
       <template #transponder="{ visible }"><TransponderTab v-if="visible" /></template>
       <template #messages><MessagesTab /></template>
+      <template #arming="{ visible }"><ArmingTab v-if="visible" /></template>
       <template #map>
         <section class="map-pane" :aria-label="t('flight.map')">
           <ContextMenu :label="t('flight.map')" :items="menu" class="map-menu" @select="id => run(id)">
@@ -73,6 +74,7 @@ import { useVehicle } from '../backend/vehicle'
 import AreaShapes from '../plan/AreaShapes.vue'
 import MissionShapes from '../plan/MissionShapes.vue'
 import ActionsTab from './ActionsTab.vue'
+import ArmingTab from './ArmingTab.vue'
 import GaugesTab from './GaugesTab.vue'
 import FlightMarks from './FlightMarks.vue'
 import HudPane from './HudPane.vue'

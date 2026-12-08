@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Payload",
       "tuning": "Tuning",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Armeren"
     },
     "fieldGroup": {
       "position": "Hoogte en positie",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} van {total} {unit} van de missie",
     "missionProgressLabel": "Hoe ver de missie is",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Obstakel"
+    "obstacle": "Obstakel",
+    "arming": {
+      "open": "{page} openen",
+      "tried": "Bij de laatste poging tot armeren:",
+      "again": "De controles lopen elke 10 seconden. Wat verholpen is, verdwijnt.",
+      "fixing": "Verhindert het armeren nog: {reason}",
+      "fixed": "Niet meer gemeld: {reason}",
+      "state": {
+        "reasons": "Het voertuig wil niet armeren",
+        "waiting": "Het voertuig is niet klaar, maar heeft nog niet gezegd waarom",
+        "ready": "Klaar om te armeren",
+        "unsaid": "Het voertuig meldt geen probleem"
+      },
+      "why": {
+        "reboot": "Het voertuig moet eerst opnieuw worden gestart.",
+        "accelCalibration": "De versnellingsmeters zijn niet gekalibreerd.",
+        "busy": "Het voertuig is bezig. Wacht tot het klaar is.",
+        "compassField": "Iets stoort het kompas. Haal het voertuig weg van metaal en draden; helpt dat niet, kalibreer dan het kompas.",
+        "compass": "Het kompas moet worden gekalibreerd.",
+        "still": "De sensoren zijn nog niet stabiel. Laat het voertuig een minuut stilstaan.",
+        "sensor": "Een sensor op het bord werkt niet. Start het voertuig opnieuw; helpt dat niet, dan is het bord misschien defect.",
+        "altitude": "De hoogte klopt niet. Kalibreer de barometer.",
+        "leaning": "Het voertuig staat scheef. Zet het op vlakke grond.",
+        "fence": "De geofence verhindert het: de instellingen kloppen niet, het voertuig is erbuiten of de positie is nog niet bekend.",
+        "gps": "De positie is niet nauwkeurig genoeg bekend. Wacht onder de open hemel tot de gps een goede fix heeft.",
+        "estimate": "Het voertuig kent zijn stand of beweging nog niet. Laat het stilstaan en wacht; helpt dat niet, start het dan opnieuw.",
+        "throttle": "Het gas staat te hoog. Trek de stick omlaag.",
+        "radio": "Er wordt niets van de zender ontvangen. Zet hem aan en controleer de ontvanger.",
+        "radioCalibration": "De sticks of de instellingen van de radio kloppen niet. Zet de sticks in het midden; helpt dat niet, kalibreer dan de radio.",
+        "stopped": "Een schakelaar op de zender houdt de motoren stil.",
+        "safety": "De veiligheidsschakelaar staat aan. Druk erop op het voertuig of zet hem hier uit.",
+        "battery": "De accu is bijna leeg of de bewaking ervan is niet ingesteld.",
+        "power": "De voedingsspanning klopt niet. Controleer de voeding en de draden.",
+        "card": "Loggen werkt niet. Controleer de SD-kaart.",
+        "mode": "In deze vliegmodus kan het voertuig niet worden gearmeerd. Kies een andere.",
+        "mission": "Het plan is onvolledig. Controleer de missie en de verzamelpunten.",
+        "frame": "Het frametype is niet ingesteld.",
+        "outputs": "De motor- of servo-uitgangen zijn niet goed ingesteld.",
+        "groundStation": "De failsafe van het grondstation is actief. Controleer de verbinding en de failsafe-instellingen.",
+        "device": "Een apparaat werkt niet. Controleer de draden en instellingen.",
+        "fault": "Er is iets mis in de autopilot. Start hem opnieuw."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "In de missie zetten",
       "cancel": "Annuleren",
       "change": "Het patroon van het item wijzigen"
+    },
+    "arming": {
+      "show": "Waarom wil het niet armeren?",
+      "reason": "Reden"
     }
   },
   "params": {

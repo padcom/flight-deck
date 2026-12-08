@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Tovor",
       "tuning": "Uglaševanje",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Aktiviranje"
     },
     "fieldGroup": {
       "position": "Višina in položaj",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} od {total} {unit} misije",
     "missionProgressLabel": "Napredek misije",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Ovira"
+    "obstacle": "Ovira",
+    "arming": {
+      "open": "Odpri {page}",
+      "tried": "Ob zadnjem poskusu aktiviranja:",
+      "again": "Preverjanja tečejo vsakih 10 sekund. Kar je odpravljeno, izgine.",
+      "fixing": "Še vedno preprečuje aktiviranje: {reason}",
+      "fixed": "Ni več sporočeno: {reason}",
+      "state": {
+        "reasons": "Plovilo se ne aktivira",
+        "waiting": "Plovilo ni pripravljeno, a še ni povedalo, zakaj",
+        "ready": "Pripravljeno na aktiviranje",
+        "unsaid": "Plovilo ne sporoča težav"
+      },
+      "why": {
+        "reboot": "Plovilo je treba najprej znova zagnati.",
+        "accelCalibration": "Pospeškometri niso umerjeni.",
+        "busy": "Plovilo je zasedeno. Počakajte, da konča.",
+        "compassField": "Nekaj moti kompas. Odmaknite plovilo od kovin in žic; če to ne pomaga, umerite kompas.",
+        "compass": "Kompas je treba umeriti.",
+        "still": "Senzorji se še niso umirili. Pustite plovilo minuto pri miru.",
+        "sensor": "Senzor na plošči ne deluje. Znova zaženite plovilo; če to ne pomaga, je plošča morda okvarjena.",
+        "altitude": "Višina je napačna. Umerite barometer.",
+        "leaning": "Plovilo je nagnjeno. Postavite ga na ravna tla.",
+        "fence": "Preprečuje ga geoograja: njene nastavitve so napačne, plovilo je zunaj nje ali njegov položaj še ni znan.",
+        "gps": "Položaj ni znan dovolj natančno. Počakajte pod odprtim nebom, da ga GPS dobro določi.",
+        "estimate": "Plovilo še ne pozna svoje lege ali gibanja. Pustite ga pri miru in počakajte; če to ne pomaga, ga znova zaženite.",
+        "throttle": "Plin je previsoko. Povlecite ročico navzdol.",
+        "radio": "Od oddajnika ni sprejema. Vklopite ga in preverite sprejemnik.",
+        "radioCalibration": "Ročice ali nastavitve radia niso pravilne. Postavite ročice na sredino; če to ne pomaga, umerite radio.",
+        "stopped": "Stikalo na oddajniku drži motorje ustavljene.",
+        "safety": "Varnostno stikalo je vklopljeno. Pritisnite ga na plovilu ali ga izklopite tukaj.",
+        "battery": "Baterija je skoraj prazna ali njen nadzor ni nastavljen.",
+        "power": "Napajalna napetost je napačna. Preverite napajanje in žice.",
+        "card": "Beleženje ne deluje. Preverite kartico SD.",
+        "mode": "V tem načinu letenja plovila ni mogoče aktivirati. Izberite drugega.",
+        "mission": "Načrt je nepopoln. Preverite misijo in zbirne točke.",
+        "frame": "Vrsta okvirja ni nastavljena.",
+        "outputs": "Izhodi motorjev ali servov niso pravilno nastavljeni.",
+        "groundStation": "Failsafe zemeljske postaje je aktiven. Preverite povezavo in nastavitve failsafe.",
+        "device": "Naprava ne deluje. Preverite njene žice in nastavitve.",
+        "fault": "Z avtopilotom je nekaj narobe. Znova ga zaženite."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Vstavi v misijo",
       "cancel": "Prekliči",
       "change": "Spremeni vzorec elementa"
+    },
+    "arming": {
+      "show": "Zakaj se ne aktivira?",
+      "reason": "Razlog"
     }
   },
   "params": {

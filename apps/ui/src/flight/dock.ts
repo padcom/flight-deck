@@ -8,7 +8,7 @@ import { type SettingReader, type SettingsStorage, persisted } from '../settings
 
 /** The panels with what Mission Planner has in its tabs, in its order. */
 export const TABS = [
-  'quick', 'actions', 'messages', 'preflight', 'gauges', 'status', 'servo', 'payload', 'tuning', 'transponder',
+  'quick', 'actions', 'messages', 'preflight', 'gauges', 'status', 'servo', 'payload', 'tuning', 'transponder', 'arming',
 ] as const
 
 /** The panels of Flight Data. */

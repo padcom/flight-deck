@@ -59,6 +59,7 @@ import BleChooser from './flight/BleChooser.vue'
 import ConnectionBar from './flight/ConnectionBar.vue'
 import ReplayBar from './flight/ReplayBar.vue'
 import { linkKey, linkParams } from './flight/model'
+import { provideArming } from './flight/arming'
 import { provideDock } from './flight/dock'
 import { providePreflight } from './flight/preflightList'
 import { providePressed } from './flight/pressed'
@@ -117,6 +118,7 @@ const frames = provideFrames(port)
 const navigation = navigationOf(useRouter())
 const paramList = provideParamList(localStorage)
 const dock = provideDock(localStorage)
+const arming = provideArming(vehicle)
 const quick = provideQuick(localStorage)
 const pressed = providePressed()
 const cleared = provideCleared()
@@ -144,7 +146,7 @@ const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, patterns, paramList, dock, quick,
   files: browserFiles(document),
   ...navigation, pressed, cleared, points, layers, cameras,
-  preflight, preferences, tiles, warnings, shortcuts, propsOff, updates, toasts: useToasts(), say,
+  arming, preflight, preferences, tiles, warnings, shortcuts, propsOff, updates, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [

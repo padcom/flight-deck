@@ -18,6 +18,7 @@ import { FIRMWARE_IDLE, type FirmwareStore } from '../backend/firmware'
 import { RADIO_IDLE } from '../config/radioCal'
 import type { FileAccess } from '../files'
 import { createDockState } from '../flight/dock'
+import { createArming } from '../flight/arming'
 import { createPreflightList } from '../flight/preflightList'
 import { createQuickState } from '../flight/quick'
 import type { SettingsStorage } from '../settings'
@@ -379,7 +380,7 @@ export function testContext(): TestContext {
     vehicle, params, ...testNavigation(), updates: testUpdates(calls),
     toasts: { push: toast => pushed.push(toast) }, say, calls, pushed, outcome, linkAfter, drafts,
     calibration: testCalibration(request, outcome), serialPorts, paramList, dock: createDockState(storage), stored,
-    ...storedParts(storage), ...fileParts(), ...contextRefs(),
+    ...storedParts(storage), ...fileParts(), ...contextRefs(), arming: createArming(vehicle),
     mission: testMission(request, outcome), firmware: testFirmware(request, outcome), tools: testTools(request, outcome),
   }
 }

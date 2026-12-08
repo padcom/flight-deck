@@ -32,6 +32,7 @@ import { settingsCommands } from './settings'
 import { sikCommands, sikKey } from './sik'
 import { simulationCommands } from './simulation'
 import { TOGGLE_TUNING } from './tuning'
+import { helperCommands } from './arming'
 import { CAMERA_CHOICES, cameraCommands, cameraPairs } from './cameras'
 import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
 import { patternCommands } from './patterns'
@@ -146,7 +147,7 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...tools.commands,
       ...logs.commands,
       ...replayCommands(),
-      ...viewCommands(),
+      ...[...viewCommands(), ...helperCommands()],
       ...quick.commands,
       ...planCommands()]
       .map(command => registry.register(command)),

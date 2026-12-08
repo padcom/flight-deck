@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Payload",
       "tuning": "Tuning",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Armamento"
     },
     "fieldGroup": {
       "position": "Quota e posizione",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} di {total} {unit} della missione",
     "missionProgressLabel": "A che punto è la missione",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Ostacolo"
+    "obstacle": "Ostacolo",
+    "arming": {
+      "open": "Apri {page}",
+      "tried": "All'ultimo tentativo di armare:",
+      "again": "I controlli vengono ripetuti ogni 10 secondi. Ciò che è risolto scompare.",
+      "fixing": "Impedisce ancora l'armamento: {reason}",
+      "fixed": "Non più segnalato: {reason}",
+      "state": {
+        "reasons": "Il veicolo non si arma",
+        "waiting": "Il veicolo non è pronto, ma non ha ancora detto perché",
+        "ready": "Pronto per l'armamento",
+        "unsaid": "Il veicolo non segnala problemi"
+      },
+      "why": {
+        "reboot": "Prima il veicolo deve essere riavviato.",
+        "accelCalibration": "Gli accelerometri non sono calibrati.",
+        "busy": "Il veicolo è occupato. Aspetta che finisca.",
+        "compassField": "Qualcosa disturba la bussola. Allontana il veicolo da metalli e cavi; se non basta, calibra la bussola.",
+        "compass": "La bussola deve essere calibrata.",
+        "still": "I sensori non sono ancora stabili. Lascia fermo il veicolo per un minuto.",
+        "sensor": "Un sensore della scheda non funziona. Riavvia il veicolo; se non basta, la scheda potrebbe essere guasta.",
+        "altitude": "L'altitudine è errata. Calibra il barometro.",
+        "leaning": "Il veicolo è inclinato. Mettilo su un terreno piano.",
+        "fence": "Lo impedisce il geofence: le impostazioni sono errate, il veicolo ne è fuori o la sua posizione non è ancora nota.",
+        "gps": "La posizione non è abbastanza precisa. Aspetta a cielo aperto che il GPS abbia un buon fix.",
+        "estimate": "Il veicolo non conosce ancora il suo assetto o movimento. Lascialo fermo e aspetta; se non basta, riavvialo.",
+        "throttle": "Il gas è troppo alto. Abbassa lo stick.",
+        "radio": "Non si riceve nulla dal radiocomando. Accendilo e controlla il ricevitore.",
+        "radioCalibration": "Gli stick o le impostazioni della radio non vanno bene. Centra gli stick; se non basta, calibra la radio.",
+        "stopped": "Un interruttore del radiocomando tiene fermi i motori.",
+        "safety": "L'interruttore di sicurezza è attivo. Premilo sul veicolo o disattivalo qui.",
+        "battery": "La batteria è scarica o il suo monitor non è configurato.",
+        "power": "La tensione di alimentazione è errata. Controlla l'alimentazione e i cavi.",
+        "card": "La registrazione dei log non funziona. Controlla la scheda SD.",
+        "mode": "Il veicolo non può essere armato in questa modalità di volo. Scegline un'altra.",
+        "mission": "Il piano è incompleto. Controlla la missione e i punti di raduno.",
+        "frame": "Il tipo di telaio non è impostato.",
+        "outputs": "Le uscite dei motori o dei servo non sono configurate bene.",
+        "groundStation": "Il failsafe della stazione di terra è attivo. Controlla la connessione e le impostazioni del failsafe.",
+        "device": "Un dispositivo non funziona. Controlla i cavi e le impostazioni.",
+        "fault": "C'è un problema nell'autopilota. Riavvialo."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Inserisci nella missione",
       "cancel": "Annulla",
       "change": "Modifica lo schema dell'elemento"
+    },
+    "arming": {
+      "show": "Perché non si arma?",
+      "reason": "Motivo"
     }
   },
   "params": {

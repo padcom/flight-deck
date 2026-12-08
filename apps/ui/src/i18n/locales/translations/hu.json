@@ -934,7 +934,8 @@
       "servo": "Szervo",
       "payload": "Hasznos teher",
       "tuning": "Hangolás",
-      "transponder": "Transzponder"
+      "transponder": "Transzponder",
+      "arming": "Élesítés"
     },
     "fieldGroup": {
       "position": "Magasság és pozíció",
@@ -1266,7 +1267,49 @@
     "missionProgress": "A küldetésből: {done} / {total} {unit}",
     "missionProgressLabel": "A küldetés előrehaladása",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Akadály"
+    "obstacle": "Akadály",
+    "arming": {
+      "open": "{page} megnyitása",
+      "tried": "Az utolsó élesítési kísérletkor:",
+      "again": "Az ellenőrzések 10 másodpercenként futnak. Ami rendbe jött, eltűnik.",
+      "fixing": "Még akadályozza az élesítést: {reason}",
+      "fixed": "Már nem jelzi: {reason}",
+      "state": {
+        "reasons": "A jármű nem élesedik",
+        "waiting": "A jármű nem áll készen, de még nem mondta meg, miért",
+        "ready": "Élesítésre kész",
+        "unsaid": "A jármű nem jelez hibát"
+      },
+      "why": {
+        "reboot": "A járművet előbb újra kell indítani.",
+        "accelCalibration": "A gyorsulásmérők nincsenek kalibrálva.",
+        "busy": "A jármű elfoglalt. Várja meg, amíg végez.",
+        "compassField": "Valami zavarja az iránytűt. Vigye távolabb a járművet fémektől és vezetékektől; ha ez nem segít, kalibrálja az iránytűt.",
+        "compass": "Az iránytűt kalibrálni kell.",
+        "still": "Az érzékelők még nem stabilak. Hagyja a járművet egy percig mozdulatlanul.",
+        "sensor": "A panel egyik érzékelője nem működik. Indítsa újra a járművet; ha ez nem segít, a panel hibás lehet.",
+        "altitude": "A magasság hibás. Kalibrálja a barométert.",
+        "leaning": "A jármű ferdén áll. Tegye vízszintes talajra.",
+        "fence": "A geokerítés akadályozza: hibásak a beállításai, a jármű kívül van rajta, vagy a helyzete még nem ismert.",
+        "gps": "A helyzet nem elég pontos. Várjon szabad ég alatt, amíg a GPS jó fixet kap.",
+        "estimate": "A jármű még nem ismeri a helyzetét vagy a mozgását. Hagyja mozdulatlanul és várjon; ha ez nem segít, indítsa újra.",
+        "throttle": "A gáz túl magasan van. Húzza le a kart.",
+        "radio": "Semmi sem érkezik a távirányítótól. Kapcsolja be, és ellenőrizze a vevőt.",
+        "radioCalibration": "A karok vagy a rádió beállításai nem jók. Állítsa középre a karokat; ha ez nem segít, kalibrálja a rádiót.",
+        "stopped": "A távirányító egyik kapcsolója állva tartja a motorokat.",
+        "safety": "A biztonsági kapcsoló aktív. Nyomja meg a járművön, vagy kapcsolja ki itt.",
+        "battery": "Az akkumulátor gyenge, vagy a figyelése nincs beállítva.",
+        "power": "A tápfeszültség hibás. Ellenőrizze a tápellátást és a vezetékeket.",
+        "card": "A naplózás nem működik. Ellenőrizze az SD-kártyát.",
+        "mode": "Ebben a repülési módban a jármű nem élesíthető. Válasszon másikat.",
+        "mission": "A terv hiányos. Ellenőrizze a küldetést és a gyülekezőpontokat.",
+        "frame": "A váz típusa nincs beállítva.",
+        "outputs": "A motor- vagy szervókimenetek nincsenek jól beállítva.",
+        "groundStation": "A földi állomás failsafe-je aktív. Ellenőrizze a kapcsolatot és a failsafe beállításait.",
+        "device": "Egy eszköz nem működik. Ellenőrizze a vezetékeit és beállításait.",
+        "fault": "Valami hiba van a robotpilótában. Indítsa újra."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Beillesztés a küldetésbe",
       "cancel": "Mégse",
       "change": "Az elem mintájának módosítása"
+    },
+    "arming": {
+      "show": "Miért nem élesedik?",
+      "reason": "Ok"
     }
   },
   "params": {

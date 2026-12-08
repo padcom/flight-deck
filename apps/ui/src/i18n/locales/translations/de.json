@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Nutzlast",
       "tuning": "Tuning",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Armen"
     },
     "fieldGroup": {
       "position": "Höhe und Position",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} von {total} {unit} der Mission",
     "missionProgressLabel": "Missionsfortschritt",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Hindernis"
+    "obstacle": "Hindernis",
+    "arming": {
+      "open": "{page} öffnen",
+      "tried": "Beim letzten Versuch zu armen:",
+      "again": "Die Prüfungen laufen alle 10 Sekunden. Was behoben ist, verschwindet.",
+      "fixing": "Verhindert noch das Armen: {reason}",
+      "fixed": "Wird nicht mehr gemeldet: {reason}",
+      "state": {
+        "reasons": "Das Fahrzeug lässt sich nicht armen",
+        "waiting": "Das Fahrzeug ist nicht bereit, hat aber noch nicht gesagt, warum",
+        "ready": "Bereit zum Armen",
+        "unsaid": "Das Fahrzeug meldet kein Problem"
+      },
+      "why": {
+        "reboot": "Das Fahrzeug muss erst neu gestartet werden.",
+        "accelCalibration": "Die Beschleunigungssensoren sind nicht kalibriert.",
+        "busy": "Das Fahrzeug ist beschäftigt. Warten Sie, bis es fertig ist.",
+        "compassField": "Etwas stört den Kompass. Bringen Sie das Fahrzeug weg von Metall und Leitungen; hilft das nicht, kalibrieren Sie den Kompass.",
+        "compass": "Der Kompass muss kalibriert werden.",
+        "still": "Die Sensoren sind noch nicht stabil. Lassen Sie das Fahrzeug eine Minute ruhig stehen.",
+        "sensor": "Ein Sensor auf der Platine funktioniert nicht. Starten Sie das Fahrzeug neu; hilft das nicht, ist die Platine vielleicht defekt.",
+        "altitude": "Die Höhe stimmt nicht. Kalibrieren Sie das Barometer.",
+        "leaning": "Das Fahrzeug steht schief. Stellen Sie es auf ebenen Boden.",
+        "fence": "Der Geofence verhindert es: Seine Einstellungen sind falsch, das Fahrzeug ist außerhalb oder seine Position ist noch nicht bekannt.",
+        "gps": "Die Position ist nicht genau genug bekannt. Warten Sie unter freiem Himmel, bis das GPS einen guten Fix hat.",
+        "estimate": "Das Fahrzeug kennt seine Lage oder Bewegung noch nicht. Lassen Sie es ruhig stehen und warten Sie; hilft das nicht, starten Sie es neu.",
+        "throttle": "Das Gas ist zu hoch. Ziehen Sie den Knüppel nach unten.",
+        "radio": "Vom Sender wird nichts empfangen. Schalten Sie ihn ein und prüfen Sie den Empfänger.",
+        "radioCalibration": "Die Knüppel oder die Einstellungen der Fernsteuerung stimmen nicht. Stellen Sie die Knüppel in die Mitte; hilft das nicht, kalibrieren Sie die Fernsteuerung.",
+        "stopped": "Ein Schalter am Sender hält die Motoren gestoppt.",
+        "safety": "Der Sicherheitsschalter ist an. Drücken Sie ihn am Fahrzeug oder schalten Sie ihn hier aus.",
+        "battery": "Der Akku ist schwach oder seine Überwachung ist nicht eingerichtet.",
+        "power": "Die Versorgungsspannung stimmt nicht. Prüfen Sie die Stromversorgung und ihre Leitungen.",
+        "card": "Die Aufzeichnung funktioniert nicht. Prüfen Sie die SD-Karte.",
+        "mode": "In diesem Flugmodus kann das Fahrzeug nicht gearmt werden. Wählen Sie einen anderen.",
+        "mission": "Der Plan ist unvollständig. Prüfen Sie die Mission und die Sammelpunkte.",
+        "frame": "Der Rahmentyp ist nicht eingestellt.",
+        "outputs": "Die Motor- oder Servoausgänge sind nicht richtig eingerichtet.",
+        "groundStation": "Der Failsafe der Bodenstation ist aktiv. Prüfen Sie die Verbindung und die Failsafe-Einstellungen.",
+        "device": "Ein Gerät funktioniert nicht. Prüfen Sie seine Leitungen und Einstellungen.",
+        "fault": "Im Autopiloten stimmt etwas nicht. Starten Sie ihn neu."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "In die Mission einfügen",
       "cancel": "Abbrechen",
       "change": "Muster des Elements ändern"
+    },
+    "arming": {
+      "show": "Warum lässt es sich nicht armen?",
+      "reason": "Grund"
     }
   },
   "params": {

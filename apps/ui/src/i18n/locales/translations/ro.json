@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Sarcină utilă",
       "tuning": "Reglaj",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Armare"
     },
     "fieldGroup": {
       "position": "Altitudine și poziție",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} din {total} {unit} din misiune",
     "missionProgressLabel": "Cât s-a parcurs din misiune",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Obstacol"
+    "obstacle": "Obstacol",
+    "arming": {
+      "open": "Deschide {page}",
+      "tried": "La ultima încercare de armare:",
+      "again": "Verificările se repetă la fiecare 10 secunde. Ce este rezolvat dispare.",
+      "fixing": "Încă împiedică armarea: {reason}",
+      "fixed": "Nu mai este raportat: {reason}",
+      "state": {
+        "reasons": "Vehiculul nu se armează",
+        "waiting": "Vehiculul nu este pregătit, dar încă nu a spus de ce",
+        "ready": "Pregătit de armare",
+        "unsaid": "Vehiculul nu raportează nicio problemă"
+      },
+      "why": {
+        "reboot": "Mai întâi vehiculul trebuie repornit.",
+        "accelCalibration": "Accelerometrele nu sunt calibrate.",
+        "busy": "Vehiculul este ocupat. Așteptați să termine.",
+        "compassField": "Ceva perturbă busola. Îndepărtați vehiculul de metal și cabluri; dacă nu ajută, calibrați busola.",
+        "compass": "Busola trebuie calibrată.",
+        "still": "Senzorii nu s-au stabilizat încă. Lăsați vehiculul nemișcat un minut.",
+        "sensor": "Un senzor de pe placă nu funcționează. Reporniți vehiculul; dacă nu ajută, placa poate fi defectă.",
+        "altitude": "Altitudinea este greșită. Calibrați barometrul.",
+        "leaning": "Vehiculul este înclinat. Așezați-l pe teren plan.",
+        "fence": "Geofence-ul împiedică armarea: setările sunt greșite, vehiculul este în afara lui sau poziția nu este încă cunoscută.",
+        "gps": "Poziția nu este cunoscută suficient de precis. Așteptați sub cerul liber până când GPS-ul are un fix bun.",
+        "estimate": "Vehiculul nu își cunoaște încă atitudinea sau mișcarea. Lăsați-l nemișcat și așteptați; dacă nu ajută, reporniți-l.",
+        "throttle": "Accelerația este prea sus. Coborâți maneta.",
+        "radio": "Nu se primește nimic de la telecomandă. Porniți-o și verificați receptorul.",
+        "radioCalibration": "Manetele sau setările radio nu sunt corecte. Centrați manetele; dacă nu ajută, calibrați radioul.",
+        "stopped": "Un comutator de pe telecomandă ține motoarele oprite.",
+        "safety": "Comutatorul de siguranță este activ. Apăsați-l pe vehicul sau dezactivați-l aici.",
+        "battery": "Bateria este descărcată sau monitorul ei nu este configurat.",
+        "power": "Tensiunea de alimentare este greșită. Verificați alimentarea și cablurile.",
+        "card": "Înregistrarea nu funcționează. Verificați cardul SD.",
+        "mode": "Vehiculul nu poate fi armat în acest mod de zbor. Alegeți altul.",
+        "mission": "Planul este incomplet. Verificați misiunea și punctele de adunare.",
+        "frame": "Tipul cadrului nu este setat.",
+        "outputs": "Ieșirile motoarelor sau servomotoarelor nu sunt configurate corect.",
+        "groundStation": "Failsafe-ul stației de la sol este activ. Verificați conexiunea și setările failsafe.",
+        "device": "Un dispozitiv nu funcționează. Verificați cablurile și setările lui.",
+        "fault": "Ceva nu este în regulă în pilotul automat. Reporniți-l."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Pune în misiune",
       "cancel": "Anulează",
       "change": "Modifică modelul elementului"
+    },
+    "arming": {
+      "show": "De ce nu se armează?",
+      "reason": "Motiv"
     }
   },
   "params": {

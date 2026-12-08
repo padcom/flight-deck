@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Teret",
       "tuning": "Podešavanje",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Armiranje"
     },
     "fieldGroup": {
       "position": "Visina i položaj",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} od {total} {unit} misije",
     "missionProgressLabel": "Koliko je misije pređeno",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Prepreka"
+    "obstacle": "Prepreka",
+    "arming": {
+      "open": "Otvori {page}",
+      "tried": "Pri posljednjem pokušaju armiranja:",
+      "again": "Provjere se ponavljaju svakih 10 sekundi. Što je ispravljeno, nestaje.",
+      "fixing": "Još sprečava armiranje: {reason}",
+      "fixed": "Više se ne javlja: {reason}",
+      "state": {
+        "reasons": "Letjelica se ne armira",
+        "waiting": "Letjelica nije spremna, ali još nije rekla zašto",
+        "ready": "Spremno za armiranje",
+        "unsaid": "Letjelica ne javlja probleme"
+      },
+      "why": {
+        "reboot": "Letjelicu prvo treba ponovo pokrenuti.",
+        "accelCalibration": "Akcelerometri nisu kalibrisani.",
+        "busy": "Letjelica je zauzeta. Sačekajte da završi.",
+        "compassField": "Nešto ometa kompas. Odmaknite letjelicu od metala i žica; ako to ne pomogne, kalibrišite kompas.",
+        "compass": "Kompas treba kalibrisati.",
+        "still": "Senzori se još nisu smirili. Ostavite letjelicu minutu na miru.",
+        "sensor": "Senzor na ploči ne radi. Ponovo pokrenite letjelicu; ako to ne pomogne, ploča je možda neispravna.",
+        "altitude": "Visina je pogrešna. Kalibrišite barometar.",
+        "leaning": "Letjelica je nagnuta. Postavite je na ravno tlo.",
+        "fence": "Sprečava ga geoograda: postavke su pogrešne, letjelica je izvan nje ili njen položaj još nije poznat.",
+        "gps": "Položaj nije dovoljno tačno poznat. Sačekajte pod otvorenim nebom da ga GPS dobro odredi.",
+        "estimate": "Letjelica još ne zna svoj nagib ili kretanje. Ostavite je na miru i sačekajte; ako to ne pomogne, ponovo je pokrenite.",
+        "throttle": "Gas je previsoko. Povucite palicu dolje.",
+        "radio": "S predajnika se ništa ne prima. Uključite ga i provjerite prijemnik.",
+        "radioCalibration": "Palice ili postavke radija nisu ispravne. Postavite palice u sredinu; ako to ne pomogne, kalibrišite radio.",
+        "stopped": "Prekidač na predajniku drži motore zaustavljenim.",
+        "safety": "Sigurnosni prekidač je uključen. Pritisnite ga na letjelici ili ga isključite ovdje.",
+        "battery": "Baterija je slaba ili njen nadzor nije postavljen.",
+        "power": "Napon napajanja je pogrešan. Provjerite napajanje i žice.",
+        "card": "Bilježenje ne radi. Provjerite SD karticu.",
+        "mode": "U ovom načinu leta letjelica se ne može armirati. Odaberite drugi.",
+        "mission": "Plan je nepotpun. Provjerite misiju i tačke okupljanja.",
+        "frame": "Vrsta okvira nije postavljena.",
+        "outputs": "Izlazi motora ili serva nisu ispravno postavljeni.",
+        "groundStation": "Failsafe zemaljske stanice je aktivan. Provjerite vezu i postavke failsafe.",
+        "device": "Uređaj ne radi. Provjerite njegove žice i postavke.",
+        "fault": "Nešto nije u redu s autopilotom. Ponovo ga pokrenite."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Stavi u misiju",
       "cancel": "Otkaži",
       "change": "Promijeni uzorak stavke"
+    },
+    "arming": {
+      "show": "Zašto se ne armira?",
+      "reason": "Razlog"
     }
   },
   "params": {

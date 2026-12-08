@@ -24,7 +24,7 @@
     </ContextMenu>
     <div v-if="!model.armed && state.values.prearmReady === 0" class="hud-ready" data-testid="hud-not-ready">
       <span>{{ t('flight.hud.notReady') }}</span>
-      <CommandButton command="vehicle.prearm" icon-position="none" />
+      <CommandButton command="arming.show" icon-position="none" />
     </div>
   </section>
 </template>

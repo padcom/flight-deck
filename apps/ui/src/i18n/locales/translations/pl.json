@@ -934,7 +934,8 @@
       "servo": "Serwa",
       "payload": "Ładunek",
       "tuning": "Strojenie",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Uzbrajanie"
     },
     "fieldGroup": {
       "position": "Wysokość i pozycja",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} z {total} {unit} misji",
     "missionProgressLabel": "Postęp misji",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Przeszkoda"
+    "obstacle": "Przeszkoda",
+    "arming": {
+      "open": "Otwórz: {page}",
+      "tried": "Przy ostatniej próbie uzbrojenia:",
+      "again": "Testy są powtarzane co 10 sekund. To, co naprawione, znika.",
+      "fixing": "Nadal uniemożliwia uzbrojenie: {reason}",
+      "fixed": "Już nie jest zgłaszane: {reason}",
+      "state": {
+        "reasons": "Pojazd nie chce się uzbroić",
+        "waiting": "Pojazd nie jest gotowy, ale jeszcze nie podał powodu",
+        "ready": "Gotowy do uzbrojenia",
+        "unsaid": "Pojazd nie zgłasza problemów"
+      },
+      "why": {
+        "reboot": "Najpierw trzeba ponownie uruchomić pojazd.",
+        "accelCalibration": "Akcelerometry nie są skalibrowane.",
+        "busy": "Pojazd jest zajęty. Poczekaj, aż skończy.",
+        "compassField": "Coś zakłóca kompas. Odsuń pojazd od metalu i przewodów; jeśli to nie pomoże, skalibruj kompas.",
+        "compass": "Trzeba skalibrować kompas.",
+        "still": "Czujniki jeszcze się nie ustabilizowały. Zostaw pojazd na minutę w bezruchu.",
+        "sensor": "Czujnik na płytce nie działa. Uruchom pojazd ponownie; jeśli to nie pomoże, płytka może być uszkodzona.",
+        "altitude": "Wysokość jest błędna. Skalibruj barometr.",
+        "leaning": "Pojazd jest przechylony. Postaw go na równym podłożu.",
+        "fence": "Przeszkadza geofence: ma złe ustawienia, pojazd jest poza nim albo jego pozycja nie jest jeszcze znana.",
+        "gps": "Pozycja nie jest wystarczająco dokładna. Poczekaj pod otwartym niebem, aż GPS ją dobrze ustali.",
+        "estimate": "Pojazd nie zna jeszcze swojego położenia ani ruchu. Zostaw go w bezruchu i poczekaj; jeśli to nie pomoże, uruchom go ponownie.",
+        "throttle": "Gaz jest za wysoko. Ściągnij drążek w dół.",
+        "radio": "Brak sygnału z nadajnika. Włącz go i sprawdź odbiornik.",
+        "radioCalibration": "Drążki albo ustawienia radia są nieprawidłowe. Ustaw drążki na środku; jeśli to nie pomoże, skalibruj radio.",
+        "stopped": "Przełącznik na nadajniku zatrzymuje silniki.",
+        "safety": "Wyłącznik bezpieczeństwa jest aktywny. Naciśnij go na pojeździe albo wyłącz tutaj.",
+        "battery": "Bateria jest słaba albo jej monitor nie jest skonfigurowany.",
+        "power": "Napięcie zasilania jest nieprawidłowe. Sprawdź zasilanie i przewody.",
+        "card": "Zapis logów nie działa. Sprawdź kartę SD.",
+        "mode": "W tym trybie lotu nie można uzbroić pojazdu. Wybierz inny.",
+        "mission": "Plan jest niekompletny. Sprawdź misję i punkty zbiórki.",
+        "frame": "Typ ramy nie jest ustawiony.",
+        "outputs": "Wyjścia silników lub serw są źle skonfigurowane.",
+        "groundStation": "Działa failsafe stacji naziemnej. Sprawdź połączenie i ustawienia failsafe.",
+        "device": "Urządzenie nie działa. Sprawdź jego przewody i ustawienia.",
+        "fault": "Coś jest nie tak z autopilotem. Uruchom go ponownie."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Wstaw do misji",
       "cancel": "Anuluj",
       "change": "Zmień wzór tego elementu"
+    },
+    "arming": {
+      "show": "Dlaczego się nie uzbraja?",
+      "reason": "Powód"
     }
   },
   "params": {

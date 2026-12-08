@@ -4,6 +4,7 @@
 // `vehicle.select` chooses the one the others act on (one palette entry per vehicle heard; the connection bar's selector).
 import { type ArgsSchema, type Availability, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
 import { modeFamilyOf, modeOptions } from '@flight-deck/contract'
+import { showArming } from './arming'
 import { takeGuided } from './guided'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 
@@ -197,7 +198,14 @@ function armingCommands(): Command<FlightContext>[] {
     id: 'vehicle.arm', labelKey: 'cmd.vehicle.arm', groupKey: GROUP, dangerous: true, weight: 85,
     isEnabled: when(linked, disarmed),
     confirmation: () => ({ titleKey: 'cmd.vehicle.armTitle', bodyKey: 'cmd.vehicle.armBody', hold: true }),
-    run: async ctx => report(ctx, await ctx.vehicle.arm()),
+    run: async ctx => {
+      const outcome = report(ctx, await ctx.vehicle.arm())
+      if (!outcome.ok && ctx.screen.value === 'flight') {
+        await showArming(ctx)
+      }
+
+      return outcome
+    },
   }, {
     id: 'vehicle.disarm', labelKey: 'cmd.vehicle.disarm', groupKey: GROUP, dangerous: true, weight: 85,
     isEnabled: when(linked, armed),

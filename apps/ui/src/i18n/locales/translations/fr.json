@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Charge utile",
       "tuning": "Réglage",
-      "transponder": "Transpondeur"
+      "transponder": "Transpondeur",
+      "arming": "Armement"
     },
     "fieldGroup": {
       "position": "Altitude et position",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} sur {total} {unit} de la mission",
     "missionProgressLabel": "Avancement de la mission",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Obstacle"
+    "obstacle": "Obstacle",
+    "arming": {
+      "open": "Ouvrir {page}",
+      "tried": "Lors du dernier essai d'armement :",
+      "again": "Les contrôles sont relancés toutes les 10 secondes. Ce qui est corrigé disparaît.",
+      "fixing": "Empêche encore l'armement : {reason}",
+      "fixed": "N'est plus signalé : {reason}",
+      "state": {
+        "reasons": "Le véhicule refuse de s'armer",
+        "waiting": "Le véhicule n'est pas prêt, mais n'a pas encore dit pourquoi",
+        "ready": "Prêt à armer",
+        "unsaid": "Le véhicule ne signale aucun problème"
+      },
+      "why": {
+        "reboot": "Il faut d'abord redémarrer le véhicule.",
+        "accelCalibration": "Les accéléromètres ne sont pas calibrés.",
+        "busy": "Le véhicule est occupé. Attendez qu'il ait fini.",
+        "compassField": "Quelque chose perturbe la boussole. Éloignez le véhicule du métal et des câbles ; si cela ne suffit pas, calibrez la boussole.",
+        "compass": "La boussole doit être calibrée.",
+        "still": "Les capteurs ne sont pas encore stables. Laissez le véhicule immobile une minute.",
+        "sensor": "Un capteur de la carte ne fonctionne pas. Redémarrez le véhicule ; si cela ne suffit pas, la carte est peut-être défectueuse.",
+        "altitude": "L'altitude est fausse. Calibrez le baromètre.",
+        "leaning": "Le véhicule penche. Posez-le sur un sol plat.",
+        "fence": "La barrière virtuelle l'empêche : ses réglages sont faux, le véhicule est en dehors, ou sa position n'est pas encore connue.",
+        "gps": "La position n'est pas assez précise. Attendez à ciel ouvert que le GPS ait un bon fix.",
+        "estimate": "Le véhicule ne connaît pas encore son attitude ou son mouvement. Laissez-le immobile et attendez ; si cela ne suffit pas, redémarrez-le.",
+        "throttle": "Les gaz sont trop hauts. Baissez le manche.",
+        "radio": "Rien n'est reçu de la radiocommande. Allumez-la et vérifiez le récepteur.",
+        "radioCalibration": "Les manches ou les réglages de la radio ne conviennent pas. Centrez les manches ; si cela ne suffit pas, calibrez la radio.",
+        "stopped": "Un interrupteur de la radiocommande maintient les moteurs arrêtés.",
+        "safety": "L'interrupteur de sécurité est actif. Appuyez dessus sur le véhicule, ou désactivez-le ici.",
+        "battery": "La batterie est faible, ou sa surveillance n'est pas configurée.",
+        "power": "La tension d'alimentation est mauvaise. Vérifiez l'alimentation et ses câbles.",
+        "card": "L'enregistrement ne fonctionne pas. Vérifiez la carte SD.",
+        "mode": "Le véhicule ne peut pas être armé dans ce mode de vol. Choisissez-en un autre.",
+        "mission": "Le plan est incomplet. Vérifiez la mission et les points de ralliement.",
+        "frame": "Le type de châssis n'est pas réglé.",
+        "outputs": "Les sorties des moteurs ou des servos sont mal configurées.",
+        "groundStation": "Le failsafe de la station sol est actif. Vérifiez la connexion et les réglages du failsafe.",
+        "device": "Un appareil ne fonctionne pas. Vérifiez ses câbles et ses réglages.",
+        "fault": "Quelque chose ne va pas dans l'autopilote. Redémarrez-le."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Ajouter à la mission",
       "cancel": "Annuler",
       "change": "Modifier le motif de l'élément"
+    },
+    "arming": {
+      "show": "Pourquoi ne s'arme-t-il pas ?",
+      "reason": "Raison"
     }
   },
   "params": {

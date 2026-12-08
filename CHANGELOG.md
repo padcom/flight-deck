@@ -2,6 +2,11 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.3.0
+
+- Arming: a panel of Flight Data says in plain words why the vehicle doesn't arm, and opens the page that puts it right. A reason goes
+  away once it is put right. It comes up by itself when the vehicle refuses to arm.
+
 ## 0.2.2
 
 - Pages of Setup and Config scroll as a whole: dropdowns are no longer cut off in a box that is too small for them.

@@ -132,7 +132,8 @@
       "servo": "Servo",
       "payload": "Payload",
       "tuning": "Tuning",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Arming"
     },
     "fieldGroup": {
       "position": "Altitude and position",
@@ -464,7 +465,49 @@
     "missionProgress": "{done} of {total} {unit} of the mission",
     "missionProgressLabel": "How far along the mission",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Obstacle"
+    "obstacle": "Obstacle",
+    "arming": {
+      "open": "Open {page}",
+      "tried": "When arming was last tried:",
+      "again": "The checks run every 10 seconds. What is put right goes away.",
+      "fixing": "Still keeps it from arming: {reason}",
+      "fixed": "No longer reported: {reason}",
+      "state": {
+        "reasons": "The vehicle won't arm",
+        "waiting": "The vehicle isn't ready, but hasn't said why yet",
+        "ready": "Ready to arm",
+        "unsaid": "The vehicle reports no problem"
+      },
+      "why": {
+        "reboot": "The vehicle has to be restarted first.",
+        "accelCalibration": "The accelerometers aren't calibrated.",
+        "busy": "The vehicle is busy. Wait until it has finished.",
+        "compassField": "Something disturbs the compass. Take the vehicle away from metal and wires; if that doesn't help, calibrate the compass.",
+        "compass": "The compass has to be calibrated.",
+        "still": "The sensors haven't settled. Leave the vehicle still for a minute.",
+        "sensor": "A sensor on the board isn't working. Restart the vehicle; if that doesn't help, the board may be faulty.",
+        "altitude": "The altitude is wrong. Calibrate the barometer.",
+        "leaning": "The vehicle is leaning. Put it on level ground.",
+        "fence": "The geofence prevents it: its settings are wrong, the vehicle is outside it, or its position isn't known yet.",
+        "gps": "The position isn't known well enough. Wait under open sky until the GPS has a good fix.",
+        "estimate": "The vehicle doesn't know its attitude or motion yet. Leave it still and wait; if that doesn't help, restart it.",
+        "throttle": "The throttle is too high. Pull the stick down.",
+        "radio": "Nothing is received from the transmitter. Switch it on and check the receiver.",
+        "radioCalibration": "The sticks or the radio's settings aren't right. Centre the sticks; if that doesn't help, calibrate the radio.",
+        "stopped": "A switch on the transmitter keeps the motors stopped.",
+        "safety": "The safety switch is on. Press it on the vehicle, or turn it off here.",
+        "battery": "The battery is low, or its monitor isn't set up.",
+        "power": "The supply voltage is wrong. Check the power supply and its wires.",
+        "card": "Logging doesn't work. Check the SD card.",
+        "mode": "The vehicle can't be armed in this flight mode. Choose another one.",
+        "mission": "The plan is incomplete. Check the mission and the rally points.",
+        "frame": "The frame type isn't set.",
+        "outputs": "The motor or servo outputs aren't set up right.",
+        "groundStation": "The ground station failsafe is active. Check the connection and the failsafe settings.",
+        "device": "A device isn't working. Check its wires and settings.",
+        "fault": "Something is wrong in the autopilot. Restart it."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -1515,6 +1558,10 @@
       "put": "Put it in the mission",
       "cancel": "Cancel",
       "change": "Change the pattern of the item"
+    },
+    "arming": {
+      "show": "Why doesn't it arm?",
+      "reason": "Reason"
     }
   },
   "params": {

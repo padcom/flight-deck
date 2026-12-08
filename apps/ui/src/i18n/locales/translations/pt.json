@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Carga",
       "tuning": "Afinação",
-      "transponder": "Transponder"
+      "transponder": "Transponder",
+      "arming": "Armar"
     },
     "fieldGroup": {
       "position": "Altitude e posição",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} de {total} {unit} da missão",
     "missionProgressLabel": "Progresso da missão",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Obstáculo"
+    "obstacle": "Obstáculo",
+    "arming": {
+      "open": "Abrir {page}",
+      "tried": "Na última tentativa de armar:",
+      "again": "As verificações repetem-se a cada 10 segundos. O que é corrigido desaparece.",
+      "fixing": "Ainda impede de armar: {reason}",
+      "fixed": "Já não é comunicado: {reason}",
+      "state": {
+        "reasons": "O veículo não arma",
+        "waiting": "O veículo não está pronto, mas ainda não disse porquê",
+        "ready": "Pronto para armar",
+        "unsaid": "O veículo não comunica problemas"
+      },
+      "why": {
+        "reboot": "Primeiro é preciso reiniciar o veículo.",
+        "accelCalibration": "Os acelerómetros não estão calibrados.",
+        "busy": "O veículo está ocupado. Espere até que termine.",
+        "compassField": "Algo perturba a bússola. Afaste o veículo de metal e cabos; se não bastar, calibre a bússola.",
+        "compass": "É preciso calibrar a bússola.",
+        "still": "Os sensores ainda não estabilizaram. Deixe o veículo parado um minuto.",
+        "sensor": "Um sensor da placa não funciona. Reinicie o veículo; se não bastar, a placa pode estar avariada.",
+        "altitude": "A altitude está errada. Calibre o barómetro.",
+        "leaning": "O veículo está inclinado. Coloque-o em terreno plano.",
+        "fence": "A geocerca impede-o: as definições estão erradas, o veículo está fora dela ou a posição ainda não é conhecida.",
+        "gps": "A posição não é conhecida com precisão suficiente. Espere a céu aberto até o GPS ter um bom fix.",
+        "estimate": "O veículo ainda não conhece a sua atitude ou movimento. Deixe-o parado e espere; se não bastar, reinicie-o.",
+        "throttle": "O acelerador está demasiado alto. Baixe o manípulo.",
+        "radio": "Nada é recebido do emissor. Ligue-o e verifique o recetor.",
+        "radioCalibration": "Os manípulos ou as definições do rádio não estão certos. Centre os manípulos; se não bastar, calibre o rádio.",
+        "stopped": "Um interruptor do emissor mantém os motores parados.",
+        "safety": "O interruptor de segurança está ativo. Prima-o no veículo ou desative-o aqui.",
+        "battery": "A bateria está fraca ou o seu monitor não está configurado.",
+        "power": "A tensão de alimentação está errada. Verifique a alimentação e os cabos.",
+        "card": "O registo não funciona. Verifique o cartão SD.",
+        "mode": "O veículo não pode ser armado neste modo de voo. Escolha outro.",
+        "mission": "O plano está incompleto. Verifique a missão e os pontos de encontro.",
+        "frame": "O tipo de estrutura não está definido.",
+        "outputs": "As saídas dos motores ou servos não estão bem configuradas.",
+        "groundStation": "O failsafe da estação de terra está ativo. Verifique a ligação e as definições do failsafe.",
+        "device": "Um dispositivo não funciona. Verifique os cabos e as definições.",
+        "fault": "Algo está errado no piloto automático. Reinicie-o."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Pôr na missão",
       "cancel": "Cancelar",
       "change": "Alterar o padrão do item"
+    },
+    "arming": {
+      "show": "Porque não arma?",
+      "reason": "Motivo"
     }
   },
   "params": {

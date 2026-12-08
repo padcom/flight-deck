@@ -934,7 +934,8 @@
       "servo": "Servo",
       "payload": "Užitočný náklad",
       "tuning": "Ladenie",
-      "transponder": "Transpondér"
+      "transponder": "Transpondér",
+      "arming": "Odistenie"
     },
     "fieldGroup": {
       "position": "Výška a poloha",
@@ -1266,7 +1267,49 @@
     "missionProgress": "{done} z {total} {unit} misie",
     "missionProgressLabel": "Priebeh misie",
     "shipSpeed": "{speed} m/s",
-    "obstacle": "Prekážka"
+    "obstacle": "Prekážka",
+    "arming": {
+      "open": "Otvoriť {page}",
+      "tried": "Pri poslednom pokuse o odistenie:",
+      "again": "Kontroly bežia každých 10 sekúnd. Čo je napravené, zmizne.",
+      "fixing": "Stále bráni odisteniu: {reason}",
+      "fixed": "Už sa nehlási: {reason}",
+      "state": {
+        "reasons": "Stroj sa nedá odistiť",
+        "waiting": "Stroj nie je pripravený, ale ešte nepovedal prečo",
+        "ready": "Pripravený na odistenie",
+        "unsaid": "Stroj nehlási žiadny problém"
+      },
+      "why": {
+        "reboot": "Stroj sa musí najprv reštartovať.",
+        "accelCalibration": "Akcelerometre nie sú skalibrované.",
+        "busy": "Stroj je zaneprázdnený. Počkajte, kým skončí.",
+        "compassField": "Niečo ruší kompas. Odneste stroj od kovov a vodičov; ak to nepomôže, skalibrujte kompas.",
+        "compass": "Kompas treba skalibrovať.",
+        "still": "Senzory sa ešte neustálili. Nechajte stroj minútu v pokoji.",
+        "sensor": "Senzor na doske nefunguje. Reštartujte stroj; ak to nepomôže, doska môže byť chybná.",
+        "altitude": "Výška je chybná. Skalibrujte barometer.",
+        "leaning": "Stroj je naklonený. Postavte ho na rovný povrch.",
+        "fence": "Bráni tomu geofence: má chybné nastavenia, stroj je mimo neho alebo ešte nie je známa jeho poloha.",
+        "gps": "Poloha nie je známa dosť presne. Počkajte pod otvorenou oblohou, kým ju GPS dobre určí.",
+        "estimate": "Stroj ešte nepozná svoju orientáciu alebo pohyb. Nechajte ho v pokoji a počkajte; ak to nepomôže, reštartujte ho.",
+        "throttle": "Plyn je príliš vysoko. Stiahnite páku dole.",
+        "radio": "Z vysielačky nič neprichádza. Zapnite ju a skontrolujte prijímač.",
+        "radioCalibration": "Páky alebo nastavenia rádia nie sú v poriadku. Dajte páky do stredu; ak to nepomôže, skalibrujte rádio.",
+        "stopped": "Prepínač na vysielačke drží motory zastavené.",
+        "safety": "Bezpečnostný spínač je zapnutý. Stlačte ho na stroji alebo ho vypnite tu.",
+        "battery": "Batéria je slabá alebo nie je nastavené jej sledovanie.",
+        "power": "Napájacie napätie je chybné. Skontrolujte napájanie a vodiče.",
+        "card": "Záznam nefunguje. Skontrolujte SD kartu.",
+        "mode": "V tomto letovom režime sa stroj nedá odistiť. Zvoľte iný.",
+        "mission": "Plán je neúplný. Skontrolujte misiu a záchytné body.",
+        "frame": "Typ rámu nie je nastavený.",
+        "outputs": "Výstupy motorov alebo serv nie sú správne nastavené.",
+        "groundStation": "Failsafe pozemnej stanice je aktívny. Skontrolujte spojenie a nastavenia failsafe.",
+        "device": "Zariadenie nefunguje. Skontrolujte jeho vodiče a nastavenia.",
+        "fault": "V autopilote je niečo zlé. Reštartujte ho."
+      }
+    }
   },
   "cmd": {
     "group": {
@@ -2317,6 +2360,10 @@
       "put": "Vložiť do misie",
       "cancel": "Zrušiť",
       "change": "Zmeniť vzor položky"
+    },
+    "arming": {
+      "show": "Prečo sa nedá odistiť?",
+      "reason": "Dôvod"
     }
   },
   "params": {
