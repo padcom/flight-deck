@@ -91,6 +91,10 @@ export interface Preferences {
   readonly airports: Ref<boolean>
   /** How far from home Flight Data's map has a circle (m; 0: none). */
   readonly rangeCircle: Ref<number>
+  /** Whether it shows how far the vehicle can fly and still get home. */
+  readonly reach: Ref<boolean>
+  /** How much of the battery is to be left when the vehicle is home (%). */
+  readonly reserve: Ref<number>
   /** Whether a mission is written as a file (faster). */
   readonly fastMission: Ref<boolean>
   /** Whether the HUD's horizon stays level, and the aircraft on it rolls. */
@@ -204,6 +208,8 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   password: '',
   airports: false,
   rangeCircle: 0,
+  reach: true,
+  reserve: 20,
   hudFixed: false,
   fastMission: false,
   batteryCells: 0,
@@ -251,6 +257,8 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   password: raw => (/^(?:[^:]+:[0-9a-f]{64})?$/u.test(String(raw)) ? String(raw) : undefined),
   airports: yesNo,
   rangeCircle: wholeNumber(0, 50_000),
+  reach: yesNo,
+  reserve: wholeNumber(0, 60),
   hudFixed: yesNo,
   fastMission: yesNo,
   batteryCells: wholeNumber(0, 24),

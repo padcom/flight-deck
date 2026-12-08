@@ -1219,7 +1219,9 @@
       "proximity": "Annäherungssensor schlecht",
       "satcom": "Satellitenverbindung schlecht",
       "airspeed": "Fahrtmesser schlecht",
-      "propulsion": "Antrieb schlecht"
+      "propulsion": "Antrieb schlecht",
+      "turnBack": "JETZT UMKEHREN",
+      "outOfReach": "AKKU ZU SCHWACH FÜR DEN HEIMWEG"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Ein Gerät funktioniert nicht. Prüfen Sie seine Leitungen und Einstellungen.",
         "fault": "Im Autopiloten stimmt etwas nicht. Starten Sie ihn neu."
       }
+    },
+    "home": {
+      "label": "Umkehren in",
+      "now": "Jetzt",
+      "out": "Außer Reichweite",
+      "params": "Parameter herunterladen",
+      "capacity": "BATT_CAPACITY ist nicht gesetzt",
+      "current": "Der Strom wird nicht gemessen",
+      "note": "Wie lange es noch draußen bleiben kann und nach Hause kommt: eine Schätzung aus Akku, Entfernung, Wind und Geschwindigkeit. Sie ist nur so gut wie die Messwerte des Akkus.",
+      "reach": "Wie weit es fliegen kann und noch nach Hause kommt"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Passwort für Einrichtung und Konfiguration",
     "expertPages": "Seiten für Experten anzeigen (Einrichtung, Erweitert)",
     "language": "Sprache",
-    "systemLanguage": "Die Sprache des Computers"
+    "systemLanguage": "Die Sprache des Computers",
+    "reach": "Zeigen, wie weit das Fahrzeug fliegen kann und noch nach Hause kommt",
+    "reserve": "Akkurest bei der Heimkehr"
   },
   "action": {
     "reason": {

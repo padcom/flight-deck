@@ -1219,7 +1219,9 @@
       "proximity": "Zlý senzor priblíženia",
       "satcom": "Zlé satelitné spojenie",
       "airspeed": "Zlý senzor vzdušnej rýchlosti",
-      "propulsion": "Zlý pohon"
+      "propulsion": "Zlý pohon",
+      "turnBack": "OTOČTE TERAZ",
+      "outOfReach": "BATÉRIA NESTAČÍ NA NÁVRAT DOMOV"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Zariadenie nefunguje. Skontrolujte jeho vodiče a nastavenia.",
         "fault": "V autopilote je niečo zlé. Reštartujte ho."
       }
+    },
+    "home": {
+      "label": "Otočiť o",
+      "now": "Teraz",
+      "out": "Mimo dosahu",
+      "params": "Stiahnite parametre",
+      "capacity": "BATT_CAPACITY nie je nastavené",
+      "current": "Prúd sa nemeria",
+      "note": "Ako dlho môže zostať vonku a ešte sa vrátiť domov: odhad podľa batérie, vzdialenosti, vetra a rýchlosti. Je len taký dobrý ako údaje batérie.",
+      "reach": "Ako ďaleko môže letieť a ešte sa vrátiť domov"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Heslo pre Nastavenie a Konfiguráciu",
     "expertPages": "Zobraziť stránky pre expertov (Nastavenie, Pokročilé)",
     "language": "Jazyk",
-    "systemLanguage": "Jazyk počítača"
+    "systemLanguage": "Jazyk počítača",
+    "reach": "Ukázať, ako ďaleko môže stroj letieť a ešte sa vrátiť domov",
+    "reserve": "Zvyšok batérie po návrate"
   },
   "action": {
     "reason": {

@@ -1219,7 +1219,9 @@
       "proximity": "近距感知传感器异常",
       "satcom": "卫星链路异常",
       "airspeed": "空速传感器异常",
-      "propulsion": "动力系统异常"
+      "propulsion": "动力系统异常",
+      "turnBack": "立即返航",
+      "outOfReach": "电量不足以返回"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "某个设备不工作。请检查其电线和设置。",
         "fault": "自动驾驶仪出现问题。请重启。"
       }
+    },
+    "home": {
+      "label": "返航倒计时",
+      "now": "现在",
+      "out": "无法返回",
+      "params": "请下载参数",
+      "capacity": "未设置 BATT_CAPACITY",
+      "current": "未测量电流",
+      "note": "还能在外停留多久并返回起点：根据电池、距离、风和速度估算。其准确性取决于电池读数。",
+      "reach": "能飞多远并仍可返回"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "“设置”和“配置”的密码",
     "expertPages": "显示专家页面（设置，高级）",
     "language": "语言",
-    "systemLanguage": "电脑的语言"
+    "systemLanguage": "电脑的语言",
+    "reach": "显示飞行器能飞多远并仍可返回",
+    "reserve": "返回时剩余电量"
   },
   "action": {
     "reason": {

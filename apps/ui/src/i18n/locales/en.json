@@ -417,7 +417,9 @@
       "proximity": "Bad proximity sensor",
       "satcom": "Bad satellite link",
       "airspeed": "Bad airspeed sensor",
-      "propulsion": "Bad propulsion"
+      "propulsion": "Bad propulsion",
+      "turnBack": "TURN BACK NOW",
+      "outOfReach": "BATTERY TOO LOW TO GET HOME"
     },
     "health": {
       "gps": "GPS",
@@ -507,6 +509,16 @@
         "device": "A device isn't working. Check its wires and settings.",
         "fault": "Something is wrong in the autopilot. Restart it."
       }
+    },
+    "home": {
+      "label": "Turn back in",
+      "now": "Now",
+      "out": "Out of reach",
+      "params": "Download the parameters",
+      "capacity": "BATT_CAPACITY isn't set",
+      "current": "The current isn't measured",
+      "note": "How long it can stay out and still get home: an estimate from the battery, the distance, the wind and the speed. It is only as good as the battery's readings.",
+      "reach": "How far it can fly and still get home"
     }
   },
   "cmd": {
@@ -3145,7 +3157,9 @@
     "password": "Password of Setup and Config",
     "expertPages": "Show the pages for experts (Setup, Advanced)",
     "language": "Language",
-    "systemLanguage": "The computer's language"
+    "systemLanguage": "The computer's language",
+    "reach": "Show how far the vehicle can fly and still get home",
+    "reserve": "Battery left when it is home"
   },
   "action": {
     "reason": {

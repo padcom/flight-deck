@@ -1219,7 +1219,9 @@
       "proximity": "Nabijheidssensor defect",
       "satcom": "Satellietverbinding defect",
       "airspeed": "Luchtsnelheidssensor defect",
-      "propulsion": "Aandrijving defect"
+      "propulsion": "Aandrijving defect",
+      "turnBack": "KEER NU OM",
+      "outOfReach": "ACCU TE LEEG OM THUIS TE KOMEN"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Een apparaat werkt niet. Controleer de draden en instellingen.",
         "fault": "Er is iets mis in de autopilot. Start hem opnieuw."
       }
+    },
+    "home": {
+      "label": "Omkeren over",
+      "now": "Nu",
+      "out": "Buiten bereik",
+      "params": "Download de parameters",
+      "capacity": "BATT_CAPACITY is niet ingesteld",
+      "current": "De stroom wordt niet gemeten",
+      "note": "Hoe lang het weg kan blijven en nog thuiskomt: een schatting uit de accu, de afstand, de wind en de snelheid. Ze is maar zo goed als de meetwaarden van de accu.",
+      "reach": "Hoe ver het kan vliegen en nog thuiskomt"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Wachtwoord van Setup en Configuratie",
     "expertPages": "De pagina's voor experts tonen (Setup, Geavanceerd)",
     "language": "Taal",
-    "systemLanguage": "De taal van de computer"
+    "systemLanguage": "De taal van de computer",
+    "reach": "Tonen hoe ver het voertuig kan vliegen en nog thuiskomt",
+    "reserve": "Accu over bij thuiskomst"
   },
   "action": {
     "reason": {

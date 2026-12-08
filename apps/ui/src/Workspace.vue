@@ -61,6 +61,8 @@ import ReplayBar from './flight/ReplayBar.vue'
 import { linkKey, linkParams } from './flight/model'
 import { provideArming } from './flight/arming'
 import { provideDock } from './flight/dock'
+import { homewardAlarms } from './flight/homewardLook'
+import { provideHomeward } from './flight/homewardState'
 import { providePreflight } from './flight/preflightList'
 import { providePressed } from './flight/pressed'
 import { followWebLayers } from './map/webLayers'
@@ -132,6 +134,7 @@ const preflight = providePreflight(
 )
 const preferences = providePreferences(localStorage)
 watch(preferences.settings.language, language => void speak(languageNow(language)))
+const homeward = provideHomeward(vehicle, params, preferences.settings.reserve)
 const warnings = provideWarnings(localStorage)
 const tiles = provideTiles(client, preferences.settings)
 const mac = navigator.userAgent.includes('Mac')
@@ -197,6 +200,13 @@ watch(updates.state, (now, was) => {
 
 const warn = warner(({ text, tone = 'error' }) => context.toasts.push({ id: `warning.${text}`, severity: tone, text }))
 watch(vehicle.state, state => warn(warnings.value, state))
+
+// That it is time to turn back is said on every screen, once.
+watch(() => homewardAlarms(homeward.value, vehicle.state.value).map(({ key }) => key).join(), key => {
+  if (key !== '') {
+    context.toasts.push({ id: 'homeward', severity: 'error', long: true, text: t(key) })
+  }
+})
 
 onBeforeUnmount(() => {
   stopFollowing.forEach(stop => stop())

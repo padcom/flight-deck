@@ -1219,7 +1219,9 @@
       "proximity": "Sensore di prossimità non in buono stato",
       "satcom": "Collegamento satellitare non in buono stato",
       "airspeed": "Sensore di velocità aria non in buono stato",
-      "propulsion": "Propulsione non in buono stato"
+      "propulsion": "Propulsione non in buono stato",
+      "turnBack": "RIENTRARE ORA",
+      "outOfReach": "BATTERIA INSUFFICIENTE PER TORNARE A CASA"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Un dispositivo non funziona. Controlla i cavi e le impostazioni.",
         "fault": "C'è un problema nell'autopilota. Riavvialo."
       }
+    },
+    "home": {
+      "label": "Rientrare tra",
+      "now": "Ora",
+      "out": "Fuori portata",
+      "params": "Scarica i parametri",
+      "capacity": "BATT_CAPACITY non è impostato",
+      "current": "La corrente non è misurata",
+      "note": "Quanto può restare fuori e tornare ancora a casa: una stima da batteria, distanza, vento e velocità. Vale solo quanto le letture della batteria.",
+      "reach": "Fin dove può volare e tornare ancora a casa"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Password di Setup e Config",
     "expertPages": "Mostra le pagine per esperti (Setup, Avanzate)",
     "language": "Lingua (Language)",
-    "systemLanguage": "La lingua del computer"
+    "systemLanguage": "La lingua del computer",
+    "reach": "Mostra fin dove il veicolo può volare e tornare ancora a casa",
+    "reserve": "Batteria rimasta al rientro"
   },
   "action": {
     "reason": {

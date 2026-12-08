@@ -1219,7 +1219,9 @@
       "proximity": "Loš senzor blizine",
       "satcom": "Loša satelitska veza",
       "airspeed": "Loš senzor zračne brzine",
-      "propulsion": "Loš pogon"
+      "propulsion": "Loš pogon",
+      "turnBack": "OKRENITE SADA",
+      "outOfReach": "PRESLABA BATERIJA ZA POVRATAK KUĆI"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Uređaj ne radi. Provjerite njegove žice i postavke.",
         "fault": "Nešto nije u redu s autopilotom. Ponovo ga pokrenite."
       }
+    },
+    "home": {
+      "label": "Okreni za",
+      "now": "Sada",
+      "out": "Izvan dosega",
+      "params": "Preuzmite parametre",
+      "capacity": "BATT_CAPACITY nije postavljen",
+      "current": "Struja se ne mjeri",
+      "note": "Koliko dugo može ostati vani i još se vratiti kući: procjena iz baterije, udaljenosti, vjetra i brzine. Dobra je samo koliko i očitanja baterije.",
+      "reach": "Koliko daleko može letjeti i još se vratiti kući"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Lozinka za „Postavljanje” i „Konfiguracija”",
     "expertPages": "Prikaži stranice za stručnjake (Postavljanje, Advanced)",
     "language": "Jezik",
-    "systemLanguage": "Jezik računara"
+    "systemLanguage": "Jezik računara",
+    "reach": "Prikaži koliko daleko vozilo može letjeti i još se vratiti kući",
+    "reserve": "Preostala baterija pri povratku"
   },
   "action": {
     "reason": {

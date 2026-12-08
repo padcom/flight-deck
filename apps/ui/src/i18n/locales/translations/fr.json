@@ -1219,7 +1219,9 @@
       "proximity": "Capteur de proximité défaillant",
       "satcom": "Liaison satellite défaillante",
       "airspeed": "Capteur de vitesse air défaillant",
-      "propulsion": "Propulsion défaillante"
+      "propulsion": "Propulsion défaillante",
+      "turnBack": "FAITES DEMI-TOUR",
+      "outOfReach": "BATTERIE TROP FAIBLE POUR RENTRER"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Un appareil ne fonctionne pas. Vérifiez ses câbles et ses réglages.",
         "fault": "Quelque chose ne va pas dans l'autopilote. Redémarrez-le."
       }
+    },
+    "home": {
+      "label": "Faire demi-tour dans",
+      "now": "Maintenant",
+      "out": "Hors de portée",
+      "params": "Téléchargez les paramètres",
+      "capacity": "BATT_CAPACITY n'est pas réglé",
+      "current": "Le courant n'est pas mesuré",
+      "note": "Combien de temps il peut rester dehors et encore rentrer : une estimation d'après la batterie, la distance, le vent et la vitesse. Elle ne vaut que ce que valent les mesures de la batterie.",
+      "reach": "Jusqu'où il peut voler et encore rentrer"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Mot de passe d'Installation et Config",
     "expertPages": "Afficher les pages pour experts (Installation, Avancé)",
     "language": "Langue (Language)",
-    "systemLanguage": "La langue de l'ordinateur"
+    "systemLanguage": "La langue de l'ordinateur",
+    "reach": "Montrer jusqu'où le véhicule peut voler et encore rentrer",
+    "reserve": "Batterie restante au retour"
   },
   "action": {
     "reason": {

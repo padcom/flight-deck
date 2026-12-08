@@ -1219,7 +1219,9 @@
       "proximity": "Slab senzor bližine",
       "satcom": "Slaba satelitska povezava",
       "airspeed": "Slab senzor zračne hitrosti",
-      "propulsion": "Slab pogon"
+      "propulsion": "Slab pogon",
+      "turnBack": "OBRNITE ZDAJ",
+      "outOfReach": "PREŠIBKA BATERIJA ZA VRNITEV DOMOV"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Naprava ne deluje. Preverite njene žice in nastavitve.",
         "fault": "Z avtopilotom je nekaj narobe. Znova ga zaženite."
       }
+    },
+    "home": {
+      "label": "Obrnite čez",
+      "now": "Zdaj",
+      "out": "Zunaj dosega",
+      "params": "Prenesite parametre",
+      "capacity": "BATT_CAPACITY ni nastavljen",
+      "current": "Tok se ne meri",
+      "note": "Kako dolgo lahko ostane zunaj in se še vrne domov: ocena iz baterije, razdalje, vetra in hitrosti. Dobra je le toliko kot odčitki baterije.",
+      "reach": "Kako daleč lahko leti in se še vrne domov"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Geslo za »Nastavitev« in »Konfiguracija«",
     "expertPages": "Pokaži strani za strokovnjake (Nastavitev, Napredno)",
     "language": "Jezik",
-    "systemLanguage": "Jezik računalnika"
+    "systemLanguage": "Jezik računalnika",
+    "reach": "Pokaži, kako daleč lahko plovilo leti in se še vrne domov",
+    "reserve": "Preostala baterija ob vrnitvi"
   },
   "action": {
     "reason": {

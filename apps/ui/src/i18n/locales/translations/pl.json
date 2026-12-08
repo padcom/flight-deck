@@ -1219,7 +1219,9 @@
       "proximity": "Zły czujnik zbliżeniowy",
       "satcom": "Złe łącze satelitarne",
       "airspeed": "Zły czujnik prędkości powietrznej",
-      "propulsion": "Zły napęd"
+      "propulsion": "Zły napęd",
+      "turnBack": "ZAWRÓĆ TERAZ",
+      "outOfReach": "ZA SŁABA BATERIA, BY WRÓCIĆ DO DOMU"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Urządzenie nie działa. Sprawdź jego przewody i ustawienia.",
         "fault": "Coś jest nie tak z autopilotem. Uruchom go ponownie."
       }
+    },
+    "home": {
+      "label": "Zawróć za",
+      "now": "Teraz",
+      "out": "Poza zasięgiem",
+      "params": "Pobierz parametry",
+      "capacity": "BATT_CAPACITY nie jest ustawione",
+      "current": "Prąd nie jest mierzony",
+      "note": "Jak długo może jeszcze lecieć i wrócić do domu: oszacowanie na podstawie baterii, odległości, wiatru i prędkości. Jest tylko tak dobre, jak odczyty baterii.",
+      "reach": "Jak daleko może polecieć i jeszcze wrócić do domu"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Hasło Konfiguracji wstępnej i Konfiguracji",
     "expertPages": "Pokaż strony dla ekspertów (Konfiguracja wstępna, Zaawansowane)",
     "language": "Język",
-    "systemLanguage": "Język komputera"
+    "systemLanguage": "Język komputera",
+    "reach": "Pokaż, jak daleko pojazd może polecieć i jeszcze wrócić do domu",
+    "reserve": "Zapas baterii po powrocie"
   },
   "action": {
     "reason": {

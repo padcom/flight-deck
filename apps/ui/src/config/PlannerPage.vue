@@ -59,7 +59,7 @@ defineProps<{
 
 /** A setting that is yes or no. */
 type Check
-  = 'vario' | 'expertPages' | 'kIndex' | 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
+  = 'reach' | 'vario' | 'expertPages' | 'kIndex' | 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
     | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
     | 'rawLog' | 'kmlServer' | 'dtr' | 'rts' | 'checkFirmware'
 
@@ -98,7 +98,10 @@ const GROUPS: readonly Group[] = [
   },
   {
     id: 'hud', checks: ['hudFixed', 'vario', 'expertPages'],
-    settings: [{ name: 'batteryCells', values: Array.from({ length: 15 }, (_, i) => i) }],
+    settings: [
+      { name: 'batteryCells', values: Array.from({ length: 15 }, (_, i) => i) },
+      { name: 'reserve', values: [0, 10, 15, 20, 25, 30, 40, 50] },
+    ],
   },
   {
     id: 'telemetry', checks: [],
@@ -119,7 +122,7 @@ const GROUPS: readonly Group[] = [
     settings: [{ name: 'waitSeconds', values: [5, 10, 30, 60, 120] }], texts: ['logFolder'],
   },
   {
-    id: 'map', checks: ['mapOffline', 'mapGrid', 'airports', 'kIndex', 'fastMission'], settings: [
+    id: 'map', checks: ['mapOffline', 'mapGrid', 'airports', 'reach', 'kIndex', 'fastMission'], settings: [
       { name: 'mapSource', values: PROVIDER_IDS },
       { name: 'trackLength', values: [0, 100, 200, 500, 1000, 2000] },
       { name: 'rangeCircle', values: [0, 250, 500, 1000, 2000, 5000, 10_000, 20_000] },
@@ -147,6 +150,7 @@ const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
   ...Object.fromEntries((['attitudeHz', 'positionHz', 'statusHz', 'rcHz', 'sensorsHz'] as const).map(name => [name, rate])),
   trackLength: (value: number) => t(value === 0 ? 'planner.wholeTrack' : 'planner.places', { value }),
   rangeCircle: (value: number) => (value === 0 ? t('planner.noCircle') : `${value} m`),
+  reserve: (value: number) => `${value} %`,
   batteryCells: (value: number) => (value === 0 ? t('planner.noCells') : String(value)),
   waitSeconds: (value: number) => t('planner.seconds', { value }),
   severity: (value: number) => t(value === 7 ? 'planner.allMessages' : 'planner.andWorse', { name: t(severityOf(value).key) }),

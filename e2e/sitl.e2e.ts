@@ -188,10 +188,12 @@ async function plan(window: Page, flies: boolean, depth: string | null): Promise
  */
 async function arm(window: Page): Promise<void> {
   await expect(async () => {
-    await window.locator('[data-command-button="vehicle.arm"]').click({ timeout: 1000 })
+    await window.locator('[data-command-button="vehicle.arm"]').filter({ visible: true }).click({ timeout: 1000 })
     await confirm(window)
     await expect(window.getByTestId('hud-armed')).toHaveText('ARMED', { timeout: 3000 })
   }).toPass({ timeout: 60_000 })
+  // (why it did not let itself be armed is shown in front of them)
+  await window.locator('[data-dock-tab="actions"]').click()
 }
 
 /**

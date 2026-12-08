@@ -4,6 +4,9 @@
     role="group" :aria-label="t('flight.marks')" data-testid="flight-marks"
   >
     <circle v-if="circle" class="range" :cx="circle.x" :cy="circle.y" :r="circle.r" data-testid="range-circle" />
+    <polygon v-if="reach !== ''" class="reach" :points="reach" data-testid="reach">
+      <title>{{ t('flight.home.reach') }}</title>
+    </polygon>
     <polygon v-for="(points, i) in pictures" :key="`f${i}`" class="footprint" :points="points" />
     <circle v-for="(at, i) in shots" :key="`s${i}`" class="shot" r="3" :cx="at.x" :cy="at.y" />
     <template v-if="vehicle">
@@ -40,6 +43,8 @@ import { useParams } from '../backend/params'
 import { useTools } from '../backend/tools'
 import { useVehicle } from '../backend/vehicle'
 import { destinationOf, directionsOf, footprint, turnOf } from './lines'
+import { usePreferences } from '../preferences'
+import { useHomeward } from './homewardState'
 import { usePoints } from './points'
 
 const props = defineProps<{
@@ -63,6 +68,8 @@ const { state } = useVehicle()
 const params = useParams()
 const { link: { shots: taken }, around } = useTools()
 const points = usePoints()
+const homeward = useHomeward()
+const { reach: showReach } = usePreferences().settings
 
 /**
  * Places as the points of a line.
@@ -105,6 +112,9 @@ const circle = computed(() => {
 
   return { x, y, r: Math.hypot(rim.x - x, rim.y - y) }
 })
+const reach = computed(() => (
+  showReach.value && homeward.value !== null && 'reach' in homeward.value ? pointsOf(homeward.value.reach) : ''
+))
 const marked = computed(() => points.value.map(({ name, lat, lon }) => ({ name, at: props.place(lat, lon) })))
 const shots = computed(() => taken.value.map(({ lat, lon }) => props.place(lat, lon)))
 /** How much the camera sees, as the vehicle's parameters say (none: what its pictures show isn't known). */
@@ -117,6 +127,13 @@ const pictures = computed(() => (field.value.every(angle => angle > 0)
 <style lang="postcss" scoped>
 .flight-marks {
   pointer-events: none;
+}
+
+.reach {
+  fill: none;
+  stroke: #e8590c;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 1px #fff);
 }
 
 .range {

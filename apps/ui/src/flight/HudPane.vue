@@ -13,6 +13,9 @@
           <span data-testid="hud-armed">{{ heard ? t(model.armed ? 'flight.hud.armed' : 'flight.hud.disarmed') : dash }}</span>
         </StatCell>
         <StatCell class="wide" :label="t('flight.hud.battery')" :tone="batteryLook.tone">{{ batteryLook.text }}</StatCell>
+        <StatCell v-if="home" class="wide" :label="t('flight.home.label')" :tone="home.tone" :title="t('flight.home.note')">
+          <span data-testid="hud-home">{{ home.text }}</span>
+        </StatCell>
         <StatCell v-if="second" class="wide" :label="t('flight.hud.battery2')" data-testid="hud-battery2">{{ second }}</StatCell>
         <StatCell v-for="field in fields" :key="field.id" :label="field.label" :data-hud-field="field.id">
           {{ field.text }}
@@ -48,6 +51,8 @@ import { fieldText, quickField } from './fields'
 import { batteryTone, healthCells, messageAlarms, stateAlarms } from './health'
 import { hudMoreOf, isSlow } from './hudMore'
 import { hudFrameOf, hudInputOf } from './model'
+import { homewardAlarms, homewardLook } from './homewardLook'
+import { useHomeward } from './homewardState'
 import { useQuick } from './quick'
 
 const props = defineProps<{
@@ -98,7 +103,11 @@ const { hud: chosen } = useQuick()
 const run = useCommandRunner()
 const menu = computed(() => ['add', 'remove'].map(id => ({ id: `hud.${id}.ask`, label: t(`cmd.hud.${id}Button`) })))
 
-const alarms = computed(() => (heard.value ? [...stateAlarms(state.value), ...messageAlarms(messages.value, props.now)] : [])
+const homeward = useHomeward()
+const home = computed(() => (homeward.value === null ? null : homewardLook(homeward.value, t)))
+const alarms = computed(() => (heard.value
+  ? [...homewardAlarms(homeward.value, state.value), ...stateAlarms(state.value), ...messageAlarms(messages.value, props.now)]
+  : [])
   .map(alarm => ('key' in alarm ? t(alarm.key) : alarm.text)))
 
 /**

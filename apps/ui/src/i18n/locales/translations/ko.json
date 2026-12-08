@@ -1219,7 +1219,9 @@
       "proximity": "근접 센서 불량",
       "satcom": "위성 링크 불량",
       "airspeed": "대기속도 센서 불량",
-      "propulsion": "추진계 불량"
+      "propulsion": "추진계 불량",
+      "turnBack": "지금 돌아오세요",
+      "outOfReach": "배터리가 부족해 귀환할 수 없음"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "장치가 작동하지 않습니다. 전선과 설정을 확인하세요.",
         "fault": "오토파일럿에 문제가 있습니다. 다시 시작하세요."
       }
+    },
+    "home": {
+      "label": "복귀까지",
+      "now": "지금",
+      "out": "도달 불가",
+      "params": "매개변수를 다운로드하세요",
+      "capacity": "BATT_CAPACITY가 설정되지 않음",
+      "current": "전류가 측정되지 않음",
+      "note": "얼마나 더 머물고도 귀환할 수 있는지: 배터리, 거리, 바람, 속도로 추정합니다. 정확도는 배터리 측정값에 달려 있습니다.",
+      "reach": "날아갔다가 귀환할 수 있는 거리"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "설정 및 구성 비밀번호",
     "expertPages": "전문가용 페이지 표시 (설정, 고급)",
     "language": "언어",
-    "systemLanguage": "컴퓨터의 언어"
+    "systemLanguage": "컴퓨터의 언어",
+    "reach": "기체가 날아갔다가 귀환할 수 있는 거리 표시",
+    "reserve": "귀환 시 남은 배터리"
   },
   "action": {
     "reason": {

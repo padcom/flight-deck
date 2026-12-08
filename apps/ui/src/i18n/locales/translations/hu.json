@@ -1219,7 +1219,9 @@
       "proximity": "Hibás közelségérzékelő",
       "satcom": "Hibás műholdas kapcsolat",
       "airspeed": "Hibás légsebességmérő",
-      "propulsion": "Hibás meghajtás"
+      "propulsion": "Hibás meghajtás",
+      "turnBack": "FORDULJON VISSZA",
+      "outOfReach": "AZ AKKUMULÁTOR NEM ELÉG A HAZATÉRÉSHEZ"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Egy eszköz nem működik. Ellenőrizze a vezetékeit és beállításait.",
         "fault": "Valami hiba van a robotpilótában. Indítsa újra."
       }
+    },
+    "home": {
+      "label": "Visszafordulás",
+      "now": "Most",
+      "out": "Hatótávon kívül",
+      "params": "Töltse le a paramétereket",
+      "capacity": "A BATT_CAPACITY nincs beállítva",
+      "current": "Az áramot nem méri semmi",
+      "note": "Meddig maradhat még kint úgy, hogy hazaér: becslés az akkumulátorból, a távolságból, a szélből és a sebességből. Csak annyira jó, mint az akkumulátor mérései.",
+      "reach": "Milyen messzire repülhet úgy, hogy még hazaér"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "A Beállítás és a Konfiguráció jelszava",
     "expertPages": "A szakértői oldalak mutatása (Beállítás, Speciális)",
     "language": "Nyelv (Language)",
-    "systemLanguage": "A számítógép nyelve"
+    "systemLanguage": "A számítógép nyelve",
+    "reach": "Mutassa, milyen messzire repülhet a jármű úgy, hogy még hazaér",
+    "reserve": "Hazaérkezéskor megmaradó akkumulátor"
   },
   "action": {
     "reason": {

@@ -1219,7 +1219,9 @@
       "proximity": "Sensor de proximidad en mal estado",
       "satcom": "Enlace satelital en mal estado",
       "airspeed": "Sensor de velocidad del aire en mal estado",
-      "propulsion": "Propulsión en mal estado"
+      "propulsion": "Propulsión en mal estado",
+      "turnBack": "VUELVA AHORA",
+      "outOfReach": "BATERÍA INSUFICIENTE PARA VOLVER A CASA"
     },
     "health": {
       "gps": "GPS",
@@ -1309,6 +1311,16 @@
         "device": "Un dispositivo no funciona. Revise sus cables y ajustes.",
         "fault": "Algo va mal en el piloto automático. Reinícielo."
       }
+    },
+    "home": {
+      "label": "Volver en",
+      "now": "Ahora",
+      "out": "Fuera de alcance",
+      "params": "Descargue los parámetros",
+      "capacity": "BATT_CAPACITY no está configurado",
+      "current": "No se mide la corriente",
+      "note": "Cuánto puede seguir fuera y aún volver a casa: una estimación según la batería, la distancia, el viento y la velocidad. Solo es tan buena como las lecturas de la batería.",
+      "reach": "Hasta dónde puede volar y aún volver a casa"
     }
   },
   "cmd": {
@@ -3947,7 +3959,9 @@
     "password": "Contraseña de Configuración inicial y Config",
     "expertPages": "Mostrar las páginas para expertos (Configuración inicial, Avanzado)",
     "language": "Idioma",
-    "systemLanguage": "El idioma del equipo"
+    "systemLanguage": "El idioma del equipo",
+    "reach": "Mostrar hasta dónde puede volar el vehículo y aún volver a casa",
+    "reserve": "Batería restante al volver"
   },
   "action": {
     "reason": {
