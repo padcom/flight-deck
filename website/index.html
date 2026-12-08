@@ -20,6 +20,7 @@
     <a class="brand" href="#main"><img src="images/icon.svg" alt="" width="32" height="32">Flight Deck</a>
     <nav aria-label="Sections">
       <a href="#features">Features</a>
+      <a href="#beyond">Beyond Mission Planner</a>
       <a href="#start">Get started</a>
       <a href="#setup">Set up your drone</a>
       <a href="#status">Status</a>
@@ -98,6 +99,39 @@
           <h3>See it in 3D</h3>
           <p>Watch the vehicle and its route over real terrain.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="beyond">
+    <div class="wrap">
+      <h2>Beyond Mission Planner</h2>
+      <p>Three things you won't find there.</p>
+      <div class="feature">
+        <div>
+          <h3>Know why it won't arm</h3>
+          <p>The Arming panel puts ArduPilot's pre-arm messages into plain words and opens the page where you can fix each one. Once a problem is fixed, it disappears from the list. If the vehicle refuses to arm, the panel opens by itself.</p>
+        </div>
+        <figure><img src="images/arming.webp" loading="lazy" width="1400" height="900" alt="The Arming panel of Flight Data: the vehicle won't arm because nothing is received from the transmitter and the battery is low, each with a button that opens the right page."></figure>
+      </div>
+      <div class="feature">
+        <div>
+          <h3>Know when to turn back</h3>
+          <p>In flight you see how long you can stay out and still get home with 20% of the battery left, or the reserve you choose. The map shows how far you can still go, and an alarm tells you when it's time. It counts the distance, the climb and the wind.</p>
+          <p>It's an estimate, only as good as the battery's readings, and it never takes control.</p>
+        </div>
+        <figure><img src="images/turn-back.webp" loading="lazy" width="1400" height="900" alt="Flight Data during a flight: the figures say to turn back in 3 minutes 35 seconds, and a circle on the map shows how far the copter can still fly."></figure>
+      </div>
+      <div class="feature">
+        <div>
+          <h3>Rehearse the mission</h3>
+          <p>Fly your plan in ArduPilot's simulator first, with your vehicle's speeds and fence and the wind you expect. Flight Deck then tells you where it left the fence, flew too low or would have hit the ground. Nothing is sent to your vehicle.</p>
+          <p>It checks the plan, not how your aircraft handles. You need <a href="https://ardupilot.org/dev/docs/sitl-simulator-software-in-the-loop.html">ArduPilot's simulator</a> on your computer.</p>
+        </div>
+        <figure>
+          <img src="images/rehearsal.webp" loading="lazy" width="1400" height="900" alt="The Flight Planner after a rehearsal in the mountains: the flown path is on the map, and the report says it would have hit the ground.">
+          <figcaption>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -250,7 +284,7 @@
   <section id="status" class="status">
     <div class="wrap">
       <h2>What works, and what's missing</h2>
-      <p>Version 0.2 covers most of what Mission Planner does day to day. <strong>It has not been flown on a real aircraft yet.</strong> The simulator, planning, logs and bench setup are good places to begin. For your first flights, keep the RC transmitter in hand and a ground station you trust nearby.</p>
+      <p>Version 0.3 covers most of what Mission Planner does day to day. <strong>It has not been flown on a real aircraft yet.</strong> The simulator, planning, logs and bench setup are good places to begin. For your first flights, keep the RC transmitter in hand and a ground station you trust nearby.</p>
       <p style="margin-top: 16px" class="muted">Trying it doesn't commit you to anything: your settings and mission live on the vehicle, so you can go back to Mission Planner whenever you like.</p>
       <div class="columns">
         <div>
