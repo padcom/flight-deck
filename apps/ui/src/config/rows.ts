@@ -31,6 +31,17 @@ export interface RowSource {
 const nameOf = (meta: ParamMeta | undefined, value: number, fallback: string): string => meta?.values?.[value] ?? fallback
 
 /**
+ * Whether a parameter is a check box: one Mission Planner has for it, unless it can be more than two things by now.
+ *
+ * @param item the parameter
+ * @param meta its metadata
+ * @returns true when it is
+ */
+function isCheck(item: ParamItem, meta: ParamMeta | undefined): boolean {
+  return item.values !== undefined && Object.keys(meta?.values ?? {}).length <= 2
+}
+
+/**
  * The names of a check box's two values: the metadata's, else On and Off.
  *
  * @param item the parameter
@@ -39,10 +50,10 @@ const nameOf = (meta: ParamMeta | undefined, value: number, fallback: string): s
  * @returns the values, or undefined for a parameter that is not a check box
  */
 function checkValues(item: ParamItem, meta: ParamMeta | undefined, say: (key: string) => string): ParamMeta['values'] {
-  if (item.values === undefined) {
+  if (!isCheck(item, meta)) {
     return undefined
   }
-  const { on, off } = item.values
+  const { on, off } = item.values!
 
   return { [off]: nameOf(meta, off, say('setup.off')), [on]: nameOf(meta, on, say('setup.on')) }
 }
@@ -69,10 +80,11 @@ export function metaOf(item: ParamItem, meta: ParamMeta | undefined, say: (key: 
  * anything else is as the metadata says.
  *
  * @param item the parameter
+ * @param meta its metadata
  * @returns the control, or undefined for the metadata's
  */
-function controlOf(item: ParamItem): ParamRow['control'] {
-  if (item.values !== undefined) {
+function controlOf(item: ParamItem, meta: ParamMeta | undefined): ParamRow['control'] {
+  if (isCheck(item, meta)) {
     return 'enum'
   }
 
@@ -93,7 +105,7 @@ function paramRow(item: ParamItem, source: RowSource): ParamRow {
 
   const optional = compact<Pick<ParamRow, 'label' | 'meta' | 'type' | 'control' | 'rejection'>>({
     label: item.label === undefined ? undefined : source.say(item.label.key),
-    control: controlOf(item),
+    control: controlOf(item, source.meta(item.id)),
     meta, type, rejection,
   })
 

@@ -7,7 +7,8 @@
 
 <script setup lang="ts">
 // The frame of a tool's page: its title, and what is in it one below the other. Inside, `.note` is muted text, `.actions` a row
-// of buttons, `.field` a label with its field.
+// of buttons, `.field` a label with its
+// field, and what is `.wide` has all the room.
 defineProps<{
   /** Its title. */
   title: string
@@ -29,6 +30,10 @@ defineProps<{
 .tool-page > :deep(*) {
   flex-shrink: 0;
   max-width: 760px;
+}
+
+.tool-page > :deep(.wide) {
+  max-width: 1200px;
 }
 
 .title {

@@ -90,3 +90,12 @@ it('says when the server cannot be reached', async () => {
   await press('firmware.find')
   expect(wrapper.find('[data-testid="firmware-server"]').text()).toContain('offline')
 })
+
+it('asks what there is once a kind of vehicle is chosen', async () => {
+  const { wrapper, options } = await onPage()
+  await wrapper.find('[data-page] [data-kind="Copter"]').trigger('click')
+  await flushPromises()
+  await flushPromises()
+  expect(wrapper.find('[data-kind="Copter"]').attributes('aria-pressed')).toBe('true')
+  expect(await options('firmware-version')).toEqual(['4.6.3 (current)', '4.7.0 beta'])
+})

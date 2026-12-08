@@ -66,7 +66,13 @@ function movesOf(i: number): { label: string, to: number }[] {
   gap: var(--space-2);
 }
 
+.moves :deep(.kit-button) {
+  min-height: 28px;
+  padding-block: 0;
+  font-size: var(--font-size-sm);
+}
+
 .missing {
-  color: var(--color-danger);
+  color: var(--color-error);
 }
 </style>

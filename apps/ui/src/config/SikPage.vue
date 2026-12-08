@@ -8,12 +8,14 @@
     />
     <div class="actions">
       <CommandButton command="sik.load" look="primary" icon-position="none" />
+      <CommandButton command="sik.save" icon-position="none" />
+      <CommandButton command="sik.copy" icon-position="none" />
+      <CommandButton command="sik.update" icon-position="none" />
+      <CommandButton command="sik.reset" icon-position="none" />
+      <CommandButton command="sik.updateFile" icon-position="none" />
+      <CommandButton command="sik.key.ask" icon-position="none" />
       <CommandButton :command="signal === null ? 'sik.watch' : 'sik.unwatch'" icon-position="none" />
       <span class="note" role="status">{{ busy ? t('sik.busy') : '' }}</span>
-    </div>
-    <div class="actions">
-      <CommandButton command="sik.update" icon-position="none" />
-      <CommandButton command="sik.updateFile" icon-position="none" />
     </div>
     <div v-if="updating !== null" data-testid="sik-updating" :data-phase="updating.phase">
       <ProgressBar v-if="updating.phase === 'writing'" :value="updating.done * 100" :label="t('sik.update.writing')" />
@@ -24,46 +26,34 @@
       <p class="note" data-testid="sik-signal">{{ radios.signal }}</p>
       <p v-if="radios.remote === null" class="note">{{ t('sik.alone') }}</p>
       <Banner v-if="unlike.length > 0" tone="warn">{{ t('sik.unlike', { names: unlike.join(', ') }) }}</Banner>
-      <table class="settings">
-        <thead>
-          <tr>
-            <th scope="col">{{ t('sik.setting') }}</th>
-            <th v-for="{ end, side } in sides" :key="end" scope="col">{{ t(`sik.${end}`, { version: side.version }) }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="name in names" :key="name" :data-setting="name">
-            <th scope="row">{{ name }}</th>
-            <td v-for="{ end, side } in sides" :key="end">
-              <Select
-                v-if="choicesOf(side, end, name) !== null"
-                :model-value="String(settingOf(side, typed[end], name))" :options="choicesOf(side, end, name)!"
-                :aria-label="`${name}, ${t(`sik.${end}`, { version: '' })}`" :disabled="busy" :data-sik="end"
-                @update:model-value="value => sik.type(end, idOf(side, name)!, Number(value))"
-              />
-              <NumberInput
-                v-else-if="idOf(side, name) !== undefined"
-                :model-value="settingOf(side, typed[end], name) ?? null"
-                :aria-label="`${name}, ${t(`sik.${end}`, { version: '' })}`"
-                :disabled="busy || name === 'FORMAT'"
-                :data-sik="end"
-                @update:model-value="value => sik.type(end, idOf(side, name)!, value)"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="actions">
-        <CommandButton command="sik.save" look="primary" icon-position="none" />
-        <CommandButton command="sik.copy" icon-position="none" />
-        <template v-for="{ end } in sides" :key="end">
-          <CommandButton command="sik.fileSave" :args="{ end }" :label="t(`sik.file.save.${end}`)" icon-position="none" />
-          <CommandButton command="sik.fileLoad" :args="{ end }" :label="t(`sik.file.load.${end}`)" icon-position="none" />
-        </template>
-        <CommandButton command="sik.key.ask" icon-position="none" />
-        <CommandButton command="sik.reset" icon-position="none" />
-      </div>
     </template>
+    <div class="radios">
+      <fieldset v-for="{ end, side } in sides" :key="end" :data-radio="end">
+        <legend>{{ t(`sik.${end}`, { version: side?.version ?? '' }) }}</legend>
+        <div class="settings">
+          <label v-for="name in namesOf(side)" :key="name" class="setting" :data-setting="name">
+            <span>{{ name }}</span>
+            <Select
+              v-if="side && choicesOf(side, end, name) !== null"
+              :model-value="String(settingOf(side, typed[end], name))" :options="choicesOf(side, end, name)!"
+              :disabled="busy" :data-sik="end"
+              @update:model-value="value => sik.type(end, idOf(side, name)!, Number(value))"
+            />
+            <NumberInput
+              v-else
+              :model-value="side ? settingOf(side, typed[end], name) ?? null : null"
+              :disabled="busy || side === null || name === 'FORMAT'"
+              :data-sik="end"
+              @update:model-value="value => side && sik.type(end, idOf(side, name)!, value)"
+            />
+          </label>
+        </div>
+        <div class="actions">
+          <CommandButton command="sik.fileLoad" :args="{ end }" :label="t(`sik.file.load.${end}`)" icon-position="none" />
+          <CommandButton command="sik.fileSave" :args="{ end }" :label="t(`sik.file.save.${end}`)" icon-position="none" />
+        </div>
+      </fieldset>
+    </div>
   </section>
 </template>
 
@@ -75,7 +65,7 @@ import { Banner, NumberInput, ProgressBar, Select } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed, defineAsyncComponent, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { SHARED_SETTINGS, type SikEnd, settingOf, sikChoices } from '../backend/sik'
+import { SHARED_SETTINGS, SIK_SETTINGS, type SikEnd, settingOf, sikChoices } from '../backend/sik'
 import { useTools } from '../backend/tools'
 import PortFields from './PortFields.vue'
 
@@ -97,17 +87,22 @@ const why = computed(() => {
   return t(reasonKey, reasonParams)
 })
 
-/** The radios there are. */
-const sides = computed(() => (['local', 'remote'] as SikEnd[]).flatMap(end => {
-  const side = radios.value?.[end] ?? null
-
-  return side === null ? [] : [{ end, side }]
-}))
+/** The two radios; one that was not read is null. */
+const sides = computed(() => (['local', 'remote'] as SikEnd[]).map(end => ({ end, side: radios.value?.[end] ?? null })))
 const names = computed(() => {
-  const settings = sides.value.flatMap(({ side }) => side.settings)
+  const settings = sides.value.flatMap(({ side }) => side?.settings ?? [])
 
   return [...new Set(settings.map(s => s.name))]
 })
+
+/**
+ * The settings of a radio.
+ *
+ * @param side the radio; null: not read yet
+ * @returns their names
+ */
+const namesOf = (side: SikSide | null): readonly string[] => side?.settings.map(({ name }) => name) ?? SIK_SETTINGS
+
 /**
  * What a setting is to be on the radios.
  *
@@ -115,7 +110,7 @@ const names = computed(() => {
  * @returns the different values
  */
 function valuesOf(name: string): Set<number> {
-  return new Set(sides.value.flatMap(({ end, side }) => settingOf(side, typed.value[end], name) ?? []))
+  return new Set(sides.value.flatMap(({ end, side }) => (side && settingOf(side, typed.value[end], name)) ?? []))
 }
 
 /**
@@ -165,7 +160,7 @@ const unlike = computed(() => names.value.filter(name => SHARED_SETTINGS.has(nam
 }
 
 .sik-page > * {
-  max-width: 760px;
+  max-width: 1200px;
 }
 
 .title {
@@ -193,17 +188,48 @@ const unlike = computed(() => names.value.filter(name => SHARED_SETTINGS.has(nam
   align-items: center;
 }
 
+.radios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-4);
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+legend {
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
 .settings {
-  border-collapse: collapse;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-2) var(--space-4);
 }
 
-.settings th {
-  font-weight: 500;
-  text-align: left;
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6em;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
-.settings th,
-.settings td {
-  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+.setting :deep(:is(.kit-input, .kit-select)) {
+  width: 100%;
+  min-height: 30px;
+  padding-block: 0;
+  font-size: var(--font-size-sm);
 }
 </style>

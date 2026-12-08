@@ -10,14 +10,13 @@
     <Banner v-if="doubled.length > 0" tone="warn" data-testid="doubled">
       {{ t('setup.doubled', { names: doubled.join(', ') }) }}
     </Banner>
-    <p class="metadata" data-testid="metadata-state" role="status">{{ metadataWords }}</p>
+    <p v-show="!described" class="metadata" data-testid="metadata-state" role="status">{{ metadataWords }}</p>
     <slot />
     <!-- A page may draw its form itself. -->
     <slot name="form" :rows="rows" :change="change" :settle="params.settle">
-      <PanelForm
-        class="form"
+      <CompactForm
         :rows="rows"
-        @change="(id, value) => change(id, Number(value))"
+        @change="change"
         @keep="id => params.settle(id, 'keep')"
         @take="id => params.settle(id, 'take')"
       />
@@ -32,12 +31,11 @@
 </template>
 
 <script setup lang="ts">
-// One Setup page: its parameters as a PanelForm (config/rows.ts), each field showing the vehicle's value, the draft, the write
+// One Setup page: its parameters as a CompactForm (config/rows.ts), each field showing the vehicle's value, the draft, the write
 // and how it went; a change is a draft, and the Write command writes every draft (each read back from the vehicle). Over the
 // form, what the parameters' descriptions are (without them the fields are plain numbers, with the page's ranges); under it,
 // the page's buttons in Mission Planner, which are not here yet.
 import { Banner } from '@flight-deck/design'
-import { PanelForm } from '@flight-deck/ui-forms'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -46,6 +44,7 @@ import { useVehicle } from '../backend/vehicle'
 import { type PageDescriptor, paramsOf } from './descriptor'
 import { isDoubled } from './tuning'
 import { formRows } from './rows'
+import CompactForm from './CompactForm.vue'
 
 const props = defineProps<{
   /** The page. */
@@ -118,6 +117,7 @@ const missing = computed(() => props.page.actions.filter(({ id }) => !/^but_(?:w
 
 const names = computed(() => paramsOf(props.page).map(({ id }) => id))
 const doubled = computed(() => (props.warn ? names.value.filter(name => isDoubled(params.facts(name))) : []))
+const described = computed(() => params.metadata.value.kind === 'ready')
 const metadataWords = computed(() => metadataText(params.metadata.value))
 
 const rows = computed(() => formRows(props.page, {
@@ -172,9 +172,5 @@ const rows = computed(() => formRows(props.page, {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-}
-
-.form {
-  max-width: 640px;
 }
 </style>

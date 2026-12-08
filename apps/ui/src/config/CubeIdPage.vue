@@ -1,7 +1,7 @@
 <template>
   <ToolPage :title="title" screen="ConfigCubeID">
     <p class="note">{{ t('cubeid.help') }}</p>
-    <ConfigPage v-if="page.items.length > 0" :page="page" :title="t('cubeid.passthrough')" />
+    <ConfigPage v-if="page.items.length > 0" class="pass" :page="page" :title="t('cubeid.passthrough')" />
     <PortFields :port="cubeid.port.value" :disabled="busy" @update:port="port => (cubeid.port.value = port)" />
     <div class="actions">
       <CommandButton command="cubeid.start" look="primary" icon-position="none" />
@@ -42,3 +42,10 @@ const page = computed<PageDescriptor>(() => ({
     .map(id => ({ kind: 'param', id, control: id, numeric: true })),
 }))
 </script>
+
+<style lang="postcss" scoped>
+.pass {
+  padding: 0;
+  overflow: visible;
+}
+</style>

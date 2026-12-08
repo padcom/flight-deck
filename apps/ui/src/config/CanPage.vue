@@ -31,7 +31,7 @@
       <span class="note" role="status">{{ on === null ? '' : t('can.count', { n: nodes.length }) }}</span>
     </div>
     <p v-if="shared !== undefined" class="note" data-testid="can-shared">{{ t('can.shared', { port: shared }) }}</p>
-    <table v-if="nodes.length > 0" class="nodes">
+    <table class="nodes wide">
       <thead>
         <tr><th v-for="name in HEADS" :key="name" scope="col">{{ t(`can.${name}`) }}</th></tr>
       </thead>
@@ -79,7 +79,11 @@
       </label>
     </template>
     <CanSaid v-if="on !== null" />
-    <ConfigPage v-if="own.items.length > 0" :page="own" :title="t('can.own')" />
+    <ConfigPage v-if="own.items.length > 0" class="wide own" :page="own" :title="t('can.own')">
+      <template #form="{ rows, change, settle }">
+        <MoreParams :rows="rows" @change="change" @keep="id => settle(id, 'keep')" @take="id => settle(id, 'take')" />
+      </template>
+    </ConfigPage>
   </ToolPage>
 </template>
 
@@ -95,6 +99,7 @@ import { useParams } from '../backend/params'
 import { useTools } from '../backend/tools'
 import CanSaid from './CanSaid.vue'
 import ConfigPage from './ConfigPage.vue'
+import MoreParams from './MoreParams.vue'
 import PortFields from './PortFields.vue'
 import ToolPage from './ToolPage.vue'
 import { groupPage } from './groups'
@@ -133,12 +138,32 @@ onBeforeUnmount(() => {
 
 <style lang="postcss" scoped>
 .nodes {
+  width: 100%;
+  min-height: 160px;
+  border: 1px solid var(--color-border-strong);
   border-collapse: collapse;
   text-align: left;
 
+  & thead th {
+    height: 2rem;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-muted);
+    background: var(--color-surface-raised);
+  }
+
+  & tbody {
+    vertical-align: top;
+  }
+
   & th,
   & td {
-    padding: var(--space-1) var(--space-3) var(--space-1) 0;
+    padding: var(--space-1) var(--space-3);
   }
+}
+
+.own {
+  padding: 0;
+  overflow: visible;
 }
 </style>

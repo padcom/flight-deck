@@ -5,40 +5,21 @@
       <CommandButton command="params.write" look="primary" icon-position="left" />
     </header>
     <p v-if="channels.length === 0" class="note" data-testid="radio-none">{{ t('setup.radio.noRc') }}</p>
-    <ul v-else class="bars" data-testid="radio-bars">
-      <li
-        v-for="bar in bars"
-        :key="bar.channel"
-        class="bar-row"
-        :data-channel="bar.channel"
-        :data-role="bar.role ?? undefined"
-      >
-        <span class="name">
-          {{ t('setup.radio.channel', { n: bar.channel }) }}
-          <span v-if="bar.role !== null" class="role">{{ t(`setup.radio.role.${bar.role}`) }}</span>
-        </span>
-        <span
-          class="bar"
-          role="meter"
-          :aria-label="t('setup.radio.channel', { n: bar.channel })"
-          :aria-valuemin="PULSE_RANGE.low"
-          :aria-valuemax="PULSE_RANGE.high"
-          :aria-valuenow="bar.pulse"
+    <div v-else class="radio" data-testid="radio-bars">
+      <div v-if="sticks.length > 0" class="sticks">
+        <div
+          v-for="bar in sticks" :key="bar.channel" class="stick" :class="bar.role" :data-channel="bar.channel"
+          :data-role="bar.role"
         >
-          <span class="fill" :style="{ width: percent(bar.pulse) }" />
-          <span v-if="bar.min > 0" class="mark min" :style="{ left: percent(bar.min) }" />
-          <span v-if="bar.max > 0" class="mark max" :style="{ left: percent(bar.max) }" />
-        </span>
-        <span class="pulse" data-testid="radio-pulse">
-          {{ bar.pulse > 0 ? t('setup.radio.pulse', { pulse: bar.pulse }) : '–' }}
-        </span>
-        <Checkbox
-          v-if="params.has(reversal(bar.channel))" :model-value="shownValue(params.facts(reversal(bar.channel))) === 1"
-          :aria-label="t('setup.radio.reversedOf', { n: bar.channel })" :data-reversed="bar.channel"
-          @update:model-value="on => params.draft(reversal(bar.channel), on ? 1 : 0)"
-        >{{ t('setup.radio.reversed') }}</Checkbox>
-      </li>
-    </ul>
+          <RadioBarOf :bar="bar" :upright="bar.role === 'pitch' || bar.role === 'throttle'" />
+        </div>
+      </div>
+      <div class="others">
+        <div v-for="bar in others" :key="bar.channel" class="other" :data-channel="bar.channel">
+          <RadioBarOf :bar="bar" />
+        </div>
+      </div>
+    </div>
     <div class="block">
       <p class="note warn">{{ t('setup.radio.warning') }}</p>
       <p class="status" data-testid="radio-status" :data-phase="radio.phase" role="status">
@@ -76,20 +57,20 @@
 </template>
 
 <script setup lang="ts">
-// Mission Planner's Radio Calibration page (ConfigRadioInput): a bar for each RC channel, live from RC_CHANNELS, named by the
-// channel map (RCMAP_ROLL, PITCH, THROTTLE, YAW); and the calibration (config/radioCal.ts): the user moves every stick and
-// switch to its ends while the extremes are kept (marked on the bars), then centres the sticks with the throttle down for the
-// trims, then reviews RCn_MIN, MAX and TRIM and saves them, which writes each through the parameter store and reads it back
-// (the review then says how each went). The buttons are commands (commands/calibration.ts).
-import { Checkbox } from '@flight-deck/design'
-import { shownValue, statusOf } from '@flight-deck/param-metadata'
+// Mission Planner's Radio Calibration page (ConfigRadioInput): the sticks by the channel map (RCMAP_ROLL, PITCH, THROTTLE, YAW),
+// roll and yaw lying, pitch and throttle standing, and a bar for each other RC channel, live from RC_CHANNELS. The calibration
+// (config/radioCal.ts): the user moves every stick and switch to its ends while the extremes are kept (marked on the bars), then
+// centres the sticks with the throttle down for the trims, then reviews RCn_MIN, MAX and TRIM and saves them, which writes each
+// through the parameter store and reads it back (the review then says how each went). The buttons are commands.
+import { statusOf } from '@flight-deck/param-metadata'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCalibration } from '../backend/calibration'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
-import { type ChannelResult, PULSE_RANGE, barValue, channelRoles, radioBars, radioResults } from './radioCal'
+import RadioBarOf from './RadioBarOf.vue'
+import { type ChannelResult, channelRoles, radioBars, radioResults } from './radioCal'
 
 defineProps<{
   /** Its title. */
@@ -111,18 +92,12 @@ const calibration = useCalibration()
 const params = useParams()
 const vehicle = useVehicle()
 
-/**
- * The parameter that turns a channel round.
- *
- * @param channel the channel
- * @returns its name
- */
-const reversal = (channel: number): string => `RC${channel}_REVERSED`
-
 const radio = computed(() => calibration.radio.value)
 const channels = computed(() => vehicle.state.value.rc?.channels ?? [])
 const roles = computed(() => channelRoles(name => params.facts(name).vehicle))
 const bars = computed(() => radioBars(channels.value, radio.value, roles.value))
+const sticks = computed(() => bars.value.filter(bar => bar.role !== null))
+const others = computed(() => bars.value.filter(bar => bar.role === null))
 const reviewed = computed(() => radio.value.phase === 'review' || radio.value.phase === 'saved')
 
 /**
@@ -140,17 +115,6 @@ function cellsOf(r: ChannelResult): Cell[] {
 }
 
 const rows = computed(() => radioResults(radio.value).map(r => ({ channel: r.channel, valid: r.valid, cells: cellsOf(r) })))
-
-/**
- * Where a pulse is on its bar, as a CSS length.
- *
- * @param pulse the pulse (µs)
- * @returns the percent
- */
-function percent(pulse: number): string {
-  return `${Math.round(Math.min(1, Math.max(0, barValue(pulse))) * 100)}%`
-}
-
 </script>
 
 <style lang="postcss" scoped>
@@ -203,50 +167,40 @@ function percent(pulse: number): string {
   gap: var(--space-2);
 }
 
-.bars {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  max-width: 760px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.bar-row {
+.radio {
   display: grid;
-  grid-template-columns: 12em minmax(0, 1fr) 6em 8em;
-  gap: var(--space-3);
-  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--space-5);
+  max-width: 1100px;
 }
 
-.role {
-  margin-left: var(--space-1);
-  font-size: var(--font-size-sm);
-  color: var(--color-accent);
+.sticks {
+  display: grid;
+  grid-template: 'roll roll' auto 'pitch throttle' 260px 'yaw yaw' auto / 1fr 1fr;
+  gap: var(--space-3) var(--space-4);
 }
 
-.bar {
-  position: relative;
-  height: 12px;
-  overflow: hidden;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+.roll {
+  grid-area: roll;
 }
 
-.fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--color-accent);
+.pitch {
+  grid-area: pitch;
 }
 
-.mark {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--color-error);
+.throttle {
+  grid-area: throttle;
+}
+
+.yaw {
+  grid-area: yaw;
+}
+
+.others {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-content: start;
 }
 
 .pulse,

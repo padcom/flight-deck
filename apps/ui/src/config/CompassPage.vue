@@ -2,9 +2,19 @@
   <section class="cal-page" :aria-label="title" :data-screen="legacy ? 'ConfigHWCompass' : 'ConfigHWCompass2'">
     <header class="head">
       <h2 class="title">{{ title }}</h2>
+      <CommandButton v-if="params.state.value.kind === 'ready'" command="params.write" look="primary" icon-position="left" />
     </header>
-    <div class="block">
-      <h3 class="label">{{ t('config.ConfigHWCompass2.groupBoxonboardcalib') }}</h3>
+    <div v-if="params.state.value.kind === 'ready'" class="block">
+      <h3 class="label">{{ t('setup.compass.settings') }}</h3>
+      <CompassPriority v-if="!legacy" />
+      <ParamTable name="compass" />
+      <div class="actions">
+        <ParamLine class="learn" :names="['COMPASS_LEARN']" />
+        <CommandButton command="vehicle.reboot" icon-position="none" />
+      </div>
+    </div>
+    <fieldset class="block">
+      <legend class="label">{{ t('config.ConfigHWCompass2.groupBoxonboardcalib') }}</legend>
       <p class="note">{{ t('setup.compass.help') }}</p>
       <div class="actions">
         <CommandButton command="cal.compass.start" look="primary" icon-position="none" />
@@ -46,7 +56,8 @@
           <CommandButton command="vehicle.reboot" icon-position="none" />
         </template>
       </Banner>
-    </div>
+      <ParamLine v-if="params.has('COMPASS_CAL_FIT')" class="learn" :names="['COMPASS_CAL_FIT']" />
+    </fieldset>
     <div class="block">
       <h3 class="label">{{ t('setup.compass.headingTitle') }}</h3>
       <p class="note">{{ t('setup.compass.headingHelp') }}</p>
@@ -54,14 +65,6 @@
         <CommandButton command="vehicle.compassFromHeading.ask" icon-position="none" />
         <CommandButton command="vehicle.trustCompass" icon-position="none" />
       </div>
-    </div>
-    <div v-if="params.state.value.kind === 'ready'" class="block">
-      <h3 class="label">{{ t('setup.compass.settings') }}</h3>
-      <div class="actions">
-        <CommandButton command="params.write" icon-position="left" />
-      </div>
-      <CompassPriority v-if="!legacy" />
-      <ParamTable name="compass" />
     </div>
   </section>
 </template>
@@ -72,7 +75,7 @@
 // its report (the fitness, the offsets, an orientation it would change), which the user accepts (the vehicle keeps it, and
 // uses it after a reboot: the page then offers the reboot) or cancels. The buttons are commands (commands/calibration.ts); the
 // backend runs it (cal.compass.*). The compasses' parameters (use, external,
-// orientation, priority) are a table under it.
+// orientation, priority) are over it, as a calibration is needed after they change.
 import { Banner, ProgressBar } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
@@ -80,6 +83,7 @@ import { useI18n } from 'vue-i18n'
 import { useCalibration } from '../backend/calibration'
 import { useParams } from '../backend/params'
 import CompassPriority from './CompassPriority.vue'
+import ParamLine from './ParamLine.vue'
 import ParamTable from './ParamTable.vue'
 import { type ReportRow, compassProgress, reportRow } from './compassCal'
 
@@ -110,6 +114,23 @@ const status = computed(() => {
   min-height: 0;
   padding: var(--space-4) var(--space-6);
   overflow: auto;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.learn {
+  width: 420px;
+}
+
+fieldset.block {
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
 }
 
 .title {

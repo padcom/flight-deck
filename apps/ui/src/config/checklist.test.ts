@@ -117,7 +117,7 @@ function actionsOf(controls: readonly SpecControl[]): string[] {
  * @returns the entries
  */
 function rendered(root: Element): string[] {
-  return [...root.querySelectorAll('.kit-section-label, [data-param], [data-action]')].map(element => {
+  return [...root.querySelectorAll('legend, [data-param], [data-action]')].map(element => {
     const param = element.getAttribute('data-param')
     const kind = element.hasAttribute('data-action') ? 'action' : 'group'
 

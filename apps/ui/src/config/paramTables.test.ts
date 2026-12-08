@@ -12,7 +12,7 @@ it('has a row for each port the vehicle has, with the parameters it has', () => 
 it('finds the compasses\' parameters by their old names and their new ones', () => {
   const old = new Set(['COMPASS_USE', 'COMPASS_EXTERNAL', 'COMPASS_USE2', 'COMPASS_EXTERN2', 'COMPASS_PRIO1_ID'])
   expect(tableRows(TABLES.compass, name => old.has(name)).map(r => r.params)).toEqual([
-    ['COMPASS_USE', 'COMPASS_EXTERNAL', null, 'COMPASS_PRIO1_ID'], ['COMPASS_USE2', 'COMPASS_EXTERN2', null, null],
+    ['COMPASS_USE', 'COMPASS_EXTERNAL', null], ['COMPASS_USE2', 'COMPASS_EXTERN2', null],
   ])
   expect(tableRows(TABLES.compass, name => name === 'COMPASS1_ORIENT')[0]?.params[2]).toBe('COMPASS1_ORIENT')
 })

@@ -6,14 +6,18 @@
     </header>
     <Banner tone="warn">{{ t('setup.tune.before') }}</Banner>
     <div class="form">
-      <label class="field">
-        <span>{{ t('setup.tune.chemistry') }}</span>
-        <Select :model-value="''" :options="chemistries" @update:model-value="chosen => chemistry(chosen)" />
-      </label>
-      <label v-for="name in NUMBERS" :key="name" class="field">
-        <span>{{ t(`setup.tune.${name}`) }}</span>
-        <NumberInput v-model="numbers[name]" :data-tune="name" />
-      </label>
+      <div class="sides">
+        <div class="side">
+          <label v-for="name in NUMBERS" :key="name" class="field">
+            <span>{{ t(`setup.tune.${name}`) }}</span>
+            <NumberInput v-model="numbers[name]" :data-tune="name" />
+          </label>
+        </div>
+        <label class="chemistry">
+          <span>{{ t('setup.tune.chemistry') }}</span>
+          <Select :model-value="''" :options="chemistries" @update:model-value="chosen => chemistry(chosen)" />
+        </label>
+      </div>
       <Checkbox v-model="flame">{{ t('setup.tune.flame') }}</Checkbox>
       <Checkbox v-model="safety">{{ t('setup.tune.safety') }}</Checkbox>
       <CommandButton command="params.initialTune" :args="args" icon-position="none" />
@@ -116,9 +120,23 @@ const page = computed<PageDescriptor>(() => {
 
 .field {
   display: grid;
-  grid-template-columns: 18em 10em;
+  grid-template-columns: 14em 7em;
   gap: var(--space-3);
   align-items: center;
+}
+
+.sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  align-items: center;
+}
+
+.side,
+.chemistry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .note {

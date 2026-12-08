@@ -53,7 +53,7 @@ const SENSORS = new Map<string, number>([
 ])
 
 /** Names of the GPS fixes, by GPS_FIX_TYPE. */
-const FIXES = ['none', 'none', '2d', '3d', 'dgps', 'float', 'fixed', 'static', 'ppp']
+export const FIXES = ['none', 'none', '2d', '3d', 'dgps', 'float', 'fixed', 'static', 'ppp']
 
 /**
  * The alarms of a vehicle.

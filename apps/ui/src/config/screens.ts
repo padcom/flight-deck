@@ -63,6 +63,17 @@ function formWith(page: string, screen: string, extra: Component, extraProps: Re
   return { component: ExtraPage, props: { page, screen, extra: markRaw(extra), extraProps } }
 }
 
+/**
+ * A page with the few parameters Mission Planner has there (lines.ts).
+ *
+ * @param page the page
+ * @param screen Mission Planner's name of it
+ * @returns the screen
+ */
+function linesOf(page: string, screen: string): PageScreen {
+  return { component: ExtraPage, props: { page, screen } }
+}
+
 /** The pages with a screen of their own, by page id. */
 const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.install-firmware': { component: FirmwarePage, always: true },
@@ -83,6 +94,8 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.battery-monitor-2': { component: BatteryPage, props: { battery: 2 } },
   'setup.heli-setup': formWith('setup.heli-setup', 'ConfigTradHeli4', ParamTable, { name: 'servo' }),
   'setup.range-finder': formWith('setup.range-finder', 'ConfigHWRangeFinder', RangeNow),
+  'setup.airspeed': linesOf('setup.airspeed', 'ConfigHWAirspeed'),
+  'setup.optical-flow': linesOf('setup.optical-flow', 'ConfigHWOptFlow'),
   'setup.can-gps-order': formWith('setup.can-gps-order', 'ConfigGPSOrder', CanGps),
   'setup.osd': formWith('setup.osd', 'ConfigHWOSD', OsdRates),
   'setup.antenna-tracker': formWith('setup.antenna-tracker', 'ConfigAntennaTracker', TrackerServos),

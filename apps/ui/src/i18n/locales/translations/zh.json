@@ -2523,7 +2523,6 @@
       "USE": "使用",
       "EXTERN": "外置",
       "ORIENT": "方向",
-      "PRIO": "优先级：设备 ID",
       "mavlink": "如果该端口上接的是 MAVLink 传感器，请考虑启用其选项中的“Don't forward MAVLink to/from”（不转发 MAVLink；ArduPilot 4.7 起位于 MAVn_OPTIONS）。"
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "将要更改的值",
       "after": "尚未写入任何内容：请检查这些值，然后按“写入”。"
     },
-    "advancedHelp": "Mission Planner 的高级工具：MAVLink 检查器、传感器、转发链路、跟随我、签名和警告位于“工具”界面；FFT 位于“日志”界面的日志浏览器中。",
     "waiting": {
       "title": "正在下载参数",
       "help": "全部到齐后即显示页面。"
@@ -2628,6 +2626,13 @@
       "yaw": "偏航舵机 (µs)",
       "pitch": "俯仰舵机 (µs)",
       "test": "移动"
+    },
+    "more": "所有参数({n})",
+    "hidden": "启用并写入此功能,再重新下载参数后,空白的设置才会出现。",
+    "advanced": {
+      "inspector": "收发的 MAVLink 消息(已解码)。",
+      "proximity": "360° 激光雷达在飞行器周围的测量结果。",
+      "logs": "日志的频谱和时频图,以及去除位置的副本。"
     }
   },
   "cal": {

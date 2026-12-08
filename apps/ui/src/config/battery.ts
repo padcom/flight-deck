@@ -74,3 +74,19 @@ export function rescaled(scale: number, said: number, measured: number): number 
 
   return Number.isFinite(next) && next > 0 ? next : null
 }
+
+/**
+ * The name of what has a battery's two values.
+ *
+ * @param known the things that are known
+ * @param values the values
+ * @returns its name; '' for none
+ */
+export function nameOfScale(
+  known: Readonly<Record<string, BatteryScale>>, values: Readonly<Record<keyof BatteryScale, number | null>>,
+): string {
+  // (the vehicle holds the values as 32-bit numbers)
+  const same = (a: number, b: number | null): boolean => b !== null && Math.abs(a - b) < 1e-4
+
+  return Object.entries(known).find(([, own]) => same(own.volts, values.volts) && same(own.amps, values.amps))?.[0] ?? ''
+}

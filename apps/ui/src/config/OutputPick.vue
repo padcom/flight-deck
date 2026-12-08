@@ -92,13 +92,14 @@ function pick(what: number, to: number): void {
 .picks {
   display: grid;
   gap: var(--space-2);
-  max-width: 640px;
+  max-width: 560px;
+  font-size: var(--font-size-sm);
 }
 
 .picks label {
   display: grid;
-  grid-template-columns: 1fr 16em;
-  gap: var(--space-3);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-2);
   align-items: center;
 }
 </style>

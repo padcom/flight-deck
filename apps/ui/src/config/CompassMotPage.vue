@@ -15,12 +15,12 @@
           throttle: last.throttle.toFixed(1), current: last.current.toFixed(1), interference: last.interference,
         }) }}
       </p>
-      <svg class="plot" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="t('compassmot.plot')">
-        <circle v-for="(s, i) in state.samples" :key="i" :cx="s.throttle" :cy="100 - Math.min(s.interference, 100)" r="0.8" />
-      </svg>
-      <p class="note">{{ t('compassmot.plot') }}</p>
       <p class="note" data-testid="compassmot-verdict">{{ t(`compassmot.verdict.${verdict}`, { most }) }}</p>
     </template>
+    <svg class="plot" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" :aria-label="t('compassmot.plot')">
+      <circle v-for="(s, i) in state.samples" :key="i" :cx="s.throttle" :cy="100 - Math.min(s.interference, 100)" r="0.8" />
+    </svg>
+    <p class="note">{{ t('compassmot.plot') }}</p>
   </ToolPage>
 </template>
 
@@ -63,9 +63,9 @@ onBeforeUnmount(() => {
 
 <style lang="postcss" scoped>
 .plot {
-  width: 400px;
-  height: 240px;
-  border: 1px solid var(--color-border);
+  width: 100%;
+  height: 260px;
+  border: 1px solid var(--color-border-strong);
   fill: var(--color-text);
 }
 </style>

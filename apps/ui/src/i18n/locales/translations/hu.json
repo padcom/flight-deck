@@ -2523,7 +2523,6 @@
       "USE": "Használat",
       "EXTERN": "Külső",
       "ORIENT": "Tájolás",
-      "PRIO": "Elsőbbség: eszközazonosító",
       "mavlink": "Ha a porton MAVLink-érzékelő van, fontolja meg a „Don't forward MAVLink to/from” opciót a beállításai között (az ArduPilot 4.7 óta a MAVn_OPTIONS-ban)."
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "Megváltozó értékek",
       "after": "Még nincs kiírva semmi: ellenőrizze az értékeket, majd nyomja meg az Írás gombot."
     },
-    "advancedHelp": "A Mission Planner speciális eszközei: a MAVLink-vizsgáló, az érzékelők, a kapcsolat továbbítása, a követés, az aláírás és a figyelmeztetések az Eszközök képernyőn vannak; az FFT a naplóböngészőben, a Naplók képernyőn.",
     "waiting": {
       "title": "Paraméterek letöltése",
       "help": "Az oldal megjelenik, amint mind megérkezett."
@@ -2628,6 +2626,13 @@
       "yaw": "Legyezés-szervo (µs)",
       "pitch": "Bólintás-szervo (µs)",
       "test": "Mozgatás"
+    },
+    "more": "Minden paraméter ({n})",
+    "hidden": "Az üres beállítások a bekapcsolás és kiírás, majd a paraméterek újbóli letöltése után jelennek meg.",
+    "advanced": {
+      "inspector": "A bejövő és kimenő MAVLink-üzenetek dekódolva.",
+      "proximity": "Amit egy 360°-os lidar a jármű körül mér.",
+      "logs": "Naplók frekvenciaspektrumai és spektrogramjai, valamint helyadatok nélküli másolatok."
     }
   },
   "cal": {

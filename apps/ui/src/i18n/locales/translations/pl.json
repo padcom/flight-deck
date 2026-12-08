@@ -2523,7 +2523,6 @@
       "USE": "Użycie",
       "EXTERN": "Zewnętrzny",
       "ORIENT": "Orientacja",
-      "PRIO": "Priorytet: ID urządzenia",
       "mavlink": "Jeśli do portu podłączono czujnik MAVLink, rozważ w jego opcjach „Don't forward MAVLink to/from” (od ArduPilot 4.7 w MAVn_OPTIONS)."
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "Wartości, które się zmienią",
       "after": "Nic jeszcze nie zapisano: sprawdź wartości, a potem naciśnij Zapisz."
     },
-    "advancedHelp": "Zaawansowane narzędzia Mission Planner: inspektor MAVLink, czujniki, przekazywanie łącza, follow me, podpisywanie i ostrzeżenia są na ekranie Narzędzia; FFT jest w przeglądarce logów, na ekranie Logi.",
     "waiting": {
       "title": "Pobieranie parametrów",
       "help": "Strona pojawi się, gdy tylko wszystkie dotrą."
@@ -2628,6 +2626,13 @@
       "yaw": "Serwo yaw (µs)",
       "pitch": "Serwo pitch (µs)",
       "test": "Przesuń"
+    },
+    "more": "Wszystkie parametry ({n})",
+    "hidden": "Puste ustawienia pojawią się po włączeniu i zapisaniu oraz ponownym pobraniu parametrów.",
+    "advanced": {
+      "inspector": "Przychodzące i wychodzące komunikaty MAVLink, rozkodowane.",
+      "proximity": "Pomiary lidaru 360° wokół pojazdu.",
+      "logs": "Widma częstotliwości i spektrogramy logów oraz kopie bez pozycji."
     }
   },
   "cal": {

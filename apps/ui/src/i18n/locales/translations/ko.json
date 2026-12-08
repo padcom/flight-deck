@@ -2523,7 +2523,6 @@
       "USE": "사용",
       "EXTERN": "외장",
       "ORIENT": "방향",
-      "PRIO": "우선순위: 장치 ID",
       "mavlink": "포트에 MAVLink 센서가 있으면 옵션의 “Don't forward MAVLink to/from”을 고려하세요 (ArduPilot 4.7부터 MAVn_OPTIONS)."
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "변경될 값",
       "after": "아직 아무것도 기록되지 않았습니다. 값을 확인한 후 쓰기를 누르세요."
     },
-    "advancedHelp": "Mission Planner의 고급 도구: MAVLink 인스펙터, 센서, 링크 전달, 팔로 미, 서명, 경고는 도구 화면에 있고, FFT는 로그 화면의 로그 브라우저에 있습니다.",
     "waiting": {
       "title": "파라미터 다운로드 중",
       "help": "모두 도착하면 바로 페이지가 표시됩니다."
@@ -2628,6 +2626,13 @@
       "yaw": "요 서보 (µs)",
       "pitch": "피치 서보 (µs)",
       "test": "이동"
+    },
+    "more": "모든 파라미터({n})",
+    "hidden": "빈 설정은 이 기능을 켜고 기록한 뒤 파라미터를 다시 내려받으면 나타납니다.",
+    "advanced": {
+      "inspector": "주고받는 MAVLink 메시지를 해독하여 보여 줍니다.",
+      "proximity": "360° 라이다가 기체 주위를 측정한 값입니다.",
+      "logs": "로그의 주파수 스펙트럼과 스펙트로그램, 위치를 뺀 사본."
     }
   },
   "cal": {

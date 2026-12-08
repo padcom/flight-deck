@@ -1,32 +1,43 @@
 <template>
   <section class="motor-page" :aria-label="title" data-screen="ConfigMotorTest">
-    <h2 class="title">{{ title }}</h2>
+    <header class="head">
+      <h2 class="title">{{ title }}</h2>
+      <CommandButton v-if="spins.length > 0" command="params.write" icon-position="left" />
+    </header>
     <Banner tone="warn">{{ t('motors.warning') }}</Banner>
     <Checkbox v-model="propsOff" data-testid="props-off">{{ t('motors.propsOff') }}</Checkbox>
-    <label v-for="field in FIELDS" :key="field" class="field">
-      <span>{{ t(`motors.${field}`) }}</span>
-      <NumberInput v-model="spin[field]" :data-motor-field="field" />
-    </label>
-    <p v-if="!rover" class="note">{{ t('motors.order') }}</p>
-    <div class="actions">
-      <CommandButton
-        v-for="motor in motors"
-        :key="motor"
-        command="motor.test"
-        :args="{ motor, throttle: Number(spin.throttle), seconds: Number(spin.seconds) }"
-        :label="nameOf(motor)"
-        :data-motor="motor"
-        icon-position="none"
-      />
-      <CommandButton
-        command="motor.sequence"
-        :args="{ count: motors.length, throttle: Number(spin.throttle), seconds: Number(spin.seconds) }"
-        icon-position="none"
-      />
-      <CommandButton command="motor.stop" look="primary" icon-position="none" />
+    <div class="test">
+      <div class="part">
+        <div class="fields">
+          <label v-for="field in FIELDS" :key="field" class="number">
+            <span>{{ t(`motors.${field}`) }}</span>
+            <NumberInput v-model="spin[field]" :data-motor-field="field" />
+          </label>
+        </div>
+        <div class="motors">
+          <CommandButton command="motor.stop" look="primary" icon-position="none" />
+          <CommandButton
+            v-for="motor in motors"
+            :key="motor"
+            command="motor.test"
+            :args="{ motor, throttle: Number(spin.throttle), seconds: Number(spin.seconds) }"
+            :label="nameOf(motor)"
+            :data-motor="motor"
+            icon-position="none"
+          />
+          <CommandButton
+            command="motor.sequence"
+            :args="{ count: motors.length, throttle: Number(spin.throttle), seconds: Number(spin.seconds) }"
+            icon-position="none"
+          />
+        </div>
+        <p v-if="!rover" class="note">{{ t('motors.order') }}</p>
+      </div>
+      <div class="part">
+        <ParamLine v-for="name in spins" :key="name" :names="[name]" />
+        <MotorLayout v-if="layout.length > 0" :motors="layout" />
+      </div>
     </div>
-    <MotorLayout v-if="layout.length > 0" :motors="layout" />
-    <ConfigPage v-if="page.items.length > 0" class="spin" :page="page" :title="t('motors.spin')" />
   </section>
 </template>
 
@@ -40,9 +51,8 @@ import { computed, onBeforeUnmount, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
-import ConfigPage from './ConfigPage.vue'
 import MotorLayout from './MotorLayout.vue'
-import type { PageDescriptor } from './descriptor'
+import ParamLine from './ParamLine.vue'
 import { usePropsOff, layoutOf, letterOf, motorCount } from './motors'
 
 defineProps<{
@@ -91,11 +101,8 @@ function nameOf(order: number): string {
     : t('motors.nameOf', { letter, motor: laid.motor, turn: t(`motors.turn.${laid.turn === '?' ? 'none' : laid.turn}`) })
 }
 
-const page = computed<PageDescriptor>(() => ({
-  screen: 'ConfigMotorTest', actions: [],
-  items: ['MOT_SPIN_ARM', 'MOT_SPIN_MIN', 'Q_M_SPIN_ARM', 'Q_M_SPIN_MIN'].filter(name => params.has(name))
-    .map(id => ({ kind: 'param', id, control: id, numeric: true })),
-}))
+/** The throttles the motors idle at. */
+const spins = computed(() => ['MOT_SPIN_ARM', 'MOT_SPIN_MIN', 'Q_M_SPIN_ARM', 'Q_M_SPIN_MIN'].filter(name => params.has(name)))
 
 onBeforeUnmount(() => {
   propsOff.value = false
@@ -107,10 +114,15 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  align-items: flex-start;
   min-height: 0;
   padding: var(--space-4) var(--space-6);
   overflow: auto;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .title {
@@ -119,27 +131,42 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-.field {
+.test {
   display: grid;
-  grid-template-columns: 12em 8em;
-  gap: var(--space-3);
-  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-4) var(--space-6);
+  max-width: 1000px;
 }
 
-.actions {
+.part,
+.motors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.motors {
+  gap: var(--space-2);
+  align-items: stretch;
+  max-width: 320px;
+}
+
+.fields {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.number {
+  display: grid;
+  grid-template-columns: max-content 5em;
   gap: var(--space-2);
+  align-items: center;
+  font-size: var(--font-size-sm);
 }
 
 .note {
   margin: 0;
   color: var(--color-text-muted);
-}
-
-.spin {
-  align-self: stretch;
-  padding: 0;
-  overflow: visible;
 }
 </style>

@@ -2523,7 +2523,6 @@
       "USE": "Utilisation",
       "EXTERN": "Externe",
       "ORIENT": "Orientation",
-      "PRIO": "Priorité : ID de l'appareil",
       "mavlink": "Si un capteur MAVLink est sur le port, envisagez « Don't forward MAVLink to/from » dans ses options (depuis ArduPilot 4.7 dans MAVn_OPTIONS)."
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "Valeurs qui changeraient",
       "after": "Rien n'est encore écrit : vérifiez les valeurs, puis appuyez sur Écrire."
     },
-    "advancedHelp": "Outils avancés de Mission Planner : l'inspecteur MAVLink, les capteurs, la retransmission de la liaison, follow me, la signature et les alertes sont dans l'écran Outils ; la FFT est dans le navigateur de journaux, dans l'écran Journaux.",
     "waiting": {
       "title": "Téléchargement des paramètres",
       "help": "La page s'affiche dès qu'ils sont tous là."
@@ -2628,6 +2626,13 @@
       "yaw": "Servo de lacet (µs)",
       "pitch": "Servo de tangage (µs)",
       "test": "Déplacer"
+    },
+    "more": "Tous les paramètres ({n})",
+    "hidden": "Les réglages vides apparaissent une fois cette fonction activée et écrite, et les paramètres téléchargés à nouveau.",
+    "advanced": {
+      "inspector": "Les messages MAVLink entrants et sortants, décodés.",
+      "proximity": "Ce qu'un lidar à 360° mesure autour du véhicule.",
+      "logs": "Spectres de fréquences et spectrogrammes des journaux, et copies sans positions."
     }
   },
   "cal": {

@@ -66,15 +66,14 @@ const baudOptions = BAUD_RATES.map(baud => ({ value: String(baud), label: String
 <style lang="postcss" scoped>
 .ports {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
 }
 
-.field {
-  display: grid;
-  grid-template-columns: 10em minmax(0, 320px);
-  gap: var(--space-3);
+.ports .field {
+  display: flex;
+  gap: var(--space-2);
   align-items: center;
 }
 </style>

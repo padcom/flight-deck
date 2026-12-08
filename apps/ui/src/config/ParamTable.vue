@@ -11,14 +11,24 @@
     <tbody>
       <tr v-for="row in rows" :key="row.n" :data-row="row.n">
         <th scope="row">{{ t(table.rowKey, { n: row.n }) }}<span v-if="ports[row.n]" class="port">{{ ports[row.n] }}</span></th>
-        <td v-if="table.live !== undefined" class="live" :data-live="row.n">{{ pulseOf(table.live(row.n)) }}</td>
+        <td v-if="table.live !== undefined" class="live" :data-live="row.n">
+          <PulseBar :label="t(table.rowKey, { n: row.n })"
+            :pulse="vehicle.state.value.values[table.live(row.n)] ?? 0"><span /></PulseBar>
+        </td>
         <td
           v-for="(param, i) in row.params"
           :key="table.columns[i]!.labelKey"
-          :class="{ named: isNamed(param), wide: table.columns[i]!.wide }"
+          :class="{ check: table.columns[i]!.values, named: isNamed(param), wide: table.columns[i]!.wide }"
         >
+          <Checkbox
+            v-if="param !== null && table.columns[i]!.values"
+            :model-value="shownValue(params.facts(param)) === table.columns[i]!.values!.on" :disabled="off"
+            :aria-label="`${t(table.rowKey, { n: row.n })}: ${t(table.columns[i]!.labelKey)}`" :data-param="param"
+            :data-status="statusOf(params.facts(param))"
+            @update:model-value="on => change(param, on ? 1 : 0)"
+          />
           <PanelField
-            v-if="param !== null"
+            v-else-if="param !== null"
             :id="param"
             :label="`${t(table.rowKey, { n: row.n })}: ${t(table.columns[i]!.labelKey)}`"
             :facts="params.facts(param)"
@@ -41,13 +51,15 @@
 <script setup lang="ts">
 // A table of parameters (paramTables.ts), a row a port: each cell is a parameter's field, as on every Setup page; the Write
 // command writes the drafts. A row may show a value of the vehicle's live (a servo's pulse).
-import { controlOf } from '@flight-deck/param-metadata'
+import { Checkbox } from '@flight-deck/design'
+import { controlOf, shownValue, statusOf } from '@flight-deck/param-metadata'
 import { PanelField } from '@flight-deck/ui-forms'
 import { computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import { useTools } from '../backend/tools'
 import { useVehicle } from '../backend/vehicle'
+import PulseBar from './PulseBar.vue'
 import { type ParamTable, TABLES, type TableName, portNames, tableRows, withProtocol } from './paramTables'
 
 const props = defineProps<{
@@ -109,18 +121,6 @@ function rejected(name: string): string | undefined {
 function isNamed(name: string | null): boolean {
   return name !== null && controlOf(params.meta(name)) !== 'number'
 }
-
-/**
- * A pulse, as it is shown.
- *
- * @param value the vehicle's value's name
- * @returns the words
- */
-function pulseOf(value: string): string {
-  const pulse = vehicle.state.value.values[value] ?? 0
-
-  return pulse > 0 ? t('setup.radio.pulse', { pulse }) : '–'
-}
 </script>
 
 <style lang="postcss" scoped>
@@ -172,10 +172,26 @@ function pulseOf(value: string): string {
 }
 
 .param-table td.live {
+  width: 7em;
+  min-width: 7em;
+  max-width: 7em;
+}
+
+.param-table td.check {
   width: 5em;
   min-width: 5em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  max-width: 5em;
+}
+
+/* Rows as low as Mission Planner's: the columns say what the numbers are in. */
+.param-table :deep(:is(.kit-input, .enum-input)) {
+  min-height: 30px;
+  padding-block: 0;
+  font-size: var(--font-size-sm);
+}
+
+.param-table :deep(.number-field .unit) {
+  display: none;
 }
 
 .port {

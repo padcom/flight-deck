@@ -48,6 +48,26 @@ export interface SikStore {
   update(image?: Uint8Array): Promise<ControlOutcome>
 }
 
+/** The settings of a radio with the SiK firmware, in its order. */
+export const SIK_SETTINGS: readonly string[] = [
+  'FORMAT',
+  'SERIAL_SPEED',
+  'AIR_SPEED',
+  'NETID',
+  'TXPOWER',
+  'ECC',
+  'MAVLINK',
+  'OPPRESEND',
+  'MIN_FREQ',
+  'MAX_FREQ',
+  'NUM_CHANNELS',
+  'DUTY_CYCLE',
+  'LBT_RSSI',
+  'MANCHESTER',
+  'RTSCTS',
+  'MAX_WINDOW',
+]
+
 /** The settings both radios must have alike, or they do not hear each other. */
 export const SHARED_SETTINGS: ReadonlySet<string> = new Set([
   'AIR_SPEED', 'NETID', 'ECC', 'MAVLINK', 'MIN_FREQ', 'MAX_FREQ', 'NUM_CHANNELS', 'LBT_RSSI', 'MANCHESTER', 'MAX_WINDOW',

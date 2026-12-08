@@ -6,6 +6,7 @@ What changed for those who use Flight Deck, newest first.
 
 - MAVFtp: several files can be chosen (Ctrl or Shift and a click), a folder is deleted with what is in it, and a name is changed in the
   list. A transfer of more than half a minute no longer fails.
+- The Setup pages are laid out as Mission Planner has them. Parameters it does not show on a page are folded away under it.
 
 ## 0.1.3
 

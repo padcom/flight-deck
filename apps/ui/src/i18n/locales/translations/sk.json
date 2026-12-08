@@ -2523,7 +2523,6 @@
       "USE": "Použitie",
       "EXTERN": "Externý",
       "ORIENT": "Orientácia",
-      "PRIO": "Priorita: ID zariadenia",
       "mavlink": "Ak je na porte senzor MAVLink, zvážte vo voľbách „Don't forward MAVLink to/from“ (od ArduPilot 4.7 v MAVn_OPTIONS)."
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "Hodnoty, ktoré by sa zmenili",
       "after": "Zatiaľ sa nič nezapísalo: skontrolujte hodnoty a stlačte Zapísať."
     },
-    "advancedHelp": "Pokročilé nástroje Mission Planner: inšpektor MAVLink, senzory, preposielanie spojenia, sledovanie, podpisovanie a varovania sú na obrazovke Nástroje; FFT je v prehliadači záznamov na obrazovke Záznamy.",
     "waiting": {
       "title": "Sťahujú sa parametre",
       "help": "Stránka sa zobrazí hneď, ako tu budú všetky."
@@ -2628,6 +2626,13 @@
       "yaw": "Servo stáčania (µs)",
       "pitch": "Servo sklonu (µs)",
       "test": "Pohnúť"
+    },
+    "more": "Všetky parametre ({n})",
+    "hidden": "Prázdne nastavenia sa objavia po zapnutí a zapísaní a po opätovnom stiahnutí parametrov.",
+    "advanced": {
+      "inspector": "Prichádzajúce a odchádzajúce správy MAVLink, dekódované.",
+      "proximity": "Čo meria lidar 360° okolo vozidla.",
+      "logs": "Frekvenčné spektrá a spektrogramy logov a kópie bez polôh."
     }
   },
   "cal": {

@@ -19,7 +19,6 @@
 <script setup lang="ts">
 // The tools: those of Mission Planner's that are reached by its hidden screen (Ctrl+F).
 import { Tabs } from '@flight-deck/design'
-import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Map3dPage from '../map3d/Map3dPage.vue'
 import BasePage from './BasePage.vue'
@@ -34,9 +33,10 @@ import SensorsPage from './SensorsPage.vue'
 import SigningPage from './SigningPage.vue'
 import SimulationPage from './SimulationPage.vue'
 import WarningsPage from './WarningsPage.vue'
+import { useToolTab } from './toolTab'
 
 const { t } = useI18n()
-const tab = ref('inspector')
+const tab = useToolTab()
 const TABS = [
   'inspector',
   'sensors',

@@ -30,6 +30,8 @@ export interface LayoutPlace {
 export interface Layout {
   /** How many columns it has. */
   columns: number
+  /** Whether a field the vehicle has no parameter for is left out (else it is empty). */
+  present?: boolean
   /** The row where roll and pitch are locked together (none: they cannot be). */
   lock?: number
   /** What is where. */
@@ -180,6 +182,23 @@ const FENCE: readonly (readonly LayoutBox[])[] = [
   }],
 ]
 
+/** FailSafe: what is done without a battery, the radio, or the ground station. */
+const FAILSAFE: readonly (readonly LayoutBox[])[] = [
+  [
+    box('groupBox4', [
+      ...named('mavlinkNumericUpDown', 'low_voltage', 'FS_BATT_MAH', 'BATT_LOW_TIMER'), 'mavlinkComboBoxfs_batt_enable',
+    ]),
+    box('groupBox2', [
+      'mavlinkComboBox_fs_thr_enable',
+      'mavlinkNumericUpDownfs_thr_value',
+      'mavlinkNumericUpDownthr_fs_value',
+      'mavlinkCheckBoxthr_fs',
+      'mavlinkCheckBoxthr_fs_action',
+    ]),
+    box('groupBox3', named('mavlinkCheckBox', 'FS_GCS_ENABLE', 'gcs_fs', 'short_fs', 'long_fs')),
+  ],
+]
+
 /**
  * A page that is columns of boxes.
  *
@@ -192,9 +211,9 @@ function inColumns(columns: readonly (readonly LayoutBox[])[]): Layout {
 
 /** The pages, by Mission Planner's screen. */
 export const LAYOUTS = {
-  ConfigAC_Fence: inColumns(FENCE),
+  ConfigAC_Fence: inColumns(FENCE), ConfigFailSafe: { ...inColumns(FAILSAFE), present: true },
   ConfigArducopter: COPTER, ConfigArduplane: inColumns(PLANE), ConfigArdurover: inColumns(ROVER),
-} as const
+} as const satisfies Record<string, Layout>
 
 /**
  * The parameter items of a page, by their controls.
@@ -225,7 +244,10 @@ export function laidOut(layout: Layout, page: PageDescriptor, whole: PageDescrip
   const [own, all] = [byControl(page), byControl(whole)]
   const heads = new Map(page.items.filter((item): item is HeadItem => item.kind === 'head').map(({ id, label }) => [id, label]))
   const field = (control: string): DrawnField => ({ control, item: own.get(control), label: all.get(control)?.label })
-  const drawn = (one: LayoutBox): DrawnBox => ({ ...one, heading: heads.get(one.group ?? ''), fields: one.fields.map(field) })
+  const shown = ({ item }: DrawnField): boolean => item !== undefined || layout.present !== true
+  const drawn = (one: LayoutBox): DrawnBox => ({
+    ...one, heading: heads.get(one.group ?? ''), fields: one.fields.map(field).filter(shown),
+  })
 
   const filled = (boxes: readonly LayoutBox[]): DrawnBox[] => boxes.map(drawn).filter(isFilled)
 

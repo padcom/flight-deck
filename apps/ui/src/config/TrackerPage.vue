@@ -12,22 +12,24 @@
       />
     </label>
     <PortFields :port="{ path: setup.path, baud: setup.baud }" :disabled="state.on" @update:port="port => edit(port)" />
-    <fieldset v-for="axis in AXES" :key="axis" class="axis" :disabled="state.on" :data-axis="axis">
-      <legend>{{ t(`tracker.${axis}`) }}</legend>
-      <label v-for="name in FIELDS" :key="name" class="field">
-        <span>{{ t(`tracker.field.${name}`) }}</span>
-        <NumberInput
-          :model-value="setup[axis][name]" :disabled="state.on"
-          @update:model-value="value => edit({ [axis]: { ...setup[axis], [name]: value ?? 0 } })"
-        />
-      </label>
-      <Checkbox
-        :model-value="setup[axis].reverse" :disabled="state.on"
-        @update:model-value="reverse => edit({ [axis]: { ...setup[axis], reverse } })"
-      >
-        {{ t('tracker.reverse') }}
-      </Checkbox>
-    </fieldset>
+    <div class="wide axes">
+      <fieldset v-for="axis in AXES" :key="axis" class="axis" :disabled="state.on" :data-axis="axis">
+        <legend>{{ t(`tracker.${axis}`) }}</legend>
+        <label v-for="name in FIELDS" :key="name" class="field">
+          <span>{{ t(`tracker.field.${name}`) }}</span>
+          <NumberInput
+            :model-value="setup[axis][name]" :disabled="state.on"
+            @update:model-value="value => edit({ [axis]: { ...setup[axis], [name]: value ?? 0 } })"
+          />
+        </label>
+        <Checkbox
+          :model-value="setup[axis].reverse" :disabled="state.on"
+          @update:model-value="reverse => edit({ [axis]: { ...setup[axis], reverse } })"
+        >
+          {{ t('tracker.reverse') }}
+        </Checkbox>
+      </fieldset>
+    </div>
     <div class="actions">
       <CommandButton command="tracker.start" look="primary" icon-position="none" />
       <CommandButton command="tracker.stop" icon-position="none" />
@@ -101,12 +103,29 @@ function edit(change: Partial<TrackerSetup>): void {
 </script>
 
 <style lang="postcss" scoped>
+.axes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+
+.axes :deep(.field) {
+  grid-template-columns: minmax(0, 1fr) 7em;
+  font-size: var(--font-size-sm);
+}
+
+.axes :deep(.kit-input) {
+  min-height: 30px;
+  padding-block: 0;
+}
+
 .axis {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
   margin: 0;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
 }
 </style>

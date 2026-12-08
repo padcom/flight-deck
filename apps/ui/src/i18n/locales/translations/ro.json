@@ -2523,7 +2523,6 @@
       "USE": "Folosire",
       "EXTERN": "Extern",
       "ORIENT": "Orientare",
-      "PRIO": "Prioritate: ID dispozitiv",
       "mavlink": "Dacă un senzor MAVLink este conectat la port, ia în considerare „Don't forward MAVLink to/from” în opțiunile sale (din ArduPilot 4.7, în MAVn_OPTIONS)."
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "Valori care s-ar schimba",
       "after": "Încă nu se scrie nimic: verifică valorile, apoi apasă Scrie."
     },
-    "advancedHelp": "Instrumentele avansate din Mission Planner: inspectorul MAVLink, senzorii, retransmiterea legăturii, urmărește-mă, semnarea și avertismentele sunt pe ecranul Instrumente; FFT-ul este în navigatorul de jurnale, pe ecranul Jurnale.",
     "waiting": {
       "title": "Se descarcă parametrii",
       "help": "Pagina apare de îndată ce sunt toți aici."
@@ -2628,6 +2626,13 @@
       "yaw": "Servo girație (µs)",
       "pitch": "Servo tangaj (µs)",
       "test": "Mișcă"
+    },
+    "more": "Toți parametrii ({n})",
+    "hidden": "Setările goale apar după ce funcția este activată și scrisă, iar parametrii sunt descărcați din nou.",
+    "advanced": {
+      "inspector": "Mesajele MAVLink primite și trimise, decodate.",
+      "proximity": "Ce măsoară un lidar de 360° în jurul vehiculului.",
+      "logs": "Spectre de frecvență și spectrograme ale jurnalelor și copii fără poziții."
     }
   },
   "cal": {

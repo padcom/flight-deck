@@ -4,6 +4,14 @@
     <p class="note">{{ t('firmware.help') }}</p>
     <Banner tone="warn">{{ t('firmware.backup') }}</Banner>
 
+    <div class="vehicles" role="group" :aria-label="t('firmware.vehicle')">
+      <button
+        v-for="kind in KINDS" :key="kind" type="button" class="vehicle" :aria-pressed="kind === chosen.vehicle"
+        :disabled="firmware.busy() || chosen.file !== null" :data-kind="kind" @click="take(kind)"
+      >
+        {{ t(`firmware.kind.${kind}`) }}
+      </button>
+    </div>
     <div class="actions">
       <CommandButton command="firmware.find" look="primary" icon-position="none" />
       <span v-if="loading" class="note" role="status">{{ t('firmware.loading') }}</span>
@@ -78,7 +86,7 @@
 // are commands (commands/firmware.ts); the backend writes (firmware.*).
 import type { FirmwareBoard, FirmwareRelease, FirmwareVehicle } from '@flight-deck/contract'
 import { Banner, Button, Checkbox, ProgressBar, Select } from '@flight-deck/design'
-import { CommandButton } from '@flight-deck/ui-commands'
+import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFirmware } from '../backend/firmware'
@@ -92,6 +100,23 @@ const { t } = useI18n()
 const firmware = useFirmware()
 const { state, catalog, loading, chosen, releases } = firmware
 const everyBoard = ref(false)
+const run = useCommandRunner()
+
+/** The kinds of vehicle that are shown at once, as Mission Planner shows them. */
+const KINDS: readonly FirmwareVehicle[] = ['Rover', 'Plane', 'Copter', 'Heli', 'Sub', 'AntennaTracker']
+
+/**
+ * Takes a kind of vehicle, and asks what there is for it if that was not asked yet.
+ *
+ * @param vehicle the kind
+ */
+async function take(vehicle: FirmwareVehicle): Promise<void> {
+  await firmware.choose({ vehicle })
+
+  if (catalog.value?.ok !== true) {
+    await run('firmware.find')
+  }
+}
 
 /** What there is, once the server said. */
 const found = computed<{ boards: FirmwareBoard[], likely: string[] }>(() => (
@@ -158,6 +183,38 @@ const status = computed(() => {
 .note {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.vehicles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-2);
+}
+
+.vehicle {
+  min-height: 72px;
+  padding: var(--space-2);
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.vehicle:hover:enabled {
+  border-color: var(--color-accent);
+}
+
+.vehicle[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.vehicle:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 .choice {

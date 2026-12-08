@@ -2523,7 +2523,6 @@
       "USE": "Uso",
       "EXTERN": "Externa",
       "ORIENT": "Orientación",
-      "PRIO": "Prioridad: ID de dispositivo",
       "mavlink": "Si hay un sensor MAVLink en el puerto, considere “Don't forward MAVLink to/from” en sus opciones (desde ArduPilot 4.7 en MAVn_OPTIONS)."
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "Valores que cambiarían",
       "after": "Aún no se escribe nada: compruebe los valores y pulse Escribir."
     },
-    "advancedHelp": "Herramientas avanzadas de Mission Planner: el inspector MAVLink, los sensores, el reenvío del enlace, follow me, la firma y las advertencias están en la pantalla Herramientas; la FFT está en el explorador de registros, en la pantalla Registros.",
     "waiting": {
       "title": "Descargando los parámetros",
       "help": "La página se muestra en cuanto lleguen todos."
@@ -2628,6 +2626,13 @@
       "yaw": "Servo de guiñada (µs)",
       "pitch": "Servo de cabeceo (µs)",
       "test": "Mover"
+    },
+    "more": "Todos los parámetros ({n})",
+    "hidden": "Los ajustes vacíos aparecen al activar y escribir esta función y descargar de nuevo los parámetros.",
+    "advanced": {
+      "inspector": "Los mensajes MAVLink que entran y salen, descodificados.",
+      "proximity": "Lo que mide un lidar de 360° alrededor del vehículo.",
+      "logs": "Espectros de frecuencia y espectrogramas de los registros, y copias sin posiciones."
     }
   },
   "cal": {

@@ -3,10 +3,9 @@
     <div class="check">
       <Checkbox
         :id="inputId" :model-value="shownValue(row.facts) === values.on" :disabled="row.disabled === true"
+        :aria-label="label"
         :aria-describedby="`${inputId}-status`" @update:model-value="on => emit('draft', on ? values.on : values.off)"
-      >
-        {{ label }}
-      </Checkbox>
+      />
     </div>
     <FieldStatusLine
       :name="label" :facts="row.facts" :show="String" :rejection="row.rejection" :status-id="`${inputId}-status`" compact
@@ -17,6 +16,7 @@
 
 <script setup lang="ts">
 // A parameter that is one of two values, as the check box Mission Planner has for it, and what its field says of it.
+// Its label is beside it.
 import { Checkbox } from '@flight-deck/design'
 import { shownValue, statusOf } from '@flight-deck/param-metadata'
 import { FieldStatusLine, type ParamRow } from '@flight-deck/ui-forms'

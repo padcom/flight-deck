@@ -19,6 +19,12 @@ it('makes a check box a choice of its two values, named by the metadata where it
   expect(metaOf(item, { values: { 1: 'Enabled' } }, say)?.values).toEqual({ 0: '<setup.off>', 1: 'Enabled' })
 })
 
+it('leaves what was a check box in Mission Planner a choice of all the values it has by now', () => {
+  const item = { kind: 'param', id: 'FS_GCS_ENABLE', control: 'c', values: { on: 1, off: 0 } } as const
+  const meta = { values: { 0: 'Disabled', 1: 'RTL', 2: 'Continue' } }
+  expect(metaOf(item, meta, say)).toBe(meta)
+})
+
 it('makes the rows of a page: headings, parameters with their labels, facts, types and why a write was rejected', () => {
   const page: PageDescriptor = {
     screen: 'S',

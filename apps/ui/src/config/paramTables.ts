@@ -9,6 +9,8 @@ export interface TableColumn {
   names: (n: number) => string[]
   /** Whether it is twice as wide as another. */
   wide?: boolean
+  /** The values of one that is a check box, ticked and not. */
+  values?: { on: number, off: number }
 }
 
 /** A table of parameters. */
@@ -65,7 +67,8 @@ function compassColumn(name: string, old = name, numbered = name): TableColumn {
 export const TABLES = {
   servo: {
     screen: 'ConfigRadioOutput', rowKey: 'setup.table.servo', first: 1, last: 32, live: n => `servo${n}`,
-    columns: columnsOf('SERVO', ['REVERSED', 'FUNCTION', 'MIN', 'TRIM', 'MAX']),
+    columns: columnsOf('SERVO', ['REVERSED', 'FUNCTION', 'MIN', 'TRIM', 'MAX'])
+      .map((column, i) => (i === 0 ? { ...column, values: { on: 1, off: 0 } } : column)),
   },
   serial: {
     screen: 'ConfigSerial', rowKey: 'setup.table.serial', first: 0, last: 9,
@@ -74,10 +77,9 @@ export const TABLES = {
   compass: {
     screen: 'ConfigHWCompass2', rowKey: 'setup.compass.compass', first: 1, last: 3,
     columns: [
-      compassColumn('USE'),
+      { ...compassColumn('USE'), values: { on: 1, off: 0 } },
       compassColumn('EXTERN', 'EXTERNAL'),
       compassColumn('ORIENT'),
-      { labelKey: 'setup.table.PRIO', names: n => [`COMPASS_PRIO${n}_ID`] },
     ],
   },
 } as const satisfies Record<string, ParamTable>

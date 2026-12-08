@@ -57,7 +57,7 @@ test('opens Setup with the Copter\'s pages, finds one by searching, and shows th
     await command(window, 'failsafe')
     await window.keyboard.press('Enter')
     const failsafe = window.locator('[data-page="setup.failsafe"]')
-    await expect(failsafe.locator('.form-param', { has: window.locator('[data-param="FS_THR_ENABLE"]') }))
+    await expect(failsafe.locator('.field', { has: window.locator('[data-param="FS_THR_ENABLE"]') }))
       .toContainText('Throttle FailSafe')
     await mkdir(SHOTS, { recursive: true })
     await window.screenshot({ path: `${SHOTS}setup-failsafe.png` })

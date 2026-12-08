@@ -2523,7 +2523,6 @@
       "USE": "Koristi",
       "EXTERN": "Vanjski",
       "ORIENT": "Orijentacija",
-      "PRIO": "Prioritet: ID uređaja",
       "mavlink": "Ako je na portu MAVLink senzor, razmotrite “Don't forward MAVLink to/from” u njegovim opcijama (od ArduPilota 4.7 u MAVn_OPTIONS)."
     },
     "hwId": {
@@ -2551,7 +2550,6 @@
       "proposed": "Vrijednosti koje bi se promijenile",
       "after": "Ništa još nije zapisano: provjerite vrijednosti pa pritisnite Zapiši."
     },
-    "advancedHelp": "Napredni alati Mission Plannera: MAVLink inspektor, senzori, proslijeđivanje veze, follow me, potpisivanje i upozorenja nalaze se na ekranu Alati; FFT je u pregledniku zapisa, na ekranu Zapisi.",
     "waiting": {
       "title": "Preuzimanje parametara",
       "help": "Stranica se prikazuje čim svi stignu."
@@ -2628,6 +2626,13 @@
       "yaw": "Servo yaw (µs)",
       "pitch": "Servo pitch (µs)",
       "test": "Pomjeri"
+    },
+    "more": "Svi parametri ({n})",
+    "hidden": "Prazne postavke se pojavljuju nakon uključivanja i upisivanja te ponovnog preuzimanja parametara.",
+    "advanced": {
+      "inspector": "Dolazne i odlazne MAVLink poruke, dekodirane.",
+      "proximity": "Šta lidar od 360° mjeri oko vozila.",
+      "logs": "Frekvencijski spektri i spektrogrami zapisa te kopije bez položaja."
     }
   },
   "cal": {
