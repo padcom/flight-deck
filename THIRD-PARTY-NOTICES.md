@@ -3,7 +3,7 @@
 ## IBM Plex Sans and IBM Plex Mono
 
 The app and the gallery bundle the woff2 files of IBM Plex Sans (weights 400 to 700) and IBM Plex Mono (weights 400 to 600),
-Latin and Latin Extended ranges, unmodified, from the `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono` packages
+Latin and Cyrillic ranges, unmodified, from the `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono` packages
 (`packages/design/src/fonts/fonts.css`). They are not fetched at run time.
 
 IBM Plex Sans: Copyright 2019 IBM Corp. All rights reserved.

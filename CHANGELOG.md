@@ -2,6 +2,13 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.1.1
+
+- Flight Deck speaks 22 languages besides English: Polish, German, Italian, French, Ukrainian, Spanish, Portuguese, Dutch, Romanian, Hungarian, Czech, Slovak, Slovene, Croatian, Bosnian, Serbian (Cyrillic and Latin), Montenegrin, Macedonian, Chinese (simplified), Japanese and Korean.
+  It starts in the computer's language; another is chosen in Config, Planner. The translations were made by a machine: please
+  report what reads wrongly. ArduPilot's own words (the descriptions of the parameters, the vehicle's messages) stay in English.
+- Putting parameters into a firmware file could spoil the file. If you made one with 0.1.0, make it again before you use it.
+
 ## 0.1.0
 
 The first version with installers.

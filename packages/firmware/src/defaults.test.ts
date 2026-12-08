@@ -9,3 +9,12 @@ it('puts parameters into an image, where there is room for them', () => {
   expect(() => withDefaults(image, 'A,123')).toThrow('tooLong')
   expect(() => withDefaults(Uint8Array.of(80, 65), 'A')).toThrow('noRoom')
 })
+
+it('leaves the image it is given as it was, wherever it is in memory', () => {
+  const memory = Buffer.alloc(64, 9)
+  const image = memory.subarray(20)
+  image.set([...MAGIC, 4, 0, 0, 0])
+  const before = Buffer.from(memory)
+  expect([...withDefaults(image, 'A,1').slice(15, 22)]).toEqual([4, 0, 3, 0, 65, 44, 49])
+  expect(memory.equals(before)).toBe(true)
+})

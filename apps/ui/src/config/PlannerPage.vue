@@ -50,7 +50,8 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { severityOf } from '../flight/model'
 import { PROVIDER_IDS, type ProviderKey } from '../map/providers'
-import { HEIGHT_UNITS, LENGTH_UNITS, type PreferenceName, SPEED_UNITS, usePreferences } from '../preferences'
+import { LANGUAGES as NAMES } from '../i18n/languages'
+import { HEIGHT_UNITS, LANGUAGES, LENGTH_UNITS, type PreferenceName, SPEED_UNITS, usePreferences } from '../preferences'
 import ShortcutList from './ShortcutList.vue'
 
 defineProps<{
@@ -90,6 +91,7 @@ interface Group {
 }
 
 const GROUPS: readonly Group[] = [
+  { id: 'language', checks: [], settings: [{ name: 'language', values: LANGUAGES }] },
   {
     id: 'units', checks: [], settings: [{ name: 'length', values: LENGTH_UNITS },
       { name: 'height', values: HEIGHT_UNITS },
@@ -139,6 +141,7 @@ const rate = (value: number): string => (value === 0 ? t('planner.asAll') : t('p
 
 /** What each value of a setting is called, when it is not itself. */
 const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
+  language: (code: string) => NAMES[code] ?? t('planner.systemLanguage'),
   mapSource: (id: string) => t(`planner.map.${id}`),
   height: (unit: string) => (unit === 'same' ? t('planner.sameUnit') : unit),
   coordinates: (id: string) => t(`planner.coordinatesAs.${id}`),

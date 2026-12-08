@@ -172,7 +172,7 @@ Rules for the package:
 - **One theme: Drone Configurator's dark theme.** No light or high-contrast theme, and no `[data-theme]` switch.
 - **One control height, 44 px, tables included.** No compact rows and no density option. Where a table needs more rows,
   its pane is resized (see the table below).
-- **English only.** No translations and no RTL. The app's strings still go through vue-i18n with a single `en`
+- **English only** (until 2026-12-08: now see R11). No translations and no RTL. The app's strings still go through vue-i18n with a single `en`
   catalog in `apps/ui`, because the reused Drone Configurator components already call `t()`. That costs nothing and
   keeps the code the same shape as Drone Configurator's. `packages/i18n` and `tools/resx-to-i18n` are gone.
 

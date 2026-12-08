@@ -36,6 +36,9 @@
 }
 
 .kit-stat .label {
+  /* A long word of another language is broken rather than cut. */
+  hyphens: auto;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-label);
   font-weight: 600;
   color: var(--color-text-muted);

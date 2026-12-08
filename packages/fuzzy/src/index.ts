@@ -9,6 +9,9 @@ const MIN_LETTERS = 3
 const AT_WORD = 1
 const IN_WORD = 2
 
+/** The letters with a stroke, which is no accent that could be taken away. */
+const STROKES: Readonly<Record<string, string>> = { ł: 'l', đ: 'd', ø: 'o' }
+
 /**
  * The letters and digits of a text, in lower case, without accents.
  *
@@ -16,7 +19,7 @@ const IN_WORD = 2
  * @returns them
  */
 function lettersOf(text: string): string {
-  return text.normalize('NFD').toLowerCase().replaceAll(/[^\p{L}\p{N}]/gu, '')
+  return text.normalize('NFD').toLowerCase().replaceAll(/[łđø]/gu, c => STROKES[c]!).replaceAll(/[^\p{L}\p{N}]/gu, '')
 }
 
 /**

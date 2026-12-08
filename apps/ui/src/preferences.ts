@@ -4,12 +4,15 @@ import { injectable } from './injectable'
 import type { LinkSettings, TelemetryRates } from '@flight-deck/contract'
 import { type ComputedRef, type Ref, computed } from 'vue'
 import { PROVIDER_IDS } from './map/providers'
+import { LANGUAGE_CODES } from './i18n/languages'
 import { type SettingReader, type SettingsStorage, oneOfSetting, persisted } from './settings'
 import { COORDINATE_FORMATS, type CoordinateFormat } from '@flight-deck/mission'
 import { LENGTHS, type LengthUnit, SPEEDS, type SpeedUnit, type Units } from './units'
 
 /** The settings, by name. */
 export interface Preferences {
+  /** The language ('system': the computer's). */
+  readonly language: Ref<string>
   /** The unit of heights and distances. */
   readonly length: Ref<LengthUnit>
   /** The unit of heights ('same': that of distances). */
@@ -113,6 +116,9 @@ export interface PreferencesState {
   readonly link: ComputedRef<LinkSettings>
 }
 
+/** The languages to choose from. */
+export const LANGUAGES = ['system', ...LANGUAGE_CODES]
+
 /** The units of length to choose from. */
 export const LENGTH_UNITS = Object.keys(LENGTHS) as LengthUnit[]
 
@@ -158,6 +164,7 @@ export const TEXT_SETTINGS = [
 
 /** What each setting is at first. */
 const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
+  language: 'system',
   length: 'm',
   height: 'same',
   rawLog: false,
@@ -204,6 +211,7 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
 
 /** What each setting may be. */
 const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> } = {
+  language: oneOfSetting(LANGUAGES),
   length: oneOfSetting(LENGTH_UNITS),
   height: oneOfSetting(HEIGHT_UNITS),
   rawLog: yesNo,

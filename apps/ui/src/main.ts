@@ -8,7 +8,13 @@ import './missionPlanner.css'
 import { createApp } from 'vue'
 import { createWebHashHistory } from 'vue-router'
 import App from './App.vue'
-import { i18n } from './i18n'
+import { waitForBackendPorts } from './backend/connect'
+import { i18n, languageNow, speak } from './i18n'
+import { createPreferences } from './preferences'
 import { createAppRouter } from './router'
 
-createApp(App).use(i18n).use(createAppRouter(createWebHashHistory())).mount('#app')
+// They come once, when the page has loaded: waited for before anything else is.
+const ports = waitForBackendPorts(window)
+// In the user's language from the first word; in English should it not be readable.
+await speak(languageNow(createPreferences(localStorage).settings.language.value)).catch(() => undefined)
+createApp(App, { ports }).use(i18n).use(createAppRouter(createWebHashHistory())).mount('#app')

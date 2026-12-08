@@ -14,7 +14,7 @@ reasoning and the details are in the document named after it. The decision numbe
   environment (`pure`, `node`, `dom`); the UI never talks MAVLink directly (D1, D4). `MONOREPO.md`
 - **R4. Scope:** Mission Planner's capabilities on these platforms: flight data, flight planning, setup, configuration,
   simulation (SITL), logs and tools. Not included: Android/iOS, Python scripting (the Scripts tab and its API),
-  translations and their editor, a theme editor, Mission Planner's C# plugins and any extension API, spoken alerts,
+  a translation editor, a theme editor, Mission Planner's C# plugins and any extension API, spoken alerts,
   X-Plane/RealFlight HIL, AVR/APM2 flashing, tlog thumbnails, Dowding and Dronelogbook clients, MAVFTP mounted as a
   drive (D7, D17, D18, D22). Dropped later: the joystick, downloading and choosing simulators (ArduPilot's
   `sim_vehicle.py` is used instead), and downloading maps ahead. `ESTIMATE.md`
@@ -46,7 +46,8 @@ reasoning and the details are in the document named after it. The decision numbe
   dependency), never published or shared; Flight Deck is a separate application from Drone Configurator (D5).
   `MONOREPO.md`
 - **R10. One theme:** Drone Configurator's dark theme. No light or high-contrast theme (D8).
-- **R11. English only,** no RTL. Strings still go through one `en` catalog (D9).
+- **R11. Languages:** English and 22 translations (decided 2026-12-08, replacing D9), no RTL. The `en` catalog is the source; each
+  language has one file (`apps/ui/src/i18n/locales/translations`), complete, checked in CI (`pnpm check:translations`).
 - **R12. 44 px** controls and table rows everywhere. Panes that hold tables are resizable and remember their size, so
   more rows are a drag away (D10).
 - **R13. Accessibility:** WCAG AA contrast (tested), every action reachable by keyboard, labelled controls.

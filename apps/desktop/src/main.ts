@@ -29,7 +29,11 @@ const RELEASES_URL = 'https://github.com/padcom/flight-deck/releases/latest'
 
 /** What the command line has the app connect to (`--connect=udp:14550`), for the UI. */
 const CONNECT = app.commandLine.getSwitchValue('connect')
-const START = CONNECT === '' ? '' : `?${new URLSearchParams({ connect: CONNECT }).toString()}`
+const START = `?${new URLSearchParams({
+  ...CONNECT !== '' && { connect: CONNECT },
+  // The tests' language, whatever the computer's is.
+  ...process.env.FLIGHT_DECK_LANGUAGE && { language: process.env.FLIGHT_DECK_LANGUAGE },
+}).toString()}`
 
 const BACKGROUND = '#0a0f14'
 

@@ -24,7 +24,7 @@ exists.
 ## Left out by decision
 
 Secure and ESC calibration pages, the joystick, more of simulation (ArduPilot's `sim_vehicle.py` is used, over UDP) and more of maps
-downloaded ahead, Standard and Advanced Params, Install Firmware Legacy and Script REPL (the user); Python scripts, plugins, translations, themes, spoken alerts, HIL, AVR and APM2,
+downloaded ahead, Standard and Advanced Params, Install Firmware Legacy and Script REPL (the user); Python scripts, plugins, themes, spoken alerts, HIL, AVR and APM2,
 tlog thumbnails, Dowding, Dronelogbook, MAVFTP as a drive (R4, R10, R11); Google and Bing maps (R39); firmware before 4.4 (R1a); the
 dropped tools of the testing screen (D19). After parity (R4a): video, several vehicles and swarms, Lua scripting.
 

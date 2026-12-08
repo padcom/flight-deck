@@ -40,6 +40,7 @@ import { RouterView, useRouter } from 'vue-router'
 import { provideAppInfo } from './help/appInfo'
 import { navigationOf } from './navigation'
 import { useI18n } from 'vue-i18n'
+import { languageNow, speak } from './i18n'
 import { provideCalibration } from './backend/calibration'
 import type { BackendClient } from './backend/client'
 import { provideFirmware } from './backend/firmware'
@@ -126,6 +127,7 @@ const preflight = providePreflight(
   ['propellers', 'batterySecured', 'area'].map(name => t(`flight.preflight.${name}`)),
 )
 const preferences = providePreferences(localStorage)
+watch(preferences.settings.language, language => void speak(languageNow(language)))
 const warnings = provideWarnings(localStorage)
 const tiles = provideTiles(client, preferences.settings)
 const mac = navigator.userAgent.includes('Mac')

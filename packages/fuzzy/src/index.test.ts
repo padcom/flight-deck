@@ -8,6 +8,7 @@ it.each([
   ['fence', 'FENCE_OFFSET', 0],
   ['calcomp', 'Calibrate compass', 1],
   ['offset', 'FENCE_OFFSET', 0],
+  ['polacz', 'Połącz', 0],
 ])('finds %s in %s', (query, name, cost) => {
   expect(fuzzyCost(query, name)).toBe(cost)
 })

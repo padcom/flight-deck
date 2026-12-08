@@ -2918,7 +2918,8 @@
       "map": "Map",
       "traffic": "Other aircraft (ADS-B)",
       "hud": "HUD",
-      "password": "Password"
+      "password": "Password",
+      "language": "Language"
     },
     "length": "Distances",
     "speed": "Speeds",
@@ -2940,7 +2941,8 @@
       "map": "OpenStreetMap, Esri and OpenTopoMap need no key; the others need your own. The address of a map of your own has {'{z}'}, {'{x}'} and {'{y}'} where the tile's zoom, column and row go, or {'{bbox}'} for a WMS.",
       "traffic": "A receiver on the network (host:port, dump1090's port is 30003), or the address of a service such as https://api.adsb.lol, which is told where the vehicle is. Those the vehicle hears itself are always shown.",
       "hud": "The voltage of a cell is the first battery's, by so many.",
-      "password": "Setup and Config ask for it. It is there against mistakes, not against someone who means harm: commands still run from the palette. Set it empty to have none."
+      "password": "Setup and Config ask for it. It is there against mistakes, not against someone who means harm: commands still run from the palette. Set it empty to have none.",
+      "language": "ArduPilot's own words, such as the descriptions of the parameters and the vehicle's messages, stay in English."
     },
     "mapSource": "Map",
     "mapOffline": "Show only what is kept on this computer",
@@ -3009,7 +3011,9 @@
     "vario": "Beep as the vehicle climbs and sinks (variometer)",
     "kIndex": "Say how disturbed the earth’s magnetic field is (K-index, from NOAA)",
     "password": "Password of Setup and Config",
-    "expertPages": "Show the pages for experts (Setup, Advanced)"
+    "expertPages": "Show the pages for experts (Setup, Advanced)",
+    "language": "Language",
+    "systemLanguage": "The computer's language"
   },
   "action": {
     "reason": {
@@ -3736,5 +3740,34 @@
     "open": "Open",
     "set": "The password is set.",
     "none": "There is no password any more."
+  },
+  "menu": {
+    "fileMenu": "File",
+    "editMenu": "Edit",
+    "viewMenu": "View",
+    "windowMenu": "Window",
+    "about": "About Flight Deck",
+    "services": "Services",
+    "hide": "Hide Flight Deck",
+    "hideOthers": "Hide others",
+    "unhide": "Show all",
+    "quit": "Quit Flight Deck",
+    "close": "Close window",
+    "undo": "Undo",
+    "redo": "Redo",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select all",
+    "reload": "Reload",
+    "forceReload": "Force reload",
+    "toggleDevTools": "Developer tools",
+    "resetZoom": "Actual size",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "togglefullscreen": "Full screen",
+    "minimize": "Minimize",
+    "zoom": "Zoom",
+    "front": "Bring all to front"
   }
 }

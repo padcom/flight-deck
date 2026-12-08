@@ -4,6 +4,9 @@ import { defineConfig } from '@playwright/test'
 // shows them.
 process.env.FLIGHT_DECK_UNSEEN ??= process.env.CI === undefined ? '1' : '0'
 
+// They look for English words, whatever the computer's language is.
+process.env.FLIGHT_DECK_LANGUAGE ??= 'en'
+
 // End-to-end tests drive the built desktop app (pnpm build first) through Playwright's Electron support.
 export default defineConfig({
   testDir: 'e2e',

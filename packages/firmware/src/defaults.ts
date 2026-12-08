@@ -42,7 +42,8 @@ export function withDefaults(image: Uint8Array, params: string): Uint8Array {
     throw new DefaultsError('noRoom')
   }
   const text = new TextEncoder().encode(params.replaceAll('\r', ''))
-  const made = image.slice()
+  // (a copy of its own: a Buffer's slice shares its memory, which may begin elsewhere)
+  const made = Uint8Array.from(image)
   const view = new DataView(made.buffer)
   // The room there is, how much of it is taken, and what takes it.
   const [room, length] = [at + MAGIC.length, at + MAGIC.length + 2]

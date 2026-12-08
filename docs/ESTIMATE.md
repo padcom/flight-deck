@@ -20,7 +20,7 @@ the Electron route, and the scope notes. (Earlier comparisons with other technol
 | 6 | Screens keep **MP's organisation** (screens, tabs, groups, fields, actions, wording), not its pixels or look | `ELECTRON-UI.md` |
 | 7 | **No Python scripting** (the Scripts tab and its API aren't ported) | "Scope decision: Python scripting" |
 | 8 | **One theme:** Drone Configurator's dark theme. No light or high-contrast theme | `MONOREPO.md` |
-| 9 | **English only:** no translations, no RTL. Strings still go through one `en` vue-i18n catalog | `MONOREPO.md` |
+| 9 | **English only:** no translations, no RTL. Strings still go through one `en` vue-i18n catalog (replaced 2026-12-08: see R11) | `MONOREPO.md` |
 | 10 | **44 px rows and controls everywhere**, tables included. More rows come from resizable panes whose sizes are remembered | `MONOREPO.md`, `ELECTRON-UI.md` |
 | 11 | **MP may be used as a source** for how features work. Packages that use it are **GPL-3.0**, the rest **MIT**; the apps are GPL-3.0. `packages/design` stays MIT and free of MP. (Replaces an earlier same-day decision for an MIT clean room) | `LICENSING.md` |
 | 12 | **No testing screen.** MP's Ctrl+F "temp" form (~60 tool buttons) is replaced by commands in the command palette, available on every screen | `ELECTRON-UI.md` |

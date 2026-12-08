@@ -20,6 +20,10 @@ Mission Planner users expect.
 
 Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to find a command or a parameter.
 
+Besides English, Flight Deck speaks Polish, German, Italian, French, Ukrainian, Spanish, Portuguese, Dutch, Romanian, Hungarian, Czech, Slovak, Slovene, Croatian, Bosnian, Serbian (Cyrillic and Latin), Montenegrin, Macedonian, Chinese (simplified), Japanese and Korean. It starts in your computer's language;
+to change it, go to **Config › Planner**. The translations are machine-made, so
+[corrections](https://github.com/padcom/flight-deck/issues) are welcome.
+
 ## Get started
 
 1. **Download** the file for your computer from the [latest release](https://github.com/padcom/flight-deck/releases/latest):
@@ -43,7 +47,7 @@ Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to find a command or a parameter.
 
 To set up the drone itself, follow ArduPilot's guides for [Copter](https://ardupilot.org/copter/),
 [Plane](https://ardupilot.org/plane/), [Rover](https://ardupilot.org/rover/) or [Sub](https://ardupilot.org/sub/). They show
-Mission Planner; Flight Deck's pages have the same names.
+Mission Planner; Flight Deck's pages have the same names in English.
 
 ## What works, and what's missing
 
@@ -60,7 +64,7 @@ whenever you like.
 - **Planned:** video under the HUD, several vehicles and swarms, Lua scripting of the app, signed installers, and automatic
   updates on macOS.
 - **Use Mission Planner for:** ESC calibration and secure boot pages, joystick control, spoken alerts, downloading maps ahead for
-  offline use, Google and Bing maps, Python scripts and plugins, themes, languages other than English, firmware older than
+  offline use, Google and Bing maps, Python scripts and plugins, themes, firmware older than
   ArduPilot 4.4, and Android.
 
 The full comparison is in [`docs/PARITY.md`](docs/PARITY.md).
@@ -119,6 +123,8 @@ You don't need a drone: **Simulator** in the app is enough for most work.
 
 - `apps/desktop`: Electron's main process. `apps/backend`: the process that talks to vehicles. `apps/ui`: the interface (Vue).
 - `packages/`: the parts they share, such as MAVLink, logs, the map and the controls.
+- `apps/ui/src/i18n/locales`: the English text, and a file for each language in `translations/`. A new text goes into all of them
+  (`pnpm check:translations` says what's missing).
 - `website/`: the website, plain HTML and CSS, published from `main`.
 - `docs/`: start with [`REQUIREMENTS.md`](docs/REQUIREMENTS.md). The structure is in [`MONOREPO.md`](docs/MONOREPO.md), the UI
   architecture in [`ELECTRON-UI.md`](docs/ELECTRON-UI.md).

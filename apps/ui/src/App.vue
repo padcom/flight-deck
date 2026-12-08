@@ -17,7 +17,7 @@ import { onMounted, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Workspace from './Workspace.vue'
 import { type BackendClient, createBackendClient } from './backend/client'
-import { waitForBackendPorts } from './backend/connect'
+import type { BackendPorts } from './backend/connect'
 
 type State
   = | { kind: 'connecting' }
@@ -25,11 +25,16 @@ type State
     | { kind: 'wrong-contract', backend: number }
     | { kind: 'ready', client: BackendClient, info: AppInfo, frames: Port | null }
 
+const props = defineProps<{
+  /** The backend's ports, once they come (null: none did). */
+  ports: Promise<BackendPorts | null>
+}>()
+
 const { t } = useI18n()
 const state = shallowRef<State>({ kind: 'connecting' })
 
 onMounted(async () => {
-  const ports = await waitForBackendPorts(window)
+  const ports = await props.ports
   if (ports === null) {
     state.value = { kind: 'none' }
 

@@ -6,11 +6,42 @@ import { FLIGHT_PANELS, type FlightPanel } from './flight/dock'
 
 /** The shell's Window menu. */
 export interface WindowMenu {
-  /** Says what it shows: the panels, and the words that put them all back. */
-  show(menu: { panels: { id: string, label: string, open: boolean }[], reset: string }): void
+  /** Says what it shows: the panels, the words that put them all back, and those of the rest of the menu. */
+  show(menu: { panels: { id: string, label: string, open: boolean }[], reset: string, words: Record<string, string> }): void
   /** Follows what is chosen: a panel, or '' to put them all back. */
   onChosen(listener: (id: string) => void): void
 }
+
+/** What is in the rest of the menu, by Electron's names. */
+const ROLES = [
+  'fileMenu',
+  'editMenu',
+  'viewMenu',
+  'windowMenu',
+  'about',
+  'services',
+  'hide',
+  'hideOthers',
+  'unhide',
+  'quit',
+  'close',
+  'undo',
+  'redo',
+  'cut',
+  'copy',
+  'paste',
+  'selectAll',
+  'reload',
+  'forceReload',
+  'toggleDevTools',
+  'resetZoom',
+  'zoomIn',
+  'zoomOut',
+  'togglefullscreen',
+  'minimize',
+  'zoom',
+  'front',
+]
 
 declare global {
   interface Window {
@@ -54,10 +85,11 @@ export function followWindowMenu(
   if (menu === undefined) {
     return
   }
-  watch(open, now => menu.show({
-    panels: FLIGHT_PANELS.map(id => ({ id, label: say(`flight.panel.${id}`), open: now.includes(id) })),
+  watch(() => ({
+    panels: FLIGHT_PANELS.map(id => ({ id, label: say(`flight.panel.${id}`), open: open().includes(id) })),
     reset: say('cmd.view.reset'),
-  }), { immediate: true })
+    words: Object.fromEntries(ROLES.map(role => [role, say(`menu.${role}`)])),
+  }), shown => menu.show(shown), { immediate: true })
   menu.onChosen(id => {
     const choice = chosen(id, open())
     if (choice !== null) {

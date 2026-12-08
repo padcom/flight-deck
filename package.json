@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "check:deps": "depcruise --config .dependency-cruiser.cjs apps packages tools",
     "check:licences": "node tools/check-licences.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm check:deps && pnpm check:licences && pnpm test",
+    "check:translations": "node tools/check-translations.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm check:deps && pnpm check:licences && pnpm check:translations && pnpm test",
     "e2e": "playwright test",
     "mp-extract": "pnpm --filter @flight-deck/mp-extract extract"
   },
