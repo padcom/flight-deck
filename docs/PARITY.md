@@ -9,7 +9,7 @@ exists.
 
 ## Connecting and the application
 
-- (M) **Installers and updates:** they are there, but no release was published yet, so no update was ever installed; not signed (R8c);
+- (M) **Installers and updates:** 0.1.0 is published, but no update was ever installed; not signed (R8c);
   macOS's updates are fetched by hand
 - **Bluetooth LE** is there (Nordic's UART service), but was never tried with a device
 

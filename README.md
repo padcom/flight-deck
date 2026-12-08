@@ -1,26 +1,75 @@
 # Flight Deck
 
-A ground control station for ArduPilot vehicles: flight data, flight planning, setup and configuration, logs and
-tools, on Windows, macOS and Linux (x64 and arm64). It's a rewrite of
-[Mission Planner](https://github.com/ArduPilot/MissionPlanner) in Electron, TypeScript and Vue, organised the way
-Mission Planner users expect, with a new look.
+A ground control station for [ArduPilot](https://ardupilot.org) vehicles on Windows, macOS and Linux. It's a rewrite of
+[Mission Planner](https://github.com/ArduPilot/MissionPlanner) in Electron, TypeScript and Vue, with a new look and the layout
+Mission Planner users expect.
 
-**Status:** early development. Nothing to fly with yet.
+**[Website](https://padcom.github.io/flight-deck/)** · **[Download](https://github.com/padcom/flight-deck/releases/latest)** ·
+[Get started](#get-started) · [What's missing](#what-works-and-whats-missing) · [Get help](#get-help) · [Development](#development)
 
-## Development
+![Flight Data: the artificial horizon, and a map with a simulated copter flying a mission](website/images/flight-data.webp)
 
-Requires Node 26 and pnpm 12 (`corepack enable`).
+## What it does
 
-```sh
-pnpm install
-pnpm dev          # the app, with the UI hot-reloading
-pnpm check        # lint, types, dependency and licence rules, unit tests
-pnpm build && pnpm e2e
-pnpm build && pnpm run package   # this system's installer, in apps/desktop/release/out
-```
+- **Flight Data:** HUD, live map, actions, pre-flight checks, gauges and messages, in panes you can rearrange.
+- **Flight Planner:** missions, geofences, rally points and camera surveys, drawn on the map.
+- **Setup:** firmware, frame, calibration, radio, flight modes, failsafes and optional hardware.
+- **Config:** tuning, OSD, and the full parameter list with ArduPilot's descriptions.
+- **Logs:** graphs, maps, FFT and automatic analysis.
+- **Tools:** 3D map, MAVLink inspector, simulation and more.
 
-**A release:** set the version in `apps/desktop/package.json`, say what changed in `CHANGELOG.md`, push, then push the tag
-(`v0.1.0`). The installers of every system are built and put into a draft release on GitHub; publishing it offers it as an update.
+Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to find a command or a parameter.
+
+## Get started
+
+1. **Download** the file for your computer from the [latest release](https://github.com/padcom/flight-deck/releases/latest):
+
+   | Your computer | File name ends with |
+   |---|---|
+   | Windows 10 or 11 | `win-x64.exe`, or `win-arm64.exe` for ARM |
+   | macOS 12 or newer | `mac-arm64.dmg` for Apple silicon, `mac-x64.dmg` for Intel |
+   | Debian, Ubuntu | `linux-amd64.deb`, or `linux-arm64.deb` for ARM |
+   | Other Linux | `linux-x86_64.AppImage`, or `linux-arm64.AppImage` for ARM |
+
+2. **Open it.** The installers aren't signed yet, so your system asks first:
+   - Windows: choose **More info**, then **Run anyway**.
+   - macOS: try to open it once, then choose **Open Anyway** in **System Settings › Privacy & Security**.
+   - Linux: make an AppImage executable (`chmod +x`). For USB connections you may need to join the `dialout` group
+     (`sudo usermod -aG dialout $USER`), then log out and in again.
+3. **Try it without a drone.** Choose **Simulator** at the top right for a simple simulated copter.
+4. **Connect your vehicle.** Take the propellers off, plug the flight controller in over USB, choose **Connect…** and pick its
+   serial port. Then download the parameters from Setup. For other connections, see
+   [Connecting to a vehicle](#connecting-to-a-vehicle).
+
+To set up the drone itself, follow ArduPilot's guides for [Copter](https://ardupilot.org/copter/),
+[Plane](https://ardupilot.org/plane/), [Rover](https://ardupilot.org/rover/) or [Sub](https://ardupilot.org/sub/). They show
+Mission Planner; Flight Deck's pages have the same names.
+
+## What works, and what's missing
+
+Version 0.1 covers most of what Mission Planner does day to day. Copter, Plane, QuadPlane, Rover and Sub have each completed a
+mission with it in ArduPilot's simulator. **It has not been flown on a real aircraft yet.** The simulator, planning, logs and
+bench setup are good places to begin. For your first flights, keep the RC transmitter in hand and a ground station you trust nearby.
+
+Trying it doesn't commit you to anything: your settings and mission live on the vehicle, so you can go back to Mission Planner
+whenever you like.
+
+- **Help us test.** These are built, but haven't been tried with real hardware: RTK base stations, SiK radio firmware updates,
+  DroneCAN updates and SLCAN adapters, DFU flashing, Bluetooth LE, Remote ID and ADS-B transponders, antenna trackers and
+  proximity sensors. [Tell us how it went](https://github.com/padcom/flight-deck/issues).
+- **Planned:** video under the HUD, several vehicles and swarms, Lua scripting of the app, signed installers, and automatic
+  updates on macOS.
+- **Use Mission Planner for:** ESC calibration and secure boot pages, joystick control, spoken alerts, downloading maps ahead for
+  offline use, Google and Bing maps, Python scripts and plugins, themes, languages other than English, firmware older than
+  ArduPilot 4.4, and Android.
+
+The full comparison is in [`docs/PARITY.md`](docs/PARITY.md).
+
+## Get help
+
+- **With your drone** (wiring, tuning, arming, how it flies): the [ArduPilot forum](https://discuss.ardupilot.org/) or
+  [Discord](https://ardupilot.org/discord).
+- **With Flight Deck:** [open an issue](https://github.com/padcom/flight-deck/issues).
 
 ## Connecting to a vehicle
 
@@ -35,8 +84,7 @@ don't apply to the chosen connection are ignored.
 | TCP | SITL (port 5760), a MAVLink router or a serial-to-TCP bridge | **Host** and **Port** of the vehicle's end |
 
 The dialog lists the serial ports as it opens; plug the vehicle in first. "List serial ports" in the palette shows them
-too. The link is up once the vehicle's heartbeat is heard (within 5 s); then the top bar reads "Connected to …, vehicle
-N". If it isn't heard, check the cable or radio, the baud rate, and for UDP that no other program (Mission Planner,
+too. The link is up once the vehicle's heartbeat is heard (within 5 s); then the window's title says which vehicle is connected. If it isn't heard, check the cable or radio, the baud rate, and for UDP that no other program (Mission Planner,
 QGroundControl, MAVProxy) holds port 14550 and that the firewall lets UDP in.
 
 **Parameters.** Setup and Config need the vehicle's parameters: **Download parameters** gets them. Flight Deck asks the
@@ -46,8 +94,38 @@ seconds on USB, up to a minute or more over a 57600 radio), with the count shown
 misses are asked for again. Then the parameter descriptions for the vehicle's firmware are read from ArduPilot's server
 (or the copy kept from last time).
 
-How it's built: [`docs/`](docs). Start with [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md); the structure is in
-[`docs/MONOREPO.md`](docs/MONOREPO.md), the UI architecture in [`docs/ELECTRON-UI.md`](docs/ELECTRON-UI.md).
+## Development
+
+You need Git, Node 26.9 or newer, and pnpm 12 (`npm install -g pnpm@12.26.0`).
+
+```sh
+git clone https://github.com/padcom/flight-deck.git
+cd flight-deck
+pnpm install
+pnpm dev          # the app, with the UI hot-reloading
+```
+
+You don't need a drone: **Simulator** in the app is enough for most work.
+
+| Command | What it does |
+|---|---|
+| `pnpm check` | Lint, types, dependency and licence rules, unit tests. Run it before you push |
+| `pnpm build && pnpm e2e` | End-to-end tests of the built app |
+| `FLIGHT_DECK_SITL=<ArduPilot folder> pnpm e2e sitl` | The app with ArduPilot's simulator, [built from source](https://ardupilot.org/dev/docs/sitl-simulator-software-in-the-loop.html) (`./waf configure --board sitl && ./waf copter plane rover sub`) |
+| `pnpm gallery` | The style guide of the UI's controls |
+| `pnpm build && pnpm run package` | This system's installer, in `apps/desktop/release/out` |
+
+**Where things are:**
+
+- `apps/desktop`: Electron's main process. `apps/backend`: the process that talks to vehicles. `apps/ui`: the interface (Vue).
+- `packages/`: the parts they share, such as MAVLink, logs, the map and the controls.
+- `website/`: the website, plain HTML and CSS, published from `main`.
+- `docs/`: start with [`REQUIREMENTS.md`](docs/REQUIREMENTS.md). The structure is in [`MONOREPO.md`](docs/MONOREPO.md), the UI
+  architecture in [`ELECTRON-UI.md`](docs/ELECTRON-UI.md).
+
+**A release:** set the version in `apps/desktop/package.json`, say what changed in `CHANGELOG.md`, push, then push the tag
+(such as `v0.1.0`). The installers of every system are built and put into a draft release on GitHub; publishing it offers it as
+an update.
 
 ## Licence
 
@@ -56,3 +134,5 @@ Mission Planner (© Michael Oborne and contributors, GPL-3.0). Packages that don
 MIT; each package's `LICENSE` file and `package.json` say which (see [`docs/LICENSING.md`](docs/LICENSING.md)).
 
 Flight Deck is not affiliated with or endorsed by the ArduPilot project or Mission Planner.
+
+Map imagery in the pictures: Esri, Maxar, Earthstar Geographics, and the GIS User Community.

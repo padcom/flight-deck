@@ -1,0 +1,106 @@
+/* The website's one style sheet. Its colours and typefaces are the app's (packages/design). */
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: swap; src: url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 600; font-display: swap; src: url('fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 700; font-display: swap; src: url('fonts/ibm-plex-sans-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url('fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0f14;
+  --surface: #111921;
+  --text: #e8eef4;
+  --muted: #a9b8c5;
+  --line: #25323e;
+  --green: #a3d03c;
+  --on-green: #141c04;
+  --link: #56d9f2;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.6 'IBM Plex Sans', system-ui, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:hover { color: #8fe7f7; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.01em; }
+h3 { font-size: 1.2rem; }
+p { margin: 0; max-width: 65ch; }
+code, kbd { font-family: var(--mono); font-size: 0.9em; }
+code { overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; line-height: 1.7; }
+pre code { overflow-wrap: normal; }
+ul { margin: 0; padding-left: 1.2em; }
+li + li { margin-top: 6px; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 2; background: var(--bg); padding: 8px; }
+.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+.muted { color: var(--muted); }
+
+.top { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 28px; min-height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
+.top nav { display: flex; gap: 24px; font-size: 0.95rem; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--text); }
+
+.hero { padding: 72px 0 0; }
+.hero p { font-size: 1.2rem; color: var(--muted); margin-top: 20px; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 32px 0 16px; }
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-weight: 600; text-decoration: none; border: 1px solid #60728a; color: var(--text); }
+.button:hover { border-color: var(--text); color: var(--text); }
+.button.main { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.button.main:hover { background: #b7e04f; color: var(--on-green); }
+.hero .small { font-size: 0.95rem; margin: 0 0 48px; max-width: 75ch; }
+
+figure { margin: 0; }
+figure img { border: 1px solid var(--line); border-radius: 6px; }
+figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 10px; }
+
+section { padding: 88px 0 0; }
+section > .wrap > h2 + p { margin-top: 16px; color: var(--muted); }
+
+.feature { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 48px; align-items: center; margin-top: 56px; }
+.feature p { margin-top: 12px; color: var(--muted); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 56px; }
+.pair h3 { margin-top: 20px; }
+.pair p { margin-top: 8px; color: var(--muted); }
+
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 40px 0 0; border-top: 1px solid var(--line); }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 56px minmax(0, 1fr); padding: 28px 0; margin: 0; border-bottom: 1px solid var(--line); }
+.steps > li::before { content: counter(step); font: 400 1.5rem/1.2 var(--mono); color: var(--green); }
+.steps p { margin-top: 8px; color: var(--muted); }
+.scroll { overflow-x: auto; margin-top: 16px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 20px 10px 0; border-top: 1px solid var(--line); }
+thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+
+.columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 40px; }
+.columns.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.columns h3 { padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.columns p { margin-bottom: 12px; color: var(--muted); }
+.columns ul { color: var(--muted); }
+.status { margin-top: 88px; padding: 72px 0; background: var(--surface); border-block: 1px solid var(--line); }
+.status .wrap > p strong { color: var(--text); }
+.status .after { margin-top: 36px; }
+#develop pre { margin-top: 28px; }
+#develop pre + p { margin-top: 20px; }
+
+footer { margin-top: 96px; padding: 36px 0 56px; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--muted); }
+footer p + p { margin-top: 10px; }
+
+@media (max-width: 800px) {
+  .feature, .pair, .columns, .columns.two { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .top .wrap { flex-wrap: wrap; gap: 4px 20px; padding-block: 10px; }
+  .top nav { width: 100%; gap: 4px 18px; flex-wrap: wrap; }
+  .top { position: static; }
+  .hero { padding-top: 44px; }
+  section { padding-top: 64px; }
+  table { min-width: 0; }
+  .steps > li { grid-template-columns: 40px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

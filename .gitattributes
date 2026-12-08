@@ -2,3 +2,5 @@
 *.png binary
 *.woff2 binary
 packages/param-metadata/fixtures/param-files/frame.param -text
+*.webp binary
+*.jpg binary

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flight Deck: a ground control station for ArduPilot</title>
+  <meta name="description" content="Plan, fly, set up and tune ArduPilot vehicles on Windows, macOS and Linux. Free and open source, organised the way Mission Planner users expect.">
+  <meta property="og:title" content="Flight Deck">
+  <meta property="og:description" content="A ground control station for ArduPilot on Windows, macOS and Linux.">
+  <meta property="og:image" content="https://padcom.github.io/flight-deck/images/social.jpg">
+  <meta property="og:url" content="https://padcom.github.io/flight-deck/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#main"><img src="images/icon.svg" alt="" width="32" height="32">Flight Deck</a>
+    <nav aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#start">Get started</a>
+      <a href="#setup">Set up your drone</a>
+      <a href="#status">Status</a>
+      <a href="#help">Help</a>
+      <a href="https://github.com/padcom/flight-deck">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <h1>A ground control station for ArduPilot</h1>
+      <p>Plan missions, follow the flight, set up and tune your vehicle, and read its logs. Flight Deck keeps the layout Mission Planner users know, and runs on Windows, macOS and Linux.</p>
+      <div class="actions">
+        <a class="button main" href="https://github.com/padcom/flight-deck/releases/latest">Download Flight Deck</a>
+        <a class="button" href="#simulator">Try it without a drone</a>
+      </div>
+      <p class="small">Free and open source. This is an early release, tested in ArduPilot's simulator and not yet flown on a real aircraft. <a href="#status">See what works and what's missing</a>.</p>
+      <figure>
+        <img src="images/flight-data.webp" width="1600" height="1000" alt="The Flight Data screen: the artificial horizon and large figures at the left, and a satellite map with a copter flying a six-point mission at the right." fetchpriority="high">
+        <figcaption>Flight Data, with a copter in ArduPilot's simulator flying a mission.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>From first setup to reading the log</h2>
+      <p>Copter, Plane, QuadPlane, Rover and Sub have each flown or driven a mission with it in the simulator.</p>
+      <div class="feature">
+        <div>
+          <h3>Plan a mission on the map</h3>
+          <p>Click to add waypoints, drag them into place and edit the details in the table below. Geofences and rally points are drawn the same way. Each mission is read back after it's written, to check that it arrived intact.</p>
+        </div>
+        <figure><img src="images/flight-planner.webp" loading="lazy" width="1600" height="1000" alt="The Flight Planner: six waypoints joined by lines on a satellite map, above a table of their positions and altitudes."></figure>
+      </div>
+      <div class="feature">
+        <div>
+          <h3>Survey an area</h3>
+          <p>Draw a polygon and choose your camera. You see the flight lines, number of pictures, flying time and ground resolution before you make the mission.</p>
+        </div>
+        <figure><img src="images/survey.webp" loading="lazy" width="1600" height="1000" alt="A survey polygon filled with parallel flight lines, with the camera's settings and the survey's figures below."></figure>
+      </div>
+      <div class="feature">
+        <div>
+          <h3>Set up the vehicle</h3>
+          <p>Install firmware, choose the frame, calibrate the sensors and radio, and set flight modes and failsafes. The pages have the names and order you know from Mission Planner.</p>
+        </div>
+        <figure><img src="images/setup.webp" loading="lazy" width="1600" height="1000" alt="The Frame Type page of Setup, with pictures of the frames to choose from."></figure>
+      </div>
+      <div class="feature">
+        <div>
+          <h3>Find any parameter or command</h3>
+          <p>Search parameters by what they do, with ArduPilot's own description beside each one. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to find a command or a parameter.</p>
+        </div>
+        <figure><img src="images/parameters.webp" loading="lazy" width="1600" height="1000" alt="The full parameter list searched for battery failsafe, with the description of BATT_FS_LOW_ACT at the right."></figure>
+      </div>
+      <div class="pair">
+        <div>
+          <figure><img src="images/logs.webp" loading="lazy" width="900" height="563" alt="A log's roll and pitch drawn over time, with the flight's path on a map below."></figure>
+          <h3>Look into the logs</h3>
+          <p>Graph any field, follow the track on the map, check vibration with an FFT and run the automatic analysis.</p>
+        </div>
+        <div>
+          <figure><img src="images/map-3d.webp" loading="lazy" width="1600" height="1000" alt="The 3D map: the vehicle and its route over the terrain."></figure>
+          <h3>See it in 3D</h3>
+          <p>Watch the vehicle and its route over real terrain.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <h2>Get started</h2>
+      <ol class="steps">
+        <li><div>
+          <h3>Download it</h3>
+          <p>Get the file for your computer from the <a href="https://github.com/padcom/flight-deck/releases/latest">latest release</a>.</p>
+          <div class="scroll"><table>
+            <thead><tr><th scope="col">Your computer</th><th scope="col">File name ends with</th></tr></thead>
+            <tbody>
+              <tr><td>Windows 10 or 11</td><td><code>win-x64.exe</code>, or <code>win-arm64.exe</code> for ARM</td></tr>
+              <tr><td>macOS 12 or newer</td><td><code>mac-arm64.dmg</code> for Apple silicon, <code>mac-x64.dmg</code> for Intel</td></tr>
+              <tr><td>Debian, Ubuntu</td><td><code>linux-amd64.deb</code>, or <code>linux-arm64.deb</code> for ARM</td></tr>
+              <tr><td>Other Linux</td><td><code>linux-x86_64.AppImage</code>, or <code>linux-arm64.AppImage</code> for ARM</td></tr>
+            </tbody>
+          </table></div>
+        </div></li>
+        <li><div>
+          <h3>Open it the first time</h3>
+          <p>The installers aren't signed yet, so your system asks before it opens one:</p>
+          <p><strong>Windows:</strong> choose <em>More info</em>, then <em>Run anyway</em>.</p>
+          <p><strong>macOS:</strong> try to open Flight Deck once, then go to <em>System Settings › Privacy &amp; Security</em> and choose <em>Open Anyway</em>.</p>
+          <p><strong>Linux:</strong> make an AppImage executable with <code>chmod +x</code>. To use a USB connection you may need to join the <code>dialout</code> group (<code>sudo usermod -aG dialout $USER</code>), then log out and in again.</p>
+        </div></li>
+        <li id="simulator"><div>
+          <h3>Try it without a drone</h3>
+          <p>Choose <em>Simulator</em> at the top right. You get a simple simulated copter to plan missions for and fly, with nothing to break.</p>
+        </div></li>
+        <li><div>
+          <h3>Connect your vehicle</h3>
+          <p>Take the propellers off and plug the flight controller in over USB. Choose <em>Connect…</em>, pick its serial port, then download the parameters from Setup. Telemetry radios, UDP, TCP and Wi-Fi bridges work from the same dialog: see <a href="https://github.com/padcom/flight-deck#connecting-to-a-vehicle">connecting to a vehicle</a>.</p>
+        </div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="wrap">
+      <h2>Set up your drone with ArduPilot's guides</h2>
+      <p>The ArduPilot project documents every step in detail. Its guides show Mission Planner, and Flight Deck's pages have the same names, so you can follow along.</p>
+      <div class="columns">
+        <div>
+          <h3>Start with your vehicle</h3>
+          <ul>
+            <li><a href="https://ardupilot.org/copter/">Copter</a>: multirotors and helicopters</li>
+            <li><a href="https://ardupilot.org/plane/">Plane</a>: fixed wing</li>
+            <li><a href="https://ardupilot.org/plane/docs/quadplane-support.html">QuadPlane</a>: VTOL planes</li>
+            <li><a href="https://ardupilot.org/rover/">Rover</a>: cars and boats</li>
+            <li><a href="https://ardupilot.org/sub/">Sub</a>: underwater vehicles</li>
+            <li><a href="https://ardupilot.org/copter/docs/common-autopilots.html">Choosing a flight controller</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Configure it</h3>
+          <ul>
+            <li><a href="https://ardupilot.org/copter/docs/common-loading-firmware-onto-pixhawk.html">Load the firmware</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/configuring-hardware.html">Mandatory setup, step by step</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/common-accelerometer-calibration.html">Accelerometer calibration</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/common-compass-calibration-in-mission-planner.html">Compass calibration</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/common-radio-control-calibration.html">Radio calibration</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/connect-escs-and-motors.html">ESCs and motors</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/flight-modes.html">Flight modes</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/failsafe-landing-page.html">Failsafes</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Fly and improve</h3>
+          <ul>
+            <li><a href="https://ardupilot.org/copter/docs/safety-multicopter.html">Safety</a>: read this before flying</li>
+            <li><a href="https://ardupilot.org/copter/docs/common-prearm-safety-checks.html">Pre-arm checks</a>: why it won't arm</li>
+            <li><a href="https://ardupilot.org/copter/docs/common-mission-planning.html">Planning missions</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/tuning.html">Tuning</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/common-logs.html">Logs</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/common-diagnosing-problems-using-logs.html">Diagnosing problems with logs</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/parameters.html">All the parameters</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="after muted" style="margin-top: 32px">The configuration links lead to Copter's guides. For other vehicles, start from that vehicle's own page.</p>
+    </div>
+  </section>
+
+  <section id="status" class="status">
+    <div class="wrap">
+      <h2>What works, and what's missing</h2>
+      <p>Version 0.1 covers most of what Mission Planner does day to day. <strong>It has not been flown on a real aircraft yet.</strong> The simulator, planning, logs and bench setup are good places to begin. For your first flights, keep the RC transmitter in hand and a ground station you trust nearby.</p>
+      <p style="margin-top: 16px" class="muted">Trying it doesn't commit you to anything: your settings and mission live on the vehicle, so you can go back to Mission Planner whenever you like.</p>
+      <div class="columns">
+        <div>
+          <h3>Help us test</h3>
+          <p>These are built, but haven't been tried with real hardware. If you have the hardware, your report helps a lot.</p>
+          <ul>
+            <li>RTK base stations</li>
+            <li>SiK radio firmware updates</li>
+            <li>DroneCAN updates and SLCAN adapters</li>
+            <li>Flashing in DFU mode</li>
+            <li>Bluetooth LE connections</li>
+            <li>Remote ID and ADS-B transponders</li>
+            <li>Antenna trackers and proximity sensors</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Planned</h3>
+          <p>Coming after these first releases.</p>
+          <ul>
+            <li>Video under the HUD</li>
+            <li>Flying several vehicles at once, and swarms</li>
+            <li>Lua scripting of the app</li>
+            <li>Signed installers, and automatic updates on macOS</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Use Mission Planner for</h3>
+          <p>Left out to keep Flight Deck focused.</p>
+          <ul>
+            <li>ESC calibration and secure boot pages</li>
+            <li>Joystick control</li>
+            <li>Spoken alerts</li>
+            <li>Downloading maps ahead for offline use</li>
+            <li>Google and Bing maps</li>
+            <li>Python scripts and plugins</li>
+            <li>Themes and languages other than English</li>
+            <li>Firmware older than ArduPilot 4.4</li>
+            <li>Android</li>
+          </ul>
+        </div>
+      </div>
+      <p class="after muted">The <a href="https://github.com/padcom/flight-deck/blob/main/docs/PARITY.md">full comparison with Mission Planner</a> is in the repository.</p>
+    </div>
+  </section>
+
+  <section id="help">
+    <div class="wrap">
+      <h2>Where to get help</h2>
+      <div class="columns two">
+        <div>
+          <h3>With your drone</h3>
+          <p>Wiring, tuning, arming, or how it flies:</p>
+          <ul>
+            <li><a href="https://discuss.ardupilot.org/">ArduPilot forum</a>: search it first, and attach a log when you ask</li>
+            <li><a href="https://ardupilot.org/discord">ArduPilot on Discord</a>: live chat</li>
+            <li><a href="https://ardupilot.org/copter/docs/common-contact-us.html">More ways to reach the community</a></li>
+            <li><a href="https://ardupilot.org/copter/docs/common-commercial-support.html">Commercial support</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>With Flight Deck</h3>
+          <p>Something in the app is broken, confusing or missing:</p>
+          <ul>
+            <li><a href="https://github.com/padcom/flight-deck/issues">Report a problem or ask a question</a> on GitHub</li>
+            <li><a href="https://github.com/padcom/flight-deck/blob/main/CHANGELOG.md">See what changed</a> in each version</li>
+          </ul>
+          <p style="margin-top: 16px">If you're not sure which one it is, check whether Mission Planner does the same. If it does, ask the ArduPilot community.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="develop">
+    <div class="wrap">
+      <h2>Help build it</h2>
+      <p>Flight Deck is written in TypeScript with Electron and Vue. With Node 26 and pnpm 12 installed:</p>
+      <pre><code>git clone https://github.com/padcom/flight-deck.git
+cd flight-deck
+pnpm install
+pnpm dev</code></pre>
+      <p class="muted">The <a href="https://github.com/padcom/flight-deck#development">README</a> explains the structure and the tests.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Flight Deck is licensed under the <a href="https://github.com/padcom/flight-deck/blob/main/LICENSE">GPL-3.0</a>. Parts of it derive from <a href="https://github.com/ArduPilot/MissionPlanner">Mission Planner</a>, © Michael Oborne and contributors.</p>
+    <p>Flight Deck is not affiliated with or endorsed by the ArduPilot project or Mission Planner.</p>
+    <p>Map imagery in the pictures: Esri, Maxar, Earthstar Geographics, and the GIS User Community.</p>
+  </div>
+</footer>
+</body>
+</html>
