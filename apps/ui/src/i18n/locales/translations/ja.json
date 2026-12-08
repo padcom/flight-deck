@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "なぜアームできない？",
       "reason": "理由"
+    },
+    "voice": {
+      "toggle": "音声をオンまたはオフにする"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "周辺の航空機 (ADS-B)",
       "hud": "HUD",
       "password": "パスワード",
-      "language": "言語 (Language)"
+      "language": "言語 (Language)",
+      "voice": "音声"
     },
     "length": "距離",
     "speed": "速度",
@@ -3927,7 +3931,8 @@
       "traffic": "ネットワーク上の受信機 (host:port、dump1090 のポートは 30003)、または https://api.adsb.lol などのサービスのアドレスです。サービスには機体の位置が送信されます。機体自身が受信したものは常に表示されます。",
       "hud": "セル電圧は、1 つ目のバッテリーの電圧をセル数で割った値です。",
       "password": "セットアップと設定を開くときに要求されます。誤操作を防ぐためのもので、悪意のある操作を防ぐものではありません。コマンドパレットからは引き続きコマンドを実行できます。空にすると無効になります。",
-      "language": "パラメータの説明や機体のメッセージなど、ArduPilot 自体の文言は英語のままです。"
+      "language": "パラメータの説明や機体のメッセージなど、ArduPilot 自体の文言は英語のままです。",
+      "voice": "音声は英語です。録音のないもの(機体のまれなメッセージなど)は、コンピューターの音声が読み上げます。"
     },
     "mapSource": "地図",
     "mapOffline": "このコンピューターに保存済みのものだけを表示",
@@ -4000,7 +4005,22 @@
     "language": "言語",
     "systemLanguage": "コンピューターの言語",
     "reach": "機体が飛行して帰還できる範囲を表示",
-    "reserve": "帰還時のバッテリー残量"
+    "reserve": "帰還時のバッテリー残量",
+    "voice": "音声で知らせる",
+    "voiceArmedOnly": "モーターのアーム中のみ",
+    "voiceModes": "フライトモード",
+    "voiceWaypoints": "ウェイポイント",
+    "voiceArming": "アームとディスアーム",
+    "voiceLink": "接続",
+    "voiceMessages": "機体の警告",
+    "voiceWarnings": "自分の警告",
+    "voiceVolume": "音量",
+    "voiceBattery": "バッテリーが次より低い",
+    "voiceAltitude": "高度が次まで下がる",
+    "voiceGroundspeed": "対地速度が次より低い",
+    "voiceAirspeed": "対気速度が次より低い",
+    "voiceStatus": "高度と速度を知らせる間隔",
+    "voiceNever": "知らせない"
   },
   "action": {
     "reason": {

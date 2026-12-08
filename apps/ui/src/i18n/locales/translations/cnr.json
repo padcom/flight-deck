@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Zašto se ne aktivira?",
       "reason": "Razlog"
+    },
+    "voice": {
+      "toggle": "Uključi ili isključi glas"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Ostali vazduhoplovi (ADS-B)",
       "hud": "HUD",
       "password": "Lozinka",
-      "language": "Jezik (Language)"
+      "language": "Jezik (Language)",
+      "voice": "Glas"
     },
     "length": "Daljine",
     "speed": "Brzine",
@@ -3927,7 +3931,8 @@
       "traffic": "Prijemnik na mreži (host:port, port za dump1090 je 30003) ili adresa usluge kao https://api.adsb.lol, kojoj se javlja gdje je vozilo. One koje vozilo samo čuje uvijek se prikazuju.",
       "hud": "Napon ćelije je od prve baterije, podijeljen sa toliko.",
       "password": "„Podešavanje” i „Konfiguracija” ga traže. Tu je protiv grešaka, a ne protiv nekoga ko misli zlo: komande se i dalje pokreću iz palete. Ostavite prazno da ga nemate.",
-      "language": "ArduPilot-ove riječi, kao opisi parametara i poruke vozila, ostaju na engleskom."
+      "language": "ArduPilot-ove riječi, kao opisi parametara i poruke vozila, ostaju na engleskom.",
+      "voice": "Glas govori engleski. Što nije snimljeno, na primjer rjeđe poruke letjelice, čita glas računara."
     },
     "mapSource": "Mapa",
     "mapOffline": "Prikaži samo ono što je sačuvano na ovom računaru",
@@ -4000,7 +4005,22 @@
     "language": "Jezik",
     "systemLanguage": "Jezik računara",
     "reach": "Prikaži koliko daleko vozilo može da leti i još se vrati kući",
-    "reserve": "Preostala baterija pri povratku"
+    "reserve": "Preostala baterija pri povratku",
+    "voice": "Govori",
+    "voiceArmedOnly": "Samo dok su motori naoružani",
+    "voiceModes": "Režimi leta",
+    "voiceWaypoints": "Tačke rute",
+    "voiceArming": "Naoružavanje i razoružavanje",
+    "voiceLink": "Veza",
+    "voiceMessages": "Upozorenja letjelice",
+    "voiceWarnings": "Sopstvena upozorenja",
+    "voiceVolume": "Jačina zvuka",
+    "voiceBattery": "Baterija ispod",
+    "voiceAltitude": "Visina padne na",
+    "voiceGroundspeed": "Brzina prema tlu ispod",
+    "voiceAirspeed": "Vazdušna brzina ispod",
+    "voiceStatus": "Visina i brzina svakih",
+    "voiceNever": "Nikad"
   },
   "action": {
     "reason": {

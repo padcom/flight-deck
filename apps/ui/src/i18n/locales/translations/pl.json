@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Dlaczego się nie uzbraja?",
       "reason": "Powód"
+    },
+    "voice": {
+      "toggle": "Włącz lub wyłącz głos"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Inne statki powietrzne (ADS-B)",
       "hud": "HUD",
       "password": "Hasło",
-      "language": "Język (Language)"
+      "language": "Język (Language)",
+      "voice": "Głos"
     },
     "length": "Odległości",
     "speed": "Prędkości",
@@ -3927,7 +3931,8 @@
       "traffic": "Odbiornik w sieci (host:port, port dump1090 to 30003) albo adres usługi, np. https://api.adsb.lol, której podaje się położenie pojazdu. Te, które pojazd słyszy sam, są zawsze pokazywane.",
       "hud": "Napięcie celi to napięcie pierwszego akumulatora podzielone przez tyle.",
       "password": "Pytają o nie Konfiguracja wstępna i Konfiguracja. Chroni przed pomyłkami, nie przed kimś o złych zamiarach: polecenia nadal działają z palety. Ustaw puste, aby go nie mieć.",
-      "language": "Własne słowa ArduPilot, jak opisy parametrów i komunikaty pojazdu, pozostają po angielsku."
+      "language": "Własne słowa ArduPilot, jak opisy parametrów i komunikaty pojazdu, pozostają po angielsku.",
+      "voice": "Głos mówi po angielsku. To, co nie jest nagrane, np. rzadsze komunikaty pojazdu, czyta głos komputera."
     },
     "mapSource": "Mapa",
     "mapOffline": "Pokazuj tylko to, co jest zachowane na tym komputerze",
@@ -4000,7 +4005,22 @@
     "language": "Język",
     "systemLanguage": "Język komputera",
     "reach": "Pokaż, jak daleko pojazd może polecieć i jeszcze wrócić do domu",
-    "reserve": "Zapas baterii po powrocie"
+    "reserve": "Zapas baterii po powrocie",
+    "voice": "Mów",
+    "voiceArmedOnly": "Tylko gdy silniki są uzbrojone",
+    "voiceModes": "Tryby lotu",
+    "voiceWaypoints": "Punkty trasy",
+    "voiceArming": "Uzbrajanie i rozbrajanie",
+    "voiceLink": "Połączenie",
+    "voiceMessages": "Ostrzeżenia pojazdu",
+    "voiceWarnings": "Moje ostrzeżenia",
+    "voiceVolume": "Głośność",
+    "voiceBattery": "Bateria poniżej",
+    "voiceAltitude": "Wysokość spada do",
+    "voiceGroundspeed": "Prędkość względem ziemi poniżej",
+    "voiceAirspeed": "Prędkość względem powietrza poniżej",
+    "voiceStatus": "Wysokość i prędkość co",
+    "voiceNever": "Nigdy"
   },
   "action": {
     "reason": {

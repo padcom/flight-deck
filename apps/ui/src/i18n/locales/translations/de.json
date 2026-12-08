@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Warum lässt es sich nicht armen?",
       "reason": "Grund"
+    },
+    "voice": {
+      "toggle": "Stimme ein- oder ausschalten"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Andere Luftfahrzeuge (ADS-B)",
       "hud": "HUD",
       "password": "Passwort",
-      "language": "Sprache (Language)"
+      "language": "Sprache (Language)",
+      "voice": "Stimme"
     },
     "length": "Entfernungen",
     "speed": "Geschwindigkeiten",
@@ -3927,7 +3931,8 @@
       "traffic": "Ein Empfänger im Netzwerk (Host:Port, der Port von dump1090 ist 30003) oder die Adresse eines Dienstes wie https://api.adsb.lol, dem mitgeteilt wird, wo das Fahrzeug ist. Was das Fahrzeug selbst hört, wird immer angezeigt.",
       "hud": "Die Spannung einer Zelle ist die des ersten Akkus, geteilt durch diese Zahl.",
       "password": "Einrichtung und Konfiguration fragen danach. Es dient dem Schutz vor Versehen, nicht vor jemandem mit bösen Absichten: Befehle laufen weiterhin über die Palette. Leer lassen, um keines zu haben.",
-      "language": "Die eigenen Wörter von ArduPilot, etwa die Beschreibungen der Parameter und die Meldungen des Fahrzeugs, bleiben Englisch."
+      "language": "Die eigenen Wörter von ArduPilot, etwa die Beschreibungen der Parameter und die Meldungen des Fahrzeugs, bleiben Englisch.",
+      "voice": "Die Stimme spricht Englisch. Was nicht aufgenommen ist, etwa seltenere Meldungen des Fahrzeugs, liest die Stimme des Computers vor."
     },
     "mapSource": "Karte",
     "mapOffline": "Nur anzeigen, was auf diesem Computer gespeichert ist",
@@ -4000,7 +4005,22 @@
     "language": "Sprache",
     "systemLanguage": "Die Sprache des Computers",
     "reach": "Zeigen, wie weit das Fahrzeug fliegen kann und noch nach Hause kommt",
-    "reserve": "Akkurest bei der Heimkehr"
+    "reserve": "Akkurest bei der Heimkehr",
+    "voice": "Sprechen",
+    "voiceArmedOnly": "Nur bei scharfen Motoren",
+    "voiceModes": "Flugmodi",
+    "voiceWaypoints": "Wegpunkte",
+    "voiceArming": "Scharfschalten und Entschärfen",
+    "voiceLink": "Die Verbindung",
+    "voiceMessages": "Warnungen des Fahrzeugs",
+    "voiceWarnings": "Eigene Warnungen",
+    "voiceVolume": "Lautstärke",
+    "voiceBattery": "Akku unter",
+    "voiceAltitude": "Höhe sinkt auf",
+    "voiceGroundspeed": "Geschwindigkeit über Grund unter",
+    "voiceAirspeed": "Fluggeschwindigkeit unter",
+    "voiceStatus": "Höhe und Geschwindigkeit alle",
+    "voiceNever": "Nie"
   },
   "action": {
     "reason": {

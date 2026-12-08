@@ -443,6 +443,7 @@ const IDS = [
   'view.resize',
   'view.show',
   'view.simple',
+  'voice.toggle',
   'warning.add',
   'warning.add.ask',
   'warning.remove',

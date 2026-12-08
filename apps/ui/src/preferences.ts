@@ -102,6 +102,34 @@ export interface Preferences {
   readonly hudFixed: Ref<boolean>
   /** How many cells the battery has, for the voltage of one (0: it isn't shown). */
   readonly batteryCells: Ref<number>
+  /** Whether messages are spoken. */
+  readonly voice: Ref<boolean>
+  /** Whether only while the motors are armed. */
+  readonly voiceArmedOnly: Ref<boolean>
+  /** Whether the flight modes are. */
+  readonly voiceModes: Ref<boolean>
+  /** Whether the waypoints are. */
+  readonly voiceWaypoints: Ref<boolean>
+  /** Whether arming and disarming is. */
+  readonly voiceArming: Ref<boolean>
+  /** Whether what becomes of the connection is. */
+  readonly voiceLink: Ref<boolean>
+  /** Whether the vehicle's warnings are. */
+  readonly voiceMessages: Ref<boolean>
+  /** Whether the user's own warnings are. */
+  readonly voiceWarnings: Ref<boolean>
+  /** How loud (%). */
+  readonly voiceVolume: Ref<number>
+  /** The battery is said to be low below this (%; 0: never). */
+  readonly voiceBattery: Ref<number>
+  /** The height is at this (m; 0: never). */
+  readonly voiceAltitude: Ref<number>
+  /** The ground speed is below this (m/s; 0: never). */
+  readonly voiceGroundspeed: Ref<number>
+  /** The airspeed is below this (m/s; 0: never). */
+  readonly voiceAirspeed: Ref<number>
+  /** How often the height and speed are spoken (s; 0: never). */
+  readonly voiceStatus: Ref<number>
 }
 
 /** The name of a setting. */
@@ -216,6 +244,20 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   hudFixed: false,
   fastMission: false,
   batteryCells: 0,
+  voice: false,
+  voiceArmedOnly: false,
+  voiceModes: true,
+  voiceWaypoints: true,
+  voiceArming: true,
+  voiceLink: true,
+  voiceMessages: true,
+  voiceWarnings: true,
+  voiceVolume: 100,
+  voiceBattery: 30,
+  voiceAltitude: 0,
+  voiceGroundspeed: 0,
+  voiceAirspeed: 0,
+  voiceStatus: 0,
 }
 
 /** What each setting may be. */
@@ -265,6 +307,20 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   hudFixed: yesNo,
   fastMission: yesNo,
   batteryCells: wholeNumber(0, 24),
+  voice: yesNo,
+  voiceArmedOnly: yesNo,
+  voiceModes: yesNo,
+  voiceWaypoints: yesNo,
+  voiceArming: yesNo,
+  voiceLink: yesNo,
+  voiceMessages: yesNo,
+  voiceWarnings: yesNo,
+  voiceVolume: wholeNumber(0, 100),
+  voiceBattery: wholeNumber(0, 50),
+  voiceAltitude: wholeNumber(0, 1000),
+  voiceGroundspeed: wholeNumber(0, 100),
+  voiceAirspeed: wholeNumber(0, 100),
+  voiceStatus: wholeNumber(0, 600),
 }
 
 /**

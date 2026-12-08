@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Waarom wil het niet armeren?",
       "reason": "Reden"
+    },
+    "voice": {
+      "toggle": "Stem in- of uitschakelen"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Andere vliegtuigen (ADS-B)",
       "hud": "HUD",
       "password": "Wachtwoord",
-      "language": "Taal (Language)"
+      "language": "Taal (Language)",
+      "voice": "Stem"
     },
     "length": "Afstanden",
     "speed": "Snelheden",
@@ -3927,7 +3931,8 @@
       "traffic": "Een ontvanger op het netwerk (host:poort, de poort van dump1090 is 30003), of het adres van een dienst zoals https://api.adsb.lol, die te horen krijgt waar het voertuig is. Wat het voertuig zelf hoort wordt altijd getoond.",
       "hud": "De spanning van een cel is die van de eerste accu, gedeeld door dat aantal.",
       "password": "Setup en Configuratie vragen ernaar. Het is er tegen vergissingen, niet tegen iemand met kwade bedoelingen: opdrachten blijven vanuit het palet werken. Laat het leeg om er geen te hebben.",
-      "language": "De eigen woorden van ArduPilot, zoals de beschrijvingen van de parameters en de berichten van het voertuig, blijven Engels."
+      "language": "De eigen woorden van ArduPilot, zoals de beschrijvingen van de parameters en de berichten van het voertuig, blijven Engels.",
+      "voice": "De stem spreekt Engels. Wat niet is opgenomen, zoals zeldzamere berichten van het voertuig, leest de stem van de computer voor."
     },
     "mapSource": "Kaart",
     "mapOffline": "Alleen tonen wat op deze computer bewaard is",
@@ -4000,7 +4005,22 @@
     "language": "Taal",
     "systemLanguage": "De taal van de computer",
     "reach": "Tonen hoe ver het voertuig kan vliegen en nog thuiskomt",
-    "reserve": "Accu over bij thuiskomst"
+    "reserve": "Accu over bij thuiskomst",
+    "voice": "Spreken",
+    "voiceArmedOnly": "Alleen als de motoren geactiveerd zijn",
+    "voiceModes": "Vliegmodi",
+    "voiceWaypoints": "Waypoints",
+    "voiceArming": "Activeren en deactiveren",
+    "voiceLink": "De verbinding",
+    "voiceMessages": "Waarschuwingen van het voertuig",
+    "voiceWarnings": "Eigen waarschuwingen",
+    "voiceVolume": "Volume",
+    "voiceBattery": "Accu onder",
+    "voiceAltitude": "Hoogte gedaald tot",
+    "voiceGroundspeed": "Grondsnelheid onder",
+    "voiceAirspeed": "Luchtsnelheid onder",
+    "voiceStatus": "Hoogte en snelheid elke",
+    "voiceNever": "Nooit"
   },
   "action": {
     "reason": {

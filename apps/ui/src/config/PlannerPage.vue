@@ -62,6 +62,8 @@ type Check
   = 'reach' | 'vario' | 'expertPages' | 'kIndex' | 'mapGrid' | 'airports' | 'hudFixed' | 'fastMission'
     | 'loadParams' | 'loadMission' | 'mapOffline' | 'trafficSend' | 'autoConnect' | 'readOnly'
     | 'rawLog' | 'kmlServer' | 'dtr' | 'rts' | 'checkFirmware'
+    | 'voice' | 'voiceArmedOnly' | 'voiceModes' | 'voiceWaypoints' | 'voiceArming' | 'voiceLink'
+    | 'voiceMessages' | 'voiceWarnings'
 
 /** A setting that is a text. */
 type Text = ProviderKey | 'trafficAddress' | 'logFolder' | 'elevationFolder'
@@ -131,6 +133,25 @@ const GROUPS: readonly Group[] = [
     commands: ['map.service.ask', 'map.layer.ask', 'map.empty', 'layer.web.ask', 'terrain.card', 'terrain.make.ask'],
   },
   { id: 'traffic', checks: ['trafficSend'], settings: [], texts: ['trafficAddress'] },
+  {
+    id: 'voice',
+    checks: ['voice',
+      'voiceArmedOnly',
+      'voiceModes',
+      'voiceWaypoints',
+      'voiceArming',
+      'voiceLink',
+      'voiceMessages',
+      'voiceWarnings'],
+    settings: [
+      { name: 'voiceVolume', values: [100, 75, 50, 25] },
+      { name: 'voiceBattery', values: [0, 10, 15, 20, 25, 30, 40, 50] },
+      { name: 'voiceAltitude', values: [0, 2, 5, 10, 20, 30, 50] },
+      { name: 'voiceGroundspeed', values: [0, 2, 5, 8, 10, 12, 15, 20] },
+      { name: 'voiceAirspeed', values: [0, 5, 8, 10, 12, 15, 20] },
+      { name: 'voiceStatus', values: [0, 10, 30, 60, 120, 300] },
+    ],
+  },
   { id: 'messages', checks: [], settings: [{ name: 'severity', values: [7, 6, 5, 4, 3, 2] }] },
 ]
 const { t } = useI18n()
@@ -138,6 +159,8 @@ const run = useCommandRunner()
 const { settings } = usePreferences()
 const password = ref('')
 
+const orNever = (words: (value: number) => string) => (value: number): string => (
+  value === 0 ? t('planner.voiceNever') : words(value))
 const rate = (value: number): string => (value === 0 ? t('planner.asAll') : t('planner.hz', { value }))
 
 /** What each value of a setting is called, when it is not itself. */
@@ -152,6 +175,12 @@ const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
   rangeCircle: (value: number) => (value === 0 ? t('planner.noCircle') : `${value} m`),
   reserve: (value: number) => `${value} %`,
   batteryCells: (value: number) => (value === 0 ? t('planner.noCells') : String(value)),
+  voiceVolume: (value: number) => `${value} %`,
+  voiceBattery: orNever(value => `${value} %`),
+  voiceAltitude: orNever(value => `${value} m`),
+  voiceGroundspeed: orNever(value => `${value} m/s`),
+  voiceAirspeed: orNever(value => `${value} m/s`),
+  voiceStatus: orNever(value => t('planner.seconds', { value })),
   waitSeconds: (value: number) => t('planner.seconds', { value }),
   severity: (value: number) => t(value === 7 ? 'planner.allMessages' : 'planner.andWorse', { name: t(severityOf(value).key) }),
 }

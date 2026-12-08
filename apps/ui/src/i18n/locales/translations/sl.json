@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Zakaj se ne aktivira?",
       "reason": "Razlog"
+    },
+    "voice": {
+      "toggle": "Vklopi ali izklopi glas"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Drugi zrakoplovi (ADS-B)",
       "hud": "HUD",
       "password": "Geslo",
-      "language": "Jezik (Language)"
+      "language": "Jezik (Language)",
+      "voice": "Glas"
     },
     "length": "Razdalje",
     "speed": "Hitrosti",
@@ -3927,7 +3931,8 @@
       "traffic": "Sprejemnik v omrežju (gostitelj:vrata, vrata dump1090 so 30003) ali naslov storitve, kot je https://api.adsb.lol, ki ji je sporočeno, kje je vozilo. Tiste, ki jih vozilo sliši samo, so vedno prikazane.",
       "hud": "Napetost celice je napetost prve baterije, deljena s številom celic.",
       "password": "»Nastavitev« in »Konfiguracija« ga zahtevata. Je za zaščito pred napakami, ne pred nekom z zlonamernimi nameni: ukazi se še vedno izvajajo iz palete. Pustite prazno, če ga ne želite.",
-      "language": "ArduPilotova besedila, kot so opisi parametrov in sporočila vozila, ostanejo v angleščini."
+      "language": "ArduPilotova besedila, kot so opisi parametrov in sporočila vozila, ostanejo v angleščini.",
+      "voice": "Glas govori angleško. Kar ni posneto, na primer redkejša sporočila plovila, prebere glas računalnika."
     },
     "mapSource": "Zemljevid",
     "mapOffline": "Pokaži samo shranjeno v tem računalniku",
@@ -4000,7 +4005,22 @@
     "language": "Jezik",
     "systemLanguage": "Jezik računalnika",
     "reach": "Pokaži, kako daleč lahko plovilo leti in se še vrne domov",
-    "reserve": "Preostala baterija ob vrnitvi"
+    "reserve": "Preostala baterija ob vrnitvi",
+    "voice": "Govori",
+    "voiceArmedOnly": "Samo ko so motorji oboroženi",
+    "voiceModes": "Načini letenja",
+    "voiceWaypoints": "Točke poti",
+    "voiceArming": "Oborožitev in razorožitev",
+    "voiceLink": "Povezava",
+    "voiceMessages": "Opozorila plovila",
+    "voiceWarnings": "Lastna opozorila",
+    "voiceVolume": "Glasnost",
+    "voiceBattery": "Baterija pod",
+    "voiceAltitude": "Višina pade na",
+    "voiceGroundspeed": "Hitrost glede na tla pod",
+    "voiceAirspeed": "Zračna hitrost pod",
+    "voiceStatus": "Višina in hitrost vsakih",
+    "voiceNever": "Nikoli"
   },
   "action": {
     "reason": {

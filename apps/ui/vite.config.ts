@@ -60,6 +60,8 @@ export default defineConfig({
   },
   build: {
     cssCodeSplit: false,
+    // The page's CSP lets no recording be read that is written into the script.
+    assetsInlineLimit: file => (file.endsWith('.opus') ? false : undefined),
     // The app's page, and the empty one a panel's own window opens (docking).
     rolldownOptions: {
       input: ['index.html', 'popout.html'].map(page => fileURLToPath(new URL(page, import.meta.url))),

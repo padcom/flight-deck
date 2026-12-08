@@ -12,6 +12,8 @@ changing behaviour.
   each fly a mission through the app. Skipped without it.
 - `pnpm check`: lint, typecheck, dependency rules (`.dependency-cruiser.cjs`), licence rules
   (`tools/check-licences.mjs`), unit tests (Vitest, one run for the whole repository).
+- `pnpm voice`: records the spoken messages that are new or changed (`apps/ui/src/voice/messages.json`, how:
+  `tools/voice/README.md`); on a Mac only. `pnpm check:voice` says which are missing.
 - Pin exact dependency versions. Commit to main and push.
 
 ## Structure (docs/MONOREPO.md)

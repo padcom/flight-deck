@@ -289,6 +289,12 @@ export function settingsCommands(find: (id: string) => Command<FlightContext> | 
       id: 'app.shortcuts', labelKey: 'cmd.app.shortcuts', groupKey: GROUP, isEnabled: () => ENABLED,
       run: ctx => ctx.go('config', PAGE),
     },
+    {
+      id: 'voice.toggle', labelKey: 'cmd.voice.toggle', groupKey: GROUP, isEnabled: () => ENABLED,
+      run: ({ preferences: { settings: { voice } } }) => {
+        voice.value = !voice.value
+      },
+    },
     passwordCommand(),
     ...mapCommands(),
     ...keyCommands(find),

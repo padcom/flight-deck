@@ -68,7 +68,7 @@ whenever you like.
   proximity sensors. [Tell us how it went](https://github.com/padcom/flight-deck/issues).
 - **Planned:** video under the HUD, several vehicles and swarms, Lua scripting of the app, signed installers, and automatic
   updates on macOS.
-- **Use Mission Planner for:** ESC calibration and secure boot pages, joystick control, spoken alerts, downloading maps ahead for
+- **Use Mission Planner for:** ESC calibration and secure boot pages, joystick control, downloading maps ahead for
   offline use, Google and Bing maps, Python scripts and plugins, themes, firmware older than
   ArduPilot 4.4, and Android.
 

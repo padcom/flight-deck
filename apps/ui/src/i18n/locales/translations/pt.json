@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Porque não arma?",
       "reason": "Motivo"
+    },
+    "voice": {
+      "toggle": "Ligar ou desligar a voz"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Outras aeronaves (ADS-B)",
       "hud": "HUD",
       "password": "Palavra-passe",
-      "language": "Idioma (Language)"
+      "language": "Idioma (Language)",
+      "voice": "Voz"
     },
     "length": "Distâncias",
     "speed": "Velocidades",
@@ -3927,7 +3931,8 @@
       "traffic": "Um recetor na rede (anfitrião:porta, a porta do dump1090 é 30003) ou o endereço de um serviço como https://api.adsb.lol, a quem é dito onde o veículo está. Os que o próprio veículo ouve são sempre mostrados.",
       "hud": "A tensão de uma célula é a da primeira bateria, dividida por este número.",
       "password": "A Configuração e Config pedem-na. Existe contra enganos, não contra quem tem más intenções: os comandos continuam a executar-se pela paleta. Deixe vazia para não ter nenhuma.",
-      "language": "As palavras do próprio ArduPilot, como as descrições dos parâmetros e as mensagens do veículo, continuam em inglês."
+      "language": "As palavras do próprio ArduPilot, como as descrições dos parâmetros e as mensagens do veículo, continuam em inglês.",
+      "voice": "A voz fala inglês. O que não está gravado, como as mensagens mais raras do veículo, é lido pela voz do computador."
     },
     "mapSource": "Mapa",
     "mapOffline": "Mostrar só o que está guardado neste computador",
@@ -4000,7 +4005,22 @@
     "language": "Idioma",
     "systemLanguage": "O idioma do computador",
     "reach": "Mostrar até onde o veículo pode voar e ainda voltar a casa",
-    "reserve": "Bateria restante ao voltar"
+    "reserve": "Bateria restante ao voltar",
+    "voice": "Falar",
+    "voiceArmedOnly": "Só com os motores armados",
+    "voiceModes": "Modos de voo",
+    "voiceWaypoints": "Pontos de passagem",
+    "voiceArming": "Armar e desarmar",
+    "voiceLink": "A ligação",
+    "voiceMessages": "Os avisos do veículo",
+    "voiceWarnings": "Os meus avisos",
+    "voiceVolume": "Volume",
+    "voiceBattery": "Bateria abaixo de",
+    "voiceAltitude": "Altitude desce até",
+    "voiceGroundspeed": "Velocidade no solo abaixo de",
+    "voiceAirspeed": "Velocidade do ar abaixo de",
+    "voiceStatus": "Altitude e velocidade a cada",
+    "voiceNever": "Nunca"
   },
   "action": {
     "reason": {

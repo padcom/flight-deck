@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Perché non si arma?",
       "reason": "Motivo"
+    },
+    "voice": {
+      "toggle": "Attiva o disattiva la voce"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Altri aerei (ADS-B)",
       "hud": "HUD",
       "password": "Password",
-      "language": "Lingua (Language)"
+      "language": "Lingua (Language)",
+      "voice": "Voce"
     },
     "length": "Distanze",
     "speed": "Velocità",
@@ -3927,7 +3931,8 @@
       "traffic": "Un ricevitore in rete (host:porta, la porta di dump1090 è 30003), oppure l'indirizzo di un servizio come https://api.adsb.lol, a cui viene comunicato dove si trova il veicolo. Quelli che il veicolo riceve da sé sono sempre mostrati.",
       "hud": "La tensione di una cella è quella della prima batteria, divisa per il numero indicato.",
       "password": "Setup e Config la richiedono. Serve contro gli errori, non contro chi vuole fare danni: i comandi si possono comunque eseguire dalla tavolozza. Lasciala vuota per non averne.",
-      "language": "Le parole di ArduPilot, come le descrizioni dei parametri e i messaggi del veicolo, restano in inglese."
+      "language": "Le parole di ArduPilot, come le descrizioni dei parametri e i messaggi del veicolo, restano in inglese.",
+      "voice": "La voce parla inglese. Ciò che non è registrato, come i messaggi più rari del veicolo, è letto dalla voce del computer."
     },
     "mapSource": "Mappa",
     "mapOffline": "Mostra solo ciò che è salvato su questo computer",
@@ -4000,7 +4005,22 @@
     "language": "Lingua (Language)",
     "systemLanguage": "La lingua del computer",
     "reach": "Mostra fin dove il veicolo può volare e tornare ancora a casa",
-    "reserve": "Batteria rimasta al rientro"
+    "reserve": "Batteria rimasta al rientro",
+    "voice": "Parla",
+    "voiceArmedOnly": "Solo con i motori armati",
+    "voiceModes": "Modalità di volo",
+    "voiceWaypoints": "Waypoint",
+    "voiceArming": "Armamento e disarmo",
+    "voiceLink": "La connessione",
+    "voiceMessages": "Gli avvisi del veicolo",
+    "voiceWarnings": "I miei avvisi",
+    "voiceVolume": "Volume",
+    "voiceBattery": "Batteria sotto",
+    "voiceAltitude": "Quota scesa a",
+    "voiceGroundspeed": "Velocità al suolo sotto",
+    "voiceAirspeed": "Velocità dell'aria sotto",
+    "voiceStatus": "Quota e velocità ogni",
+    "voiceNever": "Mai"
   },
   "action": {
     "reason": {

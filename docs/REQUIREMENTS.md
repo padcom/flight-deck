@@ -15,10 +15,10 @@ reasoning and the details are in the document named after it. The decision numbe
   environment (`pure`, `node`, `dom`); the UI never talks MAVLink directly (D1, D4). `MONOREPO.md`
 - **R4. Scope:** Mission Planner's capabilities on these platforms: flight data, flight planning, setup, configuration,
   simulation (SITL), logs and tools. Not included: Android/iOS, Python scripting (the Scripts tab and its API),
-  a translation editor, a theme editor, Mission Planner's C# plugins and any extension API, spoken alerts,
+  a translation editor, a theme editor, Mission Planner's C# plugins and any extension API,
   X-Plane/RealFlight HIL, AVR/APM2 flashing, tlog thumbnails, Dowding and Dronelogbook clients, MAVFTP mounted as a
   drive (D7, D17, D18, D22). Dropped later: the joystick, downloading and choosing simulators (ArduPilot's
-  `sim_vehicle.py` is used instead), and downloading maps ahead. `ESTIMATE.md`
+  `sim_vehicle.py` is used instead), and downloading maps ahead. Taken back in (2026-12-08): spoken alerts. `ESTIMATE.md`
 - **R4a. Releases:** the first usable release supports **Copter**; the parity release adds Plane, Rover, Sub, Heli and
   Tracker (D20). After parity: video under the HUD (D16), several vehicles at once with swarm tools (D21), and Lua
   scripting of the application (D22). The UI handles one vehicle until then; the backend's session model is per

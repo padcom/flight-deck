@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Pourquoi ne s'arme-t-il pas ?",
       "reason": "Raison"
+    },
+    "voice": {
+      "toggle": "Activer ou désactiver la voix"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Autres aéronefs (ADS-B)",
       "hud": "HUD",
       "password": "Mot de passe",
-      "language": "Langue (Language)"
+      "language": "Langue (Language)",
+      "voice": "Voix"
     },
     "length": "Distances",
     "speed": "Vitesses",
@@ -3927,7 +3931,8 @@
       "traffic": "Un récepteur sur le réseau (hôte:port, le port de dump1090 est 30003), ou l'adresse d'un service tel que https://api.adsb.lol, à qui l'on indique où est le véhicule. Ceux que le véhicule entend lui-même sont toujours affichés.",
       "hud": "La tension d'un élément est celle de la première batterie, divisée par ce nombre d'éléments.",
       "password": "Installation et Config le demandent. Il protège des erreurs, pas de quelqu'un de mal intentionné : les commandes s'exécutent toujours depuis la palette. Laissez vide pour ne pas en avoir.",
-      "language": "Les textes propres à ArduPilot, comme les descriptions des paramètres et les messages du véhicule, restent en anglais."
+      "language": "Les textes propres à ArduPilot, comme les descriptions des paramètres et les messages du véhicule, restent en anglais.",
+      "voice": "La voix parle anglais. Ce qui n'est pas enregistré, comme les messages plus rares du véhicule, est lu par la voix de l'ordinateur."
     },
     "mapSource": "Carte",
     "mapOffline": "Afficher seulement ce qui est conservé sur cet ordinateur",
@@ -4000,7 +4005,22 @@
     "language": "Langue (Language)",
     "systemLanguage": "La langue de l'ordinateur",
     "reach": "Montrer jusqu'où le véhicule peut voler et encore rentrer",
-    "reserve": "Batterie restante au retour"
+    "reserve": "Batterie restante au retour",
+    "voice": "Parler",
+    "voiceArmedOnly": "Seulement quand les moteurs sont armés",
+    "voiceModes": "Modes de vol",
+    "voiceWaypoints": "Points de passage",
+    "voiceArming": "Armement et désarmement",
+    "voiceLink": "La connexion",
+    "voiceMessages": "Les avertissements du véhicule",
+    "voiceWarnings": "Mes avertissements",
+    "voiceVolume": "Volume",
+    "voiceBattery": "Batterie sous",
+    "voiceAltitude": "Altitude descendue à",
+    "voiceGroundspeed": "Vitesse sol sous",
+    "voiceAirspeed": "Vitesse air sous",
+    "voiceStatus": "Altitude et vitesse toutes les",
+    "voiceNever": "Jamais"
   },
   "action": {
     "reason": {

@@ -50,12 +50,14 @@ export function meets(value: number | null | undefined, side: Side, limit: numbe
 }
 
 /**
- * Whether a condition holds.
+ * Whether a condition holds: on a value that can be shown, or any other the vehicle says.
  *
  * @param condition the condition
  * @param state the vehicle
  * @returns true when it does
  */
 export function holds(condition: Condition, state: VehicleState): boolean {
-  return meets(quickField(condition.field)?.read(state), condition.side, condition.limit)
+  const value = quickField(condition.field)?.read(state) ?? state.values[condition.field as keyof VehicleState['values']]
+
+  return meets(value, condition.side, condition.limit)
 }

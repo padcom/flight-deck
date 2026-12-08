@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "De ce nu se armează?",
       "reason": "Motiv"
+    },
+    "voice": {
+      "toggle": "Pornește sau oprește vocea"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Alte aeronave (ADS-B)",
       "hud": "HUD",
       "password": "Parolă",
-      "language": "Limbă (Language)"
+      "language": "Limbă (Language)",
+      "voice": "Voce"
     },
     "length": "Distanțe",
     "speed": "Viteze",
@@ -3927,7 +3931,8 @@
       "traffic": "Un receptor din rețea (gazdă:port, portul dump1090 este 30003) sau adresa unui serviciu precum https://api.adsb.lol, căruia i se spune unde este vehiculul. Cele pe care vehiculul le aude singur sunt afișate mereu.",
       "hud": "Tensiunea unei celule este cea a primei baterii, împărțită la atâtea.",
       "password": "Configurarea și Config o cer. Este acolo împotriva greșelilor, nu împotriva cuiva cu intenții rele: comenzile încă rulează din paletă. Lasă-o goală ca să nu ai niciuna.",
-      "language": "Cuvintele proprii ArduPilot, precum descrierile parametrilor și mesajele vehiculului, rămân în engleză."
+      "language": "Cuvintele proprii ArduPilot, precum descrierile parametrilor și mesajele vehiculului, rămân în engleză.",
+      "voice": "Vocea vorbește engleză. Ce nu este înregistrat, precum mesajele mai rare ale vehiculului, este citit de vocea calculatorului."
     },
     "mapSource": "Hartă",
     "mapOffline": "Arată doar ce este păstrat pe acest calculator",
@@ -4000,7 +4005,22 @@
     "language": "Limbă",
     "systemLanguage": "Limba calculatorului",
     "reach": "Arată cât de departe poate zbura vehiculul și totuși să ajungă acasă",
-    "reserve": "Baterie rămasă la întoarcere"
+    "reserve": "Baterie rămasă la întoarcere",
+    "voice": "Vorbește",
+    "voiceArmedOnly": "Doar cu motoarele armate",
+    "voiceModes": "Moduri de zbor",
+    "voiceWaypoints": "Puncte de traseu",
+    "voiceArming": "Armare și dezarmare",
+    "voiceLink": "Conexiunea",
+    "voiceMessages": "Avertismentele vehiculului",
+    "voiceWarnings": "Avertismentele mele",
+    "voiceVolume": "Volum",
+    "voiceBattery": "Baterie sub",
+    "voiceAltitude": "Altitudine coborâtă la",
+    "voiceGroundspeed": "Viteză la sol sub",
+    "voiceAirspeed": "Viteza aerului sub",
+    "voiceStatus": "Altitudine și viteză la fiecare",
+    "voiceNever": "Niciodată"
   },
   "action": {
     "reason": {

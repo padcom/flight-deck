@@ -83,6 +83,7 @@ import { provideTiles } from './map/tiles'
 import { providePreferences } from './preferences'
 import { provideShortcuts } from './shortcuts'
 import { provideUpdates } from './updates'
+import { createVoice, followVoice } from './voice/voice'
 import { followWindowMenu } from './windowMenu'
 
 const props = defineProps<{
@@ -198,11 +199,17 @@ watch(updates.state, (now, was) => {
   }
 })
 
-const warn = warner(({ text, tone = 'error' }) => context.toasts.push({ id: `warning.${text}`, severity: tone, text }))
+const voice = createVoice(preferences.settings, () => vehicle.state.value.heartbeat?.armed === true)
+const warn = warner(({ text, tone = 'error' }) => {
+  context.toasts.push({ id: `warning.${text}`, severity: tone, text })
+  voice.read(text, 'warning')
+})
 watch(vehicle.state, state => warn(warnings.value, state))
 
 // That it is time to turn back is said on every screen, once.
-watch(() => homewardAlarms(homeward.value, vehicle.state.value).map(({ key }) => key).join(), key => {
+const homewardAlarm = computed(() => homewardAlarms(homeward.value, vehicle.state.value).map(({ key }) => key).join())
+followVoice(context, homewardAlarm, voice)
+watch(homewardAlarm, key => {
   if (key !== '') {
     context.toasts.push({ id: 'homeward', severity: 'error', long: true, text: t(key) })
   }

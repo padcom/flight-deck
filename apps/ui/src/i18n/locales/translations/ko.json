@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "왜 아밍되지 않나요?",
       "reason": "이유"
+    },
+    "voice": {
+      "toggle": "음성 켜기 또는 끄기"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "다른 항공기 (ADS-B)",
       "hud": "HUD",
       "password": "비밀번호",
-      "language": "언어 (Language)"
+      "language": "언어 (Language)",
+      "voice": "음성"
     },
     "length": "거리",
     "speed": "속도",
@@ -3927,7 +3931,8 @@
       "traffic": "네트워크의 수신기 (host:port, dump1090의 포트는 30003) 또는 https://api.adsb.lol 같은 서비스의 주소입니다. 서비스를 사용하면 기체 위치가 그 서비스로 전송됩니다. 기체가 직접 수신한 항공기는 항상 표시됩니다.",
       "hud": "셀 전압은 첫 번째 배터리의 전압을 셀 수로 나눈 값입니다.",
       "password": "설정과 구성을 열 때 요구합니다. 실수를 막기 위한 것이며 악의적인 사람을 막지는 못합니다. 명령 팔레트에서는 명령이 계속 실행됩니다. 비워 두면 사용하지 않습니다.",
-      "language": "파라미터 설명이나 기체의 메시지 같은 ArduPilot 고유의 문구는 영어로 남습니다."
+      "language": "파라미터 설명이나 기체의 메시지 같은 ArduPilot 고유의 문구는 영어로 남습니다.",
+      "voice": "음성은 영어입니다. 기체의 드문 메시지처럼 녹음되지 않은 것은 컴퓨터의 음성이 읽습니다."
     },
     "mapSource": "지도",
     "mapOffline": "이 컴퓨터에 저장된 것만 표시",
@@ -4000,7 +4005,22 @@
     "language": "언어",
     "systemLanguage": "컴퓨터의 언어",
     "reach": "기체가 날아갔다가 귀환할 수 있는 거리 표시",
-    "reserve": "귀환 시 남은 배터리"
+    "reserve": "귀환 시 남은 배터리",
+    "voice": "음성으로 알림",
+    "voiceArmedOnly": "모터가 시동된 동안에만",
+    "voiceModes": "비행 모드",
+    "voiceWaypoints": "웨이포인트",
+    "voiceArming": "시동과 시동 해제",
+    "voiceLink": "연결",
+    "voiceMessages": "기체의 경고",
+    "voiceWarnings": "내 경고",
+    "voiceVolume": "음량",
+    "voiceBattery": "배터리가 다음보다 낮을 때",
+    "voiceAltitude": "고도가 다음까지 내려갈 때",
+    "voiceGroundspeed": "지상 속도가 다음보다 낮을 때",
+    "voiceAirspeed": "대기 속도가 다음보다 낮을 때",
+    "voiceStatus": "고도와 속도를 알리는 간격",
+    "voiceNever": "안 함"
   },
   "action": {
     "reason": {

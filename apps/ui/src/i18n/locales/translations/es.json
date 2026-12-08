@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "¿Por qué no se arma?",
       "reason": "Motivo"
+    },
+    "voice": {
+      "toggle": "Activar o desactivar la voz"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Otras aeronaves (ADS-B)",
       "hud": "HUD",
       "password": "Contraseña",
-      "language": "Idioma (Language)"
+      "language": "Idioma (Language)",
+      "voice": "Voz"
     },
     "length": "Distancias",
     "speed": "Velocidades",
@@ -3927,7 +3931,8 @@
       "traffic": "Un receptor en la red (host:puerto; el puerto de dump1090 es 30003), o la dirección de un servicio como https://api.adsb.lol, al que se le indica dónde está el vehículo. Los que el vehículo recibe por sí mismo se muestran siempre.",
       "hud": "El voltaje de una celda es el de la primera batería, dividido entre ese número.",
       "password": "Configuración inicial y Config la piden. Sirve para evitar errores, no contra quien quiera hacer daño: los comandos se siguen ejecutando desde la paleta. Déjela vacía para no tener ninguna.",
-      "language": "Las palabras propias de ArduPilot, como las descripciones de los parámetros y los mensajes del vehículo, siguen en inglés."
+      "language": "Las palabras propias de ArduPilot, como las descripciones de los parámetros y los mensajes del vehículo, siguen en inglés.",
+      "voice": "La voz habla inglés. Lo que no está grabado, como los mensajes menos frecuentes del vehículo, lo lee la voz del ordenador."
     },
     "mapSource": "Mapa",
     "mapOffline": "Mostrar solo lo guardado en este equipo",
@@ -4000,7 +4005,22 @@
     "language": "Idioma",
     "systemLanguage": "El idioma del equipo",
     "reach": "Mostrar hasta dónde puede volar el vehículo y aún volver a casa",
-    "reserve": "Batería restante al volver"
+    "reserve": "Batería restante al volver",
+    "voice": "Hablar",
+    "voiceArmedOnly": "Solo con los motores armados",
+    "voiceModes": "Modos de vuelo",
+    "voiceWaypoints": "Puntos de ruta",
+    "voiceArming": "Armado y desarmado",
+    "voiceLink": "La conexión",
+    "voiceMessages": "Los avisos del vehículo",
+    "voiceWarnings": "Mis avisos",
+    "voiceVolume": "Volumen",
+    "voiceBattery": "Batería por debajo de",
+    "voiceAltitude": "Altitud baja hasta",
+    "voiceGroundspeed": "Velocidad sobre el suelo por debajo de",
+    "voiceAirspeed": "Velocidad del aire por debajo de",
+    "voiceStatus": "Altitud y velocidad cada",
+    "voiceNever": "Nunca"
   },
   "action": {
     "reason": {

@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "为什么无法解锁？",
       "reason": "原因"
+    },
+    "voice": {
+      "toggle": "打开或关闭语音"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "其他飞行器 (ADS-B)",
       "hud": "HUD",
       "password": "密码",
-      "language": "语言 (Language)"
+      "language": "语言 (Language)",
+      "voice": "语音"
     },
     "length": "距离",
     "speed": "速度",
@@ -3927,7 +3931,8 @@
       "traffic": "网络上的接收机（主机:端口，dump1090 的端口是 30003），或 https://api.adsb.lol 这类服务的地址，服务会被告知载具的位置。载具自己收到的目标始终会显示。",
       "hud": "单节电压是第一块电池的电压除以节数。",
       "password": "设置和配置需要输入密码。它只是防止误操作，不能防范恶意者：命令仍可从命令面板运行。留空表示不设密码。",
-      "language": "ArduPilot 自己的文字，如参数说明和载具消息，仍保持英文。"
+      "language": "ArduPilot 自己的文字，如参数说明和载具消息，仍保持英文。",
+      "voice": "语音为英语。没有录音的内容（例如飞行器较少见的消息）由计算机自带的语音朗读。"
     },
     "mapSource": "地图",
     "mapOffline": "只显示本机已保存的内容",
@@ -4000,7 +4005,22 @@
     "language": "语言",
     "systemLanguage": "电脑的语言",
     "reach": "显示飞行器能飞多远并仍可返回",
-    "reserve": "返回时剩余电量"
+    "reserve": "返回时剩余电量",
+    "voice": "语音播报",
+    "voiceArmedOnly": "仅在电机解锁时",
+    "voiceModes": "飞行模式",
+    "voiceWaypoints": "航点",
+    "voiceArming": "解锁和上锁",
+    "voiceLink": "连接",
+    "voiceMessages": "飞行器的警告",
+    "voiceWarnings": "我自己的警告",
+    "voiceVolume": "音量",
+    "voiceBattery": "电量低于",
+    "voiceAltitude": "高度降至",
+    "voiceGroundspeed": "地速低于",
+    "voiceAirspeed": "空速低于",
+    "voiceStatus": "播报高度和速度的间隔",
+    "voiceNever": "从不"
   },
   "action": {
     "reason": {

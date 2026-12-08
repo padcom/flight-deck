@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Miért nem élesedik?",
       "reason": "Ok"
+    },
+    "voice": {
+      "toggle": "Hang be- vagy kikapcsolása"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Más légijárművek (ADS-B)",
       "hud": "HUD",
       "password": "Jelszó",
-      "language": "Nyelv (Language)"
+      "language": "Nyelv (Language)",
+      "voice": "Hang"
     },
     "length": "Távolságok",
     "speed": "Sebességek",
@@ -3927,7 +3931,8 @@
       "traffic": "Hálózati vevő (gazdagép:port, a dump1090 portja 30003), vagy egy szolgáltatás címe, például https://api.adsb.lol, amelynek megmondja a program, hol van a jármű. Amit a jármű maga hall, az mindig látszik.",
       "hud": "Egy cella feszültsége az első akkumulátoré, ennyivel elosztva.",
       "password": "A Beállítás és a Konfiguráció kéri. Tévedések ellen van, nem rossz szándékú ember ellen: a parancsok a palettáról továbbra is futnak. Hagyja üresen, ha nem kell.",
-      "language": "Az ArduPilot saját szövegei, például a paraméterleírások és a jármű üzenetei, angolul maradnak."
+      "language": "Az ArduPilot saját szövegei, például a paraméterleírások és a jármű üzenetei, angolul maradnak.",
+      "voice": "A hang angolul beszél. Amiről nincs felvétel, például a jármű ritkább üzeneteit, a számítógép saját hangja olvassa fel."
     },
     "mapSource": "Térkép",
     "mapOffline": "Csak az ezen a számítógépen megőrzöttek mutatása",
@@ -4000,7 +4005,22 @@
     "language": "Nyelv (Language)",
     "systemLanguage": "A számítógép nyelve",
     "reach": "Mutassa, milyen messzire repülhet a jármű úgy, hogy még hazaér",
-    "reserve": "Hazaérkezéskor megmaradó akkumulátor"
+    "reserve": "Hazaérkezéskor megmaradó akkumulátor",
+    "voice": "Beszéd",
+    "voiceArmedOnly": "Csak élesített motoroknál",
+    "voiceModes": "Repülési módok",
+    "voiceWaypoints": "Útpontok",
+    "voiceArming": "Élesítés és hatástalanítás",
+    "voiceLink": "A kapcsolat",
+    "voiceMessages": "A jármű figyelmeztetései",
+    "voiceWarnings": "Saját figyelmeztetések",
+    "voiceVolume": "Hangerő",
+    "voiceBattery": "Akkumulátor ez alatt",
+    "voiceAltitude": "Magasság eddig süllyed",
+    "voiceGroundspeed": "Föld feletti sebesség ez alatt",
+    "voiceAirspeed": "Légsebesség ez alatt",
+    "voiceStatus": "Magasság és sebesség ilyen gyakran",
+    "voiceNever": "Soha"
   },
   "action": {
     "reason": {

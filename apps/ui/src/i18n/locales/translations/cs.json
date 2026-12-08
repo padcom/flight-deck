@@ -2397,6 +2397,9 @@
     "arming": {
       "show": "Proč nejde armovat?",
       "reason": "Důvod"
+    },
+    "voice": {
+      "toggle": "Zapnout nebo vypnout hlas"
     }
   },
   "params": {
@@ -3904,7 +3907,8 @@
       "traffic": "Další letadla (ADS-B)",
       "hud": "HUD",
       "password": "Heslo",
-      "language": "Jazyk (Language)"
+      "language": "Jazyk (Language)",
+      "voice": "Hlas"
     },
     "length": "Vzdálenosti",
     "speed": "Rychlosti",
@@ -3927,7 +3931,8 @@
       "traffic": "Přijímač v síti (hostitel:port, port dump1090 je 30003), nebo adresa služby jako https://api.adsb.lol, které se řekne, kde je vozidlo. Ta, která vozidlo slyší samo, se zobrazují vždy.",
       "hud": "Napětí článku je napětí první baterie dělené tímto počtem.",
       "password": "Nastavení a Konfigurace se na něj ptají. Slouží proti omylům, ne proti někomu se zlým úmyslem: příkazy se z palety stále spustí. Prázdné heslo znamená žádné.",
-      "language": "Slova ArduPilotu, jako popisy parametrů a zprávy vozidla, zůstávají anglicky."
+      "language": "Slova ArduPilotu, jako popisy parametrů a zprávy vozidla, zůstávají anglicky.",
+      "voice": "Hlas mluví anglicky. Co není nahráno, například vzácnější zprávy stroje, čte hlas počítače."
     },
     "mapSource": "Mapa",
     "mapOffline": "Zobrazit jen to, co je uloženo v tomto počítači",
@@ -4000,7 +4005,22 @@
     "language": "Jazyk",
     "systemLanguage": "Jazyk počítače",
     "reach": "Ukázat, jak daleko může stroj letět a ještě se vrátit domů",
-    "reserve": "Zbytek baterie po návratu"
+    "reserve": "Zbytek baterie po návratu",
+    "voice": "Mluvit",
+    "voiceArmedOnly": "Jen při odjištěných motorech",
+    "voiceModes": "Letové režimy",
+    "voiceWaypoints": "Body trasy",
+    "voiceArming": "Odjištění a zajištění",
+    "voiceLink": "Spojení",
+    "voiceMessages": "Varování stroje",
+    "voiceWarnings": "Vlastní varování",
+    "voiceVolume": "Hlasitost",
+    "voiceBattery": "Baterie pod",
+    "voiceAltitude": "Výška klesne na",
+    "voiceGroundspeed": "Rychlost vůči zemi pod",
+    "voiceAirspeed": "Vzdušná rychlost pod",
+    "voiceStatus": "Výška a rychlost každých",
+    "voiceNever": "Nikdy"
   },
   "action": {
     "reason": {

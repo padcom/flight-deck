@@ -1594,6 +1594,9 @@
     "arming": {
       "show": "Why doesn't it arm?",
       "reason": "Reason"
+    },
+    "voice": {
+      "toggle": "Turn the voice on or off"
     }
   },
   "params": {
@@ -3101,7 +3104,8 @@
       "traffic": "Other aircraft (ADS-B)",
       "hud": "HUD",
       "password": "Password",
-      "language": "Language"
+      "language": "Language",
+      "voice": "Voice"
     },
     "length": "Distances",
     "speed": "Speeds",
@@ -3124,7 +3128,8 @@
       "traffic": "A receiver on the network (host:port, dump1090's port is 30003), or the address of a service such as https://api.adsb.lol, which is told where the vehicle is. Those the vehicle hears itself are always shown.",
       "hud": "The voltage of a cell is the first battery's, by so many.",
       "password": "Setup and Config ask for it. It is there against mistakes, not against someone who means harm: commands still run from the palette. Set it empty to have none.",
-      "language": "ArduPilot's own words, such as the descriptions of the parameters and the vehicle's messages, stay in English."
+      "language": "ArduPilot's own words, such as the descriptions of the parameters and the vehicle's messages, stay in English.",
+      "voice": "The voice speaks English. What isn't recorded, such as the rarer messages of the vehicle, is read by the computer's own voice."
     },
     "mapSource": "Map",
     "mapOffline": "Show only what is kept on this computer",
@@ -3197,7 +3202,22 @@
     "language": "Language",
     "systemLanguage": "The computer's language",
     "reach": "Show how far the vehicle can fly and still get home",
-    "reserve": "Battery left when it is home"
+    "reserve": "Battery left when it is home",
+    "voice": "Speak",
+    "voiceArmedOnly": "Only while the motors are armed",
+    "voiceModes": "Flight modes",
+    "voiceWaypoints": "Waypoints",
+    "voiceArming": "Arming and disarming",
+    "voiceLink": "The connection",
+    "voiceMessages": "The vehicle's warnings",
+    "voiceWarnings": "My own warnings",
+    "voiceVolume": "Volume",
+    "voiceBattery": "Battery below",
+    "voiceAltitude": "Altitude down to",
+    "voiceGroundspeed": "Ground speed below",
+    "voiceAirspeed": "Airspeed below",
+    "voiceStatus": "Altitude and speed every",
+    "voiceNever": "Never"
   },
   "action": {
     "reason": {

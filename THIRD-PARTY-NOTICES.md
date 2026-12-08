@@ -129,3 +129,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## The voice
+
+The recordings of the spoken messages (`apps/ui/src/voice/clips`) were made with Qwen3-TTS (Copyright Alibaba Cloud, Apache License 2.0)
+in a voice it designed, not a real person's. The model is not part of Flight Deck, and is not needed to run it.
