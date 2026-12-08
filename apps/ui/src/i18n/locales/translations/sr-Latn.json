@@ -797,7 +797,8 @@
       "mavftp": "MAVFtp",
       "user-params": "Korisnički parametri",
       "full-parameter-list": "Potpuna lista parametara",
-      "planner": "Planer"
+      "planner": "Planer",
+      "shortcuts": "Prečice na tastaturi"
     }
   },
   "app": {
@@ -3695,7 +3696,6 @@
     "fields": "Vrednosti"
   },
   "keys": {
-    "title": "Prečice na tastaturi",
     "search": "Tražite po rečima ili tasterima",
     "command": "Komanda",
     "keys": "Tasteri",

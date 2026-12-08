@@ -38,6 +38,7 @@ it('lists Copter\'s pages in Config, and Plane\'s, Rover\'s and the tracker\'s t
     'config.user-params',
     'config.full-parameter-list',
     'config.planner',
+    'config.shortcuts',
   ])
   const tuning = (type: number) => shownPages('config', vehicle(type)).map(page => page.screen).slice(0, 2)
   expect(tuning(1)).toEqual(['ConfigArduplane', 'ConfigArducopter'])

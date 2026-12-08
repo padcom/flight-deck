@@ -54,7 +54,8 @@
       "mavftp": "MAVFtp",
       "user-params": "User Params",
       "full-parameter-list": "Full Parameter List",
-      "planner": "Planner"
+      "planner": "Planner",
+      "shortcuts": "Keyboard shortcuts"
     }
   }
 }

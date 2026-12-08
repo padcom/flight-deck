@@ -797,7 +797,8 @@
       "mavftp": "MAVFtp",
       "user-params": "Parâmetros do utilizador",
       "full-parameter-list": "Lista completa de parâmetros",
-      "planner": "Planeador"
+      "planner": "Planeador",
+      "shortcuts": "Atalhos de teclado"
     }
   },
   "app": {
@@ -3695,7 +3696,6 @@
     "fields": "Valores"
   },
   "keys": {
-    "title": "Atalhos de teclado",
     "search": "Pesquisar por palavras ou teclas",
     "command": "Comando",
     "keys": "Teclas",

@@ -2,6 +2,10 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.1.5
+
+- The keyboard shortcuts have a page of their own in Config, below Planner.
+
 ## 0.1.4
 
 - MAVFtp: several files can be chosen (Ctrl or Shift and a click), a folder is deleted with what is in it, and a name is changed in the

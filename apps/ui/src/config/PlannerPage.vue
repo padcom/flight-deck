@@ -37,12 +37,11 @@
       </div>
       <p class="note">{{ t('planner.note.password') }}</p>
     </fieldset>
-    <ShortcutList />
   </section>
 </template>
 
 <script setup lang="ts">
-// Mission Planner's Planner page: Flight Deck's own settings, and its keyboard shortcuts.
+// Mission Planner's Planner page: Flight Deck's own settings. The keyboard shortcuts have a page of their own.
 import { Checkbox, Select } from '@flight-deck/design'
 import { COORDINATE_FORMATS } from '@flight-deck/mission'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'
@@ -52,7 +51,6 @@ import { severityOf } from '../flight/model'
 import { PROVIDER_IDS, type ProviderKey } from '../map/providers'
 import { LANGUAGES as NAMES } from '../i18n/languages'
 import { HEIGHT_UNITS, LANGUAGES, LENGTH_UNITS, type PreferenceName, SPEED_UNITS, usePreferences } from '../preferences'
-import ShortcutList from './ShortcutList.vue'
 
 defineProps<{
   /** Its title. */

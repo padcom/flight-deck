@@ -797,7 +797,8 @@
       "mavftp": "MAVFtp",
       "user-params": "ユーザーパラメータ",
       "full-parameter-list": "全パラメータ一覧",
-      "planner": "プランナー"
+      "planner": "プランナー",
+      "shortcuts": "キーボードショートカット"
     }
   },
   "app": {
@@ -3695,7 +3696,6 @@
     "fields": "値"
   },
   "keys": {
-    "title": "キーボードショートカット",
     "search": "語句またはキーで検索",
     "command": "コマンド",
     "keys": "キー",

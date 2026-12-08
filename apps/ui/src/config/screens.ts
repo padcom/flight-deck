@@ -33,6 +33,7 @@ import PlannerPage from './PlannerPage.vue'
 import RadioCalibrationPage from './RadioCalibrationPage.vue'
 import RangeNow from './RangeNow.vue'
 import RtkPage from './RtkPage.vue'
+import ShortcutsPage from './ShortcutsPage.vue'
 import SikPage from './SikPage.vue'
 import TerminalPage from './TerminalPage.vue'
 import TrackerPage from './TrackerPage.vue'
@@ -126,6 +127,7 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'config.qp-extended-tuning': { component: TuningPage },
   'config.user-params': { component: UserParamsPage },
   'config.planner': { component: PlannerPage, always: true },
+  'config.shortcuts': { component: ShortcutsPage, always: true },
   'config.full-parameter-list': { component: FullParamsPage, always: true },
 }
 

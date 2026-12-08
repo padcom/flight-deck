@@ -1,6 +1,6 @@
 <template>
-  <section class="shortcuts" :aria-label="t('keys.title')">
-    <h3 class="heading">{{ t('keys.title') }}</h3>
+  <section class="shortcuts" :aria-label="title" data-screen="Shortcuts">
+    <h2 class="title">{{ title }}</h2>
     <div class="row">
       <label><span class="words">{{ t('keys.search') }}</span><TextInput v-model="query" data-testid="keys-search" /></label>
       <CommandButton command="keys.resetAll" icon-position="none" />
@@ -51,6 +51,11 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type Slot, useShortcuts } from '../shortcuts'
 import { type ShortcutRow, shortcutRows } from './shortcutRows'
+
+defineProps<{
+  /** Its title. */
+  title: string
+}>()
 
 /** The keys that are no shortcut by themselves. */
 const ONLY_MODIFIERS = ['Control', 'Alt', 'Shift', 'Meta']
@@ -202,13 +207,16 @@ onBeforeUnmount(end)
 
 <style lang="postcss" scoped>
 .shortcuts {
-  display: grid;
-  gap: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
 }
 
-.heading {
+.title {
   margin: 0;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
 }
 
 .row,
@@ -217,6 +225,12 @@ onBeforeUnmount(end)
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: end;
+}
+
+.row label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
 }
 
 .words {

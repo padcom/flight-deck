@@ -177,7 +177,7 @@ Rules for the pair:
 
 **Keyboard shortcuts:**
 - Any command can have a key binding, including a command with fixed arguments. Some have defaults; the user can
-  add, change or remove any of them in **Settings › Keyboard shortcuts**: a searchable list of every command with its
+  add, change or remove any of them in **Config › Keyboard shortcuts**: a searchable list of every command with its
   binding, "press the new keys" capture, conflict detection (shows which command already has the keys and offers to
   move them), reset one or all to the defaults, and export/import as a file.
 - Bindings are stored in the user's settings as overrides of the defaults, so new defaults in an update still arrive.

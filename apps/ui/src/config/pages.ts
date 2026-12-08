@@ -49,9 +49,12 @@ export interface VehicleFacts {
 /** Mission Planner's pages that are not to come: signing the firmware of a secure bootloader. */
 const LEFT_OUT = ['setup.secure']
 
-/** Every page, Setup's then Config's, in MP's order. */
+/** Flight Deck's own pages, which Mission Planner has not: they come last in Config. */
+const OWN: readonly PageEntry[] = [{ id: 'config.shortcuts', title: 'Keyboard shortcuts', screen: 'Shortcuts' }]
+
+/** Every page, Setup's then Config's, in MP's order; then Flight Deck's own. */
 export const PAGES: readonly PageEntry[] = (FILE.views as { pages: PageEntry[] }[]).flatMap(view => view.pages)
-  .filter(page => !LEFT_OUT.includes(page.id))
+  .filter(page => !LEFT_OUT.includes(page.id)).concat(OWN)
 
 /** The MAV_TYPEs of each kind: copter as MP's ArduCopter firmware (every multirotor and the helicopter), heli the helicopter. */
 const KINDS: Readonly<Record<Firmware, readonly number[]>> = {

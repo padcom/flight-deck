@@ -797,7 +797,8 @@
       "mavftp": "MAVFtp",
       "user-params": "사용자 파라미터",
       "full-parameter-list": "전체 파라미터 목록",
-      "planner": "플래너"
+      "planner": "플래너",
+      "shortcuts": "키보드 단축키"
     }
   },
   "app": {
@@ -3695,7 +3696,6 @@
     "fields": "값"
   },
   "keys": {
-    "title": "키보드 단축키",
     "search": "단어나 키로 검색",
     "command": "명령",
     "keys": "키",

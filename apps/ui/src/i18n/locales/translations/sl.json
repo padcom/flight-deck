@@ -797,7 +797,8 @@
       "mavftp": "MAVFtp",
       "user-params": "Uporabniški parametri",
       "full-parameter-list": "Celoten seznam parametrov",
-      "planner": "Načrtovalnik"
+      "planner": "Načrtovalnik",
+      "shortcuts": "Bližnjice na tipkovnici"
     }
   },
   "app": {
@@ -3695,7 +3696,6 @@
     "fields": "Vrednosti"
   },
   "keys": {
-    "title": "Bližnjice na tipkovnici",
     "search": "Išči po besedah ali tipkah",
     "command": "Ukaz",
     "keys": "Tipke",

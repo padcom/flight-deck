@@ -298,12 +298,13 @@ test('has a page of chosen parameters, and the settings: units and shortcuts', a
     // Flight Deck's settings: a unit, and a shortcut that then works.
     await window.locator('[data-nav-item="config.planner"]').click()
     await choose(window.locator('[data-setting="length"]'), 'ft')
+    await window.locator('[data-nav-item="config.shortcuts"]').click()
     await window.getByTestId('keys-search').fill('flight data')
     const row = window.locator('[data-shortcut="nav.flight"]')
     await row.getByRole('button', { name: /^Change/u }).click()
     await window.keyboard.press('F8')
     await expect(row.locator('kbd')).toHaveText('F8')
-    await window.screenshot({ path: `${SHOTS}config-planner.png` })
+    await window.screenshot({ path: `${SHOTS}config-shortcuts.png` })
     await window.keyboard.press('F8')
     await expect(window.locator('[data-quick="altitude"]')).toContainText('Altitude (ft)')
   } finally {

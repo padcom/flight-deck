@@ -12,8 +12,8 @@ import type { FlightContext } from './context'
 /** The group of the commands. */
 const GROUP = 'cmd.group.app'
 
-/** The page of the settings. */
-const PAGE = 'config.planner'
+/** The page of the keyboard shortcuts. */
+const PAGE = 'config.shortcuts'
 
 /** What names a shortcut: the command, its arguments (as JSON) and its scope. */
 const SLOT_ARGS: ArgsSchema = {

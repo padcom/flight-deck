@@ -797,7 +797,8 @@
       "mavftp": "MAVFtp",
       "user-params": "用户参数",
       "full-parameter-list": "完整参数列表",
-      "planner": "规划器"
+      "planner": "规划器",
+      "shortcuts": "键盘快捷键"
     }
   },
   "app": {
@@ -3695,7 +3696,6 @@
     "fields": "值"
   },
   "keys": {
-    "title": "键盘快捷键",
     "search": "按文字或按键搜索",
     "command": "命令",
     "keys": "按键",

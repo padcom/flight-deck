@@ -797,7 +797,8 @@
       "mavftp": "MAVFtp",
       "user-params": "Parametri utente",
       "full-parameter-list": "Elenco completo dei parametri",
-      "planner": "Planner"
+      "planner": "Planner",
+      "shortcuts": "Scorciatoie da tastiera"
     }
   },
   "app": {
@@ -3695,7 +3696,6 @@
     "fields": "Valori"
   },
   "keys": {
-    "title": "Scorciatoie da tastiera",
     "search": "Cerca per parole o tasti",
     "command": "Comando",
     "keys": "Tasti",

@@ -90,7 +90,7 @@ All in `ELECTRON-UI.md`, "Commands" and the palette sections.
 ## Keyboard shortcuts
 
 - **R28. Any command can have a shortcut,** including a command with fixed arguments and an asking command.
-- **R29. Configurable in Settings › Keyboard shortcuts:** search, key capture, conflict detection with an offer to move
+- **R29. Configurable in Config › Keyboard shortcuts:** search, key capture, conflict detection with an offer to move
   the keys, reset one or all, export and import.
 - **R30. Stored as overrides** of the defaults, so new defaults arrive with updates.
 - **R31. Scopes:** global, or a screen or pane; the most specific wins. Typing in a text field never triggers an
