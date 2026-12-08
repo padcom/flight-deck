@@ -1,0 +1,214 @@
+{
+  "$schema": "../overrides.schema.json",
+  "screen": "ConfigArducopter",
+  "why": "The fields' labels are the Labels Mission Planner draws to the left of them (by their places in its .resx), as its designer does not always put a Label before its field.",
+  "controls": {
+    "STB_RLL_P": {
+      "labelFrom": "label46"
+    },
+    "mavlinkNumericUpDownatc_accel_r_max": {
+      "labelFrom": "label19"
+    },
+    "STB_PIT_P": {
+      "labelFrom": "label42"
+    },
+    "mavlinkNumericUpDownatc_accel_p_max": {
+      "labelFrom": "label20"
+    },
+    "STB_YAW_P": {
+      "labelFrom": "label35"
+    },
+    "mavlinkNumericUpDownatc_accel_y_max": {
+      "labelFrom": "label21"
+    },
+    "HLD_LAT_P": {
+      "labelFrom": "label31"
+    },
+    "mavlinkNumericUpDownatc_input_tc": {
+      "labelFrom": "label23"
+    },
+    "RATE_RLL_P": {
+      "labelFrom": "label91"
+    },
+    "RATE_RLL_I": {
+      "labelFrom": "label90"
+    },
+    "RATE_RLL_D": {
+      "labelFrom": "label17"
+    },
+    "RATE_RLL_IMAX": {
+      "labelFrom": "label88"
+    },
+    "RATE_RLL_FILT": {
+      "labelFrom": "label12"
+    },
+    "ATC_RAT_RLL_FLTD": {
+      "labelFrom": "P_FLTD"
+    },
+    "ATC_RAT_RLL_FLTT": {
+      "labelFrom": "label28"
+    },
+    "RATE_PIT_P": {
+      "labelFrom": "label87"
+    },
+    "RATE_PIT_I": {
+      "labelFrom": "label86"
+    },
+    "RATE_PIT_D": {
+      "labelFrom": "label11"
+    },
+    "RATE_PIT_IMAX": {
+      "labelFrom": "label84"
+    },
+    "RATE_PIT_FILT": {
+      "labelFrom": "label14"
+    },
+    "ATC_RAT_PIT_FLTD": {
+      "labelFrom": "label29"
+    },
+    "ATC_RAT_PIT_FLTT": {
+      "labelFrom": "label30"
+    },
+    "RATE_YAW_P": {
+      "labelFrom": "label82"
+    },
+    "RATE_YAW_I": {
+      "labelFrom": "label77"
+    },
+    "RATE_YAW_D": {
+      "labelFrom": "label10"
+    },
+    "RATE_YAW_IMAX": {
+      "labelFrom": "label47"
+    },
+    "RATE_YAW_FILT": {
+      "labelFrom": "label18"
+    },
+    "ATC_RAT_YAW_FLTD": {
+      "labelFrom": "label32"
+    },
+    "ATC_RAT_YAW_FLTT": {
+      "labelFrom": "label33"
+    },
+    "LOITER_LAT_P": {
+      "labelFrom": "label4"
+    },
+    "LOITER_LAT_I": {
+      "labelFrom": "label3"
+    },
+    "LOITER_LAT_D": {
+      "labelFrom": "label1"
+    },
+    "LOITER_LAT_IMAX": {
+      "labelFrom": "label2"
+    },
+    "THR_ACCEL_P": {
+      "labelFrom": "label8"
+    },
+    "THR_ACCEL_I": {
+      "labelFrom": "label7"
+    },
+    "THR_ACCEL_D": {
+      "labelFrom": "label5"
+    },
+    "THR_ACCEL_IMAX": {
+      "labelFrom": "label6"
+    },
+    "THR_RATE_P": {
+      "labelFrom": "label25"
+    },
+    "THR_ALT_P": {
+      "labelFrom": "label22"
+    },
+    "WPNAV_SPEED": {
+      "labelFrom": "label16"
+    },
+    "WPNAV_RADIUS": {
+      "labelFrom": "label15"
+    },
+    "WPNAV_SPEED_UP": {
+      "labelFrom": "label27"
+    },
+    "WPNAV_SPEED_DN": {
+      "labelFrom": "label13"
+    },
+    "WPNAV_LOIT_SPEED": {
+      "labelFrom": "label9"
+    },
+    "TUNE": {
+      "labelFrom": "myLabel2"
+    },
+    "TUNE_LOW": {
+      "labelFrom": "myLabel3"
+    },
+    "TUNE_HIGH": {
+      "label": "Max"
+    },
+    "CH7_OPTION": {
+      "labelFrom": "myLabel1"
+    },
+    "CH8_OPTION": {
+      "labelFrom": "myLabel4"
+    },
+    "CH9_OPTION": {
+      "labelFrom": "myLabel5"
+    },
+    "CH10_OPTION": {
+      "labelFrom": "myLabel6"
+    },
+    "INS_GYRO_FILTER": {
+      "labelFrom": "label24"
+    },
+    "INS_ACCEL_FILTER": {
+      "labelFrom": "label26"
+    },
+    "CH6_OPTION": {
+      "labelFrom": "label52"
+    },
+    "INS_LOG_BAT_MASK": {
+      "labelFrom": "label34"
+    },
+    "INS_LOG_BAT_OPT": {
+      "labelFrom": "label36"
+    },
+    "INS_NOTCH_FREQ": {
+      "labelFrom": "label38"
+    },
+    "INS_NOTCH_BW": {
+      "labelFrom": "label39"
+    },
+    "INS_NOTCH_ATT": {
+      "labelFrom": "label40"
+    },
+    "INS_NOTCH_ENABLE": {
+      "labelFrom": "label37"
+    },
+    "INS_HNTCH_MODE": {
+      "labelFrom": "label44"
+    },
+    "INS_HNTCH_REF": {
+      "labelFrom": "label43"
+    },
+    "INS_HNTCH_FREQ": {
+      "labelFrom": "label41"
+    },
+    "INS_HNTCH_ATT": {
+      "labelFrom": "label48"
+    },
+    "INS_HNTCH_BW": {
+      "labelFrom": "label49"
+    },
+    "INS_HNTCH_OPTS": {
+      "labelFrom": "label50"
+    },
+    "INS_HNTCH_HMNCS": {
+      "labelFrom": "label51"
+    },
+    "INS_HNTCH_ENABLE": {
+      "labelFrom": "label45"
+    },
+    "groupBox4": {
+      "label": "WPNav"
+    }
+  }
+}

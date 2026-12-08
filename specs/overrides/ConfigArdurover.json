@@ -1,0 +1,100 @@
+{
+  "$schema": "../overrides.schema.json",
+  "screen": "ConfigArdurover",
+  "why": "The fields' labels are the Labels Mission Planner draws to the left of them (by their places in its .resx), as its designer does not always put a Label before its field.",
+  "controls": {
+    "THR_MIN": {
+      "labelFrom": "label7"
+    },
+    "THR_MAX": {
+      "labelFrom": "label6"
+    },
+    "MOT_PWM_TYPE": {
+      "labelFrom": "label22"
+    },
+    "SPEED2THR_P": {
+      "labelFrom": "label76"
+    },
+    "CRUISE_THROTTLE": {
+      "labelFrom": "label8"
+    },
+    "SPEED2THR_I": {
+      "labelFrom": "label75"
+    },
+    "SPEED2THR_D": {
+      "labelFrom": "label74"
+    },
+    "SPEED2THR_IMAX": {
+      "labelFrom": "label73"
+    },
+    "ATC_ACCEL_MAX": {
+      "labelFrom": "label20"
+    },
+    "CRUISE_SPEED": {
+      "labelFrom": "label12"
+    },
+    "ATC_BRAKE": {
+      "labelFrom": "label23"
+    },
+    "STEER2SRV_P": {
+      "labelFrom": "label17"
+    },
+    "STEER2SRV_I": {
+      "labelFrom": "label16"
+    },
+    "STEER2SRV_D": {
+      "labelFrom": "label15"
+    },
+    "STEER2SRV_IMAX": {
+      "labelFrom": "label14"
+    },
+    "ATC_STR_RAT_FF": {
+      "labelFrom": "label24"
+    },
+    "TURN_G_MAX": {
+      "labelFrom": "label10"
+    },
+    "WP_RADIUS": {
+      "labelFrom": "label9"
+    },
+    "WP_OVERSHOOT": {
+      "labelFrom": "label19"
+    },
+    "NAVL1_PERIOD": {
+      "labelFrom": "label18"
+    },
+    "NAVL1_DAMPING": {
+      "labelFrom": "label13"
+    },
+    "WP_SPEED": {
+      "labelFrom": "label5"
+    },
+    "SONAR_TRIGGER_CM": {
+      "labelFrom": "label3"
+    },
+    "SONAR_TURN_ANGLE": {
+      "labelFrom": "label2"
+    },
+    "SONAR_TURN_TIME": {
+      "labelFrom": "label1"
+    },
+    "SONAR_DEBOUNCE": {
+      "labelFrom": "label4"
+    },
+    "TURN_RADIUS": {
+      "labelFrom": "label11"
+    },
+    "CH7_OPTION": {
+      "labelFrom": "label21"
+    },
+    "CH8_OPTION": {
+      "labelFrom": "label25"
+    },
+    "CH9_OPTION": {
+      "labelFrom": "label26"
+    },
+    "CH10_OPTION": {
+      "labelFrom": "label27"
+    }
+  }
+}

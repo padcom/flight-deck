@@ -1780,15 +1780,16 @@
       "outputs": "Outputs (1 to 8)"
     },
     "tuning": {
-      "lock": "Change roll and pitch together",
-      "feel": "Softness of the sticks",
+      "lock": "Lock Pitch and Roll Values",
+      "feel": "RC Feel Roll/Pitch",
       "feelHelp": "To the left for a crisper answer to the sticks, to the right for a softer one.",
-      "rollPitch": "Roll and pitch",
+      "rollPitch": "Roll/Pitch Sensitivity",
       "rollPitchHelp": "To the right if the copter is sluggish, to the left if it twitches.",
-      "hover": "Throttle in a hover",
+      "hover": "Throttle Hover",
       "hoverHelp": "How much throttle keeps the copter at a steady height.",
-      "climb": "Climbing",
-      "climbHelp": "To the right to climb more briskly, to the left to climb more gently."
+      "climb": "Climb Sensitivity",
+      "climbHelp": "To the right to climb more briskly, to the left to climb more gently.",
+      "note": "Moving a slider may replace PID values you have set yourself."
     },
     "doubled": "More than doubled: {names}. Check before you write it: a vehicle can become unstable.",
     "section": {

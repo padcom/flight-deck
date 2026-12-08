@@ -105,6 +105,8 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'config.mavftp': { component: FtpPage, always: true },
   'config.onboard-osd': { component: OsdPage },
   'config.basic-tuning-copter': { component: TuningPage, props: { basic: true } },
+  'config.basic-tuning-plane': { component: TuningPage, props: { screen: 'ConfigArduplane' } },
+  'config.basic-tuning-rover': { component: TuningPage, props: { screen: 'ConfigArdurover' } },
   'config.extended-tuning': { component: TuningPage },
   'config.qp-extended-tuning': { component: TuningPage },
   'config.user-params': { component: UserParamsPage },

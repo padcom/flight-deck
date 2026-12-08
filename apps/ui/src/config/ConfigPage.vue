@@ -12,13 +12,16 @@
     </Banner>
     <p class="metadata" data-testid="metadata-state" role="status">{{ metadataWords }}</p>
     <slot />
-    <PanelForm
-      class="form"
-      :rows="rows"
-      @change="(id, value) => change(id, Number(value))"
-      @keep="id => params.settle(id, 'keep')"
-      @take="id => params.settle(id, 'take')"
-    />
+    <!-- A page may draw its form itself. -->
+    <slot name="form" :rows="rows" :change="change" :settle="params.settle">
+      <PanelForm
+        class="form"
+        :rows="rows"
+        @change="(id, value) => change(id, Number(value))"
+        @keep="id => params.settle(id, 'keep')"
+        @take="id => params.settle(id, 'take')"
+      />
+    </slot>
     <div v-if="missing.length > 0" class="actions" data-testid="page-actions">
       <span>{{ t('setup.actionsLabel') }}</span>
       <ul class="action-list">
