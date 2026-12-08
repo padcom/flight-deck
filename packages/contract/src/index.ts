@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 56
+export const CONTRACT_VERSION = 57
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -934,6 +934,14 @@ export interface EarthBox {
   east: number
 }
 
+/** A file of the ground's heights, for the card of a vehicle: what is in it, and where; there is nothing in between. */
+export interface TerrainFile {
+  /** Its name. */
+  name: string
+  /** Its parts: where each begins, and its bytes. */
+  pieces: { at: number, data: Uint8Array }[]
+}
+
 /** An ArduPilot that flies in a simulation on this computer (SITL). */
 export interface SitlSetup {
   /** The program. */
@@ -1465,6 +1473,8 @@ export interface Requests {
   'link.connect': { params: LinkTarget, result: LinkState }
   /** The computer's serial ports, USB devices first. */
   'link.ports': { params: undefined, result: SerialPortInfo[] }
+  /** Asks the vehicles for their telemetry again. */
+  'link.telemetry': { params: undefined, result: ControlOutcome }
   /** Sets how often the vehicles are asked for their telemetry, those heard already too. Numbers out of range are limited. */
   'link.rates': { params: TelemetryRates, result: TelemetryRates }
   /** Sets how links are made from now on (whether anything is sent: at once). */
@@ -1700,6 +1710,8 @@ export interface Requests {
   /** How high the ground is at places (m above the sea; null: not known). */
   /** ArduPilot's files of the ground's heights, for the card of a vehicle: squares of a degree; `fine`: 30 m apart, not 100. */
   'terrain.card': { params: { squares: readonly string[], fine: boolean }, result: { name: string, data: Uint8Array }[] }
+  /** Makes such files of an area, heights so many metres apart; null when that is too much. */
+  'terrain.make': { params: { box: EarthBox, spacing: number }, result: TerrainFile[] | null }
   /** A file of the web, or null when it can't be had. */
   'map.file': { params: { url: string }, result: Uint8Array | null }
   /**

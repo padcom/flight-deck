@@ -1,7 +1,6 @@
 // Missions of a pattern, and polygons made of others: a spline that climbs round a place, pictures taken all round one, letters
 // written in the sky, and a polygon made larger. Pure geometry on a flat earth.
 import { type Position, offsetPlace } from './geometry'
-import { bearingBetween } from './route'
 import { circlePlaces, missionItem, waypointsAt } from './survey'
 import type { BareItem } from './wire'
 
@@ -75,71 +74,6 @@ export function circleSurvey(centre: Position, tower: Tower, pictures: number): 
     waypointsAt(places, tower.from + i * tower.step)
       .flatMap(one => [{ ...one, p1: STAY_S }, missionItem(PICTURE, { lat: 1 })])
   )).flat()]
-}
-
-/** A wall that is flown along. */
-export interface Facade {
-  /** How far from it (m). */
-  distance: number
-  /** On which side of the line, as it is drawn, the vehicle flies. */
-  side: 'left' | 'right'
-  /** The lowest height above home (m). */
-  from: number
-  /** The highest (m). */
-  to: number
-  /** How much higher the next pass is (m). */
-  step: number
-  /** How often the camera takes a picture (m; 0: not at all). */
-  trigger: number
-  /** Whether the mission begins with a takeoff and ends with a return. */
-  takeoff?: boolean
-}
-
-/** MAV_CMD_CONDITION_YAW, MAV_CMD_DO_SET_CAM_TRIGG_DIST, MAV_CMD_NAV_TAKEOFF and MAV_CMD_NAV_RETURN_TO_LAUNCH. */
-const TURN = 115
-const TRIGGER = 206
-const TAKEOFF = 22
-const RETURN = 20
-
-/**
- * The places beside a wall, and which way it is from them.
- *
- * @param line the wall, seen from above
- * @param facade how it is flown along
- * @returns the places
- */
-function besideWall(line: readonly Position[], facade: Facade): { at: Position, heading: number }[] {
-  const out = facade.side === 'left' ? -90 : 90
-
-  return line.slice(1).flatMap((to, i) => {
-    const from = line[i]!
-    const bearing = bearingBetween(from, to)
-
-    return [from, to].map(end => ({
-      at: offsetPlace(end, facade.distance, bearing + out), heading: Math.round(bearing - out + 720) % 360,
-    }))
-  })
-}
-
-/**
- * Pictures of a wall: flown along it to and fro, higher each time, looking at it.
- *
- * @param line the wall, seen from above
- * @param facade how it is flown along
- * @returns the items
- */
-export function facadeItems(line: readonly Position[], facade: Facade): BareItem[] {
-  const { from, to, step, trigger } = facade
-  const places = besideWall(line, facade)
-  const passes = Array.from({ length: Math.floor(Math.max(0, to - from) / step) + 1 }, (_, i) => (
-    (i % 2 === 0 ? places : places.toReversed()).flatMap(({ at, heading }) => [
-      ...waypointsAt([at], from + i * step), missionItem(TURN, { p1: heading }),
-    ])
-  )).flat()
-  const take = (p1: number): BareItem[] => (trigger > 0 ? [missionItem(TRIGGER, { p1, p3: Number(p1 > 0) })] : [])
-  const [first, last] = facade.takeoff ? [[missionItem(TAKEOFF, { alt: from })], [missionItem(RETURN, {})]] : [[], []]
-
-  return [...first, ...passes.slice(0, 2), ...take(trigger), ...passes.slice(2), ...take(0), ...last]
 }
 
 /** The letters as they are flown: places four wide and six high, across then up. */

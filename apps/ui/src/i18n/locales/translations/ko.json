@@ -841,7 +841,8 @@
       "popOutFailed": "창을 열지 못했습니다. 패널은 원래 위치에 그대로 둡니다.",
       "finding": "시리얼 포트에서 기체를 찾는 중…",
       "notFound": "어떤 시리얼 포트에서도 기체가 수신되지 않았습니다.",
-      "newerFirmware": "새 펌웨어가 나왔습니다: {newest}. 기체의 펌웨어: {has}."
+      "newerFirmware": "새 펌웨어가 나왔습니다: {newest}. 기체의 펌웨어: {has}.",
+      "telemetry": "기체에 텔레메트리를 요청했습니다."
     },
     "reason": {
       "connecting": "연결이 끝날 때까지 기다리세요.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "시리얼 포트",
       "baud": "보 레이트 (USB는 115200, SiK 라디오는 57600)",
-      "host": "호스트 (UDP: 수신 대기할 이 컴퓨터의 주소, 모든 주소는 0.0.0.0 / UDP 아웃과 TCP: 기체의 주소)",
+      "host": "기체의 주소",
       "port": "포트",
       "ports": "시리얼 포트 목록",
-      "vehicles": "시뮬레이션 기체 (시뮬레이터 전용)",
-      "kindWs": "WebSocket (호스트 칸에 주소 ws://… 입력)",
+      "vehicles": "시뮬레이션 기체 수",
+      "kindWs": "WebSocket",
       "find": "시리얼 포트에서 기체 찾기",
       "disconnectTitle": "아밍된 기체와 연결을 해제할까요?",
       "disconnectBody": "기체는 계속 스스로 비행합니다. 여기서 추적하거나 명령할 수 없으며, 페일세이프가 작동할 수 있습니다.",
       "kindBle": "블루투스 (Nordic UART 서비스가 있는 라디오 또는 브리지)",
-      "toggle": "연결 또는 연결 해제"
+      "toggle": "연결 또는 연결 해제",
+      "listen": "이 컴퓨터의 주소 (0.0.0.0: 모두)",
+      "url": "주소 (ws://…)",
+      "telemetry": "텔레메트리 다시 요청"
     },
     "vehicle": {
       "arm": "모터 아밍",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "처음 시계 방향 바퀴 수 (-1: 모두)",
         "delay": "각 웨이포인트에서 대기",
         "pwm2": "선 사이의 서보 위치",
-        "cycle": "서보 왕복 시간"
+        "cycle": "서보 왕복 시간",
+        "base": "홈 기준 벽 아래쪽 높이",
+        "height": "벽 또는 각 단의 높이",
+        "first": "아래쪽에서 첫 줄까지의 높이",
+        "wallStep": "벽을 따른 줄 간격",
+        "slope": "벽의 경사 (90: 수직)",
+        "tilt": "카메라 아래 각도 (-1: 벽에 직각)",
+        "benches": "단 수",
+        "berm": "단 사이 지면의 폭",
+        "toeRuns": "아래쪽 추가 줄 수",
+        "toeTilt": "추가 줄마다 더 아래로"
       },
       "open": "측량 임무 열기",
       "save": "측량 임무 저장",
@@ -2334,7 +2348,10 @@
       "photo": "사진에서 카메라 읽기…"
     },
     "terrain": {
-      "card": "기체 카드용 지형 파일 저장"
+      "card": "기체 카드용 지형 파일 저장",
+      "make": "기체 카드용 지형 파일 만들기",
+      "areaArg": "영역",
+      "spacingArg": "고도점 간격"
     },
     "device": {
       "read": "기체의 장치 레지스터 읽기…",
@@ -3187,7 +3204,8 @@
         "camera": "카메라 셔터",
         "servo": "서보",
         "servoLines": "서보, 선을 따라 유지",
-        "servoRepeat": "서보, 선을 따라 왕복"
+        "servoRepeat": "서보, 선을 따라 왕복",
+        "waypoints": "없음, 웨이포인트만"
       },
       "spiral": "안쪽으로 나선형",
       "turned": "긴 변을 비행 방향으로",
@@ -3202,7 +3220,10 @@
       "footprint": "사진 한 장: {value} m",
       "every": "{value}초마다 사진 한 장",
       "exposure": "노출 최대 {value}초",
-      "turn": "고정익 선회: 폭 {value} m"
+      "turn": "고정익 선회: 폭 {value} m",
+      "wall": "선을 따라 있는 벽",
+      "corners": "모서리에서 사진 추가",
+      "back": "벽을 따라 돌아오기"
     },
     "lowAlt": "이 고도 미만이면 경고 ({unit}, 0: 사용 안 함)",
     "verify": "지도에서 편집할 때 지면 위 높이 유지",
@@ -3241,6 +3262,13 @@
       "current": "평균 전류 (A)",
       "capacity": "배터리 (mAh)",
       "note": "바람과 선회를 뺀 추정치입니다. 배터리는 기체의 평소 전류를 입력하세요. 80%를 넘으면 강조됩니다."
+    },
+    "terrain": {
+      "view": "계획 지도에 표시된 영역",
+      "mission": "미션 주변",
+      "making": "지형 파일을 만드는 중…",
+      "made": "파일 {count}개를 저장했습니다. 카드의 APM/TERRAIN 폴더에 넣으세요. TERRAIN_SPACING은 {spacing}이어야 합니다.",
+      "tooLarge": "영역이 너무 큽니다. 지도를 더 작게 표시하거나 고도점 간격을 넓히세요."
     }
   },
   "mission": {

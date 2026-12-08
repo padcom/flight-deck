@@ -4,7 +4,13 @@
 // buttons, menus and keys list commands and call `invoke`.
 
 /** One argument of a command: its type and what a dialog needs to ask for it (docs/ELECTRON-UI.md, "a pair"). */
-export type ArgSpec
+export type ArgSpec = ArgType & {
+  /** Only asked for while another argument has one of some values (nothing: always). */
+  when?: { arg: string, is: readonly (string | number | boolean)[] }
+}
+
+/** The types of arguments. */
+type ArgType
   = | { type: 'number', labelKey: string, unit?: string, min?: number, max?: number, integer?: boolean, optional?: boolean }
     | { type: 'string', labelKey: string, pattern?: string, optional?: boolean }
     | { type: 'boolean', labelKey: string, optional?: boolean }

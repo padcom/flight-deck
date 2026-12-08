@@ -4,7 +4,7 @@
 import type { LinkState, LinkTarget, SerialPortInfo } from '@flight-deck/contract'
 import { type Args, type ArgsSchema, type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { ArgChoices } from '@flight-deck/ui-commands'
-import { type FlightContext, allOf, isArmed } from './context'
+import { type FlightContext, allOf, isArmed, report } from './context'
 
 /** The group of the link's commands. */
 const GROUP = 'cmd.group.link'
@@ -13,7 +13,17 @@ const GROUP = 'cmd.group.link'
 export const MAX_SIM_VEHICLES = 8
 
 /**
- * The arguments of `link.connect`: how, and where. UDP listens on a port, on the local address `host` (every interface by
+ * When an argument is asked for.
+ *
+ * @param is the kinds of link it is of
+ * @returns when
+ */
+function kinds(...is: string[]): { arg: string, is: string[] } {
+  return { arg: 'kind', is }
+}
+
+/**
+ * The arguments of `link.connect`: how, and where. UDP listens on a port, on the local address `listen` (every interface by
  * default); UDP out and TCP need the vehicle's host and port; a serial port its path and baud rate; the simulator nothing, or
  * how many vehicles it simulates on the link.
  */
@@ -31,11 +41,19 @@ export const CONNECT_ARGS: ArgsSchema = {
       { value: 'ble', labelKey: 'cmd.link.kindBle' },
     ],
   },
-  path: { type: 'string', labelKey: 'cmd.link.path', optional: true },
-  baud: { type: 'number', labelKey: 'cmd.link.baud', integer: true, min: 1, optional: true },
-  host: { type: 'string', labelKey: 'cmd.link.host', optional: true },
-  port: { type: 'number', labelKey: 'cmd.link.port', integer: true, min: 1, max: 65_535, optional: true },
-  vehicles: { type: 'number', labelKey: 'cmd.link.vehicles', integer: true, min: 1, max: MAX_SIM_VEHICLES, optional: true },
+  path: { type: 'string', labelKey: 'cmd.link.path', optional: true, when: kinds('serial') },
+  baud: { type: 'number', labelKey: 'cmd.link.baud', integer: true, min: 1, optional: true, when: kinds('serial') },
+  listen: { type: 'string', labelKey: 'cmd.link.listen', optional: true, when: kinds('udp') },
+  host: { type: 'string', labelKey: 'cmd.link.host', optional: true, when: kinds('udpout', 'tcp') },
+  port: {
+    type: 'number', labelKey: 'cmd.link.port', integer: true, min: 1, max: 65_535, optional: true,
+    when: kinds('udp', 'udpout', 'tcp'),
+  },
+  url: { type: 'string', labelKey: 'cmd.link.url', optional: true, when: kinds('ws') },
+  vehicles: {
+    type: 'number', labelKey: 'cmd.link.vehicles', integer: true, min: 1, max: MAX_SIM_VEHICLES, optional: true,
+    when: kinds('sim'),
+  },
 }
 
 /** Every interface of this computer: where a UDP link listens unless told otherwise (Mission Planner's UDP does too). */
@@ -50,7 +68,7 @@ export const BAUD_RATES: readonly number[] = [
 ]
 
 /** The values the connect dialog starts from the first time: MAVLink's usual UDP port, on every interface. */
-export const CONNECT_DEFAULTS: Args = { kind: 'udp', host: ANY_ADDRESS, port: 14_550, baud: USB_BAUD }
+export const CONNECT_DEFAULTS: Args = { kind: 'udp', listen: ANY_ADDRESS, port: 14_550, baud: USB_BAUD }
 
 /**
  * A text given (a host, a serial port's path): not blank, trimmed.
@@ -82,7 +100,7 @@ const TARGETS: Readonly<Record<string, (args: Args) => LinkTarget | null>> = {
     return vehicles === undefined || vehicles <= 1 ? { kind: 'sim' } : { kind: 'sim', vehicles }
   },
   udp: args => {
-    const [host, port] = [textOf(args.host), numberOf(args.port)]
+    const [host, port] = [textOf(args.listen) ?? textOf(args.host), numberOf(args.port)]
     if (port === undefined) {
       return null
     }
@@ -101,7 +119,7 @@ const TARGETS: Readonly<Record<string, (args: Args) => LinkTarget | null>> = {
   },
   ble: () => ({ kind: 'ble', name: '', id: 0 }),
   ws: args => {
-    const url = textOf(args.host)
+    const url = textOf(args.url) ?? textOf(args.host)
 
     return url === undefined || !/^wss?:\/\//u.test(url) ? null : { kind: 'ws', url }
   },
@@ -246,6 +264,17 @@ async function showPorts(ctx: FlightContext): Promise<SerialPortInfo[]> {
 }
 
 /**
+ * Keeps what a connection was made with, for the dialog to start from; what is only of other kinds of link is kept too.
+ *
+ * @param ctx the context
+ * @param args the arguments
+ */
+function remember(ctx: FlightContext, args: Args): void {
+  const { connection } = ctx.preferences
+  connection.value = { ...connection.value, ...args }
+}
+
+/**
  * Looks for a vehicle on the serial ports, and connects to it.
  *
  * @param ctx the context
@@ -256,6 +285,7 @@ async function findAndConnect(ctx: FlightContext): Promise<void> {
   if (target === null) {
     ctx.toasts.push({ id: 'link-find', severity: 'error', text: ctx.say('flight.toast.notFound') })
   } else {
+    remember(ctx, { ...target })
     await connect(ctx, target)
   }
 }
@@ -267,6 +297,29 @@ const FIND: Command<FlightContext> = {
     ? ENABLED
     : disabled('flight.reason.linked')),
   run: findAndConnect,
+}
+
+/**
+ * Has the telemetry sent again: the vehicles are asked for it, or the connection that ended is made again.
+ *
+ * @param ctx the context
+ */
+async function resume(ctx: FlightContext): Promise<void> {
+  const link = ctx.vehicle.link.value
+  if (link.kind === 'failed') {
+    await connect(ctx, link.target)
+  } else if (report(ctx, await ctx.vehicle.askAgain()).ok) {
+    ctx.toasts.push({ id: 'link-telemetry', severity: 'success', text: ctx.say('flight.toast.telemetry') })
+  }
+}
+
+/** The command that has the telemetry sent again. */
+const TELEMETRY: Command<FlightContext> = {
+  id: 'link.telemetry', labelKey: 'cmd.link.telemetry', groupKey: GROUP, icon: 'connect', weight: 65,
+  isEnabled: ctx => allOf(ctx, [
+    idle, () => (ctx.vehicle.link.value.kind === 'disconnected' ? disabled('flight.reason.notLinked') : ENABLED),
+  ]),
+  run: resume,
 }
 
 /**
@@ -295,8 +348,12 @@ export function linkCommands(): { commands: Command<FlightContext>[], pairs: Com
     id: 'link.connect', labelKey: 'cmd.link.connect', buttonLabelKey: 'cmd.link.connectButton', groupKey: GROUP,
     icon: 'connect', weight: 90, args: CONNECT_ARGS,
     isEnabled: (ctx, args) => allOf(ctx, [idle, () => complete(args)]),
-    run: (ctx, args) => connect(ctx, targetOf(args)!),
+    run: (ctx, args) => {
+      remember(ctx, args)
+
+      return connect(ctx, targetOf(args)!)
+    },
   }
 
-  return { commands: [sim, disconnect, ports, FIND, ...BLE], pairs: [to] }
+  return { commands: [sim, disconnect, ports, FIND, TELEMETRY, ...BLE], pairs: [to] }
 }

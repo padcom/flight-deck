@@ -55,12 +55,20 @@ export interface LinkOptions {
   lostAfterMs?: number
   /** How often to look for that (ms). */
   watchEveryMs?: number
+  /** How long a connection that ended by itself is tried again, as a vehicle's does that reboots (ms; 0: not at all). */
+  reconnectMs?: number
   /** How often each vehicle is asked for ATTITUDE (Hz; 0 leaves it to the streams). */
   attitudeHz?: number
 }
 
 /** A parameters listener that hears nothing. */
 const QUIET_PARAMS: ParamsListener = { state: () => undefined, changed: () => undefined }
+
+/** The connections that end when the vehicle reboots, and can be made again. */
+const ENDING = new Set<LinkTarget['kind']>(['serial', 'tcp'])
+
+/** How long is waited before a connection is tried again (ms). */
+const RETRY_MS = 1000
 
 /** How often what comes and goes is counted (ms). */
 const MEASURE_MS = 2000
@@ -150,6 +158,8 @@ export class VehicleLink {
   private readonly options: Required<LinkOptions>
   private readonly rates: TelemetryRates
   private readOnly = false
+  /** Counts the connections made and dropped: one that is made anew is left when there is another. */
+  private turn = 0
 
   /**
    * A link, not connected.
@@ -160,7 +170,8 @@ export class VehicleLink {
    */
   constructor(private readonly open: StreamOpener, private readonly listener: LinkListener, options: LinkOptions = {}) {
     this.options = {
-      heardWithinMs: 5000, clock: Date.now, lostAfterMs: 5000, watchEveryMs: 500, attitudeHz: ATTITUDE_HZ, ...options,
+      heardWithinMs: 5000, clock: Date.now, lostAfterMs: 5000, watchEveryMs: 500, attitudeHz: ATTITUDE_HZ,
+      reconnectMs: 0, ...options,
     }
     this.rates = { all: STATE_HZ, attitude: this.options.attitudeHz }
     this.frames = new FrameWriter(this.options.clock)
@@ -186,6 +197,20 @@ export class VehicleLink {
     }
 
     return { ...this.rates }
+  }
+
+  /**
+   * Asks the vehicles for their telemetry again.
+   *
+   * @returns done, or why not
+   */
+  askAgain(): ControlOutcome {
+    if (this.sessions.size === 0 || this.readOnly) {
+      return { ok: false, reasonKey: this.readOnly ? 'vehicle.readOnly' : 'vehicle.notConnected' }
+    }
+    this.sessions.forEach(session => void session.start())
+
+    return { ok: true }
   }
 
   /**
@@ -269,15 +294,79 @@ export class VehicleLink {
     await this.disconnect()
     this.change({ kind: 'connecting', target })
 
+    const { turn } = this
     try {
-      const stream = new CountedStream(await this.open(target), () => this.readOnly)
-      const conn = new MavLinkConnection(stream, {
-        protocol: new MavLinkProtocolV2(GCS_SYSTEM, GCS_COMPONENT),
-      })
-
-      return await this.listen(conn, target, stream)
+      return await this.make(target)
     } catch (error) {
-      return this.change({ kind: 'failed', target, error: errorText(error) })
+      return turn === this.turn ? this.change({ kind: 'failed', target, error: errorText(error) }) : this.current
+    }
+  }
+
+  /**
+   * Makes a connection; throws when it can't be made, or no vehicle is heard.
+   *
+   * @param target where the vehicle is
+   * @returns the link once a vehicle is heard
+   */
+  private async make(target: LinkTarget): Promise<LinkState> {
+    const { turn } = this
+    const stream = new CountedStream(await this.open(target), () => this.readOnly)
+    const conn = new MavLinkConnection(stream, {
+      protocol: new MavLinkProtocolV2(GCS_SYSTEM, GCS_COMPONENT),
+    })
+    if (turn !== this.turn) {
+      // (it was dropped, or another made, while it opened)
+      await conn.close()
+
+      return this.current
+    }
+
+    return this.listen(conn, target, stream)
+  }
+
+  /**
+   * Makes a connection again that ended by itself: the vehicle may have rebooted.
+   *
+   * @param target where the vehicle is
+   * @param error why it ended
+   */
+  private async remake(target: LinkTarget, error: string): Promise<void> {
+    this.turn += 1
+    const { turn } = this
+    const until = this.options.clock() + this.options.reconnectMs
+    this.change({ kind: 'connecting', target })
+
+    let done = false
+    while (!done && this.options.clock() < until) {
+      // eslint-disable-next-line no-await-in-loop -- one try after the other
+      done = await this.tried(target, turn)
+    }
+
+    if (!done) {
+      this.change({ kind: 'failed', target, error, ended: true })
+    }
+  }
+
+  /**
+   * Tries to make a connection again, after a while.
+   *
+   * @param target where the vehicle is
+   * @param turn the connection that is made
+   * @returns whether there is nothing more to try
+   */
+  private async tried(target: LinkTarget, turn: number): Promise<boolean> {
+    await new Promise(resolve => {
+      setTimeout(resolve, RETRY_MS)
+    })
+
+    try {
+      if (turn === this.turn) {
+        await this.make(target)
+      }
+
+      return true
+    } catch {
+      return turn !== this.turn
     }
   }
 
@@ -288,6 +377,7 @@ export class VehicleLink {
    */
   async disconnect(): Promise<LinkState> {
     const { running } = this
+    this.turn += 1
 
     if (running !== null) {
       this.stopRunning(running)
@@ -366,7 +456,7 @@ export class VehicleLink {
       await conn.close()
       await settled(done)
 
-      return this.change({ kind: 'failed', target, error: 'No vehicle was heard' })
+      throw new Error('No vehicle was heard')
     }
     this.selected = first.packet.header.sysid
 
@@ -425,7 +515,8 @@ export class VehicleLink {
   }
 
   /**
-   * Ends the link when its connection ends by itself (the port closed or failed: a cable pulled): the link `failed`, with why.
+   * Ends the link when its connection ends by itself (the port closed or failed: a cable pulled, a reboot): it is made again for
+   * a while, else the link `failed`, with why.
    * A connection ended by `disconnect` or `connect` isn't this link's any more, and is left alone.
    *
    * @param running what runs on the connection
@@ -441,7 +532,21 @@ export class VehicleLink {
 
     if (this.running === running) {
       this.stopRunning(running)
-      this.change({ kind: 'failed', target: running.target, error, ended: true })
+      await this.ended(running.target, error)
+    }
+  }
+
+  /**
+   * A connection ended by itself: it is made again when that may help.
+   *
+   * @param target where it went
+   * @param error why it ended
+   */
+  private async ended(target: LinkTarget, error: string): Promise<void> {
+    if (ENDING.has(target.kind) && this.options.reconnectMs > 0) {
+      await this.remake(target, error)
+    } else {
+      this.change({ kind: 'failed', target, error, ended: true })
     }
   }
 

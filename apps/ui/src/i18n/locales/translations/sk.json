@@ -841,7 +841,8 @@
       "popOutFailed": "Okno sa neotvorilo. Panel zostáva na svojom mieste.",
       "finding": "Hľadá sa vozidlo na sériových portoch…",
       "notFound": "Na žiadnom sériovom porte nebolo počuť vozidlo.",
-      "newerFirmware": "Vyšiel novší firmvér: {newest}. Vozidlo má {has}."
+      "newerFirmware": "Vyšiel novší firmvér: {newest}. Vozidlo má {has}.",
+      "telemetry": "Vozidlo bolo požiadané o telemetriu."
     },
     "reason": {
       "connecting": "Počkajte, kým sa vytvorí pripojenie.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Sériový port",
       "baud": "Prenosová rýchlosť (115200 pre USB, 57600 pre rádiá SiK)",
-      "host": "Hostiteľ (UDP: adresa tohto počítača na počúvanie, 0.0.0.0 pre všetky; UDP out a TCP: adresa vozidla)",
+      "host": "Adresa vozidla",
       "port": "Port",
       "ports": "Zobraziť sériové porty",
-      "vehicles": "Simulované vozidlá (len simulátor)",
-      "kindWs": "WebSocket (adresa ws://… ako hostiteľ)",
+      "vehicles": "Simulované vozidlá",
+      "kindWs": "WebSocket",
       "find": "Nájsť vozidlo na sériových portoch",
       "disconnectTitle": "Odpojiť od odisteného vozidla?",
       "disconnectBody": "Vozidlo pokračuje samo: odtiaľto ho nemožno sledovať ani ovládať a môže zasiahnuť jeho failsafe.",
       "kindBle": "Bluetooth (rádio alebo most so službou Nordic UART)",
-      "toggle": "Pripojiť alebo odpojiť"
+      "toggle": "Pripojiť alebo odpojiť",
+      "listen": "Adresa tohto počítača (0.0.0.0: všetky)",
+      "url": "Adresa (ws://…)",
+      "telemetry": "Znova požiadať o telemetriu"
     },
     "vehicle": {
       "arm": "Odistiť motory",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Prvé kolá v smere hodín (-1: všetky)",
         "delay": "Čakanie v každom bode",
         "pwm2": "Poloha serva medzi čiarami",
-        "cycle": "Servo, čas tam a späť"
+        "cycle": "Servo, čas tam a späť",
+        "base": "Päta steny nad domovom",
+        "height": "Výška steny alebo každého stupňa",
+        "first": "Prvá línia nad pätou",
+        "wallStep": "Vzdialenosť línií hore po stene",
+        "slope": "Sklon steny (90: zvislá)",
+        "tilt": "Kamera nadol o (-1: kolmo na stenu)",
+        "benches": "Stupne",
+        "berm": "Šírka zeme medzi stupňami",
+        "toeRuns": "Ďalšie línie pri päte",
+        "toeTilt": "Kamera s každou líniou nižšie o"
       },
       "open": "Otvoriť prieskum",
       "save": "Uložiť prieskum",
@@ -2334,7 +2348,10 @@
       "photo": "Fotoaparát zo snímky…"
     },
     "terrain": {
-      "card": "Uložiť súbory terénu pre kartu vozidla"
+      "card": "Uložiť súbory terénu pre kartu vozidla",
+      "make": "Vytvoriť súbory terénu pre kartu vozidla",
+      "areaArg": "Oblasť",
+      "spacingArg": "Vzdialenosť medzi výškami"
     },
     "device": {
       "read": "Načítať registre zariadenia vo vozidle…",
@@ -3187,7 +3204,8 @@
         "camera": "Spúšť kamery",
         "servo": "Servo",
         "servoLines": "Servo, držané pozdĺž čiar",
-        "servoRepeat": "Servo, tam a späť pozdĺž čiar"
+        "servoRepeat": "Servo, tam a späť pozdĺž čiar",
+        "waypoints": "Žiadne, len body trasy"
       },
       "spiral": "Dookola smerom dovnútra",
       "turned": "Dlhá strana pozdĺž letu",
@@ -3202,7 +3220,10 @@
       "footprint": "Jedna snímka: {value} m",
       "every": "Snímka každých {value} s",
       "exposure": "Expozícia najviac {value} s",
-      "turn": "Otočka lietadla: šírka {value} m"
+      "turn": "Otočka lietadla: šírka {value} m",
+      "wall": "Stena pozdĺž línie",
+      "corners": "Viac snímok v rohoch",
+      "back": "Letieť späť pozdĺž steny"
     },
     "lowAlt": "Varovať pod touto výškou ({unit}, 0: nikdy)",
     "verify": "Na mape dodržiavať výšky nad zemou",
@@ -3241,6 +3262,13 @@
       "current": "Priemerný prúd (A)",
       "capacity": "Batéria (mAh)",
       "note": "Odhad, bez vetra a zákrut. Pre batériu zadajte obvyklý prúd vozidla; viac ako 80 % je zvýraznené."
+    },
+    "terrain": {
+      "view": "To, čo ukazuje plánovacia mapa",
+      "mission": "Okolie misie",
+      "making": "Vytvárajú sa súbory terénu…",
+      "made": "Uložené súbory: {count}. Patria do priečinka APM/TERRAIN na karte; TERRAIN_SPACING musí byť {spacing}.",
+      "tooLarge": "Oblasť je príliš veľká: zobrazte menšiu časť mapy alebo zväčšite vzdialenosť medzi výškami."
     }
   },
   "mission": {

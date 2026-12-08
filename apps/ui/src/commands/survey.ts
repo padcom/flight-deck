@@ -2,9 +2,9 @@
 // mission the other way round or at another altitude; and the files polygons and routes are taken from.
 import { type Args, type ArgSpec, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import {
-  type BareItem, FRAME_ABSOLUTE, type Facade, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type Shape,
-  type SurveyPlan, type Tower, cameraSpacing, circlePlaces, circleSurvey, facadeItems, formatPolygon,
-  grownPolygon, placeOf, longestSide, splineCircle, textPlaces, surveyItems, waypointsAt, withPattern,
+  type BareItem, FRAME_ABSOLUTE, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type Shape,
+  type SurveyPlan, type Tower, type Wall, cameraSpacing, circlePlaces, circleSurvey, formatPolygon,
+  grownPolygon, placeOf, longestSide, splineCircle, textPlaces, surveyItems, wallItems, waypointsAt, withPattern,
 } from '@flight-deck/mission'
 import { speedOf } from '../plan/pace'
 import { FIRST_FORM, readSurveyFile, surveyFile } from '../plan/surveyForm'
@@ -109,11 +109,21 @@ const FACADE_ARGS: ArgsSchema = {
     type: 'enum', labelKey: 'cmd.survey.arg.side',
     options: (['left', 'right'] as const).map(value => ({ value, labelKey: `plan.survey.sides.${value}` })),
   },
-  from: number('from', 1, 10_000),
-  to: number('to', 1, 10_000),
-  step: number('step', 0.5, 1000),
+  base: number('base', -1000, 10_000),
+  height: number('height', 0, 10_000),
+  first: number('first', 0, 10_000),
+  step: number('wallStep', 0.5, 1000),
   trigger: number('trigger', 0, 10_000),
-  takeoff: { type: 'boolean', labelKey: 'cmd.survey.arg.takeoff', optional: true },
+  slope: { ...number('slope', 1, 90, '°'), optional: true },
+  tilt: { ...number('tilt', -1, 90, '°'), optional: true },
+  benches: { type: 'number', labelKey: 'cmd.survey.arg.benches', min: 1, max: 100, integer: true, optional: true },
+  berm: { ...number('berm', 0, 1000), optional: true },
+  toeRuns: { type: 'number', labelKey: 'cmd.survey.arg.toeRuns', min: 0, max: 100, integer: true, optional: true },
+  toeTilt: { ...number('toeTilt', 0, 90, '°'), optional: true },
+  corners: { type: 'boolean', labelKey: 'plan.survey.corners', optional: true },
+  back: { type: 'boolean', labelKey: 'plan.survey.back', optional: true },
+  ...Object.fromEntries(['takeoff', 'land', 'speed', 'delay', 'split', 'shutter', 'servo', 'pwm', 'pwm2', 'cycle']
+    .map(name => [name, SURVEY_ARGS[name]!])),
 }
 
 /** The arguments of a text. */
@@ -136,7 +146,10 @@ export const SURVEY_DEFAULTS: Readonly<Record<string, Args>> = {
   'mission.circleSurvey': { radius: 20, from: 10, to: 20, step: 5, start: 0, pictures: 12 },
   'mission.text': { text: '', size: 50, angle: 0, altitude: 20 },
   'polygon.grow': { by: 10 },
-  'survey.facade': { distance: 15, side: 'left', from: 5, to: 20, step: 5, trigger: 0, takeoff: true },
+  'survey.facade': {
+    distance: 15, side: 'left', base: 0, height: 20, first: 5, step: 5, trigger: 0, slope: 90, tilt: -1, benches: 1,
+    takeoff: true,
+  },
   'camera.save': { name: '', pixels: 4000 },
   'mission.altitudes': { altitude: 20 },
   'mission.raise': { by: 10 },
@@ -210,8 +223,30 @@ export function putPattern(
     : put(ctx, withPattern(mission, id, items), 'plan.edit.survey')
 }
 
+/** What makes a survey's items of the polygon, of where home is and how fast the vehicle goes on. */
+type Survey = (points: readonly Position[], flown: { home: Position | null, speedAfter: number }) => BareItem[]
+
 /**
  * Makes a survey, in place of the one made before while that is in the mission.
+ *
+ * @param ctx the context
+ * @param items what makes its items
+ * @returns done
+ */
+function made(ctx: FlightContext, items: Survey): Promise<void> {
+  const { patterns, areas } = ctx
+  const home = ctx.vehicle.state.value.home ?? ctx.plan.home.value
+  const { polygon: corners } = areas.areas.value
+  const last = patterns.survey.value
+  const id = [...patterns.made.value.keys()].find(one => one === last) ?? patterns.newId()
+  patterns.survey.value = id
+  patterns.keep(id, { kind: 'survey', polygon: corners, form: areas.survey.value })
+
+  return putPattern(ctx, id, items(corners, { home, speedAfter: Number(speedOf(ctx.params.values.value, 'speed')) }))
+}
+
+/**
+ * Makes a survey of the ground.
  *
  * @param ctx the context
  * @param args how
@@ -221,17 +256,7 @@ export function putPattern(
  * @returns done
  */
 function survey(ctx: FlightContext, args: Args, lines: { spacing: number, trigger: number }): Promise<void> {
-  const { patterns, areas } = ctx
-  const home = ctx.vehicle.state.value.home ?? ctx.plan.home.value
-  const { polygon: corners } = areas.areas.value
-  const last = patterns.survey.value
-  const id = [...patterns.made.value.keys()].find(made => made === last) ?? patterns.newId()
-  patterns.survey.value = id
-  patterns.keep(id, { kind: 'survey', polygon: corners, form: areas.survey.value })
-
-  return putPattern(ctx, id, surveyItems(corners, {
-    ...args as unknown as SurveyPlan, ...lines, home, speedAfter: Number(speedOf(ctx.params.values.value, 'speed')),
-  }))
+  return made(ctx, (points, flown) => surveyItems(points, { ...args as unknown as SurveyPlan, ...lines, ...flown }))
 }
 
 /**
@@ -292,9 +317,9 @@ function patternPairs(): Command<FlightContext>[] {
     pair('mission.circleSurvey', { ...TOWER_ARGS, pictures }, [centred], (ctx, args) => (
       append(ctx, circleSurvey(centreOf(ctx)!, args as unknown as Tower, Number(args.pictures)), 'plan.edit.circle')
     )),
-    pair('survey.facade', FACADE_ARGS, [line], (ctx, args) => (
-      append(ctx, facadeItems(ctx.areas.areas.value.polygon, args as unknown as Facade), 'plan.edit.survey')
-    )),
+    pair('survey.facade', FACADE_ARGS, [line], (ctx, args) => made(ctx, (points, flown) => (
+      wallItems(points, { ...args as unknown as Wall, ...flown })
+    ))),
     pair('mission.text', TEXT_ARGS, [centred], (ctx, args) => {
       const places = textPlaces(String(args.text), centreOf(ctx)!, Number(args.size), Number(args.angle))
 

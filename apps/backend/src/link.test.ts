@@ -1,7 +1,7 @@
 import type { LinkState, VehicleMessage } from '@flight-deck/contract'
 import {
   ArdupilotmegaMavCmd, Attitude, CommandAck, CommandLong, Heartbeat, MavLinkConnection, MavLinkProtocolV2, MavModeFlag,
-  MavResult, MavType, MemoryStream, StatusText,
+  MavResult, MavType, MemoryStream, RequestDataStream, StatusText, SysStatus, SystemTime,
 } from '@flight-deck/mavlink'
 import type { VehicleState } from '@flight-deck/vehicle'
 import { expect, it } from 'vitest'
@@ -170,4 +170,81 @@ it('says the link is lost when the heartbeats stop, and connected again at the n
   expect(link.params()).toBe(params)
   await link.disconnect()
   expect(heard.states.at(-1)).toEqual({ kind: 'disconnected' })
+})
+
+/**
+ * A link to streams, one after the other.
+ *
+ * @param streams the streams
+ * @param reconnectMs how long one that ended is tried again
+ * @returns the link, and its states
+ */
+function linkAgain(streams: MemoryStream[], reconnectMs: number): { link: VehicleLink, states: LinkState[] } {
+  const states: LinkState[] = []
+  const link = new VehicleLink(() => {
+    const stream = streams.shift()
+
+    return stream ? Promise.resolve(stream) : Promise.reject(new Error('no port'))
+  }, { state: s => states.push(s), vehicle: () => undefined, message: () => undefined }, { heardWithinMs: 500, reconnectMs })
+
+  return { link, states }
+}
+
+it('makes the connection again when the vehicle reboots, until it is dropped', async () => {
+  const vehicles = [fakeVehicle(), fakeVehicle()]
+  const { link, states } = linkAgain(vehicles.map(({ stream }) => stream), 9000)
+  const target = { kind: 'serial', path: 'COM3', baud: 115_200 } as const
+  await link.connect(target)
+  vehicles[0]!.pull()
+  await expect.poll(() => states.map(({ kind }) => kind), { timeout: 4000 })
+    .toEqual(['connecting', 'connected', 'connecting', 'connected'])
+  vehicles[1]!.pull()
+  await expect.poll(() => link.state().kind).toBe('connecting')
+  await link.disconnect()
+  await pause(1200)
+  expect(link.state()).toEqual({ kind: 'disconnected' })
+  vehicles.forEach(({ stop }) => stop())
+})
+
+it('gives up a connection that does not come back', async () => {
+  const vehicle = fakeVehicle()
+  const { link } = linkAgain([vehicle.stream], 500)
+  await link.connect({ kind: 'tcp', host: 'x', port: 1 })
+  vehicle.pull()
+  await expect.poll(() => link.state(), { timeout: 4000 })
+    .toMatchObject({ kind: 'failed', error: 'The connection closed', ended: true })
+  vehicle.stop()
+})
+
+it('asks for the telemetry again when only heartbeats come, or the vehicle\'s clock goes back', async () => {
+  const [ours, theirs] = MemoryStream.pair()
+  const conn = new MavLinkConnection(theirs, { protocol: new MavLinkProtocolV2(1, 1) })
+  let asked = 0
+  conn.on(r => {
+    asked += Number(r.message instanceof RequestDataStream)
+  })
+  void conn.run()
+  let now = 1_000_000
+  const { link } = linkTo(ours, { clock: () => now, lostAfterMs: 1e9 })
+  const beat = (): Promise<unknown> => conn.send(Object.assign(new Heartbeat(), { type: MavType.QUADROTOR }))
+  const connected = link.connect({ kind: 'sim' })
+  await beat()
+  await connected
+  await expect.poll(() => asked).toBe(1)
+  now += 4000
+  await conn.send(new SysStatus())
+  await pause(30)
+  now += 4000
+  await beat()
+  await pause(30)
+  expect(asked).toBe(1)
+  now += 1500
+  await beat()
+  await expect.poll(() => asked).toBe(2)
+  await Promise.all([60_000, 59_000, 500].map(timeBootMs => conn.send(Object.assign(new SystemTime(), { timeBootMs }))))
+  await expect.poll(() => asked).toBe(3)
+  expect(link.askAgain()).toEqual({ ok: true })
+  await expect.poll(() => asked).toBe(4)
+  await link.disconnect()
+  expect(link.askAgain()).toEqual({ ok: false, reasonKey: 'vehicle.notConnected' })
 })

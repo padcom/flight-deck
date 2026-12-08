@@ -92,6 +92,21 @@ export function argsOf(schema: ArgsSchema, fields: FieldValues): Args {
 }
 
 /**
+ * The arguments that are asked for, as the others are.
+ *
+ * @param schema the command's arguments
+ * @param fields the fields
+ * @returns the arguments
+ */
+export function askedFor(schema: ArgsSchema, fields: FieldValues): ArgsSchema {
+  const args = argsOf(schema, fields)
+
+  return Object.fromEntries(Object.entries(schema).filter(([, { when }]) => (
+    when === undefined || when.is.some(value => value === args[when.arg])
+  )))
+}
+
+/**
  * The message of a number out of its range: between both ends, or beyond the one it has.
  *
  * @param spec the argument

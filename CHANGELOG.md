@@ -2,6 +2,15 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.4.0
+
+- After the vehicle reboots, its telemetry comes back by itself: it is asked for again, and a USB, serial or TCP connection that closed
+  is made again. If it does not come, Ask for the telemetry again (Flight Data, Actions) does it.
+- Connecting: the dialog starts from what was used last, and asks only for what that kind of connection needs.
+- Survey of a wall: walls that slope, quarries with benches, more lines at the foot, more pictures at the corners; it is planned with
+  a camera as any survey is. Any survey can be flown with waypoints along its lines and no pictures.
+- Terrain files for the vehicle's card are made from the heights Flight Deck knows, your own files of heights too (Config, Planner).
+
 ## 0.3.0
 
 - Arming: a panel of Flight Data says in plain words why the vehicle doesn't arm, and opens the page that puts it right. A reason goes

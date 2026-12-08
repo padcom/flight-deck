@@ -2,7 +2,7 @@
 // messages.
 import type { ArgsSchema } from '@flight-deck/commands'
 import { expect, it } from 'vitest'
-import { argsOf, fieldProblems, initialFields } from './argsForm'
+import { argsOf, askedFor, fieldProblems, initialFields } from './argsForm'
 
 const SCHEMA: ArgsSchema = {
   altitude: { type: 'number', labelKey: 'alt', unit: 'm', min: 1, max: 120 },
@@ -48,4 +48,13 @@ it('names the end of a range that has only a top, and whole numbers and patterns
     code: { key: 'commands.args.pattern', params: {} },
   })
   expect(fieldProblems(schema, { low: 1.5, high: 1, code: 'A' }).low?.key).toBe('commands.args.notWhole')
+})
+
+it('asks for an argument that depends on another only then', () => {
+  const schema: ArgsSchema = {
+    kind: { type: 'enum', labelKey: 'k', options: [{ value: 'a', labelKey: 'a' }, { value: 'b', labelKey: 'b' }] },
+    of: { type: 'number', labelKey: 'o', when: { arg: 'kind', is: ['b'] } },
+  }
+  expect([Object.keys(askedFor(schema, { kind: '0' })), Object.keys(askedFor(schema, { kind: '1' }))])
+    .toEqual([['kind'], ['kind', 'of']])
 })

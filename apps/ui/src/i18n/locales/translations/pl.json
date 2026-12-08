@@ -841,7 +841,8 @@
       "popOutFailed": "Okno się nie otworzyło. Panel zostaje na miejscu.",
       "finding": "Szukanie pojazdu na portach szeregowych…",
       "notFound": "Na żadnym porcie szeregowym nie słychać pojazdu.",
-      "newerFirmware": "Wydano nowszy firmware: {newest}. Pojazd ma {has}."
+      "newerFirmware": "Wydano nowszy firmware: {newest}. Pojazd ma {has}.",
+      "telemetry": "Poproszono pojazd o telemetrię."
     },
     "reason": {
       "connecting": "Poczekaj, aż połączenie zostanie nawiązane.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Port szeregowy",
       "baud": "Prędkość transmisji (115200 dla USB, 57600 dla radiów SiK)",
-      "host": "Host (UDP: adres tego komputera do nasłuchu, 0.0.0.0 dla wszystkich; UDP out i TCP: adres pojazdu)",
+      "host": "Adres pojazdu",
       "port": "Port",
       "ports": "Wyświetl porty szeregowe",
-      "vehicles": "Symulowane pojazdy (tylko symulator)",
-      "kindWs": "WebSocket (adres, ws://…, jako host)",
+      "vehicles": "Symulowane pojazdy",
+      "kindWs": "WebSocket",
       "find": "Znajdź pojazd na portach szeregowych",
       "disconnectTitle": "Rozłączyć się z uzbrojonym pojazdem?",
       "disconnectBody": "Poleci dalej sam: stąd nie można go śledzić ani nim sterować, a jego failsafe może zadziałać.",
       "kindBle": "Bluetooth (radio lub mostek z usługą UART firmy Nordic)",
-      "toggle": "Połącz lub rozłącz"
+      "toggle": "Połącz lub rozłącz",
+      "listen": "Adres tego komputera (0.0.0.0: wszystkie)",
+      "url": "Adres (ws://…)",
+      "telemetry": "Poproś ponownie o telemetrię"
     },
     "vehicle": {
       "arm": "Uzbrój silniki",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Pierwsze okrążenia w prawo (-1: wszystkie)",
         "delay": "Czekanie w każdym punkcie",
         "pwm2": "Pozycja serwa między liniami",
-        "cycle": "Serwo, czas tam i z powrotem"
+        "cycle": "Serwo, czas tam i z powrotem",
+        "base": "Podnóże ściany nad miejscem startu",
+        "height": "Wysokość ściany lub każdego stopnia",
+        "first": "Pierwsza linia nad podnóżem",
+        "wallStep": "Odstęp między liniami w górę ściany",
+        "slope": "Nachylenie ściany (90: pionowa)",
+        "tilt": "Kamera w dół o (-1: prostopadle do ściany)",
+        "benches": "Stopnie",
+        "berm": "Szerokość terenu między stopniami",
+        "toeRuns": "Dodatkowe linie u podnóża",
+        "toeTilt": "Kamera niżej z każdą linią o"
       },
       "open": "Otwórz skan terenu",
       "save": "Zapisz skan terenu",
@@ -2334,7 +2348,10 @@
       "photo": "Aparat ze zdjęcia…"
     },
     "terrain": {
-      "card": "Zapisz pliki terenu dla karty pojazdu"
+      "card": "Zapisz pliki terenu dla karty pojazdu",
+      "make": "Utwórz pliki terenu na kartę pojazdu",
+      "areaArg": "Obszar",
+      "spacingArg": "Odstęp między wysokościami"
     },
     "device": {
       "read": "Odczytaj rejestry urządzenia w pojeździe…",
@@ -3187,7 +3204,8 @@
         "camera": "Migawka kamery",
         "servo": "Serwo",
         "servoLines": "Serwo, trzymane wzdłuż linii",
-        "servoRepeat": "Serwo, tam i z powrotem wzdłuż linii"
+        "servoRepeat": "Serwo, tam i z powrotem wzdłuż linii",
+        "waypoints": "Brak, tylko punkty trasy"
       },
       "spiral": "Po spirali do środka",
       "turned": "Dłuższy bok wzdłuż lotu",
@@ -3202,7 +3220,10 @@
       "footprint": "Jedno zdjęcie: {value} m",
       "every": "Zdjęcie co {value} s",
       "exposure": "Czas naświetlania najwyżej {value} s",
-      "turn": "Nawrót samolotu: szerokość {value} m"
+      "turn": "Nawrót samolotu: szerokość {value} m",
+      "wall": "Ściana wzdłuż linii",
+      "corners": "Więcej zdjęć na narożnikach",
+      "back": "Powrót wzdłuż ściany"
     },
     "lowAlt": "Ostrzegaj poniżej tej wysokości ({unit}, 0: nigdy)",
     "verify": "Zachowaj wysokości nad ziemią na mapie",
@@ -3241,6 +3262,13 @@
       "current": "Średni prąd (A)",
       "capacity": "Bateria (mAh)",
       "note": "Szacunek, bez wiatru i zakrętów. Dla baterii wpisz prąd, jaki pojazd zwykle pobiera; ponad 80% jest wyróżnione."
+    },
+    "terrain": {
+      "view": "To, co pokazuje mapa planowania",
+      "mission": "Wokół misji",
+      "making": "Tworzenie plików terenu…",
+      "made": "Zapisane pliki: {count}. Ich miejsce to folder APM/TERRAIN na karcie; TERRAIN_SPACING musi wynosić {spacing}.",
+      "tooLarge": "Obszar jest za duży: pokaż mniejszą część mapy lub zwiększ odstęp między wysokościami."
     }
   },
   "mission": {

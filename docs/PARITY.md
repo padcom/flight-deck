@@ -43,7 +43,6 @@ Dropped while the list was closed, each for a reason:
 - the SiK radios' country lock: it can't be undone
 - the survey's jumps between split flights (a mission goes on from any waypoint) and its range of the ground's height (the Elevation
   panel shows it)
-- FaceMap, Simple Grid and Terrain Maker: plugins; the survey of a wall, a survey without a camera and the terrain card's files do the same
 
 A component other than the autopilot is not flown with, as Mission Planner lets one: only its parameters are read and set, so that
 what may be done in the air is still judged by the autopilot.

@@ -492,3 +492,28 @@ REHEARSED.forEach(([kind, alt]) => {
     await tryRehearsal(kind, alt)
   })
 })
+
+// The vehicle forgets what it was asked for, and its TCP port closes.
+test('copter: is followed again after it reboots', async () => {
+  test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')
+  test.setTimeout(240_000)
+  const simulator = await simulate(VEHICLES[0]!, 50)
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-sitl-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    const cells = window.locator('.hud-cells')
+    await connect(window, 6260)
+    await expect(cells).toContainText(/3D|RTK/u, { timeout: 60_000 })
+    await window.locator('[data-dock-tab="actions"]').click()
+    await window.locator('[data-command-button="vehicle.reboot"]').click()
+    await confirm(window)
+    await expect(cells).not.toContainText(/3D|RTK/u, { timeout: 30_000 })
+    await expect(cells).toContainText(/3D|RTK/u, { timeout: 90_000 })
+    await window.locator('[data-command-button="link.telemetry"]').click()
+    await expect(window.getByText('The vehicle was asked for its telemetry.')).toBeVisible()
+  } finally {
+    await app.close()
+    simulator.kill()
+  }
+})

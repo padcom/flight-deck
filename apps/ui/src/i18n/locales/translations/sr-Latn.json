@@ -841,7 +841,8 @@
       "popOutFailed": "Prozor se nije otvorio. Panel ostaje gde jeste.",
       "finding": "Traži se vozilo na serijskim portovima…",
       "notFound": "Nijedno vozilo se nije čulo ni na jednom serijskom portu.",
-      "newerFirmware": "Objavljen je noviji firmver: {newest}. Vozilo ima {has}."
+      "newerFirmware": "Objavljen je noviji firmver: {newest}. Vozilo ima {has}.",
+      "telemetry": "Od vozila je zatražena telemetrija."
     },
     "reason": {
       "connecting": "Sačekajte da se veza uspostavi.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Serijski port",
       "baud": "Brzina prenosa (115200 za USB, 57600 za SiK radije)",
-      "host": "Host (UDP: adresa ovog računara na kojoj se sluša, 0.0.0.0 za sve; UDP out i TCP: adresa vozila)",
+      "host": "Adresa vozila",
       "port": "Port",
       "ports": "Navedi serijske portove",
-      "vehicles": "Simulirana vozila (samo simulator)",
-      "kindWs": "WebSocket (adresa, ws://…, kao host)",
+      "vehicles": "Simulirana vozila",
+      "kindWs": "WebSocket",
       "find": "Pronađi vozilo na serijskim portovima",
       "disconnectTitle": "Prekinuti vezu sa aktiviranim vozilom?",
       "disconnectBody": "Ono nastavlja samo: odavde se ne može ni pratiti ni komandovati, a njegov failsafe može da reaguje.",
       "kindBle": "Bluetooth (radio ili most sa Nordic UART servisom)",
-      "toggle": "Poveži ili prekini vezu"
+      "toggle": "Poveži ili prekini vezu",
+      "listen": "Adresa ovog računara (0.0.0.0: sve)",
+      "url": "Adresa (ws://…)",
+      "telemetry": "Ponovo zatraži telemetriju"
     },
     "vehicle": {
       "arm": "Aktiviraj motore",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Prvi krugovi u smeru kazaljke (-1: svi)",
         "delay": "Čekanje na svakoj tački",
         "pwm2": "Položaj serva između linija",
-        "cycle": "Servo, vreme tamo i nazad"
+        "cycle": "Servo, vreme tamo i nazad",
+        "base": "Podnožje zida iznad doma",
+        "height": "Visina zida ili svakog stepenika",
+        "first": "Prva linija iznad podnožja",
+        "wallStep": "Razmak između linija uz zid",
+        "slope": "Nagib zida (90: uspravan)",
+        "tilt": "Kamera nadole za (-1: pod pravim uglom na zid)",
+        "benches": "Stepenici",
+        "berm": "Širina tla između stepenika",
+        "toeRuns": "Dodatne linije u podnožju",
+        "toeTilt": "Kamera niže sa svakom linijom za"
       },
       "open": "Otvori premer",
       "save": "Sačuvaj premer",
@@ -2334,7 +2348,10 @@
       "photo": "Kamera iz slike…"
     },
     "terrain": {
-      "card": "Sačuvaj datoteke terena za karticu vozila"
+      "card": "Sačuvaj datoteke terena za karticu vozila",
+      "make": "Napravi fajlove terena za karticu vozila",
+      "areaArg": "Područje",
+      "spacingArg": "Razmak između visina"
     },
     "device": {
       "read": "Pročitaj registre uređaja na vozilu…",
@@ -3187,7 +3204,8 @@
         "camera": "Zatvarač kamere",
         "servo": "Servo",
         "servoLines": "Servo, držan duž linija",
-        "servoRepeat": "Servo, tamo-amo duž linija"
+        "servoRepeat": "Servo, tamo-amo duž linija",
+        "waypoints": "Bez, samo tačke rute"
       },
       "spiral": "U krug ka unutra",
       "turned": "Duža strana duž leta",
@@ -3202,7 +3220,10 @@
       "footprint": "Jedna slika: {value} m",
       "every": "Slika svakih {value} s",
       "exposure": "Ekspozicija najviše {value} s",
-      "turn": "Okret aviona: širina {value} m"
+      "turn": "Okret aviona: širina {value} m",
+      "wall": "Zid duž linije",
+      "corners": "Više slika na uglovima",
+      "back": "Let nazad duž zida"
     },
     "lowAlt": "Upozori ispod ove visine ({unit}, 0: nikad)",
     "verify": "Zadrži visine iznad zemlje na mapi",
@@ -3241,6 +3262,13 @@
       "current": "Prosečna struja (A)",
       "capacity": "Baterija (mAh)",
       "note": "Procena, bez vetra i skretanja. Za bateriju upišite uobičajenu struju vozila; više od 80 % je istaknuto."
+    },
+    "terrain": {
+      "view": "Ono što prikazuje mapa za planiranje",
+      "mission": "Oko misije",
+      "making": "Izrada fajlova terena…",
+      "made": "Sačuvani fajlovi: {count}. Idu u folder APM/TERRAIN na kartici; TERRAIN_SPACING mora biti {spacing}.",
+      "tooLarge": "Područje je preveliko: prikažite manji deo mape ili povećajte razmak između visina."
     }
   },
   "mission": {

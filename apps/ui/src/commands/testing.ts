@@ -90,6 +90,11 @@ function testFiles(
 
         return Promise.resolve()
       },
+      savePieces: (name, pieces) => {
+        saved.push({ name, text: pieces.map(({ at }) => at).join() })
+
+        return Promise.resolve()
+      },
     }),
     open: () => Promise.resolve(chosen.value),
     openBytes: () => Promise.resolve(bytes.value),
@@ -179,6 +184,7 @@ function testVehicle(request: Requester, answers: Pick<TestContext, 'outcome' | 
     messages: shallowRef<readonly VehicleMessage[]>([]),
     connect: request('connect', () => linkAfter.value) as (target: LinkTarget) => Promise<LinkState>,
     disconnect: request('disconnect', (): LinkState => ({ kind: 'disconnected' })),
+    askAgain: request('askAgain', () => outcome.value),
     ports: request('ports', () => serialPorts.value),
     find: request('find', (): LinkTarget | null => null),
     arm: request('arm', () => outcome.value),

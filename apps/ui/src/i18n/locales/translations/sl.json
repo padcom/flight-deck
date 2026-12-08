@@ -841,7 +841,8 @@
       "popOutFailed": "Okno se ni odprlo. Plošča ostane, kjer je.",
       "finding": "Iskanje vozila na serijskih vratih…",
       "notFound": "Na nobenih serijskih vratih ni bilo slišati vozila.",
-      "newerFirmware": "Izšla je novejša vdelana programska oprema: {newest}. Vozilo ima {has}."
+      "newerFirmware": "Izšla je novejša vdelana programska oprema: {newest}. Vozilo ima {has}.",
+      "telemetry": "Od vozila je bila zahtevana telemetrija."
     },
     "reason": {
       "connecting": "Počakajte, da se vzpostavi povezava.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Serijska vrata",
       "baud": "Hitrost prenosa (115200 za USB, 57600 za radie SiK)",
-      "host": "Gostitelj (UDP: naslov tega računalnika za poslušanje, 0.0.0.0 za vse; UDP out in TCP: naslov vozila)",
+      "host": "Naslov vozila",
       "port": "Vrata",
       "ports": "Prikaži serijska vrata",
-      "vehicles": "Simulirana vozila (samo simulator)",
-      "kindWs": "WebSocket (naslov, ws://…, kot gostitelj)",
+      "vehicles": "Simulirana vozila",
+      "kindWs": "WebSocket",
       "find": "Poišči vozilo na serijskih vratih",
       "disconnectTitle": "Prekiniti povezavo z aktiviranim vozilom?",
       "disconnectBody": "Vozilo nadaljuje samo: od tu ga ni mogoče ne spremljati ne upravljati, njegov failsafe pa lahko ukrepa.",
       "kindBle": "Bluetooth (radio ali most s storitvijo UART podjetja Nordic)",
-      "toggle": "Poveži ali prekini povezavo"
+      "toggle": "Poveži ali prekini povezavo",
+      "listen": "Naslov tega računalnika (0.0.0.0: vsi)",
+      "url": "Naslov (ws://…)",
+      "telemetry": "Znova zahtevaj telemetrijo"
     },
     "vehicle": {
       "arm": "Aktiviraj motorje",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Prvi krogi v smeri urinega kazalca (-1: vsi)",
         "delay": "Čakanje na vsaki točki",
         "pwm2": "Položaj serva med črtami",
-        "cycle": "Servo, čas tja in nazaj"
+        "cycle": "Servo, čas tja in nazaj",
+        "base": "Vznožje stene nad domom",
+        "height": "Višina stene ali vsake stopnje",
+        "first": "Prva linija nad vznožjem",
+        "wallStep": "Razdalja med linijami navzgor po steni",
+        "slope": "Naklon stene (90: navpična)",
+        "tilt": "Kamera navzdol za (-1: pravokotno na steno)",
+        "benches": "Stopnje",
+        "berm": "Širina tal med stopnjami",
+        "toeRuns": "Dodatne linije ob vznožju",
+        "toeTilt": "Kamera z vsako linijo nižje za"
       },
       "open": "Odpri kartiranje",
       "save": "Shrani kartiranje",
@@ -2334,7 +2348,10 @@
       "photo": "Kamera iz slike…"
     },
     "terrain": {
-      "card": "Shrani datoteke terena za kartico vozila"
+      "card": "Shrani datoteke terena za kartico vozila",
+      "make": "Ustvari datoteke terena za kartico vozila",
+      "areaArg": "Območje",
+      "spacingArg": "Razdalja med višinami"
     },
     "device": {
       "read": "Preberi registre naprave v vozilu…",
@@ -3187,7 +3204,8 @@
         "camera": "Sprožilec kamere",
         "servo": "Servo",
         "servoLines": "Servo, držan vzdolž črt",
-        "servoRepeat": "Servo, sem in tja vzdolž črt"
+        "servoRepeat": "Servo, sem in tja vzdolž črt",
+        "waypoints": "Brez, samo točke poti"
       },
       "spiral": "Spiralno navznoter",
       "turned": "Dolga stran vzdolž leta",
@@ -3202,7 +3220,10 @@
       "footprint": "Ena slika: {value} m",
       "every": "Slika vsakih {value} s",
       "exposure": "Osvetlitev največ {value} s",
-      "turn": "Obrat letala: širina {value} m"
+      "turn": "Obrat letala: širina {value} m",
+      "wall": "Stena vzdolž linije",
+      "corners": "Več slik na vogalih",
+      "back": "Let nazaj vzdolž stene"
     },
     "lowAlt": "Opozori pod to višino ({unit}, 0: nikoli)",
     "verify": "Ohrani višine nad tlemi na zemljevidu",
@@ -3241,6 +3262,13 @@
       "current": "Povprečni tok (A)",
       "capacity": "Baterija (mAh)",
       "note": "Ocena, brez vetra in zavojev. Za baterijo vnesite običajni tok vozila; več kot 80 % je označeno."
+    },
+    "terrain": {
+      "view": "Kar kaže načrtovalni zemljevid",
+      "mission": "Okoli misije",
+      "making": "Ustvarjanje datotek terena…",
+      "made": "Shranjene datoteke: {count}. Sodijo v mapo APM/TERRAIN na kartici; TERRAIN_SPACING mora biti {spacing}.",
+      "tooLarge": "Območje je preveliko: prikažite manjši del zemljevida ali povečajte razdaljo med višinami."
     }
   },
   "mission": {

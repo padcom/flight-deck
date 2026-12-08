@@ -841,7 +841,8 @@
       "popOutFailed": "Okno se neotevřelo. Panel zůstává na místě.",
       "finding": "Hledá se vozidlo na sériových portech…",
       "notFound": "Na žádném sériovém portu nebylo slyšet žádné vozidlo.",
-      "newerFirmware": "Byl vydán novější firmware: {newest}. Vozidlo má {has}."
+      "newerFirmware": "Byl vydán novější firmware: {newest}. Vozidlo má {has}.",
+      "telemetry": "Vozidlo bylo požádáno o telemetrii."
     },
     "reason": {
       "connecting": "Počkejte, až se naváže spojení.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Sériový port",
       "baud": "Přenosová rychlost (115200 pro USB, 57600 pro rádia SiK)",
-      "host": "Hostitel (UDP: adresa tohoto počítače, na které se naslouchá, 0.0.0.0 pro všechny; UDP out a TCP: adresa vozidla)",
+      "host": "Adresa vozidla",
       "port": "Port",
       "ports": "Vypsat sériové porty",
-      "vehicles": "Simulovaná vozidla (jen simulátor)",
-      "kindWs": "WebSocket (adresa ws://… jako hostitel)",
+      "vehicles": "Simulovaná vozidla",
+      "kindWs": "WebSocket",
       "find": "Najít vozidlo na sériových portech",
       "disconnectTitle": "Odpojit od armovaného vozidla?",
       "disconnectBody": "Poletí dál samo: odsud ho nelze sledovat ani řídit a může zasáhnout jeho failsafe.",
       "kindBle": "Bluetooth (rádio nebo most se službou UART od Nordic)",
-      "toggle": "Připojit nebo odpojit"
+      "toggle": "Připojit nebo odpojit",
+      "listen": "Adresa tohoto počítače (0.0.0.0: všechny)",
+      "url": "Adresa (ws://…)",
+      "telemetry": "Znovu požádat o telemetrii"
     },
     "vehicle": {
       "arm": "Armovat motory",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "První kola po směru hodin (-1: všechna)",
         "delay": "Čekání v každém bodě",
         "pwm2": "Poloha serva mezi čarami",
-        "cycle": "Servo, čas tam a zpět"
+        "cycle": "Servo, čas tam a zpět",
+        "base": "Pata stěny nad domovem",
+        "height": "Výška stěny nebo každého stupně",
+        "first": "První linie nad patou",
+        "wallStep": "Vzdálenost linií vzhůru po stěně",
+        "slope": "Sklon stěny (90: svislá)",
+        "tilt": "Kamera dolů o (-1: kolmo ke stěně)",
+        "benches": "Stupně",
+        "berm": "Šířka země mezi stupni",
+        "toeRuns": "Další linie u paty",
+        "toeTilt": "Kamera s každou linií níže o"
       },
       "open": "Otevřít mapování",
       "save": "Uložit mapování",
@@ -2334,7 +2348,10 @@
       "photo": "Fotoaparát ze snímku…"
     },
     "terrain": {
-      "card": "Uložit soubory terénu pro kartu vozidla"
+      "card": "Uložit soubory terénu pro kartu vozidla",
+      "make": "Vytvořit soubory terénu pro kartu vozidla",
+      "areaArg": "Oblast",
+      "spacingArg": "Vzdálenost mezi výškami"
     },
     "device": {
       "read": "Načíst registry zařízení ve vozidle…",
@@ -3187,7 +3204,8 @@
         "camera": "Spoušť kamery",
         "servo": "Servo",
         "servoLines": "Servo, držené podél čar",
-        "servoRepeat": "Servo, tam a zpět podél čar"
+        "servoRepeat": "Servo, tam a zpět podél čar",
+        "waypoints": "Žádné, jen body trasy"
       },
       "spiral": "Dokola dovnitř",
       "turned": "Dlouhá strana po směru letu",
@@ -3202,7 +3220,10 @@
       "footprint": "Jeden snímek: {value} m",
       "every": "Snímek každých {value} s",
       "exposure": "Expozice nejvýše {value} s",
-      "turn": "Otočka letadla: šířka {value} m"
+      "turn": "Otočka letadla: šířka {value} m",
+      "wall": "Stěna podél linie",
+      "corners": "Více snímků v rozích",
+      "back": "Letět zpět podél stěny"
     },
     "lowAlt": "Varovat pod touto výškou ({unit}, 0: nikdy)",
     "verify": "Držet na mapě výšky nad zemí",
@@ -3241,6 +3262,13 @@
       "current": "Průměrný proud (A)",
       "capacity": "Baterie (mAh)",
       "note": "Odhad, bez větru a zatáček. Pro baterii zadejte obvyklý proud vozidla; více než 80 % je zvýrazněno."
+    },
+    "terrain": {
+      "view": "To, co ukazuje plánovací mapa",
+      "mission": "Okolí mise",
+      "making": "Vytvářejí se soubory terénu…",
+      "made": "Uložené soubory: {count}. Patří do složky APM/TERRAIN na kartě; TERRAIN_SPACING musí být {spacing}.",
+      "tooLarge": "Oblast je příliš velká: zobrazte menší část mapy nebo zvětšete vzdálenost mezi výškami."
     }
   },
   "mission": {

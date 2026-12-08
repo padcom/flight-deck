@@ -4,7 +4,7 @@
 import type { TelemetryRates } from '@flight-deck/contract'
 import {
   ArdupilotmegaMavCmd, Attitude, CommandLong, Heartbeat, HomePosition,
-  type MavLinkConnection, type MavLinkData, MavCmd, MavDataStream, RequestDataStream,
+  type MavLinkConnection, type MavLinkData, GlobalPositionInt, MavCmd, MavDataStream, RequestDataStream, SysStatus, SystemTime,
 } from '@flight-deck/mavlink'
 import { type Target, VehicleControl, type VehicleState, applyMessage, emptyState } from '@flight-deck/vehicle'
 import { type ParamsListener, VehicleParams } from './params'
@@ -23,6 +23,12 @@ function armedOf(state: VehicleState): boolean | undefined {
 
 /** How often a home that is not known is asked for (ms). */
 const HOME_EVERY_MS = 10_000
+
+/** How long a vehicle may send heartbeats alone before it is asked for its telemetry again: it rebooted, or wasn't ready (ms). */
+const SILENT_MS = 5000
+
+/** How far a vehicle's clock goes back when it rebooted, not when messages come out of order (ms). */
+const BACK_MS = 2000
 
 /** How often the vehicle is asked for ATTITUDE (the frame path's HUD): 50 Hz, the budget's rate. */
 export const ATTITUDE_HZ = 50
@@ -129,6 +135,11 @@ export class VehicleSession {
   private lostAt = 0
   /** How much of what it sends arrives. */
   private readonly quality = new LinkQuality()
+  /** When it was last asked for its telemetry or sent it, and whether it sent any since (SYS_STATUS is in every request). */
+  private telemetryAt: number
+  private telling = false
+  /** Its clock (ms since it booted). */
+  private bootMs = 0
   /** When its home was asked for (ms). */
   private homeAskedAt = -Infinity
   private readonly watchdog: HeartbeatWatchdog
@@ -145,6 +156,7 @@ export class VehicleSession {
     this.conn = conn
     this.system = system
     this.type = type
+    this.telemetryAt = options.clock()
     this.params = new VehicleParams(conn, this.target(), listener.params)
     this.control = new VehicleControl(conn, this.target())
 
@@ -205,11 +217,49 @@ export class VehicleSession {
     this.changed ||= next !== this.known
     this.known = next
 
+    this.followTelemetry(message)
+
     if (message instanceof Heartbeat) {
       void this.seekHome(before)
     }
 
     return next
+  }
+
+  /**
+   * Asks for the telemetry again when the vehicle forgot that it was asked: its clock went back, or only heartbeats come.
+   *
+   * @param message a message of the vehicle's
+   */
+  private followTelemetry(message: MavLinkData): void {
+    const now = this.options.clock()
+    if (message instanceof SysStatus) {
+      this.telemetryAt = now
+      this.telling = true
+    }
+    const forgot = message instanceof Heartbeat ? now - this.telemetryAt >= SILENT_MS : this.rebooted(message)
+    if (forgot) {
+      const banner = this.telling
+      this.telemetryAt = now
+      this.telling = false
+      void this.start(banner)
+    }
+  }
+
+  /**
+   * Whether a message shows that the vehicle rebooted.
+   *
+   * @param message the message
+   * @returns true when its clock went back
+   */
+  private rebooted(message: MavLinkData): boolean {
+    if (!(message instanceof GlobalPositionInt || message instanceof SystemTime)) {
+      return false
+    }
+    const back = message.timeBootMs + BACK_MS < this.bootMs
+    this.bootMs = message.timeBootMs
+
+    return back
   }
 
   /**

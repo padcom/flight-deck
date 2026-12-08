@@ -841,7 +841,8 @@
       "popOutFailed": "Das Fenster hat sich nicht geöffnet. Das Panel bleibt, wo es ist.",
       "finding": "Suche nach einem Fahrzeug an den seriellen Ports…",
       "notFound": "An keinem seriellen Port wurde ein Fahrzeug gehört.",
-      "newerFirmware": "Eine neuere Firmware wurde veröffentlicht: {newest}. Das Fahrzeug hat {has}."
+      "newerFirmware": "Eine neuere Firmware wurde veröffentlicht: {newest}. Das Fahrzeug hat {has}.",
+      "telemetry": "Die Telemetrie wurde vom Fahrzeug angefordert."
     },
     "reason": {
       "connecting": "Warten Sie, bis die Verbindung hergestellt ist.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Serieller Port",
       "baud": "Baudrate (115200 für USB, 57600 für SiK-Funk)",
-      "host": "Host (UDP: Adresse dieses Computers zum Lauschen, 0.0.0.0 für alle; UDP out und TCP: die des Fahrzeugs)",
+      "host": "Adresse des Fahrzeugs",
       "port": "Port",
       "ports": "Serielle Ports auflisten",
-      "vehicles": "Simulierte Fahrzeuge (nur Simulator)",
-      "kindWs": "WebSocket (die Adresse, ws://…, als Host)",
+      "vehicles": "Simulierte Fahrzeuge",
+      "kindWs": "WebSocket",
       "find": "Fahrzeug an den seriellen Ports suchen",
       "disconnectTitle": "Von einem armierten Fahrzeug trennen?",
       "disconnectBody": "Es fliegt von selbst weiter: Von hier aus lässt es sich weder verfolgen noch steuern, und sein Failsafe kann eingreifen.",
       "kindBle": "Bluetooth (ein Funkmodul oder eine Brücke mit dem UART-Dienst von Nordic)",
-      "toggle": "Verbinden oder trennen"
+      "toggle": "Verbinden oder trennen",
+      "listen": "Adresse dieses Computers (0.0.0.0: alle)",
+      "url": "Adresse (ws://…)",
+      "telemetry": "Telemetrie erneut anfordern"
     },
     "vehicle": {
       "arm": "Motoren armen",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Erste Runden im Uhrzeigersinn (-1: alle)",
         "delay": "Warten an jedem Wegpunkt",
         "pwm2": "Servostellung zwischen den Linien",
-        "cycle": "Servo, Zeit hin und zurück"
+        "cycle": "Servo, Zeit hin und zurück",
+        "base": "Fuß der Wand über Home",
+        "height": "Höhe der Wand oder jeder Stufe",
+        "first": "Erste Linie über dem Fuß",
+        "wallStep": "Abstand der Linien die Wand hinauf",
+        "slope": "Neigung der Wand (90: senkrecht)",
+        "tilt": "Kamera nach unten um (-1: rechtwinklig zur Wand)",
+        "benches": "Stufen",
+        "berm": "Breite des Bodens zwischen den Stufen",
+        "toeRuns": "Zusätzliche Linien am Fuß",
+        "toeTilt": "Kamera weiter nach unten je Linie"
       },
       "open": "Vermessung öffnen",
       "save": "Vermessung speichern",
@@ -2334,7 +2348,10 @@
       "photo": "Kamera aus einem Bild…"
     },
     "terrain": {
-      "card": "Geländedateien für die SD-Karte des Fahrzeugs speichern"
+      "card": "Geländedateien für die SD-Karte des Fahrzeugs speichern",
+      "make": "Geländedateien für die Karte des Fahrzeugs erstellen",
+      "areaArg": "Gebiet",
+      "spacingArg": "Abstand der Höhenpunkte"
     },
     "device": {
       "read": "Register eines Geräts am Fahrzeug lesen…",
@@ -3187,7 +3204,8 @@
         "camera": "Der Auslöser der Kamera",
         "servo": "Ein Servo",
         "servoLines": "Ein Servo, entlang der Linien gehalten",
-        "servoRepeat": "Ein Servo, entlang der Linien hin und her"
+        "servoRepeat": "Ein Servo, entlang der Linien hin und her",
+        "waypoints": "Keine, nur Wegpunkte"
       },
       "spiral": "Spiralförmig nach innen",
       "turned": "Lange Seite entlang des Fluges",
@@ -3202,7 +3220,10 @@
       "footprint": "Ein Bild: {value} m",
       "every": "Ein Bild alle {value} s",
       "exposure": "Belichtung höchstens {value} s",
-      "turn": "Wende eines Flugzeugs: {value} m breit"
+      "turn": "Wende eines Flugzeugs: {value} m breit",
+      "wall": "Eine Wand entlang der Linie",
+      "corners": "Mehr Bilder an den Ecken",
+      "back": "An der Wand entlang zurückfliegen"
     },
     "lowAlt": "Unter dieser Höhe warnen ({unit}, 0: nie)",
     "verify": "Höhen über Grund auf der Karte behalten",
@@ -3241,6 +3262,13 @@
       "current": "Mittlerer Strom (A)",
       "capacity": "Akku (mAh)",
       "note": "Eine Schätzung ohne Wind und Kurven. Geben Sie für den Akku den üblichen Strom des Fahrzeugs ein; über 80 % wird hervorgehoben."
+    },
+    "terrain": {
+      "view": "Was die Planungskarte zeigt",
+      "mission": "Rund um die Mission",
+      "making": "Geländedateien werden erstellt…",
+      "made": "{count} Dateien gespeichert. Sie gehören in den Ordner APM/TERRAIN der Karte; TERRAIN_SPACING muss {spacing} sein.",
+      "tooLarge": "Das Gebiet ist zu groß: zeigen Sie weniger von der Karte oder vergrößern Sie den Abstand der Höhenpunkte."
     }
   },
   "mission": {

@@ -4,10 +4,20 @@
 // read with the File API. Nothing here touches Node.
 import { useFileDialog } from '@vueuse/core'
 
+/** A piece of a file. */
+export interface Piece {
+  /** Where it begins. */
+  at: number
+  /** Its bytes. */
+  data: Uint8Array
+}
+
 /** A folder the user chose. */
 export interface Folder {
   /** Saves a file in it, or in a folder there when the name has one: never over another, which keeps its name. */
   save(name: string, data: Uint8Array): Promise<void>
+  /** Saves a file of pieces: where each begins, and its bytes; there are zeros in between. */
+  savePieces(name: string, pieces: readonly Piece[]): Promise<void>
 }
 
 /** A folder of the File System Access API (which Electron's renderer has, and TypeScript's library does not name in full). */
@@ -128,6 +138,21 @@ async function within(folder: FileSystemDirectoryHandle, path: readonly string[]
 }
 
 /**
+ * A new file of a folder.
+ *
+ * @param folder the folder
+ * @param name the file's name
+ * @returns what writes it
+ */
+async function writerOf(folder: FileSystemDirectoryHandle, name: string): Promise<FileSystemWritableFileStream> {
+  const [own, ...path] = name.split('/').filter(part => !['', '.', '..'].includes(part)).reverse()
+  const at = await within(folder, path.reverse())
+  const file = await at.getFileHandle(await freeName(at, own!), { create: true })
+
+  return file.createWritable()
+}
+
+/**
  * Asks for a folder.
  *
  * @param picker what has the dialog
@@ -140,11 +165,16 @@ async function chooseFolder(picker: Picker): Promise<Folder | null> {
     ? null
     : {
       save: async (name, data) => {
-        const [own, ...path] = name.split('/').filter(part => !['', '.', '..'].includes(part)).reverse()
-        const at = await within(folder, path.reverse())
-        const file = await at.getFileHandle(await freeName(at, own!), { create: true })
-        const writer = await file.createWritable()
+        const writer = await writerOf(folder, name)
         await writer.write(Uint8Array.from(data))
+        await writer.close()
+      },
+      savePieces: async (name, pieces) => {
+        const writer = await writerOf(folder, name)
+        for (const { at, data } of pieces) {
+          // eslint-disable-next-line no-await-in-loop -- one after the other
+          await writer.write({ type: 'write', position: at, data: Uint8Array.from(data) })
+        }
         await writer.close()
       },
     }

@@ -51,14 +51,14 @@
 <script setup lang="ts">
 // The dialog of an asking command (the registry's `ask`, docs/ELECTRON-UI.md "a pair"): a form made from the real command's
 // argument schema (a number or a string in a text field, or a list when the app gives its choices as the dialog opens; a boolean
-// as a tick box, an enumeration as a list), prefilled, checked
+// as a tick box, an enumeration as a list; one that only matters as another is, only then), prefilled, checked
 // with the registry's own checks (argsForm.ts) and, when they pass, answered with the arguments. Its OK is the confirmation:
 // for a dangerous command it is held, so Enter alone never confirms. Problems are shown once OK has been tried.
 import type { ArgSpec, Args, Command } from '@flight-deck/commands'
 import { Button, Checkbox, Dialog, HOLD_MS, HoldButton, IGNORE_MS, NumberInput, Select, TextInput } from '@flight-deck/design'
 import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { type FieldValues, argsOf, fieldProblems, initialFields } from '../argsForm'
+import { type FieldValues, argsOf, askedFor, fieldProblems, initialFields } from '../argsForm'
 import type { ArgChoices } from '../dialogs'
 import { useCommands } from '../host'
 
@@ -80,7 +80,6 @@ const { t } = useI18n()
 const host = useCommands()
 const uid = useId()
 const formId = `${uid}-form`
-const schema = computed(() => props.command.args ?? {})
 /**
  * What the value chosen for an argument sets.
  *
@@ -104,6 +103,8 @@ function initial(): FieldValues {
 }
 
 const values = ref(initial())
+/** What is asked for: some arguments only matter as others are. */
+const schema = computed(() => askedFor(props.command.args ?? {}, values.value))
 
 /**
  * Sets what the value chosen for an argument sets.

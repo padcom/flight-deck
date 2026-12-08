@@ -841,7 +841,8 @@
       "popOutFailed": "Fereastra nu s-a deschis. Panoul rămâne unde este.",
       "finding": "Se caută un vehicul pe porturile seriale…",
       "notFound": "Niciun vehicul nu s-a auzit pe vreun port serial.",
-      "newerFirmware": "A apărut un firmware mai nou: {newest}. Vehiculul are {has}."
+      "newerFirmware": "A apărut un firmware mai nou: {newest}. Vehiculul are {has}.",
+      "telemetry": "Telemetria a fost cerută vehiculului."
     },
     "reason": {
       "connecting": "Așteaptă să se stabilească conexiunea.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Port serial",
       "baud": "Viteză în baud (115200 pentru USB, 57600 pentru radiouri SiK)",
-      "host": "Gazdă (UDP: adresa acestui calculator pe care se ascultă, 0.0.0.0 pentru toate; UDP out și TCP: a vehiculului)",
+      "host": "Adresa vehiculului",
       "port": "Port",
       "ports": "Listează porturile seriale",
-      "vehicles": "Vehicule simulate (doar simulatorul)",
-      "kindWs": "WebSocket (adresa, ws://…, drept gazdă)",
+      "vehicles": "Vehicule simulate",
+      "kindWs": "WebSocket",
       "find": "Caută vehiculul pe porturile seriale",
       "disconnectTitle": "Te deconectezi de la un vehicul armat?",
       "disconnectBody": "Acesta își continuă drumul singur: nu poate fi nici urmărit, nici comandat de aici, iar failsafe-ul lui poate acționa.",
       "kindBle": "Bluetooth (un radio sau o punte cu serviciul UART Nordic)",
-      "toggle": "Conectează sau deconectează"
+      "toggle": "Conectează sau deconectează",
+      "listen": "Adresa acestui calculator (0.0.0.0: toate)",
+      "url": "Adresă (ws://…)",
+      "telemetry": "Cere din nou telemetria"
     },
     "vehicle": {
       "arm": "Armează motoarele",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Primele ture în sens orar (-1: toate)",
         "delay": "Așteptare la fiecare punct",
         "pwm2": "Poziția servo între linii",
-        "cycle": "Servo, timp dus-întors"
+        "cycle": "Servo, timp dus-întors",
+        "base": "Baza peretelui deasupra punctului de plecare",
+        "height": "Înălțimea peretelui sau a fiecărei trepte",
+        "first": "Prima linie deasupra bazei",
+        "wallStep": "Distanța dintre linii, în sus pe perete",
+        "slope": "Înclinarea peretelui (90: vertical)",
+        "tilt": "Camera în jos cu (-1: perpendicular pe perete)",
+        "benches": "Trepte",
+        "berm": "Lățimea solului dintre trepte",
+        "toeRuns": "Linii suplimentare la bază",
+        "toeTilt": "Camera mai jos la fiecare cu"
       },
       "open": "Deschide un survey",
       "save": "Salvează survey-ul",
@@ -2334,7 +2348,10 @@
       "photo": "Cameră dintr-o fotografie…"
     },
     "terrain": {
-      "card": "Salvează fișiere de teren pentru cardul vehiculului"
+      "card": "Salvează fișiere de teren pentru cardul vehiculului",
+      "make": "Creează fișiere de teren pentru cardul vehiculului",
+      "areaArg": "Zonă",
+      "spacingArg": "Distanța dintre înălțimi"
     },
     "device": {
       "read": "Citește registrele unui dispozitiv de pe vehicul…",
@@ -3187,7 +3204,8 @@
         "camera": "Declanșatorul camerei",
         "servo": "Un servo",
         "servoLines": "Un servo, ținut de-a lungul liniilor",
-        "servoRepeat": "Un servo, dus-întors de-a lungul liniilor"
+        "servoRepeat": "Un servo, dus-întors de-a lungul liniilor",
+        "waypoints": "Fără, doar puncte de traseu"
       },
       "spiral": "În spirală spre interior",
       "turned": "Latura lungă de-a lungul zborului",
@@ -3202,7 +3220,10 @@
       "footprint": "O fotografie: {value} m",
       "every": "O fotografie la {value} s",
       "exposure": "Expunere de cel mult {value} s",
-      "turn": "Virajul unui avion: {value} m lățime"
+      "turn": "Virajul unui avion: {value} m lățime",
+      "wall": "Un perete de-a lungul liniei",
+      "corners": "Mai multe fotografii la colțuri",
+      "back": "Zbor înapoi de-a lungul peretelui"
     },
     "lowAlt": "Avertizează sub această altitudine ({unit}, 0: niciodată)",
     "verify": "Păstrează pe hartă înălțimile față de sol",
@@ -3241,6 +3262,13 @@
       "current": "Curent mediu (A)",
       "capacity": "Baterie (mAh)",
       "note": "O estimare, fără vânt și viraje. Pentru baterie, scrieți curentul obișnuit al vehiculului; peste 80% este marcat."
+    },
+    "terrain": {
+      "view": "Ce arată harta de planificare",
+      "mission": "În jurul misiunii",
+      "making": "Se creează fișierele de teren…",
+      "made": "{count} fișiere salvate. Locul lor este în dosarul APM/TERRAIN de pe card; TERRAIN_SPACING trebuie să fie {spacing}.",
+      "tooLarge": "Zona este prea mare: afișați mai puțin din hartă sau măriți distanța dintre înălțimi."
     }
   },
   "mission": {

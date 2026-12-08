@@ -12,6 +12,9 @@ const SERVER = 'https://terrain.ardupilot.org/SRTM1'
 /** How long a file may take (ms). */
 const TIMEOUT_MS = 120_000
 
+/** How long nothing is asked for again after it could not be had (ms). */
+const REST_MS = 5000
+
 /** The squares that are in memory at once. */
 const AT_ONCE = 4
 
@@ -128,8 +131,8 @@ export class Terrain {
     try {
       return firstOfZip(await this.kept(name) ?? await this.fetched(name))
     } catch {
-      // Asked for again the next time.
-      this.squares.delete(name)
+      // Asked for again, but not for each of many places.
+      setTimeout(() => this.squares.delete(name), REST_MS).unref()
 
       return null
     }

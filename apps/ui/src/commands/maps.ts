@@ -2,6 +2,7 @@
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
 import { type Position, readPlace } from '@flight-deck/mission'
 import type { ArgChoices } from '@flight-deck/ui-commands'
+import type { EarthBox, TerrainFile } from '@flight-deck/contract'
 import type { Folder } from '../files'
 import { type Check, type FlightContext, allOf, report } from './context'
 
@@ -128,6 +129,89 @@ async function saveTerrain(ctx: FlightContext): Promise<void> {
   }
 }
 
+/** The areas terrain files are made of. */
+const AREAS: Readonly<Record<string, (ctx: FlightContext) => EarthBox | null>> = {
+  view: ctx => ctx.tools.ground.view.value,
+  mission: ctx => {
+    const [lats, lons] = [ctx.plan.pins.value.map(({ lat }) => lat), ctx.plan.pins.value.map(({ lon }) => lon)]
+
+    return lats.length === 0
+      ? null
+      : {
+        south: Math.min(...lats) - NEAR, north: Math.max(...lats) + NEAR,
+        west: Math.min(...lons) - NEAR, east: Math.max(...lons) + NEAR,
+      }
+  },
+}
+
+/**
+ * Saves the terrain files that were made.
+ *
+ * @param ctx the context
+ * @param folder where
+ * @param made the files
+ * @param spacing how far apart their heights are (m)
+ */
+async function saveMade(ctx: FlightContext, folder: Folder, made: TerrainFile[], spacing: number): Promise<void> {
+  for (const { name, pieces } of made) {
+    // eslint-disable-next-line no-await-in-loop -- one after the other
+    await folder.savePieces(name, pieces)
+  }
+  const text = ctx.say('plan.terrain.made', { count: made.length, spacing })
+  ctx.toasts.push({ id: 'terrain.make', severity: made.length > 0 ? 'success' : 'error', long: true, text })
+}
+
+/**
+ * Makes ArduPilot's files of the heights of an area, as the user's own files of heights or else SRTM have them.
+ *
+ * @param ctx the context
+ * @param box the area
+ * @param spacing how far apart the heights are (m)
+ */
+async function makeTerrain(ctx: FlightContext, box: EarthBox, spacing: number): Promise<void> {
+  const folder = await ctx.files.folder()
+  if (folder === null) {
+    return
+  }
+  ctx.toasts.push({ id: 'terrain.make', severity: 'info', text: ctx.say('plan.terrain.making') })
+  const made = await ctx.tools.ground.makeTerrain(box, spacing)
+  if (made === null) {
+    ctx.toasts.push({ id: 'terrain.make', severity: 'error', text: ctx.say('plan.terrain.tooLarge') })
+  } else {
+    await saveMade(ctx, folder, made, spacing)
+  }
+}
+
+/**
+ * The command that makes terrain files.
+ *
+ * @returns the command, to be registered as a pair
+ */
+function terrainPair(): Command<FlightContext> {
+  const somewhere: Check = ctx => (
+    Object.values(AREAS).some(area => area(ctx) !== null) ? ENABLED : disabled('plan.reason.empty')
+  )
+
+  return {
+    id: 'terrain.make', labelKey: 'cmd.terrain.make', groupKey: GROUP, isEnabled: somewhere,
+    args: {
+      area: {
+        type: 'enum', labelKey: 'cmd.terrain.areaArg',
+        options: Object.keys(AREAS).map(value => ({ value, labelKey: `plan.terrain.${value}` })),
+      },
+      spacing: { type: 'number', labelKey: 'cmd.terrain.spacingArg', min: 5, max: 100, integer: true, unit: 'm' },
+    },
+    run: async (ctx, args) => {
+      const box = AREAS[String(args.area)]?.(ctx) ?? null
+      if (box === null) {
+        report(ctx, { ok: false, reasonKey: 'plan.reason.empty' })
+      } else {
+        await makeTerrain(ctx, box, Number(args.spacing))
+      }
+    },
+  }
+}
+
 /**
  * The command that throws away the tiles that are kept.
  *
@@ -162,7 +246,7 @@ export function mapCommands(): { commands: Command<FlightContext>[], pairs: Comm
       { ...base('map.toMission', [planned]), run: ctx => show(ctx, ctx.plan.pins.value) },
       empty(),
     ],
-    pairs: [{
+    pairs: [terrainPair(), {
       ...base('map.goTo', []), args: { place: { type: 'string', labelKey: 'cmd.map.placeArg' } },
       run: (ctx, args) => goTo(ctx, String(args.place)),
     }, {

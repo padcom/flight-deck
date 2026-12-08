@@ -9,10 +9,11 @@
 <script setup lang="ts">
 // The airports over a map: a picture only.
 import type { Airport } from '@flight-deck/contract'
-import { type Point, type Size, type View, placeAt } from '@flight-deck/ui-map'
+import type { Point, Size, View } from '@flight-deck/ui-map'
 import { watchDebounced } from '@vueuse/core'
 import { computed, shallowRef } from 'vue'
 import { useTools } from '../backend/tools'
+import { shownBox } from './shownBox'
 
 const props = defineProps<{
   /** Where a position is on the screen of the map. */
@@ -38,14 +39,7 @@ const marks = computed(() => found.value.map(({ name, lat, lon }, i) => (
 
 /** Asks for those of the map. */
 async function ask(): Promise<void> {
-  const { width, height } = props.size
-  const corners = [[0, 0], [width, 0], [0, height], [width, height]].map(([x, y]) => (
-    placeAt(props.view, props.size, { x: x!, y: y! })
-  ))
-  const [lats, lons] = [corners.map(({ lat }) => lat), corners.map(({ lon }) => lon)]
-  found.value = props.view.zoom < LEAST
-    ? []
-    : await airports({ south: Math.min(...lats), north: Math.max(...lats), west: Math.min(...lons), east: Math.max(...lons) })
+  found.value = props.view.zoom < LEAST ? [] : await airports(shownBox(props.view, props.size))
 }
 
 watchDebounced([() => props.view, () => props.size], ask, {

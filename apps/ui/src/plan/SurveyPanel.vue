@@ -8,7 +8,6 @@
       <CommandButton command="camera.photo" icon-position="none" />
       <CommandButton command="camera.save.ask" icon-position="none" />
       <CommandButton command="camera.remove.ask" icon-position="none" />
-      <CommandButton command="survey.facade.ask" icon-position="none" />
       <Checkbox v-for="name in checks" :key="name" v-model="form[name]">{{ t(`plan.survey.${name}`) }}</Checkbox>
     </div>
     <ul class="survey-figures" data-testid="survey-figures" role="status">
@@ -18,7 +17,7 @@
       <label>{{ t('plan.survey.camera') }}
         <Select :model-value="form.camera" :options="cameras" data-testid="survey-camera" @update:model-value="take" />
       </label>
-      <label v-for="(options, name) in choices" :key="name">{{ t(`cmd.survey.arg.${name}`) }}
+      <label v-for="{ name, options } in choices" :key="name">{{ t(`cmd.survey.arg.${name}`) }}
         <Select
           :model-value="form[name]" :options="options" :data-survey="name"
           @update:model-value="value => form = { ...form, [name]: value }"
@@ -45,8 +44,8 @@ import { useAreas } from './areas'
 import { usePlan } from './state'
 import { CAMERAS, useOwnCameras } from './cameras'
 import {
-  CAMERA_FIELDS, COMMON_FIELDS, FIRST_FORM, GRID_FIELDS, SERVO_FIELDS, SPIRAL_FIELDS, type SurveyField, formSetting, surveyArgs,
-  surveyOf, withCamera,
+  CAMERA_FIELDS, COMMON_FIELDS, FIRST_FORM, GRID_FIELDS, SERVO_FIELDS, SPIRAL_FIELDS, type SurveyField, WALL_FIELDS,
+  WALL_GRID_FIELDS, formSetting, surveyArgs, surveyOf, withCamera,
 } from './surveyForm'
 
 const { t } = useI18n()
@@ -59,26 +58,41 @@ const cameras = computed(() => [
   ...[...Object.keys(ownCameras.value), ...CAMERAS.keys()].map(name => ({ value: name, label: name })),
 ])
 const grid = computed(() => form.value.camera === 'none')
+const GROUND_CHECKS = ['cross', 'spiral', 'spline', 'footprints'] as const
+const WALL_CHECKS = ['corners', 'back'] as const
 const checks = computed(() => [
-  'takeoff',
-  'land',
-  'cross',
-  'spiral',
-  ...form.value.spiral ? ['edge'] as const : [],
-  ...['spline', 'turned', 'setSpeed', 'footprints'] as const,
-] as const)
-const choices = {
-  start: SURVEY_STARTS.map(value => ({ value, label: t(`plan.survey.starts.${value}`) })),
-  shutter: SURVEY_SHUTTERS.map(value => ({ value, label: t(`plan.survey.shutters.${value}`) })),
-}
+  ...['wall', 'takeoff', 'land', 'turned', 'setSpeed'] as const,
+  ...form.value.wall ? WALL_CHECKS : GROUND_CHECKS,
+  ...form.value.spiral && !form.value.wall ? ['edge'] as const : [],
+])
+const starts = SURVEY_STARTS.map(value => ({ value, label: t(`plan.survey.starts.${value}`) }))
+const sides = ['left', 'right'].map(value => ({ value, label: t(`plan.survey.sides.${value}`) }))
+const shutters = SURVEY_SHUTTERS.map(value => ({ value, label: t(`plan.survey.shutters.${value}`) }))
+const choices = computed(() => [
+  form.value.wall ? { name: 'side', options: sides } as const : { name: 'start', options: starts } as const,
+  { name: 'shutter', options: shutters } as const,
+])
+/** The numbers of what is flown: along a wall, or over the ground. */
+const shapeFields = computed<readonly SurveyField[]>(() => {
+  const { wall, spiral } = form.value
+  const ground = spiral ? [...COMMON_FIELDS, ...SPIRAL_FIELDS] : COMMON_FIELDS
+  const [own, metres] = wall ? [WALL_FIELDS, WALL_GRID_FIELDS] : [ground, GRID_FIELDS]
+
+  return grid.value ? [...own, ...metres] : own
+})
 const fields = computed<SurveyField[]>(() => [
-  ...COMMON_FIELDS,
-  ...form.value.spiral ? SPIRAL_FIELDS : [],
-  ...grid.value ? GRID_FIELDS : [...CAMERA_FIELDS, 'pixels'] as const,
+  ...shapeFields.value,
+  ...grid.value ? [] : [...CAMERA_FIELDS, 'pixels'] as const,
   ...form.value.shutter.startsWith('servo') ? SERVO_FIELDS : [],
   'speed',
 ])
-const command = computed(() => (grid.value ? 'survey.grid' : 'survey.camera'))
+const command = computed(() => {
+  if (form.value.wall) {
+    return 'survey.facade'
+  }
+
+  return grid.value ? 'survey.grid' : 'survey.camera'
+})
 const args = computed(() => surveyArgs(form.value))
 const { state: vehicle } = useVehicle()
 const { home: planned } = usePlan()
@@ -104,6 +118,9 @@ const figures = computed<Record<string, string | number>>(() => {
   }
 })
 
+/** The overlaps, and what each is along a wall. */
+const OVERLAPS = { overlap: 'sidelap', sidelap: 'overlap' } as const
+
 /**
  * A field's label.
  *
@@ -113,7 +130,10 @@ const figures = computed<Record<string, string | number>>(() => {
 function label(name: SurveyField): string {
   const others: Partial<Record<SurveyField, string>> = { speed: 'plan.survey.speed', pixels: 'cmd.camera.pixels' }
 
-  return t(others[name] ?? `cmd.survey.arg.${name}`)
+  // (along a wall the lines are above each other: which overlap is which changes places)
+  const turned = form.value.wall && name in OVERLAPS ? OVERLAPS[name as keyof typeof OVERLAPS] : name
+
+  return t(others[name] ?? `cmd.survey.arg.${turned}`)
 }
 
 /**

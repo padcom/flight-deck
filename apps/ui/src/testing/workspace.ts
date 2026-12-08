@@ -24,11 +24,12 @@ afterEach(() => {
 
 /** The requests of a backend that has nothing to say: no link, no vehicles, no state, no messages, no parameters. */
 const IDLE: Pick<Handlers<Requests>,
-  'link.disconnect' | 'link.rates' | 'link.settings' | 'link.find' | 'traffic.source'
+  'link.disconnect' | 'link.telemetry' | 'link.rates' | 'link.settings' | 'link.find' | 'traffic.source'
   | 'link.state' | 'link.ports' | 'vehicle.list' | 'vehicle.select' | 'vehicle.state' | 'vehicle.messages'
   | 'params.download' | 'params.state' | 'params.list' | 'params.set' | 'params.metadata' | 'params.defaults'
   | 'params.read'> = {
   'link.disconnect': () => ({ kind: 'disconnected' }),
+  'link.telemetry': () => ({ ok: true }),
   'link.rates': rates => rates,
   'traffic.source': () => null,
   'link.settings': () => null,
@@ -193,6 +194,22 @@ const NO_LOGS = {
   'log.spectrum': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
 } satisfies Partial<Handlers<Requests>>
 
+/** The maps of a backend that has none. */
+const NO_MAPS: Pick<
+  Handlers<Requests>, `terrain.${'card' | 'make'}` | `map.${'airports' | 'empty' | 'find' | 'layers' | 'picture'}`
+  | 'params.frames' | 'params.frame'
+> = {
+  'terrain.card': () => [],
+  'terrain.make': () => [],
+  'map.airports': () => [],
+  'map.empty': () => ({ ok: true }),
+  'map.find': () => [],
+  'params.frames': () => [],
+  'params.frame': () => null,
+  'map.layers': () => [],
+  'map.picture': () => null,
+}
+
 /**
  * The tools of a backend where none runs, and whose commands are noted and done.
  *
@@ -212,14 +229,7 @@ function toolHandlers(ok: (method: string) => () => { ok: true }): Pick<Handlers
     'map.tile': () => ({ ok: false, code: 'UNAVAILABLE' }),
     'terrain.heights': () => [],
     'map.file': () => null,
-    'terrain.card': () => [],
-    'map.airports': () => [],
-    'map.empty': () => ({ ok: true }),
-    'map.find': () => [],
-    'params.frames': () => [],
-    'params.frame': () => null,
-    'map.layers': () => [],
-    'map.picture': () => null,
+    ...NO_MAPS,
     'logs.list': () => ({ ok: true, logs: [] }),
     'logs.download': () => ({ ok: false, reasonKey: 'logs.reason.none' }),
     'ftp.list': () => ({ ok: true, entries: [] }),

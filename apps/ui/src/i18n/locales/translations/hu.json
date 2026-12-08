@@ -841,7 +841,8 @@
       "popOutFailed": "Az ablak nem nyílt meg. A panel a helyén marad.",
       "finding": "Jármű keresése a soros portokon…",
       "notFound": "Egyik soros porton sem hallható jármű.",
-      "newerFirmware": "Újabb firmware jelent meg: {newest}. A járművön ez van: {has}."
+      "newerFirmware": "Újabb firmware jelent meg: {newest}. A járművön ez van: {has}.",
+      "telemetry": "A telemetria kérése elküldve a járműnek."
     },
     "reason": {
       "connecting": "Várja meg, amíg a kapcsolat létrejön.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Soros port",
       "baud": "Átviteli sebesség (115200 USB-hez, 57600 SiK rádiókhoz)",
-      "host": "Gazdagép (UDP: ennek a számítógépnek a figyelt címe, 0.0.0.0 mindhez; UDP out és TCP: a járműé)",
+      "host": "A jármű címe",
       "port": "Port",
       "ports": "Soros portok listázása",
-      "vehicles": "Szimulált járművek (csak a szimulátor)",
-      "kindWs": "WebSocket (a cím, ws://…, gazdagépként)",
+      "vehicles": "Szimulált járművek",
+      "kindWs": "WebSocket",
       "find": "A jármű keresése a soros portokon",
       "disconnectTitle": "Bontja a kapcsolatot az élesített járművel?",
       "disconnectBody": "A jármű magától folytatja: innen sem követni, sem irányítani nem lehet, és a failsafe működésbe léphet.",
       "kindBle": "Bluetooth (rádió vagy híd Nordic UART szolgáltatással)",
-      "toggle": "Csatlakozás vagy a kapcsolat bontása"
+      "toggle": "Csatlakozás vagy a kapcsolat bontása",
+      "listen": "Ennek a számítógépnek a címe (0.0.0.0: mind)",
+      "url": "Cím (ws://…)",
+      "telemetry": "Telemetria újbóli kérése"
     },
     "vehicle": {
       "arm": "Motorok élesítése",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Első körök órairányban (-1: mind)",
         "delay": "Várakozás minden pontnál",
         "pwm2": "Szervóállás a vonalak között",
-        "cycle": "Szervó, oda-vissza idő"
+        "cycle": "Szervó, oda-vissza idő",
+        "base": "A fal lába az otthon felett",
+        "height": "A fal vagy az egyes lépcsők magassága",
+        "first": "Az első vonal a fal lába felett",
+        "wallStep": "A vonalak távolsága a falon felfelé",
+        "slope": "A fal dőlése (90: függőleges)",
+        "tilt": "Kamera lefelé ennyivel (-1: a falra merőlegesen)",
+        "benches": "Lépcsők",
+        "berm": "A talaj szélessége a lépcsők között",
+        "toeRuns": "További vonalak a fal lábánál",
+        "toeTilt": "Kamera vonalanként lejjebb ennyivel"
       },
       "open": "Felmérés megnyitása",
       "save": "Felmérés mentése",
@@ -2334,7 +2348,10 @@
       "photo": "Kamera egy képből…"
     },
     "terrain": {
-      "card": "Terepfájlok mentése a jármű kártyájára"
+      "card": "Terepfájlok mentése a jármű kártyájára",
+      "make": "Terepfájlok készítése a jármű kártyájára",
+      "areaArg": "Terület",
+      "spacingArg": "A magasságok távolsága"
     },
     "device": {
       "read": "A jármű egy eszközének regisztereinek olvasása…",
@@ -3187,7 +3204,8 @@
         "camera": "A kamera zárja",
         "servo": "Egy szervo",
         "servoLines": "Szervó, a vonalakon tartva",
-        "servoRepeat": "Szervó, a vonalakon oda-vissza"
+        "servoRepeat": "Szervó, a vonalakon oda-vissza",
+        "waypoints": "Nincs, csak útpontok"
       },
       "spiral": "Körbe-körbe befelé",
       "turned": "A hosszú oldal a repülés mentén",
@@ -3202,7 +3220,10 @@
       "footprint": "Egy kép: {value} m",
       "every": "Kép {value} másodpercenként",
       "exposure": "Expozíció legfeljebb {value} s",
-      "turn": "Repülőgép fordulója: {value} m széles"
+      "turn": "Repülőgép fordulója: {value} m széles",
+      "wall": "Fal a vonal mentén",
+      "corners": "Több kép a sarkoknál",
+      "back": "Vissza a fal mentén"
     },
     "lowAlt": "Figyelmeztetés e magasság alatt ({unit}, 0: soha)",
     "verify": "A talaj feletti magasság tartása a térképen",
@@ -3241,6 +3262,13 @@
       "current": "Átlagos áram (A)",
       "capacity": "Akkumulátor (mAh)",
       "note": "Becslés, szél és fordulók nélkül. Az akkumulátorhoz írja be a jármű szokásos áramfelvételét; a 80% feletti érték kiemelve jelenik meg."
+    },
+    "terrain": {
+      "view": "Amit a tervező térképe mutat",
+      "mission": "A küldetés körül",
+      "making": "Terepfájlok készítése…",
+      "made": "{count} fájl mentve. A kártya APM/TERRAIN mappájába valók; a TERRAIN_SPACING értéke {spacing} legyen.",
+      "tooLarge": "A terület túl nagy: mutasson kevesebbet a térképből, vagy növelje a magasságok távolságát."
     }
   },
   "mission": {

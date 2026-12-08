@@ -108,3 +108,13 @@ it('makes the polygon of the mission, and larger', async () => {
   await registry.invoke('polygon.ofMission')
   expect(ctx.areas.areas.value.polygon).toEqual(POLYGON)
 })
+
+it('makes a survey of a wall, and again in its place', async () => {
+  const { ctx, registry } = drawn()
+  await registry.invoke('survey.facade', SURVEY_DEFAULTS['survey.facade']!)
+  const before = ctx.plan.plan.value.items.length
+  await registry.invoke('survey.facade', { ...SURVEY_DEFAULTS['survey.facade'], benches: 2 })
+  const items = ctx.plan.plan.value.items.map(({ command }) => command)
+  expect([items[0], items.at(-1), items.filter(command => command === 22).length]).toEqual([22, 20, 1])
+  expect(items.length).toBeGreaterThan(before)
+})

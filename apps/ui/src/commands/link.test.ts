@@ -1,5 +1,6 @@
 // The link's commands: connect to the simulator, connect to a target given (a pair), disconnect.
 import { expect, it } from 'vitest'
+import { currentOf } from '.'
 import { connectChoices, targetOf } from './link'
 import { connectTo, heard, testContext, testRegistry } from './testing'
 
@@ -45,6 +46,17 @@ it('makes UDP out and serial targets from the arguments', () => {
     .toEqual({ kind: 'serial', path: '/dev/cu.usbmodem1101', baud: 115_200 })
   expect(targetOf({ kind: 'serial', path: '/dev/ttyUSB0' })).toBeNull()
   expect(targetOf({ kind: 'serial', baud: 57_600 })).toBeNull()
+})
+
+it('keeps what a connection was made with, for the dialog to start from', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  await registry.invoke('link.connect', { kind: 'serial', path: 'COM3', baud: 57_600 })
+  await registry.invoke('link.connect', { kind: 'tcp', host: 'sitl', port: 5760 })
+  const kept = { kind: 'tcp', path: 'COM3', baud: 57_600, host: 'sitl', port: 5760 }
+  expect(currentOf(registry.get('link.connect')!, ctx)).toEqual(kept)
+  await registry.invoke('link.connect-sim')
+  expect(ctx.preferences.connection.value).toEqual(kept)
 })
 
 it('connects to a serial port given', async () => {
@@ -130,4 +142,17 @@ it('asks before the link to an armed vehicle is dropped', async () => {
   connectTo(ctx, heard(false))
   await registry.invoke('link.disconnect')
   expect([asked.length, ctx.calls.length]).toEqual([1, 1])
+})
+
+it('has the telemetry sent again, over a connection that ended too', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  await expect(registry.invoke('link.telemetry')).resolves.toEqual({ status: 'disabled', reasonKey: 'flight.reason.notLinked' })
+  connectTo(ctx, heard(false))
+  await registry.invoke('link.telemetry')
+  expect(ctx.calls.map(({ name }) => name)).toEqual(['askAgain'])
+  const target = { kind: 'serial', path: 'COM3', baud: 57_600 } as const
+  ctx.vehicle.link.value = { kind: 'failed', target, error: 'gone', ended: true }
+  await registry.invoke('link.telemetry')
+  expect(ctx.calls.at(-1)).toEqual({ name: 'connect', param: target })
 })

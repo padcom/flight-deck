@@ -56,6 +56,8 @@ export * from './validate'
 
 export * from './waypointFile'
 
+export * from './wall'
+
 export * from './wire'
 
 export * from './zones'

@@ -178,6 +178,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
   'mission.rehearse': REHEARSAL_DEFAULTS,
   'mission.overGround': { altitude: 30 },
   'mission.rotate': { angle: 90 },
+  'terrain.make': { area: 'view', spacing: 30 },
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
 }
 
@@ -199,6 +200,7 @@ const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
   'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value[0]?.name ?? '' }),
   'mission.resume': ({ vehicle }) => ({ seq: Math.max(1, vehicle.state.value.values.wpNumber ?? 1) }),
   'mission.rehearse': rehearsalNow,
+  'link.connect': ({ preferences }) => preferences.connection.value,
   'mission.coordinates': placeNow,
   'vehicle.goto': pressedPlace,
   'vehicle.look': pressedPlace,

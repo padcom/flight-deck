@@ -30,6 +30,7 @@ import { CompassMot } from './compassMot'
 import { Bluetooth, Terminal } from './terminal'
 import { type MetadataOptions, MetadataSource, kindOfHeartbeat, releasedVersion } from './metadata'
 import { Airports } from './airports'
+import { makeTerrain } from './terrainFile'
 import { cardFiles, fileOf } from './webFiles'
 import { KmlServer } from './kmlServer'
 import { askNetwork } from './mdns'
@@ -735,6 +736,7 @@ keyof CalibrationHandlers | 'params.frames' | 'params.frame' | 'link.connect' | 
 | `mission.${string}` | `firmware.${string}` | `rehearsal.${string}` | 'params.download' | ToolRequests> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
+    'link.telemetry': () => link.askAgain(),
     'link.rates': rates => link.setRates(rates),
     'link.disconnect': () => link.disconnect(),
     'link.state': () => link.state(),
@@ -799,6 +801,9 @@ function compassMotOf(link: VehicleLink, events: { server: Server<Requests, Even
   return new CompassMot(link, state => events.server?.emit('cal.compassmot', state))
 }
 
+/** How long the connection to a vehicle that reboots is tried again (ms): a board's bootloader takes a while. */
+const RECONNECT_MS = 45_000
+
 /** The handlers of the maps. */
 type MapHandlers = Pick<
   VehicleHandlers, 'params.frames' | 'params.frame' | `${'map' | 'terrain'}.${string}` & keyof VehicleHandlers
@@ -828,6 +833,7 @@ function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string):
     'map.picture': ({ data }) => groundPicture(data),
     'map.layers': ({ url }) => services.layers(url),
     'map.file': ({ url }) => fileOf(url, options),
+    'terrain.make': ({ box, spacing }) => makeTerrain(box, spacing, terrain),
     'terrain.card': ({ squares, fine }) => cardFiles(squares, fine, options),
     'map.airports': box => airports.within(box),
     'map.empty': () => tiles.empty(),
@@ -952,7 +958,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const link = new VehicleLink(open, linkListener(events, {
     linkChanged: state => cal.calibrations?.linkChanged(state),
     frames: parts.frames,
-  }), parts.link)
+  }), { reconnectMs: RECONNECT_MS, ...parts.link })
   const userAgent = `FlightDeck/${environment.version} (+https://github.com/padcom/flight-deck)`
   const source = new MetadataSource({ cacheDir: parts.cacheDir ?? null, userAgent, ...parts.metadata })
   cal.calibrations = new Calibrations(link, {

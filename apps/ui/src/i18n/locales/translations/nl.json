@@ -841,7 +841,8 @@
       "popOutFailed": "Het venster is niet geopend. Het paneel blijft waar het is.",
       "finding": "Zoeken naar een voertuig op de seriële poorten…",
       "notFound": "Op geen enkele seriële poort is een voertuig gehoord.",
-      "newerFirmware": "Er is nieuwere firmware uitgebracht: {newest}. Het voertuig heeft {has}."
+      "newerFirmware": "Er is nieuwere firmware uitgebracht: {newest}. Het voertuig heeft {has}.",
+      "telemetry": "De telemetrie is bij het voertuig opgevraagd."
     },
     "reason": {
       "connecting": "Wacht tot de verbinding tot stand is gekomen.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Seriële poort",
       "baud": "Baudrate (115200 voor USB, 57600 voor SiK-radio's)",
-      "host": "Host (UDP: het adres van deze computer om op te luisteren, 0.0.0.0 voor alle; UDP uit en TCP: dat van het voertuig)",
+      "host": "Adres van het voertuig",
       "port": "Poort",
       "ports": "Seriële poorten tonen",
-      "vehicles": "Gesimuleerde voertuigen (alleen de simulator)",
-      "kindWs": "WebSocket (het adres, ws://…, als host)",
+      "vehicles": "Gesimuleerde voertuigen",
+      "kindWs": "WebSocket",
       "find": "Het voertuig zoeken op de seriële poorten",
       "disconnectTitle": "Verbinding met een gearmeerd voertuig verbreken?",
       "disconnectBody": "Het vliegt zelfstandig verder: je kunt het vanaf hier niet volgen of besturen, en de failsafe kan ingrijpen.",
       "kindBle": "Bluetooth (een radio of bridge met Nordics UART-service)",
-      "toggle": "Verbinden of verbinding verbreken"
+      "toggle": "Verbinden of verbinding verbreken",
+      "listen": "Adres van deze computer (0.0.0.0: alle)",
+      "url": "Adres (ws://…)",
+      "telemetry": "Telemetrie opnieuw opvragen"
     },
     "vehicle": {
       "arm": "De motoren armeren",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Eerste rondes met de klok mee (-1: alle)",
         "delay": "Wachten bij elk waypoint",
         "pwm2": "Servostand tussen de lijnen",
-        "cycle": "Servo, tijd heen en terug"
+        "cycle": "Servo, tijd heen en terug",
+        "base": "Voet van de wand boven home",
+        "height": "Hoogte van de wand of van elke trede",
+        "first": "Eerste lijn boven de voet",
+        "wallStep": "Afstand tussen de lijnen, langs de wand omhoog",
+        "slope": "Helling van de wand (90: rechtop)",
+        "tilt": "Camera omlaag (-1: haaks op de wand)",
+        "benches": "Treden",
+        "berm": "Breedte van de grond tussen treden",
+        "toeRuns": "Extra lijnen aan de voet",
+        "toeTilt": "Camera verder omlaag bij elke lijn"
       },
       "open": "Een survey openen",
       "save": "De survey opslaan",
@@ -2334,7 +2348,10 @@
       "photo": "Camera uit een foto…"
     },
     "terrain": {
-      "card": "Terreinbestanden opslaan voor de geheugenkaart van het voertuig"
+      "card": "Terreinbestanden opslaan voor de geheugenkaart van het voertuig",
+      "make": "Terreinbestanden maken voor de kaart van het voertuig",
+      "areaArg": "Gebied",
+      "spacingArg": "Afstand tussen de hoogtes"
     },
     "device": {
       "read": "Registers van een apparaat op het voertuig lezen…",
@@ -3187,7 +3204,8 @@
         "camera": "De sluiter van de camera",
         "servo": "Een servo",
         "servoLines": "Een servo, vastgehouden langs de lijnen",
-        "servoRepeat": "Een servo, heen en weer langs de lijnen"
+        "servoRepeat": "Een servo, heen en weer langs de lijnen",
+        "waypoints": "Geen, alleen waypoints"
       },
       "spiral": "Rond en rond naar binnen",
       "turned": "Lange zijde langs de vlucht",
@@ -3202,7 +3220,10 @@
       "footprint": "Eén foto: {value} m",
       "every": "Elke {value} s een foto",
       "exposure": "Belichting hoogstens {value} s",
-      "turn": "Bocht van een vliegtuig: {value} m breed"
+      "turn": "Bocht van een vliegtuig: {value} m breed",
+      "wall": "Een wand langs de lijn",
+      "corners": "Meer foto's bij de hoeken",
+      "back": "Langs de wand terugvliegen"
     },
     "lowAlt": "Waarschuwen onder deze hoogte ({unit}, 0: nooit)",
     "verify": "Hoogtes boven de grond op de kaart houden",
@@ -3241,6 +3262,13 @@
       "current": "Gemiddelde stroom (A)",
       "capacity": "Accu (mAh)",
       "note": "Een schatting, zonder wind en bochten. Vul voor de accu de gebruikelijke stroom van het voertuig in; meer dan 80% wordt gemarkeerd."
+    },
+    "terrain": {
+      "view": "Wat de planningskaart toont",
+      "mission": "Rond de missie",
+      "making": "Terreinbestanden worden gemaakt…",
+      "made": "{count} bestanden opgeslagen. Ze horen in de map APM/TERRAIN van de kaart; TERRAIN_SPACING moet {spacing} zijn.",
+      "tooLarge": "Het gebied is te groot: toon minder van de kaart of zet de hoogtes verder uit elkaar."
     }
   },
   "mission": {

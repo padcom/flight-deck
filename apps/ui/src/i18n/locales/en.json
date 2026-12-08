@@ -39,7 +39,8 @@
       "popOutFailed": "The window did not open. The panel stays where it is.",
       "finding": "Looking for a vehicle on the serial ports…",
       "notFound": "No vehicle was heard on any serial port.",
-      "newerFirmware": "A newer firmware was released: {newest}. The vehicle has {has}."
+      "newerFirmware": "A newer firmware was released: {newest}. The vehicle has {has}.",
+      "telemetry": "The vehicle was asked for its telemetry."
     },
     "reason": {
       "connecting": "Wait for the connection being made.",
@@ -554,16 +555,19 @@
       "kindTcp": "TCP",
       "path": "Serial port",
       "baud": "Baud rate (115200 for USB, 57600 for SiK radios)",
-      "host": "Host (UDP: this computer's address to listen on, 0.0.0.0 for all; UDP out and TCP: the vehicle's)",
+      "host": "The vehicle's address",
       "port": "Port",
       "ports": "List serial ports",
-      "vehicles": "Simulated vehicles (the simulator only)",
-      "kindWs": "WebSocket (the address, ws://…, as the host)",
+      "vehicles": "Simulated vehicles",
+      "kindWs": "WebSocket",
       "find": "Find the vehicle on the serial ports",
       "disconnectTitle": "Disconnect from an armed vehicle?",
       "disconnectBody": "It goes on by itself: it can be neither followed nor commanded from here, and its failsafe may act.",
       "kindBle": "Bluetooth (a radio or bridge with Nordic's UART service)",
-      "toggle": "Connect or disconnect"
+      "toggle": "Connect or disconnect",
+      "listen": "This computer's address (0.0.0.0: all)",
+      "url": "Address (ws://…)",
+      "telemetry": "Ask for the telemetry again"
     },
     "vehicle": {
       "arm": "Arm the motors",
@@ -1174,7 +1178,17 @@
         "clockwiseLaps": "First rounds clockwise (-1: all)",
         "delay": "Wait at each waypoint",
         "pwm2": "Servo position between lines",
-        "cycle": "Servo, time to and fro"
+        "cycle": "Servo, time to and fro",
+        "base": "Foot of the wall above home",
+        "height": "Height of the wall, or of each bench",
+        "first": "First line above the foot",
+        "wallStep": "Between the lines, up the wall",
+        "slope": "Slope of the wall (90: upright)",
+        "tilt": "Camera down by (-1: square to the wall)",
+        "benches": "Benches",
+        "berm": "Width of the ground between benches",
+        "toeRuns": "More lines at the foot",
+        "toeTilt": "Camera further down for each"
       },
       "open": "Open a survey",
       "save": "Save the survey",
@@ -1532,7 +1546,10 @@
       "photo": "Camera from a picture…"
     },
     "terrain": {
-      "card": "Save terrain files for the vehicle's card"
+      "card": "Save terrain files for the vehicle's card",
+      "make": "Make terrain files for the vehicle's card",
+      "areaArg": "Area",
+      "spacingArg": "Between the heights"
     },
     "device": {
       "read": "Read registers of a device on the vehicle…",
@@ -2385,7 +2402,8 @@
         "camera": "The camera's shutter",
         "servo": "A servo",
         "servoLines": "A servo, held along the lines",
-        "servoRepeat": "A servo, to and fro along the lines"
+        "servoRepeat": "A servo, to and fro along the lines",
+        "waypoints": "None, only waypoints there"
       },
       "spiral": "Round and round inwards",
       "turned": "Long side along the flight",
@@ -2400,7 +2418,10 @@
       "footprint": "One picture: {value} m",
       "every": "A picture every {value} s",
       "exposure": "Exposure at most {value} s",
-      "turn": "A plane's turn: {value} m wide"
+      "turn": "A plane's turn: {value} m wide",
+      "wall": "A wall along the line",
+      "corners": "More pictures at the corners",
+      "back": "Fly back along the wall"
     },
     "lowAlt": "Warn under this altitude ({unit}, 0: never)",
     "verify": "Keep heights over the ground on the map",
@@ -2439,6 +2460,13 @@
       "current": "Average current (A)",
       "capacity": "Battery (mAh)",
       "note": "An estimate, without wind and turns. For the battery, type the current the vehicle usually takes; more than 80% is marked."
+    },
+    "terrain": {
+      "view": "What the planner's map shows",
+      "mission": "Around the mission",
+      "making": "Making the terrain files…",
+      "made": "{count} files saved. They belong in the folder APM/TERRAIN of the card; TERRAIN_SPACING must be {spacing}.",
+      "tooLarge": "The area is too large: show less of the map, or put the heights further apart."
     }
   },
   "mission": {

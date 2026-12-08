@@ -36,3 +36,15 @@ it('is kept in a file, and told to the command', () => {
   expect(surveyArgs(form)).toMatchObject({ altitude: 50, cross: true, speed: 0, overlap: 75, start: 'any' })
   expect(surveyArgs({ ...form, setSpeed: true, camera: 'none' })).toMatchObject({ speed: 5, spacing: 30 })
 })
+
+it('makes one of a wall, for a camera or by metres', () => {
+  const form = { ...withCamera(FIRST_FORM, 'Sony A6000'), wall: true }
+  const survey = surveyOf(POLYGON.slice(0, 2), form)
+  // (15 m away; the overlaps are 65% along the wall and 75% up it)
+  expect(survey.footprint!.map(side => Number(side.toFixed(1)))).toEqual([17.6, 11.7])
+  expect([survey.lines, Math.round(survey.area / 10)]).toEqual([7, 223])
+  expect(surveyArgs(form)).toMatchObject({ distance: 15, side: 'left', height: 20, slope: 90 })
+  expect(surveyArgs(form).trigger).toBeCloseTo(6.17, 2)
+  expect(surveyArgs(form)).not.toHaveProperty('altitude')
+  expect(surveyArgs({ ...form, camera: 'none', setSpeed: true })).toMatchObject({ step: 5, trigger: 0, speed: 5 })
+})

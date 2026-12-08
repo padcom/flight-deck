@@ -11,9 +11,10 @@ export const SURVEY_STARTS = ['any', 'home', 'northWest', 'northEast', 'southWes
 
 /**
  * What takes a survey's pictures: the distance flown, the same on the lines only, the camera's shutter, or a servo; a servo
- * that is in one place along the lines and in another between them, or that goes to and fro along them.
+ * that is in one place along the lines and in another between them, or that goes to and fro along them; or nothing, where only a
+ * waypoint is wanted.
  */
-export const SURVEY_SHUTTERS = ['distance', 'lines', 'camera', 'servo', 'servoLines', 'servoRepeat'] as const
+export const SURVEY_SHUTTERS = ['distance', 'lines', 'camera', 'servo', 'servoLines', 'servoRepeat', 'waypoints'] as const
 
 /** The lines a polygon is flown over in. */
 export interface SurveyShape {
@@ -343,6 +344,19 @@ function beside(line: readonly Flat[], by: number): Flat[] {
 }
 
 /**
+ * The line beside a line of places.
+ *
+ * @param line the places
+ * @param by how far to its right (m)
+ * @returns the places
+ */
+export function placesBeside(line: readonly Position[], by: number): Position[] {
+  const origin = line[0]!
+
+  return beside(line.map(point => flatten(origin, 0, point)), by).map(point => unflatten(origin, 0, point))
+}
+
+/**
  * The lines along a corridor: the points of the polygon as a line, flown up and down.
  *
  * @param points the points
@@ -525,7 +539,8 @@ export function missionItem(command: number, fields: Partial<BareItem>): BareIte
  */
 export function waypointsAt(places: readonly Position[], alt: number): BareItem[] {
   return places.map(({ lat, lon }) => missionItem(WAYPOINT, {
-    lat: Math.round(lat * 1e7) / 1e7, lon: Math.round(lon * 1e7) / 1e7, alt, p4: null,
+    // (and no -0)
+    lat: Math.round(lat * 1e7) / 1e7 + 0, lon: Math.round(lon * 1e7) / 1e7 + 0, alt, p4: null,
   }))
 }
 
@@ -536,7 +551,7 @@ export function waypointsAt(places: readonly Position[], alt: number): BareItem[
  * @param every how far apart (m)
  * @returns the places, the line's own among them
  */
-function pictureStops(line: readonly Position[], every: number): Position[] {
+export function pictureStops(line: readonly Position[], every: number): Position[] {
   return line.flatMap((from, i) => {
     const to = line[i + 1]
     const count = to === undefined ? 1 : Math.max(1, Math.ceil(distanceBetween(from, to) / every))
@@ -546,9 +561,20 @@ function pictureStops(line: readonly Position[], every: number): Position[] {
 }
 
 /** The item that takes a picture, by what takes it. */
-const TAKES: Readonly<Record<string, (plan: SurveyPlan) => BareItem>> = {
-  camera: () => missionItem(DIGICAM, { lat: 1 }),
-  servo: plan => missionItem(SERVO, { p1: Number(plan.servo), p2: Number(plan.pwm), p3: 1, p4: Number(plan.cycle ?? 1) }),
+const TAKES: Readonly<Record<string, (plan: SurveyPlan) => BareItem[]>> = {
+  camera: () => [missionItem(DIGICAM, { lat: 1 })],
+  servo: plan => [missionItem(SERVO, { p1: Number(plan.servo), p2: Number(plan.pwm), p3: 1, p4: Number(plan.cycle ?? 1) })],
+  waypoints: () => [],
+}
+
+/**
+ * What takes each of a survey's pictures, when there is a waypoint for each.
+ *
+ * @param plan the survey
+ * @returns the items, or undefined when there is none
+ */
+export function pictureItem(plan: SurveyPlan): BareItem[] | undefined {
+  return plan.trigger > 0 ? TAKES[String(plan.shutter)]?.(plan) : undefined
 }
 
 /**
@@ -558,7 +584,7 @@ const TAKES: Readonly<Record<string, (plan: SurveyPlan) => BareItem>> = {
  * @param plan the survey
  * @returns the waypoints
  */
-function stopsAt(places: readonly Position[], plan: SurveyPlan): BareItem[] {
+export function stopsAt(places: readonly Position[], plan: SurveyPlan): BareItem[] {
   const delay = Number(plan.delay ?? 0)
   const command = plan.spline && delay <= 0 ? SPLINE : WAYPOINT
 
@@ -573,8 +599,8 @@ function stopsAt(places: readonly Position[], plan: SurveyPlan): BareItem[] {
  * @returns the items
  */
 function lineItems(line: readonly Position[], plan: SurveyPlan): BareItem[] {
-  const take = plan.trigger > 0 ? TAKES[String(plan.shutter)] : undefined
-  const [places, takes] = take ? [pictureStops(line, plan.trigger), [take(plan)]] : [line, []]
+  const take = pictureItem(plan)
+  const [places, takes] = take ? [pictureStops(line, plan.trigger), take] : [line, []]
   const { heading } = { heading: -1, ...plan }
   const looks = heading >= 0 ? [missionItem(YAW, { p1: heading, p4: 0 })] : []
 
@@ -640,7 +666,7 @@ function endsOf(plan: SurveyPlan): [BareItem[], BareItem[]] {
  * @param plan the survey
  * @returns the items
  */
-function triggered(items: BareItem[], plan: SurveyPlan): BareItem[] {
+export function triggered(items: BareItem[], plan: SurveyPlan): BareItem[] {
   const [begin, end] = beginEnd(plan)
 
   return begin && end ? [items[0]!, begin, ...items.slice(1), end] : items
@@ -652,7 +678,7 @@ function triggered(items: BareItem[], plan: SurveyPlan): BareItem[] {
  * @param speed how fast (m/s; 0 or nothing: it is left)
  * @returns the item, or none
  */
-function speedItems(speed: number | undefined): BareItem[] {
+export function speedItems(speed: number | undefined): BareItem[] {
   return Number(speed) > 0 ? [missionItem(SPEED, { p1: 0, p2: Number(speed), p3: -1 })] : []
 }
 

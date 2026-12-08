@@ -4,6 +4,7 @@
       <FlightMap ref="map" :tiles="tiles" :source="source" :follow-vehicle="false" :fit="fit"
         :pickable="picking" @pick="picked" @contextmenu="press">
         <template #default="{ place, size, view }">
+          <MapShown :size="size" :view="view" />
           <MapPictures :place="place" />
           <MapAirports v-if="showAirports" :place="place" :size="size" :view="view" />
           <MapGrid v-if="mapGrid" :place="place" :size="size" :view="view" />
@@ -41,6 +42,7 @@ import MapChooser from '../map/MapChooser.vue'
 import MapGrid from '../map/MapGrid.vue'
 import MapLayers from '../map/MapLayers.vue'
 import MapPictures from '../map/MapPictures.vue'
+import MapShown from '../map/MapShown.vue'
 import { useTiles } from '../map/tiles'
 import { ContextMenu } from '@flight-deck/design'
 import { CommandButton, useCommandRunner } from '@flight-deck/ui-commands'

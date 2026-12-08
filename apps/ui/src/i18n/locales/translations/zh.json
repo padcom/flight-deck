@@ -841,7 +841,8 @@
       "popOutFailed": "窗口未能打开。面板保持原位。",
       "finding": "正在串口上查找载具…",
       "notFound": "所有串口上都没有收到载具的数据。",
-      "newerFirmware": "已发布新版固件：{newest}。载具当前为 {has}。"
+      "newerFirmware": "已发布新版固件：{newest}。载具当前为 {has}。",
+      "telemetry": "已向飞行器请求遥测数据。"
     },
     "reason": {
       "connecting": "请等待连接建立完成。",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "串口",
       "baud": "波特率（USB 为 115200，SiK 电台为 57600）",
-      "host": "主机（UDP：本机监听的地址，0.0.0.0 表示全部；UDP 输出和 TCP：载具的地址）",
+      "host": "飞行器地址",
       "port": "端口",
       "ports": "列出串口",
-      "vehicles": "模拟载具数量（仅模拟器）",
-      "kindWs": "WebSocket（主机处填写地址 ws://…）",
+      "vehicles": "模拟飞行器数量",
+      "kindWs": "WebSocket",
       "find": "在串口上查找载具",
       "disconnectTitle": "断开已解锁载具的连接？",
       "disconnectBody": "载具会自行继续飞行：无法在此查看或控制它，其失效保护可能会触发。",
       "kindBle": "蓝牙（带 Nordic UART 服务的电台或桥接器）",
-      "toggle": "连接或断开"
+      "toggle": "连接或断开",
+      "listen": "本机地址（0.0.0.0：全部）",
+      "url": "地址（ws://…）",
+      "telemetry": "重新请求遥测数据"
     },
     "vehicle": {
       "arm": "解锁电机",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "开头顺时针的圈数(-1:全部)",
         "delay": "每个航点等待",
         "pwm2": "航线之间的舵机位置",
-        "cycle": "舵机往返时间"
+        "cycle": "舵机往返时间",
+        "base": "墙脚相对起飞点的高度",
+        "height": "墙面或每级台阶的高度",
+        "first": "第一条航线距墙脚的高度",
+        "wallStep": "沿墙面向上的航线间距",
+        "slope": "墙面坡度（90：垂直）",
+        "tilt": "相机下俯角（-1：与墙面垂直）",
+        "benches": "台阶数",
+        "berm": "台阶之间地面的宽度",
+        "toeRuns": "墙脚处的额外航线",
+        "toeTilt": "每条额外航线再下俯"
       },
       "open": "打开测绘航线",
       "save": "保存测绘航线",
@@ -2334,7 +2348,10 @@
       "photo": "从照片读取相机…"
     },
     "terrain": {
-      "card": "为载具存储卡保存地形文件"
+      "card": "为载具存储卡保存地形文件",
+      "make": "为飞行器存储卡制作地形文件",
+      "areaArg": "区域",
+      "spacingArg": "高程点间距"
     },
     "device": {
       "read": "读取载具上设备的寄存器…",
@@ -3187,7 +3204,8 @@
         "camera": "相机快门",
         "servo": "舵机",
         "servoLines": "舵机,沿航线保持",
-        "servoRepeat": "舵机,沿航线往返"
+        "servoRepeat": "舵机,沿航线往返",
+        "waypoints": "无，仅航点"
       },
       "spiral": "由外向内螺旋",
       "turned": "长边沿飞行方向",
@@ -3202,7 +3220,10 @@
       "footprint": "一张照片:{value} 米",
       "every": "每 {value} 秒一张照片",
       "exposure": "曝光最长 {value} 秒",
-      "turn": "固定翼转弯:宽 {value} 米"
+      "turn": "固定翼转弯:宽 {value} 米",
+      "wall": "沿线的墙面",
+      "corners": "在转角处多拍照片",
+      "back": "沿墙面飞回"
     },
     "lowAlt": "低于此高度时警告（{unit}，0：从不）",
     "verify": "在地图上添加或移动航点时保持离地高度",
@@ -3241,6 +3262,13 @@
       "current": "平均电流 (A)",
       "capacity": "电池 (mAh)",
       "note": "估算值,不计风和转弯。要估算电池,请输入飞行器平常的电流;超过 80% 会突出显示。"
+    },
+    "terrain": {
+      "view": "规划地图显示的区域",
+      "mission": "任务周围",
+      "making": "正在制作地形文件…",
+      "made": "已保存 {count} 个文件。请放入存储卡的 APM/TERRAIN 文件夹；TERRAIN_SPACING 必须为 {spacing}。",
+      "tooLarge": "区域过大：请缩小地图显示范围，或增大高程点间距。"
     }
   },
   "mission": {

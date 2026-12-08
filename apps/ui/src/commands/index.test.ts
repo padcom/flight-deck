@@ -100,6 +100,7 @@ const IDS = [
   'link.disconnect',
   'link.find',
   'link.ports',
+  'link.telemetry',
   'link.toggle',
   'log.all',
   'log.anonymize',
@@ -346,6 +347,8 @@ const IDS = [
   'terminal.open',
   'terminal.send',
   'terrain.card',
+  'terrain.make',
+  'terrain.make.ask',
   'tracker.find',
   'tracker.here',
   'tracker.home',
@@ -455,7 +458,7 @@ it('starts the dialogs from the values used last time, over the defaults', () =>
   const takeoff = registry.get('vehicle.takeoff')!
   expect(prefillOf(takeoff, {})).toEqual({ altitude: 10 })
   expect(prefillOf(takeoff, { altitude: 30 })).toEqual({ altitude: 30 })
-  expect(prefillOf(registry.get('link.connect')!, {})).toEqual({ kind: 'udp', host: '0.0.0.0', port: 14_550, baud: 115_200 })
+  expect(prefillOf(registry.get('link.connect')!, {})).toEqual({ kind: 'udp', listen: '0.0.0.0', port: 14_550, baud: 115_200 })
   expect(prefillOf(registry.get('link.disconnect')!, {})).toEqual({})
 })
 

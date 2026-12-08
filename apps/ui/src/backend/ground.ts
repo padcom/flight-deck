@@ -1,6 +1,8 @@
 // The ground under a mission as the UI has it.
 import { type PlanItem, type Position, type ProfilePoint, profileOf, routeOf, samplesOf } from '@flight-deck/mission'
-import type { Airport, ControlOutcome, EarthBox, FoundPlace, GroundPicture, ServiceLayer } from '@flight-deck/contract'
+import type {
+  Airport, ControlOutcome, EarthBox, FoundPlace, GroundPicture, ServiceLayer, TerrainFile,
+} from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
@@ -35,6 +37,10 @@ export interface GroundStore {
   file(url: string): Promise<Uint8Array | null>
   /** ArduPilot's files of the ground's heights. */
   cardFiles(squares: readonly string[], fine: boolean): Promise<{ name: string, data: Uint8Array }[]>
+  /** Makes such files of an area; null when it is too large. */
+  makeTerrain(box: EarthBox, spacing: number): Promise<TerrainFile[] | null>
+  /** What the planner's map shows, or null when it wasn't seen yet. */
+  view: ShallowRef<EarthBox | null>
   /** Throws away the tiles of the maps that are kept. */
   emptyTiles(): Promise<ControlOutcome>
   /** How high the ground is at places. */
@@ -69,6 +75,8 @@ function mapPart(client: ToolClient): Pick<GroundStore, Exclude<keyof GroundStor
     airports: box => client.request('map.airports', box),
     file: url => client.request('map.file', { url }),
     cardFiles: (squares, fine) => client.request('terrain.card', { squares, fine }),
+    makeTerrain: (box, spacing) => client.request('terrain.make', { box, spacing }),
+    view: shallowRef(null),
     emptyTiles: () => client.request('map.empty'),
     find: name => client.request('map.find', { name }),
     ask: async url => {

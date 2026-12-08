@@ -1,6 +1,7 @@
 // The user's settings of Flight Deck (Mission Planner's Planner page), kept in this window's storage: the units values are shown
 // in, how often the vehicles are asked for their telemetry, what is done on connecting, and which messages are shown.
 import { injectable } from './injectable'
+import type { Args } from '@flight-deck/commands'
 import type { LinkSettings, TelemetryRates } from '@flight-deck/contract'
 import { type ComputedRef, type Ref, computed } from 'vue'
 import { PROVIDER_IDS } from './map/providers'
@@ -112,6 +113,8 @@ export interface PreferencesState {
   readonly settings: Preferences
   /** The speed each serial port was last used at. */
   readonly portSpeeds: Ref<Readonly<Record<string, number>>>
+  /** What the last connection was made with. */
+  readonly connection: Ref<Args>
   /** The units. */
   readonly units: ComputedRef<Units>
   /** The telemetry rates. */
@@ -276,6 +279,18 @@ export function isPreference(name: string, value: unknown): name is PreferenceNa
 }
 
 /**
+ * Reads what the last connection was made with.
+ *
+ * @param raw what was stored
+ * @returns it, or undefined
+ */
+const connection: SettingReader<Args> = raw => {
+  const args = Object(raw) as Args
+
+  return Object.values(args).every(value => ['string', 'number'].includes(typeof value)) ? args : undefined
+}
+
+/**
  * Reads the speeds of the serial ports.
  *
  * @param raw what was stored
@@ -314,6 +329,7 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
   return {
     settings,
     portSpeeds: persisted(storage, 'flight-deck:port-speeds', {}, portSpeeds),
+    connection: persisted<Args>(storage, 'flight-deck:connection', {}, connection),
     units: computed(() => unitsOf(settings)),
     rates: computed(() => ({
       all: settings.allHz.value, attitude: settings.attitudeHz.value, position: settings.positionHz.value,

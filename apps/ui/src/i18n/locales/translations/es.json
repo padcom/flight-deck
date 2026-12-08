@@ -841,7 +841,8 @@
       "popOutFailed": "La ventana no se abrió. El panel se queda donde está.",
       "finding": "Buscando un vehículo en los puertos serie…",
       "notFound": "No se recibió señal de ningún vehículo en los puertos serie.",
-      "newerFirmware": "Hay un firmware más nuevo: {newest}. El vehículo tiene {has}."
+      "newerFirmware": "Hay un firmware más nuevo: {newest}. El vehículo tiene {has}.",
+      "telemetry": "Se ha pedido la telemetría al vehículo."
     },
     "reason": {
       "connecting": "Espere a que se establezca la conexión.",
@@ -1356,16 +1357,19 @@
       "kindTcp": "TCP",
       "path": "Puerto serie",
       "baud": "Velocidad en baudios (115200 para USB, 57600 para radios SiK)",
-      "host": "Host (UDP: la dirección de este equipo en la que escuchar, 0.0.0.0 para todas; UDP saliente y TCP: la del vehículo)",
+      "host": "Dirección del vehículo",
       "port": "Puerto",
       "ports": "Listar puertos serie",
-      "vehicles": "Vehículos simulados (solo el simulador)",
-      "kindWs": "WebSocket (la dirección, ws://…, como host)",
+      "vehicles": "Vehículos simulados",
+      "kindWs": "WebSocket",
       "find": "Buscar el vehículo en los puertos serie",
       "disconnectTitle": "¿Desconectar de un vehículo armado?",
       "disconnectBody": "Sigue por su cuenta: desde aquí no se puede ver ni controlar, y puede actuar su failsafe.",
       "kindBle": "Bluetooth (una radio o puente con el servicio UART de Nordic)",
-      "toggle": "Conectar o desconectar"
+      "toggle": "Conectar o desconectar",
+      "listen": "Dirección de este ordenador (0.0.0.0: todas)",
+      "url": "Dirección (ws://…)",
+      "telemetry": "Volver a pedir la telemetría"
     },
     "vehicle": {
       "arm": "Armar los motores",
@@ -1976,7 +1980,17 @@
         "clockwiseLaps": "Primeras vueltas en sentido horario (-1: todas)",
         "delay": "Espera en cada punto",
         "pwm2": "Posición del servo entre líneas",
-        "cycle": "Servo, tiempo de ida y vuelta"
+        "cycle": "Servo, tiempo de ida y vuelta",
+        "base": "Pie de la pared sobre el punto de inicio",
+        "height": "Altura de la pared o de cada banco",
+        "first": "Primera línea sobre el pie",
+        "wallStep": "Distancia entre líneas, pared arriba",
+        "slope": "Inclinación de la pared (90: vertical)",
+        "tilt": "Cámara hacia abajo (-1: perpendicular a la pared)",
+        "benches": "Bancos",
+        "berm": "Anchura del suelo entre bancos",
+        "toeRuns": "Líneas adicionales al pie",
+        "toeTilt": "Cámara más abajo en cada una"
       },
       "open": "Abrir una topografía",
       "save": "Guardar la topografía",
@@ -2334,7 +2348,10 @@
       "photo": "Cámara desde una foto…"
     },
     "terrain": {
-      "card": "Guardar archivos de terreno para la tarjeta del vehículo"
+      "card": "Guardar archivos de terreno para la tarjeta del vehículo",
+      "make": "Crear archivos de terreno para la tarjeta del vehículo",
+      "areaArg": "Área",
+      "spacingArg": "Distancia entre alturas"
     },
     "device": {
       "read": "Leer registros de un dispositivo del vehículo…",
@@ -3187,7 +3204,8 @@
         "camera": "El obturador de la cámara",
         "servo": "Un servo",
         "servoLines": "Un servo, mantenido en las líneas",
-        "servoRepeat": "Un servo, de ida y vuelta en las líneas"
+        "servoRepeat": "Un servo, de ida y vuelta en las líneas",
+        "waypoints": "Ninguna, solo puntos de ruta"
       },
       "spiral": "En espiral hacia dentro",
       "turned": "Lado largo a lo largo del vuelo",
@@ -3202,7 +3220,10 @@
       "footprint": "Una foto: {value} m",
       "every": "Una foto cada {value} s",
       "exposure": "Exposición de {value} s como máximo",
-      "turn": "Giro de un avión: {value} m de ancho"
+      "turn": "Giro de un avión: {value} m de ancho",
+      "wall": "Una pared a lo largo de la línea",
+      "corners": "Más fotos en las esquinas",
+      "back": "Volver a lo largo de la pared"
     },
     "lowAlt": "Avisar por debajo de esta altitud ({unit}, 0: nunca)",
     "verify": "Al editar en el mapa, mantener las alturas sobre el suelo",
@@ -3241,6 +3262,13 @@
       "current": "Corriente media (A)",
       "capacity": "Batería (mAh)",
       "note": "Una estimación, sin viento ni giros. Para la batería, escriba la corriente habitual del vehículo; más del 80 % se resalta."
+    },
+    "terrain": {
+      "view": "Lo que muestra el mapa de planificación",
+      "mission": "Alrededor de la misión",
+      "making": "Creando los archivos de terreno…",
+      "made": "{count} archivos guardados. Van en la carpeta APM/TERRAIN de la tarjeta; TERRAIN_SPACING debe ser {spacing}.",
+      "tooLarge": "El área es demasiado grande: muestre menos mapa o separe más las alturas."
     }
   },
   "mission": {

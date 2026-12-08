@@ -71,7 +71,14 @@ const GROUPS = [
   },
   {
     id: 'ground',
-    commands: ['vehicle.prearm', 'vehicle.calibrateGyro', 'vehicle.calibrateBaro', 'vehicle.reboot', 'vehicle.emergencyStop'],
+    commands: [
+      'vehicle.prearm',
+      'vehicle.calibrateGyro',
+      'vehicle.calibrateBaro',
+      'vehicle.reboot',
+      'link.telemetry',
+      'vehicle.emergencyStop',
+    ],
   },
   {
     id: 'more',

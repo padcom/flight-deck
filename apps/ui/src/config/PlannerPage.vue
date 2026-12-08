@@ -128,7 +128,7 @@ const GROUPS: readonly Group[] = [
       { name: 'rangeCircle', values: [0, 250, 500, 1000, 2000, 5000, 10_000, 20_000] },
     ],
     texts: ['mapboxKey', 'maptilerKey', 'thunderforestKey', 'mapUrl', 'elevationFolder'],
-    commands: ['map.service.ask', 'map.layer.ask', 'map.empty', 'layer.web.ask', 'terrain.card'],
+    commands: ['map.service.ask', 'map.layer.ask', 'map.empty', 'layer.web.ask', 'terrain.card', 'terrain.make.ask'],
   },
   { id: 'traffic', checks: ['trafficSend'], settings: [], texts: ['trafficAddress'] },
   { id: 'messages', checks: [], settings: [{ name: 'severity', values: [7, 6, 5, 4, 3, 2] }] },
