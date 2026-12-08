@@ -2633,7 +2633,8 @@
       "inspector": "Prichádzajúce a odchádzajúce správy MAVLink, dekódované.",
       "proximity": "Čo meria lidar 360° okolo vozidla.",
       "logs": "Frekvenčné spektrá a spektrogramy logov a kópie bez polôh."
-    }
+    },
+    "guide": "Príručka ArduPilotu ↗"
   },
   "cal": {
     "reason": {

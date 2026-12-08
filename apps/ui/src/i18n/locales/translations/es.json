@@ -2633,7 +2633,8 @@
       "inspector": "Los mensajes MAVLink que entran y salen, descodificados.",
       "proximity": "Lo que mide un lidar de 360° alrededor del vehículo.",
       "logs": "Espectros de frecuencia y espectrogramas de los registros, y copias sin posiciones."
-    }
+    },
+    "guide": "Guía de ArduPilot ↗"
   },
   "cal": {
     "reason": {

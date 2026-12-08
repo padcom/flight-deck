@@ -2633,7 +2633,8 @@
       "inspector": "A bejövő és kimenő MAVLink-üzenetek dekódolva.",
       "proximity": "Amit egy 360°-os lidar a jármű körül mér.",
       "logs": "Naplók frekvenciaspektrumai és spektrogramjai, valamint helyadatok nélküli másolatok."
-    }
+    },
+    "guide": "Az ArduPilot útmutatója ↗"
   },
   "cal": {
     "reason": {

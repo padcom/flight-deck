@@ -15,6 +15,9 @@ exists.
 
 ## Setup and Config
 
+The pages are laid out as Mission Planner's since 0.1.4 ([`SETUP.md`](SETUP.md)), but for the Full Parameter List, whose design is on purpose.
+
+- (L) **ADSB:** the flight identification, the aircraft registration and Find
 - **RTK:** u-blox, Septentrio and Unicore bases are there, but were never tried with one
 - **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one
 - **Firmware:** DFU is there, but was never tried with a board
@@ -41,5 +44,5 @@ what may be done in the air is still judged by the autopilot.
 
 ## Not compared in full
 
-Initial Tune, Bluetooth, PX4Flow, Terminal, the inside of the SiK tool, the second battery monitor; the calculations of the
+Beyond their looks: Initial Tune, Bluetooth, PX4Flow, Terminal, the inside of the SiK tool, the second battery monitor; the calculations of the
 survey; whether Mission Planner's installer ships FaceMap, Simple Grid and Terrain Maker.

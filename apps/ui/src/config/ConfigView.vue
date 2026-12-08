@@ -17,6 +17,9 @@
       </div>
     </SearchNav>
     <div v-if="shown !== undefined" class="shown" :data-page="shown.id">
+      <a v-if="guide !== undefined" class="guide" :href="guide" target="_blank" rel="noreferrer" data-testid="guide">
+        {{ t('setup.guide') }}
+      </a>
       <component
         :is="screen.component"
         v-if="screen !== undefined && (ready || screen.always === true)"
@@ -61,6 +64,7 @@ import ConfigPage from './ConfigPage.vue'
 import { type PageDescriptor, paramsOf } from './descriptor'
 import { pageForm } from './forms'
 import { isGroup } from './groups'
+import { guideOf } from './guides'
 import { type PageEntry, type View, navTree, shownPages, titleKey } from './pages'
 import { screenOf } from './screens'
 import { paramSpecOf } from './specs'
@@ -92,6 +96,8 @@ const pages = computed(() => shownPages(props.view, {
   type: vehicle.state.value.heartbeat?.type ?? null, has: name => params.has(name),
 }).filter(page => expertPages.value || page.advanced !== true))
 const shown = computed(() => pages.value.find(page => page.id === props.page) ?? pages.value[0])
+/** ArduPilot's guide to the page. */
+const guide = computed(() => guideOf(shown.value?.id, vehicle.state.value.heartbeat?.type))
 const tree = computed(() => navTree(pages.value, page => titleOf(page)))
 const screen = computed(() => (shown.value === undefined ? undefined : screenOf(shown.value.id)))
 const spec = computed(() => (shown.value === undefined ? undefined : paramSpecOf(shown.value.screen)))
@@ -199,6 +205,14 @@ const progress = computed(() => {
   flex-direction: column;
   min-height: 0;
   overflow: auto;
+}
+
+.guide {
+  flex: none;
+  align-self: flex-start;
+  padding: var(--space-3) var(--space-6) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent);
 }
 
 .empty {

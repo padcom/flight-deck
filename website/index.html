@@ -67,9 +67,9 @@
       <div class="feature">
         <div>
           <h3>Set up the vehicle</h3>
-          <p>Install firmware, choose the frame, calibrate the sensors and radio, and set flight modes and failsafes. The pages have the names and order you know from Mission Planner.</p>
+          <p>Install firmware, choose the frame, calibrate the sensors and radio, and set flight modes and failsafes. The pages have the names, order and layout you know from Mission Planner, and each links to <a href="#pages">ArduPilot's guide</a> to it.</p>
         </div>
-        <figure><img src="images/setup.webp" loading="lazy" width="1600" height="1000" alt="The Frame Type page of Setup, with pictures of the frames to choose from."></figure>
+        <figure><img src="images/setup.webp" loading="lazy" width="1600" height="1000" alt="The FailSafe page of Setup: bars of the radio channels and the outputs, the flight mode, and the settings of the battery, radio and ground station failsafes."></figure>
       </div>
       <div class="feature">
         <div>
@@ -142,7 +142,7 @@
   <section id="setup">
     <div class="wrap">
       <h2>Set up your drone with ArduPilot's guides</h2>
-      <p>The ArduPilot project documents every step in detail. Its guides show Mission Planner, and Flight Deck's pages have the same names in English, so you can follow along.</p>
+      <p>The ArduPilot project documents every step in detail. Its guides show Mission Planner. Flight Deck's Setup and Config pages have the same names in English and the same layout, so you can follow along: find the <a href="#pages">guide to each page</a> below, or at the top of the page in the app.</p>
       <div class="columns">
         <div>
           <h3>Start with your vehicle</h3>
@@ -181,7 +181,69 @@
           </ul>
         </div>
       </div>
-      <p class="after muted" style="margin-top: 32px">The configuration links lead to Copter's guides. For other vehicles, start from that vehicle's own page.</p>
+      <h2 id="pages" style="margin-top: 64px">Coming from Mission Planner: a guide for each page</h2>
+      <p>One difference to know: a field you change is written to the vehicle when you press <em>Write</em>. <a href="https://github.com/padcom/flight-deck/blob/main/docs/SETUP.md">See what else is different</a>.</p>
+      <div class="columns">
+          <div>
+            <h3>Firmware and mandatory hardware</h3>
+            <ul>
+              <li>Install Firmware: <a href="https://ardupilot.org/copter/docs/common-loading-firmware-onto-pixhawk.html">Loading the firmware</a></li>
+              <li>Mandatory Hardware: <a href="https://ardupilot.org/copter/docs/configuring-hardware.html">Mandatory hardware configuration</a></li>
+              <li>Heli Setup: <a href="https://ardupilot.org/copter/docs/traditional-helicopter-configuration.html">Traditional helicopters</a></li>
+              <li>Frame Type: <a href="https://ardupilot.org/copter/docs/frame-type-configuration.html">Frame class and type</a></li>
+              <li>Accel Calibration: <a href="https://ardupilot.org/copter/docs/common-accelerometer-calibration.html">Accelerometer calibration</a></li>
+              <li>Compass: <a href="https://ardupilot.org/copter/docs/common-compass-calibration-in-mission-planner.html">Compass calibration</a></li>
+              <li>Radio Calibration: <a href="https://ardupilot.org/copter/docs/common-radio-control-calibration.html">Radio control calibration</a></li>
+              <li>Servo Output: <a href="https://ardupilot.org/copter/docs/common-rcoutput-mapping.html">Autopilot output functions</a></li>
+              <li>Serial Ports: <a href="https://ardupilot.org/copter/docs/common-serial-options.html">Serial port configuration</a></li>
+              <li>Flight Modes: <a href="https://ardupilot.org/copter/docs/flight-modes.html">Flight modes</a>, <a href="https://ardupilot.org/plane/docs/flight-modes.html">Plane</a>, <a href="https://ardupilot.org/rover/docs/rover-control-modes.html">Rover</a></li>
+              <li>FailSafe: <a href="https://ardupilot.org/copter/docs/failsafe-landing-page.html">Failsafes</a>, <a href="https://ardupilot.org/plane/docs/apms-failsafe-function.html">Plane</a>, <a href="https://ardupilot.org/rover/docs/rover-failsafes.html">Rover</a></li>
+              <li>Initial Tune Parameter: <a href="https://ardupilot.org/copter/docs/setting-up-for-tuning.html">Setting the aircraft up for tuning</a></li>
+              <li>ADSB: <a href="https://ardupilot.org/copter/docs/common-ads-b-receiver.html">ADS-B</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Optional hardware and Advanced</h3>
+            <ul>
+              <li>Optional Hardware: <a href="https://ardupilot.org/copter/docs/common-optional-hardware.html">Peripheral hardware</a></li>
+              <li>RTK/GPS Inject: <a href="https://ardupilot.org/copter/docs/common-rtk-correction.html">RTK GPS correction</a></li>
+              <li>CubeID Update: <a href="https://ardupilot.org/copter/docs/common-remoteid.html">Remote ID</a></li>
+              <li>Sik Radio: <a href="https://ardupilot.org/copter/docs/common-configuring-a-telemetry-radio-using-mission-planner.html">Configuring a telemetry radio</a></li>
+              <li>CAN GPS Order: <a href="https://ardupilot.org/copter/docs/common-canbus-setup-advanced.html">CAN bus setup</a></li>
+              <li>Battery Monitor, Battery Monitor 2: <a href="https://ardupilot.org/copter/docs/common-power-module-configuration-in-mission-planner.html">Power module configuration</a></li>
+              <li>DroneCAN/UAVCAN: <a href="https://ardupilot.org/copter/docs/common-uavcan-setup-advanced.html">DroneCAN setup</a></li>
+              <li>Compass/Motor Calib: <a href="https://ardupilot.org/copter/docs/common-compass-setup-advanced.html">Advanced compass setup (CompassMot)</a></li>
+              <li>Range Finder: <a href="https://ardupilot.org/copter/docs/common-rangefinder-landingpage.html">Rangefinders</a></li>
+              <li>Airspeed: <a href="https://ardupilot.org/plane/docs/airspeed.html">Using an airspeed sensor</a></li>
+              <li>PX4Flow: <a href="https://ardupilot.org/copter/docs/common-px4flow-overview.html">PX4FLOW</a></li>
+              <li>Optical Flow: <a href="https://ardupilot.org/copter/docs/common-optical-flow-sensor-setup.html">Optical flow testing and setup</a></li>
+              <li>OSD: <a href="https://ardupilot.org/copter/docs/common-osd-overview.html">On-screen displays</a></li>
+              <li>Camera Gimbal: <a href="https://ardupilot.org/copter/docs/common-cameras-and-gimbals.html">Cameras and gimbals</a></li>
+              <li>Antenna tracker: <a href="https://ardupilot.org/antennatracker/index.html">AntennaTracker</a></li>
+              <li>Motor Test: <a href="https://ardupilot.org/copter/docs/connect-escs-and-motors.html">ESCs and motors</a>, <a href="https://ardupilot.org/rover/docs/rover-motor-and-servo-configuration.html">Rover</a></li>
+              <li>Bluetooth Setup: <a href="https://ardupilot.org/copter/docs/common-mission-planner-bluetooth-connectivity.html">Bluetooth telemetry</a></li>
+              <li>Parachute: <a href="https://ardupilot.org/copter/docs/common-parachute.html">Parachutes</a></li>
+              <li>ESP8266 Setup: <a href="https://ardupilot.org/copter/docs/common-esp8266-telemetry.html">ESP8266 Wi-Fi telemetry</a></li>
+              <li>Antenna Tracker: <a href="https://ardupilot.org/copter/docs/common-antenna-tracking.html">Antenna tracking</a></li>
+              <li>FFT Setup: <a href="https://ardupilot.org/copter/docs/common-imu-batchsampling.html">Measuring vibration with the batch sampler</a></li>
+              <li>Advanced: <a href="https://ardupilot.org/planner/docs/other-mission-planner-features.html">Other Mission Planner features</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Config</h3>
+            <ul>
+              <li>GeoFence: <a href="https://ardupilot.org/copter/docs/common-geofencing-landing-page.html">Geofences</a></li>
+              <li>Basic Tuning (Copter): <a href="https://ardupilot.org/copter/docs/basic-tuning.html">Basic tuning</a></li>
+              <li>Extended Tuning (Copter): <a href="https://ardupilot.org/copter/docs/tuning.html">Tuning</a></li>
+              <li>Basic Tuning (Plane): <a href="https://ardupilot.org/plane/docs/tuning-quickstart.html">Tuning quick start</a></li>
+              <li>QP Extended Tuning: <a href="https://ardupilot.org/plane/docs/quadplane-vtol-tuning.html">QuadPlane VTOL tuning</a></li>
+              <li>Basic Tuning (Rover): <a href="https://ardupilot.org/rover/docs/rover-tuning-steering-rate.html">Steering rate tuning</a></li>
+              <li>Extended Tuning (antenna tracker): <a href="https://ardupilot.org/antennatracker/index.html">AntennaTracker</a></li>
+              <li>Onboard OSD: <a href="https://ardupilot.org/copter/docs/common-osd-overview.html">On-screen displays</a></li>
+            </ul>
+          </div>
+      </div>
+      <p class="after muted" style="margin-top: 32px">Most links lead to Copter's guides; the pages about hardware are the same for every vehicle. For the rest, start from your vehicle's own page.</p>
     </div>
   </section>
 

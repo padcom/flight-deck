@@ -1832,7 +1832,8 @@
       "inspector": "The MAVLink messages that come and go, decoded.",
       "proximity": "What a 360° lidar measures around the vehicle.",
       "logs": "Frequency spectra and spectrograms of logs, and copies without their places."
-    }
+    },
+    "guide": "ArduPilot's guide ↗"
   },
   "cal": {
     "reason": {

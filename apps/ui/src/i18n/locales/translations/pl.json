@@ -2633,7 +2633,8 @@
       "inspector": "Przychodzące i wychodzące komunikaty MAVLink, rozkodowane.",
       "proximity": "Pomiary lidaru 360° wokół pojazdu.",
       "logs": "Widma częstotliwości i spektrogramy logów oraz kopie bez pozycji."
-    }
+    },
+    "guide": "Poradnik ArduPilot ↗"
   },
   "cal": {
     "reason": {

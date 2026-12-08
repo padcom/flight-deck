@@ -2633,7 +2633,8 @@
       "inspector": "收发的 MAVLink 消息(已解码)。",
       "proximity": "360° 激光雷达在飞行器周围的测量结果。",
       "logs": "日志的频谱和时频图,以及去除位置的副本。"
-    }
+    },
+    "guide": "ArduPilot 指南 ↗"
   },
   "cal": {
     "reason": {

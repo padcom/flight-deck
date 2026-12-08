@@ -13,7 +13,8 @@ Mission Planner users expect.
 
 - **Flight Data:** HUD, live map, actions, pre-flight checks, gauges and messages, in panes you can rearrange.
 - **Flight Planner:** missions, geofences, rally points and camera surveys, drawn on the map.
-- **Setup:** firmware, frame, calibration, radio, flight modes, failsafes and optional hardware.
+- **Setup:** firmware, frame, calibration, radio, flight modes, failsafes and optional hardware, laid out as in Mission Planner.
+  Each page [links to ArduPilot's guide](docs/SETUP.md).
 - **Config:** tuning, OSD, and the full parameter list with ArduPilot's descriptions.
 - **Logs:** graphs, maps, FFT and automatic analysis.
 - **Tools:** 3D map, MAVLink inspector, simulation and more.
@@ -50,7 +51,8 @@ to change it, go to **Config › Planner**. The translations are machine-made, s
 
 To set up the drone itself, follow ArduPilot's guides for [Copter](https://ardupilot.org/copter/),
 [Plane](https://ardupilot.org/plane/), [Rover](https://ardupilot.org/rover/) or [Sub](https://ardupilot.org/sub/). They show
-Mission Planner; Flight Deck's pages have the same names in English.
+Mission Planner; Flight Deck's Setup and Config pages have the same names in English and the same layout, and each links to its guide.
+**Coming from Mission Planner?** [`docs/SETUP.md`](docs/SETUP.md) lists every page with ArduPilot's guide to it, and what's different.
 
 ## What works, and what's missing
 
@@ -129,7 +131,7 @@ You don't need a drone: **Simulator** in the app is enough for most work.
 - `apps/ui/src/i18n/locales`: the English text, and a file for each language in `translations/`. A new text goes into all of them
   (`pnpm check:translations` says what's missing).
 - `website/`: the website, plain HTML and CSS, published from `main`.
-- `docs/`: start with [`REQUIREMENTS.md`](docs/REQUIREMENTS.md). The structure is in [`MONOREPO.md`](docs/MONOREPO.md), the UI
+- `docs/`: [`SETUP.md`](docs/SETUP.md) is for users (the same links are in `apps/ui/src/config/guides.ts`). For developers, start with [`REQUIREMENTS.md`](docs/REQUIREMENTS.md). The structure is in [`MONOREPO.md`](docs/MONOREPO.md), the UI
   architecture in [`ELECTRON-UI.md`](docs/ELECTRON-UI.md).
 
 **A release:** set the version in `apps/desktop/package.json`, say what changed in `CHANGELOG.md`, push, then push the tag
