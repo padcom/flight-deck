@@ -5,7 +5,8 @@ What changed for those who use Flight Deck, newest first.
 ## 0.1.2
 
 - The Full Parameter List shows what a value stands for (1 Enabled) or its unit (1500 cm), after the value.
-- Basic Tuning and Extended Tuning have their fields where Mission Planner has them.
+- Basic Tuning, Extended Tuning and GeoFence have their fields where Mission Planner has them, and MAVFtp has its tree of folders
+  and its menu of the right mouse button.
 
 ## 0.1.1
 

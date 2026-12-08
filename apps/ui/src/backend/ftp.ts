@@ -3,12 +3,17 @@ import type { ControlOutcome, FtpData, FtpEntryInfo, FtpProgress, FtpSum } from 
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
+/** The names of the directories in each directory that was listed, by its path. */
+export type Folders = ReadonlyMap<string, readonly string[]>
+
 /** The files. */
 export interface FtpStore {
   /** The directory shown. */
   path: ShallowRef<string>
   /** What is in it, or null until it was listed. */
   entries: ShallowRef<readonly FtpEntryInfo[] | null>
+  /** The directories in each that was listed, by its path. */
+  folders: ShallowRef<Folders>
   /** The one chosen, or null for none. */
   chosen: ShallowRef<FtpEntryInfo | null>
   /** How far the transfer is, or null for none. */
@@ -73,7 +78,7 @@ export function ordered(entries: readonly FtpEntryInfo[]): FtpEntryInfo[] {
 }
 
 /** The state of the store. */
-type State = Pick<FtpStore, 'path' | 'entries' | 'chosen' | 'progress' | 'busy'>
+type State = Pick<FtpStore, 'path' | 'entries' | 'folders' | 'chosen' | 'progress' | 'busy'>
 
 /**
  * What lists a directory.
@@ -90,6 +95,8 @@ function lister(client: ToolClient, state: State): (path: string) => Promise<Con
     }
     state.path.value = path
     state.entries.value = ordered(result.entries)
+    const inside = state.entries.value.filter(e => e.directory).map(e => e.name)
+    state.folders.value = new Map(state.folders.value).set(path, inside)
     state.chosen.value = null
 
     return { ok: true }
@@ -112,6 +119,7 @@ function follow(client: ToolClient, state: State): (() => void)[] {
       if (link.kind === 'disconnected') {
         state.path.value = '/'
         state.entries.value = null
+        state.folders.value = new Map()
         state.chosen.value = null
       }
     }),
@@ -173,7 +181,10 @@ async function textOf(client: ToolClient, path: string): Promise<string | null> 
  */
 export function createFtpStore(client: ToolClient, offs: (() => void)[]): FtpStore {
   const { path, entries, chosen } = { path: shallowRef('/'), entries: shallowRef(null), chosen: shallowRef(null) } as State
-  const state: State = { path, entries, chosen, progress: shallowRef(null), busy: shallowRef(false) }
+  const state: State = {
+    path, entries, chosen,
+    folders: shallowRef(new Map()), progress: shallowRef(null), busy: shallowRef(false),
+  }
   const [list, during] = [lister(client, state), whileBusy(state.busy)]
   // Something that changes the directory, which is then shown as it is.
   const changing = (work: () => Promise<ControlOutcome>): Promise<ControlOutcome> => during(async () => {

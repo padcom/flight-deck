@@ -1,5 +1,5 @@
 <template>
-  <div class="boxes" :style="{ '--columns': layout.columns }" data-testid="tuning-boxes">
+  <div class="boxes" :class="{ dense: layout.columns > 1 }" :style="{ '--columns': layout.columns }" data-testid="tuning-boxes">
     <div v-if="layout.lock !== undefined" class="lock" :style="{ gridRow: layout.lock }"><slot name="lock" /></div>
     <div v-for="place in places" :key="`${place.column}-${place.row}`" class="place" :style="styleOf(place)">
       <component
@@ -10,8 +10,15 @@
         <legend v-if="box.heading !== undefined">{{ t(box.heading.key) }}</legend>
         <div v-for="field in box.fields" :key="field.control" class="field" :data-control="field.control">
           <label :for="`${uid}-${field.control}`" :title="hintOf(field)">{{ field.label && t(field.label.key) }}</label>
+          <CheckField
+            v-if="rowOf(field) && field.item?.values"
+            :row="rowOf(field)!" :values="field.item.values" :label="t(field.label!.key)" :input-id="`${uid}-${field.control}`"
+            @draft="value => emit('change', rowOf(field)!.id, value)"
+            @keep="emit('keep', rowOf(field)!.id)"
+            @take="emit('take', rowOf(field)!.id)"
+          />
           <PanelField
-            v-if="rowOf(field)"
+            v-else-if="rowOf(field)"
             v-bind="fieldOf(rowOf(field)!)"
             :input-id="`${uid}-${field.control}`"
             compact
@@ -35,6 +42,7 @@ import { type FormRow, PanelField, type ParamRow } from '@flight-deck/ui-forms'
 import { computed, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type PageDescriptor, describePage } from './descriptor'
+import CheckField from './CheckField.vue'
 import { specOf } from './specs'
 import { type DrawnField, type DrawnPlace, type Layout, laidOut } from './tuningLayout'
 
@@ -127,7 +135,8 @@ function styleOf(place: DrawnPlace): Record<string, string> {
   container-type: inline-size;
   gap: var(--space-3);
   align-items: start;
-  max-width: calc(var(--columns) * 300px);
+  width: 100%;
+  max-width: max(460px, var(--columns) * 300px);
 }
 
 .lock {
@@ -223,22 +232,22 @@ legend {
 
 /* Where there is little room it is for the values: no units, and no numbers beside the values' names, as in Mission Planner. */
 @container (width < 1000px) {
-  .box {
+  .dense .box {
     gap: var(--space-1) var(--space-2);
     padding-inline: var(--space-2);
   }
 
-  .field {
+  .dense .field {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-1);
     font-size: 0.75rem;
   }
 
-  .field :deep(:is(.unit, .enum-badge)) {
+  .dense .field :deep(:is(.unit, .enum-badge)) {
     display: none;
   }
 
-  .field :deep(.enum-input) {
+  .dense .field :deep(.enum-input) {
     padding-right: 1.5rem;
   }
 }

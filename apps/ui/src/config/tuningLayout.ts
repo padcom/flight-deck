@@ -1,5 +1,5 @@
-// Where Mission Planner's tuning pages have their fields: boxes in columns, as its designer places them (the .resx files of
-// ConfigArducopter, ConfigArduplane and ConfigArdurover), by the names of its controls. Pure.
+// Where Mission Planner's tuning pages and GeoFence have their fields: boxes in columns, as its designer places them (the .resx
+// files of ConfigArducopter, ConfigArduplane, ConfigArdurover and ConfigAC_Fence), by the names of its controls. Pure.
 import type { HeadItem, PageDescriptor, ParamItem, Words } from './descriptor'
 
 /** A box of fields. */
@@ -171,6 +171,15 @@ const ROVER: readonly (readonly LayoutBox[])[] = [
   ],
 ]
 
+/** GeoFence: whether it is on, its type, what is done, the highest, the lowest, the radius, and how high the return is. */
+const FENCE: readonly (readonly LayoutBox[])[] = [
+  [{
+    fields: [
+      'mavlinkCheckBox1', 'mavlinkComboBox1', 'mavlinkComboBox2', ...named('mavlinkNumericUpDown', '1', '4', '2', '3'),
+    ],
+  }],
+]
+
 /**
  * A page that is columns of boxes.
  *
@@ -183,6 +192,7 @@ function inColumns(columns: readonly (readonly LayoutBox[])[]): Layout {
 
 /** The pages, by Mission Planner's screen. */
 export const LAYOUTS = {
+  ConfigAC_Fence: inColumns(FENCE),
   ConfigArducopter: COPTER, ConfigArduplane: inColumns(PLANE), ConfigArdurover: inColumns(ROVER),
 } as const
 

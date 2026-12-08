@@ -19,6 +19,7 @@ import FlowPage from './FlowPage.vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
 import FtpPage from './FtpPage.vue'
+import GeofencePage from './GeofencePage.vue'
 import FullParamsPage from './FullParamsPage.vue'
 import HwIdPage from './HwIdPage.vue'
 import InitialTunePage from './InitialTunePage.vue'
@@ -102,6 +103,7 @@ const SCREENS: Readonly<Record<string, PageScreen>> = {
   'setup.sik-radio': { component: SikPage, always: true },
   'setup.advanced': { component: AdvancedPage, always: true },
   'setup.hw-id': { component: HwIdPage },
+  'config.geofence': { component: GeofencePage },
   'config.mavftp': { component: FtpPage, always: true },
   'config.onboard-osd': { component: OsdPage },
   'config.basic-tuning-copter': { component: TuningPage, props: { basic: true } },

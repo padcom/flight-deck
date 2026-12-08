@@ -92,11 +92,11 @@ test('opens the Setup pages, writes a servo\'s limit, and sees the motor test', 
  */
 async function files(window: Page): Promise<void> {
   await window.locator('[data-nav-item="config.mavftp"]').click()
-  await window.locator('[data-page] [data-command-button="ftp.refresh"]').click()
   await window.locator('[data-file="APM"]').dblclick()
   await window.locator('[data-file="scripts"]').dblclick()
-  await expect(window.getByTestId('ftp-path')).toHaveText('/APM/scripts')
-  await window.locator('[data-file="hello.lua"]').click()
+  await expect(window.locator('[data-folder="/APM/scripts"]')).toHaveAttribute('aria-selected', 'true')
+  await window.locator('[data-file="hello.lua"]').click({ button: 'right' })
+  await expect(window.getByRole('menuitem', { name: 'Download' })).toBeEnabled()
   await window.screenshot({ path: `${SHOTS}config-mavftp.png` })
 }
 
