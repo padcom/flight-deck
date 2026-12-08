@@ -57,6 +57,17 @@ it('has a Meaning column with metadata, and finds by the name or by what a param
   expect(wrapper.emitted('update:selected')?.at(-1)).toEqual(['RTL_ALT'])
 })
 
+it('has the name of a value, or its unit, between the value and the meaning, and follows a draft', async () => {
+  const wrapper = list({ metadata: METADATA })
+  const said = (id: string): string[] => wrapper.findAll(`[data-id="${id}"] td:not(.star)`).map(cell => cell.text())
+
+  expect(said('FENCE_ENABLE')).toEqual(['0', 'Disabled', 'Fence enable'])
+  expect(said('RTL_ALT')).toEqual(['1500', 'cm', 'Return altitude'])
+  expect(said('ARMING_CHECK')).toEqual(['1', '', ''])
+  await wrapper.setProps({ facts: { FENCE_ENABLE: { ...idle(0), draft: 1 } } })
+  expect(said('FENCE_ENABLE')).toEqual(['1', 'Enabled', 'Fence enable'])
+})
+
 it('lists a group, the favourites and the recently used, and says why an own group is empty', async () => {
   const wrapper = list({ group: 'FENCE' })
 

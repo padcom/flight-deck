@@ -265,6 +265,20 @@
   color: var(--color-text-muted);
 }
 
+/* What follows the number (its name or its unit), close to it. */
+.param-scroll td.said {
+  padding-left: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.param-scroll thead td.said {
+  position: sticky;
+  top: 0;
+  background: var(--color-bg);
+}
+
 /* The everyday words a result was found by, after the description. */
 .param-scroll .also {
   color: var(--color-text-dim);
@@ -281,6 +295,10 @@
   table-layout: fixed;
 }
 
+.param-scroll table.described .num {
+  padding-right: var(--space-2);
+}
+
 /* A column is measured in the face AND the size of its cells: the names are set in the value-sm size, the values in the size
    the table has (nothing sets one on them), so the value column takes only the mono face. */
 .param-scroll col {
@@ -289,6 +307,13 @@
 
 .param-scroll col.col-name {
   font-size: var(--font-size-value-sm);
+}
+
+/* A narrow list keeps room for the description (over the width the table sets on the column itself). */
+@container params-list (max-width: 560px) {
+  .param-scroll col.col-said {
+    width: calc(6ch + var(--cell-padding)) !important;
+  }
 }
 
 /* The star: a column of the width of its button. */

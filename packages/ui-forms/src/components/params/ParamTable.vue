@@ -23,6 +23,7 @@
         <col v-if="own" class="col-star">
         <col class="col-name" :style="{ width: `calc(${widths.name}ch + var(--cell-padding))` }">
         <col v-if="meaning" class="col-value" :style="{ width: `calc(${widths.value}ch + var(--cell-padding))` }">
+        <col v-if="meaning" class="col-said" :style="{ width: `calc(${widths.said}ch + var(--cell-padding))` }">
         <col>
       </colgroup>
       <thead>
@@ -32,6 +33,8 @@
           </th>
           <th scope="col">{{ t('forms.params.column.name') }}</th>
           <th scope="col" class="num">{{ t('forms.params.column.value') }}</th>
+          <!-- What follows the number (its name or its unit) is still the value. -->
+          <td v-if="meaning" class="said" />
           <th v-if="meaning" scope="col">{{ t('forms.params.column.meaning') }}</th>
         </tr>
       </thead>
@@ -77,6 +80,7 @@
             :title="row.changedText"
             :aria-description="row.changedText"
           >{{ numberText(row.value) }}</td>
+          <td v-if="meaning" class="said" :title="row.said || undefined">{{ row.said }}</td>
           <td v-if="meaning" class="meaning" :title="row.title || undefined">
             <span v-if="row.hit?.reason === 'close'" class="why">{{ t('forms.params.closeMatch') }}</span>
             <Marked :text="row.shownMeaning" :tokens="tokens" />
@@ -124,7 +128,8 @@
 </template>
 
 <script setup lang="ts">
-// The parameters, one row each: the name (its group part dimmed), the value, and, when metadata is loaded, what it means: Mission
+// The parameters, one row each: the name (its group part dimmed), the value, and, when metadata is loaded, the value's name or
+// unit and what the parameter means: Mission
 // Planner's Full Parameter List, as Drone Configurator draws it (components/params/ParamTable.vue, MIT). The header stays while
 // the rows scroll, and only the rows in view are drawn (the design's rowWindow). The line below the table says how many there are
 // and how many are shown. A list with nothing to show says why and offers the way out.
@@ -169,6 +174,7 @@ import { computed, nextTick, onActivated, onMounted, ref, useId, watch } from 'v
 import { useI18n } from 'vue-i18n'
 import { type ListState, listStatusText } from '../../lib/paramListText'
 import Marked from './Marked.vue'
+import { valueWords } from '../../lib/valueWords'
 
 const props = withDefaults(defineProps<{
   /** The vehicle's parameters, in its order. */
@@ -328,12 +334,25 @@ const hiddenByView = computed(() => [
   visibleParams(all.value, '', scope.value, grouping.value).length > 0,
 ].every(Boolean))
 const meaning = computed(() => props.metadata.size > 0)
-const columns = computed(() => (meaning.value ? 3 : 2) + (props.own ? 1 : 0))
+const columns = computed(() => (meaning.value ? 4 : 2) + (props.own ? 1 : 0))
+// The most characters there is room for after a number: a longer name of a value is cut short (its whole text is the title).
+const SAID_MOST = 16
+
+/**
+ * What follows a value: its name, or its unit.
+ *
+ * @param id the parameter
+ * @param value the value
+ * @returns the words, '' for none
+ */
+const saidOf = (id: string, value: number): string => valueWords(props.metadata.get(id), value)
+
 // The widest name and the widest value of the whole list (not only of what is shown, so that the columns do not move with the
 // search or the scroll), in characters; the header's own words are the least a column has.
 const widths = computed(() => ({
   name: all.value.reduce((widest, param) => Math.max(widest, param.id.length), 'NAME'.length),
   value: all.value.reduce((widest, param) => Math.max(widest, numberText(param.value).length), 'VALUE'.length + 1),
+  said: Math.min(SAID_MOST, all.value.reduce((widest, param) => Math.max(widest, saidOf(param.id, param.value).length), 0)),
 }))
 // What an empty list says to do, by how the download stands: nothing yet (connect), on its way, or failed.
 const EMPTY_HELP: Record<string, string> = { loading: 'forms.params.empty.loading', failed: 'forms.params.empty.failed' }
@@ -415,13 +434,15 @@ function meaningOf(id: string, hit: SearchHit | undefined): { shownMeaning: stri
 function drawnRow(param: ListParam) {
   const hit = why.value.get(param.id)
   const draft = draftOf(param)
+  const value = draft ?? param.value
 
   return {
     param,
     name: splitName(param.id),
     ...meaningOf(param.id, hit),
     hit,
-    value: draft ?? param.value,
+    value,
+    said: saidOf(param.id, value),
     draft: draft !== undefined,
     changedText: changedText(param, draft),
   }

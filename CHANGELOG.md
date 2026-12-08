@@ -2,6 +2,10 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.1.2
+
+- The Full Parameter List shows what a value stands for (1 Enabled) or its unit (1500 cm), after the value.
+
 ## 0.1.1
 
 - Flight Deck speaks 22 languages besides English: Polish, German, Italian, French, Ukrainian, Spanish, Portuguese, Dutch, Romanian, Hungarian, Czech, Slovak, Slovene, Croatian, Bosnian, Serbian (Cyrillic and Latin), Montenegrin, Macedonian, Chinese (simplified), Japanese and Korean.
