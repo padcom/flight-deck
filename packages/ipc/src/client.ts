@@ -10,6 +10,8 @@ export const DEFAULT_TIMEOUT_MS = 30_000
 export interface ClientOptions {
   /** How long a request waits for its answer (ms). */
   timeoutMs?: number
+  /** The requests that wait as long as it takes: the server ends them itself. */
+  patient?: ReadonlySet<string>
 }
 
 /** A request waiting for its answer. */
@@ -19,7 +21,7 @@ interface Pending {
   /** Settles the request with a failure. */
   reject: (error: RemoteError) => void
   /** The timer that gives up on it. */
-  timer: ReturnType<typeof setTimeout>
+  timer: ReturnType<typeof setTimeout> | undefined
 }
 
 type Listener = (payload: never) => void
@@ -29,6 +31,7 @@ export class Client<R extends RequestMap<R>, E extends EventMap<E>> {
   private readonly pending = new Map<number, Pending>()
   private readonly listeners = new Map<string, Set<Listener>>()
   private readonly timeoutMs: number
+  private readonly patient: ReadonlySet<string>
   private readonly stop: () => void
   private nextId = 1
   private closed = false
@@ -41,6 +44,7 @@ export class Client<R extends RequestMap<R>, E extends EventMap<E>> {
    */
   constructor(private readonly port: Port, options: ClientOptions = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
+    this.patient = options.patient ?? new Set()
     this.stop = port.listen(message => {
       if (isMessage(message)) {
         this.receive(message)
@@ -63,10 +67,12 @@ export class Client<R extends RequestMap<R>, E extends EventMap<E>> {
     const message: RequestMessage = { kind: 'request', id, method, params: args[0] }
 
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(id)
-        reject(new RemoteError({ code: 'timeout', message: `No answer to ${method} within ${this.timeoutMs} ms` }))
-      }, this.timeoutMs)
+      const timer = this.patient.has(method)
+        ? undefined
+        : setTimeout(() => {
+          this.pending.delete(id)
+          reject(new RemoteError({ code: 'timeout', message: `No answer to ${method} within ${this.timeoutMs} ms` }))
+        }, this.timeoutMs)
       this.pending.set(id, { resolve: resolve as (result: unknown) => void, reject, timer })
       this.port.postMessage(message)
     })

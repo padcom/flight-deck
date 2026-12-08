@@ -101,3 +101,65 @@ export function sorted(entries: readonly FtpEntryInfo[], order: Order): FtpEntry
 export function pressed(order: Order, column: Column): Order {
   return { column, down: order.column === column && !order.down }
 }
+
+/** How something in the list is pressed. */
+export interface Press {
+  /** With the key that adds to what is chosen (Ctrl, or Command on a Mac). */
+  add: boolean
+  /** With Shift: all up to it. */
+  range: boolean
+  /** For the menu of the right button, which is about all that is chosen. */
+  menu: boolean
+}
+
+/**
+ * All in the list from one to another.
+ *
+ * @param list the list
+ * @param from the one (none: the other alone)
+ * @param to the other
+ * @returns them, the one first
+ */
+function between(list: readonly FtpEntryInfo[], from: FtpEntryInfo | undefined, to: FtpEntryInfo): FtpEntryInfo[] {
+  const ends = [from ?? to, to].map(one => list.findIndex(entry => entry.name === one.name))
+  const [first, last] = [Math.max(0, Math.min(...ends)), Math.max(...ends)]
+  const all = list.slice(first, last + 1)
+
+  return ends[0]! > ends[1]! ? all.reverse() : all
+}
+
+/**
+ * What is chosen with one more, or, when it was chosen, without it; or that one alone.
+ *
+ * @param chosen what was chosen
+ * @param entry the one
+ * @param add whether it is added
+ * @returns what is chosen
+ */
+function withOne(chosen: readonly FtpEntryInfo[], entry: FtpEntryInfo, add: boolean): readonly FtpEntryInfo[] {
+  if (!add) {
+    return [entry]
+  }
+  const others = chosen.filter(one => one.name !== entry.name)
+
+  return others.length < chosen.length ? others : [...chosen, entry]
+}
+
+/**
+ * What is chosen once something is pressed.
+ *
+ * @param list the list, as it is shown
+ * @param chosen what was chosen
+ * @param entry what is pressed
+ * @param press how
+ * @returns what is chosen; a range begins at the first
+ */
+export function choosing(
+  list: readonly FtpEntryInfo[], chosen: readonly FtpEntryInfo[], entry: FtpEntryInfo, press: Press,
+): readonly FtpEntryInfo[] {
+  if (press.menu && chosen.some(one => one.name === entry.name)) {
+    return chosen
+  }
+
+  return press.range ? between(list, chosen[0], entry) : withOne(chosen, entry, press.add)
+}

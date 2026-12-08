@@ -2,6 +2,11 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.1.4
+
+- MAVFtp: several files can be chosen (Ctrl or Shift and a click), a folder is deleted with what is in it, and a name is changed in the
+  list. A transfer of more than half a minute no longer fails.
+
 ## 0.1.3
 
 - Flight Data starts with the HUD and PreFlight at the top left, Quick, Messages and Actions under them, and the map and Status on the

@@ -1651,7 +1651,7 @@ export interface Requests {
   'ftp.sum': { params: { path: string }, result: FtpSum }
   /** Writes one. Refused while armed, as all that follow. */
   'ftp.write': { params: { path: string, data: Uint8Array }, result: ControlOutcome }
-  /** Removes a file, or an empty directory. */
+  /** Removes a file, or a directory and all that is in it. */
   'ftp.remove': { params: { path: string, directory: boolean }, result: ControlOutcome }
   /** Makes a directory. */
   'ftp.mkdir': { params: { path: string }, result: ControlOutcome }

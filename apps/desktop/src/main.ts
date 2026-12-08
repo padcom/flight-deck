@@ -37,6 +37,11 @@ const START = `?${new URLSearchParams({
 
 const BACKGROUND = '#0a0f14'
 
+// The tests' own folder for settings and logs, so that they never change the user's.
+if (process.env.FLIGHT_DECK_PROFILE && !app.commandLine.hasSwitch('user-data-dir')) {
+  app.setPath('userData', process.env.FLIGHT_DECK_PROFILE)
+}
+
 hideAll()
 
 // The built UI has an address of its own rather than file:, which has no origin: a panel's own window must be of the page's.

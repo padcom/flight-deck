@@ -49,9 +49,11 @@ it('writes a file and checks it, renames it and removes it', async () => {
   expect(sim.fsFiles.get('/APM/scripts/b.lua')).toEqual(data)
   expect(told).toContainEqual({ path: '/APM/scripts/b.lua', bytes: 478, total: 600 })
   expect(await vehicle.rename('/APM/scripts/b.lua', '/APM/scripts/c.lua')).toEqual({ ok: true })
-  expect(await vehicle.remove('/APM/scripts', true)).toMatchObject({ ok: false })
   expect(await vehicle.remove('/APM/scripts/c.lua', false)).toEqual({ ok: true })
+  expect(await vehicle.mkdir('/APM/scripts/inside')).toEqual({ ok: true })
+  expect(await vehicle.write('/APM/scripts/inside/d.lua', data)).toEqual({ ok: true })
   expect(await vehicle.remove('/APM/scripts', true)).toEqual({ ok: true })
+  expect([...sim.fsFiles.keys()]).toEqual(['/APM/a.txt'])
   sim.ftpMode = 'badcrc'
   expect(await vehicle.write('/APM/d', data)).toMatchObject({ ok: false, reasonKey: 'ftp.reason.FTP_DIFFERS' })
   sim.stop()

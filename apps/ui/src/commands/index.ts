@@ -176,7 +176,7 @@ const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoice
 /** The values an asking dialog starts from when it changes something that is there, by command: what it is now. */
 const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
   'ftp.folder': () => ({ name: '' }),
-  'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value?.name ?? '' }),
+  'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value[0]?.name ?? '' }),
   'mission.resume': ({ vehicle }) => ({ seq: Math.max(1, vehicle.state.value.values.wpNumber ?? 1) }),
   'mission.coordinates': placeNow,
   'vehicle.goto': pressedPlace,

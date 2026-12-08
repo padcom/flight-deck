@@ -1,7 +1,7 @@
 // The vehicle's files (Mission Planner's MAVFtp): listed, read, written, removed and renamed by MAVLink FTP. One thing at a time:
 // the vehicle closes every session of this ground station's when another begins, the parameter download's too.
 import type { ControlOutcome, FtpData, FtpList, FtpProgress, FtpSum, ParamsState } from '@flight-deck/contract'
-import { FtpClient, FtpError, makeDirectory, readFile, removePath, renamePath, writeFile } from '@flight-deck/vehicle'
+import { FtpClient, FtpError, makeDirectory, readFile, removeTree, renamePath, writeFile } from '@flight-deck/vehicle'
 import type { CalibrationLink } from './calibration'
 import { DONE, refusal } from './outcomes'
 
@@ -177,14 +177,14 @@ export class VehicleFiles {
   }
 
   /**
-   * Removes a file or an empty directory.
+   * Removes a file, or a directory and all that is in it.
    *
    * @param path it
    * @param directory whether it is a directory
    * @returns how it went
    */
   remove(path: string, directory: boolean): Promise<ControlOutcome> {
-    return this.change(client => removePath(client, path, directory))
+    return this.change(client => removeTree(client, path, directory))
   }
 
   /**

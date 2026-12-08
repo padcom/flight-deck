@@ -1,17 +1,29 @@
 // The commands of the vehicle's files (Mission Planner's MAVFtp). What changes them is refused while the vehicle is armed.
 import type { ControlOutcome } from '@flight-deck/contract'
-import { type ArgsSchema, type Command, ENABLED } from '@flight-deck/commands'
+import { type ArgsSchema, type Command, type Confirmation, ENABLED } from '@flight-deck/commands'
 import { type Check, type FlightContext, allOf, isArmed, linked, report } from './context'
 import { asked, given, toolCommand } from './tools'
 
 /** The argument that names a file or directory. */
 const NAME_ARGS: ArgsSchema = { name: { type: 'string', labelKey: 'cmd.ftp.nameArg', pattern: '^[^/\\0]+$' } }
 
+/**
+ * The files that are chosen.
+ *
+ * @param ctx the context
+ * @returns their names
+ */
+function chosenFiles(ctx: FlightContext): string[] {
+  return ctx.tools.ftp.chosen.value.filter(entry => !entry.directory).map(entry => entry.name)
+}
+
 const idle = given(ctx => !ctx.tools.ftp.busy.value, 'ftp.reason.busy')
 const listed = given(ctx => ctx.tools.ftp.entries.value !== null, 'ftp.reason.notListed')
 const disarmed = given(ctx => !isArmed(ctx), 'ftp.reason.armed')
-const chosen = given(ctx => ctx.tools.ftp.chosen.value !== null, 'ftp.reason.none')
-const file = given(ctx => ctx.tools.ftp.chosen.value?.directory === false, 'ftp.reason.noFile')
+const chosen = given(ctx => ctx.tools.ftp.chosen.value.length > 0, 'ftp.reason.none')
+const single = given(ctx => ctx.tools.ftp.chosen.value.length === 1, 'ftp.reason.none')
+const someFiles = given(ctx => chosenFiles(ctx).length > 0, 'ftp.reason.noFile')
+const file = given(ctx => chosenFiles(ctx).length === 1, 'ftp.reason.noFile')
 
 /** The preconditions of what changes the directory. */
 const CHANGES: readonly Check[] = [linked, idle, listed, disarmed]
@@ -28,19 +40,33 @@ function taken(ctx: FlightContext, name: string): boolean {
 }
 
 /**
- * Copies the file chosen to the computer.
+ * Copies the files chosen to the computer: one under a name that is asked, several into a folder.
  *
  * @param ctx the context
  * @returns how it went
  */
 async function download(ctx: FlightContext): Promise<ControlOutcome> {
-  const { name } = ctx.tools.ftp.chosen.value!
-  const result = await ctx.tools.ftp.read()
-  if (result.ok) {
-    ctx.files.saveBytes(name, result.data)
-  }
+  const names = chosenFiles(ctx)
+  const folder = names.length > 1 ? await ctx.files.folder() : { save: ctx.files.saveBytes }
 
-  return result.ok ? { ok: true } : result
+  return folder === null ? { ok: true } : ctx.tools.ftp.read(names, (name, data) => folder.save(name, data))
+}
+
+/** How many names the question has. */
+const NAMED = 5
+
+/**
+ * The question before what is chosen is removed: what it is, and that folders go with what is in them.
+ *
+ * @param ctx the context
+ * @returns the question
+ */
+function removal(ctx: FlightContext): Confirmation {
+  const all = ctx.tools.ftp.chosen.value
+  const names = [...all.slice(0, NAMED).map(entry => entry.name), ...all.length > NAMED ? ['…'] : []].join(', ')
+  const bodyKey = all.some(entry => entry.directory) ? 'cmd.ftp.removeFolderBody' : 'cmd.ftp.removeBody'
+
+  return { titleKey: 'cmd.ftp.removeTitle', bodyKey, params: { names, n: all.length } }
 }
 
 /**
@@ -63,15 +89,15 @@ async function put(ctx: FlightContext, files: readonly { name: string, data: Uin
 }
 
 /**
- * Copies a file that is chosen, to the directory shown.
+ * Copies files of the computer's that are chosen, to the directory shown.
  *
  * @param ctx the context
  * @returns how it went
  */
 async function upload(ctx: FlightContext): Promise<ControlOutcome> {
-  const picked = await ctx.files.openBytes()
+  const picked = await ctx.files.openMany('')
 
-  return put(ctx, picked === null ? [] : [picked])
+  return put(ctx, await Promise.all(picked.map(async one => ({ name: one.name, data: new Uint8Array(await one.arrayBuffer()) }))))
 }
 
 /**
@@ -135,7 +161,7 @@ export function ftpCommands(): { commands: Command<FlightContext>[], pairs: Comm
     id: 'ftp.choose', labelKey: 'cmd.ftp.choose', groupKey: 'cmd.group.tools', listed: false, args: NAME_ARGS,
     isEnabled: () => ENABLED,
     run: ({ tools: { ftp } }, args) => {
-      ftp.chosen.value = ftp.entries.value?.find(e => e.name === args.name) ?? null
+      ftp.chosen.value = ftp.entries.value?.filter(e => e.name === args.name) ?? []
     },
   }
 
@@ -144,16 +170,16 @@ export function ftpCommands(): { commands: Command<FlightContext>[], pairs: Comm
       open,
       choose,
       toolCommand('ftp.refresh', [linked, idle], ctx => ctx.tools.ftp.open(ctx.tools.ftp.path.value)),
-      toolCommand('ftp.download', [linked, idle, file], download),
+      toolCommand('ftp.download', [linked, idle, someFiles], download),
       toolCommand('ftp.upload', CHANGES, upload),
       { ...toolCommand('ftp.drop', CHANGES, drop), listed: false },
       toolCommand('ftp.sum', [linked, idle, file], checksum),
-      asked(toolCommand('ftp.remove', [...CHANGES, chosen], ctx => ctx.tools.ftp.remove()), false),
+      { ...asked(toolCommand('ftp.remove', [...CHANGES, chosen], ctx => ctx.tools.ftp.remove()), false), confirmation: removal },
       toolCommand('ftp.stop', [given(ctx => ctx.tools.ftp.busy.value, 'ftp.reason.idle')], ctx => ctx.tools.ftp.stop()),
     ],
     pairs: [
       naming('ftp.folder', CHANGES, (ctx, name) => ctx.tools.ftp.mkdir(name)),
-      naming('ftp.rename', [...CHANGES, chosen], (ctx, name) => ctx.tools.ftp.rename(name)),
+      naming('ftp.rename', [...CHANGES, single], (ctx, name) => ctx.tools.ftp.rename(name)),
     ],
   }
 }

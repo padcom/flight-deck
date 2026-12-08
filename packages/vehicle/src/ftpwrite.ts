@@ -113,6 +113,23 @@ export function removePath(client: FtpClient, path: string, directory: boolean):
 }
 
 /**
+ * Removes a file, or a directory and all that is in it.
+ *
+ * @param client the client
+ * @param path it
+ * @param directory whether it is a directory
+ */
+export async function removeTree(client: FtpClient, path: string, directory: boolean): Promise<void> {
+  const entries = directory ? await client.listDirectory(path) : []
+
+  for (const { name, directory: folder } of entries.filter(entry => !['', '.', '..'].includes(entry.name))) {
+    // eslint-disable-next-line no-await-in-loop -- one after the other
+    await removeTree(client, `${path}/${name}`, folder)
+  }
+  await removePath(client, path, directory)
+}
+
+/**
  * Makes a directory.
  *
  * @param client the client

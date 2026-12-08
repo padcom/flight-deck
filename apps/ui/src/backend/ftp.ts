@@ -1,5 +1,5 @@
 // The vehicle's files, as the UI has them: the directory shown, what is in it, what is chosen, and the transfer that runs.
-import type { ControlOutcome, FtpData, FtpEntryInfo, FtpProgress, FtpSum } from '@flight-deck/contract'
+import type { ControlOutcome, FtpEntryInfo, FtpProgress, FtpSum } from '@flight-deck/contract'
 import { type ShallowRef, shallowRef } from 'vue'
 import type { ToolClient } from './toolStores'
 
@@ -14,8 +14,8 @@ export interface FtpStore {
   entries: ShallowRef<readonly FtpEntryInfo[] | null>
   /** The directories in each that was listed, by its path. */
   folders: ShallowRef<Folders>
-  /** The one chosen, or null for none. */
-  chosen: ShallowRef<FtpEntryInfo | null>
+  /** Those chosen. */
+  chosen: ShallowRef<readonly FtpEntryInfo[]>
   /** How far the transfer is, or null for none. */
   progress: ShallowRef<FtpProgress | null>
   /** Whether something is being done. */
@@ -24,21 +24,21 @@ export interface FtpStore {
   open(path: string): Promise<ControlOutcome>
   /** Reads a file by its path, whatever is shown: its text, or null when it can't be had. */
   text(path: string): Promise<string | null>
-  /** Reads the one chosen. */
-  read(): Promise<FtpData>
+  /** Reads files that are in the directory, one after the other, until one can't be. */
+  read(names: readonly string[], take: (name: string, data: Uint8Array) => Promise<void> | void): Promise<ControlOutcome>
   /** Files of this computer's that were dropped here. */
   dropped: ShallowRef<readonly { name: string, data: Uint8Array }[]>
   /** The checksum of a file, as it was asked; null for none. */
   sum: ShallowRef<{ path: string, sum: number } | null>
-  /** Asks the checksum of the one chosen. */
+  /** Asks the checksum of the first chosen. */
   ask(): Promise<FtpSum>
   /** Writes a file into the directory. */
   write(name: string, data: Uint8Array): Promise<ControlOutcome>
-  /** Removes the one chosen. */
+  /** Removes those chosen. */
   remove(): Promise<ControlOutcome>
   /** Makes a directory in it. */
   mkdir(name: string): Promise<ControlOutcome>
-  /** Renames the one chosen. */
+  /** Renames the first chosen. */
   rename(name: string): Promise<ControlOutcome>
   /** Stops what is done. */
   stop(): Promise<ControlOutcome>
@@ -97,7 +97,7 @@ function lister(client: ToolClient, state: State): (path: string) => Promise<Con
     state.entries.value = ordered(result.entries)
     const inside = state.entries.value.filter(e => e.directory).map(e => e.name)
     state.folders.value = new Map(state.folders.value).set(path, inside)
-    state.chosen.value = null
+    state.chosen.value = []
 
     return { ok: true }
   }
@@ -120,7 +120,7 @@ function follow(client: ToolClient, state: State): (() => void)[] {
         state.path.value = '/'
         state.entries.value = null
         state.folders.value = new Map()
-        state.chosen.value = null
+        state.chosen.value = []
       }
     }),
   ]
@@ -173,6 +173,52 @@ async function textOf(client: ToolClient, path: string): Promise<string | null> 
 }
 
 /**
+ * Does something with each of several, one after the other, until it fails with one.
+ *
+ * @param all them
+ * @param work what is done
+ * @returns how it went
+ */
+async function oneByOne<T>(all: readonly T[], work: (one: T) => Promise<ControlOutcome>): Promise<ControlOutcome> {
+  const [first, ...rest] = all
+  const outcome: ControlOutcome = first === undefined ? { ok: true } : await work(first)
+
+  return outcome.ok && rest.length > 0 ? oneByOne(rest, work) : outcome
+}
+
+/**
+ * Reads a file.
+ *
+ * @param client the client
+ * @param path the file
+ * @param take takes what it holds
+ * @returns how it went
+ */
+async function readOne(
+  client: ToolClient, path: string, take: (data: Uint8Array) => Promise<void> | void,
+): Promise<ControlOutcome> {
+  const result = await client.request('ftp.read', { path })
+  if (!result.ok) {
+    return result
+  }
+  await take(result.data)
+
+  return { ok: true }
+}
+
+/**
+ * A state with nothing listed.
+ *
+ * @returns the state
+ */
+function nothingListed(): State {
+  return {
+    path: shallowRef('/'), entries: shallowRef(null), chosen: shallowRef([]), folders: shallowRef(new Map()),
+    progress: shallowRef(null), busy: shallowRef(false),
+  }
+}
+
+/**
  * The files over a backend client.
  *
  * @param client the client
@@ -180,11 +226,8 @@ async function textOf(client: ToolClient, path: string): Promise<string | null> 
  * @returns the store
  */
 export function createFtpStore(client: ToolClient, offs: (() => void)[]): FtpStore {
-  const { path, entries, chosen } = { path: shallowRef('/'), entries: shallowRef(null), chosen: shallowRef(null) } as State
-  const state: State = {
-    path, entries, chosen,
-    folders: shallowRef(new Map()), progress: shallowRef(null), busy: shallowRef(false),
-  }
+  const state = nothingListed()
+  const { path, chosen } = state
   const [list, during] = [lister(client, state), whileBusy(state.busy)]
   // Something that changes the directory, which is then shown as it is.
   const changing = (work: () => Promise<ControlOutcome>): Promise<ControlOutcome> => during(async () => {
@@ -195,17 +238,19 @@ export function createFtpStore(client: ToolClient, offs: (() => void)[]): FtpSto
   })
   const at = (name: string): string => within(path.value, name)
   const sum: FtpStore['sum'] = shallowRef(null)
-  const here = (): string => at(chosen.value!.name)
+  const here = (): string => at(chosen.value[0]!.name)
   offs.push(...follow(client, state))
 
   return {
     ...state,
     open: directory => during(() => list(directory)),
     text: file => textOf(client, file),
-    read: () => during(() => client.request('ftp.read', { path: here() })),
+    read: (names, take) => during(() => oneByOne(names, name => readOne(client, at(name), take.bind(null, name)))),
     dropped: shallowRef([]), sum, ask: () => during(() => askSum(client, sum, here())),
     write: (name, data) => changing(() => client.request('ftp.write', { path: at(name), data })),
-    remove: () => changing(() => client.request('ftp.remove', { path: here(), directory: chosen.value!.directory })),
+    remove: () => changing(() => oneByOne(chosen.value, ({ name, directory }) => (
+      client.request('ftp.remove', { path: at(name), directory })
+    ))),
     mkdir: name => changing(() => client.request('ftp.mkdir', { path: at(name) })),
     rename: name => changing(() => client.request('ftp.rename', { from: here(), to: at(name) })),
     stop: () => client.request('ftp.stop'),
