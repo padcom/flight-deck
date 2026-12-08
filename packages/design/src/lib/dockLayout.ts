@@ -12,6 +12,8 @@ export interface DockPanel {
    * arrangement the panels are put in their order, each next to one before it; the first fills the layout.
    */
   places: readonly DockPlace[]
+  /** Whether it is closed in the default arrangement. */
+  closed?: boolean
 }
 
 /** A place in a dock layout, next to another panel. */

@@ -157,6 +157,30 @@ function ticked(app: ElectronApplication, id: string): Promise<boolean | undefin
 }
 
 /**
+ * Checks that panels are together in a place, the first in front.
+ *
+ * @param window the window
+ * @param panels the panels
+ */
+async function holds(window: Page, panels: string[]): Promise<void> {
+  const tabOf = (panel: string | undefined) => window.locator(`[data-dock-tab="${panel}"]`)
+  const place = window.locator('.dv-groupview', { has: tabOf(panels[0]) })
+  await expect(place.locator('[data-dock-tab]')).toHaveCount(panels.length)
+  await Promise.all(panels.map(panel => expect(place.locator(tabOf(panel))).toBeVisible()))
+  await expect(place.locator('.dv-active-tab [data-dock-tab]')).toHaveAttribute('data-dock-tab', panels[0]!)
+}
+
+/**
+ * Checks the default arrangement: the three places, each with its panels' tabs, the first in front.
+ *
+ * @param window the window
+ */
+async function arranged(window: Page): Promise<void> {
+  const places = [['hud', 'preflight'], ['quick', 'messages', 'actions'], ['map', 'status']]
+  await Promise.all(places.map(panels => holds(window, panels)))
+}
+
+/**
  * Closes panels at their tabs, and opens and closes some from the menu.
  *
  * @param app the app
@@ -165,7 +189,9 @@ function ticked(app: ElectronApplication, id: string): Promise<boolean | undefin
 async function closeAndOpen(app: ElectronApplication, window: Page): Promise<void> {
   const panel = (id: string) => window.locator(`[data-dock-panel="${id}"]`)
   const tab = (id: string) => window.locator('.dv-tab', { has: window.locator(`[data-dock-tab="${id}"]`) })
-  await expect.poll(() => ticked(app, 'panel-gauges')).toBe(true)
+  await expect.poll(() => ticked(app, 'panel-status')).toBe(true)
+  expect(await ticked(app, 'panel-gauges')).toBe(false)
+  await arranged(window)
   const [button, head] = [(await tab('map').locator('button').boundingBox())!, (await tab('map').boundingBox())!]
   expect(button.y + button.height).toBeLessThanOrEqual(head.y + head.height)
   await tab('actions').locator('[data-command-button="view.close"]').click()

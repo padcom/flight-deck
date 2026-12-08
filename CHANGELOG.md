@@ -2,6 +2,11 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.1.3
+
+- Flight Data starts with the HUD and PreFlight at the top left, Quick, Messages and Actions under them, and the map and Status on the
+  right; the other panels are in the Window menu. A layout you have already is kept: "Reset Flight Data's layout" gives the new one.
+
 ## 0.1.2
 
 - The Full Parameter List shows what a value stands for (1 Enabled) or its unit (1500 cm), after the value.

@@ -1,6 +1,6 @@
 // The docking layout's commands: they act on the layout on the screen, and say why they can't.
 import { expect, it } from 'vitest'
-import { type DockHandle, FLIGHT_PANELS } from '../flight/dock'
+import { type DockHandle, FLIGHT_PANELS, OPEN_PANELS } from '../flight/dock'
 import { testContext, testRegistry } from './testing'
 
 /**
@@ -66,21 +66,21 @@ it('closes a panel, says that a closed one is, and shows it from any screen', as
   const { handle, asked } = noting()
   ctx.dock.handle.value = handle
   const { registry } = testRegistry(ctx)
-  await registry.invoke('view.close', { panel: 'gauges' })
+  await registry.invoke('view.close', { panel: 'status' })
   ctx.dock.layout.value = { panels: { map: {}, quick: {} } }
   expect(ctx.dock.open.value).toEqual(['map', 'quick'])
-  await expect(registry.invoke('view.close', { panel: 'gauges' })).resolves.toMatchObject({ reasonKey: 'flight.reason.closed' })
+  await expect(registry.invoke('view.close', { panel: 'status' })).resolves.toMatchObject({ reasonKey: 'flight.reason.closed' })
   await expect(registry.invoke('view.popOut', { panel: 'hud' })).resolves.toMatchObject({ reasonKey: 'flight.reason.closed' })
   await ctx.go('config')
-  await registry.invoke('view.show', { panel: 'gauges' })
+  await registry.invoke('view.show', { panel: 'status' })
   expect(ctx.screen.value).toBe('flight')
-  expect(asked).toEqual(['close gauges', 'show gauges'])
+  expect(asked).toEqual(['close status', 'show status'])
 })
 
-it('takes a layout of other panels for the default one, with all open', () => {
+it('takes a layout of other panels for the default one', () => {
   const ctx = testContext()
   ctx.dock.layout.value = { panels: { map: {}, tabs: {} } }
-  expect(ctx.dock.open.value).toEqual(FLIGHT_PANELS)
+  expect(ctx.dock.open.value).toEqual(FLIGHT_PANELS.filter(panel => OPEN_PANELS.includes(panel)))
 })
 
 it('tells the user when the window did not open', async () => {

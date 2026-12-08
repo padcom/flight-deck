@@ -1,6 +1,6 @@
 // The commands of Flight Data's docking layout: show a panel and close one, put one in a window of
 // its own and back, make one larger or smaller (the
-// keyboard's way to do what dragging the bars does), and put every panel back where Mission Planner has it.
+// keyboard's way to do what dragging the bars does), and put every panel back where it was at first.
 import { type ArgsSchema, type Availability, type Command, ENABLED, type Entry, disabled } from '@flight-deck/commands'
 import { DOCK_RESIZES, type DockResize } from '@flight-deck/design'
 import { type DockHandle, FLIGHT_PANELS, TABS } from '../flight/dock'

@@ -100,7 +100,7 @@ function place(api: DockviewApi, panel: DockPanel, inactive: boolean): void {
  */
 function arrange(api: DockviewApi): void {
   api.clear()
-  props.panels.forEach(panel => place(api, panel, placeOf(api, panel)?.side === 'within'))
+  props.panels.filter(panel => panel.closed !== true).forEach(panel => place(api, panel, placeOf(api, panel)?.side === 'within'))
 }
 
 /**

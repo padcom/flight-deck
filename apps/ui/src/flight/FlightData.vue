@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-// Flight Data, Mission Planner's arrangement: the HUD at the top left, Quick, Actions, Messages and the rest under it, the map on
+// Flight Data: by default the HUD at the top left, Quick, Messages and Actions under it, the map on
 // the right (the connection bar is the workspace's, over every screen). It fills its place and never scrolls as a page; the
 // panels dock (the kit's DockLayout): they are dragged, resized, closed, and put in windows of their own, and the layout is kept.
 import { useTimestamp } from '@vueuse/core'
