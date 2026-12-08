@@ -405,3 +405,23 @@ it('pressing the field: does not open while the field cannot be used', async () 
 
   expect(wrapper.get('input').attributes('aria-expanded')).toBe('false')
 })
+
+it('is opened by a press on the field alone: not by one on its label, however wide that is', async () => {
+  mounted = mount({
+    components: { EnumField },
+    data: () => ({ options: OPTIONS }),
+    template: '<label><span>Action</span><EnumField plain :model-value="1" :options="options" label="" /></label>',
+  }, { ...withI18n, attachTo: document.body })
+  const input = mounted.get('input')
+  await mounted.vm.$nextTick()
+
+  for (const part of ['label', 'span']) {
+    const press = new MouseEvent('click', { bubbles: true, cancelable: true })
+    mounted.get(part).element.dispatchEvent(press)
+    expect(press.defaultPrevented).toBe(true)
+  }
+  await mounted.vm.$nextTick()
+  expect(input.attributes('aria-expanded')).toBe('false')
+  await input.trigger('click')
+  expect(input.attributes('aria-expanded')).toBe('true')
+})

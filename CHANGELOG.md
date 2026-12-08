@@ -2,6 +2,10 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.4.1
+
+- A list opens only from its field: a press beside it, or on its label, closes it and opens no other.
+
 ## 0.4.0
 
 - After the vehicle reboots, its telemetry comes back by itself: it is asked for again, and a USB, serial or TCP connection that closed

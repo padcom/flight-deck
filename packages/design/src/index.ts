@@ -135,6 +135,8 @@ export { type Point, belowLeftOf, placed } from './lib/contextPlace'
 
 export { plainNumber } from './lib/plainNumber'
 
+export { useQuietLabels } from './lib/quietLabel'
+
 export { type RowWindow, type Viewport, movedRow, pageRows, scrollToRow, windowOf } from './lib/rowWindow'
 
 // The kit's words.

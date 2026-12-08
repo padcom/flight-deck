@@ -81,6 +81,7 @@ import { numberText } from '@flight-deck/numbers'
 import { type EnumOption, chosen, isNumber, matching, moved, named, nameOf, offersNumber, typedNumber } from '../../lib/enumField'
 import Icon from '../../icons/Icon.vue'
 import { rowsPerPage } from '../../lib/menuKeys'
+import { useQuietLabels } from '../../lib/quietLabel'
 
 const props = defineProps<{
   /** The options: a number each, and its name. */
@@ -113,6 +114,7 @@ const listId = useId()
 const open = ref(false)
 const input = ref<HTMLInputElement | null>(null)
 const list = useTemplateRef<HTMLElement>('list')
+useQuietLabels(input)
 /** What is being typed, or null when nothing is (the field then shows the name of the value). */
 const query = ref<string | null>(null)
 const active = ref(-1)

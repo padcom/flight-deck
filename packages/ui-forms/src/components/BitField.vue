@@ -72,7 +72,7 @@
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type BitOption, fitsType, hexOf, isSet, namesLine, setOptions, unknownBits, withBit } from '@flight-deck/param-metadata'
-import { moved, rowsPerPage } from '@flight-deck/design'
+import { moved, rowsPerPage, useQuietLabels } from '@flight-deck/design'
 import { Icon } from '@flight-deck/design'
 
 const props = defineProps<{
@@ -113,6 +113,7 @@ const listId = useId()
 const open = ref(false)
 const input = ref<HTMLInputElement | null>(null)
 const list = useTemplateRef<HTMLElement>('list')
+useQuietLabels(input)
 const active = ref(-1)
 /** What was done last, for a screen reader ("GPS on"). */
 const announced = ref('')
