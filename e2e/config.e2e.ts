@@ -180,6 +180,8 @@ test('opens Channel Actions, gives channel 7 an action, and is warned of the sam
     await expect(page.getByTestId('channel-warnings')).toContainText('Channels 7, 8 have the same action')
     await page.locator('[data-command-button="params.write"]').click()
     await expect(page.locator('[data-param="RC7_OPTION"]')).toHaveAttribute('data-status', 'verified')
+    const boxes = await Promise.all((await page.locator('tbody tr').all()).map(row => row.boundingBox()))
+    expect(new Set(boxes.map(box => Math.round(box?.height ?? 0))).size).toBe(1)
     await window.screenshot({ path: `${SHOTS}setup-channel-actions.png` })
   } finally {
     await app.close()

@@ -25,7 +25,7 @@
             </PulseBar>
           </td>
           <td class="action">
-            <span v-if="row.role !== null" class="role">{{ row.role }}</span>
+            <div v-if="row.role !== null" class="role">{{ row.role }}</div>
             <PanelField
               v-if="row.role === null || row.action > 0"
               :id="optionOf(row.channel)"
@@ -198,7 +198,8 @@ function rejected(name: string): string | undefined {
 }
 
 .channels {
-  max-width: 860px;
+  width: 100%;
+  max-width: 1100px;
   border-collapse: collapse;
 }
 
@@ -221,13 +222,31 @@ function rejected(name: string): string | undefined {
 
 .position {
   width: 240px;
+  min-width: 160px;
 }
 
 .action {
   min-width: 320px;
 }
 
+/* What is said of a field stands beside it, so that no row is taller than another. */
+.action :deep(.param-field) {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* A box as a field's, which can't be changed here. */
 .role {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  min-height: var(--control-height);
+  padding: 0 var(--control-padding-x);
   color: var(--color-text-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
 }
 </style>
