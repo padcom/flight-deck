@@ -1660,7 +1660,10 @@
       "circleSurvey": "Een survey rond een plaats maken",
       "text": "Een tekst schrijven",
       "rotate": "De missie draaien",
-      "moveHere": "De missie hierheen verplaatsen"
+      "moveHere": "De missie hierheen verplaatsen",
+      "rehearseHide": "Het hoogteprofiel verbergen",
+      "rehearse": "Missie oefenen",
+      "rehearseStop": "Oefening stoppen"
     },
     "quick": {
       "choose": "Kiezen wat een cel van Snelweergave toont",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimaliseren",
     "zoom": "Zoomen",
     "front": "Alles naar voren halen"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Kies eerst de simulator van ArduPilot: Gereedschap, Simulatie, het programma",
+      "running": "Er is een oefening bezig",
+      "not": "Er is geen oefening bezig",
+      "program": "De simulator van ArduPilot voor dit voertuig is er niet: {program}",
+      "port": "Een ander programma gebruikt poort {port} van deze computer",
+      "silent": "De simulator antwoordt niet",
+      "notReady": "het gesimuleerde voertuig armeerde niet of begon niet: {why}"
+    },
+    "title": "Oefening",
+    "arg": {
+      "kind": "Voertuig",
+      "wind": "Windsnelheid",
+      "from": "Wind uit",
+      "low": "Laagste hoogte boven de grond"
+    },
+    "stage": {
+      "starting": "Simulator wordt gestart…",
+      "writing": "Missie wordt naar het gesimuleerde voertuig geschreven…",
+      "flying": "Vliegt in de simulator: {time}, punt {number}",
+      "fine": "Er is niets verkeerds gevonden. Duur: {time} (geschat: {estimate}).",
+      "found": "{count} om na te kijken. Duur: {time} (geschat: {estimate}).",
+      "stopped": "Voor het einde gestopt.",
+      "failed": "De oefening is niet gelukt: {why}"
+    },
+    "stale": "De missie is sindsdien gewijzigd: oefen opnieuw.",
+    "note": "Een oefening controleert het plan, niet hoe uw eigen voertuig zich gedraagt of hoe lang de accu meegaat.",
+    "found": {
+      "hit": "Het zou de grond hebben geraakt: het terrein is {depth} m hoger dan het vloog.",
+      "low": "Het kwam tot {height} m boven de grond (het minimum is {limit} m).",
+      "lowest": "De laagste hoogte boven de grond onderweg was {height} m.",
+      "neverHigh": "Het is nooit {limit} m boven de grond geweest.",
+      "noGround": "De hoogte van het terrein is daar niet bekend: hoe laag het kwam is niet gecontroleerd.",
+      "mode": "Bij punt {number} verliet het de missie vanzelf, naar {mode}.",
+      "notReached": "Het kwam maar tot punt {number} van {count}.",
+      "long": "Het duurde veel te lang en is beëindigd.",
+      "slow": "Het duurde {flown}, langer dan de schatting van {estimate}.",
+      "said": "Het voertuig meldde: {text}",
+      "notOwn": "Gevlogen met de standaardinstellingen van ArduPilot: verbind uw voertuig en download de parameters om die te gebruiken."
+    }
   }
 }

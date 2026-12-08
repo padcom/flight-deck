@@ -1660,7 +1660,10 @@
       "circleSurvey": "Utwórz skan terenu wokół miejsca",
       "text": "Wpisz tekst",
       "rotate": "Obróć misję",
-      "moveHere": "Przenieś misję tutaj"
+      "moveHere": "Przenieś misję tutaj",
+      "rehearseHide": "Ukryj profil wysokościowy",
+      "rehearse": "Przećwicz misję",
+      "rehearseStop": "Zatrzymaj próbę"
     },
     "quick": {
       "choose": "Wybierz, co pokazuje komórka Szybkiego podglądu",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimalizuj",
     "zoom": "Powiększenie",
     "front": "Przenieś wszystko na wierzch"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Najpierw wskaż symulator ArduPilota: Narzędzia, Symulacja, program",
+      "running": "Próba już trwa",
+      "not": "Żadna próba nie trwa",
+      "program": "Nie ma symulatora ArduPilota dla tego pojazdu: {program}",
+      "port": "Inny program używa portu {port} tego komputera",
+      "silent": "Symulator nie odpowiada",
+      "notReady": "symulowany pojazd nie uzbroił się lub nie zaczął: {why}"
+    },
+    "title": "Próba misji",
+    "arg": {
+      "kind": "Pojazd",
+      "wind": "Prędkość wiatru",
+      "from": "Wiatr z kierunku",
+      "low": "Najmniejsza wysokość nad ziemią"
+    },
+    "stage": {
+      "starting": "Uruchamianie symulatora…",
+      "writing": "Zapisywanie misji w symulowanym pojeździe…",
+      "flying": "Lot w symulatorze: {time}, punkt {number}",
+      "fine": "Nie znaleziono nic złego. Trwało to {time} (szacowano: {estimate}).",
+      "found": "Do sprawdzenia: {count}. Trwało to {time} (szacowano: {estimate}).",
+      "stopped": "Zatrzymano przed końcem.",
+      "failed": "Nie udało się przećwiczyć misji: {why}"
+    },
+    "stale": "Misja zmieniła się od tego czasu: przećwicz ją ponownie.",
+    "note": "Próba sprawdza plan, a nie to, jak zachowuje się Twój pojazd ani na ile starczy jego akumulator.",
+    "found": {
+      "hit": "Uderzyłby w ziemię: teren jest {depth} m wyżej niż leciał.",
+      "low": "Zszedł do {height} m nad ziemię (najmniej wolno {limit} m).",
+      "lowest": "Najmniejsza wysokość nad ziemią po drodze wyniosła {height} m.",
+      "neverHigh": "Ani razu nie był {limit} m nad ziemią.",
+      "noGround": "Wysokość terenu jest tam nieznana: nie sprawdzono, jak nisko zszedł.",
+      "mode": "W punkcie {number} sam przerwał misję i przeszedł w tryb {mode}.",
+      "notReached": "Dotarł tylko do punktu {number} z {count}.",
+      "long": "Trwało to o wiele za długo i zostało przerwane.",
+      "slow": "Trwało to {flown}, dłużej niż szacowane {estimate}.",
+      "said": "Pojazd zgłosił: {text}",
+      "notOwn": "Lot z domyślnymi ustawieniami ArduPilota: połącz się z pojazdem i pobierz jego parametry, aby użyć jego własnych."
+    }
   }
 }

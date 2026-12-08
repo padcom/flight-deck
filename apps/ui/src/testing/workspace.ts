@@ -90,7 +90,7 @@ function calibrationHandlers(ok: (method: string) => () => { ok: true }): Pick<H
 
 /** Setup's tools. */
 type Tool
-  = 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'around' | 'passthrough' | 'base' | 'ble'
+  = 'rehearsal' | 'sitl' | 'inspect' | 'output' | 'signing' | 'follow' | 'around' | 'passthrough' | 'base' | 'ble'
     | 'remoteId' | 'transponder' | 'component' | 'map' | 'terrain' | 'log' | 'logs' | 'replay'
     | 'recordings'
     | 'sik' | 'rtk' | 'terminal' | 'bluetooth' | 'tracker' | 'esp' | 'osd' | 'device'
@@ -117,6 +117,8 @@ const DONE_REQUESTS = [
   'sik.update',
   'esp.save',
   'esp.reset',
+  'rehearsal.start',
+  'rehearsal.stop',
   'sitl.start',
   'sitl.stop',
   'inspect.look',

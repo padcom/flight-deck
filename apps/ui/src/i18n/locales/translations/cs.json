@@ -1660,7 +1660,10 @@
       "circleSurvey": "Vytvořit mapování kolem místa",
       "text": "Napsat text",
       "rotate": "Otočit misi",
-      "moveHere": "Přesunout misi sem"
+      "moveHere": "Přesunout misi sem",
+      "rehearseHide": "Skrýt převýšení",
+      "rehearse": "Vyzkoušet misi nanečisto",
+      "rehearseStop": "Zastavit zkoušku"
     },
     "quick": {
       "choose": "Vybrat, co ukazuje buňka Rychlého přehledu",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimalizovat",
     "zoom": "Zoom",
     "front": "Přenést vše do popředí"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Nejprve vyberte simulátor ArduPilotu: Nástroje, Simulace, program",
+      "running": "Zkouška již probíhá",
+      "not": "Žádná zkouška neprobíhá",
+      "program": "Simulátor ArduPilotu pro tento stroj chybí: {program}",
+      "port": "Port {port} tohoto počítače používá jiný program",
+      "silent": "Simulátor neodpovídá",
+      "notReady": "simulovaný stroj nebyl armován nebo nezačal: {why}"
+    },
+    "title": "Zkouška",
+    "arg": {
+      "kind": "Stroj",
+      "wind": "Rychlost větru",
+      "from": "Vítr od",
+      "low": "Nejmenší výška nad zemí"
+    },
+    "stage": {
+      "starting": "Spouští se simulátor…",
+      "writing": "Zapisuje se mise do simulovaného stroje…",
+      "flying": "Let v simulátoru: {time}, bod {number}",
+      "fine": "Nebylo nalezeno nic špatného. Trvalo to {time} (odhad: {estimate}).",
+      "found": "Ke kontrole: {count}. Trvalo to {time} (odhad: {estimate}).",
+      "stopped": "Zastaveno před koncem.",
+      "failed": "Zkouška se nezdařila: {why}"
+    },
+    "stale": "Mise se od té doby změnila: vyzkoušejte ji znovu.",
+    "note": "Zkouška ověřuje plán, ne to, jak se chová váš stroj nebo jak dlouho vydrží jeho baterie.",
+    "found": {
+      "hit": "Narazil by do země: terén je o {depth} m výš, než letěl.",
+      "low": "Klesl na {height} m nad zemí (nejméně je dovoleno {limit} m).",
+      "lowest": "Nejmenší výška nad zemí cestou byla {height} m.",
+      "neverHigh": "Nikdy nebyl {limit} m nad zemí.",
+      "noGround": "Výška terénu tam není známa: nebylo ověřeno, jak nízko klesl.",
+      "mode": "U bodu {number} sám opustil misi a přešel do {mode}.",
+      "notReached": "Dostal se jen k bodu {number} z {count}.",
+      "long": "Trvalo to příliš dlouho a bylo to ukončeno.",
+      "slow": "Trvalo to {flown}, déle než odhad {estimate}.",
+      "said": "Stroj hlásil: {text}",
+      "notOwn": "Letělo se s výchozím nastavením ArduPilotu: připojte stroj a stáhněte jeho parametry, aby se použily."
+    }
   }
 }

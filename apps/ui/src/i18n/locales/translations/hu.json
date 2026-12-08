@@ -1660,7 +1660,10 @@
       "circleSurvey": "Felmérés készítése egy hely körül",
       "text": "Szöveg írása",
       "rotate": "A küldetés elforgatása",
-      "moveHere": "A küldetés áthelyezése ide"
+      "moveHere": "A küldetés áthelyezése ide",
+      "rehearseHide": "Magassági profil elrejtése",
+      "rehearse": "Küldetés elpróbálása",
+      "rehearseStop": "Próba leállítása"
     },
     "quick": {
       "choose": "Mit mutasson egy Gyorsnézet-cella",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimalizálás",
     "zoom": "Nagyítás",
     "front": "Előtérbe hozás"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Előbb adja meg az ArduPilot szimulátorát: Eszközök, Szimuláció, a program",
+      "running": "Egy próba folyamatban van",
+      "not": "Nincs folyamatban próba",
+      "program": "Nincs meg az ArduPilot szimulátora ehhez a járműhöz: {program}",
+      "port": "Egy másik program használja a számítógép {port} portját",
+      "silent": "A szimulátor nem válaszol",
+      "notReady": "a szimulált jármű nem élesedett vagy nem kezdte el: {why}"
+    },
+    "title": "Próba",
+    "arg": {
+      "kind": "Jármű",
+      "wind": "Szélsebesség",
+      "from": "Szélirány (honnan)",
+      "low": "Legkisebb magasság a talaj felett"
+    },
+    "stage": {
+      "starting": "A szimulátor indítása…",
+      "writing": "A küldetés írása a szimulált járműbe…",
+      "flying": "Repülés a szimulátorban: {time}, {number}. pont",
+      "fine": "Nem találtunk hibát. Időtartam: {time} (becsült: {estimate}).",
+      "found": "{count} ellenőrizendő. Időtartam: {time} (becsült: {estimate}).",
+      "stopped": "A vége előtt leállítva.",
+      "failed": "A próba nem sikerült: {why}"
+    },
+    "stale": "A küldetés azóta megváltozott: próbálja el újra.",
+    "note": "A próba a tervet ellenőrzi, nem azt, hogyan viselkedik a saját járműve vagy meddig bírja az akkumulátora.",
+    "found": {
+      "hit": "A talajnak ütközött volna: a terep {depth} m-rel magasabb, mint ahol repült.",
+      "low": "{height} m-re süllyedt a talaj fölé (a megengedett legkisebb {limit} m).",
+      "lowest": "A legkisebb magassága a talaj felett útközben {height} m volt.",
+      "neverHigh": "Egyszer sem volt {limit} m-rel a talaj felett.",
+      "noGround": "A terep magassága ott nem ismert: nem ellenőriztük, milyen mélyre süllyedt.",
+      "mode": "A(z) {number}. pontnál magától elhagyta a küldetést, új mód: {mode}.",
+      "notReached": "Csak a(z) {number}. pontig jutott el, összesen: {count}.",
+      "long": "Túl sokáig tartott, ezért véget ért.",
+      "slow": "{flown} ideig tartott, tovább a becsült {estimate} időnél.",
+      "said": "A jármű üzenete: {text}",
+      "notOwn": "Az ArduPilot alapbeállításaival repült: csatlakoztassa a járművét és töltse le a paramétereit, hogy azokat használja."
+    }
   }
 }

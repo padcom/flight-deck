@@ -15,6 +15,9 @@
       <CommandMenu :label="t('plan.menu.files')" :commands="FILES" />
       <CommandMenu :label="t('plan.menu.layers')" :commands="LAYER_COMMANDS" />
     </div>
+    <div v-if="kind === 'mission'" class="plan-side-group">
+      <CommandButton command="mission.rehearse.ask" icon-position="none" />
+    </div>
     <p class="plan-side-progress" role="status" data-testid="mission-progress">{{ progressText }}</p>
     <CommandButton v-if="progress !== null" command="mission.stop" icon-position="none" />
     <dl class="plan-side-stats" :title="t('plan.stats.note')">

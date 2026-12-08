@@ -11,6 +11,7 @@
           <MapLayers :place="place" :size="size" />
           <AreaShapes :place="place" :size="size" polygon />
           <PlanOverlay v-show="layer === 'mission'" :place="place" :size="size" :view="view" />
+          <RehearsalTrack :place="place" :size="size" />
           <AreaHandles v-if="layer !== 'mission'" :place="place" :size="size" :view="view" />
           <PatternHandles v-if="draft !== null" :place="place" :size="size" :view="view" />
         </template>
@@ -19,6 +20,7 @@
     <MapChooser />
     <CursorReadout :at="pointer" :home="source.home.value" />
     <ElevationPanel v-if="profile" :points="profile" />
+    <RehearsalPanel v-if="rehearsal !== null" :rehearsal="rehearsal" />
     <div v-if="layer === 'mission'" class="plan-map-bar" :class="{ adding }">
       <CommandButton command="mission.addOnMap" icon-position="left" :aria-pressed="adding" />
     </div>
@@ -56,6 +58,8 @@ import AreaShapes from './AreaShapes.vue'
 import PatternHandles from './PatternHandles.vue'
 import CursorReadout from './CursorReadout.vue'
 import PlanOverlay from './PlanOverlay.vue'
+import RehearsalPanel from './RehearsalPanel.vue'
+import RehearsalTrack from './RehearsalTrack.vue'
 import { useAreas } from './areas'
 import { usePatterns } from './patterns'
 import { usePlan } from './state'
@@ -63,7 +67,7 @@ import { createVerified } from './verify'
 
 const { t } = useI18n()
 const run = useCommandRunner()
-const { profile, shown } = useTools().ground
+const { ground: { profile, shown }, rehearsal: { now: rehearsal } } = useTools()
 const pressed = usePressed()
 /** What can be done where the map is pressed. */
 const everywhere = ['map.goTo.ask', 'map.toHome', 'map.measure', 'mission.planHome', 'vehicle.home.ask']

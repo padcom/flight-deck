@@ -53,6 +53,7 @@ export function placesOf(grid: Grid, bit: number): { lat: number, lon: number }[
 /** Gives the vehicles their heights. */
 export class TerrainAnswers {
   private readonly tap: Tap
+  private readonly timer: ReturnType<typeof setInterval>
   private restUntil = 0
 
   /**
@@ -70,7 +71,13 @@ export class TerrainAnswers {
     this.tap = new Tap(link, r => {
       void this.hear(r)
     })
-    setInterval(() => this.follow(), FOLLOW_MS).unref()
+    this.timer = setInterval(() => this.follow(), FOLLOW_MS).unref()
+  }
+
+  /** Gives them no more. */
+  stop(): void {
+    clearInterval(this.timer)
+    this.tap.stop()
   }
 
   /** Listens to the connection there is now. */

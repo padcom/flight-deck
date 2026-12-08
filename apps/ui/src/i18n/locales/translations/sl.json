@@ -1660,7 +1660,10 @@
       "circleSurvey": "Naredi kartiranje okoli mesta",
       "text": "Napiši besedilo",
       "rotate": "Zavrti misijo",
-      "moveHere": "Premakni misijo sem"
+      "moveHere": "Premakni misijo sem",
+      "rehearseHide": "Skrij višinski profil",
+      "rehearse": "Preizkusi misijo v simulatorju",
+      "rehearseStop": "Ustavi preizkus"
     },
     "quick": {
       "choose": "Izberi, kaj prikazuje celica hitrega pogleda",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimiraj",
     "zoom": "Povečava",
     "front": "Prenesi vse v ospredje"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Najprej izberite simulator ArduPilota: Orodja, Simulacija, program",
+      "running": "Preizkus že poteka",
+      "not": "Noben preizkus ne poteka",
+      "program": "Simulatorja ArduPilota za to plovilo ni: {program}",
+      "port": "Drug program uporablja vrata {port} tega računalnika",
+      "silent": "Simulator se ne odziva",
+      "notReady": "simulirano plovilo se ni aktiviralo ali ni začelo: {why}"
+    },
+    "title": "Preizkus",
+    "arg": {
+      "kind": "Plovilo",
+      "wind": "Hitrost vetra",
+      "from": "Veter iz smeri",
+      "low": "Najmanjša višina nad tlemi"
+    },
+    "stage": {
+      "starting": "Zaganjanje simulatorja…",
+      "writing": "Zapisovanje misije v simulirano plovilo…",
+      "flying": "Let v simulatorju: {time}, točka {number}",
+      "fine": "Ni bilo najdeno nič napačnega. Trajalo je {time} (ocena: {estimate}).",
+      "found": "Za pregled: {count}. Trajalo je {time} (ocena: {estimate}).",
+      "stopped": "Ustavljeno pred koncem.",
+      "failed": "Preizkus ni uspel: {why}"
+    },
+    "stale": "Misija se je od takrat spremenila: preizkusite jo znova.",
+    "note": "Preizkus preveri načrt, ne pa, kako se obnaša vaše plovilo ali kako dolgo zdrži njegova baterija.",
+    "found": {
+      "hit": "Zadelo bi ob tla: teren je {depth} m višje, kot je letelo.",
+      "low": "Spustilo se je na {height} m nad tlemi (najmanj je dovoljeno {limit} m).",
+      "lowest": "Najmanjša višina nad tlemi na poti je bila {height} m.",
+      "neverHigh": "Nikoli ni bilo {limit} m nad tlemi.",
+      "noGround": "Višina terena tam ni znana: ni bilo preverjeno, kako nizko se je spustilo.",
+      "mode": "Pri točki {number} je samo zapustilo misijo in prešlo v {mode}.",
+      "notReached": "Prišlo je le do točke {number} od {count}.",
+      "long": "Trajalo je predolgo in je bilo prekinjeno.",
+      "slow": "Trajalo je {flown}, dlje od ocene {estimate}.",
+      "said": "Plovilo je sporočilo: {text}",
+      "notOwn": "Let s privzetimi nastavitvami ArduPilota: povežite plovilo in prenesite njegove parametre, da se uporabijo."
+    }
   }
 }

@@ -1660,7 +1660,10 @@
       "circleSurvey": "围绕某处生成测绘航线",
       "text": "生成文字航线",
       "rotate": "旋转任务",
-      "moveHere": "将任务移到此处"
+      "moveHere": "将任务移到此处",
+      "rehearseHide": "隐藏高程",
+      "rehearse": "预演任务",
+      "rehearseStop": "停止预演"
     },
     "quick": {
       "choose": "选择快速视图单元格显示的内容",
@@ -4717,5 +4720,55 @@
     "minimize": "最小化",
     "zoom": "缩放",
     "front": "全部置于前台"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "请先选择 ArduPilot 模拟器：工具、模拟、程序",
+      "running": "预演正在进行",
+      "not": "没有正在进行的预演",
+      "program": "找不到适用于此载具的 ArduPilot 模拟器：{program}",
+      "port": "另一个程序正在使用本机的端口 {port}",
+      "silent": "模拟器没有响应",
+      "notReady": "模拟载具未能解锁或开始：{why}"
+    },
+    "title": "预演",
+    "arg": {
+      "kind": "载具",
+      "wind": "风速",
+      "from": "风向（来自）",
+      "low": "最低离地高度"
+    },
+    "stage": {
+      "starting": "正在启动模拟器…",
+      "writing": "正在将任务写入模拟载具…",
+      "flying": "模拟器飞行中：{time}，第 {number} 项",
+      "fine": "未发现问题。用时 {time}（预计：{estimate}）。",
+      "found": "有 {count} 项需要查看。用时 {time}（预计：{estimate}）。",
+      "stopped": "在结束前已停止。",
+      "failed": "无法预演：{why}"
+    },
+    "stale": "任务此后已更改：请重新预演。",
+    "note": "预演检查的是计划，而不是您的载具的操控表现或电池续航。",
+    "found": {
+      "hit": "它会撞到地面：地面比飞行高度高 {depth} 米。",
+      "low": "离地高度降到了 {height} 米（允许的最低值为 {limit} 米）。",
+      "lowest": "途中最低离地高度为 {height} 米。",
+      "neverHigh": "离地高度从未达到 {limit} 米。",
+      "noGround": "那里的地面高度未知：未检查飞得多低。",
+      "mode": "在第 {number} 项时自行离开任务，切换到 {mode}。",
+      "notReached": "只飞到第 {number} 项，共 {count} 项。",
+      "long": "用时过长，已被终止。",
+      "slow": "用时 {flown}，超过预计的 {estimate}。",
+      "said": "载具消息：{text}",
+      "notOwn": "使用 ArduPilot 的默认设置飞行：请连接载具并下载其参数，以使用它自己的设置。"
+    }
   }
 }

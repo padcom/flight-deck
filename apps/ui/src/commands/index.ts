@@ -30,6 +30,7 @@ import { replayCommands } from './replay'
 import { quickCommands } from './quick'
 import { settingsCommands } from './settings'
 import { sikCommands, sikKey } from './sik'
+import { REHEARSAL_DEFAULTS, rehearsalCommands, rehearsalNow } from './rehearsal'
 import { simulationCommands } from './simulation'
 import { TOGGLE_TUNING } from './tuning'
 import { helperCommands } from './arming'
@@ -73,6 +74,7 @@ function planCommands(): Command<FlightContext>[] {
     ...cameraCommands(),
     ...patternCommands().commands,
     ...groundCommands().commands,
+    ...rehearsalCommands().commands,
   ]
 }
 
@@ -82,7 +84,14 @@ function planCommands(): Command<FlightContext>[] {
  * @returns the commands, to be registered as pairs
  */
 function planPairs(): Command<FlightContext>[] {
-  return [...missionPairs(), ...surveyPairs(), ...cameraPairs(), ...patternCommands().pairs, ...groundCommands().pairs]
+  return [
+    ...missionPairs(),
+    ...surveyPairs(),
+    ...cameraPairs(),
+    ...patternCommands().pairs,
+    ...groundCommands().pairs,
+    ...rehearsalCommands().pairs,
+  ]
 }
 
 /**
@@ -166,6 +175,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
   'vehicle.qnh': { pressure: 1013.25 },
   'vehicle.baroHeight': { metres: 0 },
   'warning.add': { side: 'over', field2: 'none', side2: 'over', limit2: 0, repeat: 0, tone: 'error' },
+  'mission.rehearse': REHEARSAL_DEFAULTS,
   'mission.overGround': { altitude: 30 },
   'mission.rotate': { angle: 90 },
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
@@ -188,6 +198,7 @@ const CURRENT: Readonly<Record<string, (ctx: FlightContext) => Args>> = {
   'ftp.folder': () => ({ name: '' }),
   'ftp.rename': ({ tools }) => ({ name: tools.ftp.chosen.value[0]?.name ?? '' }),
   'mission.resume': ({ vehicle }) => ({ seq: Math.max(1, vehicle.state.value.values.wpNumber ?? 1) }),
+  'mission.rehearse': rehearsalNow,
   'mission.coordinates': placeNow,
   'vehicle.goto': pressedPlace,
   'vehicle.look': pressedPlace,

@@ -858,7 +858,10 @@
       "circleSurvey": "Make a survey round a place",
       "text": "Write a text",
       "rotate": "Rotate the mission",
-      "moveHere": "Move the mission here"
+      "moveHere": "Move the mission here",
+      "rehearse": "Rehearse the mission",
+      "rehearseStop": "Stop the rehearsal",
+      "rehearseHide": "Hide"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -3915,5 +3918,55 @@
     "minimize": "Minimize",
     "zoom": "Zoom",
     "front": "Bring all to front"
+  },
+  "rehearsal": {
+    "title": "Rehearsal",
+    "arg": {
+      "kind": "Vehicle",
+      "wind": "Wind speed",
+      "from": "Wind from",
+      "low": "Lowest height above the ground"
+    },
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "stage": {
+      "starting": "Starting the simulator…",
+      "writing": "Writing the mission to the simulated vehicle…",
+      "flying": "Flying in the simulator: {time}, item {number}",
+      "fine": "Nothing wrong was found. It took {time} (estimated: {estimate}).",
+      "found": "{count} to look at. It took {time} (estimated: {estimate}).",
+      "stopped": "Stopped before the end.",
+      "failed": "It could not be rehearsed: {why}"
+    },
+    "stale": "The mission has changed since: rehearse it again.",
+    "note": "A rehearsal checks the plan, not how your own vehicle handles or how long its battery lasts.",
+    "found": {
+      "low": "It came down to {height} m above the ground (the lowest allowed is {limit} m).",
+      "lowest": "Its lowest height above the ground on the way was {height} m.",
+      "neverHigh": "It never was {limit} m above the ground.",
+      "noGround": "The height of the ground there is not known: how low it came was not checked.",
+      "mode": "At item {number} it left the mission by itself, for {mode}.",
+      "notReached": "It only got to item {number} of {count}.",
+      "long": "It took far too long and was ended.",
+      "slow": "It took {flown}, longer than the estimate of {estimate}.",
+      "said": "The vehicle said: {text}",
+      "notOwn": "Flown with ArduPilot's default settings: connect your vehicle and download its parameters to use its own.",
+      "hit": "It would have hit the ground: the ground is {depth} m higher than it flew."
+    },
+    "reason": {
+      "unnamed": "Choose ArduPilot's simulator first: Tools, Simulation, the program",
+      "running": "A rehearsal is under way",
+      "not": "No rehearsal is under way",
+      "program": "ArduPilot's simulator for this vehicle is not there: {program}",
+      "port": "Another program uses port {port} of this computer",
+      "silent": "The simulator does not answer",
+      "notReady": "the simulated vehicle did not arm or begin: {why}",
+      "error": "{error}"
+    }
   }
 }

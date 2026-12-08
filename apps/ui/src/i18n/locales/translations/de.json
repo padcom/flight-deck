@@ -1660,7 +1660,10 @@
       "circleSurvey": "Vermessung rund um einen Ort erzeugen",
       "text": "Text schreiben",
       "rotate": "Mission drehen",
-      "moveHere": "Mission hierher verschieben"
+      "moveHere": "Mission hierher verschieben",
+      "rehearseHide": "Höhenprofil ausblenden",
+      "rehearse": "Mission proben",
+      "rehearseStop": "Probe beenden"
     },
     "quick": {
       "choose": "Anzeige einer Schnellansicht-Zelle wählen",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimieren",
     "zoom": "Zoom",
     "front": "Alle in den Vordergrund"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Zuerst den Simulator von ArduPilot angeben: Werkzeuge, Simulation, das Programm",
+      "running": "Eine Probe läuft bereits",
+      "not": "Es läuft keine Probe",
+      "program": "Der Simulator von ArduPilot für dieses Fahrzeug fehlt: {program}",
+      "port": "Ein anderes Programm benutzt den Port {port} dieses Computers",
+      "silent": "Der Simulator antwortet nicht",
+      "notReady": "Das simulierte Fahrzeug wurde nicht gearmt oder begann nicht: {why}"
+    },
+    "title": "Probe",
+    "arg": {
+      "kind": "Fahrzeug",
+      "wind": "Windgeschwindigkeit",
+      "from": "Wind aus",
+      "low": "Geringste Höhe über Grund"
+    },
+    "stage": {
+      "starting": "Simulator wird gestartet…",
+      "writing": "Mission wird in das simulierte Fahrzeug geschrieben…",
+      "flying": "Flug im Simulator: {time}, Punkt {number}",
+      "fine": "Es wurde nichts Falsches gefunden. Dauer: {time} (geschätzt: {estimate}).",
+      "found": "{count} zu prüfen. Dauer: {time} (geschätzt: {estimate}).",
+      "stopped": "Vor dem Ende abgebrochen.",
+      "failed": "Die Probe war nicht möglich: {why}"
+    },
+    "stale": "Die Mission wurde seitdem geändert: bitte erneut proben.",
+    "note": "Eine Probe prüft den Plan, nicht das Verhalten des eigenen Fahrzeugs oder wie lange sein Akku hält.",
+    "found": {
+      "hit": "Es wäre auf den Boden geprallt: Das Gelände liegt {depth} m höher als die Flugbahn.",
+      "low": "Es kam bis auf {height} m an den Boden (erlaubt sind mindestens {limit} m).",
+      "lowest": "Die geringste Höhe über Grund unterwegs war {height} m.",
+      "neverHigh": "Es war nie {limit} m über dem Boden.",
+      "noGround": "Die Geländehöhe ist dort nicht bekannt: Wie tief es flog, wurde nicht geprüft.",
+      "mode": "Bei Punkt {number} verließ es die Mission von selbst und wechselte zu {mode}.",
+      "notReached": "Es kam nur bis Punkt {number} von {count}.",
+      "long": "Es dauerte viel zu lange und wurde beendet.",
+      "slow": "Es dauerte {flown}, länger als die geschätzten {estimate}.",
+      "said": "Das Fahrzeug meldete: {text}",
+      "notOwn": "Mit den Standardeinstellungen von ArduPilot geflogen: Fahrzeug verbinden und Parameter herunterladen, um dessen eigene zu verwenden."
+    }
   }
 }

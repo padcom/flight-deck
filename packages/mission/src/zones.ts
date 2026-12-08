@@ -214,7 +214,7 @@ function waysOf(plan: Plan, bounds: Bounds): Way[] {
 }
 
 /** What is wrong with a way: its message, and what fills it in. */
-type Wrong = Pick<Problem, 'key' | 'params'>
+export type Wrong = Pick<Problem, 'key' | 'params'>
 
 /**
  * Where a leg crosses a fence.
@@ -363,4 +363,63 @@ export function boundsProblems(plan: Plan, bounds: Bounds): Problem[] {
       { level: 'warning', itemId: id, key, params: { number: i + 1, ...params } }
     ))
   })
+}
+
+/** A place that was flown at. */
+export interface FlownPlace extends Position {
+  /** Metres above home. */
+  alt: number
+  /** Metres above the sea. */
+  sea: number
+}
+
+/** What was wrong with a flight, and where that began. */
+export interface FlownWrong extends Wrong {
+  /** The place. */
+  at: FlownPlace
+}
+
+/** How much higher than it may a vehicle is that keeps to that height (m). */
+const OVERSHOOT_M = 2
+
+/**
+ * What is wrong with a place that was flown to.
+ *
+ * @param to the place
+ * @param from the one before
+ * @param bounds where it may be
+ * @returns the problems
+ */
+function placeWrongs(to: FlownPlace, from: FlownPlace, bounds: Bounds): Wrong[] {
+  const way = { id: 0, places: [from, to] }
+  const most = bounds.top ?? Infinity
+  const low = bounds.zones.filter(({ floor = 0, sea }) => floor <= (sea ? to.sea : to.alt + UNEVEN_M))
+
+  return [
+    ...fenceWrongs(way, bounds),
+    ...farWrongs(way, bounds),
+    ...zoneWrongs(way, low),
+    ...to.alt > most + OVERSHOOT_M ? [{ key: 'fenceHigh', params: { max: Math.round(most) } }] : [],
+  ]
+}
+
+/**
+ * Where a flight was that it should not have been.
+ *
+ * @param places where it was, in order
+ * @param bounds where it may be
+ * @returns each thing that was wrong, once
+ */
+export function flownWrongs(places: readonly FlownPlace[], bounds: Bounds): FlownWrong[] {
+  const [south, west, north, east] = boxOf(places)
+  const zones = bounds.zones.filter(({ points }) => {
+    const [s, w, n, e] = boxOf(points)
+
+    return [points.length > 2, s <= north, n >= south, w <= east, e >= west].every(Boolean)
+  })
+  const all = places.flatMap((at, i) => (
+    placeWrongs(at, places[Math.max(0, i - 1)]!, { ...bounds, zones }).map(wrong => ({ ...wrong, at }))
+  ))
+
+  return [...new Map(all.toReversed().map(wrong => [JSON.stringify([wrong.key, wrong.params]), wrong])).values()].toReversed()
 }

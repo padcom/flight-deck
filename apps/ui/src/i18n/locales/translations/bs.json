@@ -1660,7 +1660,10 @@
       "circleSurvey": "Napravi izmjeru oko mjesta",
       "text": "Napiši tekst",
       "rotate": "Zakreni misiju",
-      "moveHere": "Premjesti misiju ovdje"
+      "moveHere": "Premjesti misiju ovdje",
+      "rehearseHide": "Sakrij elevaciju",
+      "rehearse": "Uvježbaj misiju",
+      "rehearseStop": "Zaustavi probu"
     },
     "quick": {
       "choose": "Odaberite šta prikazuje ćelija Quick",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimiziraj",
     "zoom": "Zumiraj",
     "front": "Sve na vrh"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Najprije odaberite simulator ArduPilota: Alati, Simulacija, program",
+      "running": "Proba je u toku",
+      "not": "Nijedna proba nije u toku",
+      "program": "Nema simulatora ArduPilota za ovo vozilo: {program}",
+      "port": "Drugi program koristi port {port} ovog računara",
+      "silent": "Simulator ne odgovara",
+      "notReady": "simulirano vozilo nije se armiralo ili nije počelo: {why}"
+    },
+    "title": "Proba",
+    "arg": {
+      "kind": "Vozilo",
+      "wind": "Brzina vjetra",
+      "from": "Vjetar iz smjera",
+      "low": "Najmanja visina iznad tla"
+    },
+    "stage": {
+      "starting": "Pokretanje simulatora…",
+      "writing": "Zapisivanje misije u simulirano vozilo…",
+      "flying": "Let u simulatoru: {time}, tačka {number}",
+      "fine": "Nije pronađeno ništa loše. Trajalo je {time} (procjena: {estimate}).",
+      "found": "Za provjeru: {count}. Trajalo je {time} (procjena: {estimate}).",
+      "stopped": "Zaustavljeno prije kraja.",
+      "failed": "Proba nije uspjela: {why}"
+    },
+    "stale": "Misija se otada promijenila: ponovite probu.",
+    "note": "Proba provjerava plan, a ne kako se ponaša vaše vozilo ni koliko traje njegova baterija.",
+    "found": {
+      "hit": "Udarilo bi u tlo: teren je {depth} m viši nego što je letjelo.",
+      "low": "Spustilo se na {height} m iznad tla (najmanje je dozvoljeno {limit} m).",
+      "lowest": "Najmanja visina iznad tla na putu bila je {height} m.",
+      "neverHigh": "Nijednom nije bilo {limit} m iznad tla.",
+      "noGround": "Visina terena ondje nije poznata: nije provjereno koliko se nisko spustilo.",
+      "mode": "Kod tačke {number} samo je napustilo misiju i prešlo u {mode}.",
+      "notReached": "Stiglo je samo do tačke {number} od {count}.",
+      "long": "Trajalo je predugo i prekinuto je.",
+      "slow": "Trajalo je {flown}, duže od procjene {estimate}.",
+      "said": "Vozilo je javilo: {text}",
+      "notOwn": "Let sa zadanim postavkama ArduPilota: spojite vozilo i preuzmite njegove parametre da bi se koristili."
+    }
   }
 }

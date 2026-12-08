@@ -8,6 +8,7 @@ import {
   type SerialLines, type SerialPortClass, TcpStream, connect, listPorts, listenTcp, openSerial,
 } from '@flight-deck/transports'
 import { AccelCalKind, type MissionOptions, SerialControlStream } from '@flight-deck/vehicle'
+import { tmpdir } from 'node:os'
 import { setTimeout } from 'node:timers/promises'
 import { act } from './actions'
 import { type CalibrationOptions, Calibrations } from './calibration'
@@ -44,6 +45,7 @@ import { CubeId } from './cubeid'
 import { Esp } from './esp'
 import { Flow } from './flow'
 import { stopScripts } from './scripting'
+import { Rehearsal } from './rehearsal'
 import { Sitl } from './sitl'
 import { Shots } from './shots'
 import { Traffic } from './traffic'
@@ -730,7 +732,7 @@ function vehicleHandlers(
   ports?: () => Promise<SerialPortInfo[]>,
 ): Omit<VehicleHandlers,
 keyof CalibrationHandlers | 'params.frames' | 'params.frame' | 'link.connect' | 'link.settings' | 'link.find'
-| `mission.${string}` | `firmware.${string}` | 'params.download' | ToolRequests> {
+| `mission.${string}` | `firmware.${string}` | `rehearsal.${string}` | 'params.download' | ToolRequests> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
     'link.rates': rates => link.setRates(rates),
@@ -834,6 +836,24 @@ function mapHandlers(link: VehicleLink, parts: BackendParts, userAgent: string):
   }
 
   return { handlers, terrain }
+}
+
+/**
+ * The handlers of rehearsals.
+ *
+ * @param parts what the backend is built with
+ * @param terrain the ground's heights, which the simulated vehicle is given
+ * @param events where the server will be
+ * @param events.server the server, once made
+ * @returns the handlers
+ */
+function rehearsalHandlers(
+  parts: BackendParts, terrain: Terrain, events: { server: Server<Requests, Events> | null },
+): Pick<VehicleHandlers, 'rehearsal.start' | 'rehearsal.stop'> {
+  const rehearsal = new Rehearsal(parts.cacheDir ?? tmpdir(), terrain, state => events.server?.emit('rehearsal.state', state))
+  process.once('exit', () => rehearsal.stop())
+
+  return { 'rehearsal.start': setup => rehearsal.start(setup), 'rehearsal.stop': () => rehearsal.stop() }
 }
 
 /** The handlers of the recordings. */
@@ -949,6 +969,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
     ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
     ...missionHandlers(missions), ...recorded, ...maps.handlers,
     ...toolHandlers(link, { firmware, missions }, parts, events), ...fileHandlers(link, events),
+    ...rehearsalHandlers(parts, maps.terrain, events),
   }
   events.server = createServer<Requests, Events>(port, { 'app.info': () => info, ...handlers })
 

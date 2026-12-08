@@ -12,6 +12,7 @@ import { type LinkToolStore, createLinkToolStore } from './linkTools'
 import { type LogStore, createLogStore } from './logs'
 import { type OsdStore, createOsdStore } from './osd'
 import { type PictureStore, createPictureStore } from './pictures'
+import { type RehearsalStore, createRehearsalStore } from './rehearsal'
 import { type RemoteIdStore, createRemoteIdStore } from './remoteId'
 import { type ReplayStore, createReplayStore } from './replay'
 import { type SikStore, createSikStore } from './sik'
@@ -30,6 +31,8 @@ export interface ToolsStore extends DeviceStores {
   ble: BleStore
   /** The ground under missions. */
   ground: GroundStore
+  /** The rehearsal of a mission. */
+  rehearsal: RehearsalStore
   /** The recordings of links. */
   replay: ReplayStore
   /** The logs. */
@@ -67,6 +70,16 @@ export interface ToolsStore extends DeviceStores {
 }
 
 /**
+ * Lists the serial ports.
+ *
+ * @param ports takes them
+ * @param client the backend client
+ */
+async function listInto(ports: ToolsStore['ports'], client: ToolClient): Promise<void> {
+  ports.value = await client.request('link.ports')
+}
+
+/**
  * The store over a backend client.
  *
  * @param client the backend client
@@ -76,12 +89,10 @@ export function createToolsStore(client: ToolClient): ToolsStore {
   const ports = shallowRef<readonly SerialPortInfo[]>([])
   const offs: (() => void)[] = []
   const logs = createLogStore(client, offs)
+  const ground = createGroundStore(client)
 
   return {
-    ports,
-    list: async () => {
-      ports.value = await client.request('link.ports')
-    },
+    ports, list: () => listInto(ports, client),
     sik: createSikStore(client, shallowRef({ path: '', baud: 57_600 }), offs),
     osd: createOsdStore(client),
     rtk: createRtkStore(client, offs),
@@ -97,7 +108,8 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     link: createLinkToolStore(client, offs),
     around: createAroundStore(client, offs),
     ble: createBleStore(client, offs),
-    ground: createGroundStore(client),
+    ground,
+    rehearsal: createRehearsalStore(client, ground.heights, offs),
     replay: createReplayStore(client, offs),
     can: createCanStore(client, offs),
     remoteId: createRemoteIdStore(client, offs),

@@ -1660,7 +1660,10 @@
       "circleSurvey": "Faire un relevé autour d'un lieu",
       "text": "Écrire un texte",
       "rotate": "Faire pivoter la mission",
-      "moveHere": "Déplacer la mission ici"
+      "moveHere": "Déplacer la mission ici",
+      "rehearseHide": "Masquer l'élévation",
+      "rehearse": "Répéter la mission",
+      "rehearseStop": "Arrêter la répétition"
     },
     "quick": {
       "choose": "Choisir ce que montre une cellule de la vue rapide",
@@ -4717,5 +4720,55 @@
     "minimize": "Réduire",
     "zoom": "Zoom",
     "front": "Tout ramener au premier plan"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Choisissez d'abord le simulateur d'ArduPilot : Outils, Simulation, le programme",
+      "running": "Une répétition est en cours",
+      "not": "Aucune répétition n'est en cours",
+      "program": "Le simulateur d'ArduPilot pour ce véhicule est absent : {program}",
+      "port": "Un autre programme utilise le port {port} de cet ordinateur",
+      "silent": "Le simulateur ne répond pas",
+      "notReady": "le véhicule simulé ne s'est pas armé ou n'a pas commencé : {why}"
+    },
+    "title": "Répétition",
+    "arg": {
+      "kind": "Véhicule",
+      "wind": "Vitesse du vent",
+      "from": "Vent de",
+      "low": "Hauteur minimale au-dessus du sol"
+    },
+    "stage": {
+      "starting": "Démarrage du simulateur…",
+      "writing": "Écriture de la mission dans le véhicule simulé…",
+      "flying": "Vol dans le simulateur : {time}, point {number}",
+      "fine": "Aucun problème trouvé. Durée : {time} (estimée : {estimate}).",
+      "found": "{count} à vérifier. Durée : {time} (estimée : {estimate}).",
+      "stopped": "Arrêtée avant la fin.",
+      "failed": "La répétition n'a pas pu se faire : {why}"
+    },
+    "stale": "La mission a changé depuis : répétez-la à nouveau.",
+    "note": "Une répétition vérifie le plan, pas le comportement de votre véhicule ni l'autonomie de sa batterie.",
+    "found": {
+      "hit": "Il aurait heurté le sol : le terrain est {depth} m plus haut que sa trajectoire.",
+      "low": "Il est descendu à {height} m du sol (le minimum permis est {limit} m).",
+      "lowest": "Sa hauteur minimale au-dessus du sol en route était de {height} m.",
+      "neverHigh": "Il n'a jamais été à {limit} m du sol.",
+      "noGround": "La hauteur du terrain n'y est pas connue : sa hauteur minimale n'a pas été vérifiée.",
+      "mode": "Au point {number}, il a quitté la mission de lui-même, pour {mode}.",
+      "notReached": "Il n'est arrivé qu'au point {number} sur {count}.",
+      "long": "Elle a duré beaucoup trop longtemps et a été interrompue.",
+      "slow": "Elle a duré {flown}, plus que l'estimation de {estimate}.",
+      "said": "Le véhicule a dit : {text}",
+      "notOwn": "Vol avec les réglages par défaut d'ArduPilot : connectez votre véhicule et téléchargez ses paramètres pour utiliser les siens."
+    }
   }
 }

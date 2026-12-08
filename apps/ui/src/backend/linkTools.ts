@@ -47,7 +47,7 @@ export interface LinkToolStore {
   /** How the simulation goes. */
   sitl: ShallowRef<SitlState>
   /** The simulation that is to be started. */
-  sitlForm: ShallowRef<SitlSetup>
+  sitlForm: Ref<SitlSetup>
   /** The passphrase as it is typed: kept nowhere. */
   passphrase: Ref<string>
   /** The passphrases that are kept, sealed. */
@@ -166,6 +166,16 @@ function requestsOf(
   }
 }
 
+/** The simulation at first. */
+const SITL: SitlSetup = { program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }
+
+const readSitl: SettingReader<SitlSetup> = raw => {
+  const form = { ...SITL, ...Object(raw) as SitlSetup }
+  const names = Object.keys(SITL) as (keyof SitlSetup)[]
+
+  return names.every(name => typeof form[name] === typeof SITL[name]) ? form : undefined
+}
+
 /** What says that the window was loaded before. */
 const BEGUN = 'flight-deck:output-begun'
 
@@ -201,7 +211,7 @@ export function createLinkToolStore(client: ToolClient, offs: (() => void)[]): L
     traffic: shallowRef<readonly Aircraft[]>([]), shots: shallowRef<readonly Shot[]>([]),
     components: shallowRef<readonly Component[]>([]), componentParams: shallowRef<ComponentParams | null>(null),
     transponder: shallowRef<TransponderState | null>(null), sitl: shallowRef<SitlState>({ running: false, lines: [] }),
-    sitlForm: shallowRef({ program: '', model: 'quad', lat: 52.2297, lon: 21.0122, alt: 110, speedup: 1, defaults: '' }),
+    sitlForm: persisted(localStorage, 'flight-deck:sitl', SITL, readSitl),
     follow: shallowRef<FollowState>({ on: false, place: null, waiting: null }),
     followForm: shallowRef({ path: '', baud: 9600, alt: 10, hz: 1 }),
   }

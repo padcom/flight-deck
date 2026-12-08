@@ -429,3 +429,66 @@ LANDINGS.forEach((landing, i) => {
     await land(landing, 40 + i)
   })
 })
+
+/**
+ * Plans a mission of three items and rehearses it.
+ *
+ * @param window the window
+ * @param kind the vehicle, as it is named in the dialog
+ * @param alt the altitude of the items
+ */
+async function rehearse(window: Page, kind: string, alt: string): Promise<void> {
+  await window.locator('[data-command-button="nav.plan"]').click()
+  await window.locator('[data-command-button="mission.addOnMap"]').click()
+  const { x, y, width, height } = (await window.locator('.plan-map .map').boundingBox())!
+  const places = [['52.2300', '21.0100'], ['52.2320', '21.0100'], ['52.2320', '21.0130']]
+  await places.reduce(async (before, [lat, lon], i) => {
+    await before
+    await window.mouse.click(x + width * 0.5, y + height * (0.3 + i / 10))
+    const row = window.locator('[data-row]').nth(i)
+    await row.locator('[data-col="lat"] input').fill(lat!)
+    await row.locator('[data-col="lon"] input').fill(lon!)
+    await row.locator('[data-col="alt"] input').fill(alt)
+    await window.keyboard.press('Tab')
+  }, Promise.resolve())
+
+  if (Number(alt) > 0) {
+    const takeoff = kind === 'QuadPlane' ? 'VTOL take off' : 'Take off'
+    await choose(window.locator('[data-row]').first().getByLabel('Command', { exact: true }), takeoff)
+  }
+  await window.locator('[data-command-button="mission.rehearse.ask"]').click()
+  await choose(window.locator('[data-arg="kind"]'), kind)
+  await window.locator('dialog [data-answer="yes"]').click()
+  await expect(window.getByTestId('rehearsal-status')).toHaveText(/It took/u, { timeout: 200_000 })
+  await expect(window.locator('[data-finding="notOwn"]')).toBeVisible()
+  expect(await window.locator('[data-testid="rehearsal"] li.error').allInnerTexts()).toEqual([])
+}
+
+/**
+ * The whole of a rehearsal's test.
+ *
+ * @param kind the vehicle, as it is named in the dialog
+ * @param alt the altitude of the items
+ */
+async function tryRehearsal(kind: string, alt: string): Promise<void> {
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-sitl-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    const program = path.join(ARDUPILOT!, 'build/sitl/bin/arducopter')
+    await window.evaluate(form => localStorage.setItem('flight-deck:sitl', form), JSON.stringify({ program }))
+    await window.reload()
+    await rehearse(window, kind, alt)
+  } finally {
+    await app.close()
+  }
+}
+
+const REHEARSED = [['Copter', '100'], ['Plane', '60'], ['QuadPlane', '60'], ['Rover', '0'], ['Sub', '-5']] as const
+REHEARSED.forEach(([kind, alt]) => {
+  test(`${kind}: rehearses a mission`, async () => {
+    test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')
+    test.setTimeout(300_000)
+    await tryRehearsal(kind, alt)
+  })
+})

@@ -9,6 +9,10 @@ What changed for those who use Flight Deck, newest first.
 - Turn back in: while the vehicle flies, the HUD says how long it can stay out and still get home on its battery, with 20 % left
   (Config, Planner), and an alarm says when to turn back. The map shows how far it can still fly. It is an estimate, only as good as
   the battery's readings, and never takes control.
+- Rehearse the mission (Flight Planner): the mission is flown in ArduPilot's simulator, with your vehicle's speeds, fence and wind of
+  your choice. It says where it left the fence, came too low over the ground or would have hit it, left the mission or took longer
+  than expected. Nothing is sent to your vehicle. It needs ArduPilot's simulator (Tools, Simulation), and checks the plan, not how
+  your vehicle handles.
 
 ## 0.2.2
 

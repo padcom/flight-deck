@@ -1660,7 +1660,10 @@
       "circleSurvey": "Fă un survey în jurul unui loc",
       "text": "Scrie un text",
       "rotate": "Rotește misiunea",
-      "moveHere": "Mută misiunea aici"
+      "moveHere": "Mută misiunea aici",
+      "rehearseHide": "Ascunde elevația",
+      "rehearse": "Repetă misiunea în simulator",
+      "rehearseStop": "Oprește repetiția"
     },
     "quick": {
       "choose": "Alege ce arată o celulă din Rapid",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimizează",
     "zoom": "Zoom",
     "front": "Adu totul în față"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Alegeți întâi simulatorul ArduPilot: Instrumente, Simulare, programul",
+      "running": "O repetiție este în curs",
+      "not": "Nicio repetiție nu este în curs",
+      "program": "Simulatorul ArduPilot pentru acest vehicul lipsește: {program}",
+      "port": "Alt program folosește portul {port} al acestui calculator",
+      "silent": "Simulatorul nu răspunde",
+      "notReady": "vehiculul simulat nu s-a armat sau nu a început: {why}"
+    },
+    "title": "Repetiție",
+    "arg": {
+      "kind": "Vehicul",
+      "wind": "Viteza vântului",
+      "from": "Vânt din",
+      "low": "Înălțimea minimă deasupra solului"
+    },
+    "stage": {
+      "starting": "Se pornește simulatorul…",
+      "writing": "Se scrie misiunea în vehiculul simulat…",
+      "flying": "Zbor în simulator: {time}, punctul {number}",
+      "fine": "Nu s-a găsit nimic greșit. A durat {time} (estimat: {estimate}).",
+      "found": "{count} de verificat. A durat {time} (estimat: {estimate}).",
+      "stopped": "Oprită înainte de sfârșit.",
+      "failed": "Repetiția nu a reușit: {why}"
+    },
+    "stale": "Misiunea s-a schimbat între timp: repetați din nou.",
+    "note": "O repetiție verifică planul, nu cum se comportă vehiculul dvs. sau cât ține bateria.",
+    "found": {
+      "hit": "Ar fi lovit solul: terenul este cu {depth} m mai sus decât zborul.",
+      "low": "A coborât la {height} m deasupra solului (minimul permis este {limit} m).",
+      "lowest": "Înălțimea minimă deasupra solului pe drum a fost de {height} m.",
+      "neverHigh": "Nu a fost niciodată la {limit} m deasupra solului.",
+      "noGround": "Înălțimea terenului de acolo nu este cunoscută: nu s-a verificat cât de jos a coborât.",
+      "mode": "La punctul {number} a părăsit singur misiunea, pentru {mode}.",
+      "notReached": "A ajuns doar la punctul {number} din {count}.",
+      "long": "A durat mult prea mult și a fost întreruptă.",
+      "slow": "A durat {flown}, mai mult decât estimarea de {estimate}.",
+      "said": "Vehiculul a spus: {text}",
+      "notOwn": "Zbor cu setările implicite ArduPilot: conectați vehiculul și descărcați parametrii pentru a-i folosi pe ai lui."
+    }
   }
 }

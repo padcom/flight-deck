@@ -1660,7 +1660,10 @@
       "circleSurvey": "地点の周囲にサーベイを作成",
       "text": "テキストを書く",
       "rotate": "ミッションを回転",
-      "moveHere": "ミッションをここへ移動"
+      "moveHere": "ミッションをここへ移動",
+      "rehearseHide": "標高を非表示",
+      "rehearse": "ミッションをリハーサル",
+      "rehearseStop": "リハーサルを中止"
     },
     "quick": {
       "choose": "クイックのセルに表示する内容を選択",
@@ -4717,5 +4720,55 @@
     "minimize": "最小化",
     "zoom": "ズーム",
     "front": "すべてを手前に移動"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "先に ArduPilot のシミュレーターを選んでください: ツール、シミュレーション、プログラム",
+      "running": "リハーサルの実行中です",
+      "not": "実行中のリハーサルはありません",
+      "program": "この機体用の ArduPilot シミュレーターがありません: {program}",
+      "port": "別のプログラムがこのコンピューターのポート {port} を使用しています",
+      "silent": "シミュレーターが応答しません",
+      "notReady": "シミュレーション機体がアームまたは開始しませんでした: {why}"
+    },
+    "title": "リハーサル",
+    "arg": {
+      "kind": "機体",
+      "wind": "風速",
+      "from": "風向（風上）",
+      "low": "地面からの最低高度"
+    },
+    "stage": {
+      "starting": "シミュレーターを起動中…",
+      "writing": "シミュレーション機体にミッションを書き込み中…",
+      "flying": "シミュレーターで飛行中: {time}、項目 {number}",
+      "fine": "問題は見つかりませんでした。所要時間 {time}（予測: {estimate}）。",
+      "found": "確認事項 {count} 件。所要時間 {time}（予測: {estimate}）。",
+      "stopped": "終了前に中止しました。",
+      "failed": "リハーサルできませんでした: {why}"
+    },
+    "stale": "その後ミッションが変更されました。もう一度リハーサルしてください。",
+    "note": "リハーサルで確認するのは計画であり、実際の機体の操縦性やバッテリーの持ちではありません。",
+    "found": {
+      "hit": "地面に衝突していました: 地面が飛行高度より {depth} m 高くなっています。",
+      "low": "地面から {height} m まで下がりました（許容される最低は {limit} m）。",
+      "lowest": "途中の地面からの最低高度は {height} m でした。",
+      "neverHigh": "地面から {limit} m に一度も達しませんでした。",
+      "noGround": "そこの地面の高さが不明なため、最低高度は確認していません。",
+      "mode": "項目 {number} で自動的にミッションを離れ、{mode} になりました。",
+      "notReached": "{count} 項目中 {number} までしか到達しませんでした。",
+      "long": "時間がかかりすぎたため終了しました。",
+      "slow": "所要時間は {flown} で、予測の {estimate} を超えました。",
+      "said": "機体のメッセージ: {text}",
+      "notOwn": "ArduPilot の既定の設定で飛行しました。機体を接続してパラメーターをダウンロードすると、機体の設定が使われます。"
+    }
   }
 }

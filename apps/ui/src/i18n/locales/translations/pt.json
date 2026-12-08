@@ -1660,7 +1660,10 @@
       "circleSurvey": "Criar um levantamento em volta de um local",
       "text": "Escrever um texto",
       "rotate": "Rodar a missão",
-      "moveHere": "Mover a missão para aqui"
+      "moveHere": "Mover a missão para aqui",
+      "rehearseHide": "Ocultar a elevação",
+      "rehearse": "Ensaiar a missão",
+      "rehearseStop": "Parar o ensaio"
     },
     "quick": {
       "choose": "Escolher o que mostra uma célula da vista rápida",
@@ -4717,5 +4720,55 @@
     "minimize": "Minimizar",
     "zoom": "Zoom",
     "front": "Trazer tudo para a frente"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Escolha primeiro o simulador do ArduPilot: Ferramentas, Simulação, o programa",
+      "running": "Há um ensaio em curso",
+      "not": "Não há nenhum ensaio em curso",
+      "program": "O simulador do ArduPilot para este veículo não existe: {program}",
+      "port": "Outro programa usa a porta {port} deste computador",
+      "silent": "O simulador não responde",
+      "notReady": "o veículo simulado não armou ou não começou: {why}"
+    },
+    "title": "Ensaio",
+    "arg": {
+      "kind": "Veículo",
+      "wind": "Velocidade do vento",
+      "from": "Vento de",
+      "low": "Altura mínima acima do solo"
+    },
+    "stage": {
+      "starting": "A iniciar o simulador…",
+      "writing": "A escrever a missão no veículo simulado…",
+      "flying": "A voar no simulador: {time}, ponto {number}",
+      "fine": "Nada de errado foi encontrado. Demorou {time} (estimado: {estimate}).",
+      "found": "{count} a verificar. Demorou {time} (estimado: {estimate}).",
+      "stopped": "Parado antes do fim.",
+      "failed": "Não foi possível ensaiar: {why}"
+    },
+    "stale": "A missão mudou desde então: ensaie-a novamente.",
+    "note": "Um ensaio verifica o plano, não como o seu veículo se comporta nem quanto dura a bateria.",
+    "found": {
+      "hit": "Teria batido no solo: o terreno está {depth} m acima do voo.",
+      "low": "Desceu até {height} m acima do solo (o mínimo permitido é {limit} m).",
+      "lowest": "A altura mínima acima do solo no caminho foi de {height} m.",
+      "neverHigh": "Nunca esteve {limit} m acima do solo.",
+      "noGround": "A altura do terreno ali não é conhecida: não se verificou quão baixo desceu.",
+      "mode": "No ponto {number} deixou a missão por si mesmo, para {mode}.",
+      "notReached": "Só chegou ao ponto {number} de {count}.",
+      "long": "Demorou demasiado e foi interrompido.",
+      "slow": "Demorou {flown}, mais do que a estimativa de {estimate}.",
+      "said": "O veículo disse: {text}",
+      "notOwn": "Voado com as definições padrão do ArduPilot: ligue o seu veículo e transfira os parâmetros para usar os dele."
+    }
   }
 }

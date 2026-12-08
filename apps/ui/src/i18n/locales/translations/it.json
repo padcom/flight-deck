@@ -1660,7 +1660,10 @@
       "circleSurvey": "Crea un rilievo attorno a un punto",
       "text": "Scrivi un testo",
       "rotate": "Ruota la missione",
-      "moveHere": "Sposta qui la missione"
+      "moveHere": "Sposta qui la missione",
+      "rehearseHide": "Nascondi il profilo altimetrico",
+      "rehearse": "Prova la missione",
+      "rehearseStop": "Ferma la prova"
     },
     "quick": {
       "choose": "Scegli cosa mostra una cella della vista rapida",
@@ -4717,5 +4720,55 @@
     "minimize": "Riduci a icona",
     "zoom": "Zoom",
     "front": "Porta tutto in primo piano"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "Scegli prima il simulatore di ArduPilot: Strumenti, Simulazione, il programma",
+      "running": "Una prova è in corso",
+      "not": "Nessuna prova è in corso",
+      "program": "Il simulatore di ArduPilot per questo veicolo non c'è: {program}",
+      "port": "Un altro programma usa la porta {port} di questo computer",
+      "silent": "Il simulatore non risponde",
+      "notReady": "il veicolo simulato non si è armato o non è partito: {why}"
+    },
+    "title": "Prova della missione",
+    "arg": {
+      "kind": "Veicolo",
+      "wind": "Velocità del vento",
+      "from": "Vento da",
+      "low": "Altezza minima dal suolo"
+    },
+    "stage": {
+      "starting": "Avvio del simulatore…",
+      "writing": "Scrittura della missione nel veicolo simulato…",
+      "flying": "Volo nel simulatore: {time}, punto {number}",
+      "fine": "Non è stato trovato nulla di sbagliato. Durata: {time} (stimata: {estimate}).",
+      "found": "{count} da controllare. Durata: {time} (stimata: {estimate}).",
+      "stopped": "Fermata prima della fine.",
+      "failed": "La prova non è riuscita: {why}"
+    },
+    "stale": "La missione è cambiata da allora: ripeti la prova.",
+    "note": "Una prova controlla il piano, non come si comporta il tuo veicolo o quanto dura la sua batteria.",
+    "found": {
+      "hit": "Avrebbe colpito il suolo: il terreno è {depth} m più alto della sua quota di volo.",
+      "low": "È sceso a {height} m dal suolo (il minimo consentito è {limit} m).",
+      "lowest": "L'altezza minima dal suolo lungo il percorso è stata {height} m.",
+      "neverHigh": "Non è mai stato a {limit} m dal suolo.",
+      "noGround": "L'altezza del terreno lì non è nota: non è stato controllato quanto è sceso.",
+      "mode": "Al punto {number} ha lasciato da solo la missione, per {mode}.",
+      "notReached": "È arrivato solo al punto {number} di {count}.",
+      "long": "È durata troppo a lungo ed è stata interrotta.",
+      "slow": "È durata {flown}, più della stima di {estimate}.",
+      "said": "Il veicolo ha detto: {text}",
+      "notOwn": "Volo con le impostazioni predefinite di ArduPilot: collega il veicolo e scarica i suoi parametri per usare i suoi."
+    }
   }
 }

@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 55
+export const CONTRACT_VERSION = 56
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -960,6 +960,67 @@ export interface SitlState {
   lines: string[]
 }
 
+/** A kind of vehicle a mission is rehearsed with. */
+export type RehearsalKind = 'copter' | 'plane' | 'quadplane' | 'rover' | 'sub'
+
+/** A mission that is to be flown in ArduPilot's simulator. */
+export interface RehearsalSetup {
+  /** One of the simulator's programs (that of the kind is looked for next to it). */
+  program: string
+  /** The vehicle. */
+  kind: RehearsalKind
+  /** Where it begins (degrees, and m above the sea). */
+  home: { lat: number, lon: number, alt: number }
+  /** The wind: where from (degrees) and how fast (m/s). */
+  wind: { from: number, speed: number }
+  /** How long it may take (s). */
+  most: number
+  /** The vehicle's parameters (those that say how it flies a mission are taken). */
+  params: readonly Pick<ParamEntry, 'name' | 'value'>[]
+  /** The mission. */
+  mission: WireItem[]
+  /** The fences. */
+  fence: WireItem[]
+  /** The rally points. */
+  rally: WireItem[]
+}
+
+/** Where a vehicle was in a rehearsal. */
+export interface RehearsalPoint {
+  /** When (s since it was armed, by its own clock). */
+  t: number
+  /** Degrees. */
+  lat: number
+  /** Degrees. */
+  lon: number
+  /** Metres above home. */
+  alt: number
+  /** Metres above the sea. */
+  sea: number
+  /** The item of the mission it flew to. */
+  wp: number
+  /** Its mode. */
+  mode: string
+}
+
+/** How a rehearsal goes; with what is new since it was last said. */
+export interface RehearsalState {
+  /** How far it is. */
+  stage: 'idle' | 'starting' | 'writing' | 'flying' | 'done' | 'stopped' | 'failed'
+  /** How it was done: it landed, it was in the air still with nothing more to do, or it took too long. */
+  end?: 'landed' | 'still' | 'long'
+  /** How long it took, when it was done (s). */
+  time?: number
+  /** Why it failed. */
+  reasonKey?: string
+  /** What fills that in. */
+  reasonParams?: Record<string, string | number>
+  /** Where the vehicle was. */
+  points: RehearsalPoint[]
+  /** What it warned of. */
+  said: string[]
+}
+
 /** How strong each frequency is in a series of values, or why that is not known. */
 export type LogSpectrum = { ok: true, hz: Float64Array, values: Float64Array } | Extract<ControlOutcome, { ok: false }>
 
@@ -1546,6 +1607,10 @@ export interface Requests {
   'log.spectrum': { params: { expression: string, from: number, to: number, size?: number | undefined }, result: LogSpectrum }
   /** The same, from time to time. */
   'log.spectrogram': { params: { expression: string, from: number, to: number, size: number }, result: LogSpectrogram }
+  /** Flies a mission in ArduPilot's simulator (a link of its own: the vehicle's is left alone). */
+  'rehearsal.start': { params: RehearsalSetup, result: ControlOutcome }
+  /** Ends that. */
+  'rehearsal.stop': { params: undefined, result: ControlOutcome }
   /** Starts an ArduPilot in a simulation. */
   'sitl.start': { params: SitlSetup, result: ControlOutcome }
   /** Stops it. */
@@ -1792,6 +1857,8 @@ export interface Events {
   'traffic.list': Aircraft[]
   /** The pictures the vehicle has taken since it was connected to. */
   'shots.list': Shot[]
+  /** How the rehearsal goes. */
+  'rehearsal.state': RehearsalState
   /** How the simulation goes. */
   'sitl.state': SitlState
   /** The messages of the link, while they are looked at. */

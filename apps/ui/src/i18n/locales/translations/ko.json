@@ -1660,7 +1660,10 @@
       "circleSurvey": "한 지점 둘레의 측량 임무 만들기",
       "text": "텍스트 쓰기",
       "rotate": "임무 회전",
-      "moveHere": "임무를 여기로 이동"
+      "moveHere": "임무를 여기로 이동",
+      "rehearseHide": "고도 프로파일 숨기기",
+      "rehearse": "임무 예행연습",
+      "rehearseStop": "예행연습 중지"
     },
     "quick": {
       "choose": "퀵 셀에 표시할 항목 선택",
@@ -4717,5 +4720,55 @@
     "minimize": "최소화",
     "zoom": "확대/축소",
     "front": "모두 앞으로 가져오기"
+  },
+  "rehearsal": {
+    "kind": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "quadplane": "QuadPlane",
+      "rover": "Rover",
+      "sub": "Sub"
+    },
+    "reason": {
+      "error": "{error}",
+      "unnamed": "먼저 ArduPilot 시뮬레이터를 선택하세요: 도구, 시뮬레이션, 프로그램",
+      "running": "예행연습이 진행 중입니다",
+      "not": "진행 중인 예행연습이 없습니다",
+      "program": "이 기체용 ArduPilot 시뮬레이터가 없습니다: {program}",
+      "port": "다른 프로그램이 이 컴퓨터의 포트 {port}을(를) 사용 중입니다",
+      "silent": "시뮬레이터가 응답하지 않습니다",
+      "notReady": "시뮬레이션 기체가 아밍되지 않았거나 시작하지 않았습니다: {why}"
+    },
+    "title": "예행연습",
+    "arg": {
+      "kind": "기체",
+      "wind": "풍속",
+      "from": "풍향(불어오는 쪽)",
+      "low": "지면 위 최저 높이"
+    },
+    "stage": {
+      "starting": "시뮬레이터 시작 중…",
+      "writing": "시뮬레이션 기체에 임무를 쓰는 중…",
+      "flying": "시뮬레이터에서 비행 중: {time}, 항목 {number}",
+      "fine": "문제가 발견되지 않았습니다. 소요 시간 {time} (예상: {estimate}).",
+      "found": "확인할 항목 {count}개. 소요 시간 {time} (예상: {estimate}).",
+      "stopped": "끝나기 전에 중지되었습니다.",
+      "failed": "예행연습을 할 수 없습니다: {why}"
+    },
+    "stale": "그 후 임무가 변경되었습니다. 다시 예행연습하세요.",
+    "note": "예행연습은 계획을 확인할 뿐, 실제 기체의 조종 특성이나 배터리 지속 시간은 확인하지 않습니다.",
+    "found": {
+      "hit": "지면에 충돌했을 것입니다: 지면이 비행 높이보다 {depth} m 높습니다.",
+      "low": "지면 위 {height} m까지 내려갔습니다(허용 최저 {limit} m).",
+      "lowest": "비행 중 지면 위 최저 높이는 {height} m였습니다.",
+      "neverHigh": "지면 위 {limit} m에 한 번도 도달하지 못했습니다.",
+      "noGround": "그곳의 지면 높이를 알 수 없어 얼마나 낮게 날았는지 확인하지 못했습니다.",
+      "mode": "항목 {number}에서 스스로 임무를 벗어나 {mode} 모드로 바뀌었습니다.",
+      "notReached": "{count}개 항목 중 {number}까지만 도달했습니다.",
+      "long": "시간이 너무 오래 걸려 종료되었습니다.",
+      "slow": "소요 시간 {flown}, 예상 {estimate}보다 깁니다.",
+      "said": "기체 메시지: {text}",
+      "notOwn": "ArduPilot 기본 설정으로 비행했습니다. 기체를 연결하고 파라미터를 내려받으면 기체의 설정을 사용합니다."
+    }
   }
 }
