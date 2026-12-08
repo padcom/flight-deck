@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Voltar em",
-      "now": "Agora",
-      "out": "Fora de alcance",
-      "params": "Transfira os parâmetros",
-      "capacity": "BATT_CAPACITY não está definido",
-      "current": "A corrente não é medida",
-      "note": "Quanto tempo pode ficar fora e ainda voltar a casa: uma estimativa da bateria, da distância, do vento e da velocidade. Só é tão boa como as leituras da bateria.",
       "reach": "Até onde pode voar e ainda voltar a casa"
     }
   },

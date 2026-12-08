@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Omkeren over",
-      "now": "Nu",
-      "out": "Buiten bereik",
-      "params": "Download de parameters",
-      "capacity": "BATT_CAPACITY is niet ingesteld",
-      "current": "De stroom wordt niet gemeten",
-      "note": "Hoe lang het weg kan blijven en nog thuiskomt: een schatting uit de accu, de afstand, de wind en de snelheid. Ze is maar zo goed als de meetwaarden van de accu.",
       "reach": "Hoe ver het kan vliegen en nog thuiskomt"
     }
   },

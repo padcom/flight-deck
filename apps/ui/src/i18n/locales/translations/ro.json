@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Întoarcere în",
-      "now": "Acum",
-      "out": "Prea departe",
-      "params": "Descărcați parametrii",
-      "capacity": "BATT_CAPACITY nu este setat",
-      "current": "Curentul nu este măsurat",
-      "note": "Cât mai poate sta și totuși să ajungă acasă: o estimare din baterie, distanță, vânt și viteză. Este la fel de bună ca citirile bateriei.",
       "reach": "Cât de departe poate zbura și totuși să ajungă acasă"
     }
   },

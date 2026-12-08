@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Otočiť o",
-      "now": "Teraz",
-      "out": "Mimo dosahu",
-      "params": "Stiahnite parametre",
-      "capacity": "BATT_CAPACITY nie je nastavené",
-      "current": "Prúd sa nemeria",
-      "note": "Ako dlho môže zostať vonku a ešte sa vrátiť domov: odhad podľa batérie, vzdialenosti, vetra a rýchlosti. Je len taký dobrý ako údaje batérie.",
       "reach": "Ako ďaleko môže letieť a ešte sa vrátiť domov"
     }
   },

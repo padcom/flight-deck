@@ -113,7 +113,7 @@ export function createQuickState(storage: SettingsStorage): QuickState {
 
   return {
     layout, cells, choosing: ref(null),
-    hud: persisted(storage, 'flight-deck:hud', ['airspeed'], namesSetting),
+    hud: persisted(storage, 'flight-deck:hud', [], namesSetting),
     tuning: persisted(storage, 'flight-deck:tuning', ['roll', 'pitch'], namesSetting),
     set: (cell, field) => {
       const fields = [...cells.value.map(one => one.id), ...layout.value.fields.slice(cells.value.length)]

@@ -512,13 +512,6 @@
       }
     },
     "home": {
-      "label": "Turn back in",
-      "now": "Now",
-      "out": "Out of reach",
-      "params": "Download the parameters",
-      "capacity": "BATT_CAPACITY isn't set",
-      "current": "The current isn't measured",
-      "note": "How long it can stay out and still get home: an estimate from the battery, the distance, the wind and the speed. It is only as good as the battery's readings.",
       "reach": "How far it can fly and still get home"
     }
   },

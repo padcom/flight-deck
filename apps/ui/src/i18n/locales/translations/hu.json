@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Visszafordulás",
-      "now": "Most",
-      "out": "Hatótávon kívül",
-      "params": "Töltse le a paramétereket",
-      "capacity": "A BATT_CAPACITY nincs beállítva",
-      "current": "Az áramot nem méri semmi",
-      "note": "Meddig maradhat még kint úgy, hogy hazaér: becslés az akkumulátorból, a távolságból, a szélből és a sebességből. Csak annyira jó, mint az akkumulátor mérései.",
       "reach": "Milyen messzire repülhet úgy, hogy még hazaér"
     }
   },

@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Rientrare tra",
-      "now": "Ora",
-      "out": "Fuori portata",
-      "params": "Scarica i parametri",
-      "capacity": "BATT_CAPACITY non è impostato",
-      "current": "La corrente non è misurata",
-      "note": "Quanto può restare fuori e tornare ancora a casa: una stima da batteria, distanza, vento e velocità. Vale solo quanto le letture della batteria.",
       "reach": "Fin dove può volare e tornare ancora a casa"
     }
   },

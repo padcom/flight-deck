@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Obrnite čez",
-      "now": "Zdaj",
-      "out": "Zunaj dosega",
-      "params": "Prenesite parametre",
-      "capacity": "BATT_CAPACITY ni nastavljen",
-      "current": "Tok se ne meri",
-      "note": "Kako dolgo lahko ostane zunaj in se še vrne domov: ocena iz baterije, razdalje, vetra in hitrosti. Dobra je le toliko kot odčitki baterije.",
       "reach": "Kako daleč lahko leti in se še vrne domov"
     }
   },

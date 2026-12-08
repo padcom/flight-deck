@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Zawróć za",
-      "now": "Teraz",
-      "out": "Poza zasięgiem",
-      "params": "Pobierz parametry",
-      "capacity": "BATT_CAPACITY nie jest ustawione",
-      "current": "Prąd nie jest mierzony",
-      "note": "Jak długo może jeszcze lecieć i wrócić do domu: oszacowanie na podstawie baterii, odległości, wiatru i prędkości. Jest tylko tak dobre, jak odczyty baterii.",
       "reach": "Jak daleko może polecieć i jeszcze wrócić do domu"
     }
   },

@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Okreni za",
-      "now": "Sada",
-      "out": "Izvan dosega",
-      "params": "Preuzmite parametre",
-      "capacity": "BATT_CAPACITY nije postavljen",
-      "current": "Struja se ne mjeri",
-      "note": "Koliko dugo može ostati vani i još se vratiti kući: procjena iz baterije, udaljenosti, vjetra i brzine. Dobra je samo koliko i očitanja baterije.",
       "reach": "Koliko daleko može letjeti i još se vratiti kući"
     }
   },

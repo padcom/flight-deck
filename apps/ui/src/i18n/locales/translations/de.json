@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Umkehren in",
-      "now": "Jetzt",
-      "out": "Außer Reichweite",
-      "params": "Parameter herunterladen",
-      "capacity": "BATT_CAPACITY ist nicht gesetzt",
-      "current": "Der Strom wird nicht gemessen",
-      "note": "Wie lange es noch draußen bleiben kann und nach Hause kommt: eine Schätzung aus Akku, Entfernung, Wind und Geschwindigkeit. Sie ist nur so gut wie die Messwerte des Akkus.",
       "reach": "Wie weit es fliegen kann und noch nach Hause kommt"
     }
   },

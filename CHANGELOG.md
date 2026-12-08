@@ -7,6 +7,9 @@ What changed for those who use Flight Deck, newest first.
 - Flight Deck speaks: the flight mode, arming, the next waypoint, the connection, a low battery, the vehicle's warnings and more, in a
   recorded voice that needs no network. It speaks English; to silence it, turn it off (Config, Planner, or "Turn the voice on or off" in
   the palette). Height, speed and their warnings are spoken when you ask for them there.
+- The values under the HUD no longer move when the vehicle takes off and lands: Turn back in and the airspeed are not among them any more.
+  The alarm still says when to turn back, and the map how far the vehicle can fly. A right click there adds the airspeed, or any other
+  value.
 
 ## 0.5.0
 

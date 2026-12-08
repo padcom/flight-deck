@@ -1315,13 +1315,6 @@
       }
     },
     "home": {
-      "label": "Faire demi-tour dans",
-      "now": "Maintenant",
-      "out": "Hors de portée",
-      "params": "Téléchargez les paramètres",
-      "capacity": "BATT_CAPACITY n'est pas réglé",
-      "current": "Le courant n'est pas mesuré",
-      "note": "Combien de temps il peut rester dehors et encore rentrer : une estimation d'après la batterie, la distance, le vent et la vitesse. Elle ne vaut que ce que valent les mesures de la batterie.",
       "reach": "Jusqu'où il peut voler et encore rentrer"
     }
   },
