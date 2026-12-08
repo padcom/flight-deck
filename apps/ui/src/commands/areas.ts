@@ -164,6 +164,10 @@ function drawing(): Command<FlightContext>[] {
  */
 function clear(ctx: FlightContext): void {
   const { fences, returnPoint, rally, polygon } = NO_AREAS
+  // (the next polygon is another survey's)
+  if (ctx.areas.layer.value === 'polygon') {
+    ctx.patterns.newSurvey()
+  }
   const none = { mission: {}, fence: { fences, returnPoint }, rally: { rally }, polygon: { polygon } }
   ctx.areas.change(none[ctx.areas.layer.value])
   ctx.areas.drawing.value = null

@@ -1603,7 +1603,9 @@
       "stop": "Zatrzymaj transfer",
       "splineCircle": "Utwórz wznoszący się okrąg ze splajnów",
       "circleSurvey": "Utwórz skan terenu wokół miejsca",
-      "text": "Wpisz tekst"
+      "text": "Wpisz tekst",
+      "rotate": "Obróć misję",
+      "moveHere": "Przenieś misję tutaj"
     },
     "quick": {
       "choose": "Wybierz, co pokazuje komórka Szybkiego podglądu",
@@ -2200,7 +2202,8 @@
       "arg": "Warstwa",
       "picture": "Pokaż obraz terenu (GeoTIFF)",
       "web": "Pokaż plik z sieci na mapie (KML, KMZ)…",
-      "address": "Adres"
+      "address": "Adres",
+      "airspace": "Pokaż przestrzeń powietrzną z pliku (OpenAir)"
     },
     "compass": {
       "place": "Przesuń kompas",
@@ -2285,6 +2288,16 @@
       "set": "Ustaw hasło Konfiguracji wstępnej i Konfiguracji",
       "setButton": "Ustaw hasło",
       "passwordArg": "Hasło"
+    },
+    "pattern": {
+      "landing": "Zaplanuj lądowanie samolotu",
+      "vtolLanding": "Zaplanuj lądowanie VTOL",
+      "square": "Szukaj po rosnącym kwadracie",
+      "sector": "Szukaj sektorami",
+      "structure": "Skanuj budowlę",
+      "put": "Wstaw do misji",
+      "cancel": "Anuluj",
+      "change": "Zmień wzór tego elementu"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Ten plik nie jest GeoTIFF-em, który można pokazać: w stopniach, UTM lub web Mercator, nie spakowany jako JPEG.",
       "nothingLeft": "Z wielokąta nic by nie zostało.",
       "noCameras": "Nie ma własnej kamery.",
-      "noWebFile": "Pod tym adresem nie ma pliku KML ani KMZ z kształtami."
+      "noWebFile": "Pod tym adresem nie ma pliku KML ani KMZ z kształtami.",
+      "tooClose": "Trasa wokół przebiega zbyt blisko ściany: zmień odległość lub obrys.",
+      "noPattern": "Najpierw zaznacz element utworzonego tu nalotu lub wzoru."
     },
     "table": {
       "label": "Punkty trasy",
@@ -2984,7 +2999,13 @@
       "low": "{name}: co najmniej {min}.",
       "high": "{name}: co najwyżej {max}.",
       "jumpTarget": "Skok wymaga numeru elementu misji.",
-      "altLow": "Wysokość jest mniejsza niż {low} m."
+      "altLow": "Wysokość jest mniejsza niż {low} m.",
+      "fenceOut": "Droga do tego punktu wychodzi poza geofence.",
+      "fenceIn": "Droga do tego punktu przecina strefę zakazaną geofence.",
+      "fenceFar": "Droga do tego punktu jest dalej niż {max} m od domu (FENCE_RADIUS).",
+      "fenceHigh": "Wysokość przekracza {max} m (FENCE_ALT_MAX).",
+      "airspace": "Droga do tego punktu przecina strefę: {zone}.",
+      "landStart": "Pojazd nie uzbroi się z tym elementem, gdy RTL_AUTOLAND wynosi 0: ustaw ten parametr lub usuń element."
     },
     "layer": {
       "mission": "Misja",
@@ -3104,10 +3125,30 @@
       "edit": "Edytuj",
       "altitudes": "Wysokości",
       "files": "Więcej plików",
-      "layers": "Warstwy mapy"
+      "layers": "Warstwy mapy",
+      "patterns": "Wzory"
     },
     "spline": "Pokaż splajny na mapie",
-    "terrainSaved": "Zapisano pliki: {count}. Należy je umieścić w folderze APM/TERRAIN na karcie."
+    "terrainSaved": "Zapisano pliki: {count}. Należy je umieścić w folderze APM/TERRAIN na karcie.",
+    "pattern": {
+      "heading": "Kierunek",
+      "slope": "Kąt podejścia",
+      "distance": "Długość podejścia",
+      "legs": "Odcinki",
+      "rounds": "Liczba przelotów",
+      "circle": "Najpierw zniżanie po okręgu",
+      "click": "Kliknij na mapie miejsce lądowania lub początek poszukiwań.",
+      "drag": "Przeciągnij punkty na mapie, aby zmienić wzór. Nowe lądowanie zastępuje powrót na końcu misji.",
+      "returns": "Ląduj tu także przy powrocie"
+    },
+    "time": {
+      "time": "Czas lotu",
+      "battery": "Zużycie baterii",
+      "speed": "Prędkość ({unit})",
+      "current": "Średni prąd (A)",
+      "capacity": "Bateria (mAh)",
+      "note": "Szacunek, bez wiatru i zakrętów. Dla baterii wpisz prąd, jaki pojazd zwykle pobiera; ponad 80% jest wyróżnione."
+    }
   },
   "mission": {
     "busy": "Misja jest odczytywana lub zapisywana.",

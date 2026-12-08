@@ -2,6 +2,22 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.2.0
+
+New tools in the Flight Planner:
+
+- **Landings:** the Patterns menu plans a fixed-wing or a VTOL landing. Click where it lands, then drag the approach or type its
+  direction, altitude and glide slope.
+- **Searches:** an expanding square, or sectors.
+- **Structure scan:** rounds about a building, from the top down, with the camera towards it. Draw its outline as the survey polygon first.
+- **Patterns and surveys can be changed** after they are in the mission, until Flight Deck is closed or the mission is read again.
+- **The whole mission can be moved or rotated.**
+- **Flight time and battery** are estimated, without wind and turns.
+- **The fences are checked:** items whose way leaves a fence, crosses a zone to stay out of, or is too far or too high are marked.
+- **Airspace** is shown from OpenAir files, which many countries publish, and the mission is checked against it.
+
+The landings were flown by ArduPilot's simulated Plane and QuadPlane, not yet by a real aircraft.
+
 ## 0.1.5
 
 - The keyboard shortcuts have a page of their own in Config, below Planner.

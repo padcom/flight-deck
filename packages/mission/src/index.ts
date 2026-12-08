@@ -12,13 +12,21 @@ export * from './commandTypes'
 
 export * from './coordinates'
 
+export * from './duration'
+
 export * from './edit'
 
 export * from './geometry'
 
+export * from './generators'
+
 export * from './history'
 
+export * from './landing'
+
 export * from './model'
+
+export * from './openAir'
 
 export * from './patterns'
 
@@ -30,14 +38,24 @@ export * from './projection'
 
 export * from './route'
 
+export * from './search'
+
+export * from './shape'
+
 export * from './shapes'
+
+export * from './structure'
 
 export * from './survey'
 
 export * from './table'
+
+export * from './transform'
 
 export * from './validate'
 
 export * from './waypointFile'
 
 export * from './wire'
+
+export * from './zones'

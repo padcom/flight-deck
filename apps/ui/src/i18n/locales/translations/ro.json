@@ -1603,7 +1603,9 @@
       "stop": "Oprește transferul",
       "splineCircle": "Fă un cerc spline ascendent",
       "circleSurvey": "Fă un survey în jurul unui loc",
-      "text": "Scrie un text"
+      "text": "Scrie un text",
+      "rotate": "Rotește misiunea",
+      "moveHere": "Mută misiunea aici"
     },
     "quick": {
       "choose": "Alege ce arată o celulă din Rapid",
@@ -2200,7 +2202,8 @@
       "arg": "Strat",
       "picture": "Arată o imagine a solului (GeoTIFF)",
       "web": "Arată pe hartă un fișier de pe web (KML, KMZ)…",
-      "address": "Adresă"
+      "address": "Adresă",
+      "airspace": "Arată spațiul aerian dintr-un fișier (OpenAir)"
     },
     "compass": {
       "place": "Mută o busolă",
@@ -2285,6 +2288,16 @@
       "set": "Setează parola pentru Configurare și Config",
       "setButton": "Setează parola",
       "passwordArg": "Parolă"
+    },
+    "pattern": {
+      "landing": "Planifică o aterizare cu aripă fixă",
+      "vtolLanding": "Planifică o aterizare VTOL",
+      "square": "Caută în pătrat crescător",
+      "sector": "Caută pe sectoare",
+      "structure": "Scanează o structură",
+      "put": "Pune în misiune",
+      "cancel": "Anulează",
+      "change": "Modifică modelul elementului"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Fișierul nu este un GeoTIFF care poate fi afișat: în grade, UTM sau Mercator web, nepachetat ca JPEG.",
       "nothingLeft": "Din poligon nu ar mai rămâne nimic.",
       "noCameras": "Nu există nicio cameră proprie.",
-      "noWebFile": "La acea adresă nu există un fișier KML sau KMZ cu forme."
+      "noWebFile": "La acea adresă nu există un fișier KML sau KMZ cu forme.",
+      "tooClose": "Traseul trece prea aproape de un perete: modificați distanța sau conturul.",
+      "noPattern": "Selectați întâi un element al unei ridicări sau al unui model creat aici."
     },
     "table": {
       "label": "Waypoint-urile",
@@ -2984,7 +2999,13 @@
       "low": "{name}: cel puțin {min}.",
       "high": "{name}: cel mult {max}.",
       "jumpTarget": "Saltul are nevoie de numărul unui element al misiunii.",
-      "altLow": "Altitudinea este sub {low} m."
+      "altLow": "Altitudinea este sub {low} m.",
+      "fenceOut": "Drumul până acolo iese din gard.",
+      "fenceIn": "Drumul până acolo traversează un gard interzis.",
+      "fenceFar": "Drumul până acolo este la peste {max} m de casă (FENCE_RADIUS).",
+      "fenceHigh": "Este mai sus de {max} m (FENCE_ALT_MAX).",
+      "airspace": "Drumul până acolo traversează o zonă: {zone}.",
+      "landStart": "Vehiculul nu se armează cu acesta cât timp RTL_AUTOLAND este 0: setați-l sau scoateți elementul."
     },
     "layer": {
       "mission": "Misiune",
@@ -3104,10 +3125,30 @@
       "edit": "Editare",
       "altitudes": "Altitudini",
       "files": "Mai multe fișiere",
-      "layers": "Straturile hărții"
+      "layers": "Straturile hărții",
+      "patterns": "Modele"
     },
     "spline": "Pune spline-uri pe hartă",
-    "terrainSaved": "Fișiere salvate: {count}. Locul lor este folderul APM/TERRAIN de pe card."
+    "terrainSaved": "Fișiere salvate: {count}. Locul lor este folderul APM/TERRAIN de pe card.",
+    "pattern": {
+      "heading": "Direcție",
+      "slope": "Panta de coborâre",
+      "distance": "Lungimea apropierii",
+      "legs": "Segmente",
+      "rounds": "Treceri",
+      "circle": "Coboară întâi în cerc",
+      "click": "Faceți clic pe hartă: unde aterizează sau unde începe căutarea.",
+      "drag": "Trageți punctele pe hartă pentru a-l modifica. O aterizare nouă înlocuiește întoarcerea de la sfârșitul misiunii.",
+      "returns": "Aterizează aici și la întoarcere"
+    },
+    "time": {
+      "time": "Timp de zbor",
+      "battery": "Baterie folosită",
+      "speed": "Viteză ({unit})",
+      "current": "Curent mediu (A)",
+      "capacity": "Baterie (mAh)",
+      "note": "O estimare, fără vânt și viraje. Pentru baterie, scrieți curentul obișnuit al vehiculului; peste 80% este marcat."
+    }
   },
   "mission": {
     "busy": "O misiune este citită sau scrisă.",

@@ -25,6 +25,7 @@ import type { Navigation } from '../navigation'
 import type { PreferencesState } from '../preferences'
 import type { Shortcuts } from '../shortcuts'
 import type { AreasState } from '../plan/areas'
+import type { PatternsState } from '../plan/patterns'
 import type { PlanState } from '../plan/state'
 import type { UpdateStore } from '../updates'
 
@@ -52,6 +53,8 @@ export interface FlightContext extends Navigation {
   readonly plan: PlanState
   /** The fences, rally points and polygon the Flight Planner edits. */
   readonly areas: AreasState
+  /** The patterns of that mission. */
+  readonly patterns: PatternsState
   /** The Quick view's layout. */
   readonly quick: QuickState
   /** Flight Data's docking layout. */

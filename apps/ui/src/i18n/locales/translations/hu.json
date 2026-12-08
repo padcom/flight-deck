@@ -1603,7 +1603,9 @@
       "stop": "Átvitel leállítása",
       "splineCircle": "Emelkedő spline-kör készítése",
       "circleSurvey": "Felmérés készítése egy hely körül",
-      "text": "Szöveg írása"
+      "text": "Szöveg írása",
+      "rotate": "A küldetés elforgatása",
+      "moveHere": "A küldetés áthelyezése ide"
     },
     "quick": {
       "choose": "Mit mutasson egy Gyorsnézet-cella",
@@ -2200,7 +2202,8 @@
       "arg": "Réteg",
       "picture": "A talaj képének megjelenítése (GeoTIFF)",
       "web": "Webes fájl megjelenítése a térképen (KML, KMZ)…",
-      "address": "Cím"
+      "address": "Cím",
+      "airspace": "Légtér megjelenítése fájlból (OpenAir)"
     },
     "compass": {
       "place": "Iránytű áthelyezése",
@@ -2285,6 +2288,16 @@
       "set": "A Beállítás és a Konfiguráció jelszavának megadása",
       "setButton": "Jelszó megadása",
       "passwordArg": "Jelszó"
+    },
+    "pattern": {
+      "landing": "Merevszárnyú leszállás tervezése",
+      "vtolLanding": "VTOL-leszállás tervezése",
+      "square": "Keresés növekvő négyzetben",
+      "sector": "Keresés szektorokban",
+      "structure": "Építmény körberepülése",
+      "put": "Beillesztés a küldetésbe",
+      "cancel": "Mégse",
+      "change": "Az elem mintájának módosítása"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Ez a fájl nem megjeleníthető GeoTIFF: fok, UTM vagy web-Mercator kell, nem JPEG-be csomagolva.",
       "nothingLeft": "Ettől semmi sem maradna a sokszögből.",
       "noCameras": "Nincs saját kamera.",
-      "noWebFile": "Ezen a címen nincs alakzatokat tartalmazó KML- vagy KMZ-fájl."
+      "noWebFile": "Ezen a címen nincs alakzatokat tartalmazó KML- vagy KMZ-fájl.",
+      "tooClose": "Az útvonal túl közel megy egy falhoz: módosítsa a távolságot vagy a körvonalat.",
+      "noPattern": "Előbb válassza ki egy itt készített felmérés vagy minta elemét."
     },
     "table": {
       "label": "Az útpontok",
@@ -2984,7 +2999,13 @@
       "low": "{name}: legalább {min}.",
       "high": "{name}: legfeljebb {max}.",
       "jumpTarget": "Az ugráshoz a küldetés egy elemének száma kell.",
-      "altLow": "A magasság {low} m alatt van."
+      "altLow": "A magasság {low} m alatt van.",
+      "fenceOut": "Az odavezető út elhagyja a kerítést.",
+      "fenceIn": "Az odavezető út tiltott kerítést keresztez.",
+      "fenceFar": "Az odavezető út több mint {max} m-re van az otthontól (FENCE_RADIUS).",
+      "fenceHigh": "Magasabban van, mint {max} m (FENCE_ALT_MAX).",
+      "airspace": "Az odavezető út zónát keresztez: {zone}.",
+      "landStart": "A jármű ezzel nem élesíthető, amíg az RTL_AUTOLAND értéke 0: állítsa be, vagy vegye ki ezt az elemet."
     },
     "layer": {
       "mission": "Küldetés",
@@ -3104,10 +3125,30 @@
       "edit": "Szerkesztés",
       "altitudes": "Magasságok",
       "files": "További fájlok",
-      "layers": "A térkép rétegei"
+      "layers": "A térkép rétegei",
+      "patterns": "Minták"
     },
     "spline": "Spline-ok elhelyezése a térképen",
-    "terrainSaved": "Mentett fájlok: {count}. A kártya APM/TERRAIN mappájába valók."
+    "terrainSaved": "Mentett fájlok: {count}. A kártya APM/TERRAIN mappájába valók.",
+    "pattern": {
+      "heading": "Irány",
+      "slope": "Siklószög",
+      "distance": "A megközelítés hossza",
+      "legs": "Szakaszok",
+      "rounds": "Ismétlések",
+      "circle": "Előbb körözve süllyed",
+      "click": "Kattintson a térképre: ahol leszáll, vagy ahol a keresés kezdődik.",
+      "drag": "A módosításhoz húzza a pontokat a térképen. Az új leszállás felváltja a küldetés végén lévő visszatérést.",
+      "returns": "Visszatéréskor is itt szálljon le"
+    },
+    "time": {
+      "time": "Repülési idő",
+      "battery": "Akkumulátor-használat",
+      "speed": "Sebesség ({unit})",
+      "current": "Átlagos áram (A)",
+      "capacity": "Akkumulátor (mAh)",
+      "note": "Becslés, szél és fordulók nélkül. Az akkumulátorhoz írja be a jármű szokásos áramfelvételét; a 80% feletti érték kiemelve jelenik meg."
+    }
   },
   "mission": {
     "busy": "Küldetés olvasása vagy írása folyamatban.",

@@ -1603,7 +1603,9 @@
       "stop": "De overdracht stoppen",
       "splineCircle": "Een stijgende splinecirkel maken",
       "circleSurvey": "Een survey rond een plaats maken",
-      "text": "Een tekst schrijven"
+      "text": "Een tekst schrijven",
+      "rotate": "De missie draaien",
+      "moveHere": "De missie hierheen verplaatsen"
     },
     "quick": {
       "choose": "Kiezen wat een cel van Snelweergave toont",
@@ -2200,7 +2202,8 @@
       "arg": "Laag",
       "picture": "Een afbeelding van de grond tonen (GeoTIFF)",
       "web": "Een bestand van het web op de kaart tonen (KML, KMZ)…",
-      "address": "Adres"
+      "address": "Adres",
+      "airspace": "Het luchtruim uit een bestand tonen (OpenAir)"
     },
     "compass": {
       "place": "Een kompas verplaatsen",
@@ -2285,6 +2288,16 @@
       "set": "Het wachtwoord van Setup en Configuratie instellen",
       "setButton": "Het wachtwoord instellen",
       "passwordArg": "Wachtwoord"
+    },
+    "pattern": {
+      "landing": "Een vleugellanding plannen",
+      "vtolLanding": "Een VTOL-landing plannen",
+      "square": "Zoeken in een groeiend vierkant",
+      "sector": "Zoeken in sectoren",
+      "structure": "Een bouwwerk scannen",
+      "put": "In de missie zetten",
+      "cancel": "Annuleren",
+      "change": "Het patroon van het item wijzigen"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Dat bestand is geen GeoTIFF die getoond kan worden: in graden, UTM of web-Mercator, niet als JPEG gecomprimeerd.",
       "nothingLeft": "Dan blijft er niets van de polygoon over.",
       "noCameras": "Er is geen eigen camera.",
-      "noWebFile": "Op dat adres staat geen KML- of KMZ-bestand met vormen."
+      "noWebFile": "Op dat adres staat geen KML- of KMZ-bestand met vormen.",
+      "tooClose": "De route eromheen komt te dicht bij een muur: wijzig de afstand of de omtrek.",
+      "noPattern": "Selecteer eerst een item van een hier gemaakte survey of patroon."
     },
     "table": {
       "label": "De waypoints",
@@ -2984,7 +2999,13 @@
       "low": "{name}: minstens {min}.",
       "high": "{name}: hoogstens {max}.",
       "jumpTarget": "De sprong heeft het nummer van een item van de missie nodig.",
-      "altLow": "De hoogte is lager dan {low} m."
+      "altLow": "De hoogte is lager dan {low} m.",
+      "fenceOut": "De weg erheen verlaat de geofence.",
+      "fenceIn": "De weg erheen kruist een verboden geofence.",
+      "fenceFar": "De weg erheen is meer dan {max} m van thuis (FENCE_RADIUS).",
+      "fenceHigh": "Het is hoger dan {max} m (FENCE_ALT_MAX).",
+      "airspace": "De weg erheen kruist een zone: {zone}.",
+      "landStart": "Het voertuig armt hier niet mee zolang RTL_AUTOLAND 0 is: stel die in of verwijder dit item."
     },
     "layer": {
       "mission": "Missie",
@@ -3104,10 +3125,30 @@
       "edit": "Bewerken",
       "altitudes": "Hoogtes",
       "files": "Meer bestanden",
-      "layers": "Lagen van de kaart"
+      "layers": "Lagen van de kaart",
+      "patterns": "Patronen"
     },
     "spline": "Splines op de kaart tonen",
-    "terrainSaved": "{count} bestanden opgeslagen. Ze horen in de map APM/TERRAIN van de geheugenkaart."
+    "terrainSaved": "{count} bestanden opgeslagen. Ze horen in de map APM/TERRAIN van de geheugenkaart.",
+    "pattern": {
+      "heading": "Richting",
+      "slope": "Daalhoek",
+      "distance": "Lengte van de nadering",
+      "legs": "Trajecten",
+      "rounds": "Aantal keer gevlogen",
+      "circle": "Eerst in een cirkel dalen",
+      "click": "Klik op de kaart: waar geland wordt, of waar het zoeken begint.",
+      "drag": "Sleep de punten op de kaart om het te wijzigen. Een nieuwe landing vervangt een terugkeer aan het einde van de missie.",
+      "returns": "Ook bij een terugkeer hier landen"
+    },
+    "time": {
+      "time": "Vliegtijd",
+      "battery": "Accuverbruik",
+      "speed": "Snelheid ({unit})",
+      "current": "Gemiddelde stroom (A)",
+      "capacity": "Accu (mAh)",
+      "note": "Een schatting, zonder wind en bochten. Vul voor de accu de gebruikelijke stroom van het voertuig in; meer dan 80% wordt gemarkeerd."
+    }
   },
   "mission": {
     "busy": "Er wordt een missie gelezen of geschreven.",

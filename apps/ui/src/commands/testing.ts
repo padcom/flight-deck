@@ -30,6 +30,7 @@ import { createTiles } from '../map/tiles'
 import { createPreferences } from '../preferences'
 import { createShortcuts } from '../shortcuts'
 import { createAreasState } from '../plan/areas'
+import { createPatterns } from '../plan/patterns'
 import { createPlanState } from '../plan/state'
 import { type MissionStore, NOT_HELD } from '../backend/mission'
 import type { FlightContext } from './context'
@@ -310,7 +311,10 @@ function fileParts(): Pick<TestContext, 'files' | 'saved' | 'chosenFile' | 'chos
  * @returns the parts
  */
 function contextRefs() {
-  return { propsOff: ref(false), pressed: ref(null), cleared: ref(0), plan: createPlanState(), areas: createAreasState() }
+  return {
+    propsOff: ref(false), pressed: ref(null), cleared: ref(0), plan: createPlanState(), areas: createAreasState(),
+    patterns: createPatterns(),
+  }
 }
 
 /**

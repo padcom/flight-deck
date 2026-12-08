@@ -1603,7 +1603,9 @@
       "stop": "転送を停止",
       "splineCircle": "上昇するスプライン円を作成",
       "circleSurvey": "地点の周囲にサーベイを作成",
-      "text": "テキストを書く"
+      "text": "テキストを書く",
+      "rotate": "ミッションを回転",
+      "moveHere": "ミッションをここへ移動"
     },
     "quick": {
       "choose": "クイックのセルに表示する内容を選択",
@@ -2200,7 +2202,8 @@
       "arg": "レイヤー",
       "picture": "地表の画像 (GeoTIFF) を表示",
       "web": "Web 上のファイル (KML, KMZ) を地図に表示…",
-      "address": "アドレス"
+      "address": "アドレス",
+      "airspace": "ファイルの空域を表示 (OpenAir)"
     },
     "compass": {
       "place": "コンパスの優先順位を変更",
@@ -2285,6 +2288,16 @@
       "set": "セットアップと設定のパスワードを設定",
       "setButton": "パスワードを設定",
       "passwordArg": "パスワード"
+    },
+    "pattern": {
+      "landing": "固定翼の着陸を計画",
+      "vtolLanding": "VTOL の着陸を計画",
+      "square": "拡大する四角形で捜索",
+      "sector": "扇形に捜索",
+      "structure": "構造物をスキャン",
+      "put": "ミッションに入れる",
+      "cancel": "キャンセル",
+      "change": "この項目のパターンを変更"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "そのファイルは表示できる GeoTIFF ではありません。度、UTM または Web メルカトルで、JPEG 圧縮でないものが必要です。",
       "nothingLeft": "ポリゴンが何も残らなくなります。",
       "noCameras": "独自のカメラがありません。",
-      "noWebFile": "そのアドレスに図形を含む KML または KMZ ファイルがありません。"
+      "noWebFile": "そのアドレスに図形を含む KML または KMZ ファイルがありません。",
+      "tooClose": "周回ルートが壁に近すぎます。距離か輪郭を変更してください。",
+      "noPattern": "先に、ここで作成した測量またはパターンの項目を選択してください。"
     },
     "table": {
       "label": "ウェイポイント",
@@ -2984,7 +2999,13 @@
       "low": "{name}: {min} 以上にしてください。",
       "high": "{name}: {max} 以下にしてください。",
       "jumpTarget": "ジャンプにはミッション内のアイテム番号が必要です。",
-      "altLow": "高度が {low} m 未満です。"
+      "altLow": "高度が {low} m 未満です。",
+      "fenceOut": "そこへの経路がフェンスの外に出ます。",
+      "fenceIn": "そこへの経路が進入禁止フェンスを横切ります。",
+      "fenceFar": "そこへの経路がホームから {max} m より遠くなります (FENCE_RADIUS)。",
+      "fenceHigh": "高度が {max} m を超えています (FENCE_ALT_MAX)。",
+      "airspace": "そこへの経路が区域を横切ります:{zone}。",
+      "landStart": "RTL_AUTOLAND が 0 の間、この項目があると機体はアームできません。設定を変えるか、この項目を削除してください。"
     },
     "layer": {
       "mission": "ミッション",
@@ -3104,10 +3125,30 @@
       "edit": "編集",
       "altitudes": "高度",
       "files": "その他のファイル",
-      "layers": "地図のレイヤー"
+      "layers": "地図のレイヤー",
+      "patterns": "パターン"
     },
     "spline": "地図上にスプラインを配置",
-    "terrainSaved": "{count} 個のファイルを保存しました。カードの APM/TERRAIN フォルダーに入れてください。"
+    "terrainSaved": "{count} 個のファイルを保存しました。カードの APM/TERRAIN フォルダーに入れてください。",
+    "pattern": {
+      "heading": "方向",
+      "slope": "降下角",
+      "distance": "進入の長さ",
+      "legs": "区間の数",
+      "rounds": "飛行回数",
+      "circle": "先に旋回して降下",
+      "click": "地図をクリック:着陸する場所、または捜索を始める場所。",
+      "drag": "地図上の点をドラッグして変更します。新しい着陸は、ミッション最後の帰還と置き換わります。",
+      "returns": "帰還時もここに着陸"
+    },
+    "time": {
+      "time": "飛行時間",
+      "battery": "バッテリー使用量",
+      "speed": "速度 ({unit})",
+      "current": "平均電流 (A)",
+      "capacity": "バッテリー (mAh)",
+      "note": "風と旋回を除いた目安です。バッテリーには機体の普段の電流を入力してください。80% を超えると強調表示されます。"
+    }
   },
   "mission": {
     "busy": "ミッションの読み込みまたは書き込み中です。",

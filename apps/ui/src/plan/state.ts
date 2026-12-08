@@ -8,7 +8,7 @@ import {
   marksOf, pinsOf,
   problemsOf, statsOf,
 } from '@flight-deck/mission'
-import { type ComputedRef, type Ref, computed, reactive, ref, shallowRef } from 'vue'
+import { type ComputedRef, type Ref, type ShallowRef, computed, reactive, ref, shallowRef } from 'vue'
 
 /** Where home is planned. */
 export interface PlannedHome {
@@ -28,6 +28,8 @@ export interface PlanView {
   selected: ComputedRef<number | null>
   /** What is wrong with the mission. */
   problems: ComputedRef<Problem[]>
+  /** What is wrong with it by what is round it: the fences, the airspace. */
+  checks: ShallowRef<() => Problem[]>
   /** Its numbers. */
   stats: ComputedRef<Stats>
   /** The items that have a place, for the map. */
@@ -120,6 +122,7 @@ class Planner implements PlanActions {
   readonly verify = ref(false)
   readonly marks = shallowRef<ReadonlySet<number>>(new Set())
   readonly home = ref<PlannedHome | null>(null)
+  readonly checks = shallowRef<() => Problem[]>(() => [])
   readonly history = new History()
   /** Goes up with every edit, so that what asks the history (it is not reactive) is asked again. */
   readonly revision = ref(0)
@@ -184,7 +187,7 @@ class Planner implements PlanActions {
   duplicate(): void {
     const item = this.doc.plan.items[this.index()]
     if (item !== undefined) {
-      this.insert(item.command, item, this.index() + 1)
+      this.insert(item.command, { ...item, pattern: undefined }, this.index() + 1)
     }
   }
 
@@ -328,15 +331,15 @@ class Planner implements PlanActions {
  * @returns the view
  */
 function viewOf(planner: Planner): PlanView {
-  const { doc, history, revision, adding, replaced, home, verify } = planner
+  const { doc, history, revision, adding, replaced, home, verify, checks } = planner
 
   return {
-    adding, replaced, home, verify,
+    adding, replaced, home, verify, checks,
     marks: computed(() => marksOf(doc.plan)),
     marked: computed(() => planner.marked()),
     plan: computed(() => doc.plan),
     selected: computed(() => doc.selected),
-    problems: computed(() => problemsOf(doc.plan)),
+    problems: computed(() => [...problemsOf(doc.plan), ...checks.value()]),
     stats: computed(() => statsOf(doc.plan)),
     pins: computed(() => pinsOf(doc.plan)),
     full: computed(() => planner.full()),

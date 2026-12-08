@@ -4,7 +4,7 @@ import { type Args, type ArgSpec, type ArgsSchema, type Command, ENABLED, disabl
 import {
   type BareItem, FRAME_ABSOLUTE, type Facade, MAX_ITEMS, type PlanItem, type Position, SURVEY_SHUTTERS, SURVEY_STARTS, type Shape,
   type SurveyPlan, type Tower, cameraSpacing, circlePlaces, circleSurvey, facadeItems, formatPolygon,
-  grownPolygon, placeOf, splineCircle, textPlaces, surveyItems, waypointsAt,
+  grownPolygon, placeOf, splineCircle, textPlaces, surveyItems, waypointsAt, withPattern,
 } from '@flight-deck/mission'
 import { FIRST_FORM, readSurveyFile, surveyFile } from '../plan/surveyForm'
 import { type Check, type FlightContext, allOf, report } from './context'
@@ -149,31 +149,6 @@ function centreOf(ctx: FlightContext): Position | null {
 const centred: Check = ctx => (centreOf(ctx) === null ? disabled('plan.reason.noCentre') : ENABLED)
 
 /**
- * An item without its name.
- *
- * @param item the item
- * @returns it
- */
-function bare(item: PlanItem): BareItem {
-  const { command, frame, lat, lon, alt, p1, p2, p3, p4, autocontinue } = item
-
-  return { command, frame, lat, lon, alt, p1, p2, p3, p4, autocontinue }
-}
-
-/**
- * Where items are one after the other in a mission, as they were put there.
- *
- * @param all the mission's items
- * @param run the items
- * @returns where the first is, or -1 when they are not there (any more)
- */
-function runIn(all: readonly BareItem[], run: readonly BareItem[]): number {
-  const text = (item: BareItem | undefined): string => JSON.stringify(Object.entries({ ...item }).sort())
-
-  return run.length === 0 ? -1 : all.findIndex((_, i) => run.every((one, n) => text(all[i + n]) === text(one)))
-}
-
-/**
  * Makes the mission of items.
  *
  * @param ctx the context
@@ -207,7 +182,24 @@ export async function append(ctx: FlightContext, items: readonly BareItem[], lab
 }
 
 /**
- * Makes a survey, in place of the one made before while that is in the mission as it was made.
+ * Puts a pattern's items in the mission, in place of those it has there.
+ *
+ * @param ctx the context
+ * @param id the pattern
+ * @param items the items
+ * @param mission the mission they go into
+ * @returns done
+ */
+export function putPattern(
+  ctx: FlightContext, id: number, items: readonly BareItem[], mission: readonly PlanItem[] = ctx.plan.plan.value.items,
+): Promise<void> {
+  return items.length === 0
+    ? append(ctx, items, 'plan.edit.survey')
+    : put(ctx, withPattern(mission, id, items), 'plan.edit.survey')
+}
+
+/**
+ * Makes a survey, in place of the one made before while that is in the mission.
  *
  * @param ctx the context
  * @param args how
@@ -217,16 +209,15 @@ export async function append(ctx: FlightContext, items: readonly BareItem[], lab
  * @returns done
  */
 function survey(ctx: FlightContext, args: Args, lines: { spacing: number, trigger: number }): Promise<void> {
+  const { patterns, areas } = ctx
   const home = ctx.vehicle.state.value.home ?? ctx.plan.home.value
-  const items = surveyItems(ctx.areas.areas.value.polygon, { ...args as unknown as SurveyPlan, ...lines, home })
-  const before = ctx.plan.plan.value.items.map(bare)
-  const last = ctx.areas.made.value
-  const at = runIn(before, last)
-  ctx.areas.made.value = items
+  const { polygon: corners } = areas.areas.value
+  const last = patterns.survey.value
+  const id = last !== null && patterns.made.value.has(last) ? last : patterns.newId()
+  patterns.survey.value = id
+  patterns.keep(id, { kind: 'survey', polygon: corners, form: areas.survey.value })
 
-  return at < 0 || items.length === 0
-    ? append(ctx, items, 'plan.edit.survey')
-    : put(ctx, before.toSpliced(at, last.length, ...items), 'plan.edit.survey')
+  return putPattern(ctx, id, surveyItems(corners, { ...args as unknown as SurveyPlan, ...lines, home }))
 }
 
 /**
@@ -344,6 +335,7 @@ async function importPolygon(ctx: FlightContext): Promise<void> {
   const closed = shapes.filter(shape => shape.closed)
   const [best] = (closed.length > 0 ? closed : shapes).toSorted((a, b) => b.points.length - a.points.length)
   if (best !== undefined) {
+    ctx.patterns.newSurvey()
     ctx.areas.change({ polygon: best.points.map(({ lat, lon }) => ({ lat, lon })) })
     ctx.areas.layer.value = 'polygon'
     await ctx.go('plan')
@@ -390,6 +382,7 @@ async function openSurvey(ctx: FlightContext): Promise<void> {
   const text = await ctx.files.open('.json')
   const read = text === null ? null : readSurveyFile(text)
   if (read !== null) {
+    ctx.patterns.newSurvey()
     ctx.areas.change({ polygon: read.polygon })
     ctx.areas.survey.value = read.form
     ctx.areas.layer.value = 'polygon'
@@ -419,6 +412,7 @@ export function surveyCommands(): Command<FlightContext>[] {
     )),
     plain('polygon.save', [polygon], ctx => ctx.files.save('polygon.poly', formatPolygon(ctx.areas.areas.value.polygon))),
     plain('polygon.ofMission', [some], ctx => {
+      ctx.patterns.newSurvey()
       ctx.areas.change({ polygon: ctx.plan.plan.value.items.map(placeOf).filter(place => place !== null) })
       ctx.areas.layer.value = 'polygon'
     }),

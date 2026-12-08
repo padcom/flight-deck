@@ -2,7 +2,7 @@
 // areas of the ones before, so Undo is only going back to those. Nothing here is sent to a vehicle.
 import { injectable } from '../injectable'
 import {
-  type Areas, type BareItem, type Fence, type FenceKind, NO_AREAS, type Position, isSoundFence,
+  type Areas, type Fence, type FenceKind, NO_AREAS, type Position, isSoundFence,
 } from '@flight-deck/mission'
 import { type ComputedRef, type Ref, type ShallowRef, computed, ref, shallowRef } from 'vue'
 
@@ -44,8 +44,6 @@ export interface AreasState {
   readonly preview: ShallowRef<readonly Position[]>
   /** The survey being thought of (null: not yet). */
   readonly survey: ShallowRef<SurveyForm | null>
-  /** The items of the survey made last, as they were put in the mission. */
-  readonly made: ShallowRef<readonly BareItem[]>
   /** The points that can be dragged. */
   readonly handles: ComputedRef<Handle[]>
   /** The middles of the edges, where a corner can be put in; each is named by the corner before it. */
@@ -288,7 +286,7 @@ export function createAreasState(): AreasState {
 
   return {
     areas: e.areas, layer: e.layer, drawing: e.drawing, preview: shallowRef<readonly Position[]>([]),
-    survey: shallowRef(null), made: shallowRef([]), edges: computed(() => edgesOf(e.areas.value)),
+    survey: shallowRef(null), edges: computed(() => edgesOf(e.areas.value)),
     insert: (id, at) => e.insert(id, at),
     handles: computed(() => handlesOf(e.areas.value)),
     sound: computed(() => e.areas.value.fences.every(isSoundFence)),

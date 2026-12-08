@@ -48,6 +48,8 @@ export interface PlanItem {
   p4: number | null
   /** What the vehicle does after it: goes on by itself (the usual). */
   autocontinue: boolean
+  /** The pattern it was made as a part of (a survey, a landing), which can be made anew: not on the vehicle, not in a file. */
+  pattern?: number | undefined
 }
 
 /** The plan. */

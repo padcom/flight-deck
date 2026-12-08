@@ -12,6 +12,7 @@
           <AreaShapes :place="place" :size="size" polygon />
           <PlanOverlay v-show="layer === 'mission'" :place="place" :size="size" :view="view" />
           <AreaHandles v-if="layer !== 'mission'" :place="place" :size="size" :view="view" />
+          <PatternHandles v-if="draft !== null" :place="place" :size="size" :view="view" />
         </template>
       </FlightMap>
     </ContextMenu>
@@ -52,9 +53,11 @@ import { useVehicle } from '../backend/vehicle'
 import { liveMapSource } from '../flight/mapSource'
 import AreaHandles from './AreaHandles.vue'
 import AreaShapes from './AreaShapes.vue'
+import PatternHandles from './PatternHandles.vue'
 import CursorReadout from './CursorReadout.vue'
 import PlanOverlay from './PlanOverlay.vue'
 import { useAreas } from './areas'
+import { usePatterns } from './patterns'
 import { usePlan } from './state'
 import { createVerified } from './verify'
 
@@ -77,9 +80,20 @@ const { home, plan, pins, selected, adding, replaced, addAt } = state
 /** (where home is planned, when no vehicle says) */
 const source = { ...live, home: computed(() => live.home.value ?? home.value) }
 const { layer, drawing, clickAt } = useAreas()
+const { draft, handles, putAt } = usePatterns()
+/** Whether the place of a pattern is waited for. */
+const placing = computed(() => draft.value?.points.length === 0)
+/** The patterns that are made where the map is pressed. */
+const PATTERN_ITEMS = ['landing', 'vtolLanding', 'square', 'sector']
+  .map(kind => ({ id: `pattern.${kind}`, label: t(`cmd.pattern.${kind}`) }))
+const moveHere = computed(() => (
+  { id: 'mission.moveHere', label: t('cmd.mission.moveHere'), disabled: plan.value.items.length === 0 }
+))
 const removal = computed(() => ({ id: 'mission.delete', label: t('cmd.mission.delete'), disabled: selected.value === null }))
-const menu = computed(() => (layer.value === 'mission' ? [...ITEMS, ...everywhere, removal.value] : everywhere))
-const picking = computed(() => (layer.value === 'mission' ? adding.value : drawing.value !== null))
+const menu = computed(() => (
+  layer.value === 'mission' ? [...ITEMS, ...PATTERN_ITEMS, moveHere.value, ...everywhere, removal.value] : everywhere
+))
+const picking = computed(() => placing.value || (layer.value === 'mission' ? adding.value : drawing.value !== null))
 const verified = createVerified({
   state, heights: useTools().ground.heights, home: () => source.home.value ?? pins.value[0],
 })
@@ -96,6 +110,11 @@ watch(shown, places => {
   fit.value = places
 })
 
+// All of a pattern is shown once it has a place, with the point that changes it.
+watch(() => (draft.value?.points.length ? draft.value.id : null), id => {
+  fit.value = id === null ? fit.value : handles.value.map(({ lat, lon }) => ({ lat, lon }))
+})
+
 // Selecting an item shows it when it is off the map; an edit leaves the map where it is.
 watch(selected, id => {
   const pin = pins.value.find(candidate => candidate.id === id)
@@ -110,7 +129,8 @@ watch(selected, id => {
  * @param id a command, or an item to add
  */
 function choose(id: string): void {
-  void (id.startsWith('add ') ? run('mission.addHere', { command: Number(id.slice(4)) }) : run(id))
+  const args = id.startsWith('pattern.') ? { here: true } : {}
+  void (id.startsWith('add ') ? run('mission.addHere', { command: Number(id.slice(4)) }) : run(id, args))
 }
 
 /**
@@ -137,7 +157,9 @@ function follow(event: PointerEvent): void {
  * @param at the place
  */
 function picked(at: LatLon): void {
-  if (layer.value === 'mission') {
+  if (placing.value) {
+    putAt(at)
+  } else if (layer.value === 'mission') {
     addAt(at.lat, at.lon)
     void verified.added()
   } else {

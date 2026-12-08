@@ -189,3 +189,31 @@ test('shows a survey on the map before making it', async () => {
     await app.close()
   }
 })
+
+// A search made on the map, and changed after it is in the mission.
+test('puts a search in the mission, and changes it', async () => {
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-pattern-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await openPlanner(window)
+    await window.getByRole('button', { name: 'Patterns' }).click()
+    await window.getByRole('menuitem', { name: 'Search in an expanding square' }).click()
+    const { x, y, width, height } = (await window.locator('.plan-map .map').boundingBox())!
+    await window.mouse.click(x + width * 0.5, y + height * 0.5)
+    await window.locator('[data-command-button="pattern.put"]').click()
+    await expect(window.getByTestId('plan-items')).not.toHaveText('0')
+    const before = await window.getByTestId('plan-items').textContent()
+    await window.locator('[data-row]').first().click({ position: { x: 4, y: 4 } })
+    await window.getByRole('button', { name: 'Patterns' }).click()
+    await window.getByRole('menuitem', { name: 'Change the pattern of the item' }).click()
+    await window.getByLabel('Legs').fill('4')
+    await window.keyboard.press('Tab')
+    await window.screenshot({ path: `${SHOTS}plan-search.png` })
+    await window.locator('[data-command-button="pattern.put"]').click()
+    await expect(window.getByTestId('plan-items')).not.toHaveText(before!)
+    await window.screenshot({ path: `${SHOTS}plan-search-put.png` })
+  } finally {
+    await app.close()
+  }
+})

@@ -12,7 +12,7 @@ Mission Planner users expect.
 ## What it does
 
 - **Flight Data:** HUD, live map, actions, pre-flight checks, gauges and messages, in panes you can rearrange.
-- **Flight Planner:** missions, geofences, rally points and camera surveys, drawn on the map.
+- **Flight Planner:** missions, landings, searches, camera surveys, geofences and rally points, drawn on the map.
 - **Setup:** firmware, frame, calibration, radio, flight modes, failsafes and optional hardware, laid out as in Mission Planner.
   Each page [links to ArduPilot's guide](docs/SETUP.md).
 - **Config:** tuning, OSD, and the full parameter list with ArduPilot's descriptions.
@@ -56,7 +56,7 @@ Mission Planner; Flight Deck's Setup and Config pages have the same names in Eng
 
 ## What works, and what's missing
 
-Version 0.1 covers most of what Mission Planner does day to day. Copter, Plane, QuadPlane, Rover and Sub have each completed a
+Version 0.2 covers most of what Mission Planner does day to day. Copter, Plane, QuadPlane, Rover and Sub have each completed a
 mission with it in ArduPilot's simulator. **It has not been flown on a real aircraft yet.** The simulator, planning, logs and
 bench setup are good places to begin. For your first flights, keep the RC transmitter in hand and a ground station you trust nearby.
 

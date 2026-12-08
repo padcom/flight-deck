@@ -1603,7 +1603,9 @@
       "stop": "Übertragung stoppen",
       "splineCircle": "Aufsteigenden Spline-Kreis erzeugen",
       "circleSurvey": "Vermessung rund um einen Ort erzeugen",
-      "text": "Text schreiben"
+      "text": "Text schreiben",
+      "rotate": "Mission drehen",
+      "moveHere": "Mission hierher verschieben"
     },
     "quick": {
       "choose": "Anzeige einer Schnellansicht-Zelle wählen",
@@ -2200,7 +2202,8 @@
       "arg": "Ebene",
       "picture": "Bild des Bodens zeigen (GeoTIFF)",
       "web": "Datei aus dem Web auf der Karte zeigen (KML, KMZ)…",
-      "address": "Adresse"
+      "address": "Adresse",
+      "airspace": "Luftraum aus einer Datei anzeigen (OpenAir)"
     },
     "compass": {
       "place": "Kompass verschieben",
@@ -2285,6 +2288,16 @@
       "set": "Passwort für Einrichtung und Konfiguration festlegen",
       "setButton": "Passwort festlegen",
       "passwordArg": "Passwort"
+    },
+    "pattern": {
+      "landing": "Flächenlandung planen",
+      "vtolLanding": "VTOL-Landung planen",
+      "square": "Suche im wachsenden Quadrat",
+      "sector": "Suche in Sektoren",
+      "structure": "Bauwerk abfliegen",
+      "put": "In die Mission einfügen",
+      "cancel": "Abbrechen",
+      "change": "Muster des Elements ändern"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Diese Datei ist kein darstellbares GeoTIFF: in Grad, UTM oder Web-Mercator, nicht als JPEG gepackt.",
       "nothingLeft": "Dabei bliebe nichts vom Polygon übrig.",
       "noCameras": "Es gibt keine eigene Kamera.",
-      "noWebFile": "Unter dieser Adresse gibt es keine KML- oder KMZ-Datei mit Formen."
+      "noWebFile": "Unter dieser Adresse gibt es keine KML- oder KMZ-Datei mit Formen.",
+      "tooClose": "Der Weg herum kommt einer Wand zu nahe: Ändern Sie den Abstand oder den Umriss.",
+      "noPattern": "Wählen Sie zuerst ein Element einer hier erstellten Vermessung oder eines Musters."
     },
     "table": {
       "label": "Die Wegpunkte",
@@ -2984,7 +2999,13 @@
       "low": "{name}: mindestens {min}.",
       "high": "{name}: höchstens {max}.",
       "jumpTarget": "Der Sprung braucht die Nummer eines Eintrags der Mission.",
-      "altLow": "Die Höhe liegt unter {low} m."
+      "altLow": "Die Höhe liegt unter {low} m.",
+      "fenceOut": "Der Weg dorthin verlässt den Geofence.",
+      "fenceIn": "Der Weg dorthin kreuzt einen gesperrten Geofence.",
+      "fenceFar": "Der Weg dorthin ist mehr als {max} m von Home entfernt (FENCE_RADIUS).",
+      "fenceHigh": "Es liegt höher als {max} m (FENCE_ALT_MAX).",
+      "airspace": "Der Weg dorthin kreuzt eine Zone: {zone}.",
+      "landStart": "Das Fahrzeug armt damit nicht, solange RTL_AUTOLAND 0 ist: Setzen Sie den Parameter oder entfernen Sie dieses Element."
     },
     "layer": {
       "mission": "Mission",
@@ -3104,10 +3125,30 @@
       "edit": "Bearbeiten",
       "altitudes": "Höhen",
       "files": "Weitere Dateien",
-      "layers": "Ebenen der Karte"
+      "layers": "Ebenen der Karte",
+      "patterns": "Muster"
     },
     "spline": "Splines auf der Karte anzeigen",
-    "terrainSaved": "{count} Dateien gespeichert. Sie gehören in den Ordner APM/TERRAIN der SD-Karte."
+    "terrainSaved": "{count} Dateien gespeichert. Sie gehören in den Ordner APM/TERRAIN der SD-Karte.",
+    "pattern": {
+      "heading": "Richtung",
+      "slope": "Gleitwinkel",
+      "distance": "Länge des Anflugs",
+      "legs": "Teilstrecken",
+      "rounds": "Durchgänge",
+      "circle": "Zuerst im Kreis sinken",
+      "click": "Klicken Sie auf die Karte: dort, wo gelandet wird oder die Suche beginnt.",
+      "drag": "Ziehen Sie die Punkte auf der Karte, um es zu ändern. Eine neue Landung ersetzt eine Rückkehr am Ende der Mission.",
+      "returns": "Auch bei einer Rückkehr hier landen"
+    },
+    "time": {
+      "time": "Flugzeit",
+      "battery": "Akkuverbrauch",
+      "speed": "Geschwindigkeit ({unit})",
+      "current": "Mittlerer Strom (A)",
+      "capacity": "Akku (mAh)",
+      "note": "Eine Schätzung ohne Wind und Kurven. Geben Sie für den Akku den üblichen Strom des Fahrzeugs ein; über 80 % wird hervorgehoben."
+    }
   },
   "mission": {
     "busy": "Eine Mission wird gerade gelesen oder geschrieben.",

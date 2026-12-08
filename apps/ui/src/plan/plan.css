@@ -465,3 +465,13 @@
 .area-edge text {
   font-size: 11px;
 }
+
+/* The point that changes how a pattern is, and a mission that takes more than the battery has. */
+.area-handle.grip circle {
+  stroke: var(--color-route);
+  stroke-dasharray: 3 2;
+}
+
+.plan-over {
+  color: var(--color-error);
+}

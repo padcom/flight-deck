@@ -4,7 +4,7 @@ import { unzipped } from '../kmz'
 import { type FlightContext, report } from './context'
 
 /** The files. */
-const ACCEPT = '.kml,.kmz,.gpx,.json,.geojson,.dxf,.poly,.shp,.prj,.zip'
+const ACCEPT = '.kml,.kmz,.gpx,.json,.geojson,.dxf,.poly,.shp,.prj,.zip,.txt,.air,.openair'
 
 /** A file that is read. */
 interface Chosen {

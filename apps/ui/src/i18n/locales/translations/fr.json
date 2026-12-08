@@ -1603,7 +1603,9 @@
       "stop": "Arrêter le transfert",
       "splineCircle": "Faire un cercle spline montant",
       "circleSurvey": "Faire un relevé autour d'un lieu",
-      "text": "Écrire un texte"
+      "text": "Écrire un texte",
+      "rotate": "Faire pivoter la mission",
+      "moveHere": "Déplacer la mission ici"
     },
     "quick": {
       "choose": "Choisir ce que montre une cellule de la vue rapide",
@@ -2200,7 +2202,8 @@
       "arg": "Couche",
       "picture": "Afficher une image du sol (GeoTIFF)",
       "web": "Afficher un fichier du web sur la carte (KML, KMZ)…",
-      "address": "Adresse"
+      "address": "Adresse",
+      "airspace": "Afficher l'espace aérien d'un fichier (OpenAir)"
     },
     "compass": {
       "place": "Déplacer un compas",
@@ -2285,6 +2288,16 @@
       "set": "Définir le mot de passe d'Installation et Config",
       "setButton": "Définir le mot de passe",
       "passwordArg": "Mot de passe"
+    },
+    "pattern": {
+      "landing": "Planifier un atterrissage à voilure fixe",
+      "vtolLanding": "Planifier un atterrissage VTOL",
+      "square": "Chercher en carré croissant",
+      "sector": "Chercher par secteurs",
+      "structure": "Scanner une structure",
+      "put": "Ajouter à la mission",
+      "cancel": "Annuler",
+      "change": "Modifier le motif de l'élément"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Ce fichier n'est pas un GeoTIFF affichable : en degrés, UTM ou Mercator web, non compressé en JPEG.",
       "nothingLeft": "Il ne resterait rien du polygone.",
       "noCameras": "Vous n'avez aucune caméra personnelle.",
-      "noWebFile": "Aucun fichier KML ou KMZ avec des formes à cette adresse."
+      "noWebFile": "Aucun fichier KML ou KMZ avec des formes à cette adresse.",
+      "tooClose": "Le trajet passe trop près d'un mur : modifiez la distance ou le contour.",
+      "noPattern": "Sélectionnez d'abord un élément d'un relevé ou d'un motif créé ici."
     },
     "table": {
       "label": "Les waypoints",
@@ -2984,7 +2999,13 @@
       "low": "{name} : au moins {min}.",
       "high": "{name} : au plus {max}.",
       "jumpTarget": "Le saut nécessite le numéro d'un élément de la mission.",
-      "altLow": "L'altitude est inférieure à {low} m."
+      "altLow": "L'altitude est inférieure à {low} m.",
+      "fenceOut": "Le trajet sort de la barrière.",
+      "fenceIn": "Le trajet traverse une barrière interdite.",
+      "fenceFar": "Le trajet est à plus de {max} m du point de départ (FENCE_RADIUS).",
+      "fenceHigh": "Il est à plus de {max} m de hauteur (FENCE_ALT_MAX).",
+      "airspace": "Le trajet traverse une zone : {zone}.",
+      "landStart": "Le véhicule ne s'arme pas avec cela tant que RTL_AUTOLAND vaut 0 : réglez-le ou retirez cet élément."
     },
     "layer": {
       "mission": "Mission",
@@ -3104,10 +3125,30 @@
       "edit": "Édition",
       "altitudes": "Altitudes",
       "files": "Autres fichiers",
-      "layers": "Couches de la carte"
+      "layers": "Couches de la carte",
+      "patterns": "Motifs"
     },
     "spline": "Placer des waypoints spline sur la carte",
-    "terrainSaved": "{count} fichiers enregistrés. Ils vont dans le dossier APM/TERRAIN de la carte mémoire."
+    "terrainSaved": "{count} fichiers enregistrés. Ils vont dans le dossier APM/TERRAIN de la carte mémoire.",
+    "pattern": {
+      "heading": "Direction",
+      "slope": "Pente de descente",
+      "distance": "Longueur de l'approche",
+      "legs": "Segments",
+      "rounds": "Passages",
+      "circle": "Descendre d'abord en cercle",
+      "click": "Cliquez sur la carte : là où il atterrit, ou là où la recherche commence.",
+      "drag": "Faites glisser les points sur la carte pour le modifier. Un nouvel atterrissage remplace le retour à la fin de la mission.",
+      "returns": "Atterrir ici aussi lors d'un retour"
+    },
+    "time": {
+      "time": "Temps de vol",
+      "battery": "Batterie utilisée",
+      "speed": "Vitesse ({unit})",
+      "current": "Courant moyen (A)",
+      "capacity": "Batterie (mAh)",
+      "note": "Une estimation, sans vent ni virages. Pour la batterie, saisissez le courant habituel du véhicule ; au-delà de 80 %, c'est signalé."
+    }
   },
   "mission": {
     "busy": "Une mission est en cours de lecture ou d'écriture.",

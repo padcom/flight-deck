@@ -1,27 +1,11 @@
-// Polygons and lines from the files other programs make: KML, GPX, GeoJSON, DXF, ESRI shapefiles, and Mission Planner's polygon
-// files. All in degrees (WGS 84), or
+// Polygons and lines from the files other programs make: KML, GPX, GeoJSON, DXF, ESRI shapefiles, Mission Planner's polygon
+// files, and OpenAir's airspaces. All in degrees (WGS 84), or
 // in what the file beside it says; a drawing that has numbers that are no degrees is taken for UTM.
 import { fromUtm, toUtm } from './coordinates'
 import type { Position } from './geometry'
+import { fromOpenAir } from './openAir'
 import { type Projection, projectionOf } from './projection'
-
-/** A shape of a file. */
-export interface Shape {
-  /** Whether it goes round something. */
-  closed: boolean
-  /** Its points. */
-  points: ShapePoint[]
-  /** Whether it is no shape, but all the single points of the file. */
-  loose?: boolean
-  /** Whether its heights are above the sea. */
-  absolute?: boolean
-}
-
-/** A point of a shape. */
-export interface ShapePoint extends Position {
-  /** Its height (m), when the file gives one that is not 0. */
-  alt?: number
-}
+import type { Shape, ShapePoint } from './shape'
 
 /** A file that has no shapes, or not in degrees. */
 export class ShapeFileError extends Error {}
@@ -341,6 +325,9 @@ const READERS: Readonly<Record<string, (data: Uint8Array, text: () => string, pr
   dxf: (_, text, project) => fromDxf(text(), project),
   poly: (_, text) => fromPoly(text()),
   shp: (data, _, project) => fromShp(data, project),
+  txt: (_, text) => fromOpenAir(text()),
+  air: (_, text) => fromOpenAir(text()),
+  openair: (_, text) => fromOpenAir(text()),
 }
 
 /**

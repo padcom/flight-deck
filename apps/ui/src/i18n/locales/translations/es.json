@@ -1603,7 +1603,9 @@
       "stop": "Detener la transferencia",
       "splineCircle": "Crear un círculo spline ascendente",
       "circleSurvey": "Crear una topografía alrededor de un lugar",
-      "text": "Escribir un texto"
+      "text": "Escribir un texto",
+      "rotate": "Girar la misión",
+      "moveHere": "Mover la misión aquí"
     },
     "quick": {
       "choose": "Elegir qué muestra una celda de la vista rápida",
@@ -2200,7 +2202,8 @@
       "arg": "Capa",
       "picture": "Mostrar una imagen del terreno (GeoTIFF)",
       "web": "Mostrar en el mapa un archivo de la web (KML, KMZ)…",
-      "address": "Dirección"
+      "address": "Dirección",
+      "airspace": "Mostrar el espacio aéreo de un archivo (OpenAir)"
     },
     "compass": {
       "place": "Mover una brújula",
@@ -2285,6 +2288,16 @@
       "set": "Fijar la contraseña de Configuración inicial y Config",
       "setButton": "Fijar la contraseña",
       "passwordArg": "Contraseña"
+    },
+    "pattern": {
+      "landing": "Planificar un aterrizaje de ala fija",
+      "vtolLanding": "Planificar un aterrizaje VTOL",
+      "square": "Buscar en cuadrado creciente",
+      "sector": "Buscar por sectores",
+      "structure": "Escanear una estructura",
+      "put": "Añadir a la misión",
+      "cancel": "Cancelar",
+      "change": "Cambiar el patrón del elemento"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Ese archivo no es un GeoTIFF que se pueda mostrar: en grados, UTM o Mercator web, no comprimido como JPEG.",
       "nothingLeft": "Eso no dejaría nada del polígono.",
       "noCameras": "No hay ninguna cámara propia.",
-      "noWebFile": "No hay ningún archivo KML o KMZ con formas en esa dirección."
+      "noWebFile": "No hay ningún archivo KML o KMZ con formas en esa dirección.",
+      "tooClose": "El recorrido pasa demasiado cerca de una pared: cambie la distancia o el contorno.",
+      "noPattern": "Seleccione primero un elemento de un levantamiento o patrón creado aquí."
     },
     "table": {
       "label": "Los puntos de ruta",
@@ -2984,7 +2999,13 @@
       "low": "{name}: mínimo {min}.",
       "high": "{name}: máximo {max}.",
       "jumpTarget": "El salto necesita el número de un elemento de la misión.",
-      "altLow": "La altitud es menor de {low} m."
+      "altLow": "La altitud es menor de {low} m.",
+      "fenceOut": "El camino hasta ahí sale de la geovalla.",
+      "fenceIn": "El camino hasta ahí cruza una geovalla prohibida.",
+      "fenceFar": "El camino hasta ahí está a más de {max} m del origen (FENCE_RADIUS).",
+      "fenceHigh": "Está a más de {max} m de altura (FENCE_ALT_MAX).",
+      "airspace": "El camino hasta ahí cruza una zona: {zone}.",
+      "landStart": "El vehículo no se arma con esto mientras RTL_AUTOLAND sea 0: cámbielo o quite este elemento."
     },
     "layer": {
       "mission": "Misión",
@@ -3104,10 +3125,30 @@
       "edit": "Editar",
       "altitudes": "Altitudes",
       "files": "Más archivos",
-      "layers": "Capas del mapa"
+      "layers": "Capas del mapa",
+      "patterns": "Patrones"
     },
     "spline": "Poner splines en el mapa",
-    "terrainSaved": "{count} archivos guardados. Van en la carpeta APM/TERRAIN de la tarjeta."
+    "terrainSaved": "{count} archivos guardados. Van en la carpeta APM/TERRAIN de la tarjeta.",
+    "pattern": {
+      "heading": "Dirección",
+      "slope": "Pendiente de descenso",
+      "distance": "Longitud de la aproximación",
+      "legs": "Tramos",
+      "rounds": "Pasadas",
+      "circle": "Descender primero en círculo",
+      "click": "Haga clic en el mapa: donde aterriza o donde empieza la búsqueda.",
+      "drag": "Arrastre los puntos en el mapa para cambiarlo. Un aterrizaje nuevo sustituye al regreso del final de la misión.",
+      "returns": "Aterrizar aquí también al regresar"
+    },
+    "time": {
+      "time": "Tiempo de vuelo",
+      "battery": "Batería consumida",
+      "speed": "Velocidad ({unit})",
+      "current": "Corriente media (A)",
+      "capacity": "Batería (mAh)",
+      "note": "Una estimación, sin viento ni giros. Para la batería, escriba la corriente habitual del vehículo; más del 80 % se resalta."
+    }
   },
   "mission": {
     "busy": "Se está leyendo o escribiendo una misión.",

@@ -1603,7 +1603,9 @@
       "stop": "Ustavi prenos",
       "splineCircle": "Naredi vzpenjajoči se krog spline",
       "circleSurvey": "Naredi kartiranje okoli mesta",
-      "text": "Napiši besedilo"
+      "text": "Napiši besedilo",
+      "rotate": "Zavrti misijo",
+      "moveHere": "Premakni misijo sem"
     },
     "quick": {
       "choose": "Izberi, kaj prikazuje celica hitrega pogleda",
@@ -2200,7 +2202,8 @@
       "arg": "Plast",
       "picture": "Pokaži sliko terena (GeoTIFF)",
       "web": "Pokaži spletno datoteko na zemljevidu (KML, KMZ)…",
-      "address": "Naslov"
+      "address": "Naslov",
+      "airspace": "Prikaži zračni prostor iz datoteke (OpenAir)"
     },
     "compass": {
       "place": "Premakni kompas",
@@ -2285,6 +2288,16 @@
       "set": "Nastavi geslo za »Nastavitev« in »Konfiguracija«",
       "setButton": "Nastavi geslo",
       "passwordArg": "Geslo"
+    },
+    "pattern": {
+      "landing": "Načrtuj pristanek letala",
+      "vtolLanding": "Načrtuj pristanek VTOL",
+      "square": "Išči v rastočem kvadratu",
+      "sector": "Išči po sektorjih",
+      "structure": "Posnemi zgradbo",
+      "put": "Vstavi v misijo",
+      "cancel": "Prekliči",
+      "change": "Spremeni vzorec elementa"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Ta datoteka ni GeoTIFF, ki bi ga bilo mogoče prikazati: v stopinjah, UTM ali spletnem Mercatorju, ne stisnjena kot JPEG.",
       "nothingLeft": "Od poligona ne bi ostalo nič.",
       "noCameras": "Ni vaše lastne kamere.",
-      "noWebFile": "Na tem naslovu ni datoteke KML ali KMZ z oblikami."
+      "noWebFile": "Na tem naslovu ni datoteke KML ali KMZ z oblikami.",
+      "tooClose": "Pot gre preblizu zidu: spremenite razdaljo ali obris.",
+      "noPattern": "Najprej izberite element tukaj narejenega snemanja ali vzorca."
     },
     "table": {
       "label": "Točke poti",
@@ -2984,7 +2999,13 @@
       "low": "{name}: najmanj {min}.",
       "high": "{name}: največ {max}.",
       "jumpTarget": "Skok potrebuje številko elementa misije.",
-      "altLow": "Višina je pod {low} m."
+      "altLow": "Višina je pod {low} m.",
+      "fenceOut": "Pot do tja zapusti ograjo.",
+      "fenceIn": "Pot do tja seka prepovedano ograjo.",
+      "fenceFar": "Pot do tja je več kot {max} m od doma (FENCE_RADIUS).",
+      "fenceHigh": "Višje je od {max} m (FENCE_ALT_MAX).",
+      "airspace": "Pot do tja seka območje: {zone}.",
+      "landStart": "Vozilo se s tem ne aktivira, dokler je RTL_AUTOLAND 0: nastavite ga ali odstranite ta element."
     },
     "layer": {
       "mission": "Misija",
@@ -3104,10 +3125,30 @@
       "edit": "Uredi",
       "altitudes": "Višine",
       "files": "Več datotek",
-      "layers": "Plasti zemljevida"
+      "layers": "Plasti zemljevida",
+      "patterns": "Vzorci"
     },
     "spline": "Pokaži krivulje spline na zemljevidu",
-    "terrainSaved": "Shranjenih datotek: {count}. Spadajo v mapo APM/TERRAIN na kartici."
+    "terrainSaved": "Shranjenih datotek: {count}. Spadajo v mapo APM/TERRAIN na kartici.",
+    "pattern": {
+      "heading": "Smer",
+      "slope": "Kot spuščanja",
+      "distance": "Dolžina prileta",
+      "legs": "Odseki",
+      "rounds": "Število preletov",
+      "circle": "Najprej se spusti v krogu",
+      "click": "Kliknite zemljevid: kjer pristane ali kjer se iskanje začne.",
+      "drag": "Povlecite točke na zemljevidu, da ga spremenite. Nov pristanek nadomesti vrnitev na koncu misije.",
+      "returns": "Tu pristani tudi ob vrnitvi"
+    },
+    "time": {
+      "time": "Čas leta",
+      "battery": "Poraba baterije",
+      "speed": "Hitrost ({unit})",
+      "current": "Povprečni tok (A)",
+      "capacity": "Baterija (mAh)",
+      "note": "Ocena, brez vetra in zavojev. Za baterijo vnesite običajni tok vozila; več kot 80 % je označeno."
+    }
   },
   "mission": {
     "busy": "Misija se bere ali zapisuje.",

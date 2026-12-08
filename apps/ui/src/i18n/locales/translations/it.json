@@ -1603,7 +1603,9 @@
       "stop": "Interrompi il trasferimento",
       "splineCircle": "Crea un cerchio spline in salita",
       "circleSurvey": "Crea un rilievo attorno a un punto",
-      "text": "Scrivi un testo"
+      "text": "Scrivi un testo",
+      "rotate": "Ruota la missione",
+      "moveHere": "Sposta qui la missione"
     },
     "quick": {
       "choose": "Scegli cosa mostra una cella della vista rapida",
@@ -2200,7 +2202,8 @@
       "arg": "Livello",
       "picture": "Mostra un'immagine del terreno (GeoTIFF)",
       "web": "Mostra sulla mappa un file dal web (KML, KMZ)…",
-      "address": "Indirizzo"
+      "address": "Indirizzo",
+      "airspace": "Mostra lo spazio aereo di un file (OpenAir)"
     },
     "compass": {
       "place": "Sposta una bussola",
@@ -2285,6 +2288,16 @@
       "set": "Imposta la password di Setup e Config",
       "setButton": "Imposta la password",
       "passwordArg": "Password"
+    },
+    "pattern": {
+      "landing": "Pianifica un atterraggio ad ala fissa",
+      "vtolLanding": "Pianifica un atterraggio VTOL",
+      "square": "Cerca in un quadrato crescente",
+      "sector": "Cerca per settori",
+      "structure": "Scansiona una struttura",
+      "put": "Inserisci nella missione",
+      "cancel": "Annulla",
+      "change": "Modifica lo schema dell'elemento"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Quel file non è un GeoTIFF mostrabile: in gradi, UTM o Mercatore web, non compresso come JPEG.",
       "nothingLeft": "Del poligono non resterebbe nulla.",
       "noCameras": "Non c'è nessuna camera personale.",
-      "noWebFile": "A quell'indirizzo non c'è nessun file KML o KMZ con forme."
+      "noWebFile": "A quell'indirizzo non c'è nessun file KML o KMZ con forme.",
+      "tooClose": "Il giro passa troppo vicino a un muro: cambia la distanza o il contorno.",
+      "noPattern": "Seleziona prima un elemento di un rilievo o di uno schema creato qui."
     },
     "table": {
       "label": "I waypoint",
@@ -2984,7 +2999,13 @@
       "low": "{name}: almeno {min}.",
       "high": "{name}: al massimo {max}.",
       "jumpTarget": "Il salto richiede il numero di un elemento della missione.",
-      "altLow": "La quota è inferiore a {low} m."
+      "altLow": "La quota è inferiore a {low} m.",
+      "fenceOut": "Il percorso esce dal recinto.",
+      "fenceIn": "Il percorso attraversa un recinto vietato.",
+      "fenceFar": "Il percorso è a più di {max} m da casa (FENCE_RADIUS).",
+      "fenceHigh": "È più alto di {max} m (FENCE_ALT_MAX).",
+      "airspace": "Il percorso attraversa una zona: {zone}.",
+      "landStart": "Il veicolo non si arma con questo finché RTL_AUTOLAND è 0: impostalo o togli questo elemento."
     },
     "layer": {
       "mission": "Missione",
@@ -3104,10 +3125,30 @@
       "edit": "Modifica",
       "altitudes": "Quote",
       "files": "Altri file",
-      "layers": "Livelli della mappa"
+      "layers": "Livelli della mappa",
+      "patterns": "Schemi"
     },
     "spline": "Metti waypoint spline sulla mappa",
-    "terrainSaved": "{count} file salvati. Vanno nella cartella APM/TERRAIN della scheda SD."
+    "terrainSaved": "{count} file salvati. Vanno nella cartella APM/TERRAIN della scheda SD.",
+    "pattern": {
+      "heading": "Direzione",
+      "slope": "Angolo di discesa",
+      "distance": "Lunghezza dell'avvicinamento",
+      "legs": "Tratti",
+      "rounds": "Passaggi",
+      "circle": "Prima scendi in cerchio",
+      "click": "Fai clic sulla mappa: dove atterra o dove inizia la ricerca.",
+      "drag": "Trascina i punti sulla mappa per modificarlo. Un nuovo atterraggio sostituisce il ritorno alla fine della missione.",
+      "returns": "Atterra qui anche al ritorno"
+    },
+    "time": {
+      "time": "Tempo di volo",
+      "battery": "Batteria usata",
+      "speed": "Velocità ({unit})",
+      "current": "Corrente media (A)",
+      "capacity": "Batteria (mAh)",
+      "note": "Una stima, senza vento né virate. Per la batteria, inserisci la corrente abituale del veicolo; oltre l'80% viene evidenziato."
+    }
   },
   "mission": {
     "busy": "Una missione è in lettura o in scrittura.",

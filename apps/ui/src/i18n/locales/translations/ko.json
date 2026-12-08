@@ -1603,7 +1603,9 @@
       "stop": "전송 중지",
       "splineCircle": "상승하는 스플라인 원 만들기",
       "circleSurvey": "한 지점 둘레의 측량 임무 만들기",
-      "text": "텍스트 쓰기"
+      "text": "텍스트 쓰기",
+      "rotate": "임무 회전",
+      "moveHere": "임무를 여기로 이동"
     },
     "quick": {
       "choose": "퀵 셀에 표시할 항목 선택",
@@ -2200,7 +2202,8 @@
       "arg": "레이어",
       "picture": "지표면 이미지 표시 (GeoTIFF)",
       "web": "웹의 파일을 지도에 표시 (KML, KMZ)…",
-      "address": "주소"
+      "address": "주소",
+      "airspace": "파일의 공역 표시 (OpenAir)"
     },
     "compass": {
       "place": "나침반 위치 이동",
@@ -2285,6 +2288,16 @@
       "set": "설정 및 구성 비밀번호 설정",
       "setButton": "비밀번호 설정",
       "passwordArg": "비밀번호"
+    },
+    "pattern": {
+      "landing": "고정익 착륙 계획",
+      "vtolLanding": "VTOL 착륙 계획",
+      "square": "확장 사각형 수색",
+      "sector": "부채꼴 수색",
+      "structure": "구조물 스캔",
+      "put": "임무에 넣기",
+      "cancel": "취소",
+      "change": "이 항목의 패턴 변경"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "표시할 수 있는 GeoTIFF가 아닙니다. 좌표계는 도, UTM 또는 웹 메르카토르여야 하며 JPEG으로 압축되면 안 됩니다.",
       "nothingLeft": "폴리곤이 남지 않게 됩니다.",
       "noCameras": "직접 추가한 카메라가 없습니다.",
-      "noWebFile": "그 주소에 도형이 있는 KML 또는 KMZ 파일이 없습니다."
+      "noWebFile": "그 주소에 도형이 있는 KML 또는 KMZ 파일이 없습니다.",
+      "tooClose": "둘레 경로가 벽에 너무 가깝습니다. 거리나 윤곽을 변경하세요.",
+      "noPattern": "먼저 여기서 만든 측량이나 패턴의 항목을 선택하세요."
     },
     "table": {
       "label": "웨이포인트",
@@ -2984,7 +2999,13 @@
       "low": "{name}: 최소 {min}.",
       "high": "{name}: 최대 {max}.",
       "jumpTarget": "점프에는 임무에 있는 항목의 번호가 필요합니다.",
-      "altLow": "고도가 {low} m 미만입니다."
+      "altLow": "고도가 {low} m 미만입니다.",
+      "fenceOut": "그곳으로 가는 경로가 펜스를 벗어납니다.",
+      "fenceIn": "그곳으로 가는 경로가 금지 펜스를 가로지릅니다.",
+      "fenceFar": "그곳으로 가는 경로가 홈에서 {max} m 넘게 떨어져 있습니다 (FENCE_RADIUS).",
+      "fenceHigh": "고도가 {max} m를 넘습니다 (FENCE_ALT_MAX).",
+      "airspace": "그곳으로 가는 경로가 구역을 가로지릅니다: {zone}.",
+      "landStart": "RTL_AUTOLAND가 0이면 이 항목이 있을 때 기체가 시동되지 않습니다. 값을 설정하거나 이 항목을 삭제하세요."
     },
     "layer": {
       "mission": "임무",
@@ -3104,10 +3125,30 @@
       "edit": "편집",
       "altitudes": "고도",
       "files": "더 많은 파일",
-      "layers": "지도 레이어"
+      "layers": "지도 레이어",
+      "patterns": "패턴"
     },
     "spline": "지도에서 스플라인 웨이포인트로 추가",
-    "terrainSaved": "파일 {count}개를 저장했습니다. 카드의 APM/TERRAIN 폴더에 넣어야 합니다."
+    "terrainSaved": "파일 {count}개를 저장했습니다. 카드의 APM/TERRAIN 폴더에 넣어야 합니다.",
+    "pattern": {
+      "heading": "방향",
+      "slope": "강하각",
+      "distance": "접근 길이",
+      "legs": "구간 수",
+      "rounds": "비행 횟수",
+      "circle": "먼저 선회하며 하강",
+      "click": "지도를 클릭하세요: 착륙할 곳 또는 수색을 시작할 곳.",
+      "drag": "지도에서 점을 끌어 변경하세요. 새 착륙은 임무 끝의 복귀를 대체합니다.",
+      "returns": "복귀할 때도 여기에 착륙"
+    },
+    "time": {
+      "time": "비행 시간",
+      "battery": "배터리 사용량",
+      "speed": "속도 ({unit})",
+      "current": "평균 전류 (A)",
+      "capacity": "배터리 (mAh)",
+      "note": "바람과 선회를 뺀 추정치입니다. 배터리는 기체의 평소 전류를 입력하세요. 80%를 넘으면 강조됩니다."
+    }
   },
   "mission": {
     "busy": "임무를 읽거나 쓰는 중입니다.",

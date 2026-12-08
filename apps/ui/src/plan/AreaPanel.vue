@@ -68,7 +68,13 @@ import { useAreas } from './areas'
 
 const KINDS = ['inclusion', 'exclusion'] as const
 const POLYGON_COMMANDS = [
-  'polygon.draw', 'polygon.import', 'polygon.save', 'polygon.toFence', 'polygon.ofMission', 'polygon.grow.ask',
+  'polygon.draw',
+  'polygon.import',
+  'polygon.save',
+  'polygon.toFence',
+  'polygon.ofMission',
+  'polygon.grow.ask',
+  'pattern.structure',
 ]
 const { t } = useI18n()
 const { areas, layer, drawing, change, remove } = useAreas()

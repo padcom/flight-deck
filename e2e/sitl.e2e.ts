@@ -32,14 +32,23 @@ const VEHICLES = [
  *
  * @param vehicle the vehicle
  * @param instance which, so that each has its own port
+ * @param speedup how much faster than it is the time goes
  * @returns the simulator
  */
-async function simulate(vehicle: typeof VEHICLES[number], instance: number): Promise<ChildProcess> {
+async function simulate(vehicle: typeof VEHICLES[number], instance: number, speedup = 1): Promise<ChildProcess> {
   const cwd = await mkdtemp(path.join(tmpdir(), `flight-deck-${vehicle.name}-`))
   const defaults = path.join(ARDUPILOT!, 'Tools/autotest', vehicle.params)
 
   const simulator = spawn(path.join(ARDUPILOT!, 'build/sitl/bin', vehicle.program), [
-    '--model', vehicle.model, '--home', '52.2297,21.0122,100,0', '--speedup', '1', `-I${instance}`, '--defaults', defaults,
+    '--model',
+    vehicle.model,
+    '--home',
+    '52.2297,21.0122,100,0',
+    '--speedup',
+    String(speedup),
+    `-I${instance}`,
+    '--defaults',
+    defaults,
   ], { cwd, stdio: ['ignore', 'pipe', 'ignore'] })
   await new Promise<void>((resolve, reject) => {
     simulator.stdout.on('data', data => String(data).includes('Waiting for connection') && resolve())
@@ -332,5 +341,89 @@ VEHICLES.forEach((vehicle, i) => {
     test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')
     test.setTimeout(240_000)
     await tryOut(vehicle, 20 + i)
+  })
+})
+
+/** The landings: whose, the command in the menu, and the takeoff the vehicle has. */
+const LANDINGS = [
+  { name: 'plane', menu: 'Plan a fixed-wing landing', takeoff: 'Take off' },
+  { name: 'quadplane', menu: 'Plan a VTOL landing', takeoff: 'VTOL take off' },
+]
+
+/**
+ * Plans a takeoff, a waypoint and a landing, and writes them.
+ *
+ * @param window the window
+ * @param landing the landing
+ */
+async function planLanding(window: Page, landing: typeof LANDINGS[number]): Promise<void> {
+  await window.locator('[data-command-button="nav.plan"]').click()
+  await window.locator('[data-command-button="mission.addOnMap"]').click()
+  const { x, y, width, height } = (await window.locator('.plan-map .map').boundingBox())!
+  await window.mouse.click(x + width * 0.5, y + height * 0.45)
+  await window.mouse.click(x + width * 0.6, y + height * 0.2)
+  await window.keyboard.press('Escape')
+  await choose(window.locator('[data-row]').first().getByLabel('Command', { exact: true }), landing.takeoff)
+  await window.getByRole('button', { name: 'Patterns' }).click()
+  await window.getByRole('menuitem', { name: landing.menu }).click()
+  await window.mouse.click(x + width * 0.45, y + height * 0.5)
+  await window.screenshot({ path: `${SHOTS}landing-${landing.name}.png` })
+  await window.locator('[data-command-button="pattern.put"]').click()
+  await expect(window.getByTestId('plan-items')).toHaveText('4')
+  await window.screenshot({ path: `${SHOTS}landing-${landing.name}-put.png` })
+  await window.locator('[data-command-button="mission.write"]').click()
+  await confirm(window)
+  await expect(window.getByText(/written and checked: 4 items/u)).toBeVisible()
+}
+
+/**
+ * Has a vehicle fly a landing, until it is on the ground and disarms itself.
+ *
+ * @param window the window
+ * @param landing the landing
+ */
+async function flyLanding(window: Page, landing: typeof LANDINGS[number]): Promise<void> {
+  await window.locator('[data-dock-tab="actions"]').click()
+  await expect(window.locator('.hud-cells')).toContainText(/3D|RTK/u, { timeout: 60_000 })
+  await expect(window.locator('.flight-data .map')).toHaveAttribute('data-zoom', '16', { timeout: 60_000 })
+  await planLanding(window, landing)
+  await window.locator('[data-command-button="nav.flight"]').click()
+  await window.locator('[data-dock-tab="actions"]').click()
+  await setMode(window, 'AUTO')
+  await arm(window)
+  await expect.poll(() => altitude(window), { timeout: 60_000 }).toBeGreaterThan(15)
+  await window.waitForTimeout(40_000)
+  await window.screenshot({ path: `${SHOTS}flying-${landing.name}.png` })
+  await expect(window.getByTestId('hud-armed')).toHaveText('DISARMED', { timeout: 200_000 })
+  expect(Math.abs(await altitude(window))).toBeLessThan(3)
+  await window.screenshot({ path: `${SHOTS}landed-${landing.name}.png` })
+}
+
+/**
+ * The whole of a landing's test.
+ *
+ * @param landing the landing
+ * @param instance which simulator it is
+ */
+async function land(landing: typeof LANDINGS[number], instance: number): Promise<void> {
+  const simulator = await simulate(VEHICLES.find(({ name }) => name === landing.name)!, instance, 4)
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-sitl-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await mkdir(SHOTS, { recursive: true })
+    await connect(window, 5760 + instance * 10)
+    await flyLanding(window, landing)
+  } finally {
+    await app.close()
+    simulator.kill()
+  }
+}
+
+LANDINGS.forEach((landing, i) => {
+  test(`${landing.name}: lands as the planner's landing says`, async () => {
+    test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')
+    test.setTimeout(400_000)
+    await land(landing, 40 + i)
   })
 })

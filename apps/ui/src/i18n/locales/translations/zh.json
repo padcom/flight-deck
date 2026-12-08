@@ -1603,7 +1603,9 @@
       "stop": "停止传输",
       "splineCircle": "生成螺旋上升样条圆",
       "circleSurvey": "围绕某处生成测绘航线",
-      "text": "生成文字航线"
+      "text": "生成文字航线",
+      "rotate": "旋转任务",
+      "moveHere": "将任务移到此处"
     },
     "quick": {
       "choose": "选择快速视图单元格显示的内容",
@@ -2200,7 +2202,8 @@
       "arg": "图层",
       "picture": "显示地表影像 (GeoTIFF)",
       "web": "在地图上显示网络文件 (KML、KMZ)…",
-      "address": "地址"
+      "address": "地址",
+      "airspace": "显示文件中的空域 (OpenAir)"
     },
     "compass": {
       "place": "调整罗盘优先顺序",
@@ -2285,6 +2288,16 @@
       "set": "设置“设置”和“配置”的密码",
       "setButton": "设置密码",
       "passwordArg": "密码"
+    },
+    "pattern": {
+      "landing": "规划固定翼降落",
+      "vtolLanding": "规划 VTOL 降落",
+      "square": "扩展方形搜索",
+      "sector": "扇形搜索",
+      "structure": "扫描建筑物",
+      "put": "放入任务",
+      "cancel": "取消",
+      "change": "更改该项目的图案"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "该文件不是可显示的 GeoTIFF：需使用度、UTM 或 Web 墨卡托坐标，且不能以 JPEG 压缩。",
       "nothingLeft": "这样会使多边形什么都不剩。",
       "noCameras": "没有您自己的相机。",
-      "noWebFile": "该地址没有带形状的 KML 或 KMZ 文件。"
+      "noWebFile": "该地址没有带形状的 KML 或 KMZ 文件。",
+      "tooClose": "环绕航线离墙太近:请更改距离或轮廓。",
+      "noPattern": "请先选择在此创建的测绘或图案中的一个项目。"
     },
     "table": {
       "label": "航点",
@@ -2984,7 +2999,13 @@
       "low": "{name}：不小于 {min}。",
       "high": "{name}：不大于 {max}。",
       "jumpTarget": "跳转需要任务中某一项的编号。",
-      "altLow": "高度低于 {low} m。"
+      "altLow": "高度低于 {low} m。",
+      "fenceOut": "到该点的航线离开了围栏。",
+      "fenceIn": "到该点的航线穿过禁入围栏。",
+      "fenceFar": "到该点的航线距家超过 {max} 米 (FENCE_RADIUS)。",
+      "fenceHigh": "高度超过 {max} 米 (FENCE_ALT_MAX)。",
+      "airspace": "到该点的航线穿过区域:{zone}。",
+      "landStart": "RTL_AUTOLAND 为 0 时,飞行器带有此项目无法解锁:请设置该参数或删除此项目。"
     },
     "layer": {
       "mission": "任务",
@@ -3104,10 +3125,30 @@
       "edit": "编辑",
       "altitudes": "高度",
       "files": "更多文件",
-      "layers": "地图图层"
+      "layers": "地图图层",
+      "patterns": "图案"
     },
     "spline": "在地图上显示样条",
-    "terrainSaved": "已保存 {count} 个文件。它们应放在存储卡的 APM/TERRAIN 文件夹中。"
+    "terrainSaved": "已保存 {count} 个文件。它们应放在存储卡的 APM/TERRAIN 文件夹中。",
+    "pattern": {
+      "heading": "方向",
+      "slope": "下滑角",
+      "distance": "进近长度",
+      "legs": "航段数",
+      "rounds": "飞行次数",
+      "circle": "先盘旋下降",
+      "click": "点击地图:降落的位置,或搜索开始的位置。",
+      "drag": "拖动地图上的点进行更改。新的降落会替换任务末尾的返航。",
+      "returns": "返航时也在此降落"
+    },
+    "time": {
+      "time": "飞行时间",
+      "battery": "电池用量",
+      "speed": "速度 ({unit})",
+      "current": "平均电流 (A)",
+      "capacity": "电池 (mAh)",
+      "note": "估算值,不计风和转弯。要估算电池,请输入飞行器平常的电流;超过 80% 会突出显示。"
+    }
   },
   "mission": {
     "busy": "正在读取或写入任务。",

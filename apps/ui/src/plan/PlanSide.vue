@@ -22,6 +22,7 @@
       <div><dt>{{ t('plan.stats.distance') }}</dt><dd>{{ metres(stats.distance) }}</dd></div>
       <div><dt>{{ t('plan.stats.highest') }}</dt><dd>{{ metres(stats.highest) }}</dd></div>
     </dl>
+    <PlanTime />
     <label class="plan-side-field">
       <span>{{ t('plan.defaultAlt', { unit: units.height }) }}</span>
       <NumberInput
@@ -78,6 +79,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMission } from '../backend/mission'
 import CommandMenu from './CommandMenu.vue'
+import PlanTime from './PlanTime.vue'
 import PlanValidity from './PlanValidity.vue'
 import { LAYERS, useAreas } from './areas'
 import { usePreferences } from '../preferences'
@@ -86,7 +88,7 @@ import { type Radius, useRadius } from './radii'
 import { usePlan } from './state'
 
 const FILES = ['mission.append', 'mission.import', 'mission.saveKml', 'mission.savePlan']
-const LAYER_COMMANDS = ['layer.add', 'layer.noFly', 'layer.picture', 'layer.remove.ask']
+const LAYER_COMMANDS = ['layer.add', 'layer.noFly', 'layer.airspace', 'layer.picture', 'layer.remove.ask']
 
 const { progress } = useMission()
 

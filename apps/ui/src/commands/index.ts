@@ -34,6 +34,7 @@ import { simulationCommands } from './simulation'
 import { TOGGLE_TUNING } from './tuning'
 import { CAMERA_CHOICES, cameraPairs } from './cameras'
 import { SURVEY_DEFAULTS, surveyCommands, surveyPairs } from './survey'
+import { patternCommands } from './patterns'
 import { pictureCommands } from './pictures'
 import { toolCommands } from './tools'
 import { ADD_WARNING, REMOVE_WARNING } from './warnings'
@@ -64,7 +65,13 @@ function allParamCommands(): Command<FlightContext>[] {
  * @returns the commands
  */
 function planCommands(): Command<FlightContext>[] {
-  return [...missionCommands(), ...areaCommands(), ...surveyCommands(), ...groundCommands().commands]
+  return [
+    ...missionCommands(),
+    ...areaCommands(),
+    ...surveyCommands(),
+    ...patternCommands().commands,
+    ...groundCommands().commands,
+  ]
 }
 
 /**
@@ -73,7 +80,7 @@ function planCommands(): Command<FlightContext>[] {
  * @returns the commands, to be registered as pairs
  */
 function planPairs(): Command<FlightContext>[] {
-  return [...missionPairs(), ...surveyPairs(), ...cameraPairs(), ...groundCommands().pairs]
+  return [...missionPairs(), ...surveyPairs(), ...cameraPairs(), ...patternCommands().pairs, ...groundCommands().pairs]
 }
 
 /**
@@ -158,6 +165,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
   'vehicle.baroHeight': { metres: 0 },
   'warning.add': { side: 'over', field2: 'none', side2: 'over', limit2: 0, repeat: 0, tone: 'error' },
   'mission.overGround': { altitude: 30 },
+  'mission.rotate': { angle: 90 },
   'vehicle.takeoff': { altitude: TAKEOFF_DEFAULT },
 }
 

@@ -801,7 +801,9 @@
       "stop": "Stop the transfer",
       "splineCircle": "Make a climbing spline circle",
       "circleSurvey": "Make a survey round a place",
-      "text": "Write a text"
+      "text": "Write a text",
+      "rotate": "Rotate the mission",
+      "moveHere": "Move the mission here"
     },
     "quick": {
       "choose": "Choose what a Quick cell shows",
@@ -1398,7 +1400,8 @@
       "arg": "Layer",
       "picture": "Show a picture of the ground (GeoTIFF)",
       "web": "Show a file of the web on the map (KML, KMZ)…",
-      "address": "Address"
+      "address": "Address",
+      "airspace": "Show the airspace of a file (OpenAir)"
     },
     "compass": {
       "place": "Move a compass",
@@ -1483,6 +1486,16 @@
       "set": "Set the password of Setup and Config",
       "setButton": "Set the password",
       "passwordArg": "Password"
+    },
+    "pattern": {
+      "landing": "Plan a fixed-wing landing",
+      "vtolLanding": "Plan a VTOL landing",
+      "square": "Search in an expanding square",
+      "sector": "Search in sectors",
+      "structure": "Scan a structure",
+      "put": "Put it in the mission",
+      "cancel": "Cancel",
+      "change": "Change the pattern of the item"
     }
   },
   "params": {
@@ -1890,7 +1903,9 @@
       "noPicture": "That file is not a GeoTIFF that can be shown: in degrees, UTM or web Mercator, not packed as JPEG.",
       "nothingLeft": "That would leave nothing of the polygon.",
       "noCameras": "There is no camera of your own.",
-      "noWebFile": "There is no KML or KMZ file with shapes at that address."
+      "noWebFile": "There is no KML or KMZ file with shapes at that address.",
+      "tooClose": "The way round comes too close to a wall: change the distance or the outline.",
+      "noPattern": "Select an item of a survey or pattern made here first."
     },
     "table": {
       "label": "The waypoints",
@@ -2182,7 +2197,13 @@
       "low": "{name}: at least {min}.",
       "high": "{name}: at most {max}.",
       "jumpTarget": "The jump needs the number of an item of the mission.",
-      "altLow": "The altitude is under {low} m."
+      "altLow": "The altitude is under {low} m.",
+      "fenceOut": "The way there leaves the fence.",
+      "fenceIn": "The way there crosses a fence to stay out of.",
+      "fenceFar": "The way there is more than {max} m from home (FENCE_RADIUS).",
+      "fenceHigh": "It is higher than {max} m (FENCE_ALT_MAX).",
+      "airspace": "The way there crosses a zone: {zone}.",
+      "landStart": "The vehicle does not arm with this while RTL_AUTOLAND is 0: set it, or take this item out."
     },
     "layer": {
       "mission": "Mission",
@@ -2302,10 +2323,30 @@
       "edit": "Edit",
       "altitudes": "Altitudes",
       "files": "More files",
-      "layers": "Layers of the map"
+      "layers": "Layers of the map",
+      "patterns": "Patterns"
     },
     "spline": "Put splines on the map",
-    "terrainSaved": "{count} files saved. They belong in the folder APM/TERRAIN of the card."
+    "terrainSaved": "{count} files saved. They belong in the folder APM/TERRAIN of the card.",
+    "pattern": {
+      "heading": "Direction",
+      "slope": "Glide slope",
+      "distance": "Length of the approach",
+      "legs": "Legs",
+      "rounds": "Times flown",
+      "circle": "Circle down first",
+      "click": "Click the map: where it lands, or where the search begins.",
+      "drag": "Drag the points on the map to change it. A new landing replaces a return at the end of the mission.",
+      "returns": "Land here on a return too"
+    },
+    "time": {
+      "time": "Flight time",
+      "battery": "Battery used",
+      "speed": "Speed ({unit})",
+      "current": "Average current (A)",
+      "capacity": "Battery (mAh)",
+      "note": "An estimate, without wind and turns. For the battery, type the current the vehicle usually takes; more than 80% is marked."
+    }
   },
   "mission": {
     "busy": "A mission is being read or written.",

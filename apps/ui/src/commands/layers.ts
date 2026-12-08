@@ -2,6 +2,7 @@
 import { type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { ArgChoices } from '@flight-deck/ui-commands'
 import { type Check, type FlightContext, report } from './context'
+import type { MapLayer } from '../map/layers'
 import { webShapes } from '../map/webLayers'
 import { shapesOfFile } from './shapeFiles'
 
@@ -23,16 +24,16 @@ const some: Check = ctx => (
  * A command that takes a layer from a file.
  *
  * @param id its id
- * @param noFly whether the file is of zones not to fly in
+ * @param kind whether the file is of zones not to fly in, or of airspaces
  * @returns the command
  */
-function add(id: string, noFly: boolean): Command<FlightContext> {
+function add(id: string, kind: Pick<MapLayer, 'noFly' | 'airspace'>): Command<FlightContext> {
   return {
     id, labelKey: `cmd.${id}`, groupKey: GROUP, isEnabled: () => ENABLED,
     run: async ctx => {
       const { name, shapes } = await shapesOfFile(ctx)
       if (shapes.length > 0) {
-        ctx.layers.value = [...ctx.layers.value, { name, noFly, shapes }]
+        ctx.layers.value = [...ctx.layers.value, { name, ...kind, shapes }]
       }
     },
   }
@@ -93,8 +94,9 @@ async function addWeb(ctx: FlightContext, address: string): Promise<void> {
 export function layerCommands(): { commands: Command<FlightContext>[], pairs: Command<FlightContext>[] } {
   return {
     commands: [
-      add('layer.add', false),
-      add('layer.noFly', true),
+      add('layer.add', { noFly: false }),
+      add('layer.noFly', { noFly: true }),
+      add('layer.airspace', { noFly: false, airspace: true }),
       { id: 'layer.picture', labelKey: 'cmd.layer.picture', groupKey: GROUP, isEnabled: () => ENABLED, run: addPicture },
     ],
     pairs: [{

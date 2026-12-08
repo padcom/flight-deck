@@ -1,6 +1,6 @@
 // The vehicle's radii of waypoints and loiters, which it keeps as parameters.
 import { type ComputedRef, computed } from 'vue'
-import { useParams } from '../backend/params'
+import { type ParamStore, useParams } from '../backend/params'
 
 /** A radius. */
 export interface Radius {
@@ -19,6 +19,19 @@ const NAMES = {
 } as const
 
 /**
+ * The radius of a kind, in parameters.
+ *
+ * @param values the parameters
+ * @param kind the kind
+ * @returns the radius, or null when there is none
+ */
+export function radiusFrom(values: ParamStore['values']['value'], kind: keyof typeof NAMES): Radius | null {
+  const found = Object.entries(NAMES[kind]).find(([name]) => values.has(name))
+
+  return found === undefined ? null : { name: found[0], factor: found[1], metres: values.get(found[0])!.value / found[1] }
+}
+
+/**
  * The radius of a kind.
  *
  * @param kind the kind
@@ -27,9 +40,5 @@ const NAMES = {
 export function useRadius(kind: keyof typeof NAMES): ComputedRef<Radius | null> {
   const { values } = useParams()
 
-  return computed(() => {
-    const found = Object.entries(NAMES[kind]).find(([name]) => values.value.has(name))
-
-    return found === undefined ? null : { name: found[0], factor: found[1], metres: values.value.get(found[0])!.value / found[1] }
-  })
+  return computed(() => radiusFrom(values.value, kind))
 }

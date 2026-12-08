@@ -69,6 +69,8 @@ import { providePoints } from './flight/points'
 import { provideCleared } from './flight/track'
 import { provideQuick } from './flight/quick'
 import { provideAreas } from './plan/areas'
+import { createChecks } from './plan/checks'
+import { providePatterns } from './plan/patterns'
 import { providePlan } from './plan/state'
 import { askedTarget, followConnections } from './connecting'
 import { followPreferences } from './followPreferences'
@@ -135,9 +137,12 @@ const shortcuts = provideShortcuts(localStorage, mac)
 const propsOff = providePropsOff()
 const plan = providePlan()
 const areas = provideAreas()
+const patterns = providePatterns()
+plan.checks.value = createChecks({ plan, areas, params, vehicle, layers })
 const updates = provideUpdates(window.flightDeckUpdates)
 const context: FlightContext = {
-  vehicle, params, calibration, mission, firmware, tools, plan, areas, paramList, dock, quick, files: browserFiles(document),
+  vehicle, params, calibration, mission, firmware, tools, plan, areas, patterns, paramList, dock, quick,
+  files: browserFiles(document),
   ...navigation, pressed, cleared, points, layers, cameras,
   preflight, preferences, tiles, warnings, shortcuts, propsOff, updates, toasts: useToasts(), say,
 }

@@ -1603,7 +1603,9 @@
       "stop": "Zastaviť prenos",
       "splineCircle": "Vytvoriť stúpajúci kruh zo splinu",
       "circleSurvey": "Vytvoriť prieskum okolo miesta",
-      "text": "Napísať text"
+      "text": "Napísať text",
+      "rotate": "Otočiť misiu",
+      "moveHere": "Presunúť misiu sem"
     },
     "quick": {
       "choose": "Vybrať, čo zobrazuje bunka Rýchleho pohľadu",
@@ -2200,7 +2202,8 @@
       "arg": "Vrstva",
       "picture": "Zobraziť snímku terénu (GeoTIFF)",
       "web": "Zobraziť webový súbor na mape (KML, KMZ)…",
-      "address": "Adresa"
+      "address": "Adresa",
+      "airspace": "Zobraziť vzdušný priestor zo súboru (OpenAir)"
     },
     "compass": {
       "place": "Presunúť kompas",
@@ -2285,6 +2288,16 @@
       "set": "Nastaviť heslo pre Nastavenie a Konfiguráciu",
       "setButton": "Nastaviť heslo",
       "passwordArg": "Heslo"
+    },
+    "pattern": {
+      "landing": "Naplánovať pristátie lietadla",
+      "vtolLanding": "Naplánovať pristátie VTOL",
+      "square": "Hľadať v rastúcom štvorci",
+      "sector": "Hľadať po sektoroch",
+      "structure": "Skenovať stavbu",
+      "put": "Vložiť do misie",
+      "cancel": "Zrušiť",
+      "change": "Zmeniť vzor položky"
     }
   },
   "params": {
@@ -2692,7 +2705,9 @@
       "noPicture": "Tento súbor nie je GeoTIFF, ktorý možno zobraziť: v stupňoch, UTM alebo webovom Mercatorovi, nie zabalený ako JPEG.",
       "nothingLeft": "Z polygónu by nič nezostalo.",
       "noCameras": "Nemáte žiadnu vlastnú kameru.",
-      "noWebFile": "Na tejto adrese nie je súbor KML ani KMZ s tvarmi."
+      "noWebFile": "Na tejto adrese nie je súbor KML ani KMZ s tvarmi.",
+      "tooClose": "Trasa vedie príliš blízko steny: zmeňte vzdialenosť alebo obrys.",
+      "noPattern": "Najprv vyberte položku tu vytvoreného prieskumu alebo vzoru."
     },
     "table": {
       "label": "Trasové body",
@@ -2984,7 +2999,13 @@
       "low": "{name}: najmenej {min}.",
       "high": "{name}: najviac {max}.",
       "jumpTarget": "Skok potrebuje číslo položky misie.",
-      "altLow": "Výška je pod {low} m."
+      "altLow": "Výška je pod {low} m.",
+      "fenceOut": "Cesta tam opúšťa plot.",
+      "fenceIn": "Cesta tam pretína zakázaný plot.",
+      "fenceFar": "Cesta tam je ďalej ako {max} m od domova (FENCE_RADIUS).",
+      "fenceHigh": "Je to vyššie ako {max} m (FENCE_ALT_MAX).",
+      "airspace": "Cesta tam pretína zónu: {zone}.",
+      "landStart": "Vozidlo sa s tým neaktivuje, kým je RTL_AUTOLAND 0: nastavte ho, alebo položku odstráňte."
     },
     "layer": {
       "mission": "Misia",
@@ -3104,10 +3125,30 @@
       "edit": "Upraviť",
       "altitudes": "Výšky",
       "files": "Ďalšie súbory",
-      "layers": "Vrstvy mapy"
+      "layers": "Vrstvy mapy",
+      "patterns": "Vzory"
     },
     "spline": "Pridávať na mapu trasové body splinu",
-    "terrainSaved": "Súbory uložené: {count}. Patria do priečinka APM/TERRAIN na karte."
+    "terrainSaved": "Súbory uložené: {count}. Patria do priečinka APM/TERRAIN na karte.",
+    "pattern": {
+      "heading": "Smer",
+      "slope": "Uhol klesania",
+      "distance": "Dĺžka priblíženia",
+      "legs": "Úseky",
+      "rounds": "Počet preletov",
+      "circle": "Najprv klesať v kruhu",
+      "click": "Kliknite na mapu: kde sa pristane, alebo kde sa hľadanie začína.",
+      "drag": "Vzor zmeníte ťahaním bodov na mape. Nové pristátie nahradí návrat na konci misie.",
+      "returns": "Pristáť tu aj pri návrate"
+    },
+    "time": {
+      "time": "Čas letu",
+      "battery": "Spotreba batérie",
+      "speed": "Rýchlosť ({unit})",
+      "current": "Priemerný prúd (A)",
+      "capacity": "Batéria (mAh)",
+      "note": "Odhad, bez vetra a zákrut. Pre batériu zadajte obvyklý prúd vozidla; viac ako 80 % je zvýraznené."
+    }
   },
   "mission": {
     "busy": "Misia sa práve načítava alebo zapisuje.",
