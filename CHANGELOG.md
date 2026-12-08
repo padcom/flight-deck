@@ -2,6 +2,10 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.2.2
+
+- Pages of Setup and Config scroll as a whole: dropdowns are no longer cut off in a box that is too small for them.
+
 ## 0.2.1
 
 - Survey: what each picture shows is drawn on the map; lines along the longest side, lines skipped at each turn, a different start and

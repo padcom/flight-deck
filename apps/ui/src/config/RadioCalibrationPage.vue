@@ -122,9 +122,8 @@ const rows = computed(() => radioResults(radio.value).map(r => ({ channel: r.cha
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  min-height: 0;
+  flex: none;
   padding: var(--space-4) var(--space-6);
-  overflow: auto;
 }
 
 .head {

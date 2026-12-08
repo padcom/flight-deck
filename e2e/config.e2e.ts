@@ -311,3 +311,28 @@ test('has a page of chosen parameters, and the settings: units and shortcuts', a
     await app.close()
   }
 })
+
+// A page is never cut off in a box of its own: in a small window, all of it scrolls together.
+test('scrolls a page as a whole', async () => {
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-scroll-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await window.setViewportSize({ width: 1000, height: 560 })
+    await window.locator('[data-command-button="link.connect-sim"]').first().click()
+    await expect(window.getByTestId('hud-mode')).toHaveText(/^[A-Z_0-9]+$/u)
+    await window.locator('[data-command-button="nav.config"]').click()
+    await window.locator('[data-command-button="params.download"]').click()
+    await expect(window.getByTestId('params-state')).toContainText('120 parameters')
+    await window.locator('[data-nav-item="config.user-params"]').click()
+    await window.getByTestId('user-params-search').fill('BATT_MONITOR')
+    await window.locator('[data-add="BATT_MONITOR"]').click()
+    await window.getByTestId('user-params-search').fill('A')
+    const { height, whole } = await window.locator('.config-page')
+      .evaluate(page => ({ height: page.clientHeight, whole: page.scrollHeight }))
+    expect(height).toBe(whole)
+    await choose(window.locator('.config-page'), 1)
+  } finally {
+    await app.close()
+  }
+})

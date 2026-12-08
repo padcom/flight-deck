@@ -116,7 +116,7 @@ function edit(change: Partial<RtkForm>): void {
 <style lang="postcss" scoped>
 .sides {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
   gap: var(--space-4) var(--space-6);
   align-items: start;
 }
@@ -124,6 +124,7 @@ function edit(change: Partial<RtkForm>): void {
 .side {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: var(--space-3);
 }
 

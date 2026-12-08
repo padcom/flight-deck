@@ -176,9 +176,8 @@ const unlike = computed(() => names.value.filter(name => SHARED_SETTINGS.has(nam
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  min-height: 0;
+  flex: none;
   padding: var(--space-4) var(--space-6);
-  overflow: auto;
 }
 
 .sik-page > * {

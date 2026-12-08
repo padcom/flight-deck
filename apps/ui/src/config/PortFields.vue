@@ -73,6 +73,8 @@ const baudOptions = BAUD_RATES.map(baud => ({ value: String(baud), label: String
 
 .ports .field {
   display: flex;
+  min-width: 0;
+  max-width: 100%;
   gap: var(--space-2);
   align-items: center;
 }

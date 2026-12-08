@@ -16,7 +16,8 @@
         <CommandButton v-if="startable" command="params.download" icon-position="left" />
       </div>
     </SearchNav>
-    <div v-if="shown !== undefined" class="shown" :data-page="shown.id">
+    <!-- (the one thing that scrolls; a page begins at its top) -->
+    <div v-if="shown !== undefined" :key="shown.id" class="shown" :data-page="shown.id">
       <a v-if="guide !== undefined" class="guide" :href="guide" target="_blank" rel="noreferrer" data-testid="guide">
         {{ t('setup.guide') }}
       </a>
