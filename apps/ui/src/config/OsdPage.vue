@@ -27,13 +27,18 @@
       <Banner v-if="!isOn" tone="warn">{{ t('osd.screenOff', { name: `OSD${screen}_ENABLE` }) }}</Banner>
       <Banner v-if="hidden.length > 0" tone="warn">{{ t('osd.outside', { names: hidden.join(', ') }) }}</Banner>
       <div class="editor">
-        <OsdPicture :things="things" :video="video" @move="move" />
-        <fieldset class="items">
+        <OsdPicture :things="things" :video="video" @move="move" @point="point" />
+        <fieldset ref="list" class="items">
           <legend>{{ t('osd.items') }}</legend>
-          <Checkbox
-            v-for="item in items" :key="item.id" :model-value="shown(item)" :data-osd-show="item.id"
-            @update:model-value="on => change(item.en, on ? 1 : 0)"
-          >{{ item.id }}</Checkbox>
+          <div
+            v-for="item in items" :key="item.id" class="item" :class="{ pointed: item.id === pointed }"
+            :data-osd-row="item.id"
+          >
+            <Checkbox
+              :model-value="shown(item)" :data-osd-show="item.id"
+              @update:model-value="on => change(item.en, on ? 1 : 0)"
+            >{{ item.id }}</Checkbox>
+          </div>
         </fieldset>
       </div>
       <OsdSlots v-if="screen === 5 || screen === 6" :screen="screen" />
@@ -44,11 +49,12 @@
 
 <script setup lang="ts">
 // Mission Planner's Onboard OSD: each screen as a picture its things are dragged about in, and the OSD's other parameters (the
-// font among them). What is changed is drafts, written with the others.
+// font among them). What is changed is drafts, written with the others. The thing the pointer is on in the picture is marked in
+// the list, and scrolled to.
 import { shownValue } from '@flight-deck/param-metadata'
 import { Banner, Button, Checkbox, Select } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useParams } from '../backend/params'
 import ConfigPage from './ConfigPage.vue'
@@ -96,6 +102,20 @@ function drafted(item: OsdItem): boolean {
 }
 
 const chosen = ref<number | null>(null)
+/** The thing the pointer is on in the picture. */
+const pointed = ref<string | null>(null)
+const list = useTemplateRef<HTMLElement>('list')
+
+/**
+ * Marks the thing the pointer is on in the list, and scrolls to it.
+ *
+ * @param id the thing (null: none)
+ */
+async function point(id: string | null): Promise<void> {
+  pointed.value = id
+  await nextTick()
+  list.value?.querySelector('.pointed')?.scrollIntoView({ block: 'nearest' })
+}
 const video = ref<Video>('PAL')
 const names = computed(() => [...params.values.value.keys()])
 const screens = computed(() => screensOf(names.value))
@@ -209,6 +229,17 @@ function discard(): void {
   flex-wrap: wrap;
   gap: var(--space-4);
   align-items: flex-start;
+}
+
+.item {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  outline: 2px solid transparent;
+
+  &.pointed {
+    background: var(--color-accent-soft);
+    outline-color: var(--color-accent);
+  }
 }
 
 .items {

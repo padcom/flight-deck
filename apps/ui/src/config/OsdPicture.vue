@@ -9,6 +9,10 @@
       :style="{ '--x': thing.x, '--y': thing.y }"
       :data-osd-item="thing.id"
       :aria-label="t('osd.place', { name: thing.id, x: thing.x, y: thing.y })"
+      @pointerenter="emit('point', thing.id)"
+      @pointerleave="emit('point', null)"
+      @focus="emit('point', thing.id)"
+      @blur="emit('point', null)"
       @pointerdown="event => grab(event, thing)"
       @pointermove="drag"
       @pointerup="drop"
@@ -19,7 +23,8 @@
 </template>
 
 <script setup lang="ts">
-// The picture of an OSD screen: each thing where it will be, dragged with the pointer or moved with the arrow keys.
+// The picture of an OSD screen: each thing where it will be, dragged with the pointer or moved with the arrow keys. It says which
+// thing the pointer is on, or the keyboard.
 import { shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { COLUMNS, type Place, ROWS, type Video, inside, lookOf, moved } from './osd'
@@ -42,6 +47,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** A thing is moved. */
   move: [id: string, to: Place]
+  /** The pointer, or the focus, is on a thing (null: on none). */
+  point: [id: string | null]
 }>()
 
 const { t } = useI18n()

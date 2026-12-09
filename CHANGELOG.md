@@ -8,6 +8,7 @@ What changed for those who use Flight Deck, newest first.
   waypoint, a plane's turn, where the vehicle was sent and how far it can still fly. It lists only what is drawn, folds away, and can be
   turned off (Config, Application).
 - Config's Planner page is called Application now.
+- Onboard OSD: the thing the pointer is on in the picture is marked in the list of what is shown on the screen, and scrolled to.
 
 ## 0.7.0
 

@@ -100,6 +100,18 @@ async function files(window: Page): Promise<void> {
   await window.screenshot({ path: `${SHOTS}config-mavftp.png` })
 }
 
+/**
+ * Puts the pointer on a thing of the OSD's picture: it is marked in the list, and only it.
+ *
+ * @param window the window, on the OSD's page
+ * @param id the thing
+ */
+async function pointAt(window: Page, id: string): Promise<void> {
+  await window.locator(`[data-osd-item="${id}"]`).hover({ position: { x: 5, y: 5 } })
+  await expect(window.locator(`[data-osd-row="${id}"]`)).toHaveClass(/pointed/u)
+  await expect(window.locator('[data-osd-row].pointed')).toHaveCount(1)
+}
+
 // The onboard OSD's editor: a thing is dragged, and moved with a key, and its place is written.
 test('lays out an OSD screen', async () => {
   await mkdir(SHOTS, { recursive: true })
@@ -113,7 +125,7 @@ test('lays out an OSD screen', async () => {
     await window.locator('[data-nav-item="config.onboard-osd"]').click()
     const thing = window.locator('[data-osd-item="BAT_VOLT"]')
     await expect(thing).toHaveAccessibleName('BAT_VOLT, column 24, row 1')
-    await thing.hover({ position: { x: 5, y: 5 } })
+    await pointAt(window, 'BAT_VOLT')
     const box = (await thing.boundingBox())!
     await window.mouse.down()
     await window.mouse.move(box.x + 5 - 100, box.y + 5 + 60, { steps: 5 })
