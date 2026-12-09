@@ -98,6 +98,16 @@ it('knows what the vehicle says', () => {
   expect(heardIn('CrashDump data detected')).toBeUndefined()
 })
 
+it('says a refusal to arm in its own language (in the flight mode, those it knows, any other), not why it is not ready', () => {
+  const idOf = (text: string): string => heardIn(text)!.id
+
+  expect(idOf('Arm: RTL mode not armable')).toBe('modeNotArmable')
+  expect(idOf('Arm: Throttle too high')).toBe('throttleNotZero')
+  expect(idOf('Arm: Motor Emergency Stopped')).toBe('motorsStopped')
+  expect(idOf('Arm: Safety switch on')).toBe('armRefused')
+  expect(heardIn('PreArm: RC not found')).toBeUndefined()
+})
+
 it('says the urgent first, cutting the rest short, and only the newest of a name', async () => {
   const said: string[] = []
   const ends: (() => void)[] = []

@@ -6,6 +6,8 @@ What changed for those who use Flight Deck, newest first.
 
 - Flight Data's messages show their severity as an icon (an error, a warning, information) instead of a word; the word is in
   its tooltip.
+- The voice says why the motors won't arm in its own language: "Arm: RTL mode not armable" and the vehicle's other refusals to arm
+  were read out in English.
 
 ## 0.7.1
 

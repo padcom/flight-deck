@@ -52,9 +52,11 @@
   "throttleNotZero": "Proszę zmniejszyć gaz.",
   "rangefinder": "Uwaga. Dalmierz nie działa prawidłowo.",
   "terrainMissing": "Uwaga. Brak danych terenu.",
+  "modeNotArmable": "Silników nie można uzbroić w tym trybie lotu.",
   "modeRefused": "Odmowa zmiany trybu lotu.",
   "configError": "Uwaga. Błąd konfiguracji.",
   "loggingStopped": "Zapis danych został zatrzymany.",
   "autotuneDone": "Strojenie zakończone.",
-  "autotuneFailed": "Strojenie nie powiodło się."
+  "autotuneFailed": "Strojenie nie powiodło się.",
+  "armRefused": "Uwaga. Silniki nie dają się uzbroić."
 }

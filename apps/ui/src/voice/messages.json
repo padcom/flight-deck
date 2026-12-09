@@ -52,9 +52,11 @@
   "throttleNotZero": {"kind": "vehicle", "words": "Please lower the throttle.", "hears": "Throttle not zero|Throttle too high"},
   "rangefinder": {"kind": "vehicle", "words": "Warning. Rangefinder is not healthy.", "hears": "rangefinder unhealthy", "urgent": true},
   "terrainMissing": {"kind": "vehicle", "words": "Warning. Terrain data is missing.", "hears": "no terrain data|Terrain data missing", "urgent": true},
+  "modeNotArmable": {"kind": "vehicle", "words": "The motors can't be armed in this flight mode.", "hears": "^Arm: .*mode not armable", "urgent": true},
   "modeRefused": {"kind": "vehicle", "words": "Flight mode change refused.", "hears": "^Flight mode change failed|^Mode change to .* failed"},
   "configError": {"kind": "vehicle", "words": "Warning. Configuration error.", "hears": "^Config Error", "urgent": true},
   "loggingStopped": {"kind": "vehicle", "words": "Logging has stopped.", "hears": "logging stopped"},
   "autotuneDone": {"kind": "vehicle", "words": "Autotune complete.", "hears": "^AutoTune: Success"},
-  "autotuneFailed": {"kind": "vehicle", "words": "Autotune failed.", "hears": "^AutoTune: .*Failed"}
+  "autotuneFailed": {"kind": "vehicle", "words": "Autotune failed.", "hears": "^AutoTune: .*Failed"},
+  "armRefused": {"kind": "vehicle", "words": "Warning. The motors won't arm.", "hears": "^Arm: ", "urgent": true}
 }

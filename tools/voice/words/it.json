@@ -52,9 +52,11 @@
   "throttleNotZero": "Abbassare il gas, per favore.",
   "rangefinder": "Attenzione. Il telemetro non funziona bene.",
   "terrainMissing": "Attenzione. Mancano i dati del terreno.",
+  "modeNotArmable": "I motori non si possono armare in questa modalità di volo.",
   "modeRefused": "Cambio di modalità rifiutato.",
   "configError": "Attenzione. Errore di configurazione.",
   "loggingStopped": "La registrazione si è fermata.",
   "autotuneDone": "Autotune completato.",
-  "autotuneFailed": "Autotune fallito."
+  "autotuneFailed": "Autotune fallito.",
+  "armRefused": "Attenzione. I motori non si armano."
 }

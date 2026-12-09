@@ -52,9 +52,11 @@
   "throttleNotZero": "Bitte das Gas zurücknehmen.",
   "rangefinder": "Achtung. Entfernungsmesser gestört.",
   "terrainMissing": "Achtung. Geländedaten fehlen.",
+  "modeNotArmable": "Die Motoren können in diesem Flugmodus nicht scharf geschaltet werden.",
   "modeRefused": "Flugmodus abgelehnt.",
   "configError": "Achtung. Konfigurationsfehler.",
   "loggingStopped": "Die Aufzeichnung wurde beendet.",
   "autotuneDone": "Autotune abgeschlossen.",
-  "autotuneFailed": "Autotune fehlgeschlagen."
+  "autotuneFailed": "Autotune fehlgeschlagen.",
+  "armRefused": "Achtung. Die Motoren lassen sich nicht scharf schalten."
 }

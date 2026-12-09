@@ -52,9 +52,11 @@
   "throttleNotZero": "Por favor, baje el acelerador.",
   "rangefinder": "Atención. El telémetro no funciona bien.",
   "terrainMissing": "Atención. Faltan datos del terreno.",
+  "modeNotArmable": "Los motores no se pueden armar en este modo de vuelo.",
   "modeRefused": "Cambio de modo de vuelo rechazado.",
   "configError": "Atención. Error de configuración.",
   "loggingStopped": "El registro se ha detenido.",
   "autotuneDone": "Autotune completado.",
-  "autotuneFailed": "Autotune ha fallado."
+  "autotuneFailed": "Autotune ha fallado.",
+  "armRefused": "Atención. Los motores no se arman."
 }
