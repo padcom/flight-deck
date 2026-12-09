@@ -68,7 +68,7 @@
       <div class="feature">
         <div>
           <h3>Set up the vehicle</h3>
-          <p>Install firmware, choose the frame, calibrate the sensors and radio, and set flight modes and failsafes. The pages have the names, order and layout you know from Mission Planner, and each links to <a href="#pages">ArduPilot's guide</a> to it.</p>
+          <p>Install firmware, choose the frame, calibrate the sensors and radio, and set flight modes, failsafes and what each switch of your transmitter does. The pages have the names, order and layout you know from Mission Planner, and each links to <a href="#pages">ArduPilot's guide</a> to it.</p>
         </div>
         <figure><img src="images/setup.webp" loading="lazy" width="1600" height="1000" alt="The FailSafe page of Setup: bars of the radio channels and the outputs, the flight mode, and the settings of the battery, radio and ground station failsafes."></figure>
       </div>
@@ -78,6 +78,25 @@
           <p>Search parameters by what they do, with ArduPilot's own description beside each one. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to find a command or a parameter.</p>
         </div>
         <figure><img src="images/parameters.webp" loading="lazy" width="1600" height="1000" alt="The full parameter list searched for battery failsafe, with the description of BATT_FS_LOW_ACT at the right."></figure>
+      </div>
+      <div class="feature">
+        <div>
+          <h3>Keep your eyes on the aircraft</h3>
+          <p>A calm, clear voice tells you the flight mode, the next waypoint and when the motors are armed, and warns you of a low battery, a lost connection or a failsafe.</p>
+          <p>It's recorded, so it answers at once and needs no network. Choose its language, or turn it off, in Config › Planner.</p>
+        </div>
+        <figure>
+          <ul class="voices">
+            <li><span lang="en-US">English (US)</span><audio controls preload="none" src="voice/en.m4a" aria-label="The voice in English (US)"></audio></li>
+            <li><span lang="en-GB">English (UK)</span><audio controls preload="none" src="voice/en-GB.m4a" aria-label="The voice in English (UK)"></audio></li>
+            <li><span lang="de">Deutsch</span><audio controls preload="none" src="voice/de.m4a" aria-label="The voice in Deutsch"></audio></li>
+            <li><span lang="es">Español</span><audio controls preload="none" src="voice/es.m4a" aria-label="The voice in Español"></audio></li>
+            <li><span lang="it">Italiano</span><audio controls preload="none" src="voice/it.m4a" aria-label="The voice in Italiano"></audio></li>
+            <li><span lang="pl">Polski</span><audio controls preload="none" src="voice/pl.m4a" aria-label="The voice in Polski"></audio></li>
+            <li><span lang="pt">Português</span><audio controls preload="none" src="voice/pt.m4a" aria-label="The voice in Português"></audio></li>
+          </ul>
+          <figcaption>"Motors armed. Heading to waypoint 3. Warning. Battery at 30 percent."</figcaption>
+        </figure>
       </div>
       <div class="feature">
         <div>

@@ -11,9 +11,10 @@ Mission Planner users expect.
 
 ## What it does
 
-- **Flight Data:** HUD, live map, actions, pre-flight checks, gauges and messages, in panes you can rearrange.
+- **Flight Data:** HUD, live map, actions, pre-flight checks, gauges and messages, in panes you can rearrange. A recorded voice says
+  the flight mode, the waypoints and the warnings.
 - **Flight Planner:** missions, landings, searches, camera surveys, geofences and rally points, drawn on the map.
-- **Setup:** firmware, frame, calibration, radio, flight modes, failsafes and optional hardware, laid out as in Mission Planner.
+- **Setup:** firmware, frame, calibration, radio, flight modes, the transmitter's switches, failsafes and optional hardware, laid out as in Mission Planner.
   Each page [links to ArduPilot's guide](docs/SETUP.md).
 - **Config:** tuning, OSD, and the full parameter list with ArduPilot's descriptions.
 - **Logs:** graphs, maps, FFT and automatic analysis.
@@ -21,8 +22,9 @@ Mission Planner users expect.
 
 Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to find a command or a parameter.
 
-Besides English, Flight Deck speaks Polish, German, Italian, French, Ukrainian, Spanish, Portuguese, Dutch, Romanian, Hungarian, Czech, Slovak, Slovene, Croatian, Bosnian, Serbian (Cyrillic and Latin), Montenegrin, Macedonian, Chinese (simplified), Japanese and Korean. It starts in your computer's language;
-to change it, go to **Config › Planner**. The translations are machine-made, so
+Besides English, Flight Deck is in Polish, German, Italian, French, Ukrainian, Spanish, Portuguese, Dutch, Romanian, Hungarian, Czech, Slovak, Slovene, Croatian, Bosnian, Serbian (Cyrillic and Latin), Montenegrin, Macedonian, Chinese (simplified), Japanese and Korean. It starts in your computer's language;
+to change it, go to **Config › Planner**. The voice speaks English (American or British), German, Spanish, Italian, Polish and Portuguese;
+its language is chosen there too. The translations are machine-made, so
 [corrections](https://github.com/padcom/flight-deck/issues) are welcome.
 
 ## Get started

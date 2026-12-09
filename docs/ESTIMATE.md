@@ -153,7 +153,7 @@ answered the rest of the list.
 | 15 | **Custom graph expressions:** built (our own safe expression language) | 1–3 pw, kept |
 | 16 | **Video in the HUD:** a later release; the HUD leaves room for it | 4–7 pw moved out |
 | 17 | **Legacy hardware:** AVR/APM2 flashing and tlog thumbnails dropped. The MinimOSD configurator is replaced by an **OSD editor for the AT7456E**, the analog OSD chip on current flight controllers (ArduPilot's onboard OSD). Analog only, no HD (MSP DisplayPort) | −1 pw, +1–2 pw |
-| 18 | **Dropped:** spoken alerts, X-Plane/RealFlight HIL, Dowding and Dronelogbook clients, MAVFTP as a drive (the in-app FTP browser stays) | about −3 to −5 pw |
+| 18 | **Dropped:** spoken alerts (built after all, in 0.6.0), X-Plane/RealFlight HIL, Dowding and Dronelogbook clients, MAVFTP as a drive (the in-app FTP browser stays) | about −3 to −5 pw |
 | 19 | **Testing-screen tools:** the triage in `ELECTRON-UI.md` accepted | no change |
 | 20 | **Copter first:** the first usable release supports Copter; the other vehicle types follow, up to parity | total unchanged, first release ~⅓ earlier |
 | 21 | **Multi-vehicle:** a later release. The UI handles one vehicle; the backend's session model is per vehicle | 4–7 pw moved out |
