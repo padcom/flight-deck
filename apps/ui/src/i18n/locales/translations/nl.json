@@ -1512,7 +1512,8 @@
       "plan": "Vluchtplanner",
       "logs": "Logs",
       "tools": "Tools",
-      "help": "Help"
+      "help": "Help",
+      "wizard": "Wizard"
     },
     "params": {
       "download": "De parameters downloaden",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Stem in- of uitschakelen"
+    },
+    "wizard": {
+      "step": "Ga naar een stap van de wizard",
+      "use": "Deze waarden gebruiken",
+      "next": "Klaar, volgende stap",
+      "reset": "Wizard opnieuw beginnen"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Het voertuig meldde: {text}",
       "notOwn": "Gevlogen met de standaardinstellingen van ArduPilot: verbind uw voertuig en download de parameters om die te gebruiken."
     }
+  },
+  "wizard": {
+    "title": "Installatiewizard",
+    "progress": "{done} van {all} stappen klaar",
+    "parts": "Uw voertuig",
+    "optional": "Optioneel",
+    "done": "Klaar",
+    "intro": "Stelt een multicopter stap voor stap in en af, in de volgorde van ArduPilots Methodic Configurator. Er wordt niets geschreven tot u Schrijven kiest.",
+    "partsHelp": "De wizard berekent hieruit waarden. Laat leeg wat u niet weet.",
+    "source": "Gebaseerd op ArduPilots Methodic Configurator:",
+    "guide": "Afstelgids",
+    "manual": "Handleiding",
+    "project": "Project",
+    "notFor": {
+      "title": "De wizard is voor multicopters",
+      "help": "De links hieronder leiden naar de documentatie van Methodic Configurator."
+    },
+    "part": {
+      "prop": "Propellerdiameter (inch)",
+      "cells": "Accucellen",
+      "capacity": "Accucapaciteit (mAh)",
+      "poles": "Motorpolen",
+      "chemistry": "Accutype",
+      "esc": "ESC's melden het motortoerental",
+      "mcu": "Processor van de vluchtcontroller"
+    },
+    "choice": {
+      "unknown": "Weet ik niet",
+      "yes": "Ja",
+      "no": "Nee",
+      "f4": "F4",
+      "faster": "F7, H7 of sneller"
+    },
+    "need": "{percent}% verplicht",
+    "why": "Waarom",
+    "now": "Waarom nu",
+    "before": "Vóór deze stap",
+    "doHere": "Doe het hier:",
+    "scripts": "Kopieer naar de map APM/scripts van het voertuig:",
+    "params": "Alle parameters van deze stap ({count})",
+    "download": "Verbind een voertuig en download de parameters om de waarden van deze stap te zien.",
+    "read": "Meer lezen:",
+    "proposed": "Voorgestelde waarden",
+    "nothing": "Hier zijn geen waarden voor te stellen. Misschien is meer over het voertuig nodig.",
+    "choose": "Gebruiken",
+    "parameter": "Parameter",
+    "current": "Nu",
+    "value": "Voorstel",
+    "reason": "Reden",
+    "missing": "Nog niet op het voertuig: {names}. Schrijf de waarden hierboven, herstart het voertuig en download de parameters opnieuw.",
+    "noneDone": "Er zijn nog geen stappen klaar",
+    "resetBody": "Alle stappen worden als niet klaar gemarkeerd. De parameters van het voertuig blijven zoals ze zijn."
   }
 }

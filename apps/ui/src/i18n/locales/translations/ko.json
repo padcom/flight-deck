@@ -1512,7 +1512,8 @@
       "plan": "비행 계획",
       "logs": "로그",
       "tools": "도구",
-      "help": "도움말"
+      "help": "도움말",
+      "wizard": "마법사"
     },
     "params": {
       "download": "파라미터 다운로드",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "음성 켜기 또는 끄기"
+    },
+    "wizard": {
+      "step": "마법사의 단계로 이동",
+      "use": "이 값 사용",
+      "next": "완료, 다음 단계",
+      "reset": "마법사 다시 시작"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "기체 메시지: {text}",
       "notOwn": "ArduPilot 기본 설정으로 비행했습니다. 기체를 연결하고 파라미터를 내려받으면 기체의 설정을 사용합니다."
     }
+  },
+  "wizard": {
+    "title": "설정 마법사",
+    "progress": "{all}단계 중 {done}단계 완료",
+    "parts": "내 기체",
+    "optional": "선택 사항",
+    "done": "완료",
+    "intro": "ArduPilot의 Methodic Configurator 순서대로 멀티콥터를 단계별로 설정하고 조정합니다. 쓰기를 선택하기 전에는 아무것도 쓰지 않습니다.",
+    "partsHelp": "마법사가 이 정보로 값을 계산합니다. 모르는 것은 비워 두세요.",
+    "source": "ArduPilot의 Methodic Configurator 기반:",
+    "guide": "튜닝 안내서",
+    "manual": "사용 설명서",
+    "project": "프로젝트",
+    "notFor": {
+      "title": "이 마법사는 멀티콥터용입니다",
+      "help": "아래 링크에서 Methodic Configurator 문서를 볼 수 있습니다."
+    },
+    "part": {
+      "prop": "프로펠러 지름(인치)",
+      "cells": "배터리 셀 수",
+      "capacity": "배터리 용량(mAh)",
+      "poles": "모터 극 수",
+      "chemistry": "배터리 종류",
+      "esc": "ESC가 모터 회전수를 알려 줌",
+      "mcu": "비행 컨트롤러의 프로세서"
+    },
+    "choice": {
+      "unknown": "모름",
+      "yes": "예",
+      "no": "아니요",
+      "f4": "F4",
+      "faster": "F7, H7 또는 더 빠름"
+    },
+    "need": "필수 {percent}%",
+    "why": "이유",
+    "now": "지금 하는 이유",
+    "before": "이 단계 전에",
+    "doHere": "여기에서 하세요:",
+    "scripts": "기체의 APM/scripts 폴더에 복사:",
+    "params": "이 단계의 모든 매개변수({count})",
+    "download": "이 단계의 값을 보려면 기체를 연결하고 매개변수를 내려받으세요.",
+    "read": "더 보기:",
+    "proposed": "제안 값",
+    "nothing": "여기에는 제안할 값이 없습니다. 기체 정보가 더 필요할 수 있습니다.",
+    "choose": "사용",
+    "parameter": "매개변수",
+    "current": "현재",
+    "value": "제안",
+    "reason": "이유",
+    "missing": "기체에 아직 없음: {names}. 위의 값을 쓰고 기체를 다시 시작한 다음 매개변수를 다시 내려받으세요.",
+    "noneDone": "완료된 단계가 아직 없습니다",
+    "resetBody": "모든 단계가 미완료로 표시됩니다. 기체의 매개변수는 그대로입니다."
   }
 }

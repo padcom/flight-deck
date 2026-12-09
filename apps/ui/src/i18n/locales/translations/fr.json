@@ -1512,7 +1512,8 @@
       "plan": "Planificateur de vol",
       "logs": "Journaux",
       "tools": "Outils",
-      "help": "Aide"
+      "help": "Aide",
+      "wizard": "Assistant"
     },
     "params": {
       "download": "Télécharger les paramètres",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Activer ou désactiver la voix"
+    },
+    "wizard": {
+      "step": "Aller à une étape de l'assistant",
+      "use": "Utiliser ces valeurs",
+      "next": "Terminé, étape suivante",
+      "reset": "Recommencer l'assistant"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Le véhicule a dit : {text}",
       "notOwn": "Vol avec les réglages par défaut d'ArduPilot : connectez votre véhicule et téléchargez ses paramètres pour utiliser les siens."
     }
+  },
+  "wizard": {
+    "title": "Assistant de configuration",
+    "progress": "{done} étapes sur {all} terminées",
+    "parts": "Votre véhicule",
+    "optional": "Facultatif",
+    "done": "Terminé",
+    "intro": "Configure et règle un multirotor étape par étape, dans l'ordre du Methodic Configurator d'ArduPilot. Rien n'est écrit avant que vous ne choisissiez Écrire.",
+    "partsHelp": "L'assistant en calcule des valeurs. Laissez vide ce que vous ne savez pas.",
+    "source": "D'après le Methodic Configurator d'ArduPilot :",
+    "guide": "Guide de réglage",
+    "manual": "Manuel",
+    "project": "Projet",
+    "notFor": {
+      "title": "L'assistant est pour les multirotors",
+      "help": "Les liens ci-dessous mènent à la documentation du Methodic Configurator."
+    },
+    "part": {
+      "prop": "Diamètre des hélices (pouces)",
+      "cells": "Éléments de la batterie",
+      "capacity": "Capacité de la batterie (mAh)",
+      "poles": "Pôles des moteurs",
+      "chemistry": "Type de batterie",
+      "esc": "Les ESC indiquent le régime des moteurs",
+      "mcu": "Processeur du contrôleur de vol"
+    },
+    "choice": {
+      "unknown": "Je ne sais pas",
+      "yes": "Oui",
+      "no": "Non",
+      "f4": "F4",
+      "faster": "F7, H7 ou plus rapide"
+    },
+    "need": "Obligatoire à {percent} %",
+    "why": "Pourquoi",
+    "now": "Pourquoi maintenant",
+    "before": "Avant cette étape",
+    "doHere": "À faire ici :",
+    "scripts": "À copier dans le dossier APM/scripts du véhicule :",
+    "params": "Tous les paramètres de cette étape ({count})",
+    "download": "Connectez un véhicule et téléchargez ses paramètres pour voir les valeurs de cette étape.",
+    "read": "En savoir plus :",
+    "proposed": "Valeurs proposées",
+    "nothing": "Aucune valeur à proposer ici. Il faut peut-être en dire plus sur le véhicule.",
+    "choose": "Utiliser",
+    "parameter": "Paramètre",
+    "current": "Actuel",
+    "value": "Proposé",
+    "reason": "Raison",
+    "missing": "Pas encore sur le véhicule : {names}. Écrivez les valeurs ci-dessus, redémarrez le véhicule et téléchargez à nouveau les paramètres.",
+    "noneDone": "Aucune étape n'est encore terminée",
+    "resetBody": "Toutes les étapes seront à refaire. Les paramètres du véhicule restent inchangés."
   }
 }

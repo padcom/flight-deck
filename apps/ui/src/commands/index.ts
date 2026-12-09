@@ -43,6 +43,7 @@ import { ADD_WARNING, REMOVE_WARNING } from './warnings'
 import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
 import { updateCommands } from './updates'
 import { viewCommands } from './view'
+import { wizardCommands } from './wizard'
 
 export type { FlightContext } from './context'
 
@@ -103,7 +104,15 @@ function moreTools(): { commands: Command<FlightContext>[], pairs: Command<Fligh
   const link = linkToolCommands()
 
   return {
-    commands: [...toolCommands(), ...pictureCommands(), ...simulationCommands(), ...link.commands, REMOVE_WARNING, TOGGLE_TUNING],
+    commands: [
+      ...toolCommands(),
+      ...pictureCommands(),
+      ...simulationCommands(),
+      ...wizardCommands(),
+      ...link.commands,
+      REMOVE_WARNING,
+      TOGGLE_TUNING,
+    ],
     pairs: [...link.pairs, ADD_WARNING],
   }
 }

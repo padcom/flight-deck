@@ -5,7 +5,7 @@ import type { RouteRecordRaw, Router, RouterHistory } from 'vue-router'
 import { createRouter } from 'vue-router'
 
 /** The screens, in Mission Planner's order: Flight Data, Flight Planner, Setup, Config (Config/Tuning). */
-export const SCREENS = ['flight', 'plan', 'setup', 'config', 'logs', 'tools', 'help'] as const
+export const SCREENS = ['flight', 'plan', 'setup', 'config', 'wizard', 'logs', 'tools', 'help'] as const
 
 /** A screen. */
 export type Screen = typeof SCREENS[number]
@@ -24,7 +24,7 @@ export interface Navigation {
 }
 
 /** The screens with pages. */
-const PAGED: readonly string[] = ['setup', 'config']
+const PAGED: readonly string[] = ['setup', 'config', 'wizard']
 
 /**
  * The route of a screen.

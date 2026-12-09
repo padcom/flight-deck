@@ -213,6 +213,7 @@ const IDS = [
   'nav.plan',
   'nav.setup',
   'nav.tools',
+  'nav.wizard',
   'osd.read',
   'osd.set',
   'output.start',
@@ -447,6 +448,10 @@ const IDS = [
   'warning.add',
   'warning.add.ask',
   'warning.remove',
+  'wizard.next',
+  'wizard.reset',
+  'wizard.step',
+  'wizard.use',
 ]
 
 it('registers every user action of Flight Data, the Flight Planner, Setup and Config', () => {

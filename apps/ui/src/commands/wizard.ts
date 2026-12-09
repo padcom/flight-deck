@@ -1,0 +1,84 @@
+// The wizard's commands: go to a step, take the values it proposes (as drafts: the Write command writes them), say it is done and
+// go to the next, and start over.
+import { type Args, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
+import { PARTS_PAGE, STEPS, stepById } from '../wizard/steps'
+import { proposals } from '../wizard/values'
+import { type FlightContext, linked } from './context'
+
+/** The group of the wizard's commands. */
+const GROUP = 'cmd.nav.wizard'
+
+/** The argument that says which step. */
+const STEP: ArgsSchema = { step: { type: 'string', labelKey: 'wizard.title' } }
+
+/** Goes to a step. */
+const GO: Command<FlightContext> = {
+  id: 'wizard.step', labelKey: 'cmd.wizard.step', groupKey: GROUP, weight: 20, listed: false, args: STEP,
+  isEnabled: () => ENABLED,
+  run: (ctx, args) => ctx.go('wizard', String(args.step)),
+}
+
+/**
+ * Makes drafts of the values a step proposes.
+ *
+ * @param ctx the context
+ * @param args the step, and the parameters chosen
+ */
+function use(ctx: FlightContext, args: Args): void {
+  const step = stepById(String(args.step))
+  const names = String(args.names).split(',')
+  const read = (name: string): number | undefined => ctx.params.values.value.get(name)?.value
+  const all = step === undefined ? [] : proposals(step, ctx.wizard.parts.value, read)
+
+  for (const { name, value } of all.filter(one => names.includes(one.name) && one.current !== undefined)) {
+    ctx.params.draft(name, value)
+  }
+}
+
+/** Takes the values. */
+const USE: Command<FlightContext> = {
+  id: 'wizard.use', labelKey: 'cmd.wizard.use', groupKey: GROUP, weight: 20, listed: false,
+  args: { ...STEP, names: { type: 'string', labelKey: 'wizard.parameter' } },
+  isEnabled: linked,
+  run: use,
+}
+
+/**
+ * Says a step is done, and goes to the next.
+ *
+ * @param ctx the context
+ * @param args the step
+ * @returns once it is there
+ */
+async function next(ctx: FlightContext, args: Args): Promise<void> {
+  const step = String(args.step)
+  const at = STEPS.findIndex(one => one.id === step)
+  const { done } = ctx.wizard
+  done.value = [...new Set([...done.value, ...at < 0 ? [] : [step]])]
+  await ctx.go('wizard', STEPS[at + 1]?.id ?? PARTS_PAGE)
+}
+
+/** The next step. */
+const NEXT: Command<FlightContext> = {
+  id: 'wizard.next', labelKey: 'cmd.wizard.next', groupKey: GROUP, weight: 20, listed: false, args: STEP,
+  isEnabled: () => ENABLED,
+  run: next,
+}
+
+/** Starts over. */
+const RESET: Command<FlightContext> = {
+  id: 'wizard.reset', labelKey: 'cmd.wizard.reset', groupKey: GROUP, weight: 10,
+  confirmation: () => ({ titleKey: 'cmd.wizard.reset', bodyKey: 'wizard.resetBody' }),
+  isEnabled: ctx => (ctx.wizard.done.value.length > 0 ? ENABLED : disabled('wizard.noneDone')),
+  run: async ctx => {
+    ctx.wizard.done.value = []
+    await ctx.go('wizard', PARTS_PAGE)
+  },
+}
+
+/**
+ * The wizard's commands.
+ *
+ * @returns the commands
+ */
+export const wizardCommands = (): Command<FlightContext>[] => [GO, USE, NEXT, RESET]

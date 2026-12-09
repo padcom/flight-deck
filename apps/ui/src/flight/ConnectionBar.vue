@@ -41,10 +41,11 @@ import plan from '../assets/menu/plan.png'
 import setup from '../assets/menu/setup.png'
 import simulator from '../assets/menu/simulator.png'
 import tools from '../assets/menu/tools.png'
+import wizard from '../assets/menu/wizard.svg'
 import { vehicleChoice } from './model'
 
 /** The screens' icons, by the command that shows each (`nav.<name>`). */
-const SCREENS = { flight, plan, setup, config, tools, logs, help }
+const SCREENS = { flight, plan, setup, config, wizard, tools, logs, help }
 
 /** The icons of the commands that connect, and of the one that disconnects. */
 const CONNECT = { 'link.connect-sim': simulator, 'link.connect.ask': connect }

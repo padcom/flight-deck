@@ -709,7 +709,8 @@
       "plan": "Flight Planner",
       "logs": "Logs",
       "tools": "Tools",
-      "help": "Help"
+      "help": "Help",
+      "wizard": "Wizard"
     },
     "params": {
       "download": "Download the parameters",
@@ -1590,6 +1591,12 @@
     },
     "voice": {
       "toggle": "Turn the voice on or off"
+    },
+    "wizard": {
+      "step": "Go to a step of the wizard",
+      "use": "Use these values",
+      "next": "Done, next step",
+      "reset": "Start the wizard over"
     }
   },
   "params": {
@@ -4017,5 +4024,57 @@
       "notReady": "the simulated vehicle did not arm or begin: {why}",
       "error": "{error}"
     }
+  },
+  "wizard": {
+    "title": "Setup wizard",
+    "progress": "{done} of {all} steps done",
+    "parts": "Your vehicle",
+    "optional": "Optional",
+    "done": "Done",
+    "intro": "Sets up and tunes a multicopter step by step, in the order of ArduPilot's Methodic Configurator. Nothing is written until you choose Write.",
+    "partsHelp": "The wizard works out values from these. Leave empty what you don't know.",
+    "source": "Based on ArduPilot's Methodic Configurator:",
+    "guide": "Tuning guide",
+    "manual": "User manual",
+    "project": "Project",
+    "notFor": {
+      "title": "The wizard is for multicopters",
+      "help": "The links below lead to Methodic Configurator's own documentation."
+    },
+    "part": {
+      "prop": "Propeller diameter (inches)",
+      "cells": "Battery cells",
+      "capacity": "Battery capacity (mAh)",
+      "poles": "Motor poles",
+      "chemistry": "Battery chemistry",
+      "esc": "ESCs report the motor speed",
+      "mcu": "Flight controller's processor"
+    },
+    "choice": {
+      "unknown": "Don't know",
+      "yes": "Yes",
+      "no": "No",
+      "f4": "F4",
+      "faster": "F7, H7 or faster"
+    },
+    "need": "{percent}% mandatory",
+    "why": "Why",
+    "now": "Why now",
+    "before": "Before this step",
+    "doHere": "Do it here:",
+    "scripts": "Copy to the vehicle's APM/scripts folder:",
+    "params": "All parameters of this step ({count})",
+    "download": "Connect a vehicle and download its parameters to see the values for this step.",
+    "read": "Read more:",
+    "proposed": "Proposed values",
+    "nothing": "No values to propose here. They may need more about your vehicle.",
+    "choose": "Use",
+    "parameter": "Parameter",
+    "current": "Now",
+    "value": "Proposed",
+    "reason": "Reason",
+    "missing": "Not on the vehicle yet: {names}. Write the values above, restart the vehicle and download the parameters again.",
+    "noneDone": "No steps are done yet",
+    "resetBody": "All steps are marked as not done. The vehicle's parameters stay as they are."
   }
 }

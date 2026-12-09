@@ -29,6 +29,7 @@ import type { AreasState } from '../plan/areas'
 import type { PatternsState } from '../plan/patterns'
 import type { PlanState } from '../plan/state'
 import type { UpdateStore } from '../updates'
+import type { WizardState } from '../wizard/state'
 
 /** The context of the app's commands. */
 export interface FlightContext extends Navigation {
@@ -82,6 +83,8 @@ export interface FlightContext extends Navigation {
   readonly preferences: PreferencesState
   /** The keyboard shortcuts. */
   readonly shortcuts: Shortcuts
+  /** The setup wizard. */
+  readonly wizard: WizardState
   /** The app's updates. */
   readonly updates: UpdateStore
   /** The toasts (the kit's queue). */

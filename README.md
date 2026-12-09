@@ -16,6 +16,8 @@ Mission Planner users expect.
 - **Flight Planner:** missions, landings, searches, camera surveys, geofences and rally points, drawn on the map.
 - **Setup:** firmware, frame, calibration, radio, flight modes, the transmitter's switches, failsafes and optional hardware, laid out as in Mission Planner.
   Each page [links to ArduPilot's guide](docs/SETUP.md).
+- **Wizard:** a multicopter set up and tuned step by step, after ArduPilot's
+  [Methodic Configurator](https://github.com/ArduPilot/MethodicConfigurator).
 - **Config:** tuning, OSD, and the full parameter list with ArduPilot's descriptions.
 - **Logs:** graphs, maps, FFT and automatic analysis.
 - **Tools:** 3D map, MAVLink inspector, simulation and more.

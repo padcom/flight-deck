@@ -1512,7 +1512,8 @@
       "plan": "Načrtovalnik leta",
       "logs": "Dnevniki",
       "tools": "Orodja",
-      "help": "Pomoč"
+      "help": "Pomoč",
+      "wizard": "Čarovnik"
     },
     "params": {
       "download": "Prenesi parametre",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Vklopi ali izklopi glas"
+    },
+    "wizard": {
+      "step": "Pojdi na korak čarovnika",
+      "use": "Uporabi te vrednosti",
+      "next": "Opravljeno, naslednji korak",
+      "reset": "Začni čarovnika znova"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Plovilo je sporočilo: {text}",
       "notOwn": "Let s privzetimi nastavitvami ArduPilota: povežite plovilo in prenesite njegove parametre, da se uporabijo."
     }
+  },
+  "wizard": {
+    "title": "Čarovnik za nastavitev",
+    "progress": "Opravljeni koraki: {done} od {all}",
+    "parts": "Vaše plovilo",
+    "optional": "Neobvezno",
+    "done": "Opravljeno",
+    "intro": "Korak za korakom nastavi in uglasi multikopter, v vrstnem redu ArduPilotovega Methodic Configuratorja. Nič se ne zapiše, dokler ne izberete Zapiši.",
+    "partsHelp": "Čarovnik iz tega izračuna vrednosti. Česar ne veste, pustite prazno.",
+    "source": "Po ArduPilotovem Methodic Configuratorju:",
+    "guide": "Vodnik za uglaševanje",
+    "manual": "Priročnik",
+    "project": "Projekt",
+    "notFor": {
+      "title": "Čarovnik je za multikopterje",
+      "help": "Spodnje povezave vodijo do dokumentacije Methodic Configuratorja."
+    },
+    "part": {
+      "prop": "Premer propelerjev (palci)",
+      "cells": "Celice baterije",
+      "capacity": "Kapaciteta baterije (mAh)",
+      "poles": "Poli motorja",
+      "chemistry": "Vrsta baterije",
+      "esc": "ESC sporočajo vrtljaje motorjev",
+      "mcu": "Procesor krmilnika leta"
+    },
+    "choice": {
+      "unknown": "Ne vem",
+      "yes": "Da",
+      "no": "Ne",
+      "f4": "F4",
+      "faster": "F7, H7 ali hitrejši"
+    },
+    "need": "Obvezno {percent} %",
+    "why": "Zakaj",
+    "now": "Zakaj zdaj",
+    "before": "Pred tem korakom",
+    "doHere": "Naredite tukaj:",
+    "scripts": "Kopirajte v mapo APM/scripts plovila:",
+    "params": "Vsi parametri tega koraka ({count})",
+    "download": "Povežite plovilo in prenesite njegove parametre, da vidite vrednosti za ta korak.",
+    "read": "Več:",
+    "proposed": "Predlagane vrednosti",
+    "nothing": "Tu ni vrednosti za predlog. Morda je treba več podatkov o plovilu.",
+    "choose": "Uporabi",
+    "parameter": "Parameter",
+    "current": "Zdaj",
+    "value": "Predlog",
+    "reason": "Razlog",
+    "missing": "Še ni na plovilu: {names}. Zapišite zgornje vrednosti, znova zaženite plovilo in znova prenesite parametre.",
+    "noneDone": "Noben korak še ni opravljen",
+    "resetBody": "Vsi koraki bodo označeni kot neopravljeni. Parametri plovila ostanejo enaki."
   }
 }

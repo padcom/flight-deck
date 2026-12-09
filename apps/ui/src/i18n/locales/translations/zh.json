@@ -1512,7 +1512,8 @@
       "plan": "飞行规划",
       "logs": "日志",
       "tools": "工具",
-      "help": "帮助"
+      "help": "帮助",
+      "wizard": "向导"
     },
     "params": {
       "download": "下载参数",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "打开或关闭语音"
+    },
+    "wizard": {
+      "step": "转到向导的某一步",
+      "use": "使用这些数值",
+      "next": "完成，下一步",
+      "reset": "重新开始向导"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "载具消息：{text}",
       "notOwn": "使用 ArduPilot 的默认设置飞行：请连接载具并下载其参数，以使用它自己的设置。"
     }
+  },
+  "wizard": {
+    "title": "设置向导",
+    "progress": "已完成 {done}/{all} 步",
+    "parts": "您的飞行器",
+    "optional": "可选",
+    "done": "完成",
+    "intro": "按照 ArduPilot 的 Methodic Configurator 的顺序，逐步设置和调校多旋翼。在您选择写入之前不会写入任何内容。",
+    "partsHelp": "向导根据这些计算数值。不知道的请留空。",
+    "source": "基于 ArduPilot 的 Methodic Configurator：",
+    "guide": "调参指南",
+    "manual": "用户手册",
+    "project": "项目",
+    "notFor": {
+      "title": "此向导适用于多旋翼",
+      "help": "下面的链接指向 Methodic Configurator 的文档。"
+    },
+    "part": {
+      "prop": "螺旋桨直径（英寸）",
+      "cells": "电池节数",
+      "capacity": "电池容量（mAh）",
+      "poles": "电机极数",
+      "chemistry": "电池类型",
+      "esc": "电调报告电机转速",
+      "mcu": "飞控处理器"
+    },
+    "choice": {
+      "unknown": "不知道",
+      "yes": "是",
+      "no": "否",
+      "f4": "F4",
+      "faster": "F7、H7 或更快"
+    },
+    "need": "{percent}% 必需",
+    "why": "原因",
+    "now": "为何现在做",
+    "before": "此步骤之前",
+    "doHere": "在这里完成：",
+    "scripts": "复制到飞行器的 APM/scripts 文件夹：",
+    "params": "此步骤的所有参数（{count}）",
+    "download": "连接飞行器并下载其参数，以查看此步骤的数值。",
+    "read": "了解更多：",
+    "proposed": "建议的数值",
+    "nothing": "这里没有可建议的数值。可能需要更多飞行器信息。",
+    "choose": "使用",
+    "parameter": "参数",
+    "current": "当前",
+    "value": "建议",
+    "reason": "理由",
+    "missing": "飞行器上尚无：{names}。请写入上面的数值，重启飞行器，然后重新下载参数。",
+    "noneDone": "尚未完成任何步骤",
+    "resetBody": "所有步骤将标记为未完成。飞行器的参数保持不变。"
   }
 }

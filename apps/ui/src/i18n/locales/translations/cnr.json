@@ -1512,7 +1512,8 @@
       "plan": "Planer leta",
       "logs": "Zapisi",
       "tools": "Alati",
-      "help": "Pomoć"
+      "help": "Pomoć",
+      "wizard": "Čarobnjak"
     },
     "params": {
       "download": "Preuzmi parametre",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Uključi ili isključi glas"
+    },
+    "wizard": {
+      "step": "Idi na korak čarobnjaka",
+      "use": "Koristi ove vrijednosti",
+      "next": "Gotovo, sljedeći korak",
+      "reset": "Započni čarobnjaka ispočetka"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Vozilo je javilo: {text}",
       "notOwn": "Let sa podrazumijevanim podešavanjima ArduPilota: povežite vozilo i preuzmite njegove parametre da bi se koristili."
     }
+  },
+  "wizard": {
+    "title": "Čarobnjak za podešavanje",
+    "progress": "Gotovi koraci: {done} od {all}",
+    "parts": "Vaša letjelica",
+    "optional": "Neobavezno",
+    "done": "Gotovo",
+    "intro": "Podešava multikopter korak po korak, redosljedom ArduPilotovog Methodic Configuratora. Ništa se ne upisuje dok ne izaberete Upiši.",
+    "partsHelp": "Čarobnjak iz toga računa vrijednosti. Što ne znate, ostavite prazno.",
+    "source": "Prema ArduPilotovom Methodic Configuratoru:",
+    "guide": "Vodič za podešavanje",
+    "manual": "Priručnik",
+    "project": "Projekat",
+    "notFor": {
+      "title": "Čarobnjak je za multikoptere",
+      "help": "Linkovi ispod vode do dokumentacije Methodic Configuratora."
+    },
+    "part": {
+      "prop": "Prečnik propelera (inči)",
+      "cells": "Ćelije baterije",
+      "capacity": "Kapacitet baterije (mAh)",
+      "poles": "Polovi motora",
+      "chemistry": "Vrsta baterije",
+      "esc": "ESC-ovi javljaju obrtaje motora",
+      "mcu": "Procesor kontrolera leta"
+    },
+    "choice": {
+      "unknown": "Ne znam",
+      "yes": "Da",
+      "no": "Ne",
+      "f4": "F4",
+      "faster": "F7, H7 ili brži"
+    },
+    "need": "Obavezno {percent}%",
+    "why": "Zašto",
+    "now": "Zašto sada",
+    "before": "Prije ovog koraka",
+    "doHere": "Uradite to ovdje:",
+    "scripts": "Kopirajte u fasciklu APM/scripts letjelice:",
+    "params": "Svi parametri ovog koraka ({count})",
+    "download": "Povežite letjelicu i preuzmite njene parametre da vidite vrijednosti za ovaj korak.",
+    "read": "Više:",
+    "proposed": "Predložene vrijednosti",
+    "nothing": "Ovdje nema vrijednosti za predlog. Možda treba više podataka o letjelici.",
+    "choose": "Koristi",
+    "parameter": "Parametar",
+    "current": "Sada",
+    "value": "Predlog",
+    "reason": "Razlog",
+    "missing": "Još nije na letjelici: {names}. Upišite gornje vrijednosti, ponovo pokrenite letjelicu i opet preuzmite parametre.",
+    "noneDone": "Nijedan korak još nije gotov",
+    "resetBody": "Svi koraci će biti označeni kao nezavršeni. Parametri letjelice ostaju isti."
   }
 }

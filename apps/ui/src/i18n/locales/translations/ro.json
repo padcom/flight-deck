@@ -1512,7 +1512,8 @@
       "plan": "Planificator de zbor",
       "logs": "Jurnale",
       "tools": "Instrumente",
-      "help": "Ajutor"
+      "help": "Ajutor",
+      "wizard": "Asistent"
     },
     "params": {
       "download": "Descarcă parametrii",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Pornește sau oprește vocea"
+    },
+    "wizard": {
+      "step": "Mergi la un pas al asistentului",
+      "use": "Folosește aceste valori",
+      "next": "Gata, pasul următor",
+      "reset": "Reia asistentul de la început"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Vehiculul a spus: {text}",
       "notOwn": "Zbor cu setările implicite ArduPilot: conectați vehiculul și descărcați parametrii pentru a-i folosi pe ai lui."
     }
+  },
+  "wizard": {
+    "title": "Asistent de configurare",
+    "progress": "{done} din {all} pași gata",
+    "parts": "Vehiculul dvs.",
+    "optional": "Opțional",
+    "done": "Gata",
+    "intro": "Configurează și reglează un multirotor pas cu pas, în ordinea Methodic Configurator de la ArduPilot. Nimic nu se scrie până nu alegeți Scrie.",
+    "partsHelp": "Asistentul calculează valori din acestea. Lăsați gol ce nu știți.",
+    "source": "Bazat pe Methodic Configurator de la ArduPilot:",
+    "guide": "Ghid de reglare",
+    "manual": "Manual",
+    "project": "Proiect",
+    "notFor": {
+      "title": "Asistentul este pentru multirotoare",
+      "help": "Legăturile de mai jos duc la documentația Methodic Configurator."
+    },
+    "part": {
+      "prop": "Diametrul elicelor (inci)",
+      "cells": "Celulele bateriei",
+      "capacity": "Capacitatea bateriei (mAh)",
+      "poles": "Polii motoarelor",
+      "chemistry": "Tipul bateriei",
+      "esc": "ESC-urile raportează turația motoarelor",
+      "mcu": "Procesorul controlerului de zbor"
+    },
+    "choice": {
+      "unknown": "Nu știu",
+      "yes": "Da",
+      "no": "Nu",
+      "f4": "F4",
+      "faster": "F7, H7 sau mai rapid"
+    },
+    "need": "Obligatoriu {percent}%",
+    "why": "De ce",
+    "now": "De ce acum",
+    "before": "Înainte de acest pas",
+    "doHere": "Faceți-l aici:",
+    "scripts": "Copiați în dosarul APM/scripts al vehiculului:",
+    "params": "Toți parametrii acestui pas ({count})",
+    "download": "Conectați un vehicul și descărcați parametrii lui ca să vedeți valorile pentru acest pas.",
+    "read": "Mai multe:",
+    "proposed": "Valori propuse",
+    "nothing": "Nu sunt valori de propus aici. Poate e nevoie de mai multe date despre vehicul.",
+    "choose": "Folosește",
+    "parameter": "Parametru",
+    "current": "Acum",
+    "value": "Propus",
+    "reason": "Motiv",
+    "missing": "Încă nu sunt pe vehicul: {names}. Scrieți valorile de mai sus, reporniți vehiculul și descărcați din nou parametrii.",
+    "noneDone": "Niciun pas nu e gata încă",
+    "resetBody": "Toți pașii vor fi marcați ca nefăcuți. Parametrii vehiculului rămân neschimbați."
   }
 }

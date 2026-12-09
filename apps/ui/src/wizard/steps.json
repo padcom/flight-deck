@@ -1,0 +1,3010 @@
+{
+ "source": "https://github.com/ArduPilot/MethodicConfigurator",
+ "commit": "91a6d5010a42bf9013e82c2c2388394cf0a08680",
+ "phases": [
+  {
+   "name": "IMU temperature calibration",
+   "optional": true,
+   "steps": [
+    {
+     "id": "02_imu_temperature_calibration_setup",
+     "title": "2. IMU temperature calibration setup",
+     "why": "The IMU drift is temperature dependent and can cause gyro and/or accel inconsistent errors",
+     "now": "You need to cool down the FC to perform this calibration. It is easier to do before the FC is mounted in the vehicle",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "IMU (Inertial Measurement Unit) temperature calibration setup",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#41-setup-imu-temperature-calibration"
+      },
+      {
+       "text": "IMU Temperature Calibration",
+       "url": "https://ardupilot.org/copter/docs/common-imutempcal.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "INS_TCAL1_ENABLE",
+       "value": 2.0,
+       "reason": "Activates the temperature calibration for IMU 1 at the next start"
+      },
+      {
+       "name": "LOG_BITMASK",
+       "value": 524416.0,
+       "reason": "Only for IMU and Raw-IMU"
+      },
+      {
+       "name": "LOG_DISARMED",
+       "value": 1.0,
+       "reason": "Gather data for the offline IMU temperature calibration while the FC is disarmed"
+      },
+      {
+       "name": "INS_RAW_LOG_OPT",
+       "value": 0.0,
+       "reason": "No need to log raw data for IMU temperature calibration"
+      },
+      {
+       "name": "INS_TCAL2_ENABLE",
+       "value": 2.0,
+       "reason": "Activates the temperature calibration for IMU 2 at the next start"
+      },
+      {
+       "name": "INS_TCAL3_ENABLE",
+       "value": 2.0,
+       "reason": "Activates the temperature calibration for IMU 3 at the next start"
+      }
+     ],
+     "params": [
+      "INS_RAW_LOG_OPT",
+      "INS_TCAL1_ENABLE",
+      "INS_TCAL1_TMAX",
+      "INS_TCAL2_ENABLE",
+      "INS_TCAL2_TMAX",
+      "INS_TCAL3_ENABLE",
+      "LOG_BITMASK",
+      "LOG_DISARMED"
+     ]
+    },
+    {
+     "id": "03_imu_temperature_calibration_results",
+     "title": "3. IMU temperature calibration results",
+     "why": "The IMU drift is temperature dependent and can cause gyro and/or accel inconsistent errors",
+     "now": "Requires the setup step. It is easier to do before the FC is mounted in the vehicle",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "IMU (Inertial Measurement Unit) temperature calibration results",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#42-calculate-imu-temperature-calibration"
+      },
+      {
+       "text": "IMU Temperature Calibration",
+       "url": "https://ardupilot.org/copter/docs/common-imutempcal.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "INS_ACC1_CALTEMP",
+      "INS_ACC2_CALTEMP",
+      "INS_TCAL1_ACC1_X",
+      "INS_TCAL1_ACC1_Y",
+      "INS_TCAL1_ACC1_Z",
+      "INS_TCAL1_ACC2_X",
+      "INS_TCAL1_ACC2_Y",
+      "INS_TCAL1_ACC2_Z",
+      "INS_TCAL1_ACC3_X",
+      "INS_TCAL1_ACC3_Y",
+      "INS_TCAL1_ACC3_Z",
+      "INS_TCAL1_ENABLE",
+      "INS_TCAL1_GYR1_X",
+      "INS_TCAL1_GYR1_Y",
+      "INS_TCAL1_GYR1_Z",
+      "INS_TCAL1_GYR2_X",
+      "INS_TCAL1_GYR2_Y",
+      "INS_TCAL1_GYR2_Z",
+      "INS_TCAL1_GYR3_X",
+      "INS_TCAL1_GYR3_Y",
+      "INS_TCAL1_GYR3_Z",
+      "INS_TCAL1_TMAX",
+      "INS_TCAL1_TMIN",
+      "INS_TCAL2_ACC1_X",
+      "INS_TCAL2_ACC1_Y",
+      "INS_TCAL2_ACC1_Z",
+      "INS_TCAL2_ACC2_X",
+      "INS_TCAL2_ACC2_Y",
+      "INS_TCAL2_ACC2_Z",
+      "INS_TCAL2_ACC3_X",
+      "INS_TCAL2_ACC3_Y",
+      "INS_TCAL2_ACC3_Z",
+      "INS_TCAL2_ENABLE",
+      "INS_TCAL2_GYR1_X",
+      "INS_TCAL2_GYR1_Y",
+      "INS_TCAL2_GYR1_Z",
+      "INS_TCAL2_GYR2_X",
+      "INS_TCAL2_GYR2_Y",
+      "INS_TCAL2_GYR2_Z",
+      "INS_TCAL2_GYR3_X",
+      "INS_TCAL2_GYR3_Y",
+      "INS_TCAL2_GYR3_Z",
+      "INS_TCAL2_TMAX",
+      "INS_TCAL2_TMIN",
+      "INS_TCAL3_ACC1_X",
+      "INS_TCAL3_ACC1_Y",
+      "INS_TCAL3_ACC1_Z",
+      "INS_TCAL3_ACC2_X",
+      "INS_TCAL3_ACC2_Y",
+      "INS_TCAL3_ACC2_Z",
+      "INS_TCAL3_ACC3_X",
+      "INS_TCAL3_ACC3_Y",
+      "INS_TCAL3_ACC3_Z",
+      "INS_TCAL3_ENABLE",
+      "INS_TCAL3_GYR1_X",
+      "INS_TCAL3_GYR1_Y",
+      "INS_TCAL3_GYR1_Z",
+      "INS_TCAL3_GYR2_X",
+      "INS_TCAL3_GYR2_Y",
+      "INS_TCAL3_GYR2_Z",
+      "INS_TCAL3_GYR3_X",
+      "INS_TCAL3_GYR3_Y",
+      "INS_TCAL3_GYR3_Z",
+      "INS_TCAL3_TMAX",
+      "INS_TCAL3_TMIN"
+     ]
+    },
+    {
+     "id": "04_imu_temperature_calibration_finish",
+     "title": "4. IMU temperature calibration finish",
+     "why": "After calibrating the IMU temperature bias, disable disarmed logging (no longer needed) and set board target temperature.",
+     "now": "Can only be done after IMU temperature compensation results are available. Future steps will use a drift-compensated, constant temperature and only log when armed.",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Finish IMU (Inertial Measurement Unit) temperature calibration",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#43-finish-imu-temperature-calibration"
+      },
+      {
+       "text": "IMU Temperature Calibration",
+       "url": "https://ardupilot.org/copter/docs/common-imutempcal.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "LOG_DISARMED",
+       "value": 0.0,
+       "reason": "IMU temperature calibration is finished, we no longer need to log data when disarmed"
+      }
+     ],
+     "params": [
+      "BRD_HEAT_LOWMGN",
+      "BRD_HEAT_TARG",
+      "LOG_DISARMED"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Basic mandatory configuration",
+   "optional": false,
+   "steps": [
+    {
+     "id": "05_remote_controller_receiver",
+     "title": "5. Radio receiver",
+     "why": "Remote controller is mandatory in the initial configuration and tuning phases. Later might be required for operation and/or safety",
+     "now": "It is a pre-requirement for configuring some telemetry systems and ESCs",
+     "need": 100,
+     "note": "Configuring and tuning a vehicle for the first time requires a RC-controller.\nConnect the RC-receiver to the FC, power on the RC-controller and bind them.\nOnce the vehicle is tuned, you can remove it and operate the vehicle without it.",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure remote controller connection, protocol and settings, including channel mapping and flight modes",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#621-configure-the-rc-receiver"
+      },
+      {
+       "text": "Radio Control Systems",
+       "url": "https://ardupilot.org/copter/docs/common-rc-systems.html"
+      },
+      {
+       "text": "EdgeTX Companion",
+       "url": "https://edgetx.org/getedgetx/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "FS_THR_VALUE",
+      "RC_OPTIONS",
+      "RC_PROTOCOLS",
+      "RSSI_TYPE",
+      "SERIAL2_BAUD",
+      "SERIAL2_OPTIONS",
+      "SERIAL2_PROTOCOL"
+     ]
+    },
+    {
+     "id": "06_remote_controller_controller",
+     "title": "6. Radio transmitter",
+     "why": "Configuring RC controller options ensures correct arming behavior and channel function assignments for the specific RC system in use",
+     "now": "After the RC receiver protocol is configured, the controller-specific options such as arming method and channel function can be set",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure RC mapping, calibration and controller options",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#622-configure-the-rc-controller"
+      },
+      {
+       "text": "Radio Control Systems",
+       "url": "https://ardupilot.org/copter/docs/common-rc-systems.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ARMING_RUDDER",
+      "FS_THR_VALUE",
+      "RC10_MAX",
+      "RC10_MIN",
+      "RC10_OPTION",
+      "RC10_TRIM",
+      "RC1_MAX",
+      "RC1_MIN",
+      "RC1_TRIM",
+      "RC2_MAX",
+      "RC2_MIN",
+      "RC2_TRIM",
+      "RC3_MAX",
+      "RC3_MIN",
+      "RC3_TRIM",
+      "RC4_MAX",
+      "RC4_MIN",
+      "RC4_TRIM",
+      "RC5_MAX",
+      "RC5_MIN",
+      "RC5_TRIM",
+      "RC6_MAX",
+      "RC6_MIN",
+      "RC6_OPTION",
+      "RC6_TRIM",
+      "RC7_MAX",
+      "RC7_MIN",
+      "RC7_OPTION",
+      "RC7_TRIM",
+      "RC8_MAX",
+      "RC8_MIN",
+      "RC8_OPTION",
+      "RC8_TRIM",
+      "RC9_MAX",
+      "RC9_MIN",
+      "RC9_OPTION",
+      "RC9_TRIM"
+     ]
+    },
+    {
+     "id": "07_telemetry",
+     "title": "7. Telemetry",
+     "why": "Telemetry allows the ground control station to monitor the vehicle's status in real-time, providing flight information for safe and efficient operation.",
+     "now": "Sometimes it depends on the remote controller. Configuring telemetry early allows vehicle configuration and sensor calibration in later steps without requiring a USB cable connection to the autopilot",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure telemetry connection, data protocol and settings between the autopilot and the ground control station(s)",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#63-configure-telemetry"
+      },
+      {
+       "text": "Telemetry (landing page)",
+       "url": "https://ardupilot.org/copter/docs/common-telemetry-landingpage.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "BRD_SER1_RTSCTS",
+      "SERIAL1_BAUD",
+      "SERIAL1_OPTIONS",
+      "SERIAL1_PROTOCOL"
+     ]
+    },
+    {
+     "id": "08_esc_telemetry",
+     "title": "8. ESC telemetry",
+     "why": "Proper ESC configuration is crucial for accurate motor control, affecting vehicle performance and safety. It ensures motors respond correctly to control signals and fail safely in various flight conditions.",
+     "now": "Pre-requires remote control configuration. Uses GCS telemetry if available. Setting up ESCs early allows for initial motor tests and ensures a stable base for further tuning and flight testing without risking damage to the vehicle.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure settings for the Electronic Speed Controllers (ESCs), including PWM range and failsafe behavior",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#64-configure-esc-telemetry-and-communication"
+      },
+      {
+       "text": "ESC (Electronic Speed Controls)",
+       "url": "https://ardupilot.org/copter/docs/common-esc-guide.html"
+      },
+      {
+       "text": "BLHeliSuite32",
+       "url": "https://www.mediafire.com/file/fj1p9qlbzo5bl5g/BLHeliSuite32_32.9.0.6.zip/file"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "MOT_PWM_TYPE"
+     ]
+    },
+    {
+     "id": "09_battery_monitor",
+     "title": "9. Battery monitor",
+     "why": "The battery monitor must be configured to match the hardware connection type so that the autopilot correctly reads battery voltage and current",
+     "now": "After the battery voltage and failsafe thresholds are set, the monitor hardware connection parameters can be configured",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure the battery monitor hardware connection type, protocol and calibration values",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#65-configure-the-primary-battery-monitor"
+      },
+      {
+       "text": "Battery Monitors (aka Power Monitors/Modules) - BATT_* parameters",
+       "url": "https://ardupilot.org/copter/docs/common-powermodule-landingpage.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "BATT_MONITOR"
+     ]
+    },
+    {
+     "id": "10_battery",
+     "title": "10. Battery",
+     "why": "Ensures the vehicle operates within safe voltage limits and can trigger appropriate failsafe actions to protect the vehicle and its surroundings. It also helps by scaling the PIDs to provide a constant flight behavior, independent of the battery state-of-charge",
+     "now": "The failsafe configuration step requires this. During flight tests PID scaling depends on the battery voltage",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for the first battery, including health monitoring thresholds and failsafe behavior",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#66-configure-the-batteries"
+      },
+      {
+       "text": "Battery Monitors (aka Power Monitors/Modules) - BATT_* parameters",
+       "url": "https://ardupilot.org/copter/docs/common-powermodule-landingpage.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "BATT_FS_CRT_ACT",
+       "value": 1.0,
+       "reason": "Land ASAP"
+      },
+      {
+       "name": "BATT_FS_LOW_ACT",
+       "value": 2.0,
+       "reason": "Return and land at home or rally point"
+      },
+      {
+       "name": "BATT_ARM_VOLT",
+       "value": null,
+       "reason": "Only arm above this voltage, to avoid taking off with insufficient battery capacity"
+      },
+      {
+       "name": "BATT_CAPACITY",
+       "value": null,
+       "reason": "Total battery capacity given in 'Your vehicle'"
+      },
+      {
+       "name": "BATT_CRT_VOLT",
+       "value": null,
+       "reason": "Critical failsafe voltage x nr. of cells"
+      },
+      {
+       "name": "BATT_LOW_VOLT",
+       "value": null,
+       "reason": "Low failsafe voltage x nr. of cells"
+      },
+      {
+       "name": "MOT_BAT_VOLT_MAX",
+       "value": null,
+       "reason": "Motor thrust compensation stops adding scaling above this voltage"
+      },
+      {
+       "name": "MOT_BAT_VOLT_MIN",
+       "value": null,
+       "reason": "Motor thrust compensation stops adding scaling below this voltage"
+      }
+     ],
+     "params": [
+      "BATT_ARM_VOLT",
+      "BATT_CAPACITY",
+      "BATT_CRT_MAH",
+      "BATT_CRT_VOLT",
+      "BATT_FS_CRT_ACT",
+      "BATT_FS_LOW_ACT",
+      "BATT_FS_VOLTSRC",
+      "BATT_LOW_MAH",
+      "BATT_LOW_VOLT",
+      "MOT_BAT_VOLT_MAX",
+      "MOT_BAT_VOLT_MIN"
+     ]
+    },
+    {
+     "id": "11_servo_outputs",
+     "title": "11. Servo outputs",
+     "why": "Servo output functions define how the flight controller drives the vehicle outputs.",
+     "now": "Output functions are assigned after the connected hardware and vehicle type are known.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure servo output functions.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#67-configure-servo-outputs"
+      },
+      {
+       "text": "Servo Output Functions",
+       "url": "https://ardupilot.org/copter/docs/common-servo.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "FRAME_CLASS",
+      "SERVO1_FUNCTION",
+      "SERVO2_FUNCTION",
+      "SERVO3_FUNCTION",
+      "SERVO4_FUNCTION"
+     ]
+    },
+    {
+     "id": "12_motor",
+     "title": "12. Motor",
+     "why": "To determine motor RPM the number of electrical poles must be known",
+     "now": "Needs to be done after setting ESC telemetry, but before testing the motor",
+     "need": 40,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Motor specifications",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#68-configure-motor-electrical-pole-count-when-using-rpm-telemetry"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "SERVO_BLH_POLES",
+       "value": null,
+       "reason": "Given in 'Your vehicle'"
+      }
+     ],
+     "params": [
+      "ESC_HW_POLES",
+      "SERVO_BLH_POLES"
+     ]
+    },
+    {
+     "id": "13_initial_atc",
+     "title": "13. First values of the attitude control",
+     "why": "Propeller size has a big influence on the vehicle dynamics, this adapts the attitude controller response to it",
+     "now": "Done before the sensors are calibrated, to have fewer changes to make there",
+     "need": 100,
+     "note": "Only do this step once. It sets initial values that later steps will improve.",
+     "before": "",
+     "links": [
+      {
+       "text": "Initial attitude controller configuration depends on the propellers' size",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#69-initial-attitude-pid-gains-vehicle-size-dependent"
+      },
+      {
+       "text": "Initial parameters calculator",
+       "url": "https://discuss.ardupilot.org/t/initial-parameters-calculator-plugin/56909/61"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "ATC_RAT_PIT_FLTE",
+       "value": 0.0,
+       "reason": "Initial value, will be improved at a later step"
+      },
+      {
+       "name": "ATC_RAT_RLL_FLTE",
+       "value": 0.0,
+       "reason": "Initial value, will be improved at a later step"
+      },
+      {
+       "name": "ATC_RAT_YAW_FLTD",
+       "value": 0.0,
+       "reason": "Initial value, will be improved at a later step"
+      },
+      {
+       "name": "ATC_RAT_YAW_FLTE",
+       "value": 2.0,
+       "reason": "Initial value, will be improved at a later step"
+      },
+      {
+       "name": "ATC_THR_MIX_MAN",
+       "value": 0.1,
+       "reason": "Value for the first couple of flights will be changed later once MOT_THST_HOVER is learned"
+      },
+      {
+       "name": "INS_ACCEL_FILTER",
+       "value": 10.0,
+       "reason": "The default is 20Hz but that is too high in most situations"
+      },
+      {
+       "name": "MOT_THST_HOVER",
+       "value": 0.2,
+       "reason": "Hover learn will improve this initial guess"
+      },
+      {
+       "name": "ATC_ANG_YAW_P",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      },
+      {
+       "name": "ATC_ACCEL_P_MAX",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      },
+      {
+       "name": "ATC_ACCEL_R_MAX",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      },
+      {
+       "name": "ATC_ACCEL_Y_MAX",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      },
+      {
+       "name": "ATC_ACC_P_MAX",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      },
+      {
+       "name": "ATC_ACC_R_MAX",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      },
+      {
+       "name": "ATC_ACC_Y_MAX",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      },
+      {
+       "name": "ATC_RAT_PIT_FLTD",
+       "value": null,
+       "reason": "INS_GYRO_FILTER / 2"
+      },
+      {
+       "name": "ATC_RAT_PIT_FLTT",
+       "value": null,
+       "reason": "INS_GYRO_FILTER / 2"
+      },
+      {
+       "name": "ATC_RAT_RLL_FLTD",
+       "value": null,
+       "reason": "INS_GYRO_FILTER / 2"
+      },
+      {
+       "name": "ATC_RAT_RLL_FLTT",
+       "value": null,
+       "reason": "INS_GYRO_FILTER / 2"
+      },
+      {
+       "name": "ATC_RAT_YAW_FLTT",
+       "value": null,
+       "reason": "INS_GYRO_FILTER / 2"
+      },
+      {
+       "name": "INS_GYRO_FILTER",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      },
+      {
+       "name": "MOT_THST_EXPO",
+       "value": null,
+       "reason": "Worked out from the propellers' size"
+      }
+     ],
+     "params": [
+      "ATC_ACCEL_P_MAX",
+      "ATC_ACCEL_R_MAX",
+      "ATC_ACCEL_Y_MAX",
+      "ATC_ACC_P_MAX",
+      "ATC_ACC_R_MAX",
+      "ATC_ACC_Y_MAX",
+      "ATC_ANG_YAW_P",
+      "ATC_RAT_PIT_FLTD",
+      "ATC_RAT_PIT_FLTE",
+      "ATC_RAT_PIT_FLTT",
+      "ATC_RAT_RLL_FLTD",
+      "ATC_RAT_RLL_FLTE",
+      "ATC_RAT_RLL_FLTT",
+      "ATC_RAT_YAW_FLTD",
+      "ATC_RAT_YAW_FLTE",
+      "ATC_RAT_YAW_FLTT",
+      "ATC_THR_MIX_MAN",
+      "INS_ACCEL_FILTER",
+      "INS_GYRO_FILTER",
+      "MOT_THST_EXPO",
+      "MOT_THST_HOVER"
+     ]
+    },
+    {
+     "id": "14_esc",
+     "title": "14. ESC",
+     "why": "The motor thrust linearization is crucial for the throttle controller tuning, and throttle-based notch filter operation",
+     "now": "The notch filter setup step requires this, and the safety of the vehicle depends on the ESC and motor configuration",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "ESC, Motor and propeller configurations",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#610-configure-esc-outputs-motor-thrust-and-motor-tests"
+      },
+      {
+       "text": "Motor Thrust Scaling",
+       "url": "https://ardupilot.org/copter/docs/motor-thrust-scaling.html"
+      },
+      {
+       "text": "ArduPilot Thrust Expo",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/ThrustExpo/"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "MOT_PWM_MAX",
+       "value": null,
+       "reason": "Digital ESC protocol maximum is per definition 2000"
+      },
+      {
+       "name": "MOT_PWM_MIN",
+       "value": null,
+       "reason": "Digital ESC protocol minimum is per definition 1000"
+      }
+     ],
+     "params": [
+      "MOT_PWM_MAX",
+      "MOT_PWM_MIN",
+      "MOT_SPIN_ARM",
+      "MOT_SPIN_MAX",
+      "MOT_SPIN_MIN",
+      "MOT_THST_EXPO",
+      "NTF_BUZZ_TYPES",
+      "NTF_LED_TYPES",
+      "TKOFF_RPM_MIN"
+     ]
+    },
+    {
+     "id": "15_board_orientation",
+     "title": "15. Board orientation",
+     "why": "Correct orientation ensures that the flight controller accurately interprets the vehicle's movements and orientation, which is fundamental for stable flight and navigation.",
+     "now": "The following steps require that the orientation is correctly set",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Define the orientation of the flight controller board relative to the vehicle's body frame",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#611-configure-flight-controller-orientation"
+      },
+      {
+       "text": "Mounting the Autopilot - AHRS_ORIENTATION parameter",
+       "url": "https://ardupilot.org/copter/docs/common-mounting-the-flight-controller.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "AHRS_ORIENTATION"
+     ]
+    },
+    {
+     "id": "16_accelerometer_calibration",
+     "title": "16. Accelerometer calibration",
+     "why": "Accelerometer calibration values and the accelerometers to use must be configured before the vehicle can be flown.",
+     "now": "The flight controller and sensors have been configured in the preceding steps.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Calibrate the accelerometers and configure the accelerometer sensors.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#612-accelerometer-calibration-16_accelerometer_calibrationparam"
+      },
+      {
+       "text": "Accelerometer Calibration",
+       "url": "https://ardupilot.org/copter/docs/common-accelerometer-calibration.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "AHRS_TRIM_X",
+      "AHRS_TRIM_Y",
+      "AHRS_TRIM_Z",
+      "INS_ACC1_CALTEMP",
+      "INS_ACC2OFFS_X",
+      "INS_ACC2OFFS_Y",
+      "INS_ACC2OFFS_Z",
+      "INS_ACC2SCAL_X",
+      "INS_ACC2SCAL_Y",
+      "INS_ACC2SCAL_Z",
+      "INS_ACC2_CALTEMP",
+      "INS_ACC3OFFS_X",
+      "INS_ACC3OFFS_Y",
+      "INS_ACC3OFFS_Z",
+      "INS_ACC3SCAL_X",
+      "INS_ACC3SCAL_Y",
+      "INS_ACC3SCAL_Z",
+      "INS_ACC3_CALTEMP",
+      "INS_ACCOFFS_X",
+      "INS_ACCOFFS_Y",
+      "INS_ACCOFFS_Z",
+      "INS_ACCSCAL_X",
+      "INS_ACCSCAL_Y",
+      "INS_ACCSCAL_Z",
+      "INS_USE2",
+      "INS_USE3"
+     ]
+    },
+    {
+     "id": "17_accelerometer_level",
+     "title": "17. Accelerometer level",
+     "why": "Accelerometer level trim values compensate for the vehicle attitude when it is stationary.",
+     "now": "The accelerometers must be calibrated before their level can be checked and corrected.",
+     "need": 10,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Level the accelerometers.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#613-accelerometer-level-17_accelerometer_levelparam"
+      },
+      {
+       "text": "Accelerometer Level",
+       "url": "https://ardupilot.org/copter/docs/common-accelerometer-calibration.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "AHRS_TRIM_X",
+      "AHRS_TRIM_Y"
+     ]
+    },
+    {
+     "id": "18_gnss",
+     "title": "18. GNSS",
+     "why": "GNSS positioning is required to compensate for the IMU drift. This is required by the configuration and tuning steps. After configuration and tuning are complete the GNSS can be replaced by other positioning system",
+     "now": "Needs to be done before compass calibration",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure the GNSS (Global Navigation Satellite System) connection and settings, including antenna phase center location and constellation selection for optimal update rates",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#614-configure-the-gnss-receivers"
+      },
+      {
+       "text": "GPS/Compass (landing page) - GPS* parameters",
+       "url": "https://ardupilot.org/copter/docs/common-positioning-landing-page.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "BRD_BOOT_DELAY",
+      "BRD_SAFETY_DEFLT",
+      "CAN_D1_PROTOCOL",
+      "CAN_P1_DRIVER",
+      "COMPASS_ORIENT",
+      "COMPASS_ORIENT2",
+      "GPS1_GNSS_MODE",
+      "GPS1_POS_X",
+      "GPS1_POS_Y",
+      "GPS1_POS_Z",
+      "GPS1_TYPE",
+      "GPS_AUTO_SWITCH",
+      "NTF_LED_TYPES",
+      "SERIAL3_PROTOCOL",
+      "SERIAL4_PROTOCOL",
+      "WPNAV_RADIUS",
+      "WP_RADIUS_M"
+     ]
+    },
+    {
+     "id": "19_compass_calibration",
+     "title": "19. Compass calibration",
+     "why": "Compass calibration and ordering are required for reliable heading estimation.",
+     "now": "The compass hardware and vehicle orientation are configured in the preceding steps.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Calibrate and configure the compasses.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#615-compass-calibration-19_compass_calibrationparam"
+      },
+      {
+       "text": "Compass Calibration",
+       "url": "https://ardupilot.org/copter/docs/common-compass-setup-advanced.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "COMPASS_EXTERNAL",
+      "COMPASS_ORIENT",
+      "COMPASS_PRIO1_ID",
+      "COMPASS_USE2",
+      "COMPASS_USE3"
+     ]
+    },
+    {
+     "id": "20_remote_id",
+     "title": "20. Remote ID",
+     "why": "Some countries require a remote ID for drones to be flown legally.",
+     "now": "Remote ID requires GNSS and air pressure to be configured before, and it must be set up before the first flight",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set the remote ID for the vehicle, to comply with local laws if applicable",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#616-remote-id-aka-drone-id-optional"
+      },
+      {
+       "text": "Remote ID (aka Drone ID)",
+       "url": "https://ardupilot.org/copter/docs/common-remoteid.html"
+      },
+      {
+       "text": "Dronetag BS user manual",
+       "url": "https://help.dronetag.cz/dronetag-bs"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "DID_CANDRIVER",
+      "DID_ENABLE",
+      "DID_MAVPORT",
+      "DID_OPTIONS"
+     ]
+    },
+    {
+     "id": "21_osd",
+     "title": "21. OSD",
+     "why": "An OSD (On Screen Display) overlays flight data on the FPV video feed, giving the pilot situational awareness without looking away from the aircraft",
+     "now": "OSD configuration depends on the telemetry and battery monitor being configured in the preceding steps, and it must be set up before the first flight",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure the On Screen Display (OSD) to show relevant flight data on the FPV video feed",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#617-on-screen-display-optional"
+      },
+      {
+       "text": "OSD (On Screen Display)",
+       "url": "https://ardupilot.org/copter/docs/common-osd-overview.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "OSD_TYPE"
+     ]
+    },
+    {
+     "id": "22_flight_modes",
+     "title": "22. Flight modes",
+     "why": "Flight modes determine how the vehicle responds to pilot and ground-control inputs.",
+     "now": "The radio and flight controller inputs have been configured in the preceding steps.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure the vehicle flight modes.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#618-flight-modes-22_flight_modesparam"
+      },
+      {
+       "text": "Flight Modes",
+       "url": "https://ardupilot.org/copter/docs/flight-modes.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "FLTMODE1",
+      "FLTMODE2",
+      "FLTMODE3",
+      "FLTMODE4",
+      "FLTMODE5",
+      "FLTMODE6",
+      "INITIAL_MODE"
+     ]
+    },
+    {
+     "id": "23_general_configuration",
+     "title": "23. General configuration",
+     "why": "The parameter defaults of some parameters are not suitable for the flight tests that will follow",
+     "now": "Most parameters have been configured in previous steps. These are parameters that did not fit in any of the categories of the previous steps.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "General configuration parameters for the vehicle, including flight modes and safety settings",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#619-general-configuration"
+      },
+      {
+       "text": "ArduPilot Hardware report",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/HardwareReport/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "AUTO_OPTIONS",
+      "BRD_HEAT_TARG",
+      "BRD_RTC_TZ_MIN",
+      "BRD_SAFETYOPTION",
+      "BRD_SAFETY_MASK",
+      "EK3_IMU_MASK",
+      "EK3_SRC1_POSZ",
+      "FS_OPTIONS",
+      "INS_ACCEL_FILTER",
+      "INS_POS1_X",
+      "INS_POS1_Y",
+      "INS_POS2_X",
+      "INS_POS2_Y",
+      "NTF_BUZZ_PIN",
+      "PRX1_TYPE",
+      "RNGFND1_TYPE",
+      "RTL_ALT",
+      "RTL_ALT_FINAL",
+      "RTL_LOIT_TIME",
+      "SCHED_LOOP_RATE",
+      "SCR_ENABLE",
+      "SERIAL4_BAUD",
+      "SERIAL4_PROTOCOL",
+      "SERIAL7_BAUD",
+      "SERIAL7_PROTOCOL"
+     ]
+    },
+    {
+     "id": "24_safety_setup",
+     "title": "24. Safety setup",
+     "why": "Safety parameters protect the vehicle and its surroundings by enabling arming checks, geofencing and failsafe actions. ESC slew rate limits protect the ESCs from desync events.",
+     "now": "Before the first flight so that arming checks are enforced and the vehicle responds safely to abnormal conditions",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure safety parameters including arming checks, geofence, failsafe actions and ESC slew rate limits",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#620-safety-setup"
+      },
+      {
+       "text": "Arming Checks",
+       "url": "https://ardupilot.org/copter/docs/common-prearm-safety-checks.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "ARMING_CHECK",
+       "value": 1.0,
+       "reason": "Perform all arming checks. If you have a problem fix its source. Do NOT change this"
+      },
+      {
+       "name": "ARMING_SKIPCHK",
+       "value": 0.0,
+       "reason": "Perform all arming checks. If you have a problem fix its source. Do NOT change this"
+      }
+     ],
+     "params": [
+      "ARMING_CHECK",
+      "ARMING_NEED_LOC",
+      "ARMING_SKIPCHK",
+      "ATC_RAT_PIT_SMAX",
+      "ATC_RAT_RLL_SMAX",
+      "ATC_RAT_YAW_SMAX",
+      "ATC_SLEW_YAW",
+      "BRD_SAFETYOPTION",
+      "FENCE_ALT_MAX",
+      "FENCE_ENABLE",
+      "FENCE_MARGIN",
+      "FENCE_RADIUS",
+      "FENCE_TYPE",
+      "FS_EKF_ACTION",
+      "FS_OPTIONS",
+      "FS_THR_VALUE",
+      "LAND_ALT_LOW",
+      "LAND_ALT_LOW_M",
+      "PSC_ACCZ_SMAX",
+      "PSC_D_ACC_SMAX",
+      "RTL_ALT",
+      "RTL_ALT_M"
+     ]
+    },
+    {
+     "id": "25_motor_notch_filter_setup",
+     "title": "25. Motor notch filter setup",
+     "why": "When the gyroscope signal is less noisy the PID gains can be higher without causing motor output oscillations",
+     "now": "Before the first flight so that it can gather data and safeguard the vehicle from some of the noise",
+     "need": 100,
+     "note": "These are just initial values to be later refined in step 29.\nOnly execute this step once per vehicle setup, otherwise you will overwrite already refined values.",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure the notch filter settings, used to reduce gyroscope signal noise caused by the motors rotation",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#622-notch-filters-setup"
+      },
+      {
+       "text": "Managing Gyro Noise with the Dynamic Harmonic Notch Filters",
+       "url": "https://ardupilot.org/copter/docs/common-imu-notch-filtering.html"
+      },
+      {
+       "text": "New FFT Filter setup and review web tool",
+       "url": "https://discuss.ardupilot.org/t/new-fft-filter-setup-and-review-web-tool/102572"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "INS_HNTCH_ENABLE",
+       "value": 1.0,
+       "reason": "Use the first notch filter to filter the noise created by the motors/propellers"
+      },
+      {
+       "name": "INS_HNTCH_FM_RAT",
+       "value": 0.75,
+       "reason": "Start filtering at 75% of the reference frequency (INS_HNTCH_FREQ)"
+      },
+      {
+       "name": "INS_HNTCH_FREQ",
+       "value": null,
+       "reason": "Use 1.4 * INS_GYRO_FILTER as a first guess"
+      },
+      {
+       "name": "INS_HNTCH_HMNCS",
+       "value": 1.0,
+       "reason": "Most vehicles only require the main harmonic"
+      },
+      {
+       "name": "INS_HNTCH_MODE",
+       "value": null,
+       "reason": ""
+      },
+      {
+       "name": "INS_HNTCH_OPTS",
+       "value": null,
+       "reason": ""
+      },
+      {
+       "name": "INS_HNTCH_REF",
+       "value": null,
+       "reason": ""
+      }
+     ],
+     "params": [
+      "INS_FAST_SAMPLE",
+      "INS_GYRO_RATE",
+      "INS_HNTCH_ATT",
+      "INS_HNTCH_BW",
+      "INS_HNTCH_ENABLE",
+      "INS_HNTCH_FM_RAT",
+      "INS_HNTCH_FREQ",
+      "INS_HNTCH_HMNCS",
+      "INS_HNTCH_MODE",
+      "INS_HNTCH_OPTS",
+      "INS_HNTCH_REF"
+     ]
+    },
+    {
+     "id": "26_motor_notch_logging",
+     "title": "26. Motor notch logging",
+     "why": "parameter values at later steps depend on data that is gathered by means of logging",
+     "now": "All the previous steps did not require logging, but the following ones do",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure logging parameters, including what data is logged and how it's stored",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#623-configure-logging"
+      },
+      {
+       "text": "Downloading and Analyzing Data Logs in Mission Planner",
+       "url": "https://ardupilot.org/copter/docs/common-downloading-and-analyzing-data-logs-in-mission-planner.html"
+      },
+      {
+       "text": "Motor/Propeller order and direction test",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#6103-motorpropeller-order-and-direction-test"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "LOG_BITMASK",
+       "value": 145374.0,
+       "reason": "Log relevant data for dynamic notch filter tuning. Later on we'll change this to other subsystems"
+      },
+      {
+       "name": "LOG_FILE_DSRMROT",
+       "value": 1.0,
+       "reason": "One .bin log file per flight, not per battery/reboot"
+      },
+      {
+       "name": "MOT_HOVER_LEARN",
+       "value": null,
+       "reason": "So that it can tune the throttle controller in step 28"
+      },
+      {
+       "name": "INS_LOG_BAT_MASK",
+       "value": null,
+       "reason": ""
+      },
+      {
+       "name": "INS_LOG_BAT_OPT",
+       "value": null,
+       "reason": "Use pre and post filters acc and gyro batch logging on F4 processors or big props, pre-post gyro raw logging on others"
+      },
+      {
+       "name": "INS_RAW_LOG_OPT",
+       "value": null,
+       "reason": "Use pre and post filters acc and gyro batch logging on F4 processors or big props, pre-post gyro raw logging on others"
+      }
+     ],
+     "params": [
+      "INS_LOG_BAT_CNT",
+      "INS_LOG_BAT_MASK",
+      "INS_LOG_BAT_OPT",
+      "INS_RAW_LOG_OPT",
+      "LOG_BITMASK",
+      "LOG_FILE_BUFSIZE",
+      "LOG_FILE_DSRMROT",
+      "MOT_HOVER_LEARN"
+     ]
+    },
+    {
+     "id": "27_optional_pid_adjustment",
+     "title": "27. Optional PID adjustment",
+     "why": "With very large or very small vehicles the default PID values are not suitable for the first flight",
+     "now": "Most other parameters are done and these need to be corrected (depending on the vehicle size) before the first flight",
+     "need": 20,
+     "note": "This step is optional, only perform it if your vehicle is tiny, huge, or its motor outputs oscillate.\nIt must be repeated multiple times until outputs no longer oscillate.",
+     "before": "",
+     "links": [
+      {
+       "text": "Adjust the Proportional-Integral-Derivative (PID) controllers based on the vehicle size before the first flight",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#624-optional-pid-adjustment"
+      },
+      {
+       "text": "Manual tuning of Roll and Pitch",
+       "url": "https://ardupilot.org/copter/docs/ac_rollpitchtuning.html"
+      },
+      {
+       "text": "param_pid_adjustment_update.py",
+       "url": "https://github.com/ArduPilot/MethodicConfigurator/blob/master/ardupilot_methodic_configurator/param_pid_adjustment_update.py"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_ANG_PIT_P",
+      "ATC_ANG_RLL_P",
+      "ATC_ANG_YAW_P",
+      "ATC_INPUT_TC",
+      "ATC_RAT_PIT_D",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_PIT_P",
+      "ATC_RAT_RLL_D",
+      "ATC_RAT_RLL_I",
+      "ATC_RAT_RLL_P",
+      "ATC_RAT_YAW_D",
+      "ATC_RAT_YAW_I",
+      "ATC_RAT_YAW_P",
+      "PSC_D_POS_P",
+      "PSC_NE_POS_P"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Minimalistic mandatory tuning",
+   "optional": false,
+   "steps": [
+    {
+     "id": "28_throttle_controller",
+     "title": "28. Throttle controller",
+     "why": "The throttle controller is crucial for maintaining altitude and controlling the vehicle's vertical movement.",
+     "now": "After the first flight because it depends on the MOT_THST_HOVER parameter, before the second flight so that it can safely use the altitude controller",
+     "need": 100,
+     "note": "",
+     "before": "First flight in ALT_HOLD mode for at least 30 seconds",
+     "links": [
+      {
+       "text": "Use MOT_THST_HOVER value calculated during the first flight to set throttle controller PIDs",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#81-configure-the-throttle-controller"
+      },
+      {
+       "text": "Test AltHold",
+       "url": "https://ardupilot.org/copter/docs/initial-tuning-flight.html#test-althold"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "ATC_THR_MIX_MAN",
+       "value": 0.5,
+       "reason": "Because ALTHOLD flight mode was used for more than 30 seconds to correctly learn the MOT_THST_HOVER value"
+      },
+      {
+       "name": "PSC_ACCZ_I",
+       "value": null,
+       "reason": "Use 2 * MOT_THST_HOVER assuming MOT_THST_HOVER has been correctly learned"
+      },
+      {
+       "name": "PSC_D_ACC_I",
+       "value": null,
+       "reason": "Use 0.2 * MOT_THST_HOVER assuming MOT_THST_HOVER has been correctly learned"
+      },
+      {
+       "name": "PSC_ACCZ_P",
+       "value": null,
+       "reason": "Use MOT_THST_HOVER assuming MOT_THST_HOVER has been correctly learned"
+      },
+      {
+       "name": "PSC_D_ACC_P",
+       "value": null,
+       "reason": "Use 0.1 * MOT_THST_HOVER assuming MOT_THST_HOVER has been correctly learned"
+      }
+     ],
+     "params": [
+      "ATC_THR_MIX_MAN",
+      "MOT_BAT_VOLT_MAX",
+      "MOT_BAT_VOLT_MIN",
+      "MOT_SPOOL_TIME",
+      "MOT_THST_HOVER",
+      "PSC_ACCZ_I",
+      "PSC_ACCZ_P",
+      "PSC_ACCZ_SMAX",
+      "PSC_D_ACC_I",
+      "PSC_D_ACC_P",
+      "TKOFF_SLEW_TIME"
+     ]
+    },
+    {
+     "id": "29_motor_notch_filter_results",
+     "title": "29. Motor notch filter results",
+     "why": "The notch filter(s) configuration depends on real-flight data.",
+     "now": "real-flight data is only available after the first flight",
+     "need": 100,
+     "note": "After the flight, analyze the .bin in the filter review tool, change the values here and write them.\nRepeat the procedure until all post-filter noise peaks are below -50dB.",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure the notch filter(s) based on the data collected from the first flight",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#82-notch-filter-calibration"
+      },
+      {
+       "text": "Managing Gyro Noise with the Dynamic Harmonic Notch Filters",
+       "url": "https://ardupilot.org/copter/docs/common-imu-notch-filtering.html"
+      },
+      {
+       "text": "Ardupilot Filter Review tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/FilterReview/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_RAT_PIT_FLTD",
+      "ATC_RAT_PIT_FLTT",
+      "ATC_RAT_RLL_FLTD",
+      "ATC_RAT_RLL_FLTT",
+      "ATC_RAT_YAW_FLTT",
+      "INS_GYRO_FILTER",
+      "INS_HNTCH_ATT",
+      "INS_HNTCH_BW",
+      "INS_HNTCH_ENABLE",
+      "INS_HNTCH_FM_RAT",
+      "INS_HNTCH_FREQ",
+      "INS_HNTCH_HMNCS",
+      "INS_HNTCH_OPTS",
+      "INS_HNTCH_REF"
+     ]
+    },
+    {
+     "id": "30_ekf_config",
+     "title": "30. EKF configuration",
+     "why": "Sometimes the weights of the barometer vs. GNSS altitude need to be adjusted.",
+     "now": "Before the second flight so that the EKF can be used to estimate the vehicle's position",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure Extended Kalman Filter (EKF) noise weights",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#83-configure-the-ekf-altitude-source-weights"
+      },
+      {
+       "text": "Extended Kalman filter tuning",
+       "url": "https://ardupilot.org/dev/docs/extended-kalman-filter.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "EK3_ACC_P_NSE",
+      "EK3_ALT_M_NSE"
+     ]
+    },
+    {
+     "id": "31_pid_notch_filter_logging",
+     "title": "31. PID notch filter logging",
+     "why": "parameter values at later steps depend on data that is gathered by means of logging",
+     "now": "PID notch filters require different logging parameters from motor notch filters",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure PID notch filters logging",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#841-pid-notch-logging"
+      },
+      {
+       "text": "Downloading and Analyzing Data Logs in Mission Planner",
+       "url": "https://ardupilot.org/copter/docs/common-downloading-and-analyzing-data-logs-in-mission-planner.html"
+      },
+      {
+       "text": "Suppress frame resonance with PID notch filters",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#84-suppress-frame-resonance-with-pid-notch-filters-advancedoptional"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "INS_LOG_BAT_OPT",
+       "value": 4.0,
+       "reason": "PID notch filters require batch pre- and post- filters logging"
+      },
+      {
+       "name": "INS_RAW_LOG_OPT",
+       "value": 0.0,
+       "reason": "PID notch filters require batch logging, not raw logging"
+      },
+      {
+       "name": "LOG_BITMASK",
+       "value": 407517.0,
+       "reason": "Log relevant data for PID notch filters tuning. Later on we'll change this to other subsystems"
+      },
+      {
+       "name": "INS_LOG_BAT_MASK",
+       "value": null,
+       "reason": "PID notch filters require EKF primary batch logging, not raw logging"
+      }
+     ],
+     "params": [
+      "INS_LOG_BAT_CNT",
+      "INS_LOG_BAT_MASK",
+      "INS_LOG_BAT_OPT",
+      "INS_RAW_LOG_OPT",
+      "LOG_BITMASK",
+      "LOG_FILE_BUFSIZE",
+      "LOG_FILE_DSRMROT"
+     ]
+    },
+    {
+     "id": "32_pid_notch_filter_results",
+     "title": "32. PID notch filter results",
+     "why": "The PID notch filter(s) configuration depends on real-flight data collected with the logging enabled in the previous step",
+     "now": "Real-flight data with PID notch filter batch logging is only available after the dedicated logging flight",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure the PID notch filter(s) based on the data collected from the logging flight",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#842-pid-notch-tuning"
+      },
+      {
+       "text": "Managing Gyro Noise with the Dynamic Harmonic Notch Filters",
+       "url": "https://ardupilot.org/copter/docs/common-imu-notch-filtering.html"
+      },
+      {
+       "text": "ArduPilot PID Review tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/PIDReview/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_RAT_PIT_NEF",
+      "ATC_RAT_PIT_NTF",
+      "ATC_RAT_RLL_NEF",
+      "ATC_RAT_RLL_NTF",
+      "ATC_RAT_YAW_NEF",
+      "ATC_RAT_YAW_NTF",
+      "PSC_ACCZ_NEF",
+      "PSC_ACCZ_NTF",
+      "PSC_D_ACC_NEF",
+      "PSC_D_ACC_NTF"
+     ]
+    },
+    {
+     "id": "33_quick_tune_setup",
+     "title": "33. Quick tune setup",
+     "why": "The VTOL-quicktune lua script can safely estimate good PID starting values for the vehicle.",
+     "now": "Before the second flight so that the vehicle can be safely tuned.",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up the in-flight VTOL-quicktune lua script to tune the PIDs before the MAGFit flight",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#851-set-up-quicktune"
+      },
+      {
+       "text": "If lua scripting is not possible, do a manual tune instead",
+       "url": "https://ardupilot.org/copter/docs/ac_rollpitchtuning.html"
+      },
+      {
+       "text": "VTOL-quicktune lua script",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Scripting/applets/VTOL-quicktune.md"
+      }
+     ],
+     "scripts": [
+      {
+       "url": "https://raw.githubusercontent.com/ArduPilot/ardupilot/Copter-4.5/libraries/AP_Scripting/applets/VTOL-quicktune.lua",
+       "name": "VTOL-quicktune.lua"
+      }
+     ],
+     "changes": [
+      {
+       "name": "SCR_ENABLE",
+       "value": 1.0,
+       "reason": "Use lua scripting for VTOL-Quicktune"
+      },
+      {
+       "name": "QUIK_ENABLE",
+       "value": 1.0,
+       "reason": "Use VTOL-Quicktune lua script to estimate a good PID starting values"
+      }
+     ],
+     "params": [
+      "QUIK_AUTO_FILTER",
+      "QUIK_AUTO_SAVE",
+      "QUIK_AXES",
+      "QUIK_DOUBLE_TIME",
+      "QUIK_ENABLE",
+      "QUIK_GAIN_MARGIN",
+      "QUIK_MAX_REDUCE",
+      "QUIK_OPTIONS",
+      "QUIK_OSC_SMAX",
+      "QUIK_RC_FUNC",
+      "QUIK_RP_PI_RATIO",
+      "QUIK_YAW_D_MAX",
+      "QUIK_YAW_P_MAX",
+      "QUIK_Y_PI_RATIO",
+      "SCR_ENABLE"
+     ]
+    },
+    {
+     "id": "34_quick_tune_results",
+     "title": "34. Quick tune results",
+     "why": "The VTOL-quicktune lua script can safely estimate good PID starting values for the vehicle.",
+     "now": "Before the second flight so that the vehicle can be safely tuned.",
+     "need": 80,
+     "note": "",
+     "before": "VTOL-quicktune lua script",
+     "links": [
+      {
+       "text": "Results of the in-flight VTOL-quicktune lua script PIDs before the MAGFit flight.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#852-store-quicktune-results"
+      },
+      {
+       "text": "If lua scripting is not possible, do a manual tune instead",
+       "url": "https://ardupilot.org/copter/docs/ac_rollpitchtuning.html"
+      },
+      {
+       "text": "VTOL-quicktune lua script",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Scripting/applets/VTOL-quicktune.md"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_RAT_PIT_D",
+      "ATC_RAT_PIT_FLTD",
+      "ATC_RAT_PIT_FLTT",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_PIT_P",
+      "ATC_RAT_PIT_SMAX",
+      "ATC_RAT_RLL_D",
+      "ATC_RAT_RLL_FLTD",
+      "ATC_RAT_RLL_FLTT",
+      "ATC_RAT_RLL_I",
+      "ATC_RAT_RLL_P",
+      "ATC_RAT_RLL_SMAX",
+      "ATC_RAT_YAW_D",
+      "ATC_RAT_YAW_FLTD",
+      "ATC_RAT_YAW_FLTE",
+      "ATC_RAT_YAW_FLTT",
+      "ATC_RAT_YAW_I",
+      "ATC_RAT_YAW_P",
+      "ATC_RAT_YAW_SMAX"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Standard tuning",
+   "optional": true,
+   "steps": [
+    {
+     "id": "35_inflight_magnetometer_fit_setup",
+     "title": "35. Inflight magnetometer fit setup",
+     "why": "The compass heading is crucial for the vehicle's navigation and the calibration is very accurate if done during a special flight path.",
+     "now": "Requires a basic tune (provided by the previous step) in order to be able to safely navigate in a figure eight flight path.",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up parameters for the in-flight magnetometer calibration",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#911-setup-inflight-magfit-calibration"
+      },
+      {
+       "text": "If lua scripting is not possible do compassmot instead",
+       "url": "https://ardupilot.org/copter/docs/common-compass-setup-advanced.html#compassmot-compensation-for-interference-from-the-power-wires-escs-and-motors"
+      },
+      {
+       "text": "ArduPilot MAGFit in flight compass calibration",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/MAGFit/"
+      }
+     ],
+     "scripts": [
+      {
+       "url": "https://discuss.ardupilot.org/uploads/short-url/4pyrl7PcfqiMEaRItUhljuAqLSs.lua",
+       "name": "copter-magfit-helper.lua"
+      },
+      {
+       "url": "https://raw.githubusercontent.com/ArduPilot/ardupilot/Copter-4.6.0/libraries/AP_Scripting/applets/advance-wp.lua",
+       "name": "advance-wp.lua"
+      }
+     ],
+     "changes": [
+      {
+       "name": "MAGH_LOG_ENABLE",
+       "value": 1.0,
+       "reason": "Activates the logging of the MAGH.Active message"
+      },
+      {
+       "name": "QUIK_ENABLE",
+       "value": 0.0,
+       "reason": "Quiktune is now completed. Disable it so that we can use the same RC switch to operate the advance-wp script"
+      },
+      {
+       "name": "SCR_ENABLE",
+       "value": 1.0,
+       "reason": "Use lua scripting for MagFit flight path automation"
+      }
+     ],
+     "params": [
+      "MAGH_ALT_DELTA",
+      "MAGH_B",
+      "MAGH_CMD",
+      "MAGH_COUNT",
+      "MAGH_LOG_ENABLE",
+      "MAGH_MIN_SPEED",
+      "MAGH_NUM_WP",
+      "MAGH_USE_LOITER",
+      "QUIK_ENABLE",
+      "SCR_ENABLE"
+     ]
+    },
+    {
+     "id": "36_inflight_magnetometer_fit_results",
+     "title": "36. Inflight magnetometer fit results",
+     "why": "The compass heading is crucial for the vehicle's navigation and the calibration is very accurate if done during a special flight path.",
+     "now": "Requires the setup (provided by the previous step) and should be done before the second quicktune.",
+     "need": 80,
+     "note": "",
+     "before": "Write the result of the MAGFit web tool to the vehicle",
+     "links": [
+      {
+       "text": "Record the results of the in-flight magnetometer calibration",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#912-calculate-inflight-magfit-calibration"
+      },
+      {
+       "text": "If lua scripting is not possible do compassmot instead",
+       "url": "https://ardupilot.org/copter/docs/common-compass-setup-advanced.html#compassmot-compensation-for-interference-from-the-power-wires-escs-and-motors"
+      },
+      {
+       "text": "ArduPilot MAGFit in flight compass calibration",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/MAGFit/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "COMPASS_DIA2_X",
+      "COMPASS_DIA2_Y",
+      "COMPASS_DIA2_Z",
+      "COMPASS_DIA3_X",
+      "COMPASS_DIA3_Y",
+      "COMPASS_DIA3_Z",
+      "COMPASS_DIA_X",
+      "COMPASS_DIA_Y",
+      "COMPASS_DIA_Z",
+      "COMPASS_MOT2_X",
+      "COMPASS_MOT2_Y",
+      "COMPASS_MOT2_Z",
+      "COMPASS_MOT3_X",
+      "COMPASS_MOT3_Y",
+      "COMPASS_MOT3_Z",
+      "COMPASS_MOTCT",
+      "COMPASS_MOT_X",
+      "COMPASS_MOT_Y",
+      "COMPASS_MOT_Z",
+      "COMPASS_ODI2_X",
+      "COMPASS_ODI2_Y",
+      "COMPASS_ODI2_Z",
+      "COMPASS_ODI3_X",
+      "COMPASS_ODI3_Y",
+      "COMPASS_ODI3_Z",
+      "COMPASS_ODI_X",
+      "COMPASS_ODI_Y",
+      "COMPASS_ODI_Z",
+      "COMPASS_OFS2_X",
+      "COMPASS_OFS2_Y",
+      "COMPASS_OFS2_Z",
+      "COMPASS_OFS3_X",
+      "COMPASS_OFS3_Y",
+      "COMPASS_OFS3_Z",
+      "COMPASS_OFS_X",
+      "COMPASS_OFS_Y",
+      "COMPASS_OFS_Z",
+      "COMPASS_ORIENT",
+      "COMPASS_ORIENT2",
+      "COMPASS_ORIENT3",
+      "COMPASS_SCALE",
+      "COMPASS_SCALE2",
+      "COMPASS_SCALE3"
+     ]
+    },
+    {
+     "id": "37_evaluate_the_aircraft_tune_ff_disable",
+     "title": "37. Evaluate the tune without feed-forward",
+     "why": "Evaluating the aircraft's PID tuning and flight characteristics is best done with feed-forward disabled",
+     "now": "Before the autotune process to estimate if autotune can safely operate the vehicle",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Evaluate the aircraft's tuning with feed-forward control disabled",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#92-evaluate-the-aircraft-tune-with-input-shaping-disabled"
+      },
+      {
+       "text": "Evaluating the aircraft tune",
+       "url": "https://ardupilot.org/copter/docs/evaluating-the-aircraft-tune.html#evaluating-the-aircraft-tune"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "ATC_RATE_FF_ENAB",
+       "value": 0.0,
+       "reason": "test the stabilization loops independent of the input shaping"
+      },
+      {
+       "name": "INS_LOG_BAT_MASK",
+       "value": 0.0,
+       "reason": "IMU batch logging no longer required, notch filter setup is complete, this reduces processor load and log file size"
+      },
+      {
+       "name": "INS_RAW_LOG_OPT",
+       "value": 0.0,
+       "reason": "Gyro raw logging no longer required, notch filter setup is complete, this reduces processor load and log file size"
+      },
+      {
+       "name": "LOG_BITMASK",
+       "value": 145118.0,
+       "reason": "Disable fast harmonic notch logging"
+      }
+     ],
+     "params": [
+      "ATC_RATE_FF_ENAB",
+      "INS_LOG_BAT_CNT",
+      "INS_LOG_BAT_MASK",
+      "INS_RAW_LOG_OPT",
+      "LOG_BITMASK",
+      "MOT_HOVER_LEARN"
+     ]
+    },
+    {
+     "id": "38_evaluate_the_aircraft_tune_ff_enable",
+     "title": "38. Evaluate the tune with feed-forward",
+     "why": "Evaluate the aircraft's PID tuning and flight characteristics with feed-forward enable to test faster dynamics",
+     "now": "Before the autotune process to estimate if autotune can safely operate the vehicle",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Evaluate the aircraft's tuning with feed-forward control enabled",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#93-evaluate-the-aircraft-tune-with-input-shaping-enabled"
+      },
+      {
+       "text": "Evaluating the aircraft tune",
+       "url": "https://ardupilot.org/copter/docs/evaluating-the-aircraft-tune.html#evaluating-the-aircraft-tune"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "ATC_RATE_FF_ENAB",
+       "value": 1.0,
+       "reason": "re-enable normal operation, activate input shaping"
+      }
+     ],
+     "params": [
+      "ATC_RATE_FF_ENAB"
+     ]
+    },
+    {
+     "id": "39_autotune_roll_setup",
+     "title": "39. Autotune roll setup",
+     "why": "To optimize roll step response.",
+     "now": "Because roll is usually the axis that has the highest dynamic, and we start with the highest dynamic axis",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up parameters for the roll axis autotuning process",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#941-roll-axis-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "AUTOTUNE_AXES",
+       "value": 1.0,
+       "reason": "Autotune roll axis"
+      }
+     ],
+     "params": [
+      "AUTOTUNE_AGGR",
+      "AUTOTUNE_AXES",
+      "RC6_OPTION"
+     ]
+    },
+    {
+     "id": "40_autotune_roll_results",
+     "title": "40. Autotune roll results",
+     "why": "To record autotune results after roll step response optimization",
+     "now": "Because roll is usually the axis that has the highest dynamic, and we start with the highest dynamic axis",
+     "need": 80,
+     "note": "",
+     "before": "ArduPilot autotune",
+     "links": [
+      {
+       "text": "Record the results of the roll axis autotuning, providing data for analysis and adjustment.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#941-roll-axis-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      },
+      {
+       "text": "ArduPilot PID Review Tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/PIDReview/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_ACCEL_R_MAX",
+      "ATC_ACC_R_MAX",
+      "ATC_ANG_RLL_P",
+      "ATC_RAT_RLL_D",
+      "ATC_RAT_RLL_FLTD",
+      "ATC_RAT_RLL_FLTT",
+      "ATC_RAT_RLL_I",
+      "ATC_RAT_RLL_P",
+      "ATC_RAT_RLL_SMAX"
+     ]
+    },
+    {
+     "id": "41_autotune_pitch_setup",
+     "title": "41. Autotune pitch setup",
+     "why": "To optimize pitch step response.",
+     "now": "Because pitch is usually the axis that has the second highest dynamic, and we continue with the second highest dynamic axis",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up parameters for the pitch axis autotuning process",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#942-pitch-axis-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "AUTOTUNE_AXES",
+       "value": 2.0,
+       "reason": "Autotune pitch axis"
+      }
+     ],
+     "params": [
+      "AUTOTUNE_AGGR",
+      "AUTOTUNE_AXES"
+     ]
+    },
+    {
+     "id": "42_autotune_pitch_results",
+     "title": "42. Autotune pitch results",
+     "why": "To record autotune results after pitch step response optimization",
+     "now": "Because pitch is usually the axis that has the second highest dynamic, and we continue with the second highest dynamic axis",
+     "need": 80,
+     "note": "",
+     "before": "ArduPilot autotune",
+     "links": [
+      {
+       "text": "Record the results of the pitch axis autotuning",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#942-pitch-axis-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      },
+      {
+       "text": "ArduPilot PID Review Tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/PIDReview/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_ACCEL_P_MAX",
+      "ATC_ACC_P_MAX",
+      "ATC_ANG_PIT_P",
+      "ATC_RAT_PIT_D",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_PIT_P"
+     ]
+    },
+    {
+     "id": "43_autotune_yaw_setup",
+     "title": "43. Autotune yaw setup",
+     "why": "To optimize yaw step response.",
+     "now": "Because yaw is usually the axis that has the third highest dynamic, and we continue with the third highest dynamic axis",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up parameters for the yaw axis autotuning process",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#943-yaw-axis-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "AUTOTUNE_AXES",
+       "value": 4.0,
+       "reason": "Autotune yaw axis"
+      },
+      {
+       "name": "ATC_RAT_YAW_FLTD",
+       "value": null,
+       "reason": "Use INS_GYRO_FILTER / 4 as a first guess"
+      }
+     ],
+     "params": [
+      "ATC_RAT_YAW_FLTD",
+      "AUTOTUNE_AGGR",
+      "AUTOTUNE_AXES"
+     ]
+    },
+    {
+     "id": "44_autotune_yaw_results",
+     "title": "44. Autotune yaw results",
+     "why": "To record autotune results after yaw step response optimization",
+     "now": "Because yaw is usually the axis that has the third highest dynamic, and we continue with the third highest dynamic axis",
+     "need": 80,
+     "note": "",
+     "before": "ArduPilot autotune",
+     "links": [
+      {
+       "text": "Record the results of the yaw axis autotuning, providing data for analysis and adjustment.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#943-yaw-axis-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      },
+      {
+       "text": "ArduPilot PID Review Tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/PIDReview/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_ACCEL_Y_MAX",
+      "ATC_ACC_Y_MAX",
+      "ATC_ANG_YAW_P",
+      "ATC_RAT_YAW_FLTE",
+      "ATC_RAT_YAW_I",
+      "ATC_RAT_YAW_P"
+     ]
+    },
+    {
+     "id": "45_autotune_yawd_setup",
+     "title": "45. Autotune yaw D setup",
+     "why": "To optimize yaw D step response.",
+     "now": "Because yaw D can only be done after yaw",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up parameters for the yaw rate autotuning process",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#944-yaw-d-axis-autotune-optional"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "AUTOTUNE_AXES",
+       "value": 8.0,
+       "reason": "Autotune yaw D axis"
+      }
+     ],
+     "params": [
+      "AUTOTUNE_AGGR",
+      "AUTOTUNE_AXES",
+      "AUTOTUNE_MIN_D"
+     ]
+    },
+    {
+     "id": "46_autotune_yawd_results",
+     "title": "46. Autotune yaw D results",
+     "why": "To record autotune results after yaw D step response optimization",
+     "now": "Because yaw D can only be done after yaw",
+     "need": 80,
+     "note": "",
+     "before": "ArduPilot autotune",
+     "links": [
+      {
+       "text": "Record the results of the yaw rate autotuning",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#944-yaw-d-axis-autotune-optional"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      },
+      {
+       "text": "ArduPilot PID Review Tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/PIDReview/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_ACCEL_Y_MAX",
+      "ATC_ACC_Y_MAX",
+      "ATC_ANG_YAW_P",
+      "ATC_RAT_YAW_D",
+      "ATC_RAT_YAW_I",
+      "ATC_RAT_YAW_P"
+     ]
+    },
+    {
+     "id": "47_autotune_roll_pitch_retune_setup",
+     "title": "47. Autotune roll pitch retune setup",
+     "why": "An even better result for roll and pitch will be achieved by re-autotuning an already (in all axis) autotuned vehicle",
+     "now": "Because it needs an initial autotune of all axis",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up parameters for the roll and pitch axis retuning process",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#945-roll-and-pitch-axis-re-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "AUTOTUNE_AXES",
+       "value": 3.0,
+       "reason": "Autotune roll and pitch axis"
+      }
+     ],
+     "params": [
+      "AUTOTUNE_AGGR",
+      "AUTOTUNE_AXES"
+     ]
+    },
+    {
+     "id": "48_autotune_roll_pitch_retune_results",
+     "title": "48. Autotune roll pitch retune results",
+     "why": "To record autotune roll-pitch results",
+     "now": "Because it can only be done after the respective autotune flight",
+     "need": 80,
+     "note": "",
+     "before": "ArduPilot autotune",
+     "links": [
+      {
+       "text": "Record the results of the roll and pitch axis retuning, providing data for analysis and adjustment.",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#945-roll-and-pitch-axis-re-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      },
+      {
+       "text": "ArduPilot PID Review Tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/PIDReview/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_ACCEL_P_MAX",
+      "ATC_ACCEL_R_MAX",
+      "ATC_ACC_P_MAX",
+      "ATC_ACC_R_MAX",
+      "ATC_ANG_PIT_P",
+      "ATC_ANG_RLL_P",
+      "ATC_RAT_PIT_D",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_PIT_P",
+      "ATC_RAT_RLL_D",
+      "ATC_RAT_RLL_I",
+      "ATC_RAT_RLL_P"
+     ]
+    },
+    {
+     "id": "49_autotune_finish",
+     "title": "49. Autotune finish",
+     "why": "ATC_THR_MIX_MAX should be increased after autotune to maximize attitude control authority at high throttle",
+     "now": "After all autotune flights are complete and the PIDs are finalized",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Finalize autotune by setting the maximum throttle mix and compensating acceleration limits for takeoff weight",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#96-finish-autotune"
+      },
+      {
+       "text": "AutoTune",
+       "url": "https://ardupilot.org/copter/docs/autotune.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "ATC_THR_MIX_MAX",
+       "value": 0.9,
+       "reason": "Maximize attitude control authority at high throttle"
+      }
+     ],
+     "params": [
+      "ATC_THR_MIX_MAX"
+     ]
+    },
+    {
+     "id": "50_pid_d_ff",
+     "title": "50. PID D feed-forward",
+     "why": "The D feed-forward term improves aggressive rate tracking and gives the drone a 'locked-in' feel with minimal control latency",
+     "now": "After all autotune axes are complete and PID values are finalized, since D_FF is calculated from the final tuned PID response",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Calculate angle rate derivative feed-forward gains (ATC_RAT_*_D_FF and PSC_ACCZ_D_FF) to improve aggressive maneuver tracking",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#97-angle-rate-derivative-feed-forward-calculation"
+      },
+      {
+       "text": "ArduPilot PID Review Tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/PIDReview/"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "ATC_RAT_PIT_D_FF",
+      "ATC_RAT_RLL_D_FF",
+      "ATC_RAT_YAW_D_FF",
+      "PSC_ACCZ_D_FF",
+      "PSC_D_ACC_D_FF"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Improve altitude control",
+   "optional": true,
+   "steps": [
+    {
+     "id": "51_windspeed_estimation",
+     "title": "51. Windspeed estimation",
+     "why": "For accurate navigation and stabilization at high speeds and/or in windy conditions",
+     "now": "Because it can only be done after PID tuning is complete",
+     "need": 60,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for wind speed estimation",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#101-windspeed-estimation-flights"
+      },
+      {
+       "text": "wind speed estimation",
+       "url": "https://ardupilot.org/copter/docs/airspeed-estimation.html"
+      },
+      {
+       "text": "free online tool to overlay a grid over an image",
+       "url": "https://yomotherboard.com/add-grid-to-image/"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "LOG_DISARMED",
+       "value": 1.0,
+       "reason": "allow post flight tuning with Replay"
+      },
+      {
+       "name": "LOG_REPLAY",
+       "value": 1.0,
+       "reason": "allow post flight tuning with Replay"
+      }
+     ],
+     "params": [
+      "EK3_DRAG_BCOEF_X",
+      "EK3_DRAG_BCOEF_Y",
+      "EK3_DRAG_MCOEF",
+      "LOG_DISARMED",
+      "LOG_REPLAY"
+     ]
+    },
+    {
+     "id": "52_barometer_compensation",
+     "title": "52. Barometer compensation",
+     "why": "For accurate altitude estimation",
+     "now": "Because it depends on wind speed estimation",
+     "need": 60,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up parameters for barometer compensation",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#102-baro-compensation-flights"
+      },
+      {
+       "text": "Barometer Position Error Compensation",
+       "url": "https://ardupilot.org/copter/docs/airspeed-estimation.html#barometer-position-error-compensation"
+      },
+      {
+       "text": "Lua script provided by Yuri",
+       "url": "https://discuss.ardupilot.org/t/scripting-copter-wind-estimation-baro-compensation-tuning/98470/1"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "BARO1_WCF_BCK",
+      "BARO1_WCF_DN",
+      "BARO1_WCF_ENABLE",
+      "BARO1_WCF_FWD",
+      "BARO1_WCF_LFT",
+      "BARO1_WCF_RGT",
+      "BARO1_WCF_UP"
+     ]
+    },
+    {
+     "id": "53_windspeed_estimation_finish",
+     "title": "53. Windspeed estimation finish",
+     "why": "Disarmed and replay logging must be disabled after windspeed estimation flights to avoid filling the storage with unnecessary logs",
+     "now": "Because LOG_DISARMED and LOG_REPLAY were enabled for windspeed estimation and barometer compensation flights and are no longer needed",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Restore logging parameters to normal after windspeed estimation flights",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#103-finish-wind-estimation"
+      },
+      {
+       "text": "Wind speed estimation",
+       "url": "https://ardupilot.org/copter/docs/airspeed-estimation.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "LOG_DISARMED",
+       "value": 0.0,
+       "reason": "was only needed for wind speed estimation"
+      },
+      {
+       "name": "LOG_REPLAY",
+       "value": 0.0,
+       "reason": "was only needed for wind speed estimation"
+      }
+     ],
+     "params": [
+      "LOG_DISARMED",
+      "LOG_REPLAY"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Analytical PID optimization",
+   "optional": true,
+   "steps": [
+    {
+     "id": "54_system_id_input_roll",
+     "title": "54. System ID input roll",
+     "why": "System identification is required to create a mathematical model of the vehicle",
+     "now": "Because the vehicle should be fully tuned (no more PID changes) before a model gets created (that depends on said PID values)",
+     "need": 20,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for the roll axis input system identification to create a mathematical model of the vehicle",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1111-roll-input-system-identification"
+      },
+      {
+       "text": "Matlab and Simulink IAV scripts for system identification",
+       "url": "https://ardupilot.org/copter/docs/systemid-model-development.html#identification-of-a-multicopter"
+      },
+      {
+       "text": "ArduCopter Simulink Model",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/Tools/simulink/arducopter/README.md"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "SID_AXIS",
+       "value": 1.0,
+       "reason": "Inject chip on the input roll signal"
+      }
+     ],
+     "params": [
+      "ANGLE_MAX",
+      "ARMING_CHECK",
+      "ARMING_SKIPCHK",
+      "ATC_ANGLE_MAX",
+      "ATC_ANG_PIT_P",
+      "ATC_ANG_RLL_P",
+      "ATC_ANG_YAW_P",
+      "ATC_RATE_FF_ENAB",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_RLL_I",
+      "ATC_RAT_YAW_I",
+      "FLTMODE5",
+      "FLTMODE6",
+      "LOG_BITMASK",
+      "SID_AXIS",
+      "SID_F_START_HZ",
+      "SID_F_STOP_HZ",
+      "SID_MAGNITUDE",
+      "SID_T_FADE_IN",
+      "SID_T_FADE_OUT",
+      "SID_T_REC",
+      "TUNE",
+      "TUNE_MAX",
+      "TUNE_MIN"
+     ]
+    },
+    {
+     "id": "55_system_id_input_pitch",
+     "title": "55. System ID input pitch",
+     "why": "System identification is required to create a mathematical model of the vehicle",
+     "now": "Because the vehicle should be fully tuned (no more PID changes) before a model gets created (that depends on said PID values)",
+     "need": 20,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for the pitch axis input system identification to create a mathematical model of the vehicle",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1112-pitch-input-system-identification"
+      },
+      {
+       "text": "Matlab and Simulink IAV scripts for system identification",
+       "url": "https://ardupilot.org/copter/docs/systemid-model-development.html#identification-of-a-multicopter"
+      },
+      {
+       "text": "ArduCopter Simulink Model",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/Tools/simulink/arducopter/README.md"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "SID_AXIS",
+       "value": 2.0,
+       "reason": "Inject chip on the input pitch signal"
+      }
+     ],
+     "params": [
+      "ANGLE_MAX",
+      "ARMING_CHECK",
+      "ARMING_SKIPCHK",
+      "ATC_ANGLE_MAX",
+      "ATC_ANG_PIT_P",
+      "ATC_ANG_RLL_P",
+      "ATC_ANG_YAW_P",
+      "ATC_RATE_FF_ENAB",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_RLL_I",
+      "ATC_RAT_YAW_I",
+      "FLTMODE5",
+      "FLTMODE6",
+      "LOG_BITMASK",
+      "SID_AXIS",
+      "SID_F_START_HZ",
+      "SID_F_STOP_HZ",
+      "SID_MAGNITUDE",
+      "SID_T_FADE_IN",
+      "SID_T_FADE_OUT",
+      "SID_T_REC",
+      "TUNE",
+      "TUNE_MAX",
+      "TUNE_MIN"
+     ]
+    },
+    {
+     "id": "56_system_id_input_yaw",
+     "title": "56. System ID input yaw",
+     "why": "System identification is required to create a mathematical model of the vehicle",
+     "now": "Because the vehicle should be fully tuned (no more PID changes) before a model gets created (that depends on said PID values)",
+     "need": 20,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for the yaw axis input system identification to create a mathematical model of the vehicle",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1113-yaw-input-system-identification"
+      },
+      {
+       "text": "Matlab and Simulink IAV scripts for system identification",
+       "url": "https://ardupilot.org/copter/docs/systemid-model-development.html#identification-of-a-multicopter"
+      },
+      {
+       "text": "ArduCopter Simulink Model",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/Tools/simulink/arducopter/README.md"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "SID_AXIS",
+       "value": 3.0,
+       "reason": "Inject chip on the input yaw signal"
+      }
+     ],
+     "params": [
+      "ANGLE_MAX",
+      "ARMING_CHECK",
+      "ARMING_SKIPCHK",
+      "ATC_ANGLE_MAX",
+      "ATC_ANG_PIT_P",
+      "ATC_ANG_RLL_P",
+      "ATC_ANG_YAW_P",
+      "ATC_RATE_FF_ENAB",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_RLL_I",
+      "ATC_RAT_YAW_I",
+      "FLTMODE5",
+      "FLTMODE6",
+      "LOG_BITMASK",
+      "SID_AXIS",
+      "SID_F_START_HZ",
+      "SID_F_STOP_HZ",
+      "SID_MAGNITUDE",
+      "SID_T_FADE_IN",
+      "SID_T_FADE_OUT",
+      "SID_T_REC",
+      "TUNE",
+      "TUNE_MAX",
+      "TUNE_MIN"
+     ]
+    },
+    {
+     "id": "57_system_id_mixer_roll",
+     "title": "57. System ID mixer roll",
+     "why": "System identification is required to create a mathematical model of the vehicle",
+     "now": "Because the vehicle should be fully tuned (no more PID changes) before a model gets created (that depends on said PID values)",
+     "need": 20,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for the roll axis system identification to create a mathematical model of the vehicle",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1114-roll-rate-mathematical-model"
+      },
+      {
+       "text": "Matlab and Simulink IAV scripts for system identification",
+       "url": "https://ardupilot.org/copter/docs/systemid-model-development.html#identification-of-a-multicopter"
+      },
+      {
+       "text": "ArduCopter Simulink Model",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/Tools/simulink/arducopter/README.md"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "SID_AXIS",
+       "value": 10.0,
+       "reason": "Inject chip on the mixer roll signal"
+      }
+     ],
+     "params": [
+      "ANGLE_MAX",
+      "ARMING_CHECK",
+      "ARMING_SKIPCHK",
+      "ATC_ANGLE_MAX",
+      "ATC_ANG_PIT_P",
+      "ATC_ANG_RLL_P",
+      "ATC_ANG_YAW_P",
+      "ATC_RATE_FF_ENAB",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_RLL_I",
+      "ATC_RAT_YAW_I",
+      "FLTMODE5",
+      "FLTMODE6",
+      "LOG_BITMASK",
+      "LOG_DISARMED",
+      "LOG_REPLAY",
+      "SID_AXIS",
+      "SID_F_START_HZ",
+      "SID_F_STOP_HZ",
+      "SID_MAGNITUDE",
+      "SID_T_FADE_IN",
+      "SID_T_FADE_OUT",
+      "SID_T_REC",
+      "TUNE",
+      "TUNE_MAX",
+      "TUNE_MIN"
+     ]
+    },
+    {
+     "id": "58_system_id_mixer_pitch",
+     "title": "58. System ID mixer pitch",
+     "why": "System identification is required to create a mathematical model of the vehicle",
+     "now": "Because the vehicle should be fully tuned (no more PID changes) before a model gets created (that depends on said PID values)",
+     "need": 20,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for the pitch axis system identification to create a mathematical model of the vehicle",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1115-pitch-rate-mathematical-model"
+      },
+      {
+       "text": "Matlab and Simulink IAV scripts for system identification",
+       "url": "https://ardupilot.org/copter/docs/systemid-model-development.html#identification-of-a-multicopter"
+      },
+      {
+       "text": "ArduCopter Simulink Model",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/Tools/simulink/arducopter/README.md"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "SID_AXIS",
+       "value": 11.0,
+       "reason": "Inject chip on the mixer pitch signal"
+      }
+     ],
+     "params": [
+      "ATC_RATE_FF_ENAB",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_RLL_I",
+      "SID_AXIS",
+      "SID_F_START_HZ",
+      "SID_F_STOP_HZ",
+      "SID_MAGNITUDE",
+      "SID_T_FADE_IN",
+      "SID_T_FADE_OUT",
+      "SID_T_REC"
+     ]
+    },
+    {
+     "id": "59_system_id_mixer_yaw",
+     "title": "59. System ID mixer yaw",
+     "why": "System identification is required to create a mathematical model of the vehicle",
+     "now": "Because the vehicle should be fully tuned (no more PID changes) before a model gets created (that depends on said PID values)",
+     "need": 20,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for the yaw axis system identification to create a mathematical model of the vehicle",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1116-yaw-rate-mathematical-model"
+      },
+      {
+       "text": "Matlab and Simulink IAV scripts for system identification",
+       "url": "https://ardupilot.org/copter/docs/systemid-model-development.html#identification-of-a-multicopter"
+      },
+      {
+       "text": "ArduCopter Simulink Model",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/Tools/simulink/arducopter/README.md"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "SID_AXIS",
+       "value": 12.0,
+       "reason": "Inject chip on the mixer yaw signal"
+      }
+     ],
+     "params": [
+      "ATC_RATE_FF_ENAB",
+      "ATC_RAT_PIT_I",
+      "ATC_RAT_YAW_I",
+      "SID_AXIS",
+      "SID_F_START_HZ",
+      "SID_F_STOP_HZ",
+      "SID_MAGNITUDE",
+      "SID_T_FADE_IN",
+      "SID_T_FADE_OUT",
+      "SID_T_REC"
+     ]
+    },
+    {
+     "id": "60_system_id_mixer_thrust",
+     "title": "60. System ID mixer thrust",
+     "why": "System identification is required to create a mathematical model of the vehicle",
+     "now": "Because the vehicle should be fully tuned (no more PID changes) before a model gets created (that depends on said PID values)",
+     "need": 20,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for the thrust axis system identification to create a mathematical model of the vehicle",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1117-thrust-mathematical-model"
+      },
+      {
+       "text": "Matlab and Simulink IAV scripts for system identification",
+       "url": "https://ardupilot.org/copter/docs/systemid-model-development.html#identification-of-a-multicopter"
+      },
+      {
+       "text": "ArduCopter Simulink Model",
+       "url": "https://github.com/ArduPilot/ardupilot/blob/master/Tools/simulink/arducopter/README.md"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "SID_AXIS",
+       "value": 13.0,
+       "reason": "Inject chip on the mixer thrust signal"
+      }
+     ],
+     "params": [
+      "ATC_RATE_FF_ENAB",
+      "ATC_RAT_YAW_I",
+      "PSC_ACCZ_I",
+      "PSC_D_ACC_I",
+      "SID_AXIS",
+      "SID_F_START_HZ",
+      "SID_F_STOP_HZ",
+      "SID_MAGNITUDE",
+      "SID_T_FADE_IN",
+      "SID_T_FADE_OUT",
+      "SID_T_REC"
+     ]
+    },
+    {
+     "id": "61_analytical_pid_optimization",
+     "title": "61. Analytical PID optimization",
+     "why": "Because the mathematical model of the vehicle allows for analytical PID optimization",
+     "now": "Because we first needed system identification flights to create the mathematical model",
+     "need": 20,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Parameters for analytical PID optimization",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#112-analytical-multicopter-flight-controller-pid-optimization"
+      },
+      {
+       "text": "IAV analytical PID model optimization",
+       "url": "https://discuss.ardupilot.org/t/analitical-multicopter-flight-controller-pid-optimization/109759"
+      },
+      {
+       "text": "ArduCopter Analytic Tune Tool",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/AnalyticTune/"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "ARMING_CHECK",
+       "value": 1.0,
+       "reason": "Normal state for everyday use"
+      },
+      {
+       "name": "ARMING_SKIPCHK",
+       "value": 0.0,
+       "reason": "Normal state for everyday use"
+      },
+      {
+       "name": "ATC_RATE_FF_ENAB",
+       "value": 1.0,
+       "reason": "Restore value now that system identification is done"
+      },
+      {
+       "name": "SID_AXIS",
+       "value": 0.0,
+       "reason": "No more system identification chip injections"
+      }
+     ],
+     "params": [
+      "ARMING_CHECK",
+      "ARMING_SKIPCHK",
+      "ATC_RATE_FF_ENAB",
+      "PSC_ACCZ_I",
+      "PSC_D_ACC_I",
+      "SID_AXIS"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Position controller tuning",
+   "optional": true,
+   "steps": [
+    {
+     "id": "64_position_controller",
+     "title": "64. Position controller",
+     "why": "Position controller parameters are crucial for waypoint navigation and precision flying",
+     "now": "Because the position controller PIDs depend on the attitude and attitude-rate PIDs tuned in previous steps",
+     "need": 40,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure the position controller(s)",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#121-position-controller"
+      }
+     ],
+     "scripts": [],
+     "changes": [
+      {
+       "name": "LOG_BITMASK",
+       "value": 145150.0,
+       "reason": "Add Navigation logging"
+      }
+     ],
+     "params": [
+      "ANGLE_MAX",
+      "LOG_BITMASK",
+      "LOIT_ACC_MAX",
+      "LOIT_ACC_MAX_M",
+      "LOIT_BRK_ACCEL",
+      "LOIT_BRK_ACC_M",
+      "LOIT_BRK_DELAY",
+      "LOIT_BRK_JERK",
+      "LOIT_BRK_JRK_M",
+      "PSC_ANGLE_MAX",
+      "PSC_NE_VEL_FF",
+      "PSC_VELXY_FF",
+      "WPNAV_ACCEL",
+      "WPNAV_ACCEL_C",
+      "WPNAV_ACCEL_Z",
+      "WPNAV_JERK",
+      "WPNAV_SPEED",
+      "WPNAV_SPEED_DN",
+      "WP_ACC",
+      "WP_ACC_CNR",
+      "WP_ACC_Z",
+      "WP_JERK",
+      "WP_SPD",
+      "WP_SPD_DN"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Guided operation",
+   "optional": true,
+   "steps": [
+    {
+     "id": "65_guided_operation",
+     "title": "65. Guided operation",
+     "why": "Guided mode is used for waypoint navigation and precision flying",
+     "now": "Because guided mode requires a tuned position controller",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Set up parameters for guided operation, including waypoint navigation and obstacle avoidance",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#122-guided-operation-without-rc-transmitter"
+      },
+      {
+       "text": "Guided Mode",
+       "url": "https://ardupilot.org/copter/docs/ac2_guidedmode.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "FS_GCS_ENABLE",
+      "MAV_GCS_SYSID",
+      "RALLY_INCL_HOME",
+      "RALLY_TOTAL",
+      "SYSID_MYGCS"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Precision landing",
+   "optional": true,
+   "steps": [
+    {
+     "id": "66_precision_land",
+     "title": "66. Precision landing",
+     "why": "Precision landing ensures accurate and safe landing and has many parameters",
+     "now": "Because precision landing requires guided mode",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for precision landing",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#123-precision-land"
+      },
+      {
+       "text": "Precision Landing and Loiter",
+       "url": "https://ardupilot.org/copter/docs/precision-landing-with-irlock.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "EK3_RNG_M_NSE",
+      "EK3_RNG_USE_HGT",
+      "LAND_ALT_LOW",
+      "LAND_ALT_LOW_M",
+      "LAND_SPD_MS",
+      "LAND_SPEED",
+      "PLND_ACC_P_NSE",
+      "PLND_ALT_MAX",
+      "PLND_ALT_MIN",
+      "PLND_BUS",
+      "PLND_CAM_POS_X",
+      "PLND_CAM_POS_Y",
+      "PLND_CAM_POS_Z",
+      "PLND_ENABLED",
+      "PLND_EST_TYPE",
+      "PLND_LAG",
+      "PLND_LAND_OFS_X",
+      "PLND_LAND_OFS_Y",
+      "PLND_OPTIONS",
+      "PLND_RET_BEHAVE",
+      "PLND_RET_MAX",
+      "PLND_STRICT",
+      "PLND_TIMEOUT",
+      "PLND_TYPE",
+      "PLND_XY_DIST_MAX",
+      "PLND_YAW_ALIGN",
+      "PSC_NE_POS_P",
+      "PSC_POSXY_P",
+      "RC10_OPTION",
+      "RC11_OPTION"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Optical flow calibration",
+   "optional": true,
+   "steps": [
+    {
+     "id": "67_optical_flow_setup",
+     "title": "67. Optical flow setup",
+     "why": "Optical flow sensor calibration is needed before using it",
+     "now": "Because it is optional and should only be done after most other configurations are complete",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Setup optical flow sensor calibration",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1241-set-up-optical-flow-calibration"
+      },
+      {
+       "text": "optical flow sensor setup",
+       "url": "https://ardupilot.org/copter/docs/common-optical-flow-sensor-setup.html"
+      },
+      {
+       "text": "optical flow sensors",
+       "url": "https://ardupilot.org/copter/docs/common-optical-flow-sensors-landingpage.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "EK3_FLOW_DELAY",
+      "EK3_SRC1_POSXY",
+      "EK3_SRC1_POSZ",
+      "EK3_SRC1_VELXY",
+      "EK3_SRC1_VELZ",
+      "EK3_SRC1_YAW",
+      "EK3_SRC2_POSXY",
+      "EK3_SRC2_POSZ",
+      "EK3_SRC2_VELXY",
+      "EK3_SRC2_VELZ",
+      "EK3_SRC2_YAW",
+      "EK3_SRC_OPTIONS",
+      "FLOW_ORIENT_YAW",
+      "FLOW_POS_X",
+      "FLOW_POS_Y",
+      "FLOW_POS_Z",
+      "FLOW_TYPE",
+      "RC8_OPTION",
+      "RC9_OPTION"
+     ]
+    },
+    {
+     "id": "68_optical_flow_results",
+     "title": "68. Optical flow results",
+     "why": "Optical flow sensor calibration is needed before using it",
+     "now": "It con only be done after optical flow sensor calibration setup",
+     "need": 0,
+     "note": "",
+     "before": "FlowCal",
+     "links": [
+      {
+       "text": "Store optical flow sensor calibration results",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1242-store-optical-flow-calibration-results"
+      },
+      {
+       "text": "optical flow sensor setup",
+       "url": "https://ardupilot.org/copter/docs/common-optical-flow-sensor-setup.html"
+      },
+      {
+       "text": "FlowCal",
+       "url": "https://ardupilot.org/copter/docs/common-optical-flow-sensor-setup.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "FLOW_FXSCALER",
+      "FLOW_FYSCALER",
+      "FLOW_ORIENT_YAW"
+     ]
+    },
+    {
+     "id": "69_use_optical_flow_instead_of_gnss",
+     "title": "69. Use optical flow instead of GNSS",
+     "why": "If optical flow is to be used instead of GNSS for positioning",
+     "now": "It con only be done after optical flow sensor calibration setup",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Use optical flow sensor instead of GNSS sensor for positioning",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#1243-use-optical-flow-instead-of-gnss"
+      },
+      {
+       "text": "optical flow sensor setup",
+       "url": "https://ardupilot.org/copter/docs/common-optical-flow-sensor-setup.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "EK3_SRC1_POSXY",
+      "EK3_SRC1_POSZ",
+      "EK3_SRC1_VELXY",
+      "EK3_SRC1_VELZ",
+      "EK3_SRC1_YAW",
+      "EK3_SRC_OPTIONS",
+      "RC8_OPTION",
+      "RC9_OPTION"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Everyday use",
+   "optional": false,
+   "steps": [
+    {
+     "id": "70_everyday_use",
+     "title": "70. Everyday use",
+     "why": "To ensure the vehicle is safe and stable for routine flying",
+     "now": "This is the last step in the tuning process",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure parameters for everyday use",
+       "url": "https://ardupilot.github.io/MethodicConfigurator/TUNING_GUIDE_ArduCopter#13-productive-configuration"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "BATT_FS_LOW_ACT",
+      "LOG_BITMASK",
+      "MIS_OPTIONS",
+      "RTL_ALT",
+      "RTL_ALT_M",
+      "RTL_CLIMB_MIN",
+      "RTL_CLIMB_MIN_M"
+     ]
+    }
+   ]
+  }
+ ]
+}

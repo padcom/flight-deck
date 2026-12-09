@@ -1512,7 +1512,8 @@
       "plan": "Flugplaner",
       "logs": "Logs",
       "tools": "Werkzeuge",
-      "help": "Hilfe"
+      "help": "Hilfe",
+      "wizard": "Assistent"
     },
     "params": {
       "download": "Parameter herunterladen",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Stimme ein- oder ausschalten"
+    },
+    "wizard": {
+      "step": "Zu einem Schritt des Assistenten",
+      "use": "Diese Werte verwenden",
+      "next": "Erledigt, nächster Schritt",
+      "reset": "Assistent neu beginnen"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Das Fahrzeug meldete: {text}",
       "notOwn": "Mit den Standardeinstellungen von ArduPilot geflogen: Fahrzeug verbinden und Parameter herunterladen, um dessen eigene zu verwenden."
     }
+  },
+  "wizard": {
+    "title": "Einrichtungsassistent",
+    "progress": "{done} von {all} Schritten erledigt",
+    "parts": "Ihr Fahrzeug",
+    "optional": "Optional",
+    "done": "Erledigt",
+    "intro": "Richtet einen Multikopter Schritt für Schritt ein und stimmt ihn ab, in der Reihenfolge von ArduPilots Methodic Configurator. Geschrieben wird erst, wenn Sie Schreiben wählen.",
+    "partsHelp": "Der Assistent berechnet daraus Werte. Lassen Sie leer, was Sie nicht wissen.",
+    "source": "Nach ArduPilots Methodic Configurator:",
+    "guide": "Anleitung zum Abstimmen",
+    "manual": "Handbuch",
+    "project": "Projekt",
+    "notFor": {
+      "title": "Der Assistent ist für Multikopter",
+      "help": "Die Links unten führen zur Dokumentation des Methodic Configurator."
+    },
+    "part": {
+      "prop": "Propellerdurchmesser (Zoll)",
+      "cells": "Akkuzellen",
+      "capacity": "Akkukapazität (mAh)",
+      "poles": "Motorpole",
+      "chemistry": "Akkutyp",
+      "esc": "ESCs melden die Motordrehzahl",
+      "mcu": "Prozessor des Flugreglers"
+    },
+    "choice": {
+      "unknown": "Weiß nicht",
+      "yes": "Ja",
+      "no": "Nein",
+      "f4": "F4",
+      "faster": "F7, H7 oder schneller"
+    },
+    "need": "Zu {percent} % Pflicht",
+    "why": "Warum",
+    "now": "Warum jetzt",
+    "before": "Vor diesem Schritt",
+    "doHere": "Hier erledigen:",
+    "scripts": "In den Ordner APM/scripts des Fahrzeugs kopieren:",
+    "params": "Alle Parameter dieses Schritts ({count})",
+    "download": "Verbinden Sie ein Fahrzeug und laden Sie seine Parameter, um die Werte für diesen Schritt zu sehen.",
+    "read": "Mehr dazu:",
+    "proposed": "Vorgeschlagene Werte",
+    "nothing": "Hier gibt es keine Werte vorzuschlagen. Vielleicht fehlen Angaben zum Fahrzeug.",
+    "choose": "Verwenden",
+    "parameter": "Parameter",
+    "current": "Jetzt",
+    "value": "Vorschlag",
+    "reason": "Grund",
+    "missing": "Noch nicht im Fahrzeug: {names}. Schreiben Sie die Werte oben, starten Sie das Fahrzeug neu und laden Sie die Parameter noch einmal.",
+    "noneDone": "Noch ist kein Schritt erledigt",
+    "resetBody": "Alle Schritte gelten als nicht erledigt. Die Parameter des Fahrzeugs bleiben, wie sie sind."
   }
 }

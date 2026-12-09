@@ -1512,7 +1512,8 @@
       "plan": "Pianificatore di volo",
       "logs": "Log",
       "tools": "Strumenti",
-      "help": "Aiuto"
+      "help": "Aiuto",
+      "wizard": "Guidata"
     },
     "params": {
       "download": "Scarica i parametri",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Attiva o disattiva la voce"
+    },
+    "wizard": {
+      "step": "Vai a un passo della procedura",
+      "use": "Usa questi valori",
+      "next": "Fatto, passo successivo",
+      "reset": "Ricomincia la procedura"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Il veicolo ha detto: {text}",
       "notOwn": "Volo con le impostazioni predefinite di ArduPilot: collega il veicolo e scarica i suoi parametri per usare i suoi."
     }
+  },
+  "wizard": {
+    "title": "Configurazione guidata",
+    "progress": "{done} passi su {all} completati",
+    "parts": "Il tuo veicolo",
+    "optional": "Facoltativo",
+    "done": "Fatto",
+    "intro": "Configura e regola un multirotore passo dopo passo, nell'ordine del Methodic Configurator di ArduPilot. Nulla viene scritto finché non scegli Scrivi.",
+    "partsHelp": "La procedura ne ricava i valori. Lascia vuoto ciò che non sai.",
+    "source": "Basato sul Methodic Configurator di ArduPilot:",
+    "guide": "Guida alla regolazione",
+    "manual": "Manuale",
+    "project": "Progetto",
+    "notFor": {
+      "title": "La procedura è per i multirotori",
+      "help": "I link qui sotto portano alla documentazione del Methodic Configurator."
+    },
+    "part": {
+      "prop": "Diametro delle eliche (pollici)",
+      "cells": "Celle della batteria",
+      "capacity": "Capacità della batteria (mAh)",
+      "poles": "Poli dei motori",
+      "chemistry": "Chimica della batteria",
+      "esc": "Gli ESC comunicano i giri dei motori",
+      "mcu": "Processore del controllore di volo"
+    },
+    "choice": {
+      "unknown": "Non so",
+      "yes": "Sì",
+      "no": "No",
+      "f4": "F4",
+      "faster": "F7, H7 o più veloce"
+    },
+    "need": "Obbligatorio al {percent}%",
+    "why": "Perché",
+    "now": "Perché ora",
+    "before": "Prima di questo passo",
+    "doHere": "Fallo qui:",
+    "scripts": "Copia nella cartella APM/scripts del veicolo:",
+    "params": "Tutti i parametri di questo passo ({count})",
+    "download": "Connetti un veicolo e scarica i suoi parametri per vedere i valori di questo passo.",
+    "read": "Per saperne di più:",
+    "proposed": "Valori proposti",
+    "nothing": "Nessun valore da proporre qui. Forse servono più dati sul veicolo.",
+    "choose": "Usa",
+    "parameter": "Parametro",
+    "current": "Ora",
+    "value": "Proposto",
+    "reason": "Motivo",
+    "missing": "Non ancora sul veicolo: {names}. Scrivi i valori qui sopra, riavvia il veicolo e scarica di nuovo i parametri.",
+    "noneDone": "Nessun passo è ancora completato",
+    "resetBody": "Tutti i passi risulteranno da fare. I parametri del veicolo restano come sono."
   }
 }

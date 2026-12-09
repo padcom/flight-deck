@@ -1512,7 +1512,8 @@
       "plan": "Repüléstervező",
       "logs": "Naplók",
       "tools": "Eszközök",
-      "help": "Súgó"
+      "help": "Súgó",
+      "wizard": "Varázsló"
     },
     "params": {
       "download": "Paraméterek letöltése",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Hang be- vagy kikapcsolása"
+    },
+    "wizard": {
+      "step": "Ugrás a varázsló egy lépésére",
+      "use": "Ezen értékek használata",
+      "next": "Kész, következő lépés",
+      "reset": "A varázsló újrakezdése"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "A jármű üzenete: {text}",
       "notOwn": "Az ArduPilot alapbeállításaival repült: csatlakoztassa a járművét és töltse le a paramétereit, hogy azokat használja."
     }
+  },
+  "wizard": {
+    "title": "Beállítási varázsló",
+    "progress": "{done} / {all} lépés kész",
+    "parts": "Az Ön járműve",
+    "optional": "Nem kötelező",
+    "done": "Kész",
+    "intro": "Lépésről lépésre beállít és behangol egy multikoptert, az ArduPilot Methodic Configurator sorrendjében. Semmi sem íródik, amíg az Írás gombot nem választja.",
+    "partsHelp": "A varázsló ezekből számol értékeket. Amit nem tud, hagyja üresen.",
+    "source": "Az ArduPilot Methodic Configurator alapján:",
+    "guide": "Hangolási útmutató",
+    "manual": "Kézikönyv",
+    "project": "Projekt",
+    "notFor": {
+      "title": "A varázsló multikopterekhez való",
+      "help": "Az alábbi hivatkozások a Methodic Configurator dokumentációjához vezetnek."
+    },
+    "part": {
+      "prop": "Légcsavar átmérője (hüvelyk)",
+      "cells": "Akkumulátor cellái",
+      "capacity": "Akkumulátor kapacitása (mAh)",
+      "poles": "Motor pólusai",
+      "chemistry": "Akkumulátor típusa",
+      "esc": "Az ESC-k jelzik a fordulatszámot",
+      "mcu": "A repülésvezérlő processzora"
+    },
+    "choice": {
+      "unknown": "Nem tudom",
+      "yes": "Igen",
+      "no": "Nem",
+      "f4": "F4",
+      "faster": "F7, H7 vagy gyorsabb"
+    },
+    "need": "{percent}%-ban kötelező",
+    "why": "Miért",
+    "now": "Miért most",
+    "before": "E lépés előtt",
+    "doHere": "Itt végezhető el:",
+    "scripts": "Másolja a jármű APM/scripts mappájába:",
+    "params": "A lépés összes paramétere ({count})",
+    "download": "Csatlakoztasson egy járművet, és töltse le a paramétereit a lépés értékeihez.",
+    "read": "Bővebben:",
+    "proposed": "Javasolt értékek",
+    "nothing": "Itt nincs javasolható érték. Talán több adat kell a járműről.",
+    "choose": "Használat",
+    "parameter": "Paraméter",
+    "current": "Most",
+    "value": "Javasolt",
+    "reason": "Ok",
+    "missing": "Még nincs a járművön: {names}. Írja ki a fenti értékeket, indítsa újra a járművet, és töltse le újra a paramétereket.",
+    "noneDone": "Még egy lépés sincs kész",
+    "resetBody": "Minden lépés elvégzetlen lesz. A jármű paraméterei nem változnak."
   }
 }

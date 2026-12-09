@@ -1,5 +1,6 @@
 <template>
-  <ConfigView v-if="open" :view="view" :page="page" />
+  <WizardScreen v-if="open && view === 'wizard'" :page="page" />
+  <ConfigView v-else-if="open && view !== 'wizard'" :view="view" :page="page" />
   <form v-else class="locked" data-testid="locked" @submit.prevent="unlock">
     <h2>{{ t('password.title') }}</h2>
     <label>
@@ -12,18 +13,19 @@
 </template>
 
 <script setup lang="ts">
-// Setup and Config, behind their password when there is one. It is asked for each time the user comes there.
+// Setup, Config and the wizard, behind their password when there is one. It is asked for each time the user comes there.
 import { Button } from '@flight-deck/design'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { opens } from '../password'
 import { usePreferences } from '../preferences'
+import WizardScreen from '../wizard/WizardScreen.vue'
 import ConfigView from './ConfigView.vue'
 import type { View } from './pages'
 
 defineProps<{
-  /** Setup or Config. */
-  view: View
+  /** Setup, Config or the wizard. */
+  view: View | 'wizard'
   /** The page chosen last, in either tree. */
   page: string | null
 }>()

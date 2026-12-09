@@ -84,6 +84,7 @@ import { providePreferences } from './preferences'
 import { provideShortcuts } from './shortcuts'
 import { provideUpdates } from './updates'
 import { createVoice, followVoice } from './voice/voice'
+import { provideWizard } from './wizard/state'
 import { followWindowMenu } from './windowMenu'
 
 const props = defineProps<{
@@ -145,6 +146,7 @@ const tiles = provideTiles(client, preferences.settings)
 const mac = navigator.userAgent.includes('Mac')
 const shortcuts = provideShortcuts(localStorage, mac)
 const propsOff = providePropsOff()
+const wizard = provideWizard(localStorage)
 const plan = providePlan()
 const areas = provideAreas()
 const patterns = providePatterns()
@@ -154,7 +156,7 @@ const context: FlightContext = {
   vehicle, params, calibration, mission, firmware, tools, plan, areas, patterns, paramList, dock, quick,
   files: browserFiles(document),
   ...navigation, pressed, cleared, points, layers, cameras,
-  arming, preflight, preferences, tiles, warnings, shortcuts, propsOff, updates, toasts: useToasts(), say,
+  arming, preflight, preferences, tiles, warnings, shortcuts, propsOff, wizard, updates, toasts: useToasts(), say,
 }
 // The keys of the parameter list, and of the Flight Planner, work while it is shown.
 const scopes = computed(() => [

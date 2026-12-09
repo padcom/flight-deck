@@ -1512,7 +1512,8 @@
       "plan": "Planeador de voo",
       "logs": "Registos",
       "tools": "Ferramentas",
-      "help": "Ajuda"
+      "help": "Ajuda",
+      "wizard": "Assistente"
     },
     "params": {
       "download": "Transferir os parâmetros",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Ligar ou desligar a voz"
+    },
+    "wizard": {
+      "step": "Ir para um passo do assistente",
+      "use": "Usar estes valores",
+      "next": "Feito, passo seguinte",
+      "reset": "Recomeçar o assistente"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "O veículo disse: {text}",
       "notOwn": "Voado com as definições padrão do ArduPilot: ligue o seu veículo e transfira os parâmetros para usar os dele."
     }
+  },
+  "wizard": {
+    "title": "Assistente de configuração",
+    "progress": "{done} de {all} passos feitos",
+    "parts": "O seu veículo",
+    "optional": "Opcional",
+    "done": "Feito",
+    "intro": "Configura e afina um multirrotor passo a passo, pela ordem do Methodic Configurator do ArduPilot. Nada é escrito até escolher Escrever.",
+    "partsHelp": "O assistente calcula valores a partir disto. Deixe vazio o que não souber.",
+    "source": "Baseado no Methodic Configurator do ArduPilot:",
+    "guide": "Guia de afinação",
+    "manual": "Manual",
+    "project": "Projeto",
+    "notFor": {
+      "title": "O assistente é para multirrotores",
+      "help": "As ligações abaixo levam à documentação do Methodic Configurator."
+    },
+    "part": {
+      "prop": "Diâmetro das hélices (polegadas)",
+      "cells": "Células da bateria",
+      "capacity": "Capacidade da bateria (mAh)",
+      "poles": "Polos dos motores",
+      "chemistry": "Química da bateria",
+      "esc": "Os ESC indicam as rotações dos motores",
+      "mcu": "Processador do controlador de voo"
+    },
+    "choice": {
+      "unknown": "Não sei",
+      "yes": "Sim",
+      "no": "Não",
+      "f4": "F4",
+      "faster": "F7, H7 ou mais rápido"
+    },
+    "need": "{percent}% obrigatório",
+    "why": "Porquê",
+    "now": "Porquê agora",
+    "before": "Antes deste passo",
+    "doHere": "Faça-o aqui:",
+    "scripts": "Copie para a pasta APM/scripts do veículo:",
+    "params": "Todos os parâmetros deste passo ({count})",
+    "download": "Ligue um veículo e transfira os seus parâmetros para ver os valores deste passo.",
+    "read": "Saber mais:",
+    "proposed": "Valores propostos",
+    "nothing": "Não há valores a propor aqui. Talvez faltem dados do veículo.",
+    "choose": "Usar",
+    "parameter": "Parâmetro",
+    "current": "Agora",
+    "value": "Proposto",
+    "reason": "Motivo",
+    "missing": "Ainda não está no veículo: {names}. Escreva os valores acima, reinicie o veículo e transfira de novo os parâmetros.",
+    "noneDone": "Ainda não há passos feitos",
+    "resetBody": "Todos os passos ficam por fazer. Os parâmetros do veículo não mudam."
   }
 }

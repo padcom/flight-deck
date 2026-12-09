@@ -35,6 +35,7 @@ import { createPatterns } from '../plan/patterns'
 import { createPlanState } from '../plan/state'
 import { type MissionStore, NOT_HELD } from '../backend/mission'
 import type { FlightContext } from './context'
+import { createWizard } from '../wizard/state'
 import { type Navigation, SCREENS, type Screen, type ScreenComponent, createScreens, navigationOf } from '../navigation'
 import { createMemoryHistory } from 'vue-router'
 import { registerCatalogue } from './index'
@@ -338,7 +339,7 @@ function storedParts(storage: SettingsStorage) {
     preflight: createPreflightList(storage, []), quick: createQuickState(storage), preferences, tiles,
     warnings: createWarnings(storage), points: createPoints(storage), layers: createLayers(storage),
     cameras: createOwnCameras(storage),
-    shortcuts: createShortcuts(storage, false),
+    shortcuts: createShortcuts(storage, false), wizard: createWizard(storage),
   }
 }
 

@@ -1512,7 +1512,8 @@
       "plan": "Planer lotu",
       "logs": "Logi",
       "tools": "Narzędzia",
-      "help": "Pomoc"
+      "help": "Pomoc",
+      "wizard": "Kreator"
     },
     "params": {
       "download": "Pobierz parametry",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Włącz lub wyłącz głos"
+    },
+    "wizard": {
+      "step": "Przejdź do kroku kreatora",
+      "use": "Użyj tych wartości",
+      "next": "Gotowe, następny krok",
+      "reset": "Zacznij kreator od nowa"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Pojazd zgłosił: {text}",
       "notOwn": "Lot z domyślnymi ustawieniami ArduPilota: połącz się z pojazdem i pobierz jego parametry, aby użyć jego własnych."
     }
+  },
+  "wizard": {
+    "title": "Kreator konfiguracji",
+    "progress": "Gotowe kroki: {done} z {all}",
+    "parts": "Twój pojazd",
+    "optional": "Opcjonalne",
+    "done": "Gotowe",
+    "intro": "Konfiguruje i stroi wielowirnikowiec krok po kroku, w kolejności Methodic Configuratora ArduPilota. Nic nie jest zapisywane, dopóki nie wybierzesz Zapisz.",
+    "partsHelp": "Kreator wylicza z tego wartości. Czego nie wiesz, zostaw puste.",
+    "source": "Na podstawie Methodic Configuratora ArduPilota:",
+    "guide": "Poradnik strojenia",
+    "manual": "Instrukcja",
+    "project": "Projekt",
+    "notFor": {
+      "title": "Kreator jest dla wielowirnikowców",
+      "help": "Poniższe odnośniki prowadzą do dokumentacji Methodic Configuratora."
+    },
+    "part": {
+      "prop": "Średnica śmigieł (cale)",
+      "cells": "Liczba cel baterii",
+      "capacity": "Pojemność baterii (mAh)",
+      "poles": "Liczba biegunów silnika",
+      "chemistry": "Typ baterii",
+      "esc": "ESC podają obroty silników",
+      "mcu": "Procesor kontrolera lotu"
+    },
+    "choice": {
+      "unknown": "Nie wiem",
+      "yes": "Tak",
+      "no": "Nie",
+      "f4": "F4",
+      "faster": "F7, H7 lub szybszy"
+    },
+    "need": "Obowiązkowe w {percent}%",
+    "why": "Dlaczego",
+    "now": "Dlaczego teraz",
+    "before": "Przed tym krokiem",
+    "doHere": "Zrób to tutaj:",
+    "scripts": "Skopiuj do folderu APM/scripts pojazdu:",
+    "params": "Wszystkie parametry tego kroku ({count})",
+    "download": "Połącz pojazd i pobierz jego parametry, aby zobaczyć wartości dla tego kroku.",
+    "read": "Więcej:",
+    "proposed": "Proponowane wartości",
+    "nothing": "Brak wartości do zaproponowania. Może trzeba podać więcej o pojeździe.",
+    "choose": "Użyj",
+    "parameter": "Parametr",
+    "current": "Teraz",
+    "value": "Propozycja",
+    "reason": "Powód",
+    "missing": "Pojazd jeszcze tego nie ma: {names}. Zapisz powyższe wartości, uruchom pojazd ponownie i pobierz parametry jeszcze raz.",
+    "noneDone": "Żaden krok nie jest jeszcze gotowy",
+    "resetBody": "Wszystkie kroki będą oznaczone jako niegotowe. Parametry pojazdu się nie zmienią."
   }
 }

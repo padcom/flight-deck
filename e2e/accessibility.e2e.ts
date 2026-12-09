@@ -74,7 +74,7 @@ test('every page has names for its controls, text that can be read, and all in t
   test.setTimeout(240_000)
   await connect()
 
-  for (const screen of ['flight', 'plan', 'setup', 'config', 'logs', 'tools', 'help']) {
+  for (const screen of ['flight', 'plan', 'setup', 'config', 'wizard', 'logs', 'tools', 'help']) {
     await window.locator(`[data-command-button="nav.${screen}"]`).click()
     await look(screen)
     await lookAtPages(screen)

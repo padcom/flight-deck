@@ -1512,7 +1512,8 @@
       "plan": "Plánovač letu",
       "logs": "Záznamy",
       "tools": "Nástroje",
-      "help": "Pomoc"
+      "help": "Pomoc",
+      "wizard": "Sprievodca"
     },
     "params": {
       "download": "Stiahnuť parametre",
@@ -2393,6 +2394,12 @@
     },
     "voice": {
       "toggle": "Zapnúť alebo vypnúť hlas"
+    },
+    "wizard": {
+      "step": "Prejsť na krok sprievodcu",
+      "use": "Použiť tieto hodnoty",
+      "next": "Hotovo, ďalší krok",
+      "reset": "Začať sprievodcu znova"
     }
   },
   "params": {
@@ -4820,5 +4827,57 @@
       "said": "Stroj hlásil: {text}",
       "notOwn": "Letelo sa s predvoleným nastavením ArduPilotu: pripojte stroj a stiahnite jeho parametre, aby sa použili."
     }
+  },
+  "wizard": {
+    "title": "Sprievodca nastavením",
+    "progress": "Hotové kroky: {done} z {all}",
+    "parts": "Váš stroj",
+    "optional": "Voliteľné",
+    "done": "Hotovo",
+    "intro": "Nastaví a vyladí multikoptéru krok za krokom, v poradí Methodic Configuratora ArduPilota. Nič sa nezapíše, kým nezvolíte Zapísať.",
+    "partsHelp": "Sprievodca z toho vypočíta hodnoty. Čo neviete, nechajte prázdne.",
+    "source": "Podľa Methodic Configuratora ArduPilota:",
+    "guide": "Návod na ladenie",
+    "manual": "Príručka",
+    "project": "Projekt",
+    "notFor": {
+      "title": "Sprievodca je pre multikoptéry",
+      "help": "Odkazy nižšie vedú na dokumentáciu Methodic Configuratora."
+    },
+    "part": {
+      "prop": "Priemer vrtúľ (palce)",
+      "cells": "Články batérie",
+      "capacity": "Kapacita batérie (mAh)",
+      "poles": "Póly motora",
+      "chemistry": "Typ batérie",
+      "esc": "ESC hlásia otáčky motorov",
+      "mcu": "Procesor letového kontroléra"
+    },
+    "choice": {
+      "unknown": "Neviem",
+      "yes": "Áno",
+      "no": "Nie",
+      "f4": "F4",
+      "faster": "F7, H7 alebo rýchlejší"
+    },
+    "need": "Povinné na {percent} %",
+    "why": "Prečo",
+    "now": "Prečo teraz",
+    "before": "Pred týmto krokom",
+    "doHere": "Urobte to tu:",
+    "scripts": "Skopírujte do priečinka APM/scripts stroja:",
+    "params": "Všetky parametre tohto kroku ({count})",
+    "download": "Pripojte stroj a stiahnite jeho parametre, aby ste videli hodnoty pre tento krok.",
+    "read": "Viac:",
+    "proposed": "Navrhnuté hodnoty",
+    "nothing": "Tu nie je čo navrhnúť. Možno treba viac údajov o stroji.",
+    "choose": "Použiť",
+    "parameter": "Parameter",
+    "current": "Teraz",
+    "value": "Návrh",
+    "reason": "Dôvod",
+    "missing": "V stroji ešte nie je: {names}. Zapíšte hodnoty vyššie, reštartujte stroj a stiahnite parametre znova.",
+    "noneDone": "Žiadny krok ešte nie je hotový",
+    "resetBody": "Všetky kroky budú označené ako nehotové. Parametre stroja sa nezmenia."
   }
 }

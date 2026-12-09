@@ -15,7 +15,8 @@ import ToolsScreen from './tools/ToolsScreen.vue'
  */
 export function createAppRouter(history: RouterHistory): Router {
   return createScreens(history, {
-    flight: FlightData, plan: FlightPlanner, setup: LockedView, config: LockedView, tools: ToolsScreen, help: HelpScreen,
+    flight: FlightData, plan: FlightPlanner, setup: LockedView, config: LockedView, wizard: LockedView,
+    tools: ToolsScreen, help: HelpScreen,
     // (only when it is shown: it brings the library that draws the graphs)
     logs: () => import('./logs/LogBrowser.vue'),
   })

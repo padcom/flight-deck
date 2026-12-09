@@ -2,6 +2,11 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.7.0
+
+- A setup wizard for multicopters, in its own screen: it goes through the steps of ArduPilot's Methodic Configurator, says why each is done,
+  proposes values worked out from your propellers, battery and motors, and opens the page where each is set.
+
 ## 0.6.1
 
 - The voice speaks German, Spanish, Italian, Polish, Portuguese and British English too. It speaks the app's language if it can, else

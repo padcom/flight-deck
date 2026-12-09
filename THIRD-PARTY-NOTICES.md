@@ -135,3 +135,9 @@ SOFTWARE.
 The recordings of the spoken messages (`apps/ui/public/voice`) were made with Qwen3-TTS (Copyright Alibaba Cloud, Apache License 2.0), and
 the Polish ones with Chatterbox (Copyright Resemble AI, MIT License), in a voice that Qwen3-TTS designed, not a real person's. The models
 are not part of Flight Deck, and are not needed to run it.
+
+## ArduPilot Methodic Configurator
+
+The wizard's steps and their words (`apps/ui/src/wizard/steps.json`), and how it works out values (`apps/ui/src/wizard/values.ts`), come
+from ArduPilot Methodic Configurator, https://github.com/ArduPilot/MethodicConfigurator (the commit is in `steps.json`), with some words
+changed. Copyright 2024-2026 Amilcar do Carmo Lucas and contributors. GPL-3.0-or-later; here under GPL-3.0, as the app is.
