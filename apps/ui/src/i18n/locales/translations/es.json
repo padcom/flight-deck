@@ -3925,7 +3925,7 @@
       "hud": "El voltaje de una celda es el de la primera batería, dividido entre ese número.",
       "password": "Configuración inicial y Config la piden. Sirve para evitar errores, no contra quien quiera hacer daño: los comandos se siguen ejecutando desde la paleta. Déjela vacía para no tener ninguna.",
       "language": "Las palabras propias de ArduPilot, como las descripciones de los parámetros y los mensajes del vehículo, siguen en inglés.",
-      "voice": "La voz habla inglés. Lo que no está grabado, como los mensajes menos frecuentes del vehículo, lo lee la voz del ordenador."
+      "voice": "Lo que no está grabado, como los mensajes menos frecuentes del vehículo, lo lee la voz del ordenador."
     },
     "mapSource": "Mapa",
     "mapOffline": "Mostrar solo lo guardado en este equipo",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Velocidad sobre el suelo por debajo de",
     "voiceAirspeed": "Velocidad del aire por debajo de",
     "voiceStatus": "Altitud y velocidad cada",
-    "voiceNever": "Nunca"
+    "voiceNever": "Nunca",
+    "voiceLanguage": "Mensajes hablados"
   },
   "action": {
     "reason": {

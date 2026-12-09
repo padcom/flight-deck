@@ -3925,7 +3925,7 @@
       "hud": "Napětí článku je napětí první baterie dělené tímto počtem.",
       "password": "Nastavení a Konfigurace se na něj ptají. Slouží proti omylům, ne proti někomu se zlým úmyslem: příkazy se z palety stále spustí. Prázdné heslo znamená žádné.",
       "language": "Slova ArduPilotu, jako popisy parametrů a zprávy vozidla, zůstávají anglicky.",
-      "voice": "Hlas mluví anglicky. Co není nahráno, například vzácnější zprávy stroje, čte hlas počítače."
+      "voice": "Co není nahráno, například vzácnější zprávy stroje, čte hlas počítače."
     },
     "mapSource": "Mapa",
     "mapOffline": "Zobrazit jen to, co je uloženo v tomto počítači",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Rychlost vůči zemi pod",
     "voiceAirspeed": "Vzdušná rychlost pod",
     "voiceStatus": "Výška a rychlost každých",
-    "voiceNever": "Nikdy"
+    "voiceNever": "Nikdy",
+    "voiceLanguage": "Mluvená hlášení"
   },
   "action": {
     "reason": {

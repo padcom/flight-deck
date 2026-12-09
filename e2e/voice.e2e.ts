@@ -50,10 +50,10 @@ test('speaks: that it is turned on again, and the flight mode', async () => {
     await window.keyboard.press('Enter')
     await command(window, 'turn the voice on')
     await window.keyboard.press('Enter')
-    await expect.poll(() => read).toContainEqual(expect.stringMatching(/^voiceOn-.*\.opus$/u))
+    await expect.poll(() => read).toContainEqual(expect.stringMatching(/^voiceOn\.opus$/u))
     await command(window, 'flight mode: guided')
     await window.keyboard.press('Enter')
-    await expect.poll(() => read).toContainEqual(expect.stringMatching(/^mode\.GUIDED-.*\.opus$/u))
+    await expect.poll(() => read).toContainEqual(expect.stringMatching(/^mode\.GUIDED\.opus$/u))
     // (decoded: sounds, not nothing)
     await expect.poll(() => soundsOf(window)).toBeGreaterThanOrEqual(2)
   } finally {

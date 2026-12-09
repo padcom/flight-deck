@@ -5,7 +5,9 @@ import type { Args } from '@flight-deck/commands'
 import type { LinkSettings, TelemetryRates } from '@flight-deck/contract'
 import { type ComputedRef, type Ref, computed } from 'vue'
 import { PROVIDER_IDS } from './map/providers'
+import { languageNow } from './i18n'
 import { LANGUAGE_CODES } from './i18n/languages'
+import { VOICE_LANGUAGES, spokenLanguage } from './voice/languages'
 import { type SettingReader, type SettingsStorage, oneOfSetting, persisted } from './settings'
 import { COORDINATE_FORMATS, type CoordinateFormat } from '@flight-deck/mission'
 import { LENGTHS, type LengthUnit, SPEEDS, type SpeedUnit, type Units } from './units'
@@ -118,6 +120,8 @@ export interface Preferences {
   readonly voiceMessages: Ref<boolean>
   /** Whether the user's own warnings are. */
   readonly voiceWarnings: Ref<boolean>
+  /** The language messages are spoken in ('': the app's, or English). */
+  readonly voiceLanguage: Ref<string>
   /** How loud (%). */
   readonly voiceVolume: Ref<number>
   /** The battery is said to be low below this (%; 0: never). */
@@ -143,6 +147,8 @@ export interface PreferencesState {
   readonly portSpeeds: Ref<Readonly<Record<string, number>>>
   /** What the last connection was made with. */
   readonly connection: Ref<Args>
+  /** The language messages are spoken in. */
+  readonly spoken: ComputedRef<string>
   /** The units. */
   readonly units: ComputedRef<Units>
   /** The telemetry rates. */
@@ -252,6 +258,7 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   voiceLink: true,
   voiceMessages: true,
   voiceWarnings: true,
+  voiceLanguage: '',
   voiceVolume: 100,
   voiceBattery: 30,
   voiceAltitude: 0,
@@ -315,6 +322,7 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   voiceLink: yesNo,
   voiceMessages: yesNo,
   voiceWarnings: yesNo,
+  voiceLanguage: oneOfSetting(['', ...VOICE_LANGUAGES]),
   voiceVolume: wholeNumber(0, 100),
   voiceBattery: wholeNumber(0, 50),
   voiceAltitude: wholeNumber(0, 1000),
@@ -386,6 +394,9 @@ export function createPreferences(storage: SettingsStorage): PreferencesState {
     settings,
     portSpeeds: persisted(storage, 'flight-deck:port-speeds', {}, portSpeeds),
     connection: persisted<Args>(storage, 'flight-deck:connection', {}, connection),
+    spoken: computed(() => spokenLanguage(
+      settings.voiceLanguage.value, languageNow(settings.language.value), navigator.languages,
+    )),
     units: computed(() => unitsOf(settings)),
     rates: computed(() => ({
       all: settings.allHz.value, attitude: settings.attitudeHz.value, position: settings.positionHz.value,

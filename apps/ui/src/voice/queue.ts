@@ -9,8 +9,10 @@ export interface Speech {
   urgent: boolean
   /** The recording's name, or null when the computer's own voice reads the words. */
   clip: string | null
-  /** The words. */
+  /** The words (a recording's, in English). */
   words: string
+  /** The language it is said in. */
+  language: string
 }
 
 /** Something being said. */

@@ -80,21 +80,31 @@ function isWanted(settings: Preferences, kind: string, armed: boolean): boolean 
 }
 
 /**
+ * The language of the vehicle's own words, which are English.
+ *
+ * @param language the language the voice speaks
+ * @returns that if it is English, else the American
+ */
+const englishIn = (language: string): string => (language.startsWith('en') ? language : 'en')
+
+/**
  * The voice.
  *
  * @param settings the settings
  * @param armed whether the motors are armed
+ * @param language the language it speaks
  * @param queue what says things
  * @returns the voice
  */
 export function createVoice(
   settings: Preferences,
   armed: () => boolean,
+  language: Readonly<Ref<string>>,
   queue: Queue = createQueue(createSound(() => settings.voiceVolume.value / 100)),
 ): Voice {
-  const take = (kind: string, speech: Speech): void => {
+  const take = (kind: string, speech: Omit<Speech, 'language'>): void => {
     if (isWanted(settings, kind, armed())) {
-      queue.say(speech)
+      queue.say({ ...speech, language: speech.clip === null && kind === 'vehicle' ? englishIn(language.value) : language.value })
     }
   }
   const speak = (id: string, message: Message, value: string | number): void => {
@@ -104,11 +114,11 @@ export function createVoice(
       take(message.kind, { id, clip, urgent: message.urgent === true, words: message.words.replace('{value}', String(value)) })
     }
   }
-  watch(settings.voice, on => {
+  watch([settings.voice, language], () => {
     queue.hush()
 
-    if (on) {
-      queue.say({ id: 'voiceOn', clip: 'voiceOn', urgent: true, words: MESSAGES.voiceOn!.words })
+    if (settings.voice.value) {
+      queue.say({ id: 'voiceOn', clip: 'voiceOn', urgent: true, words: MESSAGES.voiceOn!.words, language: language.value })
     }
   })
 

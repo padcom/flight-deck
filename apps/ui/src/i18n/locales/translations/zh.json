@@ -3925,7 +3925,7 @@
       "hud": "单节电压是第一块电池的电压除以节数。",
       "password": "设置和配置需要输入密码。它只是防止误操作，不能防范恶意者：命令仍可从命令面板运行。留空表示不设密码。",
       "language": "ArduPilot 自己的文字，如参数说明和载具消息，仍保持英文。",
-      "voice": "语音为英语。没有录音的内容（例如飞行器较少见的消息）由计算机自带的语音朗读。"
+      "voice": "没有录音的内容（例如飞行器较少见的消息）由计算机自带的语音朗读。"
     },
     "mapSource": "地图",
     "mapOffline": "只显示本机已保存的内容",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "地速低于",
     "voiceAirspeed": "空速低于",
     "voiceStatus": "播报高度和速度的间隔",
-    "voiceNever": "从不"
+    "voiceNever": "从不",
+    "voiceLanguage": "语音消息"
   },
   "action": {
     "reason": {

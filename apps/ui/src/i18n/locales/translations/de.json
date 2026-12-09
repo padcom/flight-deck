@@ -3925,7 +3925,7 @@
       "hud": "Die Spannung einer Zelle ist die des ersten Akkus, geteilt durch diese Zahl.",
       "password": "Einrichtung und Konfiguration fragen danach. Es dient dem Schutz vor Versehen, nicht vor jemandem mit bösen Absichten: Befehle laufen weiterhin über die Palette. Leer lassen, um keines zu haben.",
       "language": "Die eigenen Wörter von ArduPilot, etwa die Beschreibungen der Parameter und die Meldungen des Fahrzeugs, bleiben Englisch.",
-      "voice": "Die Stimme spricht Englisch. Was nicht aufgenommen ist, etwa seltenere Meldungen des Fahrzeugs, liest die Stimme des Computers vor."
+      "voice": "Was nicht aufgenommen ist, etwa seltenere Meldungen des Fahrzeugs, liest die Stimme des Computers vor."
     },
     "mapSource": "Karte",
     "mapOffline": "Nur anzeigen, was auf diesem Computer gespeichert ist",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Geschwindigkeit über Grund unter",
     "voiceAirspeed": "Fluggeschwindigkeit unter",
     "voiceStatus": "Höhe und Geschwindigkeit alle",
-    "voiceNever": "Nie"
+    "voiceNever": "Nie",
+    "voiceLanguage": "Gesprochene Meldungen"
   },
   "action": {
     "reason": {

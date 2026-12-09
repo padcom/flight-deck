@@ -132,5 +132,6 @@ SOFTWARE.
 
 ## The voice
 
-The recordings of the spoken messages (`apps/ui/src/voice/clips`) were made with Qwen3-TTS (Copyright Alibaba Cloud, Apache License 2.0)
-in a voice it designed, not a real person's. The model is not part of Flight Deck, and is not needed to run it.
+The recordings of the spoken messages (`apps/ui/public/voice`) were made with Qwen3-TTS (Copyright Alibaba Cloud, Apache License 2.0), and
+the Polish ones with Chatterbox (Copyright Resemble AI, MIT License), in a voice that Qwen3-TTS designed, not a real person's. The models
+are not part of Flight Deck, and are not needed to run it.

@@ -3925,7 +3925,7 @@
       "hud": "A tensão de uma célula é a da primeira bateria, dividida por este número.",
       "password": "A Configuração e Config pedem-na. Existe contra enganos, não contra quem tem más intenções: os comandos continuam a executar-se pela paleta. Deixe vazia para não ter nenhuma.",
       "language": "As palavras do próprio ArduPilot, como as descrições dos parâmetros e as mensagens do veículo, continuam em inglês.",
-      "voice": "A voz fala inglês. O que não está gravado, como as mensagens mais raras do veículo, é lido pela voz do computador."
+      "voice": "O que não está gravado, como as mensagens mais raras do veículo, é lido pela voz do computador."
     },
     "mapSource": "Mapa",
     "mapOffline": "Mostrar só o que está guardado neste computador",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Velocidade no solo abaixo de",
     "voiceAirspeed": "Velocidade do ar abaixo de",
     "voiceStatus": "Altitude e velocidade a cada",
-    "voiceNever": "Nunca"
+    "voiceNever": "Nunca",
+    "voiceLanguage": "Mensagens faladas"
   },
   "action": {
     "reason": {

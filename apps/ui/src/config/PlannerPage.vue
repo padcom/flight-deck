@@ -6,7 +6,7 @@
       <label v-for="one in group.settings" :key="one.name" class="setting">
         <span>{{ t(`planner.${one.name}`) }}</span>
         <Select
-          :model-value="String(settings[one.name].value)" :options="optionsOf(one)" :data-setting="one.name"
+          :model-value="shown(one.name)" :options="optionsOf(one)" :data-setting="one.name"
           @update:model-value="value => set(one.name, String(value))"
         />
       </label>
@@ -50,6 +50,7 @@ import { useI18n } from 'vue-i18n'
 import { severityOf } from '../flight/model'
 import { PROVIDER_IDS, type ProviderKey } from '../map/providers'
 import { LANGUAGES as NAMES } from '../i18n/languages'
+import { VOICE_LANGUAGES } from '../voice/languages'
 import { HEIGHT_UNITS, LANGUAGES, LENGTH_UNITS, type PreferenceName, SPEED_UNITS, usePreferences } from '../preferences'
 
 defineProps<{
@@ -91,7 +92,10 @@ interface Group {
 }
 
 const GROUPS: readonly Group[] = [
-  { id: 'language', checks: [], settings: [{ name: 'language', values: LANGUAGES }] },
+  {
+    id: 'language', checks: [],
+    settings: [{ name: 'language', values: LANGUAGES }, { name: 'voiceLanguage', values: VOICE_LANGUAGES }],
+  },
   {
     id: 'units', checks: [], settings: [{ name: 'length', values: LENGTH_UNITS },
       { name: 'height', values: HEIGHT_UNITS },
@@ -156,7 +160,7 @@ const GROUPS: readonly Group[] = [
 ]
 const { t } = useI18n()
 const run = useCommandRunner()
-const { settings } = usePreferences()
+const { settings, spoken } = usePreferences()
 const password = ref('')
 
 const orNever = (words: (value: number) => string) => (value: number): string => (
@@ -166,6 +170,7 @@ const rate = (value: number): string => (value === 0 ? t('planner.asAll') : t('p
 /** What each value of a setting is called, when it is not itself. */
 const WORDS: Partial<Record<PreferenceName, (value: never) => string>> = {
   language: (code: string) => NAMES[code] ?? t('planner.systemLanguage'),
+  voiceLanguage: (code: string) => ({ ...NAMES, 'en': 'English (US)', 'en-GB': 'English (UK)' })[code]!,
   mapSource: (id: string) => t(`planner.map.${id}`),
   height: (unit: string) => (unit === 'same' ? t('planner.sameUnit') : unit),
   coordinates: (id: string) => t(`planner.coordinatesAs.${id}`),
@@ -195,6 +200,16 @@ function optionsOf(choice: Choice): { value: string, label: string }[] {
   const words = WORDS[choice.name] ?? String
 
   return choice.values.map(value => ({ value: String(value), label: words(value as never) }))
+}
+
+/**
+ * What is shown of a setting.
+ *
+ * @param name the setting
+ * @returns its value; of the spoken language the one that is spoken
+ */
+function shown(name: PreferenceName): string {
+  return name === 'voiceLanguage' ? spoken.value : String(settings[name].value)
 }
 
 /**

@@ -3925,7 +3925,7 @@
       "hud": "Egy cella feszültsége az első akkumulátoré, ennyivel elosztva.",
       "password": "A Beállítás és a Konfiguráció kéri. Tévedések ellen van, nem rossz szándékú ember ellen: a parancsok a palettáról továbbra is futnak. Hagyja üresen, ha nem kell.",
       "language": "Az ArduPilot saját szövegei, például a paraméterleírások és a jármű üzenetei, angolul maradnak.",
-      "voice": "A hang angolul beszél. Amiről nincs felvétel, például a jármű ritkább üzeneteit, a számítógép saját hangja olvassa fel."
+      "voice": "Amiről nincs felvétel, például a jármű ritkább üzeneteit, a számítógép saját hangja olvassa fel."
     },
     "mapSource": "Térkép",
     "mapOffline": "Csak az ezen a számítógépen megőrzöttek mutatása",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Föld feletti sebesség ez alatt",
     "voiceAirspeed": "Légsebesség ez alatt",
     "voiceStatus": "Magasság és sebesség ilyen gyakran",
-    "voiceNever": "Soha"
+    "voiceNever": "Soha",
+    "voiceLanguage": "Hangos üzenetek"
   },
   "action": {
     "reason": {

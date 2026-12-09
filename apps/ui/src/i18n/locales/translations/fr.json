@@ -3925,7 +3925,7 @@
       "hud": "La tension d'un élément est celle de la première batterie, divisée par ce nombre d'éléments.",
       "password": "Installation et Config le demandent. Il protège des erreurs, pas de quelqu'un de mal intentionné : les commandes s'exécutent toujours depuis la palette. Laissez vide pour ne pas en avoir.",
       "language": "Les textes propres à ArduPilot, comme les descriptions des paramètres et les messages du véhicule, restent en anglais.",
-      "voice": "La voix parle anglais. Ce qui n'est pas enregistré, comme les messages plus rares du véhicule, est lu par la voix de l'ordinateur."
+      "voice": "Ce qui n'est pas enregistré, comme les messages plus rares du véhicule, est lu par la voix de l'ordinateur."
     },
     "mapSource": "Carte",
     "mapOffline": "Afficher seulement ce qui est conservé sur cet ordinateur",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Vitesse sol sous",
     "voiceAirspeed": "Vitesse air sous",
     "voiceStatus": "Altitude et vitesse toutes les",
-    "voiceNever": "Jamais"
+    "voiceNever": "Jamais",
+    "voiceLanguage": "Messages vocaux"
   },
   "action": {
     "reason": {

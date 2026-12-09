@@ -3925,7 +3925,7 @@
       "hud": "Napon ćelije je napon prve baterije, podijeljen s toliko.",
       "password": "„Postavljanje” i „Konfiguracija” ga traže. Služi protiv grešaka, a ne protiv nekoga ko želi zlo: komande se i dalje pokreću iz palete. Ostavite prazno da je nema.",
       "language": "ArduPilotove riječi, poput opisa parametara i poruka vozila, ostaju na engleskom.",
-      "voice": "Glas govori engleski. Što nije snimljeno, naprimjer rjeđe poruke letjelice, čita glas računara."
+      "voice": "Što nije snimljeno, naprimjer rjeđe poruke letjelice, čita glas računara."
     },
     "mapSource": "Mapa",
     "mapOffline": "Prikaži samo ono što je sačuvano na ovom računaru",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Brzina prema tlu ispod",
     "voiceAirspeed": "Zračna brzina ispod",
     "voiceStatus": "Visina i brzina svakih",
-    "voiceNever": "Nikad"
+    "voiceNever": "Nikad",
+    "voiceLanguage": "Govorne poruke"
   },
   "action": {
     "reason": {

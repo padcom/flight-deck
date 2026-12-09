@@ -2,6 +2,11 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.6.1
+
+- The voice speaks German, Spanish, Italian, Polish, Portuguese and British English too. It speaks the app's language if it can, else
+  English; another can be chosen beside it (Config, Planner, Spoken messages), and holds until the app's language is changed.
+
 ## 0.6.0
 
 - Flight Deck speaks: the flight mode, arming, the next waypoint, the connection, a low battery, the vehicle's warnings and more, in a

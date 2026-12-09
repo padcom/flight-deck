@@ -3925,7 +3925,7 @@
       "hud": "Napięcie celi to napięcie pierwszego akumulatora podzielone przez tyle.",
       "password": "Pytają o nie Konfiguracja wstępna i Konfiguracja. Chroni przed pomyłkami, nie przed kimś o złych zamiarach: polecenia nadal działają z palety. Ustaw puste, aby go nie mieć.",
       "language": "Własne słowa ArduPilot, jak opisy parametrów i komunikaty pojazdu, pozostają po angielsku.",
-      "voice": "Głos mówi po angielsku. To, co nie jest nagrane, np. rzadsze komunikaty pojazdu, czyta głos komputera."
+      "voice": "To, co nie jest nagrane, np. rzadsze komunikaty pojazdu, czyta głos komputera."
     },
     "mapSource": "Mapa",
     "mapOffline": "Pokazuj tylko to, co jest zachowane na tym komputerze",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Prędkość względem ziemi poniżej",
     "voiceAirspeed": "Prędkość względem powietrza poniżej",
     "voiceStatus": "Wysokość i prędkość co",
-    "voiceNever": "Nigdy"
+    "voiceNever": "Nigdy",
+    "voiceLanguage": "Komunikaty głosowe"
   },
   "action": {
     "reason": {

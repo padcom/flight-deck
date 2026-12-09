@@ -3122,7 +3122,7 @@
       "hud": "The voltage of a cell is the first battery's, by so many.",
       "password": "Setup and Config ask for it. It is there against mistakes, not against someone who means harm: commands still run from the palette. Set it empty to have none.",
       "language": "ArduPilot's own words, such as the descriptions of the parameters and the vehicle's messages, stay in English.",
-      "voice": "The voice speaks English. What isn't recorded, such as the rarer messages of the vehicle, is read by the computer's own voice."
+      "voice": "What isn't recorded, such as the rarer messages of the vehicle, is read by the computer's own voice."
     },
     "mapSource": "Map",
     "mapOffline": "Show only what is kept on this computer",
@@ -3210,7 +3210,8 @@
     "voiceGroundspeed": "Ground speed below",
     "voiceAirspeed": "Airspeed below",
     "voiceStatus": "Altitude and speed every",
-    "voiceNever": "Never"
+    "voiceNever": "Never",
+    "voiceLanguage": "Spoken messages"
   },
   "action": {
     "reason": {

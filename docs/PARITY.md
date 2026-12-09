@@ -15,7 +15,7 @@ exists.
 
 ## Flight Data
 
-- (L) **The voice** (since 0.6.0): it speaks English only, its words can't be changed in the app, and its warning of a low battery goes by
+- (L) **The voice** (since 0.6.0): it speaks six languages only, its words can't be changed in the app, and its warning of a low battery goes by
   the charge, not the voltage (the vehicle's own warning of that is spoken too)
 
 ## Setup and Config

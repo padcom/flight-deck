@@ -2,7 +2,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { type ElectronApplication, _electron as electron, expect, test } from '@playwright/test'
+import { type ElectronApplication, type Locator, type Page, _electron as electron, expect, test } from '@playwright/test'
 import { choose } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
@@ -15,6 +15,24 @@ const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
  */
 function menuOf(app: ElectronApplication): Promise<string> {
   return app.evaluate(({ Menu }) => JSON.stringify(Menu.getApplicationMenu()?.items.map(item => item.label)))
+}
+
+/**
+ * Checks that the voice speaks the app's language if it can, else English, and that what is chosen for it holds until the app's
+ * language is another.
+ *
+ * @param window the window, on the Planner page, in German
+ */
+async function voiceFollows(window: Page): Promise<void> {
+  const [app, voice] = ['language', 'voiceLanguage'].map(name => window.locator(`[data-setting="${name}"]`)) as [Locator, Locator]
+  const spoken = voice.locator('input').or(voice.and(window.locator('input')))
+  await expect(spoken).toHaveValue('Deutsch')
+  await choose(app, 'Français')
+  await expect(spoken).toHaveValue(/^English/u)
+  await choose(voice, 'Polski')
+  await expect(spoken).toHaveValue('Polski')
+  await choose(app, 'Deutsch')
+  await expect(spoken).toHaveValue('Deutsch')
 }
 
 test('speaks another language at once, and from the first word the next time', async () => {
@@ -30,6 +48,7 @@ test('speaks another language at once, and from the first word the next time', a
     await choose(window.locator('[data-setting="language"]'), 'Deutsch')
     await expect(window.locator('[data-command-button="nav.flight"]')).toHaveText('Flugdaten')
     await expect.poll(() => menuOf(first)).toContain('Bearbeiten')
+    await voiceFollows(window)
   } finally {
     await first.close()
   }

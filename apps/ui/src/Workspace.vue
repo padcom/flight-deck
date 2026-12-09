@@ -134,7 +134,11 @@ const preflight = providePreflight(
   ['propellers', 'batterySecured', 'area'].map(name => t(`flight.preflight.${name}`)),
 )
 const preferences = providePreferences(localStorage)
-watch(preferences.settings.language, language => void speak(languageNow(language)))
+watch(preferences.settings.language, language => {
+  void speak(languageNow(language))
+  // The voice speaks the new language too, if it can: what was chosen for it was chosen beside the old one.
+  preferences.settings.voiceLanguage.value = ''
+})
 const homeward = provideHomeward(vehicle, params, preferences.settings.reserve)
 const warnings = provideWarnings(localStorage)
 const tiles = provideTiles(client, preferences.settings)
@@ -199,7 +203,7 @@ watch(updates.state, (now, was) => {
   }
 })
 
-const voice = createVoice(preferences.settings, () => vehicle.state.value.heartbeat?.armed === true)
+const voice = createVoice(preferences.settings, () => vehicle.state.value.heartbeat?.armed === true, preferences.spoken)
 const warn = warner(({ text, tone = 'error' }) => {
   context.toasts.push({ id: `warning.${text}`, severity: tone, text })
   voice.read(text, 'warning')

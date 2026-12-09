@@ -3925,7 +3925,7 @@
       "hud": "La tensione di una cella è quella della prima batteria, divisa per il numero indicato.",
       "password": "Setup e Config la richiedono. Serve contro gli errori, non contro chi vuole fare danni: i comandi si possono comunque eseguire dalla tavolozza. Lasciala vuota per non averne.",
       "language": "Le parole di ArduPilot, come le descrizioni dei parametri e i messaggi del veicolo, restano in inglese.",
-      "voice": "La voce parla inglese. Ciò che non è registrato, come i messaggi più rari del veicolo, è letto dalla voce del computer."
+      "voice": "Ciò che non è registrato, come i messaggi più rari del veicolo, è letto dalla voce del computer."
     },
     "mapSource": "Mappa",
     "mapOffline": "Mostra solo ciò che è salvato su questo computer",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Velocità al suolo sotto",
     "voiceAirspeed": "Velocità dell'aria sotto",
     "voiceStatus": "Quota e velocità ogni",
-    "voiceNever": "Mai"
+    "voiceNever": "Mai",
+    "voiceLanguage": "Messaggi vocali"
   },
   "action": {
     "reason": {

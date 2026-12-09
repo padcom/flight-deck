@@ -3925,7 +3925,7 @@
       "hud": "Napetost celice je napetost prve baterije, deljena s številom celic.",
       "password": "»Nastavitev« in »Konfiguracija« ga zahtevata. Je za zaščito pred napakami, ne pred nekom z zlonamernimi nameni: ukazi se še vedno izvajajo iz palete. Pustite prazno, če ga ne želite.",
       "language": "ArduPilotova besedila, kot so opisi parametrov in sporočila vozila, ostanejo v angleščini.",
-      "voice": "Glas govori angleško. Kar ni posneto, na primer redkejša sporočila plovila, prebere glas računalnika."
+      "voice": "Kar ni posneto, na primer redkejša sporočila plovila, prebere glas računalnika."
     },
     "mapSource": "Zemljevid",
     "mapOffline": "Pokaži samo shranjeno v tem računalniku",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Hitrost glede na tla pod",
     "voiceAirspeed": "Zračna hitrost pod",
     "voiceStatus": "Višina in hitrost vsakih",
-    "voiceNever": "Nikoli"
+    "voiceNever": "Nikoli",
+    "voiceLanguage": "Govorna sporočila"
   },
   "action": {
     "reason": {

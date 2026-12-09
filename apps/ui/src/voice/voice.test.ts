@@ -5,6 +5,7 @@ import { expect, it, vi } from 'vitest'
 import { effectScope, ref } from 'vue'
 import { unknownVehicle } from '../backend/vehicle'
 import { testContext } from '../commands/testing'
+import { spokenLanguage } from './languages'
 import { METRIC } from '../units'
 import { clipFor, clipsOf } from './clips'
 import { type Playing, type Speech, createQueue } from './queue'
@@ -111,7 +112,7 @@ it('says the urgent first, cutting the rest short, and only the newest of a name
 
     return { done, stop: end }
   })
-  const speech = (id: string, words: string, urgent = false): Speech => ({ id, words, urgent, clip: id })
+  const speech = (id: string, words: string, urgent = false): Speech => ({ id, words, urgent, clip: id, language: 'en' })
   queue.say(speech('a', 'one'))
   queue.say(speech('b', 'old'))
   queue.say(speech('b', 'new'))
@@ -134,8 +135,12 @@ function speaking() {
   const [ctx, said] = [testContext(), [] as (string | null)[]]
   const scope = effectScope()
   scope.run(() => {
-    const queue = { say: ({ clip, words }: Speech) => void said.push(clip ?? `(${words})`), hush: vi.fn() }
-    const voice = createVoice(ctx.preferences.settings, () => ctx.vehicle.state.value.heartbeat?.armed === true, queue)
+    const queue = {
+      say: ({ clip, words, language }: Speech) => void said.push(`${language}/${clip ?? `(${words})`}`.replace('en/', '')),
+      hush: vi.fn(),
+    }
+    const armed = (): boolean => ctx.vehicle.state.value.heartbeat?.armed === true
+    const voice = createVoice(ctx.preferences.settings, armed, ctx.preferences.spoken, queue)
     followVoice(ctx, ref(''), voice)
   })
   ctx.vehicle.selected.value = 1
@@ -181,4 +186,23 @@ it("says the vehicle's warnings, reads out those that aren't recorded, and leave
   await flushPromises()
   stop()
   expect(said.toSorted()).toEqual(['(Something new)', 'ekfVariance', 'fenceBreached'])
+})
+
+it('speaks the language of the app when there are recordings in it, else English, unless another is chosen', () => {
+  const spoken = (chosen: string, app: string, ...computer: string[]): string => spokenLanguage(chosen, app, computer)
+  expect([spoken('', 'de', 'en-GB'), spoken('', 'fr', 'fr-FR'), spoken('pl', 'fr'), spoken('en', 'en', 'en-GB')])
+    .toEqual(['de', 'en', 'pl', 'en'])
+  expect([spoken('', 'en', 'en-GB', 'en-US'), spoken('', 'en', 'pl', 'en-US'), spoken('', 'fr', 'fr', 'en-AU')])
+    .toEqual(['en-GB', 'en', 'en-GB'])
+})
+
+it("says so in the new language when it is another, and the vehicle's own words in English", async () => {
+  const { ctx, said, stop } = speaking()
+  await flushPromises()
+  ctx.preferences.settings.voiceLanguage.value = 'pl'
+  await flushPromises()
+  ctx.vehicle.messages.value = [{ system: 1, at: Date.now() + 1, severity: 4, text: 'Something new' }]
+  await flushPromises()
+  stop()
+  expect(said).toEqual(['pl/voiceOn', '(Something new)'])
 })

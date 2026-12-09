@@ -3925,7 +3925,7 @@
       "hud": "De spanning van een cel is die van de eerste accu, gedeeld door dat aantal.",
       "password": "Setup en Configuratie vragen ernaar. Het is er tegen vergissingen, niet tegen iemand met kwade bedoelingen: opdrachten blijven vanuit het palet werken. Laat het leeg om er geen te hebben.",
       "language": "De eigen woorden van ArduPilot, zoals de beschrijvingen van de parameters en de berichten van het voertuig, blijven Engels.",
-      "voice": "De stem spreekt Engels. Wat niet is opgenomen, zoals zeldzamere berichten van het voertuig, leest de stem van de computer voor."
+      "voice": "Wat niet is opgenomen, zoals zeldzamere berichten van het voertuig, leest de stem van de computer voor."
     },
     "mapSource": "Kaart",
     "mapOffline": "Alleen tonen wat op deze computer bewaard is",
@@ -4013,7 +4013,8 @@
     "voiceGroundspeed": "Grondsnelheid onder",
     "voiceAirspeed": "Luchtsnelheid onder",
     "voiceStatus": "Hoogte en snelheid elke",
-    "voiceNever": "Nooit"
+    "voiceNever": "Nooit",
+    "voiceLanguage": "Gesproken meldingen"
   },
   "action": {
     "reason": {
