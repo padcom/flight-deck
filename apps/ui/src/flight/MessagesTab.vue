@@ -3,21 +3,26 @@
   <ol v-else class="messages" data-testid="messages" :aria-label="t('flight.tabs.messages')">
     <li v-for="row in rows" :key="row.key" class="message">
       <time class="time" :datetime="row.iso">{{ row.time }}</time>
-      <Badge :tone="row.tone">{{ t(row.severityKey) }}</Badge>
+      <Badge :tone="row.tone" class="severity" :title="t(row.severityKey)">
+        <Icon :name="ICON_OF[row.tone]" :label="t(row.severityKey)" />
+      </Badge>
       <span class="text">{{ row.text }}</span>
     </li>
   </ol>
 </template>
 
 <script setup lang="ts">
-// The Messages view: what the vehicle said (STATUSTEXT), the newest first, each with its time and its severity in words.
-import { Badge } from '@flight-deck/design'
+// The Messages view: what the vehicle said (STATUSTEXT), the newest first, each with its time and its severity as an icon (its
+// colour and shape; its name in words for a screen reader, and when the pointer is on it).
+import { Badge, Icon, type IconName } from '@flight-deck/design'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVehicle } from '../backend/vehicle'
 import { usePreferences } from '../preferences'
-import { severityOf } from './model'
+import { type SeverityLook, severityOf } from './model'
 
+/** The icon of each tone of severity. */
+const ICON_OF: Record<SeverityLook['tone'], IconName> = { error: 'error', warn: 'warning', info: 'info', neutral: 'info' }
 const { t } = useI18n()
 const { messages } = useVehicle()
 const { settings } = usePreferences()
@@ -64,6 +69,13 @@ const rows = computed(() => messages.value.filter(m => m.severity <= settings.se
   align-items: baseline;
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--color-border);
+}
+
+.severity {
+  display: inline-flex;
+  align-self: start;
+  padding: 3px;
+  font-size: 1rem;
 }
 
 .time,

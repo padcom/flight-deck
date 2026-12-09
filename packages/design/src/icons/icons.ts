@@ -18,6 +18,7 @@ export const ICONS = {
   'search': 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM14.5 14.5L20 20',
   'warning': 'M12 4l9 16H3zM12 10v4M12 17.5v.01',
   'info': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.01',
+  'error': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6',
   'connect': 'M9 4v5M15 4v5M7 9h10v3a5 5 0 0 1-10 0zM12 17v3',
   'disconnect': 'M9 4v5M15 4v5M7 9h10v3a5 5 0 0 1-10 0zM12 17v3M4 4l16 16',
   'save': 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',

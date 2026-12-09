@@ -25,7 +25,7 @@ it('shows Flight Data, connects to the simulator by its button, and shows what t
   expect(wrapper.find('[data-testid="hud-mode"]').text()).toBe('LOITER')
   expect(wrapper.find('[data-quick="altitude"]').text()).toContain('0.00')
   expect(wrapper.find('[data-testid="messages"]').text()).toContain('PreArm: test')
-  expect(wrapper.find('[data-testid="messages"]').text()).toContain('Warning')
+  expect(wrapper.find('[data-testid="messages"] [aria-label="Warning"]').exists()).toBe(true)
 })
 
 it('sets a mode from its button on the Actions tab, and opens the takeoff dialog from its button', async () => {

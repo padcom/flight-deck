@@ -2,6 +2,11 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.7.2
+
+- Flight Data's messages show their severity as an icon (an error, a warning, information) instead of a word; the word is in
+  its tooltip.
+
 ## 0.7.1
 
 - Flight Data's map has a legend of its lines and circles: the heading, the course, where the autopilot steers, the way to the next
