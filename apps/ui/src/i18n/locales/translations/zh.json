@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "用户参数",
       "full-parameter-list": "完整参数列表",
-      "planner": "规划器",
+      "planner": "应用程序",
       "shortcuts": "键盘快捷键"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "载具拒绝了该命令（{result}）。",
     "notConnected": "请先连接载具。",
     "unknown": "此链路上没有收到载具 {system} 的数据。",
-    "readOnly": "不会向载具发送任何内容：只读模式已开启（配置、规划器）。"
+    "readOnly": "不会向载具发送任何内容：只读模式已开启（配置、应用程序）。"
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot 没有此载具的参数说明。将不带说明显示其参数。",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "能飞多远并仍可返回"
+    },
+    "legend": {
+      "title": "图例",
+      "heading": "航向：机头指向",
+      "course": "航迹：对地移动方向",
+      "nav": "导航：自动驾驶仪转向的方向",
+      "target": "目标：指向下一个航点",
+      "turn": "正在进行的转弯",
+      "destination": "被派往的位置（GUIDED）",
+      "reach": "还能飞多远并返回起点",
+      "range": "起点周围的无线电范围"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "语言",
     "systemLanguage": "电脑的语言",
     "reach": "显示飞行器能飞多远并仍可返回",
+    "legend": "显示地图线条的图例",
     "reserve": "返回时剩余电量",
     "voice": "语音播报",
     "voiceArmedOnly": "仅在电机解锁时",

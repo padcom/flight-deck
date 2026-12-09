@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Felhasználói paraméterek",
       "full-parameter-list": "Teljes paraméterlista",
-      "planner": "Programbeállítások",
+      "planner": "Alkalmazás",
       "shortcuts": "Billentyűparancsok"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "A jármű elutasította a parancsot ({result}).",
     "notConnected": "Előbb csatlakozzon járműhöz.",
     "unknown": "Ezen a kapcsolaton nem hallható jármű: {system}.",
-    "readOnly": "A járműnek nem megy semmi: a csak olvasható mód be van kapcsolva (Konfiguráció, Programbeállítások)."
+    "readOnly": "A járműnek nem megy semmi: a csak olvasható mód be van kapcsolva (Konfiguráció, Alkalmazás)."
   },
   "metadata": {
     "unsupportedVehicle": "Az ArduPilot ehhez a járműhöz nem ad paraméterleírásokat. A paraméterek leírás nélkül jelennek meg.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Milyen messzire repülhet úgy, hogy még hazaér"
+    },
+    "legend": {
+      "title": "Jelmagyarázat",
+      "heading": "Irány: merre mutat az orra",
+      "course": "Pálya: merre halad a talaj felett",
+      "nav": "Navigáció: merre kormányoz a robotpilóta",
+      "target": "Cél: a következő útpont felé",
+      "turn": "A forduló, amelyben van",
+      "destination": "Ahová küldték (GUIDED)",
+      "reach": "Milyen messzire repülhet, hogy még hazaérjen",
+      "range": "A rádió hatótávolsága az otthon körül"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Nyelv (Language)",
     "systemLanguage": "A számítógép nyelve",
     "reach": "Mutassa, milyen messzire repülhet a jármű úgy, hogy még hazaér",
+    "legend": "A térkép vonalainak jelmagyarázata",
     "reserve": "Hazaérkezéskor megmaradó akkumulátor",
     "voice": "Beszéd",
     "voiceArmedOnly": "Csak élesített motoroknál",

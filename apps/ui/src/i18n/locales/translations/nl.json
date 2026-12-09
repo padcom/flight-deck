@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Gebruikersparameters",
       "full-parameter-list": "Volledige parameterlijst",
-      "planner": "Planner",
+      "planner": "Applicatie",
       "shortcuts": "Sneltoetsen"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "Het voertuig weigerde de opdracht ({result}).",
     "notConnected": "Verbind eerst met een voertuig.",
     "unknown": "Op deze verbinding wordt geen voertuig {system} gehoord.",
-    "readOnly": "Er wordt niets naar het voertuig gestuurd: alleen-lezen staat aan (Configuratie, Planner)."
+    "readOnly": "Er wordt niets naar het voertuig gestuurd: alleen-lezen staat aan (Configuratie, Applicatie)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot heeft geen parameterbeschrijvingen voor dit voertuig. De parameters worden zonder beschrijving getoond.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Hoe ver het kan vliegen en nog thuiskomt"
+    },
+    "legend": {
+      "title": "Legenda",
+      "heading": "Koers: waar de neus heen wijst",
+      "course": "Grondkoers: waar het over de grond beweegt",
+      "nav": "Navigatie: waar de autopiloot heen stuurt",
+      "target": "Doel: naar het volgende waypoint",
+      "turn": "De bocht waarin het is",
+      "destination": "Waarheen het gestuurd is (GUIDED)",
+      "reach": "Hoe ver het kan vliegen en nog thuiskomen",
+      "range": "Het bereik van de radio rond thuis"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Taal",
     "systemLanguage": "De taal van de computer",
     "reach": "Tonen hoe ver het voertuig kan vliegen en nog thuiskomt",
+    "legend": "De legenda van de lijnen op de kaart tonen",
     "reserve": "Accu over bij thuiskomst",
     "voice": "Spreken",
     "voiceArmedOnly": "Alleen als de motoren geactiveerd zijn",

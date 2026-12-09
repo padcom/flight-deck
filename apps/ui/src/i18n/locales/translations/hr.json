@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Korisnički parametri",
       "full-parameter-list": "Potpuni popis parametara",
-      "planner": "Planer",
+      "planner": "Aplikacija",
       "shortcuts": "Tipkovnički prečaci"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "Vozilo je odbilo naredbu ({result}).",
     "notConnected": "Prvo se spojite na vozilo.",
     "unknown": "Na ovoj se vezi ne čuje vozilo {system}.",
-    "readOnly": "Vozilu se ništa ne šalje: uključeno je samo čitanje (Konfiguracija, Planner)."
+    "readOnly": "Vozilu se ništa ne šalje: uključeno je samo čitanje (Konfiguracija, Aplikacija)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot nema opise parametara za ovo vozilo. Parametri se prikazuju bez njih.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Koliko daleko može letjeti i još se vratiti kući"
+    },
+    "legend": {
+      "title": "Legenda",
+      "heading": "Smjer: kamo pokazuje nos",
+      "course": "Putanja: kamo se kreće iznad tla",
+      "nav": "Navigacija: kamo upravlja autopilot",
+      "target": "Cilj: prema sljedećoj točki",
+      "turn": "Zavoj u kojem je",
+      "destination": "Kamo je poslan (GUIDED)",
+      "reach": "Koliko daleko može letjeti i vratiti se kući",
+      "range": "Domet radija oko doma"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Jezik",
     "systemLanguage": "Jezik računala",
     "reach": "Prikaži koliko daleko vozilo može letjeti i još se vratiti kući",
+    "legend": "Prikaži legendu linija na karti",
     "reserve": "Preostala baterija pri povratku",
     "voice": "Govori",
     "voiceArmedOnly": "Samo dok su motori naoružani",

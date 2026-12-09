@@ -11,7 +11,7 @@
     "refused": "The vehicle refused the command ({result}).",
     "notConnected": "Connect to a vehicle first.",
     "unknown": "No vehicle {system} is heard on this link.",
-    "readOnly": "Nothing is sent to the vehicle: read only is on (Config, Planner)."
+    "readOnly": "Nothing is sent to the vehicle: read only is on (Config, Application)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot has no parameter descriptions for this vehicle. Its parameters are shown without them.",
@@ -513,6 +513,17 @@
     },
     "home": {
       "reach": "How far it can fly and still get home"
+    },
+    "legend": {
+      "title": "Legend",
+      "heading": "Heading: where the nose points",
+      "course": "Course: where it moves over the ground",
+      "nav": "Navigation: where the autopilot steers",
+      "target": "Target: towards the next waypoint",
+      "turn": "The turn it is in",
+      "destination": "Where it was sent (GUIDED)",
+      "reach": "How far it can fly and still get home",
+      "range": "The radio's range around home"
     }
   },
   "cmd": {
@@ -3202,6 +3213,7 @@
     "language": "Language",
     "systemLanguage": "The computer's language",
     "reach": "Show how far the vehicle can fly and still get home",
+    "legend": "Show the legend of the map's lines",
     "reserve": "Battery left when it is home",
     "voice": "Speak",
     "voiceArmedOnly": "Only while the motors are armed",

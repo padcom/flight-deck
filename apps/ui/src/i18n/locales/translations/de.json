@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Benutzerparameter",
       "full-parameter-list": "Vollständige Parameterliste",
-      "planner": "Planer",
+      "planner": "Anwendung",
       "shortcuts": "Tastenkürzel"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "Das Fahrzeug hat den Befehl abgelehnt ({result}).",
     "notConnected": "Verbinden Sie zuerst ein Fahrzeug.",
     "unknown": "Auf dieser Verbindung ist kein Fahrzeug {system} zu hören.",
-    "readOnly": "Es wird nichts an das Fahrzeug gesendet: Schreibschutz ist an (Konfiguration, Planer)."
+    "readOnly": "Es wird nichts an das Fahrzeug gesendet: Schreibschutz ist an (Konfiguration, Anwendung)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot hat keine Parameterbeschreibungen für dieses Fahrzeug. Die Parameter werden ohne sie angezeigt.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Wie weit es fliegen kann und noch nach Hause kommt"
+    },
+    "legend": {
+      "title": "Legende",
+      "heading": "Steuerkurs: wohin die Nase zeigt",
+      "course": "Kurs: wohin es sich über Grund bewegt",
+      "nav": "Navigation: wohin der Autopilot steuert",
+      "target": "Ziel: zum nächsten Wegpunkt",
+      "turn": "Die Kurve, in der es ist",
+      "destination": "Wohin es geschickt wurde (GUIDED)",
+      "reach": "Wie weit es fliegen und noch heimkehren kann",
+      "range": "Die Reichweite des Funks um den Startpunkt"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Sprache",
     "systemLanguage": "Die Sprache des Computers",
     "reach": "Zeigen, wie weit das Fahrzeug fliegen kann und noch nach Hause kommt",
+    "legend": "Legende der Linien auf der Karte zeigen",
     "reserve": "Akkurest bei der Heimkehr",
     "voice": "Sprechen",
     "voiceArmedOnly": "Nur bei scharfen Motoren",

@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Parametri utente",
       "full-parameter-list": "Elenco completo dei parametri",
-      "planner": "Planner",
+      "planner": "Applicazione",
       "shortcuts": "Scorciatoie da tastiera"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "Il veicolo ha rifiutato il comando ({result}).",
     "notConnected": "Prima connettiti a un veicolo.",
     "unknown": "Nessun veicolo {system} si sente su questo collegamento.",
-    "readOnly": "Al veicolo non viene inviato nulla: la sola lettura è attiva (Config, Planner)."
+    "readOnly": "Al veicolo non viene inviato nulla: la sola lettura è attiva (Config, Applicazione)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot non ha descrizioni dei parametri per questo veicolo. I parametri sono mostrati senza.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Fin dove può volare e tornare ancora a casa"
+    },
+    "legend": {
+      "title": "Legenda",
+      "heading": "Prua: dove punta il muso",
+      "course": "Rotta: dove si muove sul terreno",
+      "nav": "Navigazione: dove punta l'autopilota",
+      "target": "Obiettivo: verso il prossimo waypoint",
+      "turn": "La virata in corso",
+      "destination": "Dove è stato mandato (GUIDED)",
+      "reach": "Quanto può volare e tornare ancora a casa",
+      "range": "La portata della radio intorno a casa"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Lingua (Language)",
     "systemLanguage": "La lingua del computer",
     "reach": "Mostra fin dove il veicolo può volare e tornare ancora a casa",
+    "legend": "Mostra la legenda delle linee della mappa",
     "reserve": "Batteria rimasta al rientro",
     "voice": "Parla",
     "voiceArmedOnly": "Solo con i motori armati",

@@ -96,6 +96,8 @@ export interface Preferences {
   readonly rangeCircle: Ref<number>
   /** Whether it shows how far the vehicle can fly and still get home. */
   readonly reach: Ref<boolean>
+  /** Whether Flight Data's map has a legend of its lines. */
+  readonly legend: Ref<boolean>
   /** How much of the battery is to be left when the vehicle is home (%). */
   readonly reserve: Ref<number>
   /** Whether a mission is written as a file (faster). */
@@ -246,6 +248,7 @@ const DEFAULTS: { [N in PreferenceName]: Preferences[N]['value'] } = {
   airports: false,
   rangeCircle: 0,
   reach: true,
+  legend: true,
   reserve: 20,
   hudFixed: false,
   fastMission: false,
@@ -310,6 +313,7 @@ const READERS: { [N in PreferenceName]: SettingReader<Preferences[N]['value']> }
   airports: yesNo,
   rangeCircle: wholeNumber(0, 50_000),
   reach: yesNo,
+  legend: yesNo,
   reserve: wholeNumber(0, 60),
   hudFixed: yesNo,
   fastMission: yesNo,

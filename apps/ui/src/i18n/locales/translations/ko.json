@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "사용자 파라미터",
       "full-parameter-list": "전체 파라미터 목록",
-      "planner": "플래너",
+      "planner": "애플리케이션",
       "shortcuts": "키보드 단축키"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "기체가 명령을 거부했습니다 ({result}).",
     "notConnected": "먼저 기체에 연결하세요.",
     "unknown": "이 링크에서 수신되는 기체가 없습니다 (기체 ID: {system}).",
-    "readOnly": "기체로 아무것도 전송하지 않습니다. 읽기 전용이 켜져 있습니다 (구성, 플래너)."
+    "readOnly": "기체로 아무것도 전송하지 않습니다. 읽기 전용이 켜져 있습니다 (구성, 애플리케이션)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot에 이 기체의 파라미터 설명이 없습니다. 설명 없이 파라미터를 표시합니다.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "날아갔다가 귀환할 수 있는 거리"
+    },
+    "legend": {
+      "title": "범례",
+      "heading": "기수 방향: 기수가 가리키는 곳",
+      "course": "항적: 지면 위로 움직이는 방향",
+      "nav": "항법: 자동조종이 향하는 방향",
+      "target": "목표: 다음 웨이포인트 방향",
+      "turn": "선회 중인 경로",
+      "destination": "보낸 곳(GUIDED)",
+      "reach": "비행하고도 돌아올 수 있는 거리",
+      "range": "홈 주변의 무선 범위"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "언어",
     "systemLanguage": "컴퓨터의 언어",
     "reach": "기체가 날아갔다가 귀환할 수 있는 거리 표시",
+    "legend": "지도 선의 범례 표시",
     "reserve": "귀환 시 남은 배터리",
     "voice": "음성으로 알림",
     "voiceArmedOnly": "모터가 시동된 동안에만",

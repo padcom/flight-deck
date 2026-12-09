@@ -26,7 +26,7 @@ Mission Planner users expect.
 Press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere to find a command or a parameter.
 
 Besides English, Flight Deck is in Polish, German, Italian, French, Ukrainian, Spanish, Portuguese, Dutch, Romanian, Hungarian, Czech, Slovak, Slovene, Croatian, Bosnian, Serbian (Cyrillic and Latin), Montenegrin, Macedonian, Chinese (simplified), Japanese and Korean. It starts in your computer's language;
-to change it, go to **Config › Planner**. The voice speaks English (American or British), German, Spanish, Italian, Polish and Portuguese;
+to change it, go to **Config › Application**. The voice speaks English (American or British), German, Spanish, Italian, Polish and Portuguese;
 its language is chosen there too. The translations are machine-made, so
 [corrections](https://github.com/padcom/flight-deck/issues) are welcome.
 

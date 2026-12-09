@@ -21,7 +21,7 @@ function menuOf(app: ElectronApplication): Promise<string> {
  * Checks that the voice speaks the app's language if it can, else English, and that what is chosen for it holds until the app's
  * language is another.
  *
- * @param window the window, on the Planner page, in German
+ * @param window the window, on the Application page, in German
  */
 async function voiceFollows(window: Page): Promise<void> {
   const [app, voice] = ['language', 'voiceLanguage'].map(name => window.locator(`[data-setting="${name}"]`)) as [Locator, Locator]

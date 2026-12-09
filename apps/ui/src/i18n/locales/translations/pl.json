@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Parametry użytkownika",
       "full-parameter-list": "Pełna lista parametrów",
-      "planner": "Planer",
+      "planner": "Aplikacja",
       "shortcuts": "Skróty klawiszowe"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "Pojazd odrzucił polecenie ({result}).",
     "notConnected": "Najpierw połącz się z pojazdem.",
     "unknown": "Na tym łączu nie słychać pojazdu {system}.",
-    "readOnly": "Nic nie jest wysyłane do pojazdu: włączony jest tryb tylko do odczytu (Konfiguracja, Planer)."
+    "readOnly": "Nic nie jest wysyłane do pojazdu: włączony jest tryb tylko do odczytu (Konfiguracja, Aplikacja)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot nie ma opisów parametrów dla tego pojazdu. Parametry są pokazane bez nich.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Jak daleko może polecieć i jeszcze wrócić do domu"
+    },
+    "legend": {
+      "title": "Legenda",
+      "heading": "Kurs: dokąd skierowany jest nos",
+      "course": "Kurs nad ziemią: dokąd się porusza",
+      "nav": "Nawigacja: dokąd steruje autopilot",
+      "target": "Cel: w stronę następnego punktu",
+      "turn": "Zakręt, w którym jest",
+      "destination": "Dokąd go wysłano (GUIDED)",
+      "reach": "Jak daleko może polecieć i wrócić do domu",
+      "range": "Zasięg radia wokół domu"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Język",
     "systemLanguage": "Język komputera",
     "reach": "Pokaż, jak daleko pojazd może polecieć i jeszcze wrócić do domu",
+    "legend": "Pokazuj legendę linii na mapie",
     "reserve": "Zapas baterii po powrocie",
     "voice": "Mów",
     "voiceArmedOnly": "Tylko gdy silniki są uzbrojone",

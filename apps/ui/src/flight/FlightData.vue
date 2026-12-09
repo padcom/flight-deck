@@ -32,6 +32,7 @@
           </ContextMenu>
           <MapChooser class="top" />
           <MapReadout />
+          <MapLegend :range="rangeCircle" :home="source.home.value" />
           <MissionProgress />
         </section>
       </template>
@@ -78,6 +79,7 @@ import ArmingTab from './ArmingTab.vue'
 import GaugesTab from './GaugesTab.vue'
 import FlightMarks from './FlightMarks.vue'
 import HudPane from './HudPane.vue'
+import MapLegend from './MapLegend.vue'
 import MapReadout from './MapReadout.vue'
 import MissionProgress from './MissionProgress.vue'
 import MessagesTab from './MessagesTab.vue'

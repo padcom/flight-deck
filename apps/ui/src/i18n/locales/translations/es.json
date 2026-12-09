@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Parámetros de usuario",
       "full-parameter-list": "Lista completa de parámetros",
-      "planner": "Planificador",
+      "planner": "Aplicación",
       "shortcuts": "Atajos de teclado"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "El vehículo rechazó el comando ({result}).",
     "notConnected": "Conéctese primero a un vehículo.",
     "unknown": "No se recibe señal del vehículo {system} en este enlace.",
-    "readOnly": "No se envía nada al vehículo: el modo de solo lectura está activado (Config, Planificador)."
+    "readOnly": "No se envía nada al vehículo: el modo de solo lectura está activado (Config, Aplicación)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot no tiene descripciones de parámetros para este vehículo. Sus parámetros se muestran sin ellas.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Hasta dónde puede volar y aún volver a casa"
+    },
+    "legend": {
+      "title": "Leyenda",
+      "heading": "Rumbo: hacia dónde apunta el morro",
+      "course": "Curso: hacia dónde se mueve sobre el suelo",
+      "nav": "Navegación: hacia dónde dirige el piloto automático",
+      "target": "Objetivo: hacia el siguiente waypoint",
+      "turn": "El giro en el que está",
+      "destination": "Adónde se envió (GUIDED)",
+      "reach": "Hasta dónde puede volar y aún volver a casa",
+      "range": "El alcance de la radio alrededor de casa"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Idioma",
     "systemLanguage": "El idioma del equipo",
     "reach": "Mostrar hasta dónde puede volar el vehículo y aún volver a casa",
+    "legend": "Mostrar la leyenda de las líneas del mapa",
     "reserve": "Batería restante al volver",
     "voice": "Hablar",
     "voiceArmedOnly": "Solo con los motores armados",

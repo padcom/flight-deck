@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Parametri utilizator",
       "full-parameter-list": "Lista completă de parametri",
-      "planner": "Planner",
+      "planner": "Aplicație",
       "shortcuts": "Scurtături de tastatură"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "Vehiculul a refuzat comanda ({result}).",
     "notConnected": "Conectează-te mai întâi la un vehicul.",
     "unknown": "Niciun vehicul {system} nu se aude pe această legătură.",
-    "readOnly": "Nu se trimite nimic către vehicul: modul doar-citire este activ (Config, Planner)."
+    "readOnly": "Nu se trimite nimic către vehicul: modul doar-citire este activ (Config, Aplicație)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot nu are descrieri de parametri pentru acest vehicul. Parametrii sunt afișați fără ele.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Cât de departe poate zbura și totuși să ajungă acasă"
+    },
+    "legend": {
+      "title": "Legendă",
+      "heading": "Cap: încotro arată botul",
+      "course": "Drum: încotro se mișcă deasupra solului",
+      "nav": "Navigație: încotro conduce pilotul automat",
+      "target": "Țintă: spre următorul punct",
+      "turn": "Viraj în care se află",
+      "destination": "Unde a fost trimis (GUIDED)",
+      "reach": "Cât de departe poate zbura și să se mai întoarcă acasă",
+      "range": "Raza radioului în jurul casei"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Limbă",
     "systemLanguage": "Limba calculatorului",
     "reach": "Arată cât de departe poate zbura vehiculul și totuși să ajungă acasă",
+    "legend": "Arată legenda liniilor de pe hartă",
     "reserve": "Baterie rămasă la întoarcere",
     "voice": "Vorbește",
     "voiceArmedOnly": "Doar cu motoarele armate",

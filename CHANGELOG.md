@@ -2,6 +2,13 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.7.1
+
+- Flight Data's map has a legend of its lines and circles: the heading, the course, where the autopilot steers, the way to the next
+  waypoint, a plane's turn, where the vehicle was sent and how far it can still fly. It lists only what is drawn, folds away, and can be
+  turned off (Config, Application).
+- Config's Planner page is called Application now.
+
 ## 0.7.0
 
 - A setup wizard, in its own screen (Wizard, after Config): it takes a multicopter through the steps of ArduPilot's Methodic Configurator,

@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Paramètres utilisateur",
       "full-parameter-list": "Liste complète des paramètres",
-      "planner": "Planner",
+      "planner": "Application",
       "shortcuts": "Raccourcis clavier"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "Le véhicule a refusé la commande ({result}).",
     "notConnected": "Connectez d'abord un véhicule.",
     "unknown": "Aucun véhicule {system} n'est entendu sur cette liaison.",
-    "readOnly": "Rien n'est envoyé au véhicule : la lecture seule est activée (Config, Planner)."
+    "readOnly": "Rien n'est envoyé au véhicule : la lecture seule est activée (Config, Application)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot n'a pas de descriptions de paramètres pour ce véhicule. Ses paramètres sont affichés sans elles.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Jusqu'où il peut voler et encore rentrer"
+    },
+    "legend": {
+      "title": "Légende",
+      "heading": "Cap : où pointe le nez",
+      "course": "Route : où il se déplace au sol",
+      "nav": "Navigation : où l'autopilote se dirige",
+      "target": "Cible : vers le prochain point de passage",
+      "turn": "Le virage en cours",
+      "destination": "Où il a été envoyé (GUIDED)",
+      "reach": "Jusqu'où il peut voler et revenir",
+      "range": "La portée de la radio autour du point de départ"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Langue (Language)",
     "systemLanguage": "La langue de l'ordinateur",
     "reach": "Montrer jusqu'où le véhicule peut voler et encore rentrer",
+    "legend": "Afficher la légende des lignes de la carte",
     "reserve": "Batterie restante au retour",
     "voice": "Parler",
     "voiceArmedOnly": "Seulement quand les moteurs sont armés",

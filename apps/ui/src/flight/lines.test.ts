@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest'
 import { unknownVehicle } from '../backend/vehicle'
 import { heard } from '../commands/testing'
-import { destinationOf, directionsOf, footprint, turnOf } from './lines'
+import { destinationOf, directionsOf, footprint, legendOf, turnOf } from './lines'
 
 const POSITION = { lat: 0, lon: 0, altMsl: 0, altRel: 30, vn: 0, ve: 10, vd: 0, heading: 80, at: 0 }
 
@@ -35,4 +35,15 @@ it('knows what a picture shows', () => {
   const corners = footprint({ lat: 0, lon: 0, alt: 100, yaw: 90 }, [90, 53.13])
   expect(corners.map(({ lat, lon }) => [Math.round(lat * 111_320), Math.round(lon * 111_320)]))
     .toEqual([[100, 50], [-100, 50], [-100, -50], [100, -50]])
+})
+
+it('lists in the legend what is drawn', () => {
+  const none = { plane: false, reach: false, range: false }
+  const s = { ...heard(true), position: POSITION, values: { navBearing: 85, wpBearing: 95 } }
+  expect(legendOf(s, none)).toEqual(['heading', 'course', 'nav', 'target'])
+  expect(legendOf({ ...s, position: { ...POSITION, ve: 0 } }, { ...none, reach: true, range: true }))
+    .toEqual(['heading', 'nav', 'target', 'reach', 'range'])
+  expect(legendOf(unknownVehicle(), none)).toEqual([])
+  const guided = { ...s, heartbeat: { ...s.heartbeat!, modeName: 'GUIDED' }, values: { targetLat: 1, targetLon: 2 } }
+  expect(legendOf(guided, none)).toContain('destination')
 })

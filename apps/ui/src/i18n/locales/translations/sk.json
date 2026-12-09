@@ -798,7 +798,7 @@
       "mavftp": "MAVFtp",
       "user-params": "Parametre používateľa",
       "full-parameter-list": "Úplný zoznam parametrov",
-      "planner": "Plánovač",
+      "planner": "Aplikácia",
       "shortcuts": "Klávesové skratky"
     }
   },
@@ -814,7 +814,7 @@
     "refused": "Vozidlo odmietlo príkaz ({result}).",
     "notConnected": "Najprv sa pripojte k vozidlu.",
     "unknown": "Na tomto spojení nie je počuť vozidlo {system}.",
-    "readOnly": "Do vozidla sa nič neposiela: je zapnutý režim len na čítanie (Konfigurácia, Plánovač)."
+    "readOnly": "Do vozidla sa nič neposiela: je zapnutý režim len na čítanie (Konfigurácia, Aplikácia)."
   },
   "metadata": {
     "unsupportedVehicle": "ArduPilot nemá popisy parametrov pre toto vozidlo. Parametre sa zobrazia bez nich.",
@@ -1316,6 +1316,17 @@
     },
     "home": {
       "reach": "Ako ďaleko môže letieť a ešte sa vrátiť domov"
+    },
+    "legend": {
+      "title": "Legenda",
+      "heading": "Kurz: kam mieri nos",
+      "course": "Dráha: kam sa pohybuje nad zemou",
+      "nav": "Navigácia: kam riadi autopilot",
+      "target": "Cieľ: k ďalšiemu bodu trasy",
+      "turn": "Zákruta, v ktorej je",
+      "destination": "Kam bol poslaný (GUIDED)",
+      "reach": "Ako ďaleko môže letieť a ešte sa vrátiť domov",
+      "range": "Dosah rádia okolo domova"
     }
   },
   "cmd": {
@@ -4005,6 +4016,7 @@
     "language": "Jazyk",
     "systemLanguage": "Jazyk počítača",
     "reach": "Ukázať, ako ďaleko môže stroj letieť a ešte sa vrátiť domov",
+    "legend": "Zobraziť legendu čiar na mape",
     "reserve": "Zvyšok batérie po návrate",
     "voice": "Hovoriť",
     "voiceArmedOnly": "Len pri odistených motoroch",

@@ -131,3 +131,36 @@ export function footprint(shot: LatLon & { alt: number, yaw: number }, field: re
     lon: shot.lon + (ahead! * sin + right! * cos) / (DEGREE * Math.cos(shot.lat * RAD)),
   }))
 }
+
+/** What the map's legend can explain: the lines, the turn, the place sent to, and the circles. */
+export type LegendName = DirectionName | 'turn' | 'destination' | 'reach' | 'range'
+
+/** What is drawn beside a vehicle's state. */
+export interface Drawn {
+  /** Whether it is a plane (only a plane's turn is drawn). */
+  plane: boolean
+  /** Whether how far it can still fly is drawn. */
+  reach: boolean
+  /** Whether the circle of the radio's range is drawn. */
+  range: boolean
+}
+
+/**
+ * What the map shows of a vehicle, as its legend lists it.
+ *
+ * @param s its state
+ * @param drawn what else is drawn
+ * @returns the names, in the legend's order
+ */
+export function legendOf(s: VehicleState, drawn: Drawn): LegendName[] {
+  const shown = new Set<LegendName>(s.position === null ? [] : directionsOf(s).map(({ name }) => name))
+  const more: [LegendName, boolean][] = [
+    ['turn', s.position !== null && turnOf(s, drawn.plane).length > 0],
+    ['destination', destinationOf(s) !== null],
+    ['reach', drawn.reach],
+    ['range', drawn.range],
+  ]
+  const order: LegendName[] = ['heading', 'course', 'nav', 'target']
+
+  return [...order.filter(name => shown.has(name)), ...more.flatMap(([name, on]) => (on ? [name] : []))]
+}
