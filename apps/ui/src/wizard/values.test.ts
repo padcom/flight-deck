@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest'
 import { PAGES } from '../config/pages'
-import { PHASES, STEPS, STEP_PAGES, isFor, stepById } from './steps'
+import { KINDS, kindOf, kindOfStep, phasesOf, stepById, stepsOf } from './steps'
 import { NO_PARTS, type Parts, isSet, proposals } from './values'
 
-const PARTS: Parts = { prop: 10, cells: 4, chemistry: 'lipo', capacity: 5000, poles: 14, esc: 'yes', mcu: 'faster' }
+const PARTS: Parts = { ...NO_PARTS, prop: 10, cells: 4, chemistry: 'lipo', capacity: 5000, poles: 14, esc: 'yes', mcu: 'faster' }
 
 /**
  * What a step proposes.
@@ -17,16 +17,65 @@ function proposed(id: string, parts: Parts, vehicle: Record<string, number> = {}
   return Object.fromEntries(proposals(stepById(id)!, parts, name => vehicle[name]).map(({ name, value }) => [name, value]))
 }
 
-it('has the steps in order, each once, and pages that there are', () => {
-  expect(PHASES.map(({ optional }) => optional)).toContain(true)
+/** Every step. */
+const STEPS = KINDS.flatMap(stepsOf)
+
+it('has the steps of each kind in order, each once, with pages that there are and rules that there are', () => {
+  expect(phasesOf('copter').map(({ optional }) => optional)).toContain(true)
   expect(new Set(STEPS.map(({ id }) => id)).size).toBe(STEPS.length)
-  expect(STEPS.map(({ id }) => id)).toEqual(STEPS.map(({ id }) => id).toSorted())
-  expect(Object.values(STEP_PAGES).flat().filter(id => !PAGES.some(page => page.id === id))).toEqual([])
+
+  for (const kind of KINDS) {
+    const ids = stepsOf(kind).map(({ id }) => id)
+    expect(ids.length).toBeGreaterThan(15)
+    expect(ids).toEqual(ids.toSorted())
+    expect(ids.every(id => kindOfStep(id) === kind)).toBe(true)
+  }
+  expect(STEPS.flatMap(({ pages }) => pages).filter(id => !PAGES.some(page => page.id === id))).toEqual([])
   expect(STEPS.flatMap(({ links }) => links).every(({ url }) => url.startsWith('https://'))).toBe(true)
+  const worked = STEPS.filter(({ changes }) => changes.some(({ value }) => value === null))
+  expect(worked.filter(({ rule }) => rule === '').map(({ id }) => id)).toEqual([])
 })
 
-it('is for multicopters', () => {
-  expect([null, 2, 13, 4, 1, 10, 20].map(isFor)).toEqual([true, true, true, false, false, false, false])
+it('is for multicopters, helicopters, planes and rovers; the one chosen when none is connected', () => {
+  expect([2, 13, 4, 1, 20, 10, 11, 12, 6].map(type => kindOf(type, 'plane')))
+    .toEqual(['copter', 'copter', 'heli', 'plane', 'plane', 'rover', 'rover', undefined, undefined])
+  expect(['', 'rover', 'heli', 'sub'].map(chosen => kindOf(null, chosen))).toEqual(['copter', 'rover', 'heli', 'copter'])
+})
+
+it('works out a plane\'s speeds and pitch rates', () => {
+  const plane = { ...NO_PARTS, stall: 10, cruise: 16 }
+  expect(proposed('plane_11_airspeeds', plane)).toEqual({
+    AIRSPEED_MIN: 13, AIRSPEED_CRUISE: 16, AIRSPEED_MAX: 32, SCALING_SPEED: 16,
+  })
+  expect(proposed('plane_11_airspeeds', { ...plane, cruise: 12, stall: 14 })).toMatchObject({ AIRSPEED_MAX: 27 })
+  expect(proposed('plane_11_airspeeds', NO_PARTS)).toEqual({})
+  expect(proposed('plane_18_turns', { ...NO_PARTS, cruise: 20 })).toEqual({ PTCH2SRV_RMAX_UP: 28, PTCH2SRV_RMAX_DN: 28 })
+})
+
+it('works out a rover\'s frame, outputs, battery and controllers', () => {
+  expect(proposed('rover_01_frame', { ...NO_PARTS, body: 'boat' })).toEqual({ FRAME_CLASS: 2 })
+  expect(proposed('rover_08_outputs', { ...NO_PARTS, steering: 'skid' })).toEqual({ SERVO1_FUNCTION: 73, SERVO3_FUNCTION: 74 })
+  expect(proposed('rover_07_battery', PARTS)).toMatchObject({ BATT_CAPACITY: 5000, BATT_LOW_MAH: 1000, BATT_LOW_VOLT: 14.4 })
+  expect(proposed('rover_17_turn_rate_pid', NO_PARTS, { ATC_STR_RAT_FF: 0.5, ACRO_TURN_RATE: 120 })).toEqual({
+    ATC_STR_RAT_P: 0.1, ATC_STR_RAT_I: 0.1, ATC_STR_RAT_D: 0, ATC_STR_RAT_MAX: 120, GCS_PID_MASK: 0,
+  })
+  expect(proposed('rover_20_navigation_finish', NO_PARTS, { PSC_VEL_P: 1.5 })).toEqual({ PSC_VEL_I: 0.3 })
+})
+
+it('works out a helicopter\'s collective, tail, rotor speed and autotune', () => {
+  expect(proposed('heli_10_collective', NO_PARTS, { H_COL_ZERO_THRST: -3 })).toEqual({ H_COL_LAND_MIN: -5 })
+  expect(proposed('heli_10_collective', NO_PARTS, { H_COL_ZERO_THRST: 0 })).toEqual({ H_COL_LAND_MIN: -2 })
+  expect(proposed('heli_11_tail', { ...NO_PARTS, cells: 6 })).toEqual({
+    H_COL2YAW: 0.5, H_DDFP_BAT_V_MAX: 25.2, H_DDFP_BAT_V_MIN: 19.8,
+  })
+  expect(proposed('heli_12_rsc', NO_PARTS, { H_RSC_RUNUP_TIME: 10 })).toEqual({ H_RSC_CRITICAL: 70 })
+  expect(proposed('heli_21_autotune_ff', { ...NO_PARTS, rotor: 0.7 })).toMatchObject({ AUTOTUNE_FRQ_MAX: 100, AUTOTUNE_SEQ: 1 })
+  expect(proposed('heli_21_autotune_ff', { ...NO_PARTS, rotor: 1.6 })).not.toHaveProperty('AUTOTUNE_FRQ_MAX')
+  const read = (name: string): number | undefined => (name.startsWith('ATC_ACCEL') ? undefined : 1)
+  const atc = proposals(stepById('heli_16_initial_atc')!, NO_PARTS, read).filter(({ current }) => current !== undefined)
+  expect(Object.fromEntries(atc.map(({ name, value }) => [name, value]))).toMatchObject({
+    ATC_ACC_P_MAX: 1100, ATC_RAT_PIT_FF: 0.15,
+  })
 })
 
 it('works out the battery from its cells', () => {

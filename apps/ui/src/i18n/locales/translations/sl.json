@@ -4834,14 +4834,12 @@
     "parts": "Vaše plovilo",
     "optional": "Neobvezno",
     "done": "Opravljeno",
-    "intro": "Korak za korakom nastavi in uglasi multikopter, v vrstnem redu ArduPilotovega Methodic Configuratorja. Nič se ne zapiše, dokler ne izberete Zapiši.",
+    "intro": "Korak za korakom nastavi in uglasi plovilo: multikopter v vrstnem redu ArduPilotovega Methodic Configuratorja, letalo, rover ali helikopter na njegov način, po ArduPilotovih vodnikih. Nič se ne zapiše, dokler ne izberete Zapiši.",
     "partsHelp": "Čarovnik iz tega izračuna vrednosti. Česar ne veste, pustite prazno.",
     "source": "Po ArduPilotovem Methodic Configuratorju:",
-    "guide": "Vodnik za uglaševanje",
-    "manual": "Priročnik",
-    "project": "Projekt",
+    "sourceOther": "Koraki sledijo ArduPilotovim vodnikom, na način Methodic Configuratorja:",
     "notFor": {
-      "title": "Čarovnik je za multikopterje",
+      "title": "Čarovnik je za multikopterje, helikopterje, letala in roverje",
       "help": "Spodnje povezave vodijo do dokumentacije Methodic Configuratorja."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Poli motorja",
       "chemistry": "Vrsta baterije",
       "esc": "ESC sporočajo vrtljaje motorjev",
-      "mcu": "Procesor krmilnika leta"
+      "mcu": "Procesor krmilnika leta",
+      "vehicle": "Plovilo",
+      "stall": "Hitrost zloma vzgona (m/s)",
+      "cruise": "Potovalna hitrost (m/s)",
+      "rotor": "Premer glavnega rotorja (m)",
+      "body": "Vrsta",
+      "steering": "Krmiljenje"
     },
     "choice": {
       "unknown": "Ne vem",
       "yes": "Da",
       "no": "Ne",
       "f4": "F4",
-      "faster": "F7, H7 ali hitrejši"
+      "faster": "F7, H7 ali hitrejši",
+      "copter": "Multikopter",
+      "plane": "Letalo",
+      "rover": "Rover ali čoln",
+      "heli": "Helikopter",
+      "car": "Avto",
+      "boat": "Čoln",
+      "normal": "Krmilo in plin",
+      "skid": "Diferencialno krmiljenje"
     },
     "need": "Obvezno {percent} %",
     "why": "Zakaj",
@@ -4878,6 +4890,14 @@
     "reason": "Razlog",
     "missing": "Še ni na plovilu: {names}. Zapišite zgornje vrednosti, znova zaženite plovilo in znova prenesite parametre.",
     "noneDone": "Noben korak še ni opravljen",
-    "resetBody": "Vsi koraki bodo označeni kot neopravljeni. Parametri plovila ostanejo enaki."
+    "resetBody": "Vsi koraki bodo označeni kot neopravljeni. Parametri plovila ostanejo enaki.",
+    "guide": {
+      "copter": "Vodnik za uglaševanje",
+      "plane": "Uglaševanje letala",
+      "rover": "Uglaševanje roverja",
+      "heli": "Uglaševanje helikopterja",
+      "manual": "Priročnik",
+      "project": "Projekt"
+    }
   }
 }

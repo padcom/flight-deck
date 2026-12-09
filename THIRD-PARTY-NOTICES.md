@@ -138,6 +138,7 @@ are not part of Flight Deck, and are not needed to run it.
 
 ## ArduPilot Methodic Configurator
 
-The wizard's steps and their words (`apps/ui/src/wizard/steps.json`), and how it works out values (`apps/ui/src/wizard/values.ts`), come
-from ArduPilot Methodic Configurator, https://github.com/ArduPilot/MethodicConfigurator (the commit is in `steps.json`), with some words
-changed. Copyright 2024-2026 Amilcar do Carmo Lucas and contributors. GPL-3.0-or-later; here under GPL-3.0, as the app is.
+A multicopter's steps in the wizard and their words (`apps/ui/src/wizard/copter.json`), and how it works out their values
+(`apps/ui/src/wizard/values.ts`), come from ArduPilot Methodic Configurator, https://github.com/ArduPilot/MethodicConfigurator (the
+commit is in `copter.json`), with some words changed. A plane's, a rover's and a helicopter's steps (`tools/methodic/vehicles.py`)
+are written in its manner, in Flight Deck's words, from ArduPilot's guides at https://ardupilot.org, which each step links to. Copyright 2024-2026 Amilcar do Carmo Lucas and contributors. GPL-3.0-or-later; here under GPL-3.0, as the app is.

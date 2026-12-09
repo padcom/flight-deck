@@ -4834,14 +4834,12 @@
     "parts": "Tu vehículo",
     "optional": "Opcional",
     "done": "Hecho",
-    "intro": "Configura y ajusta un multirrotor paso a paso, en el orden del Methodic Configurator de ArduPilot. No se escribe nada hasta que elijas Escribir.",
+    "intro": "Configura y ajusta el vehículo paso a paso: un multirrotor en el orden del Methodic Configurator de ArduPilot, un avión, un rover o un helicóptero a su manera, a partir de las guías de ArduPilot. No se escribe nada hasta que elijas Escribir.",
     "partsHelp": "El asistente calcula valores a partir de esto. Deja vacío lo que no sepas.",
     "source": "Basado en el Methodic Configurator de ArduPilot:",
-    "guide": "Guía de ajuste",
-    "manual": "Manual",
-    "project": "Proyecto",
+    "sourceOther": "Los pasos siguen las guías de ArduPilot, a la manera de Methodic Configurator:",
     "notFor": {
-      "title": "El asistente es para multirrotores",
+      "title": "El asistente es para multirrotores, helicópteros, aviones y rovers",
       "help": "Los enlaces de abajo llevan a la documentación de Methodic Configurator."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Polos de los motores",
       "chemistry": "Química de la batería",
       "esc": "Los ESC informan de las revoluciones",
-      "mcu": "Procesador del controlador de vuelo"
+      "mcu": "Procesador del controlador de vuelo",
+      "vehicle": "Vehículo",
+      "stall": "Velocidad de pérdida (m/s)",
+      "cruise": "Velocidad de crucero (m/s)",
+      "rotor": "Diámetro del rotor principal (m)",
+      "body": "Tipo",
+      "steering": "Dirección"
     },
     "choice": {
       "unknown": "No lo sé",
       "yes": "Sí",
       "no": "No",
       "f4": "F4",
-      "faster": "F7, H7 o más rápido"
+      "faster": "F7, H7 o más rápido",
+      "copter": "Multirrotor",
+      "plane": "Avión",
+      "rover": "Rover o barco",
+      "heli": "Helicóptero",
+      "car": "Coche",
+      "boat": "Barco",
+      "normal": "Dirección y acelerador",
+      "skid": "Dirección diferencial"
     },
     "need": "Obligatorio al {percent} %",
     "why": "Por qué",
@@ -4878,6 +4890,14 @@
     "reason": "Motivo",
     "missing": "Aún no está en el vehículo: {names}. Escribe los valores de arriba, reinicia el vehículo y descarga de nuevo los parámetros.",
     "noneDone": "Aún no hay pasos hechos",
-    "resetBody": "Todos los pasos quedarán como no hechos. Los parámetros del vehículo no cambian."
+    "resetBody": "Todos los pasos quedarán como no hechos. Los parámetros del vehículo no cambian.",
+    "guide": {
+      "copter": "Guía de ajuste",
+      "plane": "Ajuste del avión",
+      "rover": "Ajuste del rover",
+      "heli": "Ajuste del helicóptero",
+      "manual": "Manual",
+      "project": "Proyecto"
+    }
   }
 }

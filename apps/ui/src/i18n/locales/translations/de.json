@@ -4834,14 +4834,12 @@
     "parts": "Ihr Fahrzeug",
     "optional": "Optional",
     "done": "Erledigt",
-    "intro": "Richtet einen Multikopter Schritt für Schritt ein und stimmt ihn ab, in der Reihenfolge von ArduPilots Methodic Configurator. Geschrieben wird erst, wenn Sie Schreiben wählen.",
+    "intro": "Richtet das Fahrzeug Schritt für Schritt ein und stimmt es ab: einen Multikopter in der Reihenfolge von ArduPilots Methodic Configurator, ein Flugzeug, einen Rover oder einen Hubschrauber nach seiner Art, aus ArduPilots Anleitungen. Geschrieben wird erst, wenn Sie Schreiben wählen.",
     "partsHelp": "Der Assistent berechnet daraus Werte. Lassen Sie leer, was Sie nicht wissen.",
     "source": "Nach ArduPilots Methodic Configurator:",
-    "guide": "Anleitung zum Abstimmen",
-    "manual": "Handbuch",
-    "project": "Projekt",
+    "sourceOther": "Die Schritte folgen ArduPilots Anleitungen, nach Art des Methodic Configurator:",
     "notFor": {
-      "title": "Der Assistent ist für Multikopter",
+      "title": "Der Assistent ist für Multikopter, Hubschrauber, Flugzeuge und Rover",
       "help": "Die Links unten führen zur Dokumentation des Methodic Configurator."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Motorpole",
       "chemistry": "Akkutyp",
       "esc": "ESCs melden die Motordrehzahl",
-      "mcu": "Prozessor des Flugreglers"
+      "mcu": "Prozessor des Flugreglers",
+      "vehicle": "Fahrzeug",
+      "stall": "Abreißgeschwindigkeit (m/s)",
+      "cruise": "Reisegeschwindigkeit (m/s)",
+      "rotor": "Hauptrotordurchmesser (m)",
+      "body": "Bauart",
+      "steering": "Lenkung"
     },
     "choice": {
       "unknown": "Weiß nicht",
       "yes": "Ja",
       "no": "Nein",
       "f4": "F4",
-      "faster": "F7, H7 oder schneller"
+      "faster": "F7, H7 oder schneller",
+      "copter": "Multikopter",
+      "plane": "Flugzeug",
+      "rover": "Rover oder Boot",
+      "heli": "Hubschrauber",
+      "car": "Auto",
+      "boat": "Boot",
+      "normal": "Lenkung und Gas",
+      "skid": "Panzerlenkung"
     },
     "need": "Zu {percent} % Pflicht",
     "why": "Warum",
@@ -4878,6 +4890,14 @@
     "reason": "Grund",
     "missing": "Noch nicht im Fahrzeug: {names}. Schreiben Sie die Werte oben, starten Sie das Fahrzeug neu und laden Sie die Parameter noch einmal.",
     "noneDone": "Noch ist kein Schritt erledigt",
-    "resetBody": "Alle Schritte gelten als nicht erledigt. Die Parameter des Fahrzeugs bleiben, wie sie sind."
+    "resetBody": "Alle Schritte gelten als nicht erledigt. Die Parameter des Fahrzeugs bleiben, wie sie sind.",
+    "guide": {
+      "copter": "Anleitung zum Abstimmen",
+      "plane": "Flugzeug abstimmen",
+      "rover": "Rover abstimmen",
+      "heli": "Hubschrauber abstimmen",
+      "manual": "Handbuch",
+      "project": "Projekt"
+    }
   }
 }

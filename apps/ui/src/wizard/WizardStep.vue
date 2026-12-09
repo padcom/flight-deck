@@ -53,7 +53,7 @@ import { useParams } from '../backend/params'
 import ConfigPage from '../config/ConfigPage.vue'
 import type { PageDescriptor } from '../config/descriptor'
 import { titleKey } from '../config/pages'
-import { type Step, pagesOf } from './steps'
+import type { Step } from './steps'
 import WizardChanges from './WizardChanges.vue'
 
 const props = defineProps<{
@@ -65,7 +65,7 @@ const { t } = useI18n()
 const run = useCommandRunner()
 const params = useParams()
 const ready = computed(() => params.state.value.kind === 'ready')
-const pages = computed(() => pagesOf(props.step.id))
+const pages = computed(() => props.step.pages)
 
 /** The step's parameters, as a page. */
 const page = computed<PageDescriptor>(() => ({

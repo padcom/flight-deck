@@ -4834,14 +4834,12 @@
     "parts": "Uw voertuig",
     "optional": "Optioneel",
     "done": "Klaar",
-    "intro": "Stelt een multicopter stap voor stap in en af, in de volgorde van ArduPilots Methodic Configurator. Er wordt niets geschreven tot u Schrijven kiest.",
+    "intro": "Stelt het voertuig stap voor stap in en af: een multicopter in de volgorde van ArduPilots Methodic Configurator, een vliegtuig, rover of helikopter op dezelfde manier, uit ArduPilots handleidingen. Er wordt niets geschreven tot u Schrijven kiest.",
     "partsHelp": "De wizard berekent hieruit waarden. Laat leeg wat u niet weet.",
     "source": "Gebaseerd op ArduPilots Methodic Configurator:",
-    "guide": "Afstelgids",
-    "manual": "Handleiding",
-    "project": "Project",
+    "sourceOther": "De stappen volgen ArduPilots handleidingen, op de manier van Methodic Configurator:",
     "notFor": {
-      "title": "De wizard is voor multicopters",
+      "title": "De wizard is voor multicopters, helikopters, vliegtuigen en rovers",
       "help": "De links hieronder leiden naar de documentatie van Methodic Configurator."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Motorpolen",
       "chemistry": "Accutype",
       "esc": "ESC's melden het motortoerental",
-      "mcu": "Processor van de vluchtcontroller"
+      "mcu": "Processor van de vluchtcontroller",
+      "vehicle": "Voertuig",
+      "stall": "Overtreksnelheid (m/s)",
+      "cruise": "Kruissnelheid (m/s)",
+      "rotor": "Diameter hoofdrotor (m)",
+      "body": "Soort",
+      "steering": "Besturing"
     },
     "choice": {
       "unknown": "Weet ik niet",
       "yes": "Ja",
       "no": "Nee",
       "f4": "F4",
-      "faster": "F7, H7 of sneller"
+      "faster": "F7, H7 of sneller",
+      "copter": "Multicopter",
+      "plane": "Vliegtuig",
+      "rover": "Rover of boot",
+      "heli": "Helikopter",
+      "car": "Auto",
+      "boat": "Boot",
+      "normal": "Sturen en gas",
+      "skid": "Rupsbesturing"
     },
     "need": "{percent}% verplicht",
     "why": "Waarom",
@@ -4878,6 +4890,14 @@
     "reason": "Reden",
     "missing": "Nog niet op het voertuig: {names}. Schrijf de waarden hierboven, herstart het voertuig en download de parameters opnieuw.",
     "noneDone": "Er zijn nog geen stappen klaar",
-    "resetBody": "Alle stappen worden als niet klaar gemarkeerd. De parameters van het voertuig blijven zoals ze zijn."
+    "resetBody": "Alle stappen worden als niet klaar gemarkeerd. De parameters van het voertuig blijven zoals ze zijn.",
+    "guide": {
+      "copter": "Afstelgids",
+      "plane": "Vliegtuig afstellen",
+      "rover": "Rover afstellen",
+      "heli": "Helikopter afstellen",
+      "manual": "Handleiding",
+      "project": "Project"
+    }
   }
 }

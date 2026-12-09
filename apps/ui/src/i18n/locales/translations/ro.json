@@ -4834,14 +4834,12 @@
     "parts": "Vehiculul dvs.",
     "optional": "Opțional",
     "done": "Gata",
-    "intro": "Configurează și reglează un multirotor pas cu pas, în ordinea Methodic Configurator de la ArduPilot. Nimic nu se scrie până nu alegeți Scrie.",
+    "intro": "Configurează și reglează vehiculul pas cu pas: un multirotor în ordinea Methodic Configurator de la ArduPilot, un avion, un rover sau un elicopter în maniera lui, din ghidurile ArduPilot. Nimic nu se scrie până nu alegeți Scrie.",
     "partsHelp": "Asistentul calculează valori din acestea. Lăsați gol ce nu știți.",
     "source": "Bazat pe Methodic Configurator de la ArduPilot:",
-    "guide": "Ghid de reglare",
-    "manual": "Manual",
-    "project": "Proiect",
+    "sourceOther": "Pașii urmează ghidurile ArduPilot, în maniera Methodic Configurator:",
     "notFor": {
-      "title": "Asistentul este pentru multirotoare",
+      "title": "Asistentul este pentru multirotoare, elicoptere, avioane și rovere",
       "help": "Legăturile de mai jos duc la documentația Methodic Configurator."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Polii motoarelor",
       "chemistry": "Tipul bateriei",
       "esc": "ESC-urile raportează turația motoarelor",
-      "mcu": "Procesorul controlerului de zbor"
+      "mcu": "Procesorul controlerului de zbor",
+      "vehicle": "Vehicul",
+      "stall": "Viteza de angajare (m/s)",
+      "cruise": "Viteza de croazieră (m/s)",
+      "rotor": "Diametrul rotorului principal (m)",
+      "body": "Tip",
+      "steering": "Direcție"
     },
     "choice": {
       "unknown": "Nu știu",
       "yes": "Da",
       "no": "Nu",
       "f4": "F4",
-      "faster": "F7, H7 sau mai rapid"
+      "faster": "F7, H7 sau mai rapid",
+      "copter": "Multirotor",
+      "plane": "Avion",
+      "rover": "Rover sau barcă",
+      "heli": "Elicopter",
+      "car": "Mașină",
+      "boat": "Barcă",
+      "normal": "Direcție și accelerație",
+      "skid": "Direcție diferențială"
     },
     "need": "Obligatoriu {percent}%",
     "why": "De ce",
@@ -4878,6 +4890,14 @@
     "reason": "Motiv",
     "missing": "Încă nu sunt pe vehicul: {names}. Scrieți valorile de mai sus, reporniți vehiculul și descărcați din nou parametrii.",
     "noneDone": "Niciun pas nu e gata încă",
-    "resetBody": "Toți pașii vor fi marcați ca nefăcuți. Parametrii vehiculului rămân neschimbați."
+    "resetBody": "Toți pașii vor fi marcați ca nefăcuți. Parametrii vehiculului rămân neschimbați.",
+    "guide": {
+      "copter": "Ghid de reglare",
+      "plane": "Reglarea avionului",
+      "rover": "Reglarea roverului",
+      "heli": "Reglarea elicopterului",
+      "manual": "Manual",
+      "project": "Proiect"
+    }
   }
 }

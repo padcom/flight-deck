@@ -1,0 +1,678 @@
+{
+ "source": "https://ardupilot.org",
+ "phases": [
+  {
+   "name": "Basic configuration",
+   "optional": false,
+   "steps": [
+    {
+     "id": "rover_01_frame",
+     "title": "1. Frame",
+     "why": "A boat behaves unlike a car: it holds its position after a mission, and filters its height.",
+     "now": "The outputs and the tuning depend on it.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Boat configuration",
+       "url": "https://ardupilot.org/rover/docs/boat-configuration.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "FRAME_CLASS",
+       "value": null,
+       "reason": "A rover or a boat"
+      }
+     ],
+     "params": [
+      "FRAME_CLASS",
+      "FRAME_TYPE"
+     ],
+     "pages": [
+      "setup.frame-type"
+     ],
+     "rule": "roverFrame",
+     "scripts": []
+    },
+    {
+     "id": "rover_02_accelerometer",
+     "title": "2. Board orientation and accelerometer calibration",
+     "why": "The flight controller has to know how it is mounted, and where level is, before anything it measures can be trusted.",
+     "now": "Every later step, and every test, relies on the vehicle knowing its attitude.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Accelerometer calibration",
+       "url": "https://ardupilot.org/rover/docs/common-accelerometer-calibration.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "AHRS_ORIENTATION",
+      "INS_ACCOFFS_X",
+      "INS_ACCOFFS_Y",
+      "INS_ACCOFFS_Z"
+     ],
+     "pages": [
+      "setup.accel-calibration"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_03_compass",
+     "title": "3. Compass calibration",
+     "why": "A calibrated compass gives the heading the vehicle navigates by.",
+     "now": "It is done with all the parts mounted, as they change what the compass measures.",
+     "need": 90,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Compass calibration",
+       "url": "https://ardupilot.org/rover/docs/common-compass-calibration-in-mission-planner.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "COMPASS_AUTO_ROT",
+      "COMPASS_ORIENT",
+      "COMPASS_USE"
+     ],
+     "pages": [
+      "setup.compass"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_04_radio",
+     "title": "4. Radio calibration",
+     "why": "The flight controller has to know each stick's ends and middle to read the pilot right.",
+     "now": "The flight modes, the failsafes and every test that follows use the radio.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Radio control calibration",
+       "url": "https://ardupilot.org/rover/docs/common-radio-control-calibration.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "RC1_MAX",
+      "RC1_MIN",
+      "RC1_TRIM",
+      "RCMAP_PITCH",
+      "RCMAP_ROLL",
+      "RCMAP_THROTTLE",
+      "RCMAP_YAW"
+     ],
+     "pages": [
+      "setup.radio-calibration"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_05_ports",
+     "title": "5. Serial ports: telemetry and GNSS",
+     "why": "Each serial port has to be told what is connected to it: a telemetry radio, a GNSS receiver, ESC telemetry.",
+     "now": "The GNSS receiver is needed for every mode that holds a position, and telemetry for the ground station.",
+     "need": 90,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Serial port options",
+       "url": "https://ardupilot.org/rover/docs/common-serial-options.html"
+      },
+      {
+       "text": "Telemetry",
+       "url": "https://ardupilot.org/rover/docs/common-telemetry-landingpage.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "GPS1_TYPE",
+      "SERIAL1_PROTOCOL",
+      "SERIAL2_PROTOCOL",
+      "SERIAL3_PROTOCOL",
+      "SERIAL4_PROTOCOL"
+     ],
+     "pages": [
+      "setup.serial-ports"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_06_battery_monitor",
+     "title": "6. Battery monitor",
+     "why": "The flight controller measures the battery's voltage and current through the power module.",
+     "now": "The battery's failsafes, in the next step, need these measurements.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Power modules",
+       "url": "https://ardupilot.org/rover/docs/common-powermodule-landingpage.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "BATT_AMP_PERVLT",
+      "BATT_CURR_PIN",
+      "BATT_MONITOR",
+      "BATT_VOLT_MULT",
+      "BATT_VOLT_PIN"
+     ],
+     "pages": [
+      "setup.battery-monitor"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_07_battery",
+     "title": "7. Battery voltages and capacity",
+     "why": "The vehicle has to know when the battery runs low, to come back or stop before it is damaged or the vehicle is lost.",
+     "now": "The battery monitor measures it now, and the failsafes act on these values.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Power modules",
+       "url": "https://ardupilot.org/rover/docs/common-powermodule-landingpage.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "BATT_ARM_VOLT",
+       "value": null,
+       "reason": "Worked out from the battery's cells and chemistry: no arming on a battery that is not full"
+      },
+      {
+       "name": "BATT_LOW_VOLT",
+       "value": null,
+       "reason": "Worked out from the battery's cells and chemistry"
+      },
+      {
+       "name": "BATT_CRT_VOLT",
+       "value": null,
+       "reason": "Worked out from the battery's cells and chemistry"
+      },
+      {
+       "name": "BATT_CAPACITY",
+       "value": null,
+       "reason": "The battery's capacity"
+      },
+      {
+       "name": "BATT_LOW_MAH",
+       "value": null,
+       "reason": "20% of the capacity"
+      }
+     ],
+     "params": [
+      "BATT_ARM_VOLT",
+      "BATT_CAPACITY",
+      "BATT_CRT_VOLT",
+      "BATT_LOW_MAH",
+      "BATT_LOW_VOLT"
+     ],
+     "pages": [
+      "setup.battery-monitor"
+     ],
+     "rule": "battery",
+     "scripts": []
+    },
+    {
+     "id": "rover_08_outputs",
+     "title": "8. Motor and steering outputs",
+     "why": "The flight controller has to know which output steers and which drives.",
+     "now": "Before the motors are tested.",
+     "need": 100,
+     "note": "Set the ESC to drive forward and reverse.",
+     "before": "",
+     "links": [
+      {
+       "text": "Motor and servo connections",
+       "url": "https://ardupilot.org/rover/docs/rover-motor-and-servo-connections.html"
+      },
+      {
+       "text": "Motor and servo configuration",
+       "url": "https://ardupilot.org/rover/docs/rover-motor-and-servo-configuration.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "SERVO1_FUNCTION",
+       "value": null,
+       "reason": "Ground steering, or the left motor of a skid-steering vehicle"
+      },
+      {
+       "name": "SERVO3_FUNCTION",
+       "value": null,
+       "reason": "Throttle, or the right motor of a skid-steering vehicle"
+      }
+     ],
+     "params": [
+      "MOT_PWM_FREQ",
+      "MOT_PWM_TYPE",
+      "MOT_REV_DELAY",
+      "SERVO1_FUNCTION",
+      "SERVO3_FUNCTION"
+     ],
+     "pages": [
+      "setup.servo-output"
+     ],
+     "rule": "roverOutputs",
+     "scripts": []
+    },
+    {
+     "id": "rover_09_motor_test",
+     "title": "9. Motor test and minimum throttle",
+     "why": "Each motor has to turn the right way, from the least throttle that moves it.",
+     "now": "Before the first drive. Lift the wheels off the ground; mind a boat's propellers.",
+     "need": 100,
+     "note": "Test at 20% throttle. Reverse an output that turns the wrong way. Raise the throttle until the motor just turns, and set MOT_THR_MIN to it.",
+     "before": "",
+     "links": [
+      {
+       "text": "Motor and servo configuration",
+       "url": "https://ardupilot.org/rover/docs/rover-motor-and-servo-configuration.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "MOT_THR_MIN",
+      "SERVO1_REVERSED",
+      "SERVO3_REVERSED"
+     ],
+     "pages": [
+      "setup.motor-test"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_10_esc",
+     "title": "10. ESC calibration",
+     "why": "The ESC has to know the throttle's range.",
+     "now": "Before the first drive.",
+     "need": 80,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "ESC calibration",
+       "url": "https://ardupilot.org/rover/docs/common-esc-calibration.html"
+      }
+     ],
+     "changes": [],
+     "params": [],
+     "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_11_modes",
+     "title": "11. Modes and switches",
+     "why": "The modes on the transmitter's switch are those the driver can choose.",
+     "now": "The first drive needs Manual, tuning needs Acro, and a switch to learn the cruise speed (LearnCruise Speed, 50).",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Control modes",
+       "url": "https://ardupilot.org/rover/docs/rover-control-modes.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "MODE1",
+      "MODE2",
+      "MODE3",
+      "MODE4",
+      "MODE5",
+      "MODE6",
+      "MODE_CH",
+      "RC7_OPTION",
+      "RC8_OPTION"
+     ],
+     "pages": [
+      "setup.flight-modes",
+      "setup.channel-actions"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_12_failsafe",
+     "title": "12. Failsafes",
+     "why": "The failsafes say what the vehicle does when the radio, the ground station or the battery fails, or it crashes.",
+     "now": "They have to work before the first drive.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Failsafes",
+       "url": "https://ardupilot.org/rover/docs/rover-failsafes.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "BATT_FS_CRT_ACT",
+      "BATT_FS_LOW_ACT",
+      "FS_ACTION",
+      "FS_CRASH_CHECK",
+      "FS_EKF_ACTION",
+      "FS_GCS_ENABLE",
+      "FS_OPTIONS",
+      "FS_THR_ENABLE",
+      "FS_THR_VALUE",
+      "FS_TIMEOUT"
+     ],
+     "pages": [
+      "setup.failsafe"
+     ],
+     "rule": "",
+     "scripts": []
+    }
+   ]
+  },
+  {
+   "name": "First drive",
+   "optional": false,
+   "steps": [
+    {
+     "id": "rover_13_first_drive",
+     "title": "13. First drive",
+     "why": "The first drive shows that the vehicle is controlled.",
+     "now": "Before tuning.",
+     "need": 100,
+     "note": "Arm and drive in Manual. If it pulls to one side with the steering centred, save the steering trim.",
+     "before": "",
+     "links": [
+      {
+       "text": "Arming",
+       "url": "https://ardupilot.org/rover/docs/arming-your-rover.html"
+      },
+      {
+       "text": "Steering trim",
+       "url": "https://ardupilot.org/rover/docs/savetrim.html"
+      },
+      {
+       "text": "Pre-arm checks",
+       "url": "https://ardupilot.org/rover/docs/common-prearm-safety-checks.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "SERVO1_TRIM"
+     ],
+     "pages": [],
+     "rule": "",
+     "scripts": []
+    }
+   ]
+  },
+  {
+   "name": "Tuning",
+   "optional": false,
+   "steps": [
+    {
+     "id": "rover_14_cruise",
+     "title": "14. Cruise speed and throttle",
+     "why": "The cruise throttle and speed are the controllers' starting point.",
+     "now": "First: speed and steering are tuned from them.",
+     "need": 100,
+     "note": "Drive in Manual at 50 to 80% throttle. Move the LearnCruise switch high for a few seconds and back: the message \"Cruise Learned\" says the values are set.",
+     "before": "",
+     "links": [
+      {
+       "text": "Speed and throttle tuning",
+       "url": "https://ardupilot.org/rover/docs/rover-tuning-throttle-and-speed.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "CRUISE_SPEED",
+      "CRUISE_THROTTLE"
+     ],
+     "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_15_speed",
+     "title": "15. Speed controller",
+     "why": "The speed controller holds the speed asked for.",
+     "now": "After the cruise values.",
+     "need": 100,
+     "note": "Drive in Acro and compare the speed asked for with the speed reached. Tune ATC_SPEED_P, then ATC_SPEED_I (lower than P). ATC_ACCEL_MAX and ATC_DECEL_MAX are what the vehicle can do.",
+     "before": "",
+     "links": [
+      {
+       "text": "Speed and throttle tuning",
+       "url": "https://ardupilot.org/rover/docs/rover-tuning-throttle-and-speed.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "GCS_PID_MASK",
+       "value": 2,
+       "reason": "Shows the throttle controller's values to tune with"
+      }
+     ],
+     "params": [
+      "ATC_ACCEL_MAX",
+      "ATC_DECEL_MAX",
+      "ATC_SPEED_D",
+      "ATC_SPEED_I",
+      "ATC_SPEED_P",
+      "GCS_PID_MASK",
+      "MOT_SLEWRATE"
+     ],
+     "pages": [
+      "config.basic-tuning-rover"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_16_turn_rate",
+     "title": "16. Turn rate: feed-forward",
+     "why": "The turn rate controller turns as fast as asked.",
+     "now": "After the speed.",
+     "need": 100,
+     "note": "Set ACRO_TURN_RATE to the fastest turn the vehicle makes (deg/s). Drive in Acro at a medium speed and tune ATC_STR_RAT_FF: more if it turns too slowly, less if it overshoots.",
+     "before": "",
+     "links": [
+      {
+       "text": "Turn rate tuning",
+       "url": "https://ardupilot.org/rover/docs/rover-tuning-steering-rate.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "GCS_PID_MASK",
+       "value": 1,
+       "reason": "Shows the steering controller's values to tune with"
+      }
+     ],
+     "params": [
+      "ACRO_TURN_RATE",
+      "ATC_STR_RAT_FF",
+      "GCS_PID_MASK"
+     ],
+     "pages": [
+      "config.basic-tuning-rover"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_17_turn_rate_pid",
+     "title": "17. Turn rate: P, I and limit",
+     "why": "The rest of the turn rate controller follows from its feed-forward.",
+     "now": "After the feed-forward.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Turn rate tuning",
+       "url": "https://ardupilot.org/rover/docs/rover-tuning-steering-rate.html"
+      },
+      {
+       "text": "QuickTune",
+       "url": "https://ardupilot.org/rover/docs/quiktune.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "ATC_STR_RAT_P",
+       "value": null,
+       "reason": "20% of the feed-forward"
+      },
+      {
+       "name": "ATC_STR_RAT_I",
+       "value": null,
+       "reason": "The same as P"
+      },
+      {
+       "name": "ATC_STR_RAT_D",
+       "value": 0,
+       "reason": "Normally none"
+      },
+      {
+       "name": "ATC_STR_RAT_MAX",
+       "value": null,
+       "reason": "The same as ACRO_TURN_RATE"
+      },
+      {
+       "name": "GCS_PID_MASK",
+       "value": 0,
+       "reason": "Tuning is done"
+      }
+     ],
+     "params": [
+      "ATC_STR_RAT_D",
+      "ATC_STR_RAT_I",
+      "ATC_STR_RAT_MAX",
+      "ATC_STR_RAT_P",
+      "GCS_PID_MASK"
+     ],
+     "pages": [],
+     "rule": "roverSteering",
+     "scripts": []
+    },
+    {
+     "id": "rover_18_pivot",
+     "title": "18. Pivot turns",
+     "why": "A skid-steering vehicle can turn on the spot at a sharp corner.",
+     "now": "Only for skid steering, after the turn rate.",
+     "need": 30,
+     "note": "WP_PIVOT_ANGLE 0 turns pivoting off; otherwise not below 30 (60 for example).",
+     "before": "",
+     "links": [
+      {
+       "text": "Pivot turns",
+       "url": "https://ardupilot.org/rover/docs/rover-tuning-pivot-turns.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "ATC_STR_ACC_MAX",
+      "ATC_STR_ANG_P",
+      "ATC_STR_DEC_MAX",
+      "WP_PIVOT_ANGLE",
+      "WP_PIVOT_RATE"
+     ],
+     "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_19_navigation",
+     "title": "19. Navigation",
+     "why": "The position controller keeps the vehicle on its path.",
+     "now": "Last.",
+     "need": 100,
+     "note": "Drive a rectangle in Auto. Raise PSC_VEL_P until the corners are followed well without weaving on the straights.",
+     "before": "",
+     "links": [
+      {
+       "text": "Navigation tuning",
+       "url": "https://ardupilot.org/rover/docs/rover-tuning-navigation.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "PSC_VEL_I",
+       "value": 0,
+       "reason": "Off while P is tuned"
+      },
+      {
+       "name": "PSC_VEL_D",
+       "value": 0,
+       "reason": "Off while P is tuned"
+      }
+     ],
+     "params": [
+      "ATC_TURN_MAX_G",
+      "PSC_POS_P",
+      "PSC_VEL_D",
+      "PSC_VEL_I",
+      "PSC_VEL_P",
+      "TURN_RADIUS",
+      "WP_RADIUS",
+      "WP_SPEED"
+     ],
+     "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "rover_20_navigation_finish",
+     "title": "20. Navigation: I and D",
+     "why": "The rest of the position controller follows from its P.",
+     "now": "After PSC_VEL_P.",
+     "need": 70,
+     "note": "PSC_VEL_D, if any, no more than 10% of PSC_VEL_P.",
+     "before": "",
+     "links": [
+      {
+       "text": "Navigation tuning",
+       "url": "https://ardupilot.org/rover/docs/rover-tuning-navigation.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "PSC_VEL_I",
+       "value": null,
+       "reason": "20% of PSC_VEL_P"
+      }
+     ],
+     "params": [
+      "PSC_VEL_D",
+      "PSC_VEL_I"
+     ],
+     "pages": [],
+     "rule": "roverNavigation",
+     "scripts": []
+    }
+   ]
+  }
+ ]
+}

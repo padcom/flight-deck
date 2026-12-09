@@ -4834,14 +4834,12 @@
     "parts": "Il tuo veicolo",
     "optional": "Facoltativo",
     "done": "Fatto",
-    "intro": "Configura e regola un multirotore passo dopo passo, nell'ordine del Methodic Configurator di ArduPilot. Nulla viene scritto finché non scegli Scrivi.",
+    "intro": "Configura e regola il veicolo passo dopo passo: un multirotore nell'ordine del Methodic Configurator di ArduPilot, un aereo, un rover o un elicottero alla sua maniera, dalle guide di ArduPilot. Nulla viene scritto finché non scegli Scrivi.",
     "partsHelp": "La procedura ne ricava i valori. Lascia vuoto ciò che non sai.",
     "source": "Basato sul Methodic Configurator di ArduPilot:",
-    "guide": "Guida alla regolazione",
-    "manual": "Manuale",
-    "project": "Progetto",
+    "sourceOther": "I passi seguono le guide di ArduPilot, alla maniera del Methodic Configurator:",
     "notFor": {
-      "title": "La procedura è per i multirotori",
+      "title": "La procedura è per multirotori, elicotteri, aerei e rover",
       "help": "I link qui sotto portano alla documentazione del Methodic Configurator."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Poli dei motori",
       "chemistry": "Chimica della batteria",
       "esc": "Gli ESC comunicano i giri dei motori",
-      "mcu": "Processore del controllore di volo"
+      "mcu": "Processore del controllore di volo",
+      "vehicle": "Veicolo",
+      "stall": "Velocità di stallo (m/s)",
+      "cruise": "Velocità di crociera (m/s)",
+      "rotor": "Diametro del rotore principale (m)",
+      "body": "Tipo",
+      "steering": "Sterzo"
     },
     "choice": {
       "unknown": "Non so",
       "yes": "Sì",
       "no": "No",
       "f4": "F4",
-      "faster": "F7, H7 o più veloce"
+      "faster": "F7, H7 o più veloce",
+      "copter": "Multirotore",
+      "plane": "Aereo",
+      "rover": "Rover o barca",
+      "heli": "Elicottero",
+      "car": "Auto",
+      "boat": "Barca",
+      "normal": "Sterzo e acceleratore",
+      "skid": "Sterzo differenziale"
     },
     "need": "Obbligatorio al {percent}%",
     "why": "Perché",
@@ -4878,6 +4890,14 @@
     "reason": "Motivo",
     "missing": "Non ancora sul veicolo: {names}. Scrivi i valori qui sopra, riavvia il veicolo e scarica di nuovo i parametri.",
     "noneDone": "Nessun passo è ancora completato",
-    "resetBody": "Tutti i passi risulteranno da fare. I parametri del veicolo restano come sono."
+    "resetBody": "Tutti i passi risulteranno da fare. I parametri del veicolo restano come sono.",
+    "guide": {
+      "copter": "Guida alla regolazione",
+      "plane": "Regolazione dell'aereo",
+      "rover": "Regolazione del rover",
+      "heli": "Regolazione dell'elicottero",
+      "manual": "Manuale",
+      "project": "Progetto"
+    }
   }
 }

@@ -20,6 +20,10 @@ exists.
 
 ## Setup and Config
 
+- (L) **The wizard** (since 0.7.0, Flight Deck's own): its steps' texts are in English only; a plane's, a rover's and a helicopter's
+  steps are Flight Deck's, from ArduPilot's guides, as Methodic Configurator's are still copies of a multicopter's; QuadPlanes get a
+  plane's steps; the steps done are kept on this computer, not with the vehicle
+
 The pages are laid out as Mission Planner's since 0.1.4 ([`SETUP.md`](SETUP.md)), but for the Full Parameter List, whose design is on purpose.
 
 - (L) **ADSB:** the flight identification, the aircraft registration and Find

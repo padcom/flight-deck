@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Writes the wizard's steps (apps/ui/src/wizard/steps.json) from a checkout of ArduPilot's Methodic Configurator.
+"""Writes the wizard's steps for multicopters (apps/ui/src/wizard/copter.json) from a checkout of ArduPilot's Methodic Configurator.
 
   python3 tools/methodic/steps.py <checkout>
 
-Only the multicopter's: those of the other vehicles are still mostly copies of them. A value that has to be worked out is null:
-apps/ui/src/wizard/values.ts does that.
+Only the multicopter's: those of the other vehicles are still mostly copies of them (vehicles.py writes theirs). A value that
+has to be worked out is null: apps/ui/src/wizard/values.ts does that, by the step's rule.
 """
 import json
 import pathlib
@@ -29,6 +29,21 @@ TITLES = {
     '66_precision_land': 'Precision landing',
 }
 
+# The pages of Flight Deck's Setup and Config where a step is done, by the step's number.
+PAGES = {
+    '05': ['setup.serial-ports'], '06': ['setup.radio-calibration', 'setup.channel-actions'], '07': ['setup.serial-ports'],
+    '08': ['setup.serial-ports'], '09': ['setup.battery-monitor'], '10': ['setup.battery-monitor'],
+    '11': ['setup.frame-type', 'setup.servo-output'], '14': ['setup.motor-test'], '16': ['setup.accel-calibration'],
+    '17': ['setup.accel-calibration'], '19': ['setup.compass'], '21': ['config.onboard-osd'], '22': ['setup.flight-modes'],
+    '24': ['setup.failsafe', 'config.geofence'], '27': ['config.extended-tuning'], '33': ['config.mavftp'],
+    '35': ['config.mavftp'], '67': ['setup.optical-flow'],
+}
+# How values.ts works out a step's values.
+RULES = {
+    '10_battery': 'battery', '12_motor': 'motors', '13_initial_atc': 'attitude', '14_esc': 'escs',
+    '25_motor_notch_filter_setup': 'notch', '26_motor_notch_logging': 'logging', '28_throttle_controller': 'throttle',
+    '31_pid_notch_filter_logging': 'imuLogging', '43_autotune_yaw_setup': 'yawFilter',
+}
 # What is said of Methodic Configurator's own windows, as it is here.
 WORDS = {
     'Derived from vehicle component editor propeller size': "Worked out from the propellers' size",
@@ -119,11 +134,12 @@ def main():
             'need': int(step['mandatory_text'].split('%')[0]), 'note': said(note), 'before': said(before.split('. If you have not')[0]),
             'links': [one for kind in ('blog', 'wiki', 'external_tool') if (one := link(step, kind))],
             'scripts': scripts(step), 'changes': changes(step), 'params': names(ident),
+            'pages': PAGES.get(ident[:2], []), 'rule': RULES.get(ident, ''),
         })
     for phase in phases:
         del phase['start']
     out = {'source': 'https://github.com/ArduPilot/MethodicConfigurator', 'commit': commit.stdout.strip(), 'phases': phases}
-    (ROOT / 'apps/ui/src/wizard/steps.json').write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n')
+    (ROOT / 'apps/ui/src/wizard/copter.json').write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n')
 
 
 main()

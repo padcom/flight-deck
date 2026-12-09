@@ -4834,14 +4834,12 @@
     "parts": "Váš stroj",
     "optional": "Volitelné",
     "done": "Hotovo",
-    "intro": "Nastaví a vyladí multikoptéru krok za krokem, v pořadí Methodic Configuratoru ArduPilotu. Nic se nezapíše, dokud nezvolíte Zapsat.",
+    "intro": "Nastaví a vyladí stroj krok za krokem: multikoptéru v pořadí Methodic Configuratoru ArduPilotu, letadlo, rover nebo vrtulník jeho způsobem, podle příruček ArduPilotu. Nic se nezapíše, dokud nezvolíte Zapsat.",
     "partsHelp": "Průvodce z toho spočítá hodnoty. Co nevíte, nechte prázdné.",
     "source": "Podle Methodic Configuratoru ArduPilotu:",
-    "guide": "Průvodce laděním",
-    "manual": "Příručka",
-    "project": "Projekt",
+    "sourceOther": "Kroky jdou podle příruček ArduPilotu, způsobem Methodic Configuratoru:",
     "notFor": {
-      "title": "Průvodce je pro multikoptéry",
+      "title": "Průvodce je pro multikoptéry, vrtulníky, letadla a rovery",
       "help": "Odkazy níže vedou na dokumentaci Methodic Configuratoru."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Póly motoru",
       "chemistry": "Typ baterie",
       "esc": "ESC hlásí otáčky motorů",
-      "mcu": "Procesor letového kontroléru"
+      "mcu": "Procesor letového kontroléru",
+      "vehicle": "Stroj",
+      "stall": "Pádová rychlost (m/s)",
+      "cruise": "Cestovní rychlost (m/s)",
+      "rotor": "Průměr nosného rotoru (m)",
+      "body": "Druh",
+      "steering": "Řízení"
     },
     "choice": {
       "unknown": "Nevím",
       "yes": "Ano",
       "no": "Ne",
       "f4": "F4",
-      "faster": "F7, H7 nebo rychlejší"
+      "faster": "F7, H7 nebo rychlejší",
+      "copter": "Multikoptéra",
+      "plane": "Letadlo",
+      "rover": "Rover nebo loď",
+      "heli": "Vrtulník",
+      "car": "Auto",
+      "boat": "Loď",
+      "normal": "Řízení a plyn",
+      "skid": "Smykové řízení"
     },
     "need": "Povinné z {percent} %",
     "why": "Proč",
@@ -4878,6 +4890,14 @@
     "reason": "Důvod",
     "missing": "Ve stroji ještě není: {names}. Zapište hodnoty výše, restartujte stroj a stáhněte parametry znovu.",
     "noneDone": "Žádný krok ještě není hotov",
-    "resetBody": "Všechny kroky budou označeny jako nehotové. Parametry stroje se nezmění."
+    "resetBody": "Všechny kroky budou označeny jako nehotové. Parametry stroje se nezmění.",
+    "guide": {
+      "copter": "Průvodce laděním",
+      "plane": "Ladění letadla",
+      "rover": "Ladění roveru",
+      "heli": "Ladění vrtulníku",
+      "manual": "Příručka",
+      "project": "Projekt"
+    }
   }
 }

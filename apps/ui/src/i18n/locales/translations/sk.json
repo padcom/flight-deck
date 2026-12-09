@@ -4834,14 +4834,12 @@
     "parts": "Váš stroj",
     "optional": "Voliteľné",
     "done": "Hotovo",
-    "intro": "Nastaví a vyladí multikoptéru krok za krokom, v poradí Methodic Configuratora ArduPilota. Nič sa nezapíše, kým nezvolíte Zapísať.",
+    "intro": "Nastaví a vyladí stroj krok za krokom: multikoptéru v poradí Methodic Configuratora ArduPilota, lietadlo, rover alebo vrtuľník jeho spôsobom, podľa príručiek ArduPilota. Nič sa nezapíše, kým nezvolíte Zapísať.",
     "partsHelp": "Sprievodca z toho vypočíta hodnoty. Čo neviete, nechajte prázdne.",
     "source": "Podľa Methodic Configuratora ArduPilota:",
-    "guide": "Návod na ladenie",
-    "manual": "Príručka",
-    "project": "Projekt",
+    "sourceOther": "Kroky idú podľa príručiek ArduPilota, spôsobom Methodic Configuratora:",
     "notFor": {
-      "title": "Sprievodca je pre multikoptéry",
+      "title": "Sprievodca je pre multikoptéry, vrtuľníky, lietadlá a rovery",
       "help": "Odkazy nižšie vedú na dokumentáciu Methodic Configuratora."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Póly motora",
       "chemistry": "Typ batérie",
       "esc": "ESC hlásia otáčky motorov",
-      "mcu": "Procesor letového kontroléra"
+      "mcu": "Procesor letového kontroléra",
+      "vehicle": "Stroj",
+      "stall": "Pádová rýchlosť (m/s)",
+      "cruise": "Cestovná rýchlosť (m/s)",
+      "rotor": "Priemer nosného rotora (m)",
+      "body": "Druh",
+      "steering": "Riadenie"
     },
     "choice": {
       "unknown": "Neviem",
       "yes": "Áno",
       "no": "Nie",
       "f4": "F4",
-      "faster": "F7, H7 alebo rýchlejší"
+      "faster": "F7, H7 alebo rýchlejší",
+      "copter": "Multikoptéra",
+      "plane": "Lietadlo",
+      "rover": "Rover alebo loď",
+      "heli": "Vrtuľník",
+      "car": "Auto",
+      "boat": "Loď",
+      "normal": "Riadenie a plyn",
+      "skid": "Šmykové riadenie"
     },
     "need": "Povinné na {percent} %",
     "why": "Prečo",
@@ -4878,6 +4890,14 @@
     "reason": "Dôvod",
     "missing": "V stroji ešte nie je: {names}. Zapíšte hodnoty vyššie, reštartujte stroj a stiahnite parametre znova.",
     "noneDone": "Žiadny krok ešte nie je hotový",
-    "resetBody": "Všetky kroky budú označené ako nehotové. Parametre stroja sa nezmenia."
+    "resetBody": "Všetky kroky budú označené ako nehotové. Parametre stroja sa nezmenia.",
+    "guide": {
+      "copter": "Návod na ladenie",
+      "plane": "Ladenie lietadla",
+      "rover": "Ladenie roveru",
+      "heli": "Ladenie vrtuľníka",
+      "manual": "Príručka",
+      "project": "Projekt"
+    }
   }
 }

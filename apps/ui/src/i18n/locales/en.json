@@ -4031,14 +4031,12 @@
     "parts": "Your vehicle",
     "optional": "Optional",
     "done": "Done",
-    "intro": "Sets up and tunes a multicopter step by step, in the order of ArduPilot's Methodic Configurator. Nothing is written until you choose Write.",
+    "intro": "Sets up and tunes the vehicle step by step: a multicopter in the order of ArduPilot's Methodic Configurator, a plane, a rover or a helicopter in its manner, from ArduPilot's guides. Nothing is written until you choose Write.",
     "partsHelp": "The wizard works out values from these. Leave empty what you don't know.",
     "source": "Based on ArduPilot's Methodic Configurator:",
-    "guide": "Tuning guide",
-    "manual": "User manual",
-    "project": "Project",
+    "sourceOther": "The steps follow ArduPilot's guides, in the manner of Methodic Configurator:",
     "notFor": {
-      "title": "The wizard is for multicopters",
+      "title": "The wizard is for multicopters, helicopters, planes and rovers",
       "help": "The links below lead to Methodic Configurator's own documentation."
     },
     "part": {
@@ -4048,14 +4046,28 @@
       "poles": "Motor poles",
       "chemistry": "Battery chemistry",
       "esc": "ESCs report the motor speed",
-      "mcu": "Flight controller's processor"
+      "mcu": "Flight controller's processor",
+      "vehicle": "Vehicle",
+      "stall": "Stall speed (m/s)",
+      "cruise": "Cruise speed (m/s)",
+      "rotor": "Main rotor diameter (m)",
+      "body": "Body",
+      "steering": "Steering"
     },
     "choice": {
       "unknown": "Don't know",
       "yes": "Yes",
       "no": "No",
       "f4": "F4",
-      "faster": "F7, H7 or faster"
+      "faster": "F7, H7 or faster",
+      "copter": "Multicopter",
+      "plane": "Plane",
+      "rover": "Rover or boat",
+      "heli": "Helicopter",
+      "car": "Car",
+      "boat": "Boat",
+      "normal": "Steering and throttle",
+      "skid": "Skid steering"
     },
     "need": "{percent}% mandatory",
     "why": "Why",
@@ -4075,6 +4087,14 @@
     "reason": "Reason",
     "missing": "Not on the vehicle yet: {names}. Write the values above, restart the vehicle and download the parameters again.",
     "noneDone": "No steps are done yet",
-    "resetBody": "All steps are marked as not done. The vehicle's parameters stay as they are."
+    "resetBody": "All steps are marked as not done. The vehicle's parameters stay as they are.",
+    "guide": {
+      "copter": "Tuning guide",
+      "plane": "Plane tuning",
+      "rover": "Rover tuning",
+      "heli": "Helicopter tuning",
+      "manual": "User manual",
+      "project": "Project"
+    }
   }
 }

@@ -4834,14 +4834,12 @@
     "parts": "あなたの機体",
     "optional": "任意",
     "done": "完了",
-    "intro": "ArduPilot の Methodic Configurator の順に、マルチコプターを段階的に設定・調整します。「書き込む」を選ぶまで何も書き込まれません。",
+    "intro": "機体を段階的に設定・調整します。マルチコプターは ArduPilot の Methodic Configurator の順に、飛行機、ローバー、ヘリコプターは同じやり方で ArduPilot のガイドに沿って行います。「書き込む」を選ぶまで何も書き込まれません。",
     "partsHelp": "ウィザードはこれらから値を計算します。わからないものは空のままにしてください。",
     "source": "ArduPilot の Methodic Configurator に基づく:",
-    "guide": "調整ガイド",
-    "manual": "ユーザーマニュアル",
-    "project": "プロジェクト",
+    "sourceOther": "手順は ArduPilot のガイドに沿い、Methodic Configurator のやり方で進みます:",
     "notFor": {
-      "title": "このウィザードはマルチコプター用です",
+      "title": "このウィザードはマルチコプター、ヘリコプター、飛行機、ローバー用です",
       "help": "下のリンクから Methodic Configurator の資料を読めます。"
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "モーターの極数",
       "chemistry": "バッテリーの種類",
       "esc": "ESC がモーターの回転数を知らせる",
-      "mcu": "フライトコントローラーのプロセッサー"
+      "mcu": "フライトコントローラーのプロセッサー",
+      "vehicle": "機体",
+      "stall": "失速速度(m/s)",
+      "cruise": "巡航速度(m/s)",
+      "rotor": "メインローターの直径(m)",
+      "body": "種類",
+      "steering": "操舵"
     },
     "choice": {
       "unknown": "わからない",
       "yes": "はい",
       "no": "いいえ",
       "f4": "F4",
-      "faster": "F7、H7 またはそれより速い"
+      "faster": "F7、H7 またはそれより速い",
+      "copter": "マルチコプター",
+      "plane": "飛行機",
+      "rover": "ローバーまたはボート",
+      "heli": "ヘリコプター",
+      "car": "車",
+      "boat": "ボート",
+      "normal": "ステアリングとスロットル",
+      "skid": "スキッドステア"
     },
     "need": "必須度 {percent}%",
     "why": "理由",
@@ -4878,6 +4890,14 @@
     "reason": "理由",
     "missing": "機体にまだありません: {names}。上の値を書き込み、機体を再起動して、パラメーターをもう一度ダウンロードしてください。",
     "noneDone": "完了したステップはまだありません",
-    "resetBody": "すべてのステップが未完了になります。機体のパラメーターは変わりません。"
+    "resetBody": "すべてのステップが未完了になります。機体のパラメーターは変わりません。",
+    "guide": {
+      "copter": "調整ガイド",
+      "plane": "飛行機の調整",
+      "rover": "ローバーの調整",
+      "heli": "ヘリコプターの調整",
+      "manual": "ユーザーマニュアル",
+      "project": "プロジェクト"
+    }
   }
 }

@@ -4834,14 +4834,12 @@
     "parts": "Votre véhicule",
     "optional": "Facultatif",
     "done": "Terminé",
-    "intro": "Configure et règle un multirotor étape par étape, dans l'ordre du Methodic Configurator d'ArduPilot. Rien n'est écrit avant que vous ne choisissiez Écrire.",
+    "intro": "Configure et règle le véhicule étape par étape : un multirotor dans l'ordre du Methodic Configurator d'ArduPilot, un avion, un rover ou un hélicoptère à sa manière, d'après les guides d'ArduPilot. Rien n'est écrit avant que vous ne choisissiez Écrire.",
     "partsHelp": "L'assistant en calcule des valeurs. Laissez vide ce que vous ne savez pas.",
     "source": "D'après le Methodic Configurator d'ArduPilot :",
-    "guide": "Guide de réglage",
-    "manual": "Manuel",
-    "project": "Projet",
+    "sourceOther": "Les étapes suivent les guides d'ArduPilot, à la manière du Methodic Configurator :",
     "notFor": {
-      "title": "L'assistant est pour les multirotors",
+      "title": "L'assistant est pour les multirotors, hélicoptères, avions et rovers",
       "help": "Les liens ci-dessous mènent à la documentation du Methodic Configurator."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Pôles des moteurs",
       "chemistry": "Type de batterie",
       "esc": "Les ESC indiquent le régime des moteurs",
-      "mcu": "Processeur du contrôleur de vol"
+      "mcu": "Processeur du contrôleur de vol",
+      "vehicle": "Véhicule",
+      "stall": "Vitesse de décrochage (m/s)",
+      "cruise": "Vitesse de croisière (m/s)",
+      "rotor": "Diamètre du rotor principal (m)",
+      "body": "Type",
+      "steering": "Direction"
     },
     "choice": {
       "unknown": "Je ne sais pas",
       "yes": "Oui",
       "no": "Non",
       "f4": "F4",
-      "faster": "F7, H7 ou plus rapide"
+      "faster": "F7, H7 ou plus rapide",
+      "copter": "Multirotor",
+      "plane": "Avion",
+      "rover": "Rover ou bateau",
+      "heli": "Hélicoptère",
+      "car": "Voiture",
+      "boat": "Bateau",
+      "normal": "Direction et gaz",
+      "skid": "Direction différentielle"
     },
     "need": "Obligatoire à {percent} %",
     "why": "Pourquoi",
@@ -4878,6 +4890,14 @@
     "reason": "Raison",
     "missing": "Pas encore sur le véhicule : {names}. Écrivez les valeurs ci-dessus, redémarrez le véhicule et téléchargez à nouveau les paramètres.",
     "noneDone": "Aucune étape n'est encore terminée",
-    "resetBody": "Toutes les étapes seront à refaire. Les paramètres du véhicule restent inchangés."
+    "resetBody": "Toutes les étapes seront à refaire. Les paramètres du véhicule restent inchangés.",
+    "guide": {
+      "copter": "Guide de réglage",
+      "plane": "Réglage de l'avion",
+      "rover": "Réglage du rover",
+      "heli": "Réglage de l'hélicoptère",
+      "manual": "Manuel",
+      "project": "Projet"
+    }
   }
 }

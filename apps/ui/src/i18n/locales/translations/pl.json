@@ -4834,14 +4834,12 @@
     "parts": "Twój pojazd",
     "optional": "Opcjonalne",
     "done": "Gotowe",
-    "intro": "Konfiguruje i stroi wielowirnikowiec krok po kroku, w kolejności Methodic Configuratora ArduPilota. Nic nie jest zapisywane, dopóki nie wybierzesz Zapisz.",
+    "intro": "Konfiguruje i stroi pojazd krok po kroku: wielowirnikowiec w kolejności Methodic Configuratora ArduPilota, samolot, łazik lub śmigłowiec w jego stylu, według poradników ArduPilota. Nic nie jest zapisywane, dopóki nie wybierzesz Zapisz.",
     "partsHelp": "Kreator wylicza z tego wartości. Czego nie wiesz, zostaw puste.",
     "source": "Na podstawie Methodic Configuratora ArduPilota:",
-    "guide": "Poradnik strojenia",
-    "manual": "Instrukcja",
-    "project": "Projekt",
+    "sourceOther": "Kroki idą za poradnikami ArduPilota, w stylu Methodic Configuratora:",
     "notFor": {
-      "title": "Kreator jest dla wielowirnikowców",
+      "title": "Kreator jest dla wielowirnikowców, śmigłowców, samolotów i łazików",
       "help": "Poniższe odnośniki prowadzą do dokumentacji Methodic Configuratora."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Liczba biegunów silnika",
       "chemistry": "Typ baterii",
       "esc": "ESC podają obroty silników",
-      "mcu": "Procesor kontrolera lotu"
+      "mcu": "Procesor kontrolera lotu",
+      "vehicle": "Pojazd",
+      "stall": "Prędkość przeciągnięcia (m/s)",
+      "cruise": "Prędkość przelotowa (m/s)",
+      "rotor": "Średnica wirnika nośnego (m)",
+      "body": "Rodzaj",
+      "steering": "Sterowanie"
     },
     "choice": {
       "unknown": "Nie wiem",
       "yes": "Tak",
       "no": "Nie",
       "f4": "F4",
-      "faster": "F7, H7 lub szybszy"
+      "faster": "F7, H7 lub szybszy",
+      "copter": "Wielowirnikowiec",
+      "plane": "Samolot",
+      "rover": "Łazik lub łódź",
+      "heli": "Śmigłowiec",
+      "car": "Samochód",
+      "boat": "Łódź",
+      "normal": "Skręt i gaz",
+      "skid": "Skręt różnicowy (gąsienicowy)"
     },
     "need": "Obowiązkowe w {percent}%",
     "why": "Dlaczego",
@@ -4878,6 +4890,14 @@
     "reason": "Powód",
     "missing": "Pojazd jeszcze tego nie ma: {names}. Zapisz powyższe wartości, uruchom pojazd ponownie i pobierz parametry jeszcze raz.",
     "noneDone": "Żaden krok nie jest jeszcze gotowy",
-    "resetBody": "Wszystkie kroki będą oznaczone jako niegotowe. Parametry pojazdu się nie zmienią."
+    "resetBody": "Wszystkie kroki będą oznaczone jako niegotowe. Parametry pojazdu się nie zmienią.",
+    "guide": {
+      "copter": "Poradnik strojenia",
+      "plane": "Strojenie samolotu",
+      "rover": "Strojenie łazika",
+      "heli": "Strojenie śmigłowca",
+      "manual": "Instrukcja",
+      "project": "Projekt"
+    }
   }
 }

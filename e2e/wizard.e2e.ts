@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { _electron as electron, expect, test } from '@playwright/test'
-import { linkIs } from './choose'
+import { choose, linkIs } from './choose'
 
 const DESKTOP = fileURLToPath(new URL('../apps/desktop', import.meta.url))
 
@@ -30,6 +30,23 @@ test('the wizard proposes values, writes them, and goes to the next step', async
     await window.locator('[data-command-button="wizard.next"]').click()
     await expect(window.getByTestId('wizard-progress')).toContainText('1 of')
     await expect(window.locator('[data-step="14_esc"]')).toHaveAttribute('aria-current', 'step')
+  } finally {
+    await app.close()
+  }
+})
+
+test('the wizard has the steps of the kind of vehicle chosen when none is connected', async () => {
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-wizard-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await window.locator('[data-command-button="nav.wizard"]').click()
+    await choose(window.locator('[data-part="vehicle"]').first(), 'Helicopter')
+    await expect(window.locator('[data-part="rotor"]').first()).toBeVisible()
+    await window.locator('[data-command-button="wizard.next"]').click()
+    await expect(window.locator('[data-step="heli_01_frame"]')).toHaveAttribute('aria-current', 'step')
+    await expect(window.getByTestId('wizard-progress')).toContainText('of 26')
+    await expect(window.getByTestId('wizard-step')).toContainText('1. Frame')
   } finally {
     await app.close()
   }

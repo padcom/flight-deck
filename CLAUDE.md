@@ -14,6 +14,8 @@ changing behaviour.
   (`tools/check-licences.mjs`), unit tests (Vitest, one run for the whole repository).
 - `pnpm voice`: records the spoken messages that are new or changed (`apps/ui/src/voice/messages.json`, how:
   `tools/voice/README.md`); on a Mac only. `pnpm check:voice` says which are missing.
+- `python3 tools/methodic/steps.py <a checkout of ArduPilot's Methodic Configurator>` writes the wizard's multicopter steps;
+  `python3 tools/methodic/vehicles.py [<ArduPilot's apm.pdef.xml files>]` the plane's, rover's and helicopter's, checking their parameters.
 - Pin exact dependency versions. Commit to main and push.
 
 ## Structure (docs/MONOREPO.md)

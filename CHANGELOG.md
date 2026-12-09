@@ -4,8 +4,10 @@ What changed for those who use Flight Deck, newest first.
 
 ## 0.7.0
 
-- A setup wizard for multicopters, in its own screen: it goes through the steps of ArduPilot's Methodic Configurator, says why each is done,
-  proposes values worked out from your propellers, battery and motors, and opens the page where each is set.
+- A setup wizard, in its own screen (Wizard, after Config): it takes a multicopter through the steps of ArduPilot's Methodic Configurator,
+  and a helicopter, a plane or a rover through steps written in its manner from ArduPilot's guides. Each step says why it is done and
+  why then, proposes values worked out from your vehicle (propellers, battery, speeds, rotor) beside the vehicle's own, opens the page
+  where it is done, and links to the guides. Nothing is written until you press Write. The steps' texts are in English.
 
 ## 0.6.1
 

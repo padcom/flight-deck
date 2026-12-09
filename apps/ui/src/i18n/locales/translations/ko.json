@@ -4834,14 +4834,12 @@
     "parts": "내 기체",
     "optional": "선택 사항",
     "done": "완료",
-    "intro": "ArduPilot의 Methodic Configurator 순서대로 멀티콥터를 단계별로 설정하고 조정합니다. 쓰기를 선택하기 전에는 아무것도 쓰지 않습니다.",
+    "intro": "기체를 단계별로 설정하고 조정합니다. 멀티콥터는 ArduPilot의 Methodic Configurator 순서대로, 비행기, 로버, 헬리콥터는 같은 방식으로 ArduPilot 안내서에 따라 진행합니다. 쓰기를 선택하기 전에는 아무것도 쓰지 않습니다.",
     "partsHelp": "마법사가 이 정보로 값을 계산합니다. 모르는 것은 비워 두세요.",
     "source": "ArduPilot의 Methodic Configurator 기반:",
-    "guide": "튜닝 안내서",
-    "manual": "사용 설명서",
-    "project": "프로젝트",
+    "sourceOther": "단계는 ArduPilot 안내서를 Methodic Configurator 방식으로 따릅니다:",
     "notFor": {
-      "title": "이 마법사는 멀티콥터용입니다",
+      "title": "이 마법사는 멀티콥터, 헬리콥터, 비행기, 로버용입니다",
       "help": "아래 링크에서 Methodic Configurator 문서를 볼 수 있습니다."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "모터 극 수",
       "chemistry": "배터리 종류",
       "esc": "ESC가 모터 회전수를 알려 줌",
-      "mcu": "비행 컨트롤러의 프로세서"
+      "mcu": "비행 컨트롤러의 프로세서",
+      "vehicle": "기체",
+      "stall": "실속 속도(m/s)",
+      "cruise": "순항 속도(m/s)",
+      "rotor": "메인 로터 지름(m)",
+      "body": "종류",
+      "steering": "조향"
     },
     "choice": {
       "unknown": "모름",
       "yes": "예",
       "no": "아니요",
       "f4": "F4",
-      "faster": "F7, H7 또는 더 빠름"
+      "faster": "F7, H7 또는 더 빠름",
+      "copter": "멀티콥터",
+      "plane": "비행기",
+      "rover": "로버 또는 보트",
+      "heli": "헬리콥터",
+      "car": "자동차",
+      "boat": "보트",
+      "normal": "조향과 스로틀",
+      "skid": "스키드 조향"
     },
     "need": "필수 {percent}%",
     "why": "이유",
@@ -4878,6 +4890,14 @@
     "reason": "이유",
     "missing": "기체에 아직 없음: {names}. 위의 값을 쓰고 기체를 다시 시작한 다음 매개변수를 다시 내려받으세요.",
     "noneDone": "완료된 단계가 아직 없습니다",
-    "resetBody": "모든 단계가 미완료로 표시됩니다. 기체의 매개변수는 그대로입니다."
+    "resetBody": "모든 단계가 미완료로 표시됩니다. 기체의 매개변수는 그대로입니다.",
+    "guide": {
+      "copter": "튜닝 안내서",
+      "plane": "비행기 튜닝",
+      "rover": "로버 튜닝",
+      "heli": "헬리콥터 튜닝",
+      "manual": "사용 설명서",
+      "project": "프로젝트"
+    }
   }
 }

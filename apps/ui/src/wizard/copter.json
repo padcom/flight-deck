@@ -1,6 +1,6 @@
 {
  "source": "https://github.com/ArduPilot/MethodicConfigurator",
- "commit": "91a6d5010a42bf9013e82c2c2388394cf0a08680",
+ "commit": "373fcdd1dce261bd732a3715c708c3d65097e912",
  "phases": [
   {
    "name": "IMU temperature calibration",
@@ -66,7 +66,9 @@
       "INS_TCAL3_ENABLE",
       "LOG_BITMASK",
       "LOG_DISARMED"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "03_imu_temperature_calibration_results",
@@ -154,7 +156,9 @@
       "INS_TCAL3_GYR3_Z",
       "INS_TCAL3_TMAX",
       "INS_TCAL3_TMIN"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "04_imu_temperature_calibration_finish",
@@ -186,7 +190,9 @@
       "BRD_HEAT_LOWMGN",
       "BRD_HEAT_TARG",
       "LOG_DISARMED"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -226,7 +232,11 @@
       "SERIAL2_BAUD",
       "SERIAL2_OPTIONS",
       "SERIAL2_PROTOCOL"
-     ]
+     ],
+     "pages": [
+      "setup.serial-ports"
+     ],
+     "rule": ""
     },
     {
      "id": "06_remote_controller_controller",
@@ -286,7 +296,12 @@
       "RC9_MIN",
       "RC9_OPTION",
       "RC9_TRIM"
-     ]
+     ],
+     "pages": [
+      "setup.radio-calibration",
+      "setup.channel-actions"
+     ],
+     "rule": ""
     },
     {
      "id": "07_telemetry",
@@ -313,7 +328,11 @@
       "SERIAL1_BAUD",
       "SERIAL1_OPTIONS",
       "SERIAL1_PROTOCOL"
-     ]
+     ],
+     "pages": [
+      "setup.serial-ports"
+     ],
+     "rule": ""
     },
     {
      "id": "08_esc_telemetry",
@@ -341,7 +360,11 @@
      "changes": [],
      "params": [
       "MOT_PWM_TYPE"
-     ]
+     ],
+     "pages": [
+      "setup.serial-ports"
+     ],
+     "rule": ""
     },
     {
      "id": "09_battery_monitor",
@@ -365,7 +388,11 @@
      "changes": [],
      "params": [
       "BATT_MONITOR"
-     ]
+     ],
+     "pages": [
+      "setup.battery-monitor"
+     ],
+     "rule": ""
     },
     {
      "id": "10_battery",
@@ -440,7 +467,11 @@
       "BATT_LOW_VOLT",
       "MOT_BAT_VOLT_MAX",
       "MOT_BAT_VOLT_MIN"
-     ]
+     ],
+     "pages": [
+      "setup.battery-monitor"
+     ],
+     "rule": "battery"
     },
     {
      "id": "11_servo_outputs",
@@ -468,7 +499,12 @@
       "SERVO2_FUNCTION",
       "SERVO3_FUNCTION",
       "SERVO4_FUNCTION"
-     ]
+     ],
+     "pages": [
+      "setup.frame-type",
+      "setup.servo-output"
+     ],
+     "rule": ""
     },
     {
      "id": "12_motor",
@@ -495,7 +531,9 @@
      "params": [
       "ESC_HW_POLES",
       "SERVO_BLH_POLES"
-     ]
+     ],
+     "pages": [],
+     "rule": "motors"
     },
     {
      "id": "13_initial_atc",
@@ -645,7 +683,9 @@
       "INS_GYRO_FILTER",
       "MOT_THST_EXPO",
       "MOT_THST_HOVER"
-     ]
+     ],
+     "pages": [],
+     "rule": "attitude"
     },
     {
      "id": "14_esc",
@@ -692,7 +732,11 @@
       "NTF_BUZZ_TYPES",
       "NTF_LED_TYPES",
       "TKOFF_RPM_MIN"
-     ]
+     ],
+     "pages": [
+      "setup.motor-test"
+     ],
+     "rule": "escs"
     },
     {
      "id": "15_board_orientation",
@@ -716,7 +760,9 @@
      "changes": [],
      "params": [
       "AHRS_ORIENTATION"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "16_accelerometer_calibration",
@@ -765,7 +811,11 @@
       "INS_ACCSCAL_Z",
       "INS_USE2",
       "INS_USE3"
-     ]
+     ],
+     "pages": [
+      "setup.accel-calibration"
+     ],
+     "rule": ""
     },
     {
      "id": "17_accelerometer_level",
@@ -790,7 +840,11 @@
      "params": [
       "AHRS_TRIM_X",
       "AHRS_TRIM_Y"
-     ]
+     ],
+     "pages": [
+      "setup.accel-calibration"
+     ],
+     "rule": ""
     },
     {
      "id": "18_gnss",
@@ -830,7 +884,9 @@
       "SERIAL4_PROTOCOL",
       "WPNAV_RADIUS",
       "WP_RADIUS_M"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "19_compass_calibration",
@@ -858,7 +914,11 @@
       "COMPASS_PRIO1_ID",
       "COMPASS_USE2",
       "COMPASS_USE3"
-     ]
+     ],
+     "pages": [
+      "setup.compass"
+     ],
+     "rule": ""
     },
     {
      "id": "20_remote_id",
@@ -889,7 +949,9 @@
       "DID_ENABLE",
       "DID_MAVPORT",
       "DID_OPTIONS"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "21_osd",
@@ -913,7 +975,11 @@
      "changes": [],
      "params": [
       "OSD_TYPE"
-     ]
+     ],
+     "pages": [
+      "config.onboard-osd"
+     ],
+     "rule": ""
     },
     {
      "id": "22_flight_modes",
@@ -943,7 +1009,11 @@
       "FLTMODE5",
       "FLTMODE6",
       "INITIAL_MODE"
-     ]
+     ],
+     "pages": [
+      "setup.flight-modes"
+     ],
+     "rule": ""
     },
     {
      "id": "23_general_configuration",
@@ -991,7 +1061,9 @@
       "SERIAL4_PROTOCOL",
       "SERIAL7_BAUD",
       "SERIAL7_PROTOCOL"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "24_safety_setup",
@@ -1047,7 +1119,12 @@
       "PSC_D_ACC_SMAX",
       "RTL_ALT",
       "RTL_ALT_M"
-     ]
+     ],
+     "pages": [
+      "setup.failsafe",
+      "config.geofence"
+     ],
+     "rule": ""
     },
     {
      "id": "25_motor_notch_filter_setup",
@@ -1121,7 +1198,9 @@
       "INS_HNTCH_MODE",
       "INS_HNTCH_OPTS",
       "INS_HNTCH_REF"
-     ]
+     ],
+     "pages": [],
+     "rule": "notch"
     },
     {
      "id": "26_motor_notch_logging",
@@ -1187,7 +1266,9 @@
       "LOG_FILE_BUFSIZE",
       "LOG_FILE_DSRMROT",
       "MOT_HOVER_LEARN"
-     ]
+     ],
+     "pages": [],
+     "rule": "logging"
     },
     {
      "id": "27_optional_pid_adjustment",
@@ -1229,7 +1310,11 @@
       "ATC_RAT_YAW_P",
       "PSC_D_POS_P",
       "PSC_NE_POS_P"
-     ]
+     ],
+     "pages": [
+      "config.extended-tuning"
+     ],
+     "rule": ""
     }
    ]
   },
@@ -1295,7 +1380,9 @@
       "PSC_D_ACC_I",
       "PSC_D_ACC_P",
       "TKOFF_SLEW_TIME"
-     ]
+     ],
+     "pages": [],
+     "rule": "throttle"
     },
     {
      "id": "29_motor_notch_filter_results",
@@ -1336,7 +1423,9 @@
       "INS_HNTCH_HMNCS",
       "INS_HNTCH_OPTS",
       "INS_HNTCH_REF"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "30_ekf_config",
@@ -1361,7 +1450,9 @@
      "params": [
       "EK3_ACC_P_NSE",
       "EK3_ALT_M_NSE"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "31_pid_notch_filter_logging",
@@ -1416,7 +1507,9 @@
       "LOG_BITMASK",
       "LOG_FILE_BUFSIZE",
       "LOG_FILE_DSRMROT"
-     ]
+     ],
+     "pages": [],
+     "rule": "imuLogging"
     },
     {
      "id": "32_pid_notch_filter_results",
@@ -1453,7 +1546,9 @@
       "PSC_ACCZ_NTF",
       "PSC_D_ACC_NEF",
       "PSC_D_ACC_NTF"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "33_quick_tune_setup",
@@ -1511,7 +1606,11 @@
       "QUIK_YAW_P_MAX",
       "QUIK_Y_PI_RATIO",
       "SCR_ENABLE"
-     ]
+     ],
+     "pages": [
+      "config.mavftp"
+     ],
+     "rule": ""
     },
     {
      "id": "34_quick_tune_results",
@@ -1557,7 +1656,9 @@
       "ATC_RAT_YAW_I",
       "ATC_RAT_YAW_P",
       "ATC_RAT_YAW_SMAX"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -1625,7 +1726,11 @@
       "MAGH_USE_LOITER",
       "QUIK_ENABLE",
       "SCR_ENABLE"
-     ]
+     ],
+     "pages": [
+      "config.mavftp"
+     ],
+     "rule": ""
     },
     {
      "id": "36_inflight_magnetometer_fit_results",
@@ -1695,7 +1800,9 @@
       "COMPASS_SCALE",
       "COMPASS_SCALE2",
       "COMPASS_SCALE3"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "37_evaluate_the_aircraft_tune_ff_disable",
@@ -1745,7 +1852,9 @@
       "INS_RAW_LOG_OPT",
       "LOG_BITMASK",
       "MOT_HOVER_LEARN"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "38_evaluate_the_aircraft_tune_ff_enable",
@@ -1775,7 +1884,9 @@
      ],
      "params": [
       "ATC_RATE_FF_ENAB"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "39_autotune_roll_setup",
@@ -1807,7 +1918,9 @@
       "AUTOTUNE_AGGR",
       "AUTOTUNE_AXES",
       "RC6_OPTION"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "40_autotune_roll_results",
@@ -1843,7 +1956,9 @@
       "ATC_RAT_RLL_I",
       "ATC_RAT_RLL_P",
       "ATC_RAT_RLL_SMAX"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "41_autotune_pitch_setup",
@@ -1874,7 +1989,9 @@
      "params": [
       "AUTOTUNE_AGGR",
       "AUTOTUNE_AXES"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "42_autotune_pitch_results",
@@ -1907,7 +2024,9 @@
       "ATC_RAT_PIT_D",
       "ATC_RAT_PIT_I",
       "ATC_RAT_PIT_P"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "43_autotune_yaw_setup",
@@ -1944,7 +2063,9 @@
       "ATC_RAT_YAW_FLTD",
       "AUTOTUNE_AGGR",
       "AUTOTUNE_AXES"
-     ]
+     ],
+     "pages": [],
+     "rule": "yawFilter"
     },
     {
      "id": "44_autotune_yaw_results",
@@ -1977,7 +2098,9 @@
       "ATC_RAT_YAW_FLTE",
       "ATC_RAT_YAW_I",
       "ATC_RAT_YAW_P"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "45_autotune_yawd_setup",
@@ -2009,7 +2132,9 @@
       "AUTOTUNE_AGGR",
       "AUTOTUNE_AXES",
       "AUTOTUNE_MIN_D"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "46_autotune_yawd_results",
@@ -2042,7 +2167,9 @@
       "ATC_RAT_YAW_D",
       "ATC_RAT_YAW_I",
       "ATC_RAT_YAW_P"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "47_autotune_roll_pitch_retune_setup",
@@ -2073,7 +2200,9 @@
      "params": [
       "AUTOTUNE_AGGR",
       "AUTOTUNE_AXES"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "48_autotune_roll_pitch_retune_results",
@@ -2112,7 +2241,9 @@
       "ATC_RAT_RLL_D",
       "ATC_RAT_RLL_I",
       "ATC_RAT_RLL_P"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "49_autotune_finish",
@@ -2142,7 +2273,9 @@
      ],
      "params": [
       "ATC_THR_MIX_MAX"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "50_pid_d_ff",
@@ -2170,7 +2303,9 @@
       "ATC_RAT_YAW_D_FF",
       "PSC_ACCZ_D_FF",
       "PSC_D_ACC_D_FF"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -2219,7 +2354,9 @@
       "EK3_DRAG_MCOEF",
       "LOG_DISARMED",
       "LOG_REPLAY"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "52_barometer_compensation",
@@ -2253,7 +2390,9 @@
       "BARO1_WCF_LFT",
       "BARO1_WCF_RGT",
       "BARO1_WCF_UP"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "53_windspeed_estimation_finish",
@@ -2289,7 +2428,9 @@
      "params": [
       "LOG_DISARMED",
       "LOG_REPLAY"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -2352,7 +2493,9 @@
       "TUNE",
       "TUNE_MAX",
       "TUNE_MIN"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "55_system_id_input_pitch",
@@ -2409,7 +2552,9 @@
       "TUNE",
       "TUNE_MAX",
       "TUNE_MIN"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "56_system_id_input_yaw",
@@ -2466,7 +2611,9 @@
       "TUNE",
       "TUNE_MAX",
       "TUNE_MIN"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "57_system_id_mixer_roll",
@@ -2525,7 +2672,9 @@
       "TUNE",
       "TUNE_MAX",
       "TUNE_MIN"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "58_system_id_mixer_pitch",
@@ -2568,7 +2717,9 @@
       "SID_T_FADE_IN",
       "SID_T_FADE_OUT",
       "SID_T_REC"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "59_system_id_mixer_yaw",
@@ -2611,7 +2762,9 @@
       "SID_T_FADE_IN",
       "SID_T_FADE_OUT",
       "SID_T_REC"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "60_system_id_mixer_thrust",
@@ -2655,7 +2808,9 @@
       "SID_T_FADE_IN",
       "SID_T_FADE_OUT",
       "SID_T_REC"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "61_analytical_pid_optimization",
@@ -2709,7 +2864,9 @@
       "PSC_ACCZ_I",
       "PSC_D_ACC_I",
       "SID_AXIS"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -2764,7 +2921,9 @@
       "WP_JERK",
       "WP_SPD",
       "WP_SPD_DN"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -2798,7 +2957,9 @@
       "RALLY_INCL_HOME",
       "RALLY_TOTAL",
       "SYSID_MYGCS"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -2857,7 +3018,9 @@
       "PSC_POSXY_P",
       "RC10_OPTION",
       "RC11_OPTION"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -2909,7 +3072,11 @@
       "FLOW_TYPE",
       "RC8_OPTION",
       "RC9_OPTION"
-     ]
+     ],
+     "pages": [
+      "setup.optical-flow"
+     ],
+     "rule": ""
     },
     {
      "id": "68_optical_flow_results",
@@ -2939,7 +3106,9 @@
       "FLOW_FXSCALER",
       "FLOW_FYSCALER",
       "FLOW_ORIENT_YAW"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     },
     {
      "id": "69_use_optical_flow_instead_of_gnss",
@@ -2970,7 +3139,9 @@
       "EK3_SRC_OPTIONS",
       "RC8_OPTION",
       "RC9_OPTION"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   },
@@ -3002,7 +3173,9 @@
       "RTL_ALT_M",
       "RTL_CLIMB_MIN",
       "RTL_CLIMB_MIN_M"
-     ]
+     ],
+     "pages": [],
+     "rule": ""
     }
    ]
   }

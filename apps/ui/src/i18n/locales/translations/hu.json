@@ -4834,14 +4834,12 @@
     "parts": "Az Ön járműve",
     "optional": "Nem kötelező",
     "done": "Kész",
-    "intro": "Lépésről lépésre beállít és behangol egy multikoptert, az ArduPilot Methodic Configurator sorrendjében. Semmi sem íródik, amíg az Írás gombot nem választja.",
+    "intro": "Lépésről lépésre beállítja és behangolja a járművet: a multikoptert az ArduPilot Methodic Configurator sorrendjében, a repülőgépet, a rovert vagy a helikoptert annak módján, az ArduPilot útmutatói alapján. Semmi sem íródik, amíg az Írás gombot nem választja.",
     "partsHelp": "A varázsló ezekből számol értékeket. Amit nem tud, hagyja üresen.",
     "source": "Az ArduPilot Methodic Configurator alapján:",
-    "guide": "Hangolási útmutató",
-    "manual": "Kézikönyv",
-    "project": "Projekt",
+    "sourceOther": "A lépések az ArduPilot útmutatóit követik, a Methodic Configurator módján:",
     "notFor": {
-      "title": "A varázsló multikopterekhez való",
+      "title": "A varázsló multikopterekhez, helikopterekhez, repülőgépekhez és roverekhez való",
       "help": "Az alábbi hivatkozások a Methodic Configurator dokumentációjához vezetnek."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Motor pólusai",
       "chemistry": "Akkumulátor típusa",
       "esc": "Az ESC-k jelzik a fordulatszámot",
-      "mcu": "A repülésvezérlő processzora"
+      "mcu": "A repülésvezérlő processzora",
+      "vehicle": "Jármű",
+      "stall": "Átesési sebesség (m/s)",
+      "cruise": "Utazósebesség (m/s)",
+      "rotor": "Főrotor átmérője (m)",
+      "body": "Fajta",
+      "steering": "Kormányzás"
     },
     "choice": {
       "unknown": "Nem tudom",
       "yes": "Igen",
       "no": "Nem",
       "f4": "F4",
-      "faster": "F7, H7 vagy gyorsabb"
+      "faster": "F7, H7 vagy gyorsabb",
+      "copter": "Multikopter",
+      "plane": "Repülőgép",
+      "rover": "Rover vagy hajó",
+      "heli": "Helikopter",
+      "car": "Autó",
+      "boat": "Hajó",
+      "normal": "Kormány és gáz",
+      "skid": "Lánctalpas kormányzás"
     },
     "need": "{percent}%-ban kötelező",
     "why": "Miért",
@@ -4878,6 +4890,14 @@
     "reason": "Ok",
     "missing": "Még nincs a járművön: {names}. Írja ki a fenti értékeket, indítsa újra a járművet, és töltse le újra a paramétereket.",
     "noneDone": "Még egy lépés sincs kész",
-    "resetBody": "Minden lépés elvégzetlen lesz. A jármű paraméterei nem változnak."
+    "resetBody": "Minden lépés elvégzetlen lesz. A jármű paraméterei nem változnak.",
+    "guide": {
+      "copter": "Hangolási útmutató",
+      "plane": "Repülőgép hangolása",
+      "rover": "Rover hangolása",
+      "heli": "Helikopter hangolása",
+      "manual": "Kézikönyv",
+      "project": "Projekt"
+    }
   }
 }

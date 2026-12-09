@@ -4834,14 +4834,12 @@
     "parts": "O seu veículo",
     "optional": "Opcional",
     "done": "Feito",
-    "intro": "Configura e afina um multirrotor passo a passo, pela ordem do Methodic Configurator do ArduPilot. Nada é escrito até escolher Escrever.",
+    "intro": "Configura e afina o veículo passo a passo: um multirrotor pela ordem do Methodic Configurator do ArduPilot, um avião, um rover ou um helicóptero à sua maneira, a partir dos guias do ArduPilot. Nada é escrito até escolher Escrever.",
     "partsHelp": "O assistente calcula valores a partir disto. Deixe vazio o que não souber.",
     "source": "Baseado no Methodic Configurator do ArduPilot:",
-    "guide": "Guia de afinação",
-    "manual": "Manual",
-    "project": "Projeto",
+    "sourceOther": "Os passos seguem os guias do ArduPilot, à maneira do Methodic Configurator:",
     "notFor": {
-      "title": "O assistente é para multirrotores",
+      "title": "O assistente é para multirrotores, helicópteros, aviões e rovers",
       "help": "As ligações abaixo levam à documentação do Methodic Configurator."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Polos dos motores",
       "chemistry": "Química da bateria",
       "esc": "Os ESC indicam as rotações dos motores",
-      "mcu": "Processador do controlador de voo"
+      "mcu": "Processador do controlador de voo",
+      "vehicle": "Veículo",
+      "stall": "Velocidade de perda (m/s)",
+      "cruise": "Velocidade de cruzeiro (m/s)",
+      "rotor": "Diâmetro do rotor principal (m)",
+      "body": "Tipo",
+      "steering": "Direção"
     },
     "choice": {
       "unknown": "Não sei",
       "yes": "Sim",
       "no": "Não",
       "f4": "F4",
-      "faster": "F7, H7 ou mais rápido"
+      "faster": "F7, H7 ou mais rápido",
+      "copter": "Multirrotor",
+      "plane": "Avião",
+      "rover": "Rover ou barco",
+      "heli": "Helicóptero",
+      "car": "Carro",
+      "boat": "Barco",
+      "normal": "Direção e acelerador",
+      "skid": "Direção diferencial"
     },
     "need": "{percent}% obrigatório",
     "why": "Porquê",
@@ -4878,6 +4890,14 @@
     "reason": "Motivo",
     "missing": "Ainda não está no veículo: {names}. Escreva os valores acima, reinicie o veículo e transfira de novo os parâmetros.",
     "noneDone": "Ainda não há passos feitos",
-    "resetBody": "Todos os passos ficam por fazer. Os parâmetros do veículo não mudam."
+    "resetBody": "Todos os passos ficam por fazer. Os parâmetros do veículo não mudam.",
+    "guide": {
+      "copter": "Guia de afinação",
+      "plane": "Afinação do avião",
+      "rover": "Afinação do rover",
+      "heli": "Afinação do helicóptero",
+      "manual": "Manual",
+      "project": "Projeto"
+    }
   }
 }

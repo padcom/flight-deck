@@ -16,8 +16,9 @@ Mission Planner users expect.
 - **Flight Planner:** missions, landings, searches, camera surveys, geofences and rally points, drawn on the map.
 - **Setup:** firmware, frame, calibration, radio, flight modes, the transmitter's switches, failsafes and optional hardware, laid out as in Mission Planner.
   Each page [links to ArduPilot's guide](docs/SETUP.md).
-- **Wizard:** a multicopter set up and tuned step by step, after ArduPilot's
-  [Methodic Configurator](https://github.com/ArduPilot/MethodicConfigurator).
+- **Wizard:** a multicopter, helicopter, plane or rover set up and tuned step by step, in the manner of ArduPilot's
+  [Methodic Configurator](https://github.com/ArduPilot/MethodicConfigurator): why each step is done, the values it proposes for
+  your vehicle, and the page where it is done.
 - **Config:** tuning, OSD, and the full parameter list with ArduPilot's descriptions.
 - **Logs:** graphs, maps, FFT and automatic analysis.
 - **Tools:** 3D map, MAVLink inspector, simulation and more.
@@ -60,7 +61,7 @@ Mission Planner; Flight Deck's Setup and Config pages have the same names in Eng
 
 ## What works, and what's missing
 
-Version 0.6 covers most of what Mission Planner does day to day. Copter, Plane, QuadPlane, Rover and Sub have each completed a
+Version 0.7 covers most of what Mission Planner does day to day. Copter, Plane, QuadPlane, Rover and Sub have each completed a
 mission with it in ArduPilot's simulator. **It has not been flown on a real aircraft yet.** The simulator, planning, logs and
 bench setup are good places to begin. For your first flights, keep the RC transmitter in hand and a ground station you trust nearby.
 

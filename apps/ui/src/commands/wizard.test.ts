@@ -1,11 +1,12 @@
 // The wizard's commands.
 import { expect, it } from 'vitest'
-import { STEPS } from '../wizard/steps'
+import { stepsOf } from '../wizard/steps'
 import { connectTo, heard, testContext, testRegistry } from './testing'
 
 it('goes through the steps, and starts over', async () => {
   const ctx = testContext()
   const { registry, asked } = testRegistry(ctx)
+  const STEPS = stepsOf('copter')
   const [first, second] = STEPS
   await registry.invoke('wizard.next', { step: 'parts' })
   expect([ctx.screen.value, ctx.page.value, ctx.wizard.done.value]).toEqual(['wizard', first!.id, []])
@@ -18,6 +19,19 @@ it('goes through the steps, and starts over', async () => {
   await registry.invoke('wizard.reset')
   expect([asked.length, ctx.wizard.done.value]).toEqual([1, []])
   await expect(registry.invoke('wizard.reset')).resolves.toMatchObject({ status: 'disabled' })
+})
+
+it('goes through the steps of the kind of vehicle chosen, or connected', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  ctx.wizard.parts.value = { ...ctx.wizard.parts.value, vehicle: 'rover' }
+  await registry.invoke('wizard.next', { step: 'parts' })
+  expect(ctx.page.value).toBe(stepsOf('rover')[0]!.id)
+  await registry.invoke('wizard.next', { step: stepsOf('heli')[0]!.id })
+  expect(ctx.page.value).toBe(stepsOf('heli')[1]!.id)
+  connectTo(ctx, heard(false))
+  await registry.invoke('wizard.next', { step: 'parts' })
+  expect(ctx.page.value).toBe(stepsOf('copter')[0]!.id)
 })
 
 it('makes drafts of the values chosen that the vehicle has, and writes nothing', async () => {

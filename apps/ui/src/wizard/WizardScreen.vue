@@ -4,12 +4,12 @@
       <header class="progress">
         <strong>{{ t('wizard.title') }}</strong>
         <span role="status" data-testid="wizard-progress">
-          {{ t('wizard.progress', { done: doneCount, all: STEPS.length }) }}
+          {{ t('wizard.progress', { done: doneCount, all: steps.length }) }}
         </span>
-        <ProgressBar :value="doneCount / STEPS.length" :label="t('wizard.title')" />
+        <ProgressBar :value="doneCount / Math.max(1, steps.length)" :label="t('wizard.title')" />
       </header>
       <WizardLink :id="PARTS_PAGE" :current="shown === undefined">{{ t('wizard.parts') }}</WizardLink>
-      <section v-for="phase in PHASES" :key="phase.name">
+      <section v-for="phase in phases" :key="phase.name">
         <h3 lang="en">{{ phase.name }}</h3>
         <span v-if="phase.optional" class="optional">{{ t('wizard.optional') }}</span>
         <ul>
@@ -23,27 +23,28 @@
       <CommandButton v-if="doneCount > 0" command="wizard.reset" icon-position="none" />
     </nav>
     <div :key="shown?.id ?? PARTS_PAGE" class="shown">
-      <EmptyState v-if="!suits" :title="t('wizard.notFor.title')" :help="t('wizard.notFor.help')" />
+      <EmptyState v-if="kind === undefined" :title="t('wizard.notFor.title')" :help="t('wizard.notFor.help')" />
       <WizardStep v-else-if="shown !== undefined" :step="shown" />
       <WizardParts v-else />
       <footer class="sources">
-        <span>{{ t('wizard.source') }}</span>
-        <a v-for="(url, name) in GUIDES" :key="name" :href="url" target="_blank" rel="noreferrer">{{ t(`wizard.${name}`) }}</a>
+        <span>{{ t(kind === undefined || kind === 'copter' ? 'wizard.source' : 'wizard.sourceOther') }}</span>
+        <a v-for="name in guides" :key="name" :href="GUIDES[name]" target="_blank" rel="noreferrer">
+          {{ t(`wizard.guide.${name}`) }}
+        </a>
       </footer>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-// The wizard: a multicopter set up and tuned step by step, as ArduPilot's Methodic Configurator does it. Its steps at the left,
-// the one chosen at the right, and links to what Methodic Configurator says.
+// The wizard: a vehicle set up and tuned step by step, as ArduPilot's Methodic Configurator does it for a multicopter. The steps
+// of the vehicle's kind at the left, the one chosen at the right, and links to what Methodic Configurator and ArduPilot say.
 import { EmptyState, ProgressBar } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useVehicle } from '../backend/vehicle'
-import { useWizard } from './state'
-import { GUIDES, PARTS_PAGE, PHASES, STEPS, isFor, stepById } from './steps'
+import { useKind, useWizard } from './state'
+import { GUIDES, PARTS_PAGE, phasesOf, stepById, stepsOf } from './steps'
 import WizardLink from './WizardLink.vue'
 import WizardParts from './WizardParts.vue'
 import WizardStep from './WizardStep.vue'
@@ -54,11 +55,15 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const vehicle = useVehicle()
 const { done } = useWizard()
-const shown = computed(() => stepById(props.page))
-const doneCount = computed(() => STEPS.filter(step => done.value.includes(step.id)).length)
-const suits = computed(() => isFor(vehicle.state.value.heartbeat?.type ?? null))
+const kind = useKind()
+const phases = computed(() => (kind.value === undefined ? [] : phasesOf(kind.value)))
+const steps = computed(() => (kind.value === undefined ? [] : stepsOf(kind.value)))
+/** The step chosen, if it is one of this kind's. */
+const shown = computed(() => steps.value.find(step => step.id === stepById(props.page)?.id))
+const doneCount = computed(() => steps.value.filter(step => done.value.includes(step.id)).length)
+/** What there is to read: the guide of this kind, then Methodic Configurator's. */
+const guides = computed(() => [kind.value ?? 'copter', 'manual', 'project'] as const)
 </script>
 
 <style lang="postcss" scoped>

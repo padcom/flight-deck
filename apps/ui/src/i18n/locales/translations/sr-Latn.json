@@ -4834,14 +4834,12 @@
     "parts": "Vaša letelica",
     "optional": "Neobavezno",
     "done": "Gotovo",
-    "intro": "Podešava multikopter korak po korak, redosledom ArduPilotovog Methodic Configuratora. Ništa se ne upisuje dok ne izaberete Upiši.",
+    "intro": "Podešava letelicu korak po korak: multikopter redosledom ArduPilotovog Methodic Configuratora, avion, rover ili helikopter na njegov način, prema ArduPilotovim vodičima. Ništa se ne upisuje dok ne izaberete Upiši.",
     "partsHelp": "Čarobnjak iz toga računa vrednosti. Što ne znate, ostavite prazno.",
     "source": "Prema ArduPilotovom Methodic Configuratoru:",
-    "guide": "Vodič za podešavanje",
-    "manual": "Priručnik",
-    "project": "Projekat",
+    "sourceOther": "Koraci prate ArduPilotove vodiče, na način Methodic Configuratora:",
     "notFor": {
-      "title": "Čarobnjak je za multikoptere",
+      "title": "Čarobnjak je za multikoptere, helikoptere, avione i rovere",
       "help": "Linkovi ispod vode do dokumentacije Methodic Configuratora."
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "Polovi motora",
       "chemistry": "Vrsta baterije",
       "esc": "ESC-ovi javljaju obrtaje motora",
-      "mcu": "Procesor kontrolera leta"
+      "mcu": "Procesor kontrolera leta",
+      "vehicle": "Letelica",
+      "stall": "Brzina gubitka uzgona (m/s)",
+      "cruise": "Putna brzina (m/s)",
+      "rotor": "Prečnik glavnog rotora (m)",
+      "body": "Vrsta",
+      "steering": "Upravljanje"
     },
     "choice": {
       "unknown": "Ne znam",
       "yes": "Da",
       "no": "Ne",
       "f4": "F4",
-      "faster": "F7, H7 ili brži"
+      "faster": "F7, H7 ili brži",
+      "copter": "Multikopter",
+      "plane": "Avion",
+      "rover": "Rover ili brod",
+      "heli": "Helikopter",
+      "car": "Auto",
+      "boat": "Brod",
+      "normal": "Volan i gas",
+      "skid": "Diferencijalno upravljanje"
     },
     "need": "Obavezno {percent}%",
     "why": "Zašto",
@@ -4878,6 +4890,14 @@
     "reason": "Razlog",
     "missing": "Još nije na letelici: {names}. Upišite gornje vrednosti, ponovo pokrenite letelicu i opet preuzmite parametre.",
     "noneDone": "Nijedan korak još nije gotov",
-    "resetBody": "Svi koraci će biti označeni kao nezavršeni. Parametri letelice ostaju isti."
+    "resetBody": "Svi koraci će biti označeni kao nezavršeni. Parametri letelice ostaju isti.",
+    "guide": {
+      "copter": "Vodič za podešavanje",
+      "plane": "Podešavanje aviona",
+      "rover": "Podešavanje rovera",
+      "heli": "Podešavanje helikoptera",
+      "manual": "Priručnik",
+      "project": "Projekat"
+    }
   }
 }

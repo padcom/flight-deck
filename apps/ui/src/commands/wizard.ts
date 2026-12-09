@@ -1,7 +1,7 @@
 // The wizard's commands: go to a step, take the values it proposes (as drafts: the Write command writes them), say it is done and
 // go to the next, and start over.
 import { type Args, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
-import { PARTS_PAGE, STEPS, stepById } from '../wizard/steps'
+import { type Kind, PARTS_PAGE, kindOf, kindOfStep, stepById, stepsOf } from '../wizard/steps'
 import { proposals } from '../wizard/values'
 import { type FlightContext, linked } from './context'
 
@@ -44,6 +44,25 @@ const USE: Command<FlightContext> = {
 }
 
 /**
+ * The connected vehicle's MAV_TYPE.
+ *
+ * @param ctx the context
+ * @returns it; null: none is heard
+ */
+const typeOf = (ctx: FlightContext): number | null => ctx.vehicle.state.value.heartbeat?.type ?? null
+
+/**
+ * The kind of vehicle a step is of; for the first page, that of the vehicle connected, or chosen.
+ *
+ * @param ctx the context
+ * @param step the step
+ * @returns the kind
+ */
+function kindFor(ctx: FlightContext, step: string): Kind {
+  return kindOfStep(step) ?? kindOf(typeOf(ctx), ctx.wizard.parts.value.vehicle) ?? 'copter'
+}
+
+/**
  * Says a step is done, and goes to the next.
  *
  * @param ctx the context
@@ -52,10 +71,11 @@ const USE: Command<FlightContext> = {
  */
 async function next(ctx: FlightContext, args: Args): Promise<void> {
   const step = String(args.step)
-  const at = STEPS.findIndex(one => one.id === step)
   const { done } = ctx.wizard
+  const steps = stepsOf(kindFor(ctx, step))
+  const at = steps.findIndex(one => one.id === step)
   done.value = [...new Set([...done.value, ...at < 0 ? [] : [step]])]
-  await ctx.go('wizard', STEPS[at + 1]?.id ?? PARTS_PAGE)
+  await ctx.go('wizard', steps[at + 1]?.id ?? PARTS_PAGE)
 }
 
 /** The next step. */

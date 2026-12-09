@@ -4834,14 +4834,12 @@
     "parts": "您的飞行器",
     "optional": "可选",
     "done": "完成",
-    "intro": "按照 ArduPilot 的 Methodic Configurator 的顺序，逐步设置和调校多旋翼。在您选择写入之前不会写入任何内容。",
+    "intro": "逐步设置和调校飞行器：多旋翼按照 ArduPilot 的 Methodic Configurator 的顺序，固定翼、车船或直升机以同样的方式，依据 ArduPilot 的指南。在您选择写入之前不会写入任何内容。",
     "partsHelp": "向导根据这些计算数值。不知道的请留空。",
     "source": "基于 ArduPilot 的 Methodic Configurator：",
-    "guide": "调参指南",
-    "manual": "用户手册",
-    "project": "项目",
+    "sourceOther": "这些步骤依照 ArduPilot 的指南，以 Methodic Configurator 的方式：",
     "notFor": {
-      "title": "此向导适用于多旋翼",
+      "title": "此向导适用于多旋翼、直升机、固定翼和车船",
       "help": "下面的链接指向 Methodic Configurator 的文档。"
     },
     "part": {
@@ -4851,14 +4849,28 @@
       "poles": "电机极数",
       "chemistry": "电池类型",
       "esc": "电调报告电机转速",
-      "mcu": "飞控处理器"
+      "mcu": "飞控处理器",
+      "vehicle": "飞行器",
+      "stall": "失速速度 (m/s)",
+      "cruise": "巡航速度 (m/s)",
+      "rotor": "主旋翼直径 (m)",
+      "body": "类型",
+      "steering": "转向"
     },
     "choice": {
       "unknown": "不知道",
       "yes": "是",
       "no": "否",
       "f4": "F4",
-      "faster": "F7、H7 或更快"
+      "faster": "F7、H7 或更快",
+      "copter": "多旋翼",
+      "plane": "固定翼",
+      "rover": "车或船",
+      "heli": "直升机",
+      "car": "车",
+      "boat": "船",
+      "normal": "转向和油门",
+      "skid": "差速转向"
     },
     "need": "{percent}% 必需",
     "why": "原因",
@@ -4878,6 +4890,14 @@
     "reason": "理由",
     "missing": "飞行器上尚无：{names}。请写入上面的数值，重启飞行器，然后重新下载参数。",
     "noneDone": "尚未完成任何步骤",
-    "resetBody": "所有步骤将标记为未完成。飞行器的参数保持不变。"
+    "resetBody": "所有步骤将标记为未完成。飞行器的参数保持不变。",
+    "guide": {
+      "copter": "调参指南",
+      "plane": "固定翼调参",
+      "rover": "车船调参",
+      "heli": "直升机调参",
+      "manual": "用户手册",
+      "project": "项目"
+    }
   }
 }
