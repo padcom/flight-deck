@@ -42,6 +42,24 @@ it('asks for the parameters again once others were switched on, and says when a 
   expect(ctx.pushed).toMatchObject([{ severity: 'warning' }])
 })
 
+it('does not ask for the parameters again when a thing of the onboard OSD is shown', async () => {
+  const ctx = testContext()
+  connectTo(ctx, heard(false))
+  const { registry } = testRegistry(ctx)
+  ctx.drafts.push('OSD1_ALTITUDE_EN')
+  let value = 0
+  Object.assign(ctx.params, {
+    facts: () => ({ vehicle: value, draft: 1, basis: 0, write: 'verified' }), meta: () => ({ rebootRequired: false }),
+    writeAll: () => {
+      value = 1
+
+      return Promise.resolve()
+    },
+  })
+  await registry.invoke('params.write')
+  expect(ctx.calls).toEqual([])
+})
+
 it('sets the pressure on the ground', async () => {
   const ctx = testContext()
   connectTo(ctx, heard(false))

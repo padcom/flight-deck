@@ -97,8 +97,11 @@ export interface ParamStore {
   dispose(): void
 }
 
-/** What switches others on: it is written first. */
-export const ENABLES = /_(?:ENABLE|EN|MONITOR)$/u
+/**
+ * What switches others on: it is written first, and the parameters are asked for again once it is. An onboard OSD's thing
+ * (`OSD1_ALTITUDE_EN`) is not: it only shows the thing, and its screen's parameters are there whether it is shown or not.
+ */
+export const ENABLES = /^(?!OSD\d+_\w+_EN$)\w+_(?:ENABLE|EN|MONITOR)$/u
 
 /** No draft, no write. */
 const UNTOUCHED: Edit = { draft: null, basis: undefined, write: 'idle' }
