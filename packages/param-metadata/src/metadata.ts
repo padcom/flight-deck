@@ -312,13 +312,38 @@ function fromJson(text: string): Metadata | MetadataProblem {
 }
 
 /**
+ * What ArduPilot reads only as it starts although its definitions don't say so: a QuadPlane's motors and tilt are built from
+ * these at boot (as Methodic Configurator 41c62c41 found).
+ */
+export const REBOOT_ANYWAY: readonly string[] = ['Q_FRAME_CLASS', 'Q_FRAME_TYPE', 'Q_TILT_TYPE']
+
+/**
+ * The metadata, with those that need a reboot anyway marked so.
+ *
+ * @param metadata the metadata, or why there is none
+ * @returns the same, marked
+ */
+function withReboots(metadata: Metadata | MetadataProblem): Metadata | MetadataProblem {
+  if (!(metadata instanceof Map)) {
+    return metadata
+  }
+  const marked = REBOOT_ANYWAY.flatMap(name => {
+    const meta = metadata.get(name)
+
+    return meta === undefined ? [] : [[name, { ...meta, rebootRequired: true }] as const]
+  })
+
+  return marked.length === 0 ? metadata : new Map([...metadata, ...marked])
+}
+
+/**
  * Reads a metadata file: ArduPilot's apm.pdef.xml or apm.pdef.json, or our own format.
  *
  * @param text the file's text
  * @returns the metadata by parameter name, or why it isn't metadata
  */
 export function parseMetadata(text: string): Metadata | MetadataProblem {
-  return isPdefXml(text) ? nonEmpty(parsePdefXml(text)) : fromJson(text)
+  return withReboots(isPdefXml(text) ? nonEmpty(parsePdefXml(text)) : fromJson(text))
 }
 
 /**

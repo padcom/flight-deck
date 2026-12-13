@@ -153,3 +153,10 @@ it('puts the version a file claims in the message cut short and without control 
   // eslint-disable-next-line no-control-regex
   expect(/[\u0000-\u001f]/u.test(version)).toBe(false)
 })
+
+it('marks a QuadPlane\'s frame and tilt as needing a reboot, which the definitions don\'t say', () => {
+  const m = parseMetadata(file({ Q_FRAME_CLASS: { description: 'Frame class' }, Q_ENABLE: { description: 'Enable' } }))
+  expect(m).toEqual(new Map([
+    ['Q_FRAME_CLASS', { description: 'Frame class', rebootRequired: true }], ['Q_ENABLE', { description: 'Enable' }],
+  ]))
+})
