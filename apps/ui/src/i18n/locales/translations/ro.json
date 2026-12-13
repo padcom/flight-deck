@@ -4538,6 +4538,7 @@
     "help": "Unele țări cer ca o dronă să transmită cine o pilotează și unde se află, pentru ca toți să audă. Flight Deck comunică asta transmițătorului Remote ID al vehiculului; ce trebuie transmis și din ce fel de loc este stabilit de legea țării tale.",
     "id": "ID-ul vehiculului",
     "operatorId": "ID-ul operatorului",
+    "privateKey": "Un ID de operator din UE sau Regatul Unit este trimis fără ultimele trei caractere, cheia sa privată.",
     "description": "Pentru ce este zborul",
     "idType": "Tipul de ID",
     "uaType": "Tipul aeronavei",

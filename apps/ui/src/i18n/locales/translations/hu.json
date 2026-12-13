@@ -4538,6 +4538,7 @@
     "help": "Egyes országok megkövetelik, hogy a drón mindenki számára hallhatóan közölje, ki repteti és hol van. A Flight Deck ezt átadja a jármű Remote ID adójának; hogy mit és milyen helyről kell küldeni, azt az Ön országának törvénye mondja meg.",
     "id": "A jármű azonosítója",
     "operatorId": "Az üzemeltető azonosítója",
+    "privateKey": "Az EU-s vagy brit üzemeltetői azonosítót az utolsó három karaktere, a privát kulcsa nélkül küldjük el.",
     "description": "A repülés célja",
     "idType": "Azonosító fajtája",
     "uaType": "Légijármű fajtája",

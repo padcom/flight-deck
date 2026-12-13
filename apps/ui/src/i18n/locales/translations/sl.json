@@ -4538,6 +4538,7 @@
     "help": "Nekatere države zahtevajo, da dron za vse slišno oddaja, kdo ga upravlja in kje je. Flight Deck to sporoči oddajniku Remote ID vozila; kaj je treba pošiljati in iz kakšnega kraja, določa zakonodaja vaše države.",
     "id": "ID vozila",
     "operatorId": "ID upravljavca",
+    "privateKey": "ID operaterja iz EU ali Združenega kraljestva se pošlje brez zadnjih treh znakov, njegovega zasebnega ključa.",
     "description": "Namen leta",
     "idType": "Vrsta ID",
     "uaType": "Vrsta zrakoplova",

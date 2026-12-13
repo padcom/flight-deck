@@ -27,6 +27,12 @@ const NO_HEIGHT = -1000
 /** The longest texts. */
 const LONGEST = { id: 20, operatorId: 20, description: 23 } as const
 
+/**
+ * An operator id as the EU and the UK give it (EN 4709-002): the country, 12 characters and a check character, which are sent;
+ * then, after a dash or not, a private key of 3 characters, which never is.
+ */
+const REGISTERED = /^\s*(?<sent>[A-Z]{3}[0-9a-z]{13})[^0-9A-Za-z]?[0-9a-z]{3}\s*$/iu
+
 /** MAV_ODID_DESC_TYPE_EMERGENCY, and what is said of one. */
 const EMERGENCY = { descriptionType: 1, description: 'Pilot emergency' }
 
@@ -68,6 +74,16 @@ function fits(setup: RemoteIdSetup): boolean {
 }
 
 /**
+ * The operator id as it is sent: one of the EU or the UK without its private key, any other as it is.
+ *
+ * @param operatorId the operator id as it was typed
+ * @returns what is sent
+ */
+export function sentOperatorId(operatorId: string): string {
+  return REGISTERED.exec(operatorId)?.groups?.sent ?? operatorId
+}
+
+/**
  * Who flies what: the messages that do not change.
  *
  * @param setup what is to be sent
@@ -80,7 +96,7 @@ function identity(setup: RemoteIdSetup, emergency: boolean): MavLinkData[] {
   return [
     Object.assign(new OpenDroneIdBasicId(), { idType, uaType, uasId: [...new TextEncoder().encode(id)] }),
     Object.assign(new OpenDroneIdSelfId(), emergency ? EMERGENCY : { descriptionType: 0, description }),
-    Object.assign(new OpenDroneIdOperatorId(), { operatorId }),
+    Object.assign(new OpenDroneIdOperatorId(), { operatorId: sentOperatorId(operatorId) }),
   ]
 }
 

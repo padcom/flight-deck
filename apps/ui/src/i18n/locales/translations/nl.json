@@ -4538,6 +4538,7 @@
     "help": "Sommige landen willen dat een drone voor iedereen hoorbaar zendt wie hem bestuurt en waar die is. Flight Deck vertelt dit aan de Remote ID-zender van het voertuig; wat er moet worden gezonden, en vanaf wat voor plek, bepaalt de wet van jouw land.",
     "id": "De ID van het voertuig",
     "operatorId": "De ID van de operator",
+    "privateKey": "Een exploitant-ID uit de EU of het VK wordt verzonden zonder de laatste drie tekens, de privésleutel.",
     "description": "Waarvoor de vlucht dient",
     "idType": "Soort ID",
     "uaType": "Soort luchtvaartuig",

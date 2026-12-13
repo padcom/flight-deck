@@ -4538,6 +4538,7 @@
     "help": "Některé země chtějí, aby dron vysílal, kdo ho pilotuje a kde je, aby to každý slyšel. Flight Deck to předá vysílači Remote ID ve vozidle; co se musí vysílat a z jakého druhu místa, určuje zákon vaší země.",
     "id": "ID vozidla",
     "operatorId": "ID provozovatele",
+    "privateKey": "ID provozovatele z EU nebo Spojeného království se odesílá bez posledních tří znaků, jeho soukromého klíče.",
     "description": "K čemu let slouží",
     "idType": "Druh ID",
     "uaType": "Druh letadla",

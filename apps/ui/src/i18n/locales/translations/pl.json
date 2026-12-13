@@ -4538,6 +4538,7 @@
     "help": "Niektóre kraje wymagają, by dron nadawał, kto nim steruje i gdzie ta osoba się znajduje, dla wszystkich w zasięgu. Flight Deck przekazuje to nadajnikowi Remote ID pojazdu; co trzeba nadawać i z jakiego rodzaju miejsca, określa prawo twojego kraju.",
     "id": "ID pojazdu",
     "operatorId": "ID operatora",
+    "privateKey": "Identyfikator operatora z UE lub Wielkiej Brytanii jest wysyłany bez trzech ostatnich znaków, czyli klucza prywatnego.",
     "description": "Do czego służy lot",
     "idType": "Rodzaj ID",
     "uaType": "Rodzaj statku powietrznego",

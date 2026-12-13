@@ -3735,6 +3735,7 @@
     "help": "Some countries want a drone to send who flies it and where they are, for all to hear. Flight Deck tells this to the vehicle's Remote ID transmitter; what must be sent, and from which kind of place, is for your country's law to say.",
     "id": "The vehicle's id",
     "operatorId": "The operator's id",
+    "privateKey": "An EU or UK operator id is sent without its last three characters, its private key.",
     "description": "What the flight is for",
     "idType": "Kind of id",
     "uaType": "Kind of aircraft",

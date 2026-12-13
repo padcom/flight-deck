@@ -4538,6 +4538,7 @@
     "help": "Neke zemlje žele da dron šalje tko ga pilotira i gdje se nalazi, da svi čuju. Flight Deck to javlja Remote ID odašiljaču vozila; što se mora slati i s kakvog mjesta određuje zakon vaše zemlje.",
     "id": "ID vozila",
     "operatorId": "ID operatora",
+    "privateKey": "Identifikator operatora iz EU-a ili UK-a šalje se bez posljednja tri znaka, njegova privatnog ključa.",
     "description": "Čemu služi let",
     "idType": "Vrsta ID-a",
     "uaType": "Vrsta zrakoplova",

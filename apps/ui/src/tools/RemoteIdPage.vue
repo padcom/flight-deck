@@ -8,6 +8,7 @@
         @update:model-value="text => edit({ [field.id]: text })"
       />
     </label>
+    <p class="note">{{ t('remoteId.privateKey') }}</p>
     <label v-for="field in CHOICES" :key="field.id" class="field">
       <span>{{ t(`remoteId.${field.id}`) }}</span>
       <Select

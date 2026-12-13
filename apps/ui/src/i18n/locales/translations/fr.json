@@ -4538,6 +4538,7 @@
     "help": "Certains pays exigent qu'un drone émette qui le pilote et où il se trouve, pour que tous l'entendent. Flight Deck indique cela à l'émetteur Remote ID du véhicule ; ce qui doit être émis, et depuis quel type de lieu, relève de la loi de votre pays.",
     "id": "L'identifiant du véhicule",
     "operatorId": "L'identifiant de l'opérateur",
+    "privateKey": "Un identifiant d'exploitant de l'UE ou du Royaume-Uni est envoyé sans ses trois derniers caractères, sa clé privée.",
     "description": "L'objet du vol",
     "idType": "Type d'identifiant",
     "uaType": "Type d'aéronef",

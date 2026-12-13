@@ -6,7 +6,7 @@ import {
 } from '@flight-deck/mavlink'
 import { expect, it, vi } from 'vitest'
 import { sentence } from './nmea'
-import { RemoteId } from './remoteId'
+import { RemoteId, sentOperatorId } from './remoteId'
 
 const SETUP: RemoteIdSetup = {
   idType: 1, id: 'SERIAL-1', uaType: 2, operatorId: 'OP-1', description: 'Test', euCategory: 0, euClass: 0,
@@ -85,4 +85,18 @@ it('takes no text that does not fit', async () => {
   const { remoteId } = rig()
   expect(await remoteId.start({ ...SETUP, id: 'x'.repeat(21) })).toMatchObject({ reasonKey: 'remoteId.reason.text' })
   expect(await remoteId.start({ ...SETUP, description: 'Zażółć' })).toMatchObject({ reasonKey: 'remoteId.reason.text' })
+})
+
+it('sends an EU or UK operator id without its private key, and any other as it is', () => {
+  expect(sentOperatorId('GBR87astrdge12k8-xyz')).toBe('GBR87astrdge12k8')
+  expect(sentOperatorId(' FIN87astrdge12k8xyz ')).toBe('FIN87astrdge12k8')
+  expect(sentOperatorId('GBR87astrdge12k8')).toBe('GBR87astrdge12k8')
+  expect(sentOperatorId('OP-1')).toBe('OP-1')
+})
+
+it('never tells the transmitter the private key', async () => {
+  const { remoteId, last } = rig()
+  await remoteId.start({ ...SETUP, operatorId: 'GBR87astrdge12k8-xyz' })
+  await vi.waitFor(() => expect(last(OpenDroneIdOperatorId)?.operatorId).toBe('GBR87astrdge12k8'))
+  remoteId.stop()
 })

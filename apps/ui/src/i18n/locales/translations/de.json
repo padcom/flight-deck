@@ -4538,6 +4538,7 @@
     "help": "Manche Länder verlangen, dass eine Drohne sendet, wer sie fliegt und wo er sich befindet, für alle hörbar. Flight Deck teilt dies dem Remote-ID-Sender des Fahrzeugs mit; was gesendet werden muss und von welcher Art von Ort aus, bestimmt das Gesetz Ihres Landes.",
     "id": "Die ID des Fahrzeugs",
     "operatorId": "Die ID des Betreibers",
+    "privateKey": "Eine Betreiber-ID aus der EU oder dem Vereinigten Königreich wird ohne ihre letzten drei Zeichen, ihren privaten Schlüssel, gesendet.",
     "description": "Wofür der Flug ist",
     "idType": "Art der ID",
     "uaType": "Art des Luftfahrzeugs",
