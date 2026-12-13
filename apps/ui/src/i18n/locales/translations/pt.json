@@ -2410,7 +2410,8 @@
       "step": "Ir para um passo do assistente",
       "use": "Usar estes valores",
       "next": "Feito, passo seguinte",
-      "reset": "Recomeçar o assistente"
+      "reset": "Recomeçar o assistente",
+      "servos": "Aceitar as saídas"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Afinação do helicóptero",
       "manual": "Manual",
       "project": "Projeto"
+    },
+    "servos": {
+      "title": "Saídas",
+      "help": "Escolha o que cada saída comanda. Aceitar faz rascunhos delas, que Escrever escreve. Cada saída usada fica no sentido normal.",
+      "all": "Curso de todas as saídas",
+      "output": "Saída",
+      "function": "Função",
+      "travel": "Curso",
+      "travels": {
+        "default": "O do ArduPilot (1100 a 1900)",
+        "safe": "Seguro (1400 a 1600)"
+      },
+      "motor": "O de um motor (1000 a 2000)",
+      "twice": "{name} está em mais de uma saída: {outputs}",
+      "tilting": "Motores de sustentação que inclinam",
+      "single": "Uma estrutura de um ou dois motores é",
+      "singles": {
+        "tailsitter": "Um tailsitter vetorizado",
+        "bicopter": "Um bicóptero"
+      }
     }
   }
 }

@@ -6,49 +6,15 @@
    "optional": false,
    "steps": [
     {
-     "id": "plane_01_servo_functions",
-     "title": "1. Servo outputs",
-     "why": "The flight controller has to know which output moves which control surface, and which way.",
-     "now": "Everything that follows, from the radio's trims to the first flight, acts through these outputs.",
-     "need": 100,
-     "note": "Check that every surface moves the right way, with the radio and in FBWA mode.",
-     "before": "",
-     "when": "",
-     "links": [
-      {
-       "text": "Choosing servo output functions",
-       "url": "https://ardupilot.org/plane/docs/servo-functions.html"
-      },
-      {
-       "text": "RC input throw and trim",
-       "url": "https://ardupilot.org/plane/docs/rc-throw-trim.html"
-      }
-     ],
-     "changes": [],
-     "params": [
-      "SERVO1_FUNCTION",
-      "SERVO1_REVERSED",
-      "SERVO2_FUNCTION",
-      "SERVO2_REVERSED",
-      "SERVO3_FUNCTION",
-      "SERVO4_FUNCTION",
-      "SERVO4_REVERSED"
-     ],
-     "pages": [
-      "setup.servo-output"
-     ],
-     "rule": "",
-     "scripts": []
-    },
-    {
-     "id": "plane_01q1_vtol_frame",
+     "id": "plane_00q1_vtol_frame",
      "title": "Q1. VTOL frame",
      "why": "A QuadPlane's lift motors are set up as a multicopter's: the firmware has to know their frame, and whether they tilt or the plane sits on its tail.",
-     "now": "Before the motors are tested: ArduPlane builds the motors and the tilt only as it starts.",
+     "now": "Before the outputs are chosen, and the motors tested: ArduPlane builds the motors and the tilt only as it starts.",
      "need": 100,
      "note": "Q_FRAME_CLASS, Q_FRAME_TYPE and Q_TILT_TYPE are read only as the vehicle starts: reboot after changing them. Q_TILT_ENABLE and Q_TAILSIT_ENABLE are never both on: ArduPlane does not start then.",
      "before": "",
      "when": "quadplane",
+     "assistant": "",
      "links": [
       {
        "text": "QuadPlane frame setup",
@@ -84,6 +50,42 @@
      "scripts": []
     },
     {
+     "id": "plane_01_servo_functions",
+     "title": "1. Servo outputs",
+     "why": "The flight controller has to know which output moves which control surface, and which way.",
+     "now": "Everything that follows, from the radio's trims to the first flight, acts through these outputs.",
+     "need": 100,
+     "note": "Choose what each output drives below. A new surface starts with the safe travel, 1400 to 1600: widen it once it moves the right way. Check that every surface moves the right way, with the radio and in FBWA mode.",
+     "before": "",
+     "when": "",
+     "assistant": "planeServos",
+     "links": [
+      {
+       "text": "Choosing servo output functions",
+       "url": "https://ardupilot.org/plane/docs/servo-functions.html"
+      },
+      {
+       "text": "RC input throw and trim",
+       "url": "https://ardupilot.org/plane/docs/rc-throw-trim.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "SERVO1_FUNCTION",
+      "SERVO1_REVERSED",
+      "SERVO2_FUNCTION",
+      "SERVO2_REVERSED",
+      "SERVO3_FUNCTION",
+      "SERVO4_FUNCTION",
+      "SERVO4_REVERSED"
+     ],
+     "pages": [
+      "setup.servo-output"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
      "id": "plane_01q2_vtol_motors",
      "title": "Q2. VTOL motors and ESCs",
      "why": "The lift motors' ESCs have to be told how they are driven, and from which throttle the motors turn.",
@@ -92,6 +94,7 @@
      "note": "Q_M_PWM_TYPE is read only as the vehicle starts. With PWM ESCs, calibrate them as a multicopter's.",
      "before": "",
      "when": "quadplane",
+     "assistant": "",
      "links": [
       {
        "text": "QuadPlane ESC calibration",
@@ -137,6 +140,7 @@
      "note": "Test the motors one by one, in the order the motor test gives (A, B, C…), and check each one's direction.",
      "before": "",
      "when": "quadplane",
+     "assistant": "",
      "links": [
       {
        "text": "QuadPlane frame setup",
@@ -163,6 +167,7 @@
      "note": "SCHED_LOOP_RATE is read only as the vehicle starts. On a slow (F4) flight controller 200 may be the most it does.",
      "before": "",
      "when": "quadplane",
+     "assistant": "",
      "links": [
       {
        "text": "QuadPlane parameters",
@@ -192,6 +197,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Accelerometer calibration",
@@ -220,6 +226,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Compass calibration",
@@ -247,6 +254,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Radio control calibration",
@@ -278,6 +286,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Serial port options",
@@ -311,6 +320,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Power modules",
@@ -340,6 +350,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Power modules",
@@ -389,6 +400,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Flight modes",
@@ -424,6 +436,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "ESC calibration",
@@ -448,6 +461,7 @@
      "note": "Without an airspeed sensor, set ARSPD_TYPE to 0: it is an MS4525 sensor otherwise.\nCover the pitot tube while the plane starts. Blowing into it should show 6 m/s or more.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Calibrating an airspeed sensor",
@@ -477,6 +491,7 @@
      "note": "The maximum should be a little below what the plane reaches in level flight at full throttle (THR_MAX).",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Airspeed parameters setup",
@@ -526,6 +541,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Failsafe function",
@@ -562,6 +578,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Automatic trim",
@@ -594,6 +611,7 @@
      "note": "Keep the plane still for 30 seconds after power-up while the gyroscopes calibrate. Cover the pitot tube.\nWait for a GNSS fix. Hold the plane in FBWA and tilt it: the surfaces must move to bring it back to level.\nThe centre of gravity is where the plans say: a little nose-heavy is safer than tail-heavy.\nRTL_ALTITUDE is the height it comes back at: above every tree and building around.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Starting up and calibrating",
@@ -621,6 +639,7 @@
      "note": "Take off in QSTABILIZE or QHOVER and hover low, a few minutes. Q_M_THST_HOVER is learned as it hovers. Q_ASSIST_SPEED (a little above the stall speed) lets the lift motors help when the plane flies too slowly.",
      "before": "",
      "when": "quadplane",
+     "assistant": "",
      "links": [
       {
        "text": "QuadPlane flight modes",
@@ -653,6 +672,7 @@
      "note": "Fly in Manual or FBWA. With the sticks centred in FBWA the plane should fly level: if it climbs or sinks at cruise, change PTCH_TRIM_DEG. On the next flight switch to RTL to check that it comes back.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Starting up and calibrating",
@@ -682,6 +702,7 @@
      "note": "Put QuickTune (181) on a switch of the transmitter. If the vehicle has the VTOL Quicktune Lua script, set its QUIK_ENABLE to 0: the two must not run at once.",
      "before": "",
      "when": "quadplane",
+     "assistant": "",
      "links": [
       {
        "text": "VTOL Quicktune",
@@ -718,6 +739,7 @@
      "note": "Hover in QLOITER or QHOVER and switch QuickTune on. It tunes roll, pitch and yaw in turn; with the switch high when it is done the gains are kept, with it low they are put back.",
      "before": "",
      "when": "quadplane",
+     "assistant": "",
      "links": [
       {
        "text": "VTOL Quicktune",
@@ -748,6 +770,7 @@
      "note": "Put AUTOTUNE on the mode switch. Check that every surface moves the right way, and that AIRSPEED_MIN is right: autotune does nothing below it. RLL_RATE_SMAX and PTCH_RATE_SMAX limit how fast the servos are asked to move.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Automatic tuning with AUTOTUNE",
@@ -792,6 +815,7 @@
      "note": "Fly in AUTOTUNE above the minimum airspeed and make at least 20 sharp movements on each axis. The gains are saved as you go. If pitch oscillates slowly (1 or 2 times a second) afterwards, halve PTCH_RATE_I.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Automatic tuning with AUTOTUNE",
@@ -827,6 +851,7 @@
      "note": "PTCH2SRV_RLL (0.7 to 1.4) keeps the height in turns. KFF_RDDRMIX (no more than 1) mixes rudder into turns.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Roll and pitch by hand",
@@ -868,6 +893,7 @@
      "note": "Only with an airspeed sensor. Fly circuits, not long straight stretches.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Calibrating an airspeed sensor",
@@ -898,6 +924,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Calibrating an airspeed sensor",
@@ -928,6 +955,7 @@
      "note": "Measure them in FBWA: TRIM_THROTTLE is the throttle that holds the cruise speed level; TECS_CLMB_MAX about 80% of the climb at full throttle; TECS_SINK_MIN the sink with the throttle closed at cruise speed. An electric plane has only about 80% of its power at the end of a flight.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "TECS tuning guide",
@@ -960,6 +988,7 @@
      "note": "Loiter and watch the height. TECS_TIME_CONST goes up in steps of 1 (to no more than 10), TECS_PTCH_DAMP in steps of 0.1 (to no more than 0.5). Gliders use TECS_SPDWEIGHT 2.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "TECS tuning guide",
@@ -988,6 +1017,7 @@
      "note": "Fly a rectangle in AUTO. If the turns are slow, take 5 off NAVL1_PERIOD; if it weaves, add 1 or 2. WP_RADIUS about the turn's radius.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Navigation tuning",

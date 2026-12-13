@@ -2410,7 +2410,8 @@
       "step": "Prejsť na krok sprievodcu",
       "use": "Použiť tieto hodnoty",
       "next": "Hotovo, ďalší krok",
-      "reset": "Začať sprievodcu znova"
+      "reset": "Začať sprievodcu znova",
+      "servos": "Prijať výstupy"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Ladenie vrtuľníka",
       "manual": "Príručka",
       "project": "Projekt"
+    },
+    "servos": {
+      "title": "Výstupy",
+      "help": "Zvoľte, čo ktorý výstup ovláda. Prijatím z nich vzniknú koncepty, ktoré zapíše Zapísať. Každý použitý výstup dostane normálny smer.",
+      "all": "Rozsah všetkých výstupov",
+      "output": "Výstup",
+      "function": "Funkcia",
+      "travel": "Rozsah",
+      "travels": {
+        "default": "ArduPilotu (1100 až 1900)",
+        "safe": "Bezpečný (1400 až 1600)"
+      },
+      "motor": "Motora (1000 až 2000)",
+      "twice": "{name} je na viac ako jednom výstupe: {outputs}",
+      "tilting": "Nosné motory, ktoré sa nakláňajú",
+      "single": "Rám s jedným alebo dvoma motormi je",
+      "singles": {
+        "tailsitter": "Tailsitter s vektorovaním ťahu",
+        "bicopter": "Bikoptéra"
+      }
     }
   }
 }

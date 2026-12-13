@@ -2410,7 +2410,8 @@
       "step": "Pojdi na korak čarovnika",
       "use": "Uporabi te vrednosti",
       "next": "Opravljeno, naslednji korak",
-      "reset": "Začni čarovnika znova"
+      "reset": "Začni čarovnika znova",
+      "servos": "Sprejmi izhode"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Uglaševanje helikopterja",
       "manual": "Priročnik",
       "project": "Projekt"
+    },
+    "servos": {
+      "title": "Izhodi",
+      "help": "Izberite, kaj krmili vsak izhod. S sprejetjem nastanejo osnutki, ki jih zapiše Zapiši. Vsak uporabljen izhod dobi običajno smer.",
+      "all": "Hod vseh izhodov",
+      "output": "Izhod",
+      "function": "Funkcija",
+      "travel": "Hod",
+      "travels": {
+        "default": "ArduPilotov (1100 do 1900)",
+        "safe": "Varen (1400 do 1600)"
+      },
+      "motor": "Motorjev (1000 do 2000)",
+      "twice": "{name} je na več kot enem izhodu: {outputs}",
+      "tilting": "Nosilni motorji, ki se nagibajo",
+      "single": "Okvir z enim ali dvema motorjema je",
+      "singles": {
+        "tailsitter": "Tailsitter z vektorskim potiskom",
+        "bicopter": "Bikopter"
+      }
     }
   }
 }

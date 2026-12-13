@@ -450,6 +450,7 @@ const IDS = [
   'warning.remove',
   'wizard.next',
   'wizard.reset',
+  'wizard.servos',
   'wizard.step',
   'wizard.use',
 ]

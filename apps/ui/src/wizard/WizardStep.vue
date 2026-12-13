@@ -25,6 +25,7 @@
       <a v-for="{ name, url } in step.scripts" :key="name" :href="url" target="_blank" rel="noreferrer">{{ name }}</a>
     </p>
     <template v-if="ready">
+      <PlaneServos v-if="step.assistant === 'planeServos'" />
       <WizardChanges v-if="step.changes.length > 0" :step="step" />
       <details v-if="page.items.length > 0" class="params" data-testid="wizard-params">
         <summary>{{ t('wizard.params', { count: page.items.length }) }}</summary>
@@ -54,6 +55,7 @@ import ConfigPage from '../config/ConfigPage.vue'
 import type { PageDescriptor } from '../config/descriptor'
 import { titleKey } from '../config/pages'
 import type { Step } from './steps'
+import PlaneServos from './PlaneServos.vue'
 import WizardChanges from './WizardChanges.vue'
 
 const props = defineProps<{

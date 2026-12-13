@@ -2410,7 +2410,8 @@
       "step": "Ga naar een stap van de wizard",
       "use": "Deze waarden gebruiken",
       "next": "Klaar, volgende stap",
-      "reset": "Wizard opnieuw beginnen"
+      "reset": "Wizard opnieuw beginnen",
+      "servos": "Uitgangen accepteren"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Helikopter afstellen",
       "manual": "Handleiding",
       "project": "Project"
+    },
+    "servos": {
+      "title": "Uitgangen",
+      "help": "Kies wat elke uitgang aanstuurt. Accepteren maakt er concepten van, die Schrijven schrijft. Elke gebruikte uitgang krijgt de normale richting.",
+      "all": "Uitslag van alle uitgangen",
+      "output": "Uitgang",
+      "function": "Functie",
+      "travel": "Uitslag",
+      "travels": {
+        "default": "Die van ArduPilot (1100 tot 1900)",
+        "safe": "Veilig (1400 tot 1600)"
+      },
+      "motor": "Die van een motor (1000 tot 2000)",
+      "twice": "{name} zit op meer dan één uitgang: {outputs}",
+      "tilting": "Liftmotoren die kantelen",
+      "single": "Een frame met één of twee motoren is",
+      "singles": {
+        "tailsitter": "Een tailsitter met stuwkrachtsturing",
+        "bicopter": "Een bicopter"
+      }
     }
   }
 }

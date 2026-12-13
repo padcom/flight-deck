@@ -1607,7 +1607,8 @@
       "step": "Go to a step of the wizard",
       "use": "Use these values",
       "next": "Done, next step",
-      "reset": "Start the wizard over"
+      "reset": "Start the wizard over",
+      "servos": "Accept the outputs"
     }
   },
   "params": {
@@ -4109,6 +4110,26 @@
       "heli": "Helicopter tuning",
       "manual": "User manual",
       "project": "Project"
+    },
+    "servos": {
+      "title": "Outputs",
+      "help": "Choose what each output drives. Accepting makes drafts of them, which Write writes. Every output used is set to the normal direction.",
+      "all": "All outputs' travel",
+      "output": "Output",
+      "function": "Function",
+      "travel": "Travel",
+      "travels": {
+        "default": "ArduPilot's (1100 to 1900)",
+        "safe": "Safe (1400 to 1600)"
+      },
+      "motor": "A motor's (1000 to 2000)",
+      "twice": "{name} is on more than one output: {outputs}",
+      "tilting": "Lift motors that tilt",
+      "single": "A single or dual motor frame is",
+      "singles": {
+        "tailsitter": "A vectored tailsitter",
+        "bicopter": "A bicopter"
+      }
     }
   }
 }

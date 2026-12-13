@@ -62,7 +62,6 @@ test('the wizard has a QuadPlane\'s steps only for a plane said to take off vert
     await expect(window.getByTestId('wizard-progress')).toContainText('of 23')
     await choose(window.locator('[data-part="vtol"]').first(), 'Yes')
     await expect(window.getByTestId('wizard-progress')).toContainText('of 30')
-    await window.locator('[data-step="plane_01_servo_functions"]').click()
     await window.locator('[data-command-button="wizard.next"]').click()
     await expect(window.getByTestId('wizard-step')).toContainText('Q1. VTOL frame')
   } finally {

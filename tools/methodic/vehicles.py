@@ -19,9 +19,11 @@ ROVER = 'https://ardupilot.org/rover/docs/'
 COPTER = 'https://ardupilot.org/copter/docs/'
 
 
-def step(key, title, why, now, need=100, note='', links=(), changes=(), params=(), pages=(), rule='', before='', when=''):
+def step(key, title, why, now, need=100, note='', links=(), changes=(), params=(), pages=(), rule='', before='', when='',
+         assistant=''):
     return {
         'key': key, 'title': title, 'why': why, 'now': now, 'need': need, 'note': note, 'before': before, 'when': when,
+        'assistant': assistant,
         'links': [{'text': text, 'url': url} for text, url in links],
         'changes': [{'name': name, 'value': value, 'reason': reason} for name, value, reason in changes],
         'params': sorted(set(params) | {name for name, _, _ in changes}), 'pages': list(pages), 'rule': rule,
@@ -84,17 +86,20 @@ def vtol(key, title, why, now, **more):
     return step(key, title, why, now, when='quadplane', **more)
 
 
-VTOL_SETUP = [
+VTOL_FRAME = [
     vtol('vtol_frame', 'VTOL frame',
          'A QuadPlane\'s lift motors are set up as a multicopter\'s: the firmware has to know their frame, and whether they tilt '
          'or the plane sits on its tail.',
-         'Before the motors are tested: ArduPlane builds the motors and the tilt only as it starts.',
+         'Before the outputs are chosen, and the motors tested: ArduPlane builds the motors and the tilt only as it starts.',
          changes=[('Q_ENABLE', 1, 'A QuadPlane, a VTOL plane: reboot, and read the parameters again for the Q_ ones')],
          params=['Q_FRAME_CLASS', 'Q_FRAME_TYPE', 'Q_TILT_ENABLE', 'Q_TILT_TYPE', 'Q_TILT_MASK', 'Q_TAILSIT_ENABLE'],
          note='Q_FRAME_CLASS, Q_FRAME_TYPE and Q_TILT_TYPE are read only as the vehicle starts: reboot after changing them. '
               'Q_TILT_ENABLE and Q_TAILSIT_ENABLE are never both on: ArduPlane does not start then.',
          links=[('QuadPlane frame setup', f'{QUADPLANE}quadplane-frame-setup.html'),
                 ('Tilt-rotors', f'{QUADPLANE}guide-tilt-rotor-plane.html'), ('Tailsitters', f'{QUADPLANE}guide-tailsitter.html')]),
+]
+
+VTOL_SETUP = [
     vtol('vtol_motors', 'VTOL motors and ESCs',
          'The lift motors\' ESCs have to be told how they are driven, and from which throttle the motors turn.',
          'Before the motor test, which uses them.', rule='quadMotors',
@@ -148,12 +153,15 @@ VTOL_TUNING = [
 
 PLANE_STEPS = [
     ('Basic configuration', False, [
+        *VTOL_FRAME,
         step('servo_functions', 'Servo outputs',
              'The flight controller has to know which output moves which control surface, and which way.',
              'Everything that follows, from the radio\'s trims to the first flight, acts through these outputs.',
              params=['SERVO1_FUNCTION', 'SERVO2_FUNCTION', 'SERVO3_FUNCTION', 'SERVO4_FUNCTION', 'SERVO1_REVERSED',
                      'SERVO2_REVERSED', 'SERVO4_REVERSED'],
-             pages=['setup.servo-output'], note='Check that every surface moves the right way, with the radio and in FBWA mode.',
+             pages=['setup.servo-output'], assistant='planeServos',
+             note='Choose what each output drives below. A new surface starts with the safe travel, 1400 to 1600: widen it once '
+                  'it moves the right way. Check that every surface moves the right way, with the radio and in FBWA mode.',
              links=[('Choosing servo output functions', f'{PLANE}servo-functions.html'),
                     ('RC input throw and trim', f'{PLANE}rc-throw-trim.html')]),
         *VTOL_SETUP,

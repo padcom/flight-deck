@@ -2410,7 +2410,8 @@
       "step": "转到向导的某一步",
       "use": "使用这些数值",
       "next": "完成，下一步",
-      "reset": "重新开始向导"
+      "reset": "重新开始向导",
+      "servos": "接受这些输出"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "直升机调参",
       "manual": "用户手册",
       "project": "项目"
+    },
+    "servos": {
+      "title": "输出",
+      "help": "选择每个输出驱动什么。接受后生成草稿,由“写入”写入。所有用到的输出都设为正向。",
+      "all": "所有输出的行程",
+      "output": "输出",
+      "function": "功能",
+      "travel": "行程",
+      "travels": {
+        "default": "ArduPilot 默认 (1100 至 1900)",
+        "safe": "安全 (1400 至 1600)"
+      },
+      "motor": "电机 (1000 至 2000)",
+      "twice": "{name} 位于多个输出上:{outputs}",
+      "tilting": "会倾转的升力电机",
+      "single": "单电机或双电机机架是",
+      "singles": {
+        "tailsitter": "矢量推力尾座式",
+        "bicopter": "双旋翼"
+      }
     }
   }
 }

@@ -517,3 +517,48 @@ test('copter: is followed again after it reboots', async () => {
     simulator.kill()
   }
 })
+
+/**
+ * Chooses a QuadPlane's outputs in the wizard: a motor put on a second output is warned of, and taken off again; the first
+ * output gets the safe travel. What is chosen becomes drafts.
+ *
+ * @param window the window
+ */
+async function chooseServos(window: Page): Promise<void> {
+  await window.locator('[data-command-button="nav.wizard"]').click()
+  await expect(window.locator('[data-step="plane_00q1_vtol_frame"]')).toBeVisible()
+  await window.locator('[data-step="plane_01_servo_functions"]').click()
+  const servos = window.getByTestId('plane-servos')
+  await choose(servos.locator('[data-servo="function-9"]'), 'Motor1')
+  await expect(servos.getByText(/Motor1 is on more than one output/u)).toBeVisible()
+  await choose(servos.locator('[data-servo="function-9"]'), 'Disabled')
+  await choose(servos.locator('[data-servo="travel-1"]'), 'Safe (1400 to 1600)')
+  await window.screenshot({ path: `${SHOTS}plane-servos.png` })
+  await servos.locator('[data-command-button="wizard.servos"]').click()
+}
+
+test('quadplane: the wizard sets its servo outputs', async () => {
+  test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')
+  test.setTimeout(240_000)
+  const simulator = await simulate(VEHICLES[2]!, 51)
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-sitl-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await connect(window, 6270)
+    await window.locator('[data-command-button="nav.setup"]').click()
+    await window.locator('[data-command-button="params.download"]').click()
+    await expect(window.getByTestId('params-state')).toHaveText(/downloaded/u, { timeout: 60_000 })
+    await chooseServos(window)
+    await window.getByTestId('wizard-step').locator('[data-command-button="params.write"]').first().click()
+    await confirm(window)
+    await window.locator('[data-command-button="nav.setup"]').click()
+    await window.locator('[data-nav-item="setup.servo-output"]').click()
+    await window.screenshot({ path: `${SHOTS}plane-servo-output.png` })
+    await expect(window.locator('[data-param="SERVO1_MIN"]')).toContainText('1400')
+    await expect(window.getByText(/Reboot the vehicle/u)).toHaveCount(0)
+  } finally {
+    await app.close()
+    simulator.kill()
+  }
+})

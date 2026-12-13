@@ -14,6 +14,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Boat configuration",
@@ -46,6 +47,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Accelerometer calibration",
@@ -74,6 +76,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Compass calibration",
@@ -101,6 +104,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Radio control calibration",
@@ -132,6 +136,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Serial port options",
@@ -165,6 +170,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Power modules",
@@ -194,6 +200,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Power modules",
@@ -249,6 +256,7 @@
      "note": "Set the ESC to drive forward and reverse.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Motor and servo connections",
@@ -293,6 +301,7 @@
      "note": "Test at 20% throttle. Reverse an output that turns the wrong way. Raise the throttle until the motor just turns, and set MOT_THR_MIN to it.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Motor and servo configuration",
@@ -320,6 +329,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "ESC calibration",
@@ -341,6 +351,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Control modes",
@@ -375,6 +386,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Failsafes",
@@ -415,6 +427,7 @@
      "note": "Arm and drive in Manual. If it pulls to one side with the steering centred, save the steering trim.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Arming",
@@ -452,6 +465,7 @@
      "note": "Drive in Manual at 50 to 80% throttle. Move the LearnCruise switch high for a few seconds and back: the message \"Cruise Learned\" says the values are set.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Speed and throttle tuning",
@@ -476,6 +490,7 @@
      "note": "Drive in Acro and compare the speed asked for with the speed reached. Tune ATC_SPEED_P, then ATC_SPEED_I (lower than P). ATC_ACCEL_MAX and ATC_DECEL_MAX are what the vehicle can do.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Speed and throttle tuning",
@@ -513,6 +528,7 @@
      "note": "Set ACRO_TURN_RATE to the fastest turn the vehicle makes (deg/s). Drive in Acro at a medium speed and tune ATC_STR_RAT_FF: more if it turns too slowly, less if it overshoots.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Turn rate tuning",
@@ -546,6 +562,7 @@
      "note": "",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Turn rate tuning",
@@ -603,6 +620,7 @@
      "note": "WP_PIVOT_ANGLE 0 turns pivoting off; otherwise not below 30 (60 for example).",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Pivot turns",
@@ -630,6 +648,7 @@
      "note": "Drive a rectangle in Auto. Raise PSC_VEL_P until the corners are followed well without weaving on the straights.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Navigation tuning",
@@ -671,6 +690,7 @@
      "note": "PSC_VEL_D, if any, no more than 10% of PSC_VEL_P.",
      "before": "",
      "when": "",
+     "assistant": "",
      "links": [
       {
        "text": "Navigation tuning",

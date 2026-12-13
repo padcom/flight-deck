@@ -52,6 +52,8 @@ export interface Step {
   pages: string[]
   /** How its values are worked out (values.ts; '' for none). */
   rule: string
+  /** The assistant that helps with it ('planeServos'; '' or none: none). */
+  assistant?: string
   /** The kind of vehicle it is only for, within its kind ('quadplane': a plane with Q_ENABLE on); '' or none: every one. */
   when?: string
 }

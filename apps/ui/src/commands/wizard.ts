@@ -44,6 +44,29 @@ const USE: Command<FlightContext> = {
 }
 
 /**
+ * Makes drafts of the values an assistant of a step worked out ("NAME=value,…"), of the parameters the vehicle has.
+ *
+ * @param ctx the context
+ * @param args the values
+ */
+function draftAll(ctx: FlightContext, args: Args): void {
+  const pairs = String(args.values).split(',').map(pair => pair.split('='))
+    .map(([name = '', value]) => ({ name, value: Number(value) }))
+
+  for (const { name, value } of pairs.filter(one => ctx.params.has(one.name) && Number.isFinite(one.value))) {
+    ctx.params.draft(name, value)
+  }
+}
+
+/** Takes the values an assistant worked out. */
+const DRAFT: Command<FlightContext> = {
+  id: 'wizard.servos', labelKey: 'cmd.wizard.servos', groupKey: GROUP, weight: 20, listed: false,
+  args: { values: { type: 'string', labelKey: 'wizard.parameter' } },
+  isEnabled: linked,
+  run: draftAll,
+}
+
+/**
  * The connected vehicle's MAV_TYPE.
  *
  * @param ctx the context
@@ -114,4 +137,4 @@ const RESET: Command<FlightContext> = {
  *
  * @returns the commands
  */
-export const wizardCommands = (): Command<FlightContext>[] => [GO, USE, NEXT, RESET]
+export const wizardCommands = (): Command<FlightContext>[] => [GO, USE, DRAFT, NEXT, RESET]

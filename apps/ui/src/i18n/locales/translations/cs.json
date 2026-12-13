@@ -2410,7 +2410,8 @@
       "step": "Přejít na krok průvodce",
       "use": "Použít tyto hodnoty",
       "next": "Hotovo, další krok",
-      "reset": "Začít průvodce znovu"
+      "reset": "Začít průvodce znovu",
+      "servos": "Přijmout výstupy"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Ladění vrtulníku",
       "manual": "Příručka",
       "project": "Projekt"
+    },
+    "servos": {
+      "title": "Výstupy",
+      "help": "Zvolte, co který výstup ovládá. Přijetím z nich vzniknou koncepty, které zapíše Zapsat. Každý použitý výstup dostane normální směr.",
+      "all": "Rozsah všech výstupů",
+      "output": "Výstup",
+      "function": "Funkce",
+      "travel": "Rozsah",
+      "travels": {
+        "default": "ArduPilotu (1100 až 1900)",
+        "safe": "Bezpečný (1400 až 1600)"
+      },
+      "motor": "Motoru (1000 až 2000)",
+      "twice": "{name} je na více než jednom výstupu: {outputs}",
+      "tilting": "Nosné motory, které se naklánějí",
+      "single": "Rám s jedním nebo dvěma motory je",
+      "singles": {
+        "tailsitter": "Tailsitter s vektorováním tahu",
+        "bicopter": "Bikoptéra"
+      }
     }
   }
 }

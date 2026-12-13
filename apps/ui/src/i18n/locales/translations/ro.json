@@ -2410,7 +2410,8 @@
       "step": "Mergi la un pas al asistentului",
       "use": "Folosește aceste valori",
       "next": "Gata, pasul următor",
-      "reset": "Reia asistentul de la început"
+      "reset": "Reia asistentul de la început",
+      "servos": "Acceptă ieșirile"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Reglarea elicopterului",
       "manual": "Manual",
       "project": "Proiect"
+    },
+    "servos": {
+      "title": "Ieșiri",
+      "help": "Alegeți ce comandă fiecare ieșire. Acceptarea face din ele ciorne, pe care Scrie le scrie. Fiecare ieșire folosită primește sensul normal.",
+      "all": "Cursa tuturor ieșirilor",
+      "output": "Ieșire",
+      "function": "Funcție",
+      "travel": "Cursă",
+      "travels": {
+        "default": "Cea a ArduPilot (1100 la 1900)",
+        "safe": "Sigură (1400 la 1600)"
+      },
+      "motor": "Cea a unui motor (1000 la 2000)",
+      "twice": "{name} este pe mai multe ieșiri: {outputs}",
+      "tilting": "Motoare de sustentație care basculează",
+      "single": "Un cadru cu unul sau două motoare este",
+      "singles": {
+        "tailsitter": "Un tailsitter vectorizat",
+        "bicopter": "Un bicopter"
+      }
     }
   }
 }

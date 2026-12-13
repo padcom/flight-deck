@@ -2410,7 +2410,8 @@
       "step": "Zu einem Schritt des Assistenten",
       "use": "Diese Werte verwenden",
       "next": "Erledigt, nächster Schritt",
-      "reset": "Assistent neu beginnen"
+      "reset": "Assistent neu beginnen",
+      "servos": "Ausgänge übernehmen"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Hubschrauber abstimmen",
       "manual": "Handbuch",
       "project": "Projekt"
+    },
+    "servos": {
+      "title": "Ausgänge",
+      "help": "Wähle, was jeder Ausgang ansteuert. Übernehmen macht daraus Entwürfe, die Schreiben schreibt. Jeder benutzte Ausgang wird auf die normale Richtung gesetzt.",
+      "all": "Weg aller Ausgänge",
+      "output": "Ausgang",
+      "function": "Funktion",
+      "travel": "Weg",
+      "travels": {
+        "default": "Der von ArduPilot (1100 bis 1900)",
+        "safe": "Sicher (1400 bis 1600)"
+      },
+      "motor": "Der eines Motors (1000 bis 2000)",
+      "twice": "{name} liegt auf mehr als einem Ausgang: {outputs}",
+      "tilting": "Hubmotoren, die schwenken",
+      "single": "Ein Rahmen mit einem oder zwei Motoren ist",
+      "singles": {
+        "tailsitter": "Ein Tailsitter mit Schubvektor",
+        "bicopter": "Ein Bicopter"
+      }
     }
   }
 }

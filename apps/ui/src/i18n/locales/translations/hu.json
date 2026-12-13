@@ -2410,7 +2410,8 @@
       "step": "Ugrás a varázsló egy lépésére",
       "use": "Ezen értékek használata",
       "next": "Kész, következő lépés",
-      "reset": "A varázsló újrakezdése"
+      "reset": "A varázsló újrakezdése",
+      "servos": "Kimenetek elfogadása"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Helikopter hangolása",
       "manual": "Kézikönyv",
       "project": "Projekt"
+    },
+    "servos": {
+      "title": "Kimenetek",
+      "help": "Válassza ki, mit hajt az egyes kimenet. Az elfogadás vázlatokat készít belőlük, amelyeket az Írás ír ki. Minden használt kimenet normál irányú lesz.",
+      "all": "Az összes kimenet útja",
+      "output": "Kimenet",
+      "function": "Funkció",
+      "travel": "Út",
+      "travels": {
+        "default": "Az ArduPiloté (1100–1900)",
+        "safe": "Biztonságos (1400–1600)"
+      },
+      "motor": "Motoré (1000–2000)",
+      "twice": "{name} több kimeneten is van: {outputs}",
+      "tilting": "Billenő emelőmotorok",
+      "single": "Az egy- vagy kétmotoros váz",
+      "singles": {
+        "tailsitter": "Vektorált tolóerejű tailsitter",
+        "bicopter": "Bikopter"
+      }
     }
   }
 }

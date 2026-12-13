@@ -2410,7 +2410,8 @@
       "step": "Vai a un passo della procedura",
       "use": "Usa questi valori",
       "next": "Fatto, passo successivo",
-      "reset": "Ricomincia la procedura"
+      "reset": "Ricomincia la procedura",
+      "servos": "Accetta le uscite"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Regolazione dell'elicottero",
       "manual": "Manuale",
       "project": "Progetto"
+    },
+    "servos": {
+      "title": "Uscite",
+      "help": "Scegli cosa comanda ogni uscita. Accettando se ne fanno bozze, che Scrivi scrive. Ogni uscita usata è impostata nel verso normale.",
+      "all": "Corsa di tutte le uscite",
+      "output": "Uscita",
+      "function": "Funzione",
+      "travel": "Corsa",
+      "travels": {
+        "default": "Quella di ArduPilot (da 1100 a 1900)",
+        "safe": "Sicura (da 1400 a 1600)"
+      },
+      "motor": "Quella di un motore (da 1000 a 2000)",
+      "twice": "{name} è su più di un'uscita: {outputs}",
+      "tilting": "Motori di sostentamento che basculano",
+      "single": "Un telaio a uno o due motori è",
+      "singles": {
+        "tailsitter": "Un tailsitter vettoriale",
+        "bicopter": "Un bicottero"
+      }
     }
   }
 }

@@ -2410,7 +2410,8 @@
       "step": "Aller à une étape de l'assistant",
       "use": "Utiliser ces valeurs",
       "next": "Terminé, étape suivante",
-      "reset": "Recommencer l'assistant"
+      "reset": "Recommencer l'assistant",
+      "servos": "Accepter les sorties"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Réglage de l'hélicoptère",
       "manual": "Manuel",
       "project": "Projet"
+    },
+    "servos": {
+      "title": "Sorties",
+      "help": "Choisissez ce que pilote chaque sortie. Accepter en fait des brouillons, qu'Écrire écrit. Chaque sortie utilisée est mise dans le sens normal.",
+      "all": "Course de toutes les sorties",
+      "output": "Sortie",
+      "function": "Fonction",
+      "travel": "Course",
+      "travels": {
+        "default": "Celle d'ArduPilot (1100 à 1900)",
+        "safe": "Sûre (1400 à 1600)"
+      },
+      "motor": "Celle d'un moteur (1000 à 2000)",
+      "twice": "{name} est sur plus d'une sortie : {outputs}",
+      "tilting": "Moteurs de sustentation qui basculent",
+      "single": "Un châssis à un ou deux moteurs est",
+      "singles": {
+        "tailsitter": "Un tailsitter vectorisé",
+        "bicopter": "Un bicoptère"
+      }
     }
   }
 }

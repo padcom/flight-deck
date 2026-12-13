@@ -2410,7 +2410,8 @@
       "step": "Ir a un paso del asistente",
       "use": "Usar estos valores",
       "next": "Hecho, paso siguiente",
-      "reset": "Empezar el asistente de nuevo"
+      "reset": "Empezar el asistente de nuevo",
+      "servos": "Aceptar las salidas"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Ajuste del helicóptero",
       "manual": "Manual",
       "project": "Proyecto"
+    },
+    "servos": {
+      "title": "Salidas",
+      "help": "Elige qué mueve cada salida. Al aceptar se hacen borradores, que Escribir escribe. Cada salida usada queda en sentido normal.",
+      "all": "Recorrido de todas las salidas",
+      "output": "Salida",
+      "function": "Función",
+      "travel": "Recorrido",
+      "travels": {
+        "default": "El de ArduPilot (1100 a 1900)",
+        "safe": "Seguro (1400 a 1600)"
+      },
+      "motor": "El de un motor (1000 a 2000)",
+      "twice": "{name} está en más de una salida: {outputs}",
+      "tilting": "Motores de sustentación que basculan",
+      "single": "Un marco de uno o dos motores es",
+      "singles": {
+        "tailsitter": "Un tailsitter vectorizado",
+        "bicopter": "Un bicóptero"
+      }
     }
   }
 }

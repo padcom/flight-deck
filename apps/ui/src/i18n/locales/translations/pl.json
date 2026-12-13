@@ -2410,7 +2410,8 @@
       "step": "Przejdź do kroku kreatora",
       "use": "Użyj tych wartości",
       "next": "Gotowe, następny krok",
-      "reset": "Zacznij kreator od nowa"
+      "reset": "Zacznij kreator od nowa",
+      "servos": "Zaakceptuj wyjścia"
     }
   },
   "params": {
@@ -4912,6 +4913,26 @@
       "heli": "Strojenie śmigłowca",
       "manual": "Instrukcja",
       "project": "Projekt"
+    },
+    "servos": {
+      "title": "Wyjścia",
+      "help": "Wybierz, czym steruje każde wyjście. Zaakceptowanie robi z nich szkice, które zapisuje Zapisz. Każde użyte wyjście dostaje normalny kierunek.",
+      "all": "Zakres wszystkich wyjść",
+      "output": "Wyjście",
+      "function": "Funkcja",
+      "travel": "Zakres",
+      "travels": {
+        "default": "ArduPilota (1100 do 1900)",
+        "safe": "Bezpieczny (1400 do 1600)"
+      },
+      "motor": "Silnika (1000 do 2000)",
+      "twice": "{name} jest na więcej niż jednym wyjściu: {outputs}",
+      "tilting": "Silniki nośne, które się przechylają",
+      "single": "Rama z jednym lub dwoma silnikami to",
+      "singles": {
+        "tailsitter": "Tailsitter z wektorowaniem ciągu",
+        "bicopter": "Bikopter"
+      }
     }
   }
 }
