@@ -4868,7 +4868,8 @@
       "cruise": "순항 속도(m/s)",
       "rotor": "메인 로터 지름(m)",
       "body": "종류",
-      "steering": "조향"
+      "steering": "조향",
+      "vtol": "수직으로 이착륙함 (QuadPlane)"
     },
     "choice": {
       "unknown": "모름",

@@ -43,7 +43,7 @@ import { CELLS, PARTS_OF } from './values'
 /** The parts chosen from a list, and the choices. */
 const CHOICES = {
   chemistry: Object.keys(CELLS), esc: ['', 'yes', 'no'], mcu: ['', 'f4', 'faster'], body: ['', 'car', 'boat'],
-  steering: ['', 'normal', 'skid'],
+  steering: ['', 'normal', 'skid'], vtol: ['', 'yes', 'no'],
 } as const
 
 /** A part chosen from a list. */

@@ -4868,7 +4868,8 @@
       "cruise": "Prędkość przelotowa (m/s)",
       "rotor": "Średnica wirnika nośnego (m)",
       "body": "Rodzaj",
-      "steering": "Sterowanie"
+      "steering": "Sterowanie",
+      "vtol": "Startuje i ląduje pionowo (QuadPlane)"
     },
     "choice": {
       "unknown": "Nie wiem",

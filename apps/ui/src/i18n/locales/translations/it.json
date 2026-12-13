@@ -4868,7 +4868,8 @@
       "cruise": "Velocità di crociera (m/s)",
       "rotor": "Diametro del rotore principale (m)",
       "body": "Tipo",
-      "steering": "Sterzo"
+      "steering": "Sterzo",
+      "vtol": "Decolla e atterra in verticale (QuadPlane)"
     },
     "choice": {
       "unknown": "Non so",

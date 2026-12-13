@@ -43,8 +43,8 @@ import { EmptyState, ProgressBar } from '@flight-deck/design'
 import { CommandButton } from '@flight-deck/ui-commands'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useKind, useWizard } from './state'
-import { GUIDES, PARTS_PAGE, phasesOf, stepById, stepsOf } from './steps'
+import { useKind, useVehicleIs, useWizard } from './state'
+import { GUIDES, PARTS_PAGE, phasesFor, stepById } from './steps'
 import WizardLink from './WizardLink.vue'
 import WizardParts from './WizardParts.vue'
 import WizardStep from './WizardStep.vue'
@@ -57,8 +57,9 @@ const props = defineProps<{
 const { t } = useI18n()
 const { done } = useWizard()
 const kind = useKind()
-const phases = computed(() => (kind.value === undefined ? [] : phasesOf(kind.value)))
-const steps = computed(() => (kind.value === undefined ? [] : stepsOf(kind.value)))
+const is = useVehicleIs()
+const phases = computed(() => (kind.value === undefined ? [] : phasesFor(kind.value, is.value)))
+const steps = computed(() => phases.value.flatMap(phase => phase.steps))
 /** The step chosen, if it is one of this kind's. */
 const shown = computed(() => steps.value.find(step => step.id === stepById(props.page)?.id))
 const doneCount = computed(() => steps.value.filter(step => done.value.includes(step.id)).length)

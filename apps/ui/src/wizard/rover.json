@@ -13,6 +13,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Boat configuration",
@@ -44,6 +45,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Accelerometer calibration",
@@ -71,6 +73,7 @@
      "need": 90,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Compass calibration",
@@ -97,6 +100,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Radio control calibration",
@@ -127,6 +131,7 @@
      "need": 90,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Serial port options",
@@ -159,6 +164,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Power modules",
@@ -187,6 +193,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Power modules",
@@ -241,6 +248,7 @@
      "need": 100,
      "note": "Set the ESC to drive forward and reverse.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Motor and servo connections",
@@ -284,6 +292,7 @@
      "need": 100,
      "note": "Test at 20% throttle. Reverse an output that turns the wrong way. Raise the throttle until the motor just turns, and set MOT_THR_MIN to it.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Motor and servo configuration",
@@ -310,6 +319,7 @@
      "need": 80,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "ESC calibration",
@@ -330,6 +340,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Control modes",
@@ -363,6 +374,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Failsafes",
@@ -402,6 +414,7 @@
      "need": 100,
      "note": "Arm and drive in Manual. If it pulls to one side with the steering centred, save the steering trim.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Arming",
@@ -438,6 +451,7 @@
      "need": 100,
      "note": "Drive in Manual at 50 to 80% throttle. Move the LearnCruise switch high for a few seconds and back: the message \"Cruise Learned\" says the values are set.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Speed and throttle tuning",
@@ -461,6 +475,7 @@
      "need": 100,
      "note": "Drive in Acro and compare the speed asked for with the speed reached. Tune ATC_SPEED_P, then ATC_SPEED_I (lower than P). ATC_ACCEL_MAX and ATC_DECEL_MAX are what the vehicle can do.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Speed and throttle tuning",
@@ -497,6 +512,7 @@
      "need": 100,
      "note": "Set ACRO_TURN_RATE to the fastest turn the vehicle makes (deg/s). Drive in Acro at a medium speed and tune ATC_STR_RAT_FF: more if it turns too slowly, less if it overshoots.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Turn rate tuning",
@@ -529,6 +545,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Turn rate tuning",
@@ -585,6 +602,7 @@
      "need": 30,
      "note": "WP_PIVOT_ANGLE 0 turns pivoting off; otherwise not below 30 (60 for example).",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Pivot turns",
@@ -611,6 +629,7 @@
      "need": 100,
      "note": "Drive a rectangle in Auto. Raise PSC_VEL_P until the corners are followed well without weaving on the straights.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Navigation tuning",
@@ -651,6 +670,7 @@
      "need": 70,
      "note": "PSC_VEL_D, if any, no more than 10% of PSC_VEL_P.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Navigation tuning",

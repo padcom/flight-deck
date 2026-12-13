@@ -19,9 +19,9 @@ ROVER = 'https://ardupilot.org/rover/docs/'
 COPTER = 'https://ardupilot.org/copter/docs/'
 
 
-def step(key, title, why, now, need=100, note='', links=(), changes=(), params=(), pages=(), rule='', before=''):
+def step(key, title, why, now, need=100, note='', links=(), changes=(), params=(), pages=(), rule='', before='', when=''):
     return {
-        'key': key, 'title': title, 'why': why, 'now': now, 'need': need, 'note': note, 'before': before,
+        'key': key, 'title': title, 'why': why, 'now': now, 'need': need, 'note': note, 'before': before, 'when': when,
         'links': [{'text': text, 'url': url} for text, url in links],
         'changes': [{'name': name, 'value': value, 'reason': reason} for name, value, reason in changes],
         'params': sorted(set(params) | {name for name, _, _ in changes}), 'pages': list(pages), 'rule': rule,
@@ -75,6 +75,77 @@ def battery(docs, more=()):
         ])
 
 
+QUADPLANE = 'https://ardupilot.org/plane/docs/'
+DSHOT_NOTE = 'With DShot ESCs (Q_M_PWM_TYPE 4 to 7) the range is by definition 1000 to 2000.'
+
+
+def vtol(key, title, why, now, **more):
+    """A step only a QuadPlane has (Q_ENABLE on), after Methodic Configurator's QuadPlane steps."""
+    return step(key, title, why, now, when='quadplane', **more)
+
+
+VTOL_SETUP = [
+    vtol('vtol_frame', 'VTOL frame',
+         'A QuadPlane\'s lift motors are set up as a multicopter\'s: the firmware has to know their frame, and whether they tilt '
+         'or the plane sits on its tail.',
+         'Before the motors are tested: ArduPlane builds the motors and the tilt only as it starts.',
+         changes=[('Q_ENABLE', 1, 'A QuadPlane, a VTOL plane: reboot, and read the parameters again for the Q_ ones')],
+         params=['Q_FRAME_CLASS', 'Q_FRAME_TYPE', 'Q_TILT_ENABLE', 'Q_TILT_TYPE', 'Q_TILT_MASK', 'Q_TAILSIT_ENABLE'],
+         note='Q_FRAME_CLASS, Q_FRAME_TYPE and Q_TILT_TYPE are read only as the vehicle starts: reboot after changing them. '
+              'Q_TILT_ENABLE and Q_TAILSIT_ENABLE are never both on: ArduPlane does not start then.',
+         links=[('QuadPlane frame setup', f'{QUADPLANE}quadplane-frame-setup.html'),
+                ('Tilt-rotors', f'{QUADPLANE}guide-tilt-rotor-plane.html'), ('Tailsitters', f'{QUADPLANE}guide-tailsitter.html')]),
+    vtol('vtol_motors', 'VTOL motors and ESCs',
+         'The lift motors\' ESCs have to be told how they are driven, and from which throttle the motors turn.',
+         'Before the motor test, which uses them.', rule='quadMotors',
+         changes=[('Q_M_PWM_MIN', None, DSHOT_NOTE), ('Q_M_PWM_MAX', None, DSHOT_NOTE)],
+         params=['Q_M_PWM_TYPE', 'Q_M_SPIN_ARM', 'Q_M_SPIN_MIN', 'Q_M_SPIN_MAX', 'Q_M_THST_EXPO', 'BRD_IO_DSHOT'],
+         note='Q_M_PWM_TYPE is read only as the vehicle starts. With PWM ESCs, calibrate them as a multicopter\'s.',
+         links=[('QuadPlane ESC calibration', f'{QUADPLANE}quadplane-esc-calibration.html'),
+                ('DShot ESCs', f'{QUADPLANE}common-dshot-escs.html')]),
+    vtol('vtol_motor_test', 'VTOL motor test',
+         'Each lift motor has to be where the firmware thinks it is, and turn the right way.',
+         'After the frame and the ESCs, before the first hover. Take the propellers off.',
+         params=['Q_M_SPIN_ARM', 'Q_M_SPIN_MIN'], pages=['setup.motor-test'],
+         note='Test the motors one by one, in the order the motor test gives (A, B, C…), and check each one\'s direction.',
+         links=[('QuadPlane frame setup', f'{QUADPLANE}quadplane-frame-setup.html')]),
+    vtol('vtol_loop_rate', 'Loop rate',
+         'Hovering needs the attitude to be controlled faster than a plane needs it.',
+         'Before the first hover.',
+         changes=[('SCHED_LOOP_RATE', 300, 'VTOL needs at least 100 Hz for correct operation')],
+         note='SCHED_LOOP_RATE is read only as the vehicle starts. On a slow (F4) flight controller 200 may be the most it does.',
+         links=[('QuadPlane parameters', f'{QUADPLANE}quadplane-parameters.html')]),
+]
+
+VTOL_FLIGHTS = [
+    vtol('vtol_first_hover', 'First hover',
+         'The first hover shows that the lift motors hold the plane level, and learns the throttle it hovers at.',
+         'Before any transition to forward flight.',
+         params=['Q_M_THST_HOVER', 'Q_ASSIST_SPEED', 'Q_RTL_MODE', 'Q_RTL_ALT'], pages=['setup.flight-modes'],
+         note='Take off in QSTABILIZE or QHOVER and hover low, a few minutes. Q_M_THST_HOVER is learned as it hovers. '
+              'Q_ASSIST_SPEED (a little above the stall speed) lets the lift motors help when the plane flies too slowly.',
+         links=[('QuadPlane flight modes', f'{QUADPLANE}quadplane-flight-modes.html'),
+                ('Assisted fixed-wing flight', f'{QUADPLANE}assisted-fixed-wing-flight.html')]),
+]
+
+VTOL_TUNING = [
+    vtol('vtol_quicktune_setup', 'VTOL Quicktune setup',
+         'The built-in VTOL Quicktune safely finds good gains for hovering.',
+         'Before the fixed-wing tuning: a QuadPlane takes off and lands on these gains.',
+         changes=[('QWIK_ENABLE', 1, 'Use the built-in VTOL Quicktune to estimate good PID starting values')],
+         params=['QWIK_AXES', 'QWIK_AUTO_SAVE', 'QWIK_DOUBLE_TIME', 'QWIK_OSC_SMAX', 'RC7_OPTION'], pages=['setup.channel-actions'],
+         note='Put QuickTune (181) on a switch of the transmitter. If the vehicle has the VTOL Quicktune Lua script, set its '
+              'QUIK_ENABLE to 0: the two must not run at once.',
+         links=[('VTOL Quicktune', f'{QUADPLANE}quicktune.html')]),
+    vtol('vtol_quicktune', 'VTOL Quicktune flight', 'The gains are found while the plane hovers.',
+         'After the setup, on a calm day.',
+         params=['Q_A_RAT_RLL_P', 'Q_A_RAT_RLL_I', 'Q_A_RAT_RLL_D', 'Q_A_RAT_PIT_P', 'Q_A_RAT_PIT_I', 'Q_A_RAT_PIT_D',
+                 'Q_A_RAT_YAW_P', 'Q_A_RAT_YAW_I'],
+         note='Hover in QLOITER or QHOVER and switch QuickTune on. It tunes roll, pitch and yaw in turn; with the switch high when '
+              'it is done the gains are kept, with it low they are put back.',
+         links=[('VTOL Quicktune', f'{QUADPLANE}quicktune.html')]),
+]
+
 PLANE_STEPS = [
     ('Basic configuration', False, [
         step('servo_functions', 'Servo outputs',
@@ -85,6 +156,7 @@ PLANE_STEPS = [
              pages=['setup.servo-output'], note='Check that every surface moves the right way, with the radio and in FBWA mode.',
              links=[('Choosing servo output functions', f'{PLANE}servo-functions.html'),
                     ('RC input throw and trim', f'{PLANE}rc-throw-trim.html')]),
+        *VTOL_SETUP,
         *common(PLANE),
         battery(PLANE),
         step('flight_modes', 'Flight modes',
@@ -132,9 +204,11 @@ PLANE_STEPS = [
              'Before every flight, and the first most of all.',
              note='Keep the plane still for 30 seconds after power-up while the gyroscopes calibrate. Cover the pitot tube.\n'
                   'Wait for a GNSS fix. Hold the plane in FBWA and tilt it: the surfaces must move to bring it back to level.\n'
-                  'The centre of gravity is where the plans say: a little nose-heavy is safer than tail-heavy.',
-             params=['PTCH_LIM_MAX_DEG', 'PTCH_LIM_MIN_DEG', 'ROLL_LIMIT_DEG', 'STAB_PITCH_DOWN'],
+                  'The centre of gravity is where the plans say: a little nose-heavy is safer than tail-heavy.\n'
+                  'RTL_ALTITUDE is the height it comes back at: above every tree and building around.',
+             params=['PTCH_LIM_MAX_DEG', 'PTCH_LIM_MIN_DEG', 'ROLL_LIMIT_DEG', 'STAB_PITCH_DOWN', 'RTL_ALTITUDE'],
              links=[('Starting up and calibrating', f'{PLANE}starting-up-and-calibrating-arduplane.html')]),
+        *VTOL_FLIGHTS,
         step('first_flight', 'First flight and level',
              'The first flight shows whether the plane is controlled, and where it flies level.',
              'Before tuning: tuning needs a plane that flies in FBWA.',
@@ -144,6 +218,7 @@ PLANE_STEPS = [
              links=[('Starting up and calibrating', f'{PLANE}starting-up-and-calibrating-arduplane.html')]),
     ]),
     ('Tuning', False, [
+        *VTOL_TUNING,
         step('autotune_setup', 'Autotune setup', 'Autotune finds the gains of roll and pitch (and yaw) while the plane flies.',
              'Roll and pitch are tuned first: the speed, height and navigation controllers rely on them.',
              changes=[('AUTOTUNE_LEVEL', 6, 'A medium tune. 7 is sharper; gliders use 2 or 3'),
@@ -405,13 +480,17 @@ VEHICLES = {
 
 
 def build(kind, phases):
-    number = 0
+    number = vtol = 0
     out = []
     for name, optional, steps in phases:
         listed = []
         for one in steps:
-            number += 1
             key = one.pop('key')
+            if one['when']:
+                vtol += 1
+                listed.append({'id': f'{kind}_{number:02}q{vtol}_{key}', **one, 'title': f'Q{vtol}. {one["title"]}', 'scripts': []})
+                continue
+            number += 1
             listed.append({'id': f'{kind}_{number:02}_{key}', **one, 'title': f'{number}. {one["title"]}', 'scripts': []})
         out.append({'name': name, 'optional': optional, 'steps': listed})
     return out
@@ -419,8 +498,8 @@ def build(kind, phases):
 
 def check(kind, phases, definitions):
     known = set(re.findall(r'<param humanName="[^"]*" name="(?:[A-Za-z0-9]+:)?([A-Z0-9_]+)"', definitions.read_text()))
-    # Named only for the older firmware.
-    older = {'ATC_ACCEL_P_MAX', 'ATC_ACCEL_R_MAX'}
+    # Named only for the older firmware (a helicopter's flybar and external gyro went in 4.7: ArduPilot e891620ec1).
+    older = {'ATC_ACCEL_P_MAX', 'ATC_ACCEL_R_MAX', 'H_FLYBAR_MODE', 'H_GYR_GAIN'}
     unknown = sorted({name for phase in phases for one in phase['steps'] for name in one['params']} - known - older)
     if unknown:
         sys.exit(f'{kind}: not parameters of ArduPilot: {", ".join(unknown)}')

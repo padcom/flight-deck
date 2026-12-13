@@ -1,10 +1,11 @@
 // What the wizard keeps in this window's storage: what the vehicle is made of, and the steps that are done; and the kind of
 // vehicle it is for.
 import { type ComputedRef, type Ref, computed } from 'vue'
+import { useParams } from '../backend/params'
 import { useVehicle } from '../backend/vehicle'
 import { injectable } from '../injectable'
 import { type SettingsStorage, namesSetting, persisted } from '../settings'
-import { type Kind, kindOf } from './steps'
+import { type Kind, kindOf, vehicleIs } from './steps'
 import { NO_PARTS, type Parts } from './values'
 
 /** The wizard's state. */
@@ -51,4 +52,17 @@ export function useKind(): ComputedRef<Kind | undefined> {
   const { parts } = useWizard()
 
   return computed(() => kindOf(vehicle.state.value.heartbeat?.type ?? null, parts.value.vehicle))
+}
+
+/**
+ * What more the vehicle is, for the steps only some vehicles of its kind have: a QuadPlane when its Q_ENABLE is on, or when
+ * the wizard was told it takes off vertically (the first of its steps turns Q_ENABLE on).
+ *
+ * @returns it
+ */
+export function useVehicleIs(): ComputedRef<string[]> {
+  const params = useParams()
+  const { parts } = useWizard()
+
+  return computed(() => vehicleIs(params.facts('Q_ENABLE').vehicle, parts.value.vtol))
 }

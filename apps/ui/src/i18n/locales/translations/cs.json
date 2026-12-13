@@ -4868,7 +4868,8 @@
       "cruise": "Cestovní rychlost (m/s)",
       "rotor": "Průměr nosného rotoru (m)",
       "body": "Druh",
-      "steering": "Řízení"
+      "steering": "Řízení",
+      "vtol": "Vzlétá a přistává svisle (QuadPlane)"
     },
     "choice": {
       "unknown": "Nevím",

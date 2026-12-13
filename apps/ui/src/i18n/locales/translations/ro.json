@@ -4868,7 +4868,8 @@
       "cruise": "Viteza de croazieră (m/s)",
       "rotor": "Diametrul rotorului principal (m)",
       "body": "Tip",
-      "steering": "Direcție"
+      "steering": "Direcție",
+      "vtol": "Decolează și aterizează vertical (QuadPlane)"
     },
     "choice": {
       "unknown": "Nu știu",

@@ -4868,7 +4868,8 @@
       "cruise": "Kruissnelheid (m/s)",
       "rotor": "Diameter hoofdrotor (m)",
       "body": "Soort",
-      "steering": "Besturing"
+      "steering": "Besturing",
+      "vtol": "Stijgt op en landt verticaal (QuadPlane)"
     },
     "choice": {
       "unknown": "Weet ik niet",

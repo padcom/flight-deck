@@ -4868,7 +4868,8 @@
       "cruise": "Cestovná rýchlosť (m/s)",
       "rotor": "Priemer nosného rotora (m)",
       "body": "Druh",
-      "steering": "Riadenie"
+      "steering": "Riadenie",
+      "vtol": "Vzlieta a pristáva zvislo (QuadPlane)"
     },
     "choice": {
       "unknown": "Neviem",

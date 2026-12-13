@@ -52,6 +52,8 @@ export interface Step {
   pages: string[]
   /** How its values are worked out (values.ts; '' for none). */
   rule: string
+  /** The kind of vehicle it is only for, within its kind ('quadplane': a plane with Q_ENABLE on); '' or none: every one. */
+  when?: string
 }
 
 /** Some steps that go together. */
@@ -90,6 +92,27 @@ export const phasesOf = (kind: Kind): readonly Phase[] => PHASES[kind]
  * @returns the steps
  */
 export const stepsOf = (kind: Kind): readonly Step[] => PHASES[kind].flatMap(({ steps }) => steps)
+
+/**
+ * The phases of a kind of vehicle as this vehicle has them: without the steps for vehicles it is not.
+ *
+ * @param kind the kind
+ * @param is what more the vehicle is ('quadplane')
+ * @returns the phases
+ */
+export function phasesFor(kind: Kind, is: readonly string[]): Phase[] {
+  return PHASES[kind].map(phase => ({ ...phase, steps: phase.steps.filter(({ when }) => !when || is.includes(when)) }))
+}
+
+/**
+ * What more a vehicle is, for the steps only some vehicles of its kind have.
+ *
+ * @param qEnable its Q_ENABLE (undefined: not known)
+ * @param vtol whether the wizard was told it takes off vertically ('yes', 'no' or '')
+ * @returns it: 'quadplane' or nothing
+ */
+export const vehicleIs = (qEnable: number | undefined, vtol: string): string[] => (
+  (qEnable ?? 0) > 0 || vtol === 'yes' ? ['quadplane'] : [])
 
 /** Every step (their names are their kind's and their own). */
 const STEPS: readonly Step[] = KINDS.flatMap(stepsOf)

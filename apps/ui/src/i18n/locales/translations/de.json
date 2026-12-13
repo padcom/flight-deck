@@ -4868,7 +4868,8 @@
       "cruise": "Reisegeschwindigkeit (m/s)",
       "rotor": "Hauptrotordurchmesser (m)",
       "body": "Bauart",
-      "steering": "Lenkung"
+      "steering": "Lenkung",
+      "vtol": "Startet und landet senkrecht (QuadPlane)"
     },
     "choice": {
       "unknown": "Weiß nicht",

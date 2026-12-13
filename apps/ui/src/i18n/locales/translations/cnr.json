@@ -4868,7 +4868,8 @@
       "cruise": "Putna brzina (m/s)",
       "rotor": "Prečnik glavnog rotora (m)",
       "body": "Vrsta",
-      "steering": "Upravljanje"
+      "steering": "Upravljanje",
+      "vtol": "Polijeće i slijeće vertikalno (QuadPlane)"
     },
     "choice": {
       "unknown": "Ne znam",

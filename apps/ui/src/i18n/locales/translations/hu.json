@@ -4868,7 +4868,8 @@
       "cruise": "Utazósebesség (m/s)",
       "rotor": "Főrotor átmérője (m)",
       "body": "Fajta",
-      "steering": "Kormányzás"
+      "steering": "Kormányzás",
+      "vtol": "Függőlegesen száll fel és le (QuadPlane)"
     },
     "choice": {
       "unknown": "Nem tudom",

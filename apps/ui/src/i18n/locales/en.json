@@ -4065,7 +4065,8 @@
       "cruise": "Cruise speed (m/s)",
       "rotor": "Main rotor diameter (m)",
       "body": "Body",
-      "steering": "Steering"
+      "steering": "Steering",
+      "vtol": "Takes off and lands vertically (QuadPlane)"
     },
     "choice": {
       "unknown": "Don't know",

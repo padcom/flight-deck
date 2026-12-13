@@ -4868,7 +4868,8 @@
       "cruise": "Potovalna hitrost (m/s)",
       "rotor": "Premer glavnega rotorja (m)",
       "body": "Vrsta",
-      "steering": "Krmiljenje"
+      "steering": "Krmiljenje",
+      "vtol": "Vzleti in pristane navpično (QuadPlane)"
     },
     "choice": {
       "unknown": "Ne vem",

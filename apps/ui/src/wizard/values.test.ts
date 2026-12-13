@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { PAGES } from '../config/pages'
-import { KINDS, kindOf, kindOfStep, phasesOf, stepById, stepsOf } from './steps'
+import { KINDS, kindOf, kindOfStep, phasesFor, phasesOf, stepById, stepsOf, vehicleIs } from './steps'
 import { NO_PARTS, type Parts, isSet, proposals } from './values'
 
 const PARTS: Parts = { ...NO_PARTS, prop: 10, cells: 4, chemistry: 'lipo', capacity: 5000, poles: 14, esc: 'yes', mcu: 'faster' }
@@ -140,4 +140,19 @@ it('knows what is set already', () => {
   const [one] = proposals(stepById('13_initial_atc')!, NO_PARTS, name => (name === 'ATC_THR_MIX_MAN' ? Math.fround(0.1) : 5))
     .filter(({ name }) => name === 'ATC_THR_MIX_MAN')
   expect([isSet(one!), isSet({ ...one!, current: 0.2 }), isSet({ ...one!, current: undefined })]).toEqual([true, false, false])
+})
+
+it('shows a QuadPlane\'s steps only to a plane whose Q_ENABLE is on, or that is said to take off vertically', () => {
+  const vtol = (is: string[]) => phasesFor('plane', is).flatMap(({ steps }) => steps).filter(({ when }) => when).length
+  expect([vtol([]), vtol(['quadplane'])]).toEqual([0, 7])
+  expect([vehicleIs(1, ''), vehicleIs(0, 'yes'), vehicleIs(undefined, 'yes'), vehicleIs(0, 'no'), vehicleIs(undefined, '')])
+    .toEqual([['quadplane'], ['quadplane'], ['quadplane'], [], []])
+  expect(phasesFor('copter', []).flatMap(({ steps }) => steps)).toEqual(stepsOf('copter'))
+})
+
+it('gives a QuadPlane\'s DShot motors their range, and turns on its loop rate and Quicktune', () => {
+  expect(proposed('plane_01q2_vtol_motors', NO_PARTS, { Q_M_PWM_TYPE: 6 })).toEqual({ Q_M_PWM_MIN: 1000, Q_M_PWM_MAX: 2000 })
+  expect(proposed('plane_01q2_vtol_motors', NO_PARTS, { Q_M_PWM_TYPE: 0 })).toEqual({})
+  expect(proposed('plane_01q4_vtol_loop_rate', NO_PARTS)).toEqual({ SCHED_LOOP_RATE: 300 })
+  expect(proposed('plane_15q6_vtol_quicktune_setup', NO_PARTS)).toEqual({ QWIK_ENABLE: 1 })
 })

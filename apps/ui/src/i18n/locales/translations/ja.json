@@ -4868,7 +4868,8 @@
       "cruise": "巡航速度(m/s)",
       "rotor": "メインローターの直径(m)",
       "body": "種類",
-      "steering": "操舵"
+      "steering": "操舵",
+      "vtol": "垂直に離着陸する(QuadPlane)"
     },
     "choice": {
       "unknown": "わからない",

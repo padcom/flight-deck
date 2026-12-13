@@ -51,3 +51,21 @@ test('the wizard has the steps of the kind of vehicle chosen when none is connec
     await app.close()
   }
 })
+
+test('the wizard has a QuadPlane\'s steps only for a plane said to take off vertically', async () => {
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-wizard-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await window.locator('[data-command-button="nav.wizard"]').click()
+    await choose(window.locator('[data-part="vehicle"]').first(), 'Plane')
+    await expect(window.getByTestId('wizard-progress')).toContainText('of 23')
+    await choose(window.locator('[data-part="vtol"]').first(), 'Yes')
+    await expect(window.getByTestId('wizard-progress')).toContainText('of 30')
+    await window.locator('[data-step="plane_01_servo_functions"]').click()
+    await window.locator('[data-command-button="wizard.next"]').click()
+    await expect(window.getByTestId('wizard-step')).toContainText('Q1. VTOL frame')
+  } finally {
+    await app.close()
+  }
+})

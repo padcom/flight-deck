@@ -1,7 +1,7 @@
 // The wizard's commands: go to a step, take the values it proposes (as drafts: the Write command writes them), say it is done and
 // go to the next, and start over.
 import { type Args, type ArgsSchema, type Command, ENABLED, disabled } from '@flight-deck/commands'
-import { type Kind, PARTS_PAGE, kindOf, kindOfStep, stepById, stepsOf } from '../wizard/steps'
+import { type Kind, PARTS_PAGE, type Step, kindOf, kindOfStep, phasesFor, stepById, vehicleIs } from '../wizard/steps'
 import { proposals } from '../wizard/values'
 import { type FlightContext, linked } from './context'
 
@@ -63,6 +63,19 @@ function kindFor(ctx: FlightContext, step: string): Kind {
 }
 
 /**
+ * The steps of a step's kind, as the vehicle has them (a QuadPlane's only for one).
+ *
+ * @param ctx the context
+ * @param step the step
+ * @returns them, in order
+ */
+function stepsFor(ctx: FlightContext, step: string): Step[] {
+  const is = vehicleIs(ctx.params.values.value.get('Q_ENABLE')?.value, ctx.wizard.parts.value.vtol)
+
+  return phasesFor(kindFor(ctx, step), is).flatMap(phase => phase.steps)
+}
+
+/**
  * Says a step is done, and goes to the next.
  *
  * @param ctx the context
@@ -72,7 +85,7 @@ function kindFor(ctx: FlightContext, step: string): Kind {
 async function next(ctx: FlightContext, args: Args): Promise<void> {
   const step = String(args.step)
   const { done } = ctx.wizard
-  const steps = stepsOf(kindFor(ctx, step))
+  const steps = stepsFor(ctx, step)
   const at = steps.findIndex(one => one.id === step)
   done.value = [...new Set([...done.value, ...at < 0 ? [] : [step]])]
   await ctx.go('wizard', steps[at + 1]?.id ?? PARTS_PAGE)

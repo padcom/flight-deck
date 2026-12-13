@@ -13,6 +13,7 @@
      "need": 100,
      "note": "Check that every surface moves the right way, with the radio and in FBWA mode.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Choosing servo output functions",
@@ -40,6 +41,149 @@
      "scripts": []
     },
     {
+     "id": "plane_01q1_vtol_frame",
+     "title": "Q1. VTOL frame",
+     "why": "A QuadPlane's lift motors are set up as a multicopter's: the firmware has to know their frame, and whether they tilt or the plane sits on its tail.",
+     "now": "Before the motors are tested: ArduPlane builds the motors and the tilt only as it starts.",
+     "need": 100,
+     "note": "Q_FRAME_CLASS, Q_FRAME_TYPE and Q_TILT_TYPE are read only as the vehicle starts: reboot after changing them. Q_TILT_ENABLE and Q_TAILSIT_ENABLE are never both on: ArduPlane does not start then.",
+     "before": "",
+     "when": "quadplane",
+     "links": [
+      {
+       "text": "QuadPlane frame setup",
+       "url": "https://ardupilot.org/plane/docs/quadplane-frame-setup.html"
+      },
+      {
+       "text": "Tilt-rotors",
+       "url": "https://ardupilot.org/plane/docs/guide-tilt-rotor-plane.html"
+      },
+      {
+       "text": "Tailsitters",
+       "url": "https://ardupilot.org/plane/docs/guide-tailsitter.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "Q_ENABLE",
+       "value": 1,
+       "reason": "A QuadPlane, a VTOL plane: reboot, and read the parameters again for the Q_ ones"
+      }
+     ],
+     "params": [
+      "Q_ENABLE",
+      "Q_FRAME_CLASS",
+      "Q_FRAME_TYPE",
+      "Q_TAILSIT_ENABLE",
+      "Q_TILT_ENABLE",
+      "Q_TILT_MASK",
+      "Q_TILT_TYPE"
+     ],
+     "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "plane_01q2_vtol_motors",
+     "title": "Q2. VTOL motors and ESCs",
+     "why": "The lift motors' ESCs have to be told how they are driven, and from which throttle the motors turn.",
+     "now": "Before the motor test, which uses them.",
+     "need": 100,
+     "note": "Q_M_PWM_TYPE is read only as the vehicle starts. With PWM ESCs, calibrate them as a multicopter's.",
+     "before": "",
+     "when": "quadplane",
+     "links": [
+      {
+       "text": "QuadPlane ESC calibration",
+       "url": "https://ardupilot.org/plane/docs/quadplane-esc-calibration.html"
+      },
+      {
+       "text": "DShot ESCs",
+       "url": "https://ardupilot.org/plane/docs/common-dshot-escs.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "Q_M_PWM_MIN",
+       "value": null,
+       "reason": "With DShot ESCs (Q_M_PWM_TYPE 4 to 7) the range is by definition 1000 to 2000."
+      },
+      {
+       "name": "Q_M_PWM_MAX",
+       "value": null,
+       "reason": "With DShot ESCs (Q_M_PWM_TYPE 4 to 7) the range is by definition 1000 to 2000."
+      }
+     ],
+     "params": [
+      "BRD_IO_DSHOT",
+      "Q_M_PWM_MAX",
+      "Q_M_PWM_MIN",
+      "Q_M_PWM_TYPE",
+      "Q_M_SPIN_ARM",
+      "Q_M_SPIN_MAX",
+      "Q_M_SPIN_MIN",
+      "Q_M_THST_EXPO"
+     ],
+     "pages": [],
+     "rule": "quadMotors",
+     "scripts": []
+    },
+    {
+     "id": "plane_01q3_vtol_motor_test",
+     "title": "Q3. VTOL motor test",
+     "why": "Each lift motor has to be where the firmware thinks it is, and turn the right way.",
+     "now": "After the frame and the ESCs, before the first hover. Take the propellers off.",
+     "need": 100,
+     "note": "Test the motors one by one, in the order the motor test gives (A, B, C…), and check each one's direction.",
+     "before": "",
+     "when": "quadplane",
+     "links": [
+      {
+       "text": "QuadPlane frame setup",
+       "url": "https://ardupilot.org/plane/docs/quadplane-frame-setup.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "Q_M_SPIN_ARM",
+      "Q_M_SPIN_MIN"
+     ],
+     "pages": [
+      "setup.motor-test"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "plane_01q4_vtol_loop_rate",
+     "title": "Q4. Loop rate",
+     "why": "Hovering needs the attitude to be controlled faster than a plane needs it.",
+     "now": "Before the first hover.",
+     "need": 100,
+     "note": "SCHED_LOOP_RATE is read only as the vehicle starts. On a slow (F4) flight controller 200 may be the most it does.",
+     "before": "",
+     "when": "quadplane",
+     "links": [
+      {
+       "text": "QuadPlane parameters",
+       "url": "https://ardupilot.org/plane/docs/quadplane-parameters.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "SCHED_LOOP_RATE",
+       "value": 300,
+       "reason": "VTOL needs at least 100 Hz for correct operation"
+      }
+     ],
+     "params": [
+      "SCHED_LOOP_RATE"
+     ],
+     "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
      "id": "plane_02_accelerometer",
      "title": "2. Board orientation and accelerometer calibration",
      "why": "The flight controller has to know how it is mounted, and where level is, before anything it measures can be trusted.",
@@ -47,6 +191,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Accelerometer calibration",
@@ -74,6 +219,7 @@
      "need": 90,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Compass calibration",
@@ -100,6 +246,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Radio control calibration",
@@ -130,6 +277,7 @@
      "need": 90,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Serial port options",
@@ -162,6 +310,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Power modules",
@@ -190,6 +339,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Power modules",
@@ -238,6 +388,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Flight modes",
@@ -272,6 +423,7 @@
      "need": 80,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "ESC calibration",
@@ -295,6 +447,7 @@
      "need": 60,
      "note": "Without an airspeed sensor, set ARSPD_TYPE to 0: it is an MS4525 sensor otherwise.\nCover the pitot tube while the plane starts. Blowing into it should show 6 m/s or more.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Calibrating an airspeed sensor",
@@ -323,6 +476,7 @@
      "need": 100,
      "note": "The maximum should be a little below what the plane reaches in level flight at full throttle (THR_MAX).",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Airspeed parameters setup",
@@ -371,6 +525,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Failsafe function",
@@ -406,6 +561,7 @@
      "need": 70,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Automatic trim",
@@ -435,8 +591,9 @@
      "why": "Most crashes of a first flight come from a surface that moves the wrong way.",
      "now": "Before every flight, and the first most of all.",
      "need": 100,
-     "note": "Keep the plane still for 30 seconds after power-up while the gyroscopes calibrate. Cover the pitot tube.\nWait for a GNSS fix. Hold the plane in FBWA and tilt it: the surfaces must move to bring it back to level.\nThe centre of gravity is where the plans say: a little nose-heavy is safer than tail-heavy.",
+     "note": "Keep the plane still for 30 seconds after power-up while the gyroscopes calibrate. Cover the pitot tube.\nWait for a GNSS fix. Hold the plane in FBWA and tilt it: the surfaces must move to bring it back to level.\nThe centre of gravity is where the plans say: a little nose-heavy is safer than tail-heavy.\nRTL_ALTITUDE is the height it comes back at: above every tree and building around.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Starting up and calibrating",
@@ -448,9 +605,42 @@
       "PTCH_LIM_MAX_DEG",
       "PTCH_LIM_MIN_DEG",
       "ROLL_LIMIT_DEG",
+      "RTL_ALTITUDE",
       "STAB_PITCH_DOWN"
      ],
      "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "plane_14q5_vtol_first_hover",
+     "title": "Q5. First hover",
+     "why": "The first hover shows that the lift motors hold the plane level, and learns the throttle it hovers at.",
+     "now": "Before any transition to forward flight.",
+     "need": 100,
+     "note": "Take off in QSTABILIZE or QHOVER and hover low, a few minutes. Q_M_THST_HOVER is learned as it hovers. Q_ASSIST_SPEED (a little above the stall speed) lets the lift motors help when the plane flies too slowly.",
+     "before": "",
+     "when": "quadplane",
+     "links": [
+      {
+       "text": "QuadPlane flight modes",
+       "url": "https://ardupilot.org/plane/docs/quadplane-flight-modes.html"
+      },
+      {
+       "text": "Assisted fixed-wing flight",
+       "url": "https://ardupilot.org/plane/docs/assisted-fixed-wing-flight.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "Q_ASSIST_SPEED",
+      "Q_M_THST_HOVER",
+      "Q_RTL_ALT",
+      "Q_RTL_MODE"
+     ],
+     "pages": [
+      "setup.flight-modes"
+     ],
      "rule": "",
      "scripts": []
     },
@@ -462,6 +652,7 @@
      "need": 100,
      "note": "Fly in Manual or FBWA. With the sticks centred in FBWA the plane should fly level: if it climbs or sinks at cruise, change PTCH_TRIM_DEG. On the next flight switch to RTL to check that it comes back.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Starting up and calibrating",
@@ -483,6 +674,72 @@
    "optional": false,
    "steps": [
     {
+     "id": "plane_15q6_vtol_quicktune_setup",
+     "title": "Q6. VTOL Quicktune setup",
+     "why": "The built-in VTOL Quicktune safely finds good gains for hovering.",
+     "now": "Before the fixed-wing tuning: a QuadPlane takes off and lands on these gains.",
+     "need": 100,
+     "note": "Put QuickTune (181) on a switch of the transmitter. If the vehicle has the VTOL Quicktune Lua script, set its QUIK_ENABLE to 0: the two must not run at once.",
+     "before": "",
+     "when": "quadplane",
+     "links": [
+      {
+       "text": "VTOL Quicktune",
+       "url": "https://ardupilot.org/plane/docs/quicktune.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "QWIK_ENABLE",
+       "value": 1,
+       "reason": "Use the built-in VTOL Quicktune to estimate good PID starting values"
+      }
+     ],
+     "params": [
+      "QWIK_AUTO_SAVE",
+      "QWIK_AXES",
+      "QWIK_DOUBLE_TIME",
+      "QWIK_ENABLE",
+      "QWIK_OSC_SMAX",
+      "RC7_OPTION"
+     ],
+     "pages": [
+      "setup.channel-actions"
+     ],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "plane_15q7_vtol_quicktune",
+     "title": "Q7. VTOL Quicktune flight",
+     "why": "The gains are found while the plane hovers.",
+     "now": "After the setup, on a calm day.",
+     "need": 100,
+     "note": "Hover in QLOITER or QHOVER and switch QuickTune on. It tunes roll, pitch and yaw in turn; with the switch high when it is done the gains are kept, with it low they are put back.",
+     "before": "",
+     "when": "quadplane",
+     "links": [
+      {
+       "text": "VTOL Quicktune",
+       "url": "https://ardupilot.org/plane/docs/quicktune.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "Q_A_RAT_PIT_D",
+      "Q_A_RAT_PIT_I",
+      "Q_A_RAT_PIT_P",
+      "Q_A_RAT_RLL_D",
+      "Q_A_RAT_RLL_I",
+      "Q_A_RAT_RLL_P",
+      "Q_A_RAT_YAW_I",
+      "Q_A_RAT_YAW_P"
+     ],
+     "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
      "id": "plane_16_autotune_setup",
      "title": "16. Autotune setup",
      "why": "Autotune finds the gains of roll and pitch (and yaw) while the plane flies.",
@@ -490,6 +747,7 @@
      "need": 100,
      "note": "Put AUTOTUNE on the mode switch. Check that every surface moves the right way, and that AIRSPEED_MIN is right: autotune does nothing below it. RLL_RATE_SMAX and PTCH_RATE_SMAX limit how fast the servos are asked to move.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Automatic tuning with AUTOTUNE",
@@ -533,6 +791,7 @@
      "need": 100,
      "note": "Fly in AUTOTUNE above the minimum airspeed and make at least 20 sharp movements on each axis. The gains are saved as you go. If pitch oscillates slowly (1 or 2 times a second) afterwards, halve PTCH_RATE_I.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Automatic tuning with AUTOTUNE",
@@ -567,6 +826,7 @@
      "need": 60,
      "note": "PTCH2SRV_RLL (0.7 to 1.4) keeps the height in turns. KFF_RDDRMIX (no more than 1) mixes rudder into turns.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Roll and pitch by hand",
@@ -607,6 +867,7 @@
      "need": 50,
      "note": "Only with an airspeed sensor. Fly circuits, not long straight stretches.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Calibrating an airspeed sensor",
@@ -636,6 +897,7 @@
      "need": 50,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Calibrating an airspeed sensor",
@@ -665,6 +927,7 @@
      "need": 100,
      "note": "Measure them in FBWA: TRIM_THROTTLE is the throttle that holds the cruise speed level; TECS_CLMB_MAX about 80% of the climb at full throttle; TECS_SINK_MIN the sink with the throttle closed at cruise speed. An electric plane has only about 80% of its power at the end of a flight.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "TECS tuning guide",
@@ -696,6 +959,7 @@
      "need": 70,
      "note": "Loiter and watch the height. TECS_TIME_CONST goes up in steps of 1 (to no more than 10), TECS_PTCH_DAMP in steps of 0.1 (to no more than 0.5). Gliders use TECS_SPDWEIGHT 2.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "TECS tuning guide",
@@ -723,6 +987,7 @@
      "need": 100,
      "note": "Fly a rectangle in AUTO. If the turns are slow, take 5 off NAVL1_PERIOD; if it weaves, add 1 or 2. WP_RADIUS about the turn's radius.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Navigation tuning",

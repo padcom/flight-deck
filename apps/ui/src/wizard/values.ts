@@ -32,18 +32,20 @@ export interface Parts {
   body: string
   /** How a rover steers: 'normal' or 'skid'. */
   steering: string
+  /** Whether a plane takes off and lands vertically (a QuadPlane): 'yes' or 'no'. */
+  vtol: string
 }
 
 /** Nothing known. */
 export const NO_PARTS: Readonly<Parts> = {
   vehicle: '', prop: null, cells: null, chemistry: 'lipo', capacity: null, poles: null, esc: '', mcu: '', stall: null,
-  cruise: null, rotor: null, body: '', steering: '',
+  cruise: null, rotor: null, body: '', steering: '', vtol: '',
 }
 
 /** What each kind of vehicle is asked about. */
 export const PARTS_OF: Readonly<Record<Kind, readonly (keyof Parts)[]>> = {
   copter: ['prop', 'cells', 'chemistry', 'capacity', 'poles', 'esc', 'mcu'],
-  plane: ['stall', 'cruise', 'cells', 'chemistry', 'capacity'],
+  plane: ['vtol', 'stall', 'cruise', 'cells', 'chemistry', 'capacity'],
   rover: ['body', 'steering', 'cells', 'chemistry', 'capacity'],
   heli: ['rotor', 'cells', 'chemistry', 'capacity'],
 }
@@ -213,6 +215,20 @@ function planeSpeeds(parts: Parts): Values {
   }
 }
 
+/** Q_M_PWM_TYPE's DShot protocols, whose range is by definition 1000 to 2000. */
+const DSHOT = new Set([4, 5, 6, 7])
+
+/**
+ * A QuadPlane's lift motors' range, when their ESCs are DShot (Methodic Configurator's step 14).
+ *
+ * @param _ the parts
+ * @param read the vehicle's values
+ * @returns the values
+ */
+const quadMotors = (_: Parts, read: Read): Values => (DSHOT.has(read('Q_M_PWM_TYPE') ?? -1)
+  ? { Q_M_PWM_MIN: 1000, Q_M_PWM_MAX: 2000 }
+  : {})
+
 /**
  * How fast a plane may pitch: about 1 g at its cruise speed.
  *
@@ -317,6 +333,7 @@ const RULES: Readonly<Record<string, (parts: Parts, read: Read) => Values>> = {
   yawFilter: (_, read) => ({ ATC_RAT_YAW_FLTD: from(read('INS_GYRO_FILTER'), n => n / 4) }),
   planeSpeeds,
   planeTurns,
+  quadMotors,
   roverFrame,
   roverOutputs,
   roverSteering,

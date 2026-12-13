@@ -4868,7 +4868,8 @@
       "cruise": "Velocidade de cruzeiro (m/s)",
       "rotor": "Diâmetro do rotor principal (m)",
       "body": "Tipo",
-      "steering": "Direção"
+      "steering": "Direção",
+      "vtol": "Descola e aterra na vertical (QuadPlane)"
     },
     "choice": {
       "unknown": "Não sei",

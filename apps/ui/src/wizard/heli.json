@@ -13,6 +13,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Hardware configuration",
@@ -39,6 +40,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Accelerometer calibration",
@@ -66,6 +68,7 @@
      "need": 90,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Compass calibration",
@@ -92,6 +95,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Radio control calibration",
@@ -122,6 +126,7 @@
      "need": 90,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Serial port options",
@@ -154,6 +159,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Power modules",
@@ -182,6 +188,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Power modules",
@@ -230,6 +237,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Connecting the flight controller",
@@ -258,6 +266,7 @@
      "need": 100,
      "note": "Level the swashplate with the servos as close to 1500 as you can. Use the Heli Setup page or the Full Parameter List: Basic and Extended Tuning make changes that do not suit a helicopter.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Swashplate setup",
@@ -291,6 +300,7 @@
      "need": 100,
      "note": "Measure the blades' pitch at H_COL_MIN and H_COL_MAX and enter it as H_COL_ANG_MIN and H_COL_ANG_MAX: -2 to +12 degrees for the first flights. H_COL_ZERO_THRST is 0 for symmetric blades.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Swashplate setup",
@@ -331,6 +341,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Tail rotor setup",
@@ -378,6 +389,7 @@
      "need": 100,
      "note": "H_RSC_RUNUP_TIME must be at least H_RSC_RAMP_TIME. Mode 1 (passthrough) is not recommended.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Rotor speed control",
@@ -422,6 +434,7 @@
      "need": 80,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "ESC calibration",
@@ -442,6 +455,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Flight modes",
@@ -472,6 +486,7 @@
      "need": 100,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Failsafes",
@@ -500,6 +515,7 @@
      "need": 100,
      "note": "A helicopter with a slow rotor (like many UAVs) starts with ATC_RAT_YAW_FF 0.05.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Preparing for tuning",
@@ -738,6 +754,7 @@
      "need": 100,
      "note": "In Stabilize, tilt the helicopter by hand: the swashplate tilts against it. Turn it quickly: the tail fights the turn. Then check the transmitter's sticks.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Pre-flight testing",
@@ -758,6 +775,7 @@
      "need": 100,
      "note": "The centre of gravity is on the main shaft. Spin up and check that the blades track. Hover in Stabilize with small corrections.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "First flight tests",
@@ -786,6 +804,7 @@
      "need": 100,
      "note": "Enter the roll angle of the hover in centidegrees (3.5 degrees is 350; negative for a rotor that turns anticlockwise), and the pitch in AHRS_TRIM_Y (radians). Do not trim with the transmitter.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "First flight tests",
@@ -809,6 +828,7 @@
      "need": 80,
      "note": "",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Notch filter for helicopters",
@@ -845,6 +865,7 @@
      "need": 100,
      "note": "In AltHold, spin up and climb to 3 to 5 metres over a 50 by 50 metre area, then switch to AutoTune with the sticks centred. It takes up to 15 minutes. Land and disarm in AutoTune to keep the gains.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Autotune",
@@ -891,6 +912,7 @@
      "need": 100,
      "note": "In AltHold, spin up and climb to 3 to 5 metres over a 50 by 50 metre area, then switch to AutoTune with the sticks centred. It takes up to 15 minutes. Land and disarm in AutoTune to keep the gains.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Autotune",
@@ -937,6 +959,7 @@
      "need": 100,
      "note": "In AltHold, spin up and climb to 3 to 5 metres over a 50 by 50 metre area, then switch to AutoTune with the sticks centred. It takes up to 15 minutes. Land and disarm in AutoTune to keep the gains.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Autotune",
@@ -983,6 +1006,7 @@
      "need": 100,
      "note": "In AltHold, spin up and climb to 3 to 5 metres over a 50 by 50 metre area, then switch to AutoTune with the sticks centred. It takes up to 15 minutes. Land and disarm in AutoTune to keep the gains.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Autotune",
@@ -1029,6 +1053,7 @@
      "need": 100,
      "note": "In AltHold, spin up and climb to 3 to 5 metres over a 50 by 50 metre area, then switch to AutoTune with the sticks centred. It takes up to 15 minutes. Land and disarm in AutoTune to keep the gains.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Autotune",
@@ -1075,6 +1100,7 @@
      "need": 100,
      "note": "In AltHold, spin up and climb to 3 to 5 metres over a 50 by 50 metre area, then switch to AutoTune with the sticks centred. It takes up to 15 minutes. Land and disarm in AutoTune to keep the gains.",
      "before": "",
+     "when": "",
      "links": [
       {
        "text": "Autotune",
