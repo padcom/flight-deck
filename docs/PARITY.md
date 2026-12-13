@@ -4,6 +4,38 @@ Compared on 2026-12-07: Flight Deck `c686ac9` with Mission Planner `adbcb309d`, 
 Nothing was run for it. A sample of the important gaps was checked a second time; the rest was not, so check an entry
 against the code before starting work on it.
 
+## Next: what changed upstream since then
+
+Checked on 2026-12-13 against Mission Planner `261271928` (3 commits since `adbcb309d`) and Methodic Configurator `76883e9b`
+(47 commits since `373fcdd`, the wizard's source). Each ticket names the upstream commits it follows.
+
+1. (H) **Remote ID: a UK operator ID's private key is broadcast.** A CAA operator ID is `GBR` and 13 characters, then a 3-character
+   private key that must not be sent. `apps/backend/src/remoteId.ts` sends the whole ID typed. Send only the first 16 characters when
+   it matches (Mission Planner's pattern: `^\s*(GBR[0-9a-z]{13})\W?[0-9a-z]{0,3}\s*$`), and say on the Remote ID page that the
+   key is left out. MP `261271928`.
+2. (M) **No reboot asked after a QuadPlane's frame is changed.** ArduPlane builds the VTOL motors and tilt only when it starts, but
+   `Q_FRAME_CLASS`, `Q_FRAME_TYPE` and `Q_TILT_TYPE` have no RebootRequired in the definitions, so `tellReboot`
+   (`apps/ui/src/commands/params.ts`) says nothing and a motor test drives the old frame. Keep a list of such names next to the
+   definitions' flag. AMC `41c62c41`.
+3. (M) **Wizard: QuadPlane steps.** A plane with `Q_ENABLE` gets only a plane's steps. Add from AMC: the VTOL frame class and type
+   (with the reboot of 2), the motor PWM type and its limits for digital ESCs (`Q_M_PWM_*`), the motor test, `SCHED_LOOP_RATE` 300,
+   and the built-in VTOL Quicktune (`QWIK_ENABLE` 1, the Lua script's `QUIK_ENABLE` 0) before the MAGFit flight. Shown only when
+   `Q_ENABLE` is on. AMC `8d36ef1e`, `2128b734`, `bd41e749`, `678072a4`, `794e6710`, `782809e1`.
+4. (M) **Wizard: a plane's servo outputs as an assistant**, as AMC's new `plane_servo_setup`: a function for each output, grouped
+   (controls, propulsion, the rest), a warning when a motor is on two outputs, the default or a safe 1400/1500/1600 travel, motors
+   1000–2000; for a QuadPlane the tilt servos (`Q_TILT_ENABLE`, `Q_TILT_MASK`) and, on a single or dual frame, a tailsitter or a
+   bicopter, never both set. AMC `7eec10ab`.
+5. (L) **Wizard: a plane's RTL altitude** (`RTL_ALTITUDE`) is shown before the first flight. AMC `8c947182`.
+6. (L) **Wizard: copter steps from AMC `76883e9b`.** `tools/methodic/steps.py` brings only a link to the OSD Parameter Screen
+   Editor on the OSD step (checked by running it).
+
+Looked at and not needed: MP's signing keys lost when the network changes (Flight Deck keeps the passphrases in the system's
+keeper of secrets, not by the computer's address); AMC's definitions fetched again after the firmware changes (Flight Deck fetches
+them for each firmware version); AMC's firmware upload to a board only in its bootloader (Flight Deck already waits for one); AMC's
+moves of battery, ESC and GNSS parameters between steps (they are taken from the vehicle or set by Flight Deck's own pages). AMC's
+plane, rover and helicopter steps are still mostly a copter's (a plane has the copter's motor notch, throttle controller, precision
+landing and optical flow), so `tools/methodic/vehicles.py` stays; only their QuadPlane parts are taken.
+
 **(H)** matters for ordinary flying or setup, **(M)** matters to some users, **(L)** is rarely used. What is done is taken out of the list. "Partly" means that some of it
 exists.
 
