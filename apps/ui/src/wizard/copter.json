@@ -1,6 +1,6 @@
 {
  "source": "https://github.com/ArduPilot/MethodicConfigurator",
- "commit": "373fcdd1dce261bd732a3715c708c3d65097e912",
+ "commit": "76883e9b696b9d6df2fffbde7e8661804c431218",
  "phases": [
   {
    "name": "IMU temperature calibration",
@@ -969,6 +969,10 @@
       {
        "text": "OSD (On Screen Display)",
        "url": "https://ardupilot.org/copter/docs/common-osd-overview.html"
+      },
+      {
+       "text": "OSD Parameter Screen Editor",
+       "url": "https://firmware.ardupilot.org/Tools/WebTools/OSDParamScreenEditor/"
       }
      ],
      "scripts": [],
