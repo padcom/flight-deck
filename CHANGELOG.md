@@ -2,6 +2,24 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.8.0
+
+Kept in step with Mission Planner and ArduPilot's Methodic Configurator, as they were on 2026-12-13.
+
+- Remote ID: an operator id of the EU or the UK is sent without its last three characters, its private key, which must never be
+  broadcast (as Mission Planner does now).
+- A QuadPlane's Q_FRAME_CLASS, Q_FRAME_TYPE and Q_TILT_TYPE ask for a reboot when they are written: ArduPlane builds the VTOL
+  motors only as it starts, and a motor test drove the old frame until then.
+- The wizard has a QuadPlane's steps, after Methodic Configurator's: the VTOL frame, its motors and ESCs (1000 to 2000 for DShot),
+  their test, a 300 Hz loop rate, the first hover and the built-in VTOL Quicktune. They are numbered Q1 to Q7 among a plane's, and
+  shown when Q_ENABLE is on, or when the wizard is told the plane takes off vertically.
+- The wizard's Servo outputs step for a plane chooses each output's function and travel (ArduPilot's, or a safe 1400 to 1600),
+  warns of a motor on two outputs, and, on a QuadPlane, sets which lift motors tilt and whether a single or dual motor frame is a
+  tailsitter or a bicopter. Only what changes is written.
+- The wizard shows a plane's RTL altitude before its first flight, and links the OSD Parameter Screen Editor on a multicopter's OSD
+  step.
+- Onboard OSD: showing a thing on a screen no longer downloads all the parameters again.
+
 ## 0.7.2
 
 - Flight Data's messages show their severity as an icon (an error, a warning, information) instead of a word; the word is in
