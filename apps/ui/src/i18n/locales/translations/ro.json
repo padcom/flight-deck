@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Nu s-a putut conecta: {error}. Verifică adresa și dacă vehiculul este pornit, apoi încearcă din nou.",
+      "heard": {
+        "nothing": "Nu a venit nimic de la {target}. Verifică dacă vehiculul este pornit și conectat și dacă niciun alt program nu folosește portul.",
+        "text": "{target} a trimis text, dar nu MAVLink: controlerul de zbor poate fi blocat la pornire sau portul nu este setat pe MAVLink. Ultimele cuvinte: {lines}",
+        "noise": "{target} a trimis {bytes} octeți care nu sunt MAVLink. Verifică dacă portul vehiculului este setat pe MAVLink.",
+        "noiseSerial": "{target} a trimis {bytes} octeți care nu sunt MAVLink. Verifică viteza (115200 prin USB, 57600 la majoritatea radiourilor) și dacă portul este setat pe MAVLink.",
+        "mavlink": "De la {target} a venit MAVLink, dar de la niciun vehicul: s-a auzit doar o stație de sol, un radio sau altă componentă."
+      },
       "ports": "Porturi seriale: {ports}",
       "noPorts": "Nu s-a găsit niciun port serial. Conectează controlerul de zbor sau radioul de telemetrie, apoi încearcă din nou.",
       "popOutFailed": "Fereastra nu s-a deschis. Panoul rămâne unde este.",

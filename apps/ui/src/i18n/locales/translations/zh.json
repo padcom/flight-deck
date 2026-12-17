@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "无法连接：{error}。请检查地址和载具是否已开机，然后重试。",
+      "heard": {
+        "nothing": "{target} 没有收到任何数据。请检查飞行器是否已开机并连接，以及没有其他程序占用该端口。",
+        "text": "{target} 发送了文本，但不是 MAVLink：飞控可能卡在启动过程中，或该端口未设置为 MAVLink。最后的输出：{lines}",
+        "noise": "{target} 发送了 {bytes} 字节的非 MAVLink 数据。请检查飞行器的端口是否设置为 MAVLink。",
+        "noiseSerial": "{target} 发送了 {bytes} 字节的非 MAVLink 数据。请检查波特率（USB 为 115200，多数数传为 57600）以及端口是否设置为 MAVLink。",
+        "mavlink": "从 {target} 收到了 MAVLink，但不是来自飞行器：只听到了地面站、数传或其他组件。"
+      },
       "ports": "串口：{ports}",
       "noPorts": "没有找到串口。请插入飞控或数传电台，然后重试。",
       "popOutFailed": "窗口未能打开。面板保持原位。",

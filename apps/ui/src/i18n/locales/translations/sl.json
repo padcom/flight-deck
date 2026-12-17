@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Povezava ni uspela: {error}. Preverite naslov in da je vozilo vklopljeno, nato poskusite znova.",
+      "heard": {
+        "nothing": "Z {target} ni prišlo nič. Preverite, ali je vozilo vklopljeno in povezano ter da vrat ne uporablja drug program.",
+        "text": "{target} je poslal besedilo, ne pa MAVLinka: krmilnik leta se je morda zataknil ob zagonu ali vrata niso nastavljena na MAVLink. Zadnje besede: {lines}",
+        "noise": "{target} je poslal {bytes} bajtov, ki niso MAVLink. Preverite, ali so vrata vozila nastavljena na MAVLink.",
+        "noiseSerial": "{target} je poslal {bytes} bajtov, ki niso MAVLink. Preverite hitrost prenosa (115200 prek USB, 57600 za večino radiev) in ali so vrata nastavljena na MAVLink.",
+        "mavlink": "Z {target} je prišel MAVLink, a od nobenega vozila: slišati je bilo le zemeljsko postajo, radio ali drug sestavni del."
+      },
       "ports": "Serijska vrata: {ports}",
       "noPorts": "Serijskih vrat ni najti. Priključite krmilnik leta ali telemetrijski radio in poskusite znova.",
       "popOutFailed": "Okno se ni odprlo. Plošča ostane, kjer je.",

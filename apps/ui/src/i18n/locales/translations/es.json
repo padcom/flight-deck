@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "No se pudo conectar: {error}. Compruebe la dirección y que el vehículo esté encendido, y vuelva a intentarlo.",
+      "heard": {
+        "nothing": "No llegó nada de {target}. Comprueba que el vehículo está encendido y conectado, y que ningún otro programa usa el puerto.",
+        "text": "{target} envió texto pero no MAVLink: puede que la controladora de vuelo esté bloqueada al arrancar o que el puerto no esté configurado como MAVLink. Lo último que dijo: {lines}",
+        "noise": "{target} envió {bytes} bytes que no son MAVLink. Comprueba que el puerto del vehículo está configurado como MAVLink.",
+        "noiseSerial": "{target} envió {bytes} bytes que no son MAVLink. Comprueba la velocidad (115200 por USB, 57600 en la mayoría de las radios) y que el puerto está configurado como MAVLink.",
+        "mavlink": "Llegó MAVLink de {target}, pero de ningún vehículo: solo se oyó una estación de tierra, una radio u otro componente."
+      },
       "ports": "Puertos serie: {ports}",
       "noPorts": "No se encontraron puertos serie. Conecte el controlador de vuelo o la radio de telemetría y vuelva a intentarlo.",
       "popOutFailed": "La ventana no se abrió. El panel se queda donde está.",

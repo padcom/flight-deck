@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Nem sikerült csatlakozni: {error}. Ellenőrizze a címet és hogy a jármű be van-e kapcsolva, majd próbálja újra.",
+      "heard": {
+        "nothing": "{target} felől semmi sem jött. Ellenőrizd, hogy a jármű be van-e kapcsolva és csatlakoztatva, és hogy más program nem használja-e a portot.",
+        "text": "{target} szöveget küldött, de MAVLinket nem: a repülésvezérlő talán elakadt indulás közben, vagy a port nincs MAVLinkre állítva. Utolsó szavai: {lines}",
+        "noise": "{target} {bytes} bájtot küldött, ami nem MAVLink. Ellenőrizd, hogy a jármű portja MAVLinkre van-e állítva.",
+        "noiseSerial": "{target} {bytes} bájtot küldött, ami nem MAVLink. Ellenőrizd az átviteli sebességet (USB-n 115200, a legtöbb rádiónál 57600), és hogy a port MAVLinkre van-e állítva.",
+        "mavlink": "{target} felől MAVLink jött, de nem járműtől: csak földi állomás, rádió vagy más egység hallatszott."
+      },
       "ports": "Soros portok: {ports}",
       "noPorts": "Nem található soros port. Dugja be a repülésvezérlőt vagy a telemetriarádiót, majd próbálja újra.",
       "popOutFailed": "Az ablak nem nyílt meg. A panel a helyén marad.",

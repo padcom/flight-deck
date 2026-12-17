@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Connexion impossible : {error}. Vérifiez l'adresse et que le véhicule est allumé, puis réessayez.",
+      "heard": {
+        "nothing": "Rien n'est venu de {target}. Vérifiez que le véhicule est allumé et connecté, et qu'aucun autre programme n'utilise le port.",
+        "text": "{target} a envoyé du texte mais pas de MAVLink : le contrôleur de vol est peut-être bloqué au démarrage, ou le port n'est pas réglé sur MAVLink. Derniers mots : {lines}",
+        "noise": "{target} a envoyé {bytes} octets qui ne sont pas du MAVLink. Vérifiez que le port du véhicule est réglé sur MAVLink.",
+        "noiseSerial": "{target} a envoyé {bytes} octets qui ne sont pas du MAVLink. Vérifiez le débit (115200 en USB, 57600 pour la plupart des radios) et que le port est réglé sur MAVLink.",
+        "mavlink": "Du MAVLink est venu de {target}, mais d'aucun véhicule : seuls une station sol, une radio ou un autre composant ont été entendus."
+      },
       "ports": "Ports série : {ports}",
       "noPorts": "Aucun port série trouvé. Branchez le contrôleur de vol ou la radio de télémétrie, puis réessayez.",
       "popOutFailed": "La fenêtre ne s'est pas ouverte. Le panneau reste où il est.",

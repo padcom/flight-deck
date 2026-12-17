@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Kon niet verbinden: {error}. Controleer het adres en of het voertuig aanstaat en probeer het opnieuw.",
+      "heard": {
+        "nothing": "Er kwam niets van {target}. Controleer of het voertuig aan staat en verbonden is, en dat geen ander programma de poort gebruikt.",
+        "text": "{target} stuurde tekst maar geen MAVLink: de vluchtcontroller blijft misschien hangen bij het opstarten, of de poort staat niet op MAVLink. Laatste woorden: {lines}",
+        "noise": "{target} stuurde {bytes} bytes die geen MAVLink zijn. Controleer of de poort van het voertuig op MAVLink staat.",
+        "noiseSerial": "{target} stuurde {bytes} bytes die geen MAVLink zijn. Controleer de baudrate (115200 via USB, 57600 voor de meeste radio's) en of de poort op MAVLink staat.",
+        "mavlink": "Er kwam MAVLink van {target}, maar van geen voertuig: alleen een grondstation, een radio of een ander onderdeel was te horen."
+      },
       "ports": "Seriële poorten: {ports}",
       "noPorts": "Geen seriële poorten gevonden. Sluit de flightcontroller of de telemetrieradio aan en probeer het opnieuw.",
       "popOutFailed": "Het venster is niet geopend. Het paneel blijft waar het is.",

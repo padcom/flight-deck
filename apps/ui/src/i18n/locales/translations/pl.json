@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Nie udało się połączyć: {error}. Sprawdź adres i czy pojazd jest włączony, a potem spróbuj ponownie.",
+      "heard": {
+        "nothing": "Z {target} nic nie przyszło. Sprawdź, czy pojazd jest włączony i podłączony oraz czy żaden inny program nie używa portu.",
+        "text": "{target} wysłał tekst, ale nie MAVLink: kontroler lotu mógł utknąć podczas uruchamiania albo port nie jest ustawiony na MAVLink. Ostatnie słowa: {lines}",
+        "noise": "{target} wysłał {bytes} bajtów, które nie są MAVLinkiem. Sprawdź, czy port pojazdu jest ustawiony na MAVLink.",
+        "noiseSerial": "{target} wysłał {bytes} bajtów, które nie są MAVLinkiem. Sprawdź prędkość transmisji (115200 przez USB, 57600 dla większości radiomodemów) i czy port jest ustawiony na MAVLink.",
+        "mavlink": "Z {target} przyszedł MAVLink, ale nie od pojazdu: słychać tylko stację naziemną, radiomodem lub inny komponent."
+      },
       "ports": "Porty szeregowe: {ports}",
       "noPorts": "Nie znaleziono portów szeregowych. Podłącz kontroler lotu lub radio telemetrii i spróbuj ponownie.",
       "popOutFailed": "Okno się nie otworzyło. Panel zostaje na miejscu.",

@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Verbindung nicht möglich: {error}. Prüfen Sie die Adresse und ob das Fahrzeug eingeschaltet ist, und versuchen Sie es erneut.",
+      "heard": {
+        "nothing": "Von {target} kam nichts. Prüfe, ob das Fahrzeug eingeschaltet und verbunden ist und kein anderes Programm den Port nutzt.",
+        "text": "{target} sendete Text, aber kein MAVLink: Der Flugcontroller hängt vielleicht beim Starten, oder der Port ist nicht auf MAVLink eingestellt. Zuletzt: {lines}",
+        "noise": "{target} sendete {bytes} Bytes, die kein MAVLink sind. Prüfe, ob der Port des Fahrzeugs auf MAVLink eingestellt ist.",
+        "noiseSerial": "{target} sendete {bytes} Bytes, die kein MAVLink sind. Prüfe die Baudrate (115200 über USB, 57600 bei den meisten Funkmodems) und ob der Port auf MAVLink eingestellt ist.",
+        "mavlink": "Von {target} kam MAVLink, aber von keinem Fahrzeug: Nur eine Bodenstation, ein Funkmodem oder eine andere Komponente war zu hören."
+      },
       "ports": "Serielle Ports: {ports}",
       "noPorts": "Keine seriellen Ports gefunden. Schließen Sie den Flugcontroller oder das Telemetrie-Funkmodul an und versuchen Sie es erneut.",
       "popOutFailed": "Das Fenster hat sich nicht geöffnet. Das Panel bleibt, wo es ist.",

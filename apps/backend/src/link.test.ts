@@ -126,8 +126,10 @@ it('runs commands and says why the vehicle refused one', async () => {
 it('fails when no vehicle is heard, or the stream cannot be opened', async () => {
   const [silent] = MemoryStream.pair()
   const { link } = linkTo(silent)
-  expect(await link.connect({ kind: 'udp', port: 14_550 }))
-    .toEqual({ kind: 'failed', target: { kind: 'udp', port: 14_550 }, error: 'No vehicle was heard' })
+  expect(await link.connect({ kind: 'udp', port: 14_550 })).toEqual({
+    kind: 'failed', target: { kind: 'udp', port: 14_550 }, error: 'No vehicle was heard',
+    heard: { kind: 'nothing', bytes: 0, lines: [] },
+  })
   const broken = new VehicleLink(() => Promise.reject(new Error('port in use')), {
     state: () => undefined, vehicle: () => undefined, message: () => undefined,
   })
@@ -247,4 +249,21 @@ it('asks for the telemetry again when only heartbeats come, or the vehicle\'s cl
   await expect.poll(() => asked).toBe(4)
   await link.disconnect()
   expect(link.askAgain()).toEqual({ ok: false, reasonKey: 'vehicle.notConnected' })
+})
+
+it('says what came instead of a vehicle: a flight controller\'s text, or a ground station\'s heartbeats', async () => {
+  const [ours, theirs] = MemoryStream.pair()
+  const { link } = linkTo(ours)
+  const boot = 'Initialised Storage type=2\n\nInit ArduCopter V4.8.0-dev (5813fd62)\n\nFree RAM: 1269128\n'
+  void theirs.write(new TextEncoder().encode(boot))
+  expect(await link.connect({ kind: 'serial', path: '/dev/cu.usbmodem1101', baud: 115_200 })).toMatchObject({
+    kind: 'failed',
+    heard: { kind: 'text', bytes: 85, lines: boot.split('\n').filter(line => line !== '') },
+  })
+  const [mine, station] = MemoryStream.pair()
+  const gcs = new MavLinkConnection(station, { protocol: new MavLinkProtocolV2(255, 190) })
+  void gcs.run()
+  const beating = setInterval(() => void gcs.send(Object.assign(new Heartbeat(), { type: MavType.GCS })), 50)
+  expect(await linkTo(mine).link.connect({ kind: 'udp', port: 14_550 })).toMatchObject({ heard: { kind: 'mavlink' } })
+  clearInterval(beating)
 })

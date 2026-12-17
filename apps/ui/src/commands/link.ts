@@ -1,9 +1,10 @@
 // The link's commands: connect to the simulator in the backend, connect to a target the user gives (a pair: `link.connect`
 // takes the target, `link.connect.ask` asks for it, offering the serial ports there are and the usual baud rates), list the
 // serial ports, and disconnect.
-import type { LinkState, LinkTarget, SerialPortInfo } from '@flight-deck/contract'
+import type { LinkHeard, LinkState, LinkTarget, SerialPortInfo } from '@flight-deck/contract'
 import { type Args, type ArgsSchema, type Availability, type Command, ENABLED, disabled } from '@flight-deck/commands'
 import type { ArgChoices } from '@flight-deck/ui-commands'
+import { targetText } from '../flight/model'
 import { type FlightContext, allOf, isArmed, report } from './context'
 
 /** The group of the link's commands. */
@@ -189,6 +190,36 @@ const BLE: Command<FlightContext>[] = [
 ]
 
 /**
+ * The message that says what came on a link no vehicle was heard on: bytes that are no MAVLink on a serial port may be at the
+ * wrong baud rate.
+ *
+ * @param heard what came
+ * @param target where it came from
+ * @returns the message's key
+ */
+function heardKey(heard: LinkHeard, target: LinkTarget): string {
+  const serial = heard.kind === 'noise' && target.kind === 'serial'
+
+  return `flight.toast.heard.${heard.kind}${serial ? 'Serial' : ''}`
+}
+
+/**
+ * Why a connection failed, in words: what came instead of a vehicle when that is known, else the error.
+ *
+ * @param ctx the context
+ * @param link the link that failed
+ * @returns the words
+ */
+function failureText(ctx: FlightContext, link: Extract<LinkState, { kind: 'failed' }>): string {
+  const { heard, target } = link
+  if (heard === undefined || target.kind === 'sim') {
+    return ctx.say('flight.toast.connectFailed', { error: link.error })
+  }
+
+  return ctx.say(heardKey(heard, target), { target: targetText(target), bytes: heard.bytes, lines: heard.lines.join(' / ') })
+}
+
+/**
  * Connects, and says so when the connection failed.
  *
  * @param ctx the context
@@ -202,7 +233,7 @@ export async function connect(ctx: FlightContext, target: LinkTarget): Promise<L
   }
   const link = await ctx.vehicle.connect(opened)
   if (link.kind === 'failed') {
-    ctx.toasts.push({ id: 'link-failed', severity: 'error', text: ctx.say('flight.toast.connectFailed', { error: link.error }) })
+    ctx.toasts.push({ id: 'link-failed', severity: 'error', text: failureText(ctx, link) })
   }
 
   return link

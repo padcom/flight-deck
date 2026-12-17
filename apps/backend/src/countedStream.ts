@@ -7,6 +7,8 @@ export class CountedStream implements ByteStream {
   came = 0
   /** The bytes that were sent. */
   sent = 0
+  /** What is shown the bytes that come, if anything is. */
+  tap: ((bytes: Uint8Array) => void) | null = null
 
   /**
    * A stream over another.
@@ -23,9 +25,21 @@ export class CountedStream implements ByteStream {
    */
   async read(): Promise<Uint8Array | null> {
     const bytes = await this.stream.read()
-    this.came += bytes?.length ?? 0
+    if (bytes !== null) {
+      this.took(bytes)
+    }
 
     return bytes
+  }
+
+  /**
+   * Counts bytes that came, and shows them to the tap.
+   *
+   * @param bytes the bytes
+   */
+  private took(bytes: Uint8Array): void {
+    this.came += bytes.length
+    this.tap?.(bytes)
   }
 
   /**

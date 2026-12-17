@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 57
+export const CONTRACT_VERSION = 58
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -80,17 +80,31 @@ export interface SerialPortInfo {
 }
 
 /**
+ * What came on a link no vehicle was heard on, for the user to see why: nothing at all; text (a flight controller's console
+ * as it starts, or one stuck starting); bytes that are neither text nor MAVLink (a wrong baud rate, or another protocol); or
+ * MAVLink from no vehicle (a ground station, a radio, another component).
+ */
+export interface LinkHeard {
+  /** What it was. */
+  kind: 'nothing' | 'text' | 'noise' | 'mavlink'
+  /** How many bytes came. */
+  bytes: number
+  /** The last lines of the text (none but for `text`). */
+  lines: string[]
+}
+
+/**
  * The link to the vehicle, as it is for the selected vehicle (`system`). `lost`: still open, but the vehicle hasn't been heard
  * for a while (`since`, ms since the epoch);
  * it is `connected` again at its next heartbeat. `failed` says why; `ended` when the connection was made and then ended by
- * itself (a cable pulled), rather than not made.
+ * itself (a cable pulled), rather than not made; `heard`, when no vehicle was heard, what came instead.
  */
 export type LinkState
   = | { kind: 'disconnected' }
     | { kind: 'connecting', target: LinkTarget }
     | { kind: 'connected', target: LinkTarget, system: number }
     | { kind: 'lost', target: LinkTarget, system: number, since: number }
-    | { kind: 'failed', target: LinkTarget, error: string, ended?: boolean }
+    | { kind: 'failed', target: LinkTarget, error: string, ended?: boolean, heard?: LinkHeard }
 
 /** A serial port a tool opens, and its baud rate. */
 export interface ToolPort {

@@ -34,6 +34,13 @@
     },
     "toast": {
       "connectFailed": "Could not connect: {error}. Check the address and that the vehicle is on, then try again.",
+      "heard": {
+        "nothing": "Nothing came from {target}. Check that the vehicle is on and connected, and that no other program uses the port.",
+        "text": "{target} sent text but no MAVLink: the flight controller may be stuck starting up, or the port is not set to MAVLink. Its last words: {lines}",
+        "noise": "{target} sent {bytes} bytes that are not MAVLink. Check that the vehicle's port is set to MAVLink.",
+        "noiseSerial": "{target} sent {bytes} bytes that are not MAVLink. Check the baud rate (115200 over USB, 57600 for most radios) and that the port is set to MAVLink.",
+        "mavlink": "MAVLink came from {target}, but from no vehicle: only a ground station, a radio or another component was heard."
+      },
       "ports": "Serial ports: {ports}",
       "noPorts": "No serial ports found. Plug in the flight controller or the telemetry radio, then try again.",
       "popOutFailed": "The window did not open. The panel stays where it is.",

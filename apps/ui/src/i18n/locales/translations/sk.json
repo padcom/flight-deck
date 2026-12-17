@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Nepodarilo sa pripojiť: {error}. Skontrolujte adresu a či je vozidlo zapnuté, potom skúste znova.",
+      "heard": {
+        "nothing": "Z {target} nič neprišlo. Skontrolujte, či je vozidlo zapnuté a pripojené a či port nepoužíva iný program.",
+        "text": "{target} poslal text, ale nie MAVLink: letový kontrolér sa možno zasekol pri spúšťaní alebo port nie je nastavený na MAVLink. Posledné slová: {lines}",
+        "noise": "{target} poslal {bytes} bajtov, ktoré nie sú MAVLink. Skontrolujte, či je port vozidla nastavený na MAVLink.",
+        "noiseSerial": "{target} poslal {bytes} bajtov, ktoré nie sú MAVLink. Skontrolujte prenosovú rýchlosť (115200 cez USB, 57600 pri väčšine rádií) a či je port nastavený na MAVLink.",
+        "mavlink": "Z {target} prišiel MAVLink, ale od žiadneho vozidla: počuť bolo len pozemnú stanicu, rádio alebo inú súčasť."
+      },
       "ports": "Sériové porty: {ports}",
       "noPorts": "Nenašli sa žiadne sériové porty. Pripojte riadiacu jednotku alebo telemetrické rádio a skúste znova.",
       "popOutFailed": "Okno sa neotvorilo. Panel zostáva na svojom mieste.",

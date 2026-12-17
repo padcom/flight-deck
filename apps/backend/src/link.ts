@@ -9,6 +9,7 @@ import type {
   ControlOutcome, LinkSettings, LinkState, LinkTarget, TelemetryRates, VehicleList, VehicleMessage,
 } from '@flight-deck/contract'
 import { CountedStream } from './countedStream'
+import { Heard, NotHeardError } from './heard'
 import { STATE_HZ } from '@flight-deck/contract'
 import {
   Attitude, type ByteStream, GlobalPositionInt, Heartbeat, MavAutopilot, MavLinkConnection,
@@ -145,6 +146,19 @@ async function settled(promise: Promise<unknown>): Promise<void> {
  */
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
+}
+
+/**
+ * A link that failed: why, and what came instead of a vehicle when none was heard.
+ *
+ * @param target where it went
+ * @param error why
+ * @returns the link
+ */
+function failedLink(target: LinkTarget, error: unknown): LinkState {
+  const heard = error instanceof NotHeardError ? { heard: error.heard } : {}
+
+  return { kind: 'failed', target, error: errorText(error), ...heard }
 }
 
 /** The link, and the vehicles on it. */
@@ -298,7 +312,7 @@ export class VehicleLink {
     try {
       return await this.make(target)
     } catch (error) {
-      return turn === this.turn ? this.change({ kind: 'failed', target, error: errorText(error) }) : this.current
+      return turn === this.turn ? this.change(failedLink(target, error)) : this.current
     }
   }
 
@@ -437,6 +451,24 @@ export class VehicleLink {
   }
 
   /**
+   * Waits for a vehicle's first heartbeat, noting what comes meanwhile.
+   *
+   * @param conn the connection
+   * @param stream its stream
+   * @returns the heartbeat, or what came instead when none did in time
+   */
+  private async firstHeartbeat(conn: MavLinkConnection, stream: CountedStream): Promise<Received | NotHeardError> {
+    const heard = new Heard()
+    stream.tap = bytes => heard.take(bytes)
+    const listening = conn.on(() => heard.frame())
+    const first = await conn.waitFor(vehicleHeartbeat, this.options.heardWithinMs)
+    stream.tap = null
+    conn.off(listening)
+
+    return first ?? new NotHeardError(heard.now())
+  }
+
+  /**
    * Runs the connection and waits for a vehicle; selects it, and follows it and every other vehicle heard.
    *
    * @param conn the connection
@@ -447,16 +479,16 @@ export class VehicleLink {
   private async listen(conn: MavLinkConnection, target: LinkTarget, stream: CountedStream): Promise<LinkState> {
     const done = conn.run()
     const running = this.start(conn, target, stream)
-    const first = await conn.waitFor(vehicleHeartbeat, this.options.heardWithinMs)
+    const first = await this.firstHeartbeat(conn, stream)
     if (this.running !== running) {
       return this.current
     }
-    if (first === null) {
+    if (first instanceof NotHeardError) {
       this.stopRunning(running)
       await conn.close()
       await settled(done)
 
-      throw new Error('No vehicle was heard')
+      throw first
     }
     this.selected = first.packet.header.sysid
 

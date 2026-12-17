@@ -838,6 +838,13 @@
     },
     "toast": {
       "connectFailed": "Spajanje nije uspjelo: {error}. Provjerite adresu i je li vozilo uključeno pa pokušajte ponovo.",
+      "heard": {
+        "nothing": "Sa {target} nije stiglo ništa. Provjerite da li je letjelica uključena i povezana te da port ne koristi drugi program.",
+        "text": "{target} je poslao tekst, ali ne MAVLink: kontroler leta je možda zapeo pri pokretanju ili port nije postavljen na MAVLink. Posljednje riječi: {lines}",
+        "noise": "{target} je poslao {bytes} bajtova koji nisu MAVLink. Provjerite da li je port letjelice postavljen na MAVLink.",
+        "noiseSerial": "{target} je poslao {bytes} bajtova koji nisu MAVLink. Provjerite brzinu prenosa (115200 preko USB-a, 57600 za većinu radija) i da li je port postavljen na MAVLink.",
+        "mavlink": "Sa {target} je stigao MAVLink, ali ne od letjelice: čula se samo zemaljska stanica, radio ili druga komponenta."
+      },
       "ports": "Serijski portovi: {ports}",
       "noPorts": "Nema serijskih portova. Priključite kontroler leta ili telemetrijski radio pa pokušajte ponovo.",
       "popOutFailed": "Prozor se nije otvorio. Panel ostaje gdje jest.",

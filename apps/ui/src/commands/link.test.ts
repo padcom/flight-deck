@@ -28,6 +28,28 @@ it('says why a connection failed', async () => {
   expect(ctx.pushed).toEqual([{ id: 'link-failed', severity: 'error', text: 'flight.toast.connectFailed {"error":"no answer"}' }])
 })
 
+it('says what came instead of a vehicle: nothing, text, bytes at the wrong baud rate, or MAVLink from no vehicle', async () => {
+  const ctx = testContext()
+  const { registry } = testRegistry(ctx)
+  const serial = { kind: 'serial', path: '/dev/cu.usbmodem1101', baud: 115_200 } as const
+  const fail = (kind: 'nothing' | 'text' | 'noise' | 'mavlink', target: typeof serial | { kind: 'udp', port: number }) => {
+    const came = { kind, bytes: 85, lines: ['Init', 'Free RAM'] }
+    ctx.linkAfter.value = { kind: 'failed', target, error: 'No vehicle was heard', heard: came }
+
+    return registry.invoke('link.connect', target)
+  }
+  await fail('text', serial)
+  await fail('noise', serial)
+  await fail('noise', { kind: 'udp', port: 14_550 })
+  await fail('nothing', { kind: 'udp', port: 14_550 })
+  expect(ctx.pushed.map(toast => toast.text)).toEqual([
+    'flight.toast.heard.text {"target":"/dev/cu.usbmodem1101 @ 115200","bytes":85,"lines":"Init / Free RAM"}',
+    'flight.toast.heard.noiseSerial {"target":"/dev/cu.usbmodem1101 @ 115200","bytes":85,"lines":"Init / Free RAM"}',
+    'flight.toast.heard.noise {"target":"UDP :14550","bytes":85,"lines":"Init / Free RAM"}',
+    'flight.toast.heard.nothing {"target":"UDP :14550","bytes":85,"lines":"Init / Free RAM"}',
+  ])
+})
+
 it('makes the target from the arguments', () => {
   expect(targetOf({ kind: 'sim', port: 5 })).toEqual({ kind: 'sim' })
   expect([1, 4].map(vehicles => targetOf({ kind: 'sim', vehicles }))).toEqual([{ kind: 'sim' }, { kind: 'sim', vehicles: 4 }])
