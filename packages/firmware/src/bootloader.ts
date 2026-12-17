@@ -1,7 +1,7 @@
 // The upload protocol of the bootloader that ArduPilot's boards have (PX4's): a command and an end byte go out, the answer
 // comes back with a sync byte and a result. The board is identified, erased, written 252 bytes at a time, checked by a CRC over
 // its whole flash, and rebooted into what was written.
-import { type ByteStream, TimeoutError, chunks, withTimeout } from '@flight-deck/mavlink'
+import { type ByteStream, TimeoutError, chunks, delay, withTimeout } from '@flight-deck/mavlink'
 
 /** The bytes of the protocol. */
 export const Boot = {
@@ -20,6 +20,15 @@ export const OLDEST_REVISION = 3
 
 /** How long each step may take (ms): an H7's whole flash takes the better part of a minute to erase. */
 const WAIT = { answer: 2000, erase: 90_000, crc: 10_000 }
+
+/**
+ * How often a sign of life is asked again while none comes (ms): a bootloader just started on USB may hold back its first
+ * answer until it is asked again (a MatekH7A3 on macOS).
+ */
+const SYNC_AGAIN_MS = 200
+
+/** How long late answers to the earlier asks are waited for once one came, to be dropped (ms). */
+const SYNC_SETTLE_MS = 50
 
 /** What went wrong with the bootloader. */
 export type BootFault = 'silent' | 'closed' | 'refused' | 'garbled' | 'mismatch'
@@ -102,9 +111,38 @@ export class Bootloader {
    * @param waitMs how long to wait
    */
   async sync(waitMs: number): Promise<void> {
+    const until = Date.now() + waitMs
     this.received = []
+
+    // eslint-disable-next-line no-await-in-loop -- one ask after the other
+    while (!await this.answered(Math.min(SYNC_AGAIN_MS, until - Date.now()))) {
+      if (Date.now() >= until) {
+        throw new BootError('silent')
+      }
+    }
+    await delay(SYNC_SETTLE_MS)
+    this.received = []
+  }
+
+  /**
+   * Asks once for a sign of life.
+   *
+   * @param waitMs how long to wait
+   * @returns false when nothing came; throws when something else did
+   */
+  private async answered(waitMs: number): Promise<boolean> {
     await this.send([Boot.GET_SYNC])
-    await this.answer(waitMs)
+
+    try {
+      await this.answer(Math.max(0, waitMs))
+
+      return true
+    } catch (error) {
+      if (error instanceof BootError && error.fault === 'silent') {
+        return false
+      }
+      throw error
+    }
   }
 
   /**

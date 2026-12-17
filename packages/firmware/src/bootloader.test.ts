@@ -1,4 +1,4 @@
-import { MemoryStream } from '@flight-deck/mavlink'
+import { MemoryStream, chunks } from '@flight-deck/mavlink'
 import { expect, it } from 'vitest'
 import { Boot, Bootloader, bootCrc, flashCrc } from './bootloader'
 import { SimBootloader } from './simbootloader'
@@ -64,4 +64,22 @@ it('says when nothing answers, something else does, or the port is gone', async 
   const closed = boot.sync(100)
   near.close()
   await expect(closed).rejects.toMatchObject({ fault: 'closed' })
+})
+
+it('asks again for a sign of life, and drops the answers that come late', async () => {
+  // A bootloader just started on USB that holds back its first answer until it is asked again, then gives both.
+  const [near, far] = MemoryStream.pair()
+  const boot = new Bootloader(near)
+  const asks: number[] = []
+  void (async () => {
+    for await (const bytes of chunks(far)) {
+      asks.push(bytes[0]!)
+      const answer = asks.length === 2 ? [Boot.INSYNC, Boot.OK, Boot.INSYNC, Boot.OK] : []
+      await far.write(Uint8Array.from(bytes[0] === Boot.CHIP_ERASE ? [Boot.INSYNC, Boot.FAILED] : answer))
+    }
+  })()
+  await boot.sync(1000)
+  expect(asks).toEqual([Boot.GET_SYNC, Boot.GET_SYNC])
+  // The late answer is not taken for the erase's.
+  await expect(boot.erase()).rejects.toMatchObject({ fault: 'refused' })
 })

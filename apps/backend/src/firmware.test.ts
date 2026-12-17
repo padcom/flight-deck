@@ -3,7 +3,7 @@ import { deflateSync, gzipSync } from 'node:zlib'
 import type { Events, FirmwareState, Requests } from '@flight-deck/contract'
 import { Boot, type FirmwareBuild, SimBootloader } from '@flight-deck/firmware'
 import { type Client, createClient, portPair } from '@flight-deck/ipc'
-import { CommandLong, MavCmd, MavLinkConnection, MemoryStream } from '@flight-deck/mavlink'
+import { CommandLong, Heartbeat, MavCmd, MavLinkConnection, MemoryStream } from '@flight-deck/mavlink'
 import { SimulatedAutopilot } from '@flight-deck/sim'
 import { SerialPortMock } from 'serialport'
 import { expect, it } from 'vitest'
@@ -37,6 +37,8 @@ interface Rig {
   opened: string[]
   /** Set up as each bootloader is made. */
   make: { value: (boot: SimBootloader) => void }
+  /** The ports of a running ArduPilot, which answer no bootloader: the commands each was sent ([command, param1]). */
+  running: Map<string, number[][]>
 }
 
 /** The build for the rig's board. */
@@ -55,6 +57,30 @@ const NO_LINK: FirmwareLink = {
 }
 
 /**
+ * A running ArduPilot at a port: it sends heartbeats unasked, and its commands are noted.
+ *
+ * @param stream its end of the port
+ * @param heard where they are noted ([command, param1])
+ */
+function listen(stream: MemoryStream, heard: number[][]): void {
+  const conn = new MavLinkConnection(stream)
+  conn.on(({ message }) => heard.push(...message instanceof CommandLong ? [[message.command, message.param1]] : []))
+  const beat = setInterval(async () => {
+    try {
+      await conn.send(new Heartbeat())
+    } catch {
+      clearInterval(beat)
+    }
+  }, 2)
+  conn.onClose(() => {
+    clearInterval(beat)
+
+    return Promise.resolve()
+  })
+  void conn.run()
+}
+
+/**
  * A flasher whose ports open bootloaders of board 140.
  *
  * @returns the rig
@@ -64,21 +90,28 @@ function rig(): Rig {
   const ports: Rig['ports'] = { value: [PORT] }
   const link = { ...NO_LINK }
   const make: Rig['make'] = { value: () => undefined }
+  const running = new Map<string, number[][]>()
   const firmware = new Firmware({
-    link, ports: () => Promise.resolve(ports.value), wait: { boardMs: 200, everyMs: 5 }, tell: state => told.push(state),
+    link, ports: () => Promise.resolve(ports.value), wait: { boardMs: 200, everyMs: 5, syncMs: 20 },
+    tell: state => told.push(state),
     source: { builds: () => Promise.resolve(BUILDS), file: () => Promise.resolve(apj()) },
     open: path => {
       const [near, far] = MemoryStream.pair()
-      const boot = new SimBootloader(far, { revision: 5, boardId: 140, boardRevision: 0, flashSize: 2048 })
-      boots.push(boot)
       opened.push(path)
-      make.value(boot)
+      const heard = running.get(path)
+      if (heard === undefined) {
+        const boot = new SimBootloader(far, { revision: 5, boardId: 140, boardRevision: 0, flashSize: 2048 })
+        boots.push(boot)
+        make.value(boot)
+      } else {
+        listen(far, heard)
+      }
 
       return Promise.resolve(near)
     },
   })
 
-  return { firmware, boots, told, link, ports, opened, make }
+  return { firmware, boots, told, link, ports, opened, make, running }
 }
 
 /**
@@ -102,14 +135,37 @@ it('writes a firmware to a board at the port given, and starts it', async () => 
   expect([...new Set(r.told.map(s => s.phase))]).toEqual(['download', 'wait', 'erase', 'write', 'verify', 'done'])
 })
 
-it('waits for a board to be plugged in, and asks nothing at the ports that were there', async () => {
+it('waits for a board to be plugged in, and asks nothing at the ports that were there and are no board\'s', async () => {
   const r = rig()
+  const others = [{ path: '/dev/cu.Bluetooth-Incoming-Port' }, { path: '/dev/cu.radio', vendorId: '0403' }]
+  r.ports.value = others
   await r.firmware.flash({ file: apj() }, null)
   await expect.poll(() => r.firmware.state().phase).toBe('wait')
   // eslint-disable-next-line require-atomic-updates -- nothing else sets it
-  r.ports.value = [PORT, { path: '/dev/cu.radio', vendorId: '0403' }, { path: '/dev/cu.usbmodem2' }]
+  r.ports.value = [...others, { path: '/dev/cu.usbmodem2' }]
   expect(await ended(r)).toMatchObject({ phase: 'done' })
   expect(r.opened).toEqual(['/dev/cu.usbmodem2'])
+})
+
+it('asks a running ArduPilot plugged in already to restart in its bootloader, again until it answers, and writes', async () => {
+  const r = rig()
+  const heard: number[][] = []
+  r.running.set(PORT.path, heard)
+  await r.firmware.flash({ file: apj() }, null)
+  // In MAVLink 1 and 2, and again while it does not answer (as a bootloader that missed its start on USB); then it is back,
+  // in its bootloader, at the same port.
+  await expect.poll(() => heard.length).toBeGreaterThanOrEqual(4)
+  expect(new Set(heard.map(c => c.join()))).toEqual(new Set([`${MavCmd.PREFLIGHT_REBOOT_SHUTDOWN},3`]))
+  r.running.delete(PORT.path)
+  expect(await ended(r)).toMatchObject({ phase: 'done' })
+  expect(r.boots[0]!.flash.subarray(0, 1000)).toEqual(IMAGE)
+})
+
+it('finds a board that was plugged in in its bootloader already', async () => {
+  const r = rig()
+  await r.firmware.flash({ file: apj() }, null)
+  expect(await ended(r)).toMatchObject({ phase: 'done' })
+  expect(r.opened).toEqual([PORT.path])
 })
 
 it('erases nothing on a board the firmware is not for, and starts what it has', async () => {
@@ -134,11 +190,14 @@ it('does not start a firmware that is not as it was written, and says the board 
 
 it('gives up on a board that does not come, and touches nothing for a file that is no firmware', async () => {
   const r = rig()
+  // A board that stays as it is (an armed ArduPilot refuses to restart).
+  r.running.set(PORT.path, [])
   await r.firmware.flash({ file: apj() }, null)
   expect(await ended(r)).toMatchObject({ reasonKey: 'firmware.reason.noBoard', erased: false })
+  const asked = r.opened.length
   await r.firmware.flash({ file: 'no' }, PORT.path)
   expect(await ended(r)).toMatchObject({ reasonKey: 'firmware.reason.notFirmware' })
-  expect(r.opened).toEqual([])
+  expect(r.opened).toHaveLength(asked)
 })
 
 it('can be stopped while it waits, not once it erases', async () => {
