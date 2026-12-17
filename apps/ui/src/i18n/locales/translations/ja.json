@@ -799,7 +799,8 @@
       "user-params": "ユーザーパラメータ",
       "full-parameter-list": "全パラメータ一覧",
       "planner": "アプリケーション",
-      "shortcuts": "キーボードショートカット"
+      "shortcuts": "キーボードショートカット",
+      "actions": "アクションタブ"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "飛行",
       "ground": "機体",
       "more": "その他"
+    },
+    "actionsLayout": {
+      "empty": "アクションがありません。歯車のボタンで選んでください。",
+      "modeChooser": "フライトモードの選択",
+      "noGroup": "そのグループはありません。",
+      "noAction": "そのアクションはありません。",
+      "noCommand": "そのコマンドはないか、値が正しくありません。",
+      "unchanged": "アクションは最初のままです。",
+      "removeTitle": "グループを削除しますか？",
+      "removeBody": "グループとそのアクションがアクションタブから削除されます。",
+      "resetTitle": "最初のアクションに戻しますか？",
+      "resetBody": "選んだグループとアクションは失われます。",
+      "help": "フライトデータのアクションタブにあるボタンのグループ（順番どおり）。ボタンはコマンドを実行します。毎回値を尋ねることも、常に同じ値で実行することもできます。",
+      "groupName": "グループ名",
+      "up": "上へ",
+      "down": "下へ",
+      "change": "変更…",
+      "changeOf": "{name} を変更",
+      "moveTo": "グループへ移動",
+      "add": "アクションを追加…",
+      "pickTitle": "アクションを選ぶ",
+      "search": "検索",
+      "noMatch": "その名前のコマンドはありません。",
+      "cancel": "キャンセル",
+      "name": "ボタンの名前",
+      "askEach": "毎回値を尋ねる",
+      "fixed": "常に使う値：",
+      "save": "保存",
+      "addTitle": "「{name}」 を追加",
+      "changeTitle": "「{name}」 を変更"
     },
     "messages": {
       "empty": "機体からのメッセージはまだありません。"
@@ -1686,6 +1717,26 @@
       "fieldArg": "値",
       "columnsArg": "列",
       "rowsArg": "行"
+    },
+    "actions": {
+      "configure": "アクションタブのボタンを選ぶ",
+      "reset": "アクションタブのボタンを最初に戻す",
+      "groupAdd": "アクションタブにグループを追加",
+      "groupAddButton": "グループを追加",
+      "groupRename": "アクションタブのグループ名を変更",
+      "groupRemove": "グループを削除",
+      "groupMove": "アクションタブのグループを移動",
+      "add": "アクションタブにアクションを追加",
+      "change": "アクションタブのアクションを変更",
+      "remove": "アクションを削除",
+      "move": "アクションタブのアクションを移動",
+      "groupArg": "グループ",
+      "titleArg": "名前",
+      "atArg": "位置",
+      "commandArg": "コマンド",
+      "argsArg": "値",
+      "labelArg": "ボタンの名前",
+      "toArg": "移動先のグループ"
     },
     "firmware": {
       "find": "フライトコントローラー用ファームウェアを検索",

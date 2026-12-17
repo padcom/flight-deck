@@ -799,7 +799,8 @@
       "user-params": "사용자 파라미터",
       "full-parameter-list": "전체 파라미터 목록",
       "planner": "애플리케이션",
-      "shortcuts": "키보드 단축키"
+      "shortcuts": "키보드 단축키",
+      "actions": "동작 탭"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "비행",
       "ground": "기체",
       "more": "더 보기"
+    },
+    "actionsLayout": {
+      "empty": "동작이 없습니다. 톱니바퀴 버튼으로 고르세요.",
+      "modeChooser": "비행 모드 선택",
+      "noGroup": "그런 그룹이 없습니다.",
+      "noAction": "그런 동작이 없습니다.",
+      "noCommand": "그런 명령이 없거나 값이 올바르지 않습니다.",
+      "unchanged": "동작이 처음과 같습니다.",
+      "removeTitle": "그룹을 제거할까요?",
+      "removeBody": "그룹과 그 동작이 동작 탭에서 제거됩니다.",
+      "resetTitle": "처음 동작으로 되돌릴까요?",
+      "resetBody": "고른 그룹과 동작이 사라집니다.",
+      "help": "비행 데이터의 동작 탭에 있는 버튼 그룹(순서대로). 버튼은 명령을 실행합니다. 매번 값을 묻거나 항상 같은 값으로 실행할 수 있습니다.",
+      "groupName": "그룹 이름",
+      "up": "위로",
+      "down": "아래로",
+      "change": "변경…",
+      "changeOf": "{name} 변경",
+      "moveTo": "그룹으로 이동",
+      "add": "동작 추가…",
+      "pickTitle": "동작 고르기",
+      "search": "검색",
+      "noMatch": "그 이름의 명령이 없습니다.",
+      "cancel": "취소",
+      "name": "버튼 이름",
+      "askEach": "매번 값 묻기",
+      "fixed": "항상 사용하는 값:",
+      "save": "저장",
+      "addTitle": "“{name}” 추가",
+      "changeTitle": "“{name}” 변경"
     },
     "messages": {
       "empty": "아직 기체에서 온 메시지가 없습니다."
@@ -1686,6 +1717,26 @@
       "fieldArg": "값",
       "columnsArg": "열",
       "rowsArg": "행"
+    },
+    "actions": {
+      "configure": "동작 탭의 버튼 고르기",
+      "reset": "동작 탭의 처음 버튼으로 되돌리기",
+      "groupAdd": "동작 탭에 그룹 추가",
+      "groupAddButton": "그룹 추가",
+      "groupRename": "동작 탭의 그룹 이름 바꾸기",
+      "groupRemove": "그룹 제거",
+      "groupMove": "동작 탭의 그룹 이동",
+      "add": "동작 탭에 동작 추가",
+      "change": "동작 탭의 동작 변경",
+      "remove": "동작 제거",
+      "move": "동작 탭의 동작 이동",
+      "groupArg": "그룹",
+      "titleArg": "이름",
+      "atArg": "위치",
+      "commandArg": "명령",
+      "argsArg": "값",
+      "labelArg": "버튼 이름",
+      "toArg": "대상 그룹"
     },
     "firmware": {
       "find": "비행 컨트롤러용 펌웨어 찾기",

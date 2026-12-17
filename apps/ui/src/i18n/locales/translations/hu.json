@@ -799,7 +799,8 @@
       "user-params": "Felhasználói paraméterek",
       "full-parameter-list": "Teljes paraméterlista",
       "planner": "Alkalmazás",
-      "shortcuts": "Billentyűparancsok"
+      "shortcuts": "Billentyűparancsok",
+      "actions": "Műveletek lap"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Repülés",
       "ground": "Jármű",
       "more": "Továbbiak"
+    },
+    "actionsLayout": {
+      "empty": "Nincsenek műveletek. Válaszd ki őket a fogaskerék gombbal.",
+      "modeChooser": "Repülési mód választó",
+      "noGroup": "Nincs ilyen csoport.",
+      "noAction": "Nincs ilyen művelet.",
+      "noCommand": "Nincs ilyen parancs, vagy az értékei nem megfelelőek.",
+      "unchanged": "A műveletek olyanok, mint kezdetben.",
+      "removeTitle": "Eltávolítod a csoportot?",
+      "removeBody": "A csoport és a műveletei kikerülnek a Műveletek lapról.",
+      "resetTitle": "Visszaállítod az első műveleteket?",
+      "resetBody": "A választott csoportok és műveletek elvesznek.",
+      "help": "A Repülési adatok Műveletek lapjának gombcsoportjai, sorrendben. Egy gomb egy parancsot futtat: minden alkalommal megkérdezheti az értékeit, vagy mindig ugyanazokkal futtathatja.",
+      "groupName": "Csoport neve",
+      "up": "Feljebb",
+      "down": "Lejjebb",
+      "change": "Módosítás…",
+      "changeOf": "{name} módosítása",
+      "moveTo": "Áthelyezés csoportba",
+      "add": "Művelet hozzáadása…",
+      "pickTitle": "Válassz műveletet",
+      "search": "Keresés",
+      "noMatch": "Egyik parancsnak sincs ilyen neve.",
+      "cancel": "Mégse",
+      "name": "Gomb neve",
+      "askEach": "Minden alkalommal kérdezze meg az értékeket",
+      "fixed": "Az értékek, amelyekkel mindig fut:",
+      "save": "Mentés",
+      "addTitle": "“{name}” hozzáadása",
+      "changeTitle": "“{name}” módosítása"
     },
     "messages": {
       "empty": "A járműtől még nem érkezett üzenet."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Érték",
       "columnsArg": "Oszlopok",
       "rowsArg": "Sorok"
+    },
+    "actions": {
+      "configure": "A Műveletek lap gombjainak kiválasztása",
+      "reset": "A Műveletek lap első gombjainak visszaállítása",
+      "groupAdd": "Csoport hozzáadása a Műveletek laphoz",
+      "groupAddButton": "Csoport hozzáadása",
+      "groupRename": "A Műveletek lap egy csoportjának átnevezése",
+      "groupRemove": "Csoport eltávolítása",
+      "groupMove": "A Műveletek lap egy csoportjának áthelyezése",
+      "add": "Művelet hozzáadása a Műveletek laphoz",
+      "change": "A Műveletek lap egy műveletének módosítása",
+      "remove": "Művelet eltávolítása",
+      "move": "A Műveletek lap egy műveletének áthelyezése",
+      "groupArg": "Csoport",
+      "titleArg": "Név",
+      "atArg": "Hely",
+      "commandArg": "Parancs",
+      "argsArg": "Értékek",
+      "labelArg": "Gomb neve",
+      "toArg": "Csoportba"
     },
     "firmware": {
       "find": "A repülésvezérlő firmware-ének keresése",

@@ -799,7 +799,8 @@
       "user-params": "Uživatelské parametry",
       "full-parameter-list": "Úplný seznam parametrů",
       "planner": "Aplikace",
-      "shortcuts": "Klávesové zkratky"
+      "shortcuts": "Klávesové zkratky",
+      "actions": "Karta Akce"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Let",
       "ground": "Vozidlo",
       "more": "Více"
+    },
+    "actionsLayout": {
+      "empty": "Žádné akce. Vyberte je tlačítkem s ozubeným kolem.",
+      "modeChooser": "Výběr letového režimu",
+      "noGroup": "Taková skupina neexistuje.",
+      "noAction": "Taková akce neexistuje.",
+      "noCommand": "Takový příkaz neexistuje nebo jeho hodnoty nejsou správné.",
+      "unchanged": "Akce jsou jako na začátku.",
+      "removeTitle": "Odebrat skupinu?",
+      "removeBody": "Skupina a její akce budou odebrány z karty Akce.",
+      "resetTitle": "Obnovit původní akce?",
+      "resetBody": "Vybrané skupiny a akce budou ztraceny.",
+      "help": "Skupiny tlačítek na kartě Akce v Letových datech, v pořadí. Tlačítko spouští příkaz: může se pokaždé ptát na jeho hodnoty, nebo ho vždy spustit se stejnými.",
+      "groupName": "Název skupiny",
+      "up": "Posunout nahoru",
+      "down": "Posunout dolů",
+      "change": "Změnit…",
+      "changeOf": "Změnit {name}",
+      "moveTo": "Přesunout do skupiny",
+      "add": "Přidat akci…",
+      "pickTitle": "Vyberte akci",
+      "search": "Hledat",
+      "noMatch": "Žádný příkaz nemá tento název.",
+      "cancel": "Zrušit",
+      "name": "Název tlačítka",
+      "askEach": "Pokaždé se ptát na hodnoty",
+      "fixed": "Hodnoty, se kterými se vždy spustí:",
+      "save": "Uložit",
+      "addTitle": "Přidat “{name}”",
+      "changeTitle": "Změnit “{name}”"
     },
     "messages": {
       "empty": "Zatím žádné zprávy od vozidla."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Hodnota",
       "columnsArg": "Sloupce",
       "rowsArg": "Řádky"
+    },
+    "actions": {
+      "configure": "Vybrat tlačítka karty Akce",
+      "reset": "Obnovit původní tlačítka karty Akce",
+      "groupAdd": "Přidat skupinu na kartu Akce",
+      "groupAddButton": "Přidat skupinu",
+      "groupRename": "Přejmenovat skupinu karty Akce",
+      "groupRemove": "Odebrat skupinu",
+      "groupMove": "Přesunout skupinu karty Akce",
+      "add": "Přidat akci na kartu Akce",
+      "change": "Změnit akci karty Akce",
+      "remove": "Odebrat akci",
+      "move": "Přesunout akci karty Akce",
+      "groupArg": "Skupina",
+      "titleArg": "Název",
+      "atArg": "Pozice",
+      "commandArg": "Příkaz",
+      "argsArg": "Hodnoty",
+      "labelArg": "Název tlačítka",
+      "toArg": "Do skupiny"
     },
     "firmware": {
       "find": "Najít firmware pro letový kontrolér",

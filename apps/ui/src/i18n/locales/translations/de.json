@@ -799,7 +799,8 @@
       "user-params": "Benutzerparameter",
       "full-parameter-list": "Vollständige Parameterliste",
       "planner": "Anwendung",
-      "shortcuts": "Tastenkürzel"
+      "shortcuts": "Tastenkürzel",
+      "actions": "Tab Aktionen"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Fliegen",
       "ground": "Fahrzeug",
       "more": "Mehr"
+    },
+    "actionsLayout": {
+      "empty": "Keine Aktionen. Wähle sie mit dem Zahnrad.",
+      "modeChooser": "Flugmodus-Auswahl",
+      "noGroup": "Diese Gruppe gibt es nicht.",
+      "noAction": "Diese Aktion gibt es nicht.",
+      "noCommand": "Diesen Befehl gibt es nicht, oder seine Werte stimmen nicht.",
+      "unchanged": "Die Aktionen sind wie zu Beginn.",
+      "removeTitle": "Gruppe entfernen?",
+      "removeBody": "Die Gruppe und ihre Aktionen werden aus dem Tab Aktionen entfernt.",
+      "resetTitle": "Die ersten Aktionen wiederherstellen?",
+      "resetBody": "Die gewählten Gruppen und Aktionen gehen verloren.",
+      "help": "Die Gruppen von Schaltflächen im Tab Aktionen der Flugdaten, in ihrer Reihenfolge. Eine Schaltfläche führt einen Befehl aus: Sie kann jedes Mal nach seinen Werten fragen oder ihn immer mit denselben ausführen.",
+      "groupName": "Name der Gruppe",
+      "up": "Nach oben",
+      "down": "Nach unten",
+      "change": "Ändern…",
+      "changeOf": "{name} ändern",
+      "moveTo": "In Gruppe verschieben",
+      "add": "Aktion hinzufügen…",
+      "pickTitle": "Aktion wählen",
+      "search": "Suchen",
+      "noMatch": "Kein Befehl hat diesen Namen.",
+      "cancel": "Abbrechen",
+      "name": "Name der Schaltfläche",
+      "askEach": "Jedes Mal nach den Werten fragen",
+      "fixed": "Die Werte, mit denen sie immer ausgeführt wird:",
+      "save": "Speichern",
+      "addTitle": "“{name}” hinzufügen",
+      "changeTitle": "“{name}” ändern"
     },
     "messages": {
       "empty": "Noch keine Meldungen vom Fahrzeug."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Wert",
       "columnsArg": "Spalten",
       "rowsArg": "Zeilen"
+    },
+    "actions": {
+      "configure": "Schaltflächen des Tabs Aktionen wählen",
+      "reset": "Erste Schaltflächen des Tabs Aktionen wiederherstellen",
+      "groupAdd": "Gruppe zum Tab Aktionen hinzufügen",
+      "groupAddButton": "Gruppe hinzufügen",
+      "groupRename": "Gruppe des Tabs Aktionen umbenennen",
+      "groupRemove": "Gruppe entfernen",
+      "groupMove": "Gruppe des Tabs Aktionen verschieben",
+      "add": "Aktion zum Tab Aktionen hinzufügen",
+      "change": "Aktion des Tabs Aktionen ändern",
+      "remove": "Aktion entfernen",
+      "move": "Aktion des Tabs Aktionen verschieben",
+      "groupArg": "Gruppe",
+      "titleArg": "Name",
+      "atArg": "Stelle",
+      "commandArg": "Befehl",
+      "argsArg": "Werte",
+      "labelArg": "Name der Schaltfläche",
+      "toArg": "In Gruppe"
     },
     "firmware": {
       "find": "Firmware für den Flugcontroller finden",

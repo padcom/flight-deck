@@ -21,6 +21,7 @@ import { createDockState } from '../flight/dock'
 import { createArming } from '../flight/arming'
 import { createPreflightList } from '../flight/preflightList'
 import { createQuickState } from '../flight/quick'
+import { createActionsLayout } from '../flight/actionsLayout'
 import type { SettingsStorage } from '../settings'
 import { type UpdateStore, createUpdates } from '../updates'
 import { createLayers } from '../map/layers'
@@ -336,7 +337,8 @@ function storedParts(storage: SettingsStorage) {
   const tiles = createTiles({ request: () => Promise.resolve({ ok: false, code: 'UNAVAILABLE' } as never) }, preferences.settings)
 
   return {
-    preflight: createPreflightList(storage, []), quick: createQuickState(storage), preferences, tiles,
+    preflight: createPreflightList(storage, []), quick: createQuickState(storage), actions: createActionsLayout(storage),
+    preferences, tiles,
     warnings: createWarnings(storage), points: createPoints(storage), layers: createLayers(storage),
     cameras: createOwnCameras(storage),
     shortcuts: createShortcuts(storage, false), wizard: createWizard(storage),

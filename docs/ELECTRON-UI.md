@@ -239,6 +239,14 @@ rally points, terrain and the elevation profile, polygons and surveys, the missi
 double click from `apps/ui/src/flight/fields.ts`, rows and columns from the right button's menu, kept in the window's storage.
 Values nothing else in the app uses come as `VehicleState.values`, by name (`packages/vehicle/src/values.ts`).
 
+**What the Actions view has** (2026-12-17): groups of buttons, one level deep (a group holds actions, never another group), kept
+in the window's storage (`apps/ui/src/flight/actionsLayout.ts`); Mission Planner's at first. An action is a command with, when it
+takes some, fixed arguments, and an optional name for its button; a pair's asking command (`<id>.ask`) asks each time instead.
+A flight mode's button remembers the kind of vehicle whose mode number it is, and shows only for that kind; `vehicle.mode`
+without a mode is the chooser of all the vehicle's modes. The layout is edited on Config's own page `config.actions`
+(`ActionsPage.vue`), reached also with `actions.configure`, the gear on the Actions tab's bar; every change is an `actions.*`
+command. Its dialog draws the arguments with the kit's `ArgsFields`, the fields of the asking commands' dialog.
+
 ### The testing screen becomes commands
 
 MP's Ctrl+F screen is a grab-bag: calibration shortcuts, swarm and follow-me, GPS and NMEA outputs, log sorting and

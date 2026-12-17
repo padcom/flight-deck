@@ -799,7 +799,8 @@
       "user-params": "Parametre používateľa",
       "full-parameter-list": "Úplný zoznam parametrov",
       "planner": "Aplikácia",
-      "shortcuts": "Klávesové skratky"
+      "shortcuts": "Klávesové skratky",
+      "actions": "Karta Akcie"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Lietanie",
       "ground": "Vozidlo",
       "more": "Viac"
+    },
+    "actionsLayout": {
+      "empty": "Žiadne akcie. Vyberte ich tlačidlom s ozubeným kolesom.",
+      "modeChooser": "Výber letového režimu",
+      "noGroup": "Taká skupina neexistuje.",
+      "noAction": "Taká akcia neexistuje.",
+      "noCommand": "Taký príkaz neexistuje alebo jeho hodnoty nie sú správne.",
+      "unchanged": "Akcie sú ako na začiatku.",
+      "removeTitle": "Odstrániť skupinu?",
+      "removeBody": "Skupina a jej akcie sa odstránia z karty Akcie.",
+      "resetTitle": "Obnoviť pôvodné akcie?",
+      "resetBody": "Vybrané skupiny a akcie sa stratia.",
+      "help": "Skupiny tlačidiel na karte Akcie v Letových údajoch, v poradí. Tlačidlo spúšťa príkaz: môže sa zakaždým pýtať na jeho hodnoty alebo ho vždy spustiť s rovnakými.",
+      "groupName": "Názov skupiny",
+      "up": "Posunúť nahor",
+      "down": "Posunúť nadol",
+      "change": "Zmeniť…",
+      "changeOf": "Zmeniť {name}",
+      "moveTo": "Presunúť do skupiny",
+      "add": "Pridať akciu…",
+      "pickTitle": "Vyberte akciu",
+      "search": "Hľadať",
+      "noMatch": "Žiadny príkaz nemá tento názov.",
+      "cancel": "Zrušiť",
+      "name": "Názov tlačidla",
+      "askEach": "Zakaždým sa pýtať na hodnoty",
+      "fixed": "Hodnoty, s ktorými sa vždy spustí:",
+      "save": "Uložiť",
+      "addTitle": "Pridať “{name}”",
+      "changeTitle": "Zmeniť “{name}”"
     },
     "messages": {
       "empty": "Zatiaľ žiadne správy z vozidla."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Hodnota",
       "columnsArg": "Stĺpce",
       "rowsArg": "Riadky"
+    },
+    "actions": {
+      "configure": "Vybrať tlačidlá karty Akcie",
+      "reset": "Obnoviť pôvodné tlačidlá karty Akcie",
+      "groupAdd": "Pridať skupinu na kartu Akcie",
+      "groupAddButton": "Pridať skupinu",
+      "groupRename": "Premenovať skupinu karty Akcie",
+      "groupRemove": "Odstrániť skupinu",
+      "groupMove": "Presunúť skupinu karty Akcie",
+      "add": "Pridať akciu na kartu Akcie",
+      "change": "Zmeniť akciu karty Akcie",
+      "remove": "Odstrániť akciu",
+      "move": "Presunúť akciu karty Akcie",
+      "groupArg": "Skupina",
+      "titleArg": "Názov",
+      "atArg": "Pozícia",
+      "commandArg": "Príkaz",
+      "argsArg": "Hodnoty",
+      "labelArg": "Názov tlačidla",
+      "toArg": "Do skupiny"
     },
     "firmware": {
       "find": "Nájsť firmvér pre riadiacu jednotku",

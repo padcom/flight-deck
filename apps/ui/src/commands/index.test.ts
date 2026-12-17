@@ -6,6 +6,17 @@ import { testContext, testRegistry } from './testing'
 // The calibrations' commands are listed in calibration.test.ts.
 /** Every command of the app. */
 const IDS = [
+  'actions.add',
+  'actions.change',
+  'actions.configure',
+  'actions.group.add',
+  'actions.group.add.ask',
+  'actions.group.move',
+  'actions.group.remove',
+  'actions.group.rename',
+  'actions.move',
+  'actions.remove',
+  'actions.reset',
   'app.palette',
   'app.shortcuts',
   'area.clear',

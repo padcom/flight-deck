@@ -3,6 +3,7 @@
 import type { Args, Command, CommandRegistry } from '@flight-deck/commands'
 import type { ArgChoices, PaletteToggle } from '@flight-deck/ui-commands'
 import { ACTION_DEFAULTS, actionCommands, auxChoices, pressedPlace } from './actions'
+import { actionsTabCommands } from './actionsTab'
 import { appCommands } from './app'
 import { areaCommands } from './areas'
 import { calibrationCommands } from './calibration'
@@ -40,7 +41,7 @@ import { patternCommands } from './patterns'
 import { pictureCommands } from './pictures'
 import { toolCommands } from './tools'
 import { ADD_WARNING, REMOVE_WARNING } from './warnings'
-import { TAKEOFF_DEFAULT, vehicleCommands } from './vehicle'
+import { TAKEOFF_DEFAULT, modesOf, vehicleCommands } from './vehicle'
 import { updateCommands } from './updates'
 import { viewCommands } from './view'
 import { wizardCommands } from './wizard'
@@ -144,9 +145,9 @@ function flightCommands(): ReturnType<typeof moreTools> {
  * @returns the function that takes them all out again
  */
 export function registerCatalogue(registry: CommandRegistry<FlightContext>, palette: PaletteToggle): () => void {
-  const link = linkCommands()
-  const vehicle = vehicleCommands()
+  const [link, vehicle] = [linkCommands(), vehicleCommands()]
   const [actions, logs, quick, ftp, tools] = [flightCommands(), logCommands(), quickCommands(), ftpCommands(), moreTools()]
+  const layout = actionsTabCommands(id => registry.get(id))
   const off = [
     ...[...appCommands(palette, id => registry.invoke(id)),
       ...updateCommands(),
@@ -166,10 +167,10 @@ export function registerCatalogue(registry: CommandRegistry<FlightContext>, pale
       ...logs.commands,
       ...replayCommands(),
       ...[...viewCommands(), ...helperCommands()],
-      ...quick.commands,
+      ...[...quick.commands, ...layout.commands],
       ...planCommands()]
       .map(command => registry.register(command)),
-    ...[link, vehicle, actions, quick, ftp, logs, tools].flatMap(({ pairs }) => pairs).concat(planPairs())
+    ...[link, vehicle, actions, quick, layout, ftp, logs, tools].flatMap(({ pairs }) => pairs).concat(planPairs())
       .map(command => registry.registerPair(command)),
   ]
 
@@ -201,6 +202,7 @@ const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoice
   ...CAMERA_CHOICES,
   ...FRAME_CHOICES,
   'vehicle.aux': ctx => Promise.resolve(auxChoices(ctx)),
+  'vehicle.mode': ctx => Promise.resolve({ mode: modesOf(ctx).map(({ value, label }) => ({ value: String(value), label })) }),
 }
 
 /** The values an asking dialog starts from when it changes something that is there, by command: what it is now. */

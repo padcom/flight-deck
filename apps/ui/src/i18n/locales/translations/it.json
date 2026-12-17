@@ -799,7 +799,8 @@
       "user-params": "Parametri utente",
       "full-parameter-list": "Elenco completo dei parametri",
       "planner": "Applicazione",
-      "shortcuts": "Scorciatoie da tastiera"
+      "shortcuts": "Scorciatoie da tastiera",
+      "actions": "Scheda Azioni"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "In volo",
       "ground": "Veicolo",
       "more": "Altro"
+    },
+    "actionsLayout": {
+      "empty": "Nessuna azione. Sceglile con il pulsante a ingranaggio.",
+      "modeChooser": "Scelta della modalità di volo",
+      "noGroup": "Questo gruppo non esiste.",
+      "noAction": "Questa azione non esiste.",
+      "noCommand": "Questo comando non esiste, o i suoi valori non sono corretti.",
+      "unchanged": "Le azioni sono quelle iniziali.",
+      "removeTitle": "Rimuovere il gruppo?",
+      "removeBody": "Il gruppo e le sue azioni vengono rimossi dalla scheda Azioni.",
+      "resetTitle": "Ripristinare le prime azioni?",
+      "resetBody": "I gruppi e le azioni scelti vanno persi.",
+      "help": "I gruppi di pulsanti della scheda Azioni dei Dati di volo, in ordine. Un pulsante esegue un comando: può chiederne i valori ogni volta o eseguirlo sempre con gli stessi.",
+      "groupName": "Nome del gruppo",
+      "up": "Sposta su",
+      "down": "Sposta giù",
+      "change": "Modifica…",
+      "changeOf": "Modifica {name}",
+      "moveTo": "Sposta nel gruppo",
+      "add": "Aggiungi un'azione…",
+      "pickTitle": "Scegli un'azione",
+      "search": "Cerca",
+      "noMatch": "Nessun comando ha questo nome.",
+      "cancel": "Annulla",
+      "name": "Nome del pulsante",
+      "askEach": "Chiedi i valori ogni volta",
+      "fixed": "I valori con cui viene sempre eseguito:",
+      "save": "Salva",
+      "addTitle": "Aggiungi “{name}”",
+      "changeTitle": "Modifica “{name}”"
     },
     "messages": {
       "empty": "Ancora nessun messaggio dal veicolo."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Valore",
       "columnsArg": "Colonne",
       "rowsArg": "Righe"
+    },
+    "actions": {
+      "configure": "Scegli i pulsanti della scheda Azioni",
+      "reset": "Ripristina i primi pulsanti della scheda Azioni",
+      "groupAdd": "Aggiungi un gruppo alla scheda Azioni",
+      "groupAddButton": "Aggiungi un gruppo",
+      "groupRename": "Rinomina un gruppo della scheda Azioni",
+      "groupRemove": "Rimuovi il gruppo",
+      "groupMove": "Sposta un gruppo della scheda Azioni",
+      "add": "Aggiungi un'azione alla scheda Azioni",
+      "change": "Modifica un'azione della scheda Azioni",
+      "remove": "Rimuovi l'azione",
+      "move": "Sposta un'azione della scheda Azioni",
+      "groupArg": "Gruppo",
+      "titleArg": "Nome",
+      "atArg": "Posizione",
+      "commandArg": "Comando",
+      "argsArg": "Valori",
+      "labelArg": "Nome del pulsante",
+      "toArg": "Nel gruppo"
     },
     "firmware": {
       "find": "Trova il firmware per la flight controller",

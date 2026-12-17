@@ -799,7 +799,8 @@
       "user-params": "Parámetros de usuario",
       "full-parameter-list": "Lista completa de parámetros",
       "planner": "Aplicación",
-      "shortcuts": "Atajos de teclado"
+      "shortcuts": "Atajos de teclado",
+      "actions": "Pestaña Acciones"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "En vuelo",
       "ground": "Vehículo",
       "more": "Más"
+    },
+    "actionsLayout": {
+      "empty": "No hay acciones. Elígelas con el botón del engranaje.",
+      "modeChooser": "Selector de modo de vuelo",
+      "noGroup": "No existe ese grupo.",
+      "noAction": "No existe esa acción.",
+      "noCommand": "No existe ese comando o sus valores no son correctos.",
+      "unchanged": "Las acciones son las del principio.",
+      "removeTitle": "¿Quitar el grupo?",
+      "removeBody": "El grupo y sus acciones se quitan de la pestaña Acciones.",
+      "resetTitle": "¿Restaurar las primeras acciones?",
+      "resetBody": "Se pierden los grupos y acciones que elegiste.",
+      "help": "Los grupos de botones de la pestaña Acciones de Datos de vuelo, en orden. Un botón ejecuta un comando: puede pedir sus valores cada vez o ejecutarlo siempre con los mismos.",
+      "groupName": "Nombre del grupo",
+      "up": "Subir",
+      "down": "Bajar",
+      "change": "Cambiar…",
+      "changeOf": "Cambiar {name}",
+      "moveTo": "Mover al grupo",
+      "add": "Añadir una acción…",
+      "pickTitle": "Elegir una acción",
+      "search": "Buscar",
+      "noMatch": "Ningún comando tiene ese nombre.",
+      "cancel": "Cancelar",
+      "name": "Nombre del botón",
+      "askEach": "Pedir los valores cada vez",
+      "fixed": "Los valores con los que siempre se ejecuta:",
+      "save": "Guardar",
+      "addTitle": "Añadir “{name}”",
+      "changeTitle": "Cambiar “{name}”"
     },
     "messages": {
       "empty": "Aún no hay mensajes del vehículo."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Valor",
       "columnsArg": "Columnas",
       "rowsArg": "Filas"
+    },
+    "actions": {
+      "configure": "Elegir los botones de la pestaña Acciones",
+      "reset": "Restaurar los primeros botones de la pestaña Acciones",
+      "groupAdd": "Añadir un grupo a la pestaña Acciones",
+      "groupAddButton": "Añadir un grupo",
+      "groupRename": "Renombrar un grupo de la pestaña Acciones",
+      "groupRemove": "Quitar el grupo",
+      "groupMove": "Mover un grupo de la pestaña Acciones",
+      "add": "Añadir una acción a la pestaña Acciones",
+      "change": "Cambiar una acción de la pestaña Acciones",
+      "remove": "Quitar la acción",
+      "move": "Mover una acción de la pestaña Acciones",
+      "groupArg": "Grupo",
+      "titleArg": "Nombre",
+      "atArg": "Posición",
+      "commandArg": "Comando",
+      "argsArg": "Valores",
+      "labelArg": "Nombre del botón",
+      "toArg": "Al grupo"
     },
     "firmware": {
       "find": "Buscar el firmware del controlador de vuelo",

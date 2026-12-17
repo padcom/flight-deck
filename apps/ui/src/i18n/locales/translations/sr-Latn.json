@@ -799,7 +799,8 @@
       "user-params": "Korisnički parametri",
       "full-parameter-list": "Potpuna lista parametara",
       "planner": "Aplikacija",
-      "shortcuts": "Prečice na tastaturi"
+      "shortcuts": "Prečice na tastaturi",
+      "actions": "Kartica Radnje"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Let",
       "ground": "Vozilo",
       "more": "Više"
+    },
+    "actionsLayout": {
+      "empty": "Nema radnji. Izaberite ih dugmetom sa zupčanikom.",
+      "modeChooser": "Izbor režima leta",
+      "noGroup": "Ta grupa ne postoji.",
+      "noAction": "Ta radnja ne postoji.",
+      "noCommand": "Ta komanda ne postoji ili njene vrednosti nisu ispravne.",
+      "unchanged": "Radnje su kao na početku.",
+      "removeTitle": "Ukloniti grupu?",
+      "removeBody": "Grupa i njene radnje uklanjaju se sa kartice Radnje.",
+      "resetTitle": "Vratiti početne radnje?",
+      "resetBody": "Izabrane grupe i radnje biće izgubljene.",
+      "help": "Grupe dugmadi na kartici Radnje u Podacima leta, redom. Dugme pokreće komandu: može svaki put da pita za njene vrednosti ili da je uvek pokrene sa istim.",
+      "groupName": "Naziv grupe",
+      "up": "Pomeri gore",
+      "down": "Pomeri dole",
+      "change": "Promeni…",
+      "changeOf": "Promeni {name}",
+      "moveTo": "Premesti u grupu",
+      "add": "Dodaj radnju…",
+      "pickTitle": "Izaberite radnju",
+      "search": "Pretraga",
+      "noMatch": "Nijedna komanda nema taj naziv.",
+      "cancel": "Otkaži",
+      "name": "Naziv dugmeta",
+      "askEach": "Svaki put pitaj za vrednosti",
+      "fixed": "Vrednosti sa kojima se uvek pokreće:",
+      "save": "Sačuvaj",
+      "addTitle": "Dodaj “{name}”",
+      "changeTitle": "Promeni “{name}”"
     },
     "messages": {
       "empty": "Još nema poruka od vozila."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Vrednost",
       "columnsArg": "Kolone",
       "rowsArg": "Redovi"
+    },
+    "actions": {
+      "configure": "Izaberi dugmad kartice Radnje",
+      "reset": "Vrati početnu dugmad kartice Radnje",
+      "groupAdd": "Dodaj grupu na karticu Radnje",
+      "groupAddButton": "Dodaj grupu",
+      "groupRename": "Preimenuj grupu kartice Radnje",
+      "groupRemove": "Ukloni grupu",
+      "groupMove": "Premesti grupu kartice Radnje",
+      "add": "Dodaj radnju na karticu Radnje",
+      "change": "Promeni radnju kartice Radnje",
+      "remove": "Ukloni radnju",
+      "move": "Premesti radnju kartice Radnje",
+      "groupArg": "Grupa",
+      "titleArg": "Naziv",
+      "atArg": "Mesto",
+      "commandArg": "Komanda",
+      "argsArg": "Vrednosti",
+      "labelArg": "Naziv dugmeta",
+      "toArg": "U grupu"
     },
     "firmware": {
       "find": "Pronađi firmver za kontroler leta",

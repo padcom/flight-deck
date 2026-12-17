@@ -799,7 +799,8 @@
       "user-params": "Paramètres utilisateur",
       "full-parameter-list": "Liste complète des paramètres",
       "planner": "Application",
-      "shortcuts": "Raccourcis clavier"
+      "shortcuts": "Raccourcis clavier",
+      "actions": "Onglet Actions"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Vol",
       "ground": "Véhicule",
       "more": "Plus"
+    },
+    "actionsLayout": {
+      "empty": "Aucune action. Choisissez-les avec le bouton en forme d'engrenage.",
+      "modeChooser": "Choix du mode de vol",
+      "noGroup": "Ce groupe n'existe pas.",
+      "noAction": "Cette action n'existe pas.",
+      "noCommand": "Cette commande n'existe pas, ou ses valeurs ne conviennent pas.",
+      "unchanged": "Les actions sont celles du début.",
+      "removeTitle": "Supprimer le groupe ?",
+      "removeBody": "Le groupe et ses actions sont retirés de l'onglet Actions.",
+      "resetTitle": "Remettre les premières actions ?",
+      "resetBody": "Les groupes et actions que vous avez choisis sont perdus.",
+      "help": "Les groupes de boutons de l'onglet Actions des Données de vol, dans l'ordre. Un bouton lance une commande : il peut demander ses valeurs à chaque fois, ou toujours la lancer avec les mêmes.",
+      "groupName": "Nom du groupe",
+      "up": "Monter",
+      "down": "Descendre",
+      "change": "Modifier…",
+      "changeOf": "Modifier {name}",
+      "moveTo": "Déplacer vers le groupe",
+      "add": "Ajouter une action…",
+      "pickTitle": "Choisir une action",
+      "search": "Rechercher",
+      "noMatch": "Aucune commande n'a ce nom.",
+      "cancel": "Annuler",
+      "name": "Nom du bouton",
+      "askEach": "Demander les valeurs à chaque fois",
+      "fixed": "Les valeurs avec lesquelles il s'exécute toujours :",
+      "save": "Enregistrer",
+      "addTitle": "Ajouter “{name}”",
+      "changeTitle": "Modifier “{name}”"
     },
     "messages": {
       "empty": "Aucun message du véhicule pour l'instant."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Valeur",
       "columnsArg": "Colonnes",
       "rowsArg": "Lignes"
+    },
+    "actions": {
+      "configure": "Choisir les boutons de l'onglet Actions",
+      "reset": "Remettre les premiers boutons de l'onglet Actions",
+      "groupAdd": "Ajouter un groupe à l'onglet Actions",
+      "groupAddButton": "Ajouter un groupe",
+      "groupRename": "Renommer un groupe de l'onglet Actions",
+      "groupRemove": "Supprimer le groupe",
+      "groupMove": "Déplacer un groupe de l'onglet Actions",
+      "add": "Ajouter une action à l'onglet Actions",
+      "change": "Modifier une action de l'onglet Actions",
+      "remove": "Supprimer l'action",
+      "move": "Déplacer une action de l'onglet Actions",
+      "groupArg": "Groupe",
+      "titleArg": "Nom",
+      "atArg": "Position",
+      "commandArg": "Commande",
+      "argsArg": "Valeurs",
+      "labelArg": "Nom du bouton",
+      "toArg": "Vers le groupe"
     },
     "firmware": {
       "find": "Trouver le firmware du contrôleur de vol",

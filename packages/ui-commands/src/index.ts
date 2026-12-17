@@ -30,6 +30,8 @@ export { default as CommandPalette } from './components/CommandPalette.vue'
 
 export { default as ArgsDialog } from './components/ArgsDialog.vue'
 
+export { default as ArgsFields } from './components/ArgsFields.vue'
+
 export { default as CommandDialogs } from './components/CommandDialogs.vue'
 
 export { default as ConfirmDialog } from './components/ConfirmDialog.vue'

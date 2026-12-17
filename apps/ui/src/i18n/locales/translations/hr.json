@@ -799,7 +799,8 @@
       "user-params": "Korisnički parametri",
       "full-parameter-list": "Potpuni popis parametara",
       "planner": "Aplikacija",
-      "shortcuts": "Tipkovnički prečaci"
+      "shortcuts": "Tipkovnički prečaci",
+      "actions": "Kartica Radnje"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Letenje",
       "ground": "Vozilo",
       "more": "Više"
+    },
+    "actionsLayout": {
+      "empty": "Nema radnji. Odaberite ih gumbom sa zupčanikom.",
+      "modeChooser": "Odabir načina leta",
+      "noGroup": "Ta grupa ne postoji.",
+      "noAction": "Ta radnja ne postoji.",
+      "noCommand": "Ta naredba ne postoji ili njezine vrijednosti nisu ispravne.",
+      "unchanged": "Radnje su kao na početku.",
+      "removeTitle": "Ukloniti grupu?",
+      "removeBody": "Grupa i njezine radnje uklanjaju se s kartice Radnje.",
+      "resetTitle": "Vratiti početne radnje?",
+      "resetBody": "Odabrane grupe i radnje bit će izgubljene.",
+      "help": "Grupe gumba na kartici Radnje u Podacima leta, redom. Gumb pokreće naredbu: može svaki put pitati za njezine vrijednosti ili je uvijek pokrenuti s istima.",
+      "groupName": "Naziv grupe",
+      "up": "Pomakni gore",
+      "down": "Pomakni dolje",
+      "change": "Promijeni…",
+      "changeOf": "Promijeni {name}",
+      "moveTo": "Premjesti u grupu",
+      "add": "Dodaj radnju…",
+      "pickTitle": "Odaberite radnju",
+      "search": "Traži",
+      "noMatch": "Nijedna naredba nema taj naziv.",
+      "cancel": "Odustani",
+      "name": "Naziv gumba",
+      "askEach": "Svaki put pitaj za vrijednosti",
+      "fixed": "Vrijednosti s kojima se uvijek pokreće:",
+      "save": "Spremi",
+      "addTitle": "Dodaj “{name}”",
+      "changeTitle": "Promijeni “{name}”"
     },
     "messages": {
       "empty": "Još nema poruka s vozila."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Vrijednost",
       "columnsArg": "Stupci",
       "rowsArg": "Reci"
+    },
+    "actions": {
+      "configure": "Odaberi gumbe kartice Radnje",
+      "reset": "Vrati početne gumbe kartice Radnje",
+      "groupAdd": "Dodaj grupu na karticu Radnje",
+      "groupAddButton": "Dodaj grupu",
+      "groupRename": "Preimenuj grupu kartice Radnje",
+      "groupRemove": "Ukloni grupu",
+      "groupMove": "Premjesti grupu kartice Radnje",
+      "add": "Dodaj radnju na karticu Radnje",
+      "change": "Promijeni radnju kartice Radnje",
+      "remove": "Ukloni radnju",
+      "move": "Premjesti radnju kartice Radnje",
+      "groupArg": "Grupa",
+      "titleArg": "Naziv",
+      "atArg": "Mjesto",
+      "commandArg": "Naredba",
+      "argsArg": "Vrijednosti",
+      "labelArg": "Naziv gumba",
+      "toArg": "U grupu"
     },
     "firmware": {
       "find": "Pronađi firmver za kontroler leta",

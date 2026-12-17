@@ -50,7 +50,10 @@ export interface VehicleFacts {
 const LEFT_OUT = ['setup.secure']
 
 /** Flight Deck's own pages, which Mission Planner has not: they come last in Config. */
-const OWN: readonly PageEntry[] = [{ id: 'config.shortcuts', title: 'Keyboard shortcuts', screen: 'Shortcuts' }]
+const OWN: readonly PageEntry[] = [
+  { id: 'config.shortcuts', title: 'Keyboard shortcuts', screen: 'Shortcuts' },
+  { id: 'config.actions', title: 'Actions tab', screen: 'ActionsLayout' },
+]
 
 /** Flight Deck's own page of Setup, which comes after Flight Modes: what each channel of the radio does. */
 const CHANNEL_ACTIONS: PageEntry = {

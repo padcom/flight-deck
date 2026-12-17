@@ -71,6 +71,7 @@ import { provideOwnCameras } from './plan/cameras'
 import { providePoints } from './flight/points'
 import { provideCleared } from './flight/track'
 import { provideQuick } from './flight/quick'
+import { provideActionsLayout } from './flight/actionsLayout'
 import { provideAreas } from './plan/areas'
 import { createChecks } from './plan/checks'
 import { providePatterns } from './plan/patterns'
@@ -124,6 +125,7 @@ const paramList = provideParamList(localStorage)
 const dock = provideDock(localStorage)
 const arming = provideArming(vehicle)
 const quick = provideQuick(localStorage)
+const actions = provideActionsLayout(localStorage)
 const pressed = providePressed()
 const cleared = provideCleared()
 const points = providePoints(localStorage)
@@ -153,7 +155,7 @@ const patterns = providePatterns()
 plan.checks.value = createChecks({ plan, areas, params, vehicle, layers })
 const updates = provideUpdates(window.flightDeckUpdates)
 const context: FlightContext = {
-  vehicle, params, calibration, mission, firmware, tools, plan, areas, patterns, paramList, dock, quick,
+  vehicle, params, calibration, mission, firmware, tools, plan, areas, patterns, paramList, dock, quick, actions,
   files: browserFiles(document),
   ...navigation, pressed, cleared, points, layers, cameras,
   arming, preflight, preferences, tiles, warnings, shortcuts, propsOff, wizard, updates, toasts: useToasts(), say,

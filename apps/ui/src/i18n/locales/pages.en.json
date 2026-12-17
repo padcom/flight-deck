@@ -56,7 +56,8 @@
       "user-params": "User Params",
       "full-parameter-list": "Full Parameter List",
       "planner": "Application",
-      "shortcuts": "Keyboard shortcuts"
+      "shortcuts": "Keyboard shortcuts",
+      "actions": "Actions tab"
     }
   }
 }

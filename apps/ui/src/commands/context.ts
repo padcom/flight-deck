@@ -22,6 +22,7 @@ import type { OwnCameras } from '../plan/cameras'
 import type { MapLayer } from '../map/layers'
 import type { PointOfInterest } from '../flight/points'
 import type { QuickState } from '../flight/quick'
+import type { ActionsLayout } from '../flight/actionsLayout'
 import type { Navigation } from '../navigation'
 import type { PreferencesState } from '../preferences'
 import type { Shortcuts } from '../shortcuts'
@@ -59,6 +60,8 @@ export interface FlightContext extends Navigation {
   readonly patterns: PatternsState
   /** The Quick view's layout. */
   readonly quick: QuickState
+  /** The Actions view's groups of buttons. */
+  readonly actions: ActionsLayout
   /** Flight Data's docking layout. */
   readonly dock: DockState
   /** The user's word that the propellers are off, given on the motor test's page. */

@@ -40,6 +40,7 @@
         <CommandButton command="view.close" :args="{ panel }" look="plain" icon-only icon-position="left" />
       </template>
       <template #bar="{ panel, out }">
+        <CommandButton v-if="panel === 'actions'" command="actions.configure" look="plain" icon-only icon-position="left" />
         <CommandButton
           :command="out ? 'view.dock' : 'view.popOut'"
           :args="{ panel }"

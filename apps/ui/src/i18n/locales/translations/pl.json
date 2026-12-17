@@ -799,7 +799,8 @@
       "user-params": "Parametry użytkownika",
       "full-parameter-list": "Pełna lista parametrów",
       "planner": "Aplikacja",
-      "shortcuts": "Skróty klawiszowe"
+      "shortcuts": "Skróty klawiszowe",
+      "actions": "Karta Akcje"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Lot",
       "ground": "Pojazd",
       "more": "Więcej"
+    },
+    "actionsLayout": {
+      "empty": "Brak akcji. Wybierz je przyciskiem z kołem zębatym.",
+      "modeChooser": "Wybór trybu lotu",
+      "noGroup": "Nie ma takiej grupy.",
+      "noAction": "Nie ma takiej akcji.",
+      "noCommand": "Nie ma takiego polecenia albo jego wartości są niepoprawne.",
+      "unchanged": "Akcje są takie jak na początku.",
+      "removeTitle": "Usunąć grupę?",
+      "removeBody": "Grupa i jej akcje zostaną usunięte z karty Akcje.",
+      "resetTitle": "Przywrócić początkowe akcje?",
+      "resetBody": "Wybrane grupy i akcje zostaną utracone.",
+      "help": "Grupy przycisków na karcie Akcje w Danych lotu, w kolejności. Przycisk uruchamia polecenie: może za każdym razem pytać o jego wartości albo zawsze używać tych samych.",
+      "groupName": "Nazwa grupy",
+      "up": "Przesuń w górę",
+      "down": "Przesuń w dół",
+      "change": "Zmień…",
+      "changeOf": "Zmień {name}",
+      "moveTo": "Przenieś do grupy",
+      "add": "Dodaj akcję…",
+      "pickTitle": "Wybierz akcję",
+      "search": "Szukaj",
+      "noMatch": "Żadne polecenie nie ma takiej nazwy.",
+      "cancel": "Anuluj",
+      "name": "Nazwa przycisku",
+      "askEach": "Pytaj o wartości za każdym razem",
+      "fixed": "Wartości, z którymi zawsze działa:",
+      "save": "Zapisz",
+      "addTitle": "Dodaj “{name}”",
+      "changeTitle": "Zmień “{name}”"
     },
     "messages": {
       "empty": "Brak jeszcze komunikatów z pojazdu."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Wartość",
       "columnsArg": "Kolumny",
       "rowsArg": "Wiersze"
+    },
+    "actions": {
+      "configure": "Wybierz przyciski karty Akcje",
+      "reset": "Przywróć początkowe przyciski karty Akcje",
+      "groupAdd": "Dodaj grupę do karty Akcje",
+      "groupAddButton": "Dodaj grupę",
+      "groupRename": "Zmień nazwę grupy karty Akcje",
+      "groupRemove": "Usuń grupę",
+      "groupMove": "Przenieś grupę karty Akcje",
+      "add": "Dodaj akcję do karty Akcje",
+      "change": "Zmień akcję karty Akcje",
+      "remove": "Usuń akcję",
+      "move": "Przenieś akcję karty Akcje",
+      "groupArg": "Grupa",
+      "titleArg": "Nazwa",
+      "atArg": "Miejsce",
+      "commandArg": "Polecenie",
+      "argsArg": "Wartości",
+      "labelArg": "Nazwa przycisku",
+      "toArg": "Do grupy"
     },
     "firmware": {
       "find": "Znajdź firmware dla kontrolera lotu",

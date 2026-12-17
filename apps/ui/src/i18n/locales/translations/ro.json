@@ -799,7 +799,8 @@
       "user-params": "Parametri utilizator",
       "full-parameter-list": "Lista completă de parametri",
       "planner": "Aplicație",
-      "shortcuts": "Scurtături de tastatură"
+      "shortcuts": "Scurtături de tastatură",
+      "actions": "Fila Acțiuni"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "În zbor",
       "ground": "Vehicul",
       "more": "Mai mult"
+    },
+    "actionsLayout": {
+      "empty": "Nicio acțiune. Alege-le cu butonul cu rotiță.",
+      "modeChooser": "Selector de mod de zbor",
+      "noGroup": "Acest grup nu există.",
+      "noAction": "Această acțiune nu există.",
+      "noCommand": "Această comandă nu există sau valorile ei nu sunt corecte.",
+      "unchanged": "Acțiunile sunt cele de la început.",
+      "removeTitle": "Elimini grupul?",
+      "removeBody": "Grupul și acțiunile lui sunt eliminate din fila Acțiuni.",
+      "resetTitle": "Repui primele acțiuni?",
+      "resetBody": "Grupurile și acțiunile alese se pierd.",
+      "help": "Grupurile de butoane din fila Acțiuni a Datelor de zbor, în ordine. Un buton rulează o comandă: poate cere valorile ei de fiecare dată sau o poate rula mereu cu aceleași.",
+      "groupName": "Numele grupului",
+      "up": "Mută în sus",
+      "down": "Mută în jos",
+      "change": "Schimbă…",
+      "changeOf": "Schimbă {name}",
+      "moveTo": "Mută în grupul",
+      "add": "Adaugă o acțiune…",
+      "pickTitle": "Alege o acțiune",
+      "search": "Caută",
+      "noMatch": "Nicio comandă nu are acest nume.",
+      "cancel": "Anulează",
+      "name": "Numele butonului",
+      "askEach": "Cere valorile de fiecare dată",
+      "fixed": "Valorile cu care rulează mereu:",
+      "save": "Salvează",
+      "addTitle": "Adaugă “{name}”",
+      "changeTitle": "Schimbă “{name}”"
     },
     "messages": {
       "empty": "Încă niciun mesaj de la vehicul."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Valoare",
       "columnsArg": "Coloane",
       "rowsArg": "Rânduri"
+    },
+    "actions": {
+      "configure": "Alege butoanele filei Acțiuni",
+      "reset": "Repune primele butoane ale filei Acțiuni",
+      "groupAdd": "Adaugă un grup în fila Acțiuni",
+      "groupAddButton": "Adaugă un grup",
+      "groupRename": "Redenumește un grup al filei Acțiuni",
+      "groupRemove": "Elimină grupul",
+      "groupMove": "Mută un grup al filei Acțiuni",
+      "add": "Adaugă o acțiune în fila Acțiuni",
+      "change": "Schimbă o acțiune a filei Acțiuni",
+      "remove": "Elimină acțiunea",
+      "move": "Mută o acțiune a filei Acțiuni",
+      "groupArg": "Grup",
+      "titleArg": "Nume",
+      "atArg": "Poziție",
+      "commandArg": "Comandă",
+      "argsArg": "Valori",
+      "labelArg": "Numele butonului",
+      "toArg": "În grupul"
     },
     "firmware": {
       "find": "Caută firmware-ul pentru controlerul de zbor",

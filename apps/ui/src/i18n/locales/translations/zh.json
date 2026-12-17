@@ -799,7 +799,8 @@
       "user-params": "用户参数",
       "full-parameter-list": "完整参数列表",
       "planner": "应用程序",
-      "shortcuts": "键盘快捷键"
+      "shortcuts": "键盘快捷键",
+      "actions": "操作选项卡"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "飞行",
       "ground": "载具",
       "more": "更多"
+    },
+    "actionsLayout": {
+      "empty": "没有操作。请用齿轮按钮选择。",
+      "modeChooser": "飞行模式选择器",
+      "noGroup": "没有这个分组。",
+      "noAction": "没有这个操作。",
+      "noCommand": "没有这个命令，或其值不正确。",
+      "unchanged": "操作与最初相同。",
+      "removeTitle": "删除该分组？",
+      "removeBody": "该分组及其操作将从“操作”选项卡中删除。",
+      "resetTitle": "恢复最初的操作？",
+      "resetBody": "你选择的分组和操作将丢失。",
+      "help": "飞行数据“操作”选项卡上的按钮分组，按顺序排列。按钮运行一个命令：可以每次询问其值，也可以总是用相同的值运行。",
+      "groupName": "分组名称",
+      "up": "上移",
+      "down": "下移",
+      "change": "更改…",
+      "changeOf": "更改 {name}",
+      "moveTo": "移到分组",
+      "add": "添加操作…",
+      "pickTitle": "选择操作",
+      "search": "搜索",
+      "noMatch": "没有这个名称的命令。",
+      "cancel": "取消",
+      "name": "按钮名称",
+      "askEach": "每次询问值",
+      "fixed": "总是使用的值：",
+      "save": "保存",
+      "addTitle": "添加 「{name}」",
+      "changeTitle": "更改 「{name}」"
     },
     "messages": {
       "empty": "还没有收到载具的消息。"
@@ -1686,6 +1717,26 @@
       "fieldArg": "数值",
       "columnsArg": "列数",
       "rowsArg": "行数"
+    },
+    "actions": {
+      "configure": "选择“操作”选项卡的按钮",
+      "reset": "恢复“操作”选项卡最初的按钮",
+      "groupAdd": "向“操作”选项卡添加分组",
+      "groupAddButton": "添加分组",
+      "groupRename": "重命名“操作”选项卡的分组",
+      "groupRemove": "删除分组",
+      "groupMove": "移动“操作”选项卡的分组",
+      "add": "向“操作”选项卡添加操作",
+      "change": "更改“操作”选项卡的操作",
+      "remove": "删除操作",
+      "move": "移动“操作”选项卡的操作",
+      "groupArg": "分组",
+      "titleArg": "名称",
+      "atArg": "位置",
+      "commandArg": "命令",
+      "argsArg": "值",
+      "labelArg": "按钮名称",
+      "toArg": "目标分组"
     },
     "firmware": {
       "find": "查找飞控的固件",

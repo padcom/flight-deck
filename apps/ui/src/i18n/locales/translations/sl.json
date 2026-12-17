@@ -799,7 +799,8 @@
       "user-params": "Uporabniški parametri",
       "full-parameter-list": "Celoten seznam parametrov",
       "planner": "Aplikacija",
-      "shortcuts": "Bližnjice na tipkovnici"
+      "shortcuts": "Bližnjice na tipkovnici",
+      "actions": "Zavihek Dejanja"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Letenje",
       "ground": "Vozilo",
       "more": "Več"
+    },
+    "actionsLayout": {
+      "empty": "Ni dejanj. Izberite jih z gumbom z zobnikom.",
+      "modeChooser": "Izbira načina letenja",
+      "noGroup": "Ta skupina ne obstaja.",
+      "noAction": "To dejanje ne obstaja.",
+      "noCommand": "Ta ukaz ne obstaja ali njegove vrednosti niso pravilne.",
+      "unchanged": "Dejanja so taka kot na začetku.",
+      "removeTitle": "Odstranim skupino?",
+      "removeBody": "Skupina in njena dejanja bodo odstranjena z zavihka Dejanja.",
+      "resetTitle": "Obnovim začetna dejanja?",
+      "resetBody": "Izbrane skupine in dejanja bodo izgubljeni.",
+      "help": "Skupine gumbov na zavihku Dejanja v Podatkih o letu, po vrsti. Gumb zažene ukaz: vsakič lahko vpraša za njegove vrednosti ali ga vedno zažene z enakimi.",
+      "groupName": "Ime skupine",
+      "up": "Premakni gor",
+      "down": "Premakni dol",
+      "change": "Spremeni…",
+      "changeOf": "Spremeni {name}",
+      "moveTo": "Premakni v skupino",
+      "add": "Dodaj dejanje…",
+      "pickTitle": "Izberite dejanje",
+      "search": "Iskanje",
+      "noMatch": "Noben ukaz nima tega imena.",
+      "cancel": "Prekliči",
+      "name": "Ime gumba",
+      "askEach": "Vsakič vprašaj za vrednosti",
+      "fixed": "Vrednosti, s katerimi se vedno zažene:",
+      "save": "Shrani",
+      "addTitle": "Dodaj “{name}”",
+      "changeTitle": "Spremeni “{name}”"
     },
     "messages": {
       "empty": "Od vozila še ni sporočil."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Vrednost",
       "columnsArg": "Stolpci",
       "rowsArg": "Vrstice"
+    },
+    "actions": {
+      "configure": "Izberi gumbe zavihka Dejanja",
+      "reset": "Obnovi začetne gumbe zavihka Dejanja",
+      "groupAdd": "Dodaj skupino na zavihek Dejanja",
+      "groupAddButton": "Dodaj skupino",
+      "groupRename": "Preimenuj skupino zavihka Dejanja",
+      "groupRemove": "Odstrani skupino",
+      "groupMove": "Premakni skupino zavihka Dejanja",
+      "add": "Dodaj dejanje na zavihek Dejanja",
+      "change": "Spremeni dejanje zavihka Dejanja",
+      "remove": "Odstrani dejanje",
+      "move": "Premakni dejanje zavihka Dejanja",
+      "groupArg": "Skupina",
+      "titleArg": "Ime",
+      "atArg": "Mesto",
+      "commandArg": "Ukaz",
+      "argsArg": "Vrednosti",
+      "labelArg": "Ime gumba",
+      "toArg": "V skupino"
     },
     "firmware": {
       "find": "Poišči vdelano programsko opremo za krmilnik leta",

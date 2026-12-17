@@ -799,7 +799,8 @@
       "user-params": "Parâmetros do utilizador",
       "full-parameter-list": "Lista completa de parâmetros",
       "planner": "Aplicação",
-      "shortcuts": "Atalhos de teclado"
+      "shortcuts": "Atalhos de teclado",
+      "actions": "Separador Ações"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Em voo",
       "ground": "Veículo",
       "more": "Mais"
+    },
+    "actionsLayout": {
+      "empty": "Sem ações. Escolha-as com o botão da engrenagem.",
+      "modeChooser": "Seletor de modo de voo",
+      "noGroup": "Esse grupo não existe.",
+      "noAction": "Essa ação não existe.",
+      "noCommand": "Esse comando não existe ou os seus valores não estão certos.",
+      "unchanged": "As ações são as do início.",
+      "removeTitle": "Remover o grupo?",
+      "removeBody": "O grupo e as suas ações são removidos do separador Ações.",
+      "resetTitle": "Repor as primeiras ações?",
+      "resetBody": "Os grupos e ações que escolheu perdem-se.",
+      "help": "Os grupos de botões do separador Ações dos Dados de voo, por ordem. Um botão executa um comando: pode pedir os seus valores de cada vez ou executá-lo sempre com os mesmos.",
+      "groupName": "Nome do grupo",
+      "up": "Subir",
+      "down": "Descer",
+      "change": "Alterar…",
+      "changeOf": "Alterar {name}",
+      "moveTo": "Mover para o grupo",
+      "add": "Adicionar uma ação…",
+      "pickTitle": "Escolher uma ação",
+      "search": "Pesquisar",
+      "noMatch": "Nenhum comando tem esse nome.",
+      "cancel": "Cancelar",
+      "name": "Nome do botão",
+      "askEach": "Pedir os valores de cada vez",
+      "fixed": "Os valores com que é sempre executado:",
+      "save": "Guardar",
+      "addTitle": "Adicionar “{name}”",
+      "changeTitle": "Alterar “{name}”"
     },
     "messages": {
       "empty": "Ainda sem mensagens do veículo."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Valor",
       "columnsArg": "Colunas",
       "rowsArg": "Linhas"
+    },
+    "actions": {
+      "configure": "Escolher os botões do separador Ações",
+      "reset": "Repor os primeiros botões do separador Ações",
+      "groupAdd": "Adicionar um grupo ao separador Ações",
+      "groupAddButton": "Adicionar um grupo",
+      "groupRename": "Mudar o nome de um grupo do separador Ações",
+      "groupRemove": "Remover o grupo",
+      "groupMove": "Mover um grupo do separador Ações",
+      "add": "Adicionar uma ação ao separador Ações",
+      "change": "Alterar uma ação do separador Ações",
+      "remove": "Remover a ação",
+      "move": "Mover uma ação do separador Ações",
+      "groupArg": "Grupo",
+      "titleArg": "Nome",
+      "atArg": "Posição",
+      "commandArg": "Comando",
+      "argsArg": "Valores",
+      "labelArg": "Nome do botão",
+      "toArg": "Para o grupo"
     },
     "firmware": {
       "find": "Procurar o firmware para o controlador de voo",

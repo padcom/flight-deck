@@ -799,7 +799,8 @@
       "user-params": "Gebruikersparameters",
       "full-parameter-list": "Volledige parameterlijst",
       "planner": "Applicatie",
-      "shortcuts": "Sneltoetsen"
+      "shortcuts": "Sneltoetsen",
+      "actions": "Tabblad Acties"
     }
   },
   "app": {
@@ -905,6 +906,36 @@
       "flying": "Vliegen",
       "ground": "Voertuig",
       "more": "Meer"
+    },
+    "actionsLayout": {
+      "empty": "Geen acties. Kies ze met de tandwielknop.",
+      "modeChooser": "Vliegmoduskeuze",
+      "noGroup": "Die groep bestaat niet.",
+      "noAction": "Die actie bestaat niet.",
+      "noCommand": "Die opdracht bestaat niet, of de waarden kloppen niet.",
+      "unchanged": "De acties zijn zoals in het begin.",
+      "removeTitle": "Groep verwijderen?",
+      "removeBody": "De groep en de acties erin worden van het tabblad Acties verwijderd.",
+      "resetTitle": "De eerste acties terugzetten?",
+      "resetBody": "De gekozen groepen en acties gaan verloren.",
+      "help": "De groepen knoppen op het tabblad Acties van Vluchtgegevens, op volgorde. Een knop voert een opdracht uit: hij kan elke keer om de waarden vragen of hem altijd met dezelfde uitvoeren.",
+      "groupName": "Groepsnaam",
+      "up": "Omhoog",
+      "down": "Omlaag",
+      "change": "Wijzigen…",
+      "changeOf": "{name} wijzigen",
+      "moveTo": "Naar groep verplaatsen",
+      "add": "Actie toevoegen…",
+      "pickTitle": "Kies een actie",
+      "search": "Zoeken",
+      "noMatch": "Geen opdracht heeft die naam.",
+      "cancel": "Annuleren",
+      "name": "Naam van de knop",
+      "askEach": "Elke keer om de waarden vragen",
+      "fixed": "De waarden waarmee hij altijd wordt uitgevoerd:",
+      "save": "Opslaan",
+      "addTitle": "“{name}” toevoegen",
+      "changeTitle": "“{name}” wijzigen"
     },
     "messages": {
       "empty": "Nog geen berichten van het voertuig."
@@ -1686,6 +1717,26 @@
       "fieldArg": "Waarde",
       "columnsArg": "Kolommen",
       "rowsArg": "Rijen"
+    },
+    "actions": {
+      "configure": "Knoppen van het tabblad Acties kiezen",
+      "reset": "Eerste knoppen van het tabblad Acties terugzetten",
+      "groupAdd": "Groep aan het tabblad Acties toevoegen",
+      "groupAddButton": "Groep toevoegen",
+      "groupRename": "Groep van het tabblad Acties hernoemen",
+      "groupRemove": "Groep verwijderen",
+      "groupMove": "Groep van het tabblad Acties verplaatsen",
+      "add": "Actie aan het tabblad Acties toevoegen",
+      "change": "Actie van het tabblad Acties wijzigen",
+      "remove": "Actie verwijderen",
+      "move": "Actie van het tabblad Acties verplaatsen",
+      "groupArg": "Groep",
+      "titleArg": "Naam",
+      "atArg": "Plaats",
+      "commandArg": "Opdracht",
+      "argsArg": "Waarden",
+      "labelArg": "Naam van de knop",
+      "toArg": "Naar groep"
     },
     "firmware": {
       "find": "De firmware voor de flightcontroller zoeken",
