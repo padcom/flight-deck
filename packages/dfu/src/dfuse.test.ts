@@ -94,6 +94,9 @@ it('reads a flash\'s sectors, those that may be written', () => {
     { at: START, size: 1024 }, { at: START + 1024, size: 1024 }, { at: START + 6144, size: 4096 },
   ])
   expect(sectorsOf('nothing')).toEqual([])
+  // An H7A3's 2 MB in sectors of 8 KB.
+  const h7a3 = sectorsOf('@Internal Flash   /0x08000000/256*08Kg')
+  expect([h7a3.length, h7a3[0], h7a3[255]]).toEqual([256, { at: 0x08000000, size: 8192 }, { at: 0x081FE000, size: 8192 }])
 })
 
 it('writes whole words, and near blocks as one', () => {

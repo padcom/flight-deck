@@ -47,3 +47,37 @@ it('reads files and descriptors', () => {
   expect(() => dfuBlocks('a.HEX', Uint8Array.of(1))).toThrow('Intel HEX')
   expect(chunkOf(Uint8Array.of(9, 2, 9, 0, 1, 1, 0, 0, 0))).toBe(1024)
 })
+
+/**
+ * A string descriptor.
+ *
+ * @param text its text
+ * @returns its bytes
+ */
+function stringDescriptor(text: string): DataView {
+  const bytes = new Uint8Array(2 + text.length * 2)
+  bytes.set([bytes.length, 3])
+  bytes.set(new Uint8Array(Uint16Array.from(text, c => c.charCodeAt(0)).buffer), 2)
+
+  return new DataView(bytes.buffer)
+}
+
+it('names the memories from the descriptors when WebUSB does not (as on macOS)', async () => {
+  // An H7A3: its configuration with two alternates, the flash's string 6 and the option bytes' 7.
+  const head = [9, 2, 36, 0, 1, 1, 0, 0xC0, 50]
+  const flash = [9, 4, 0, 0, 0, 0xFE, 1, 2, 6]
+  const options = [9, 4, 0, 1, 0, 0xFE, 1, 2, 7]
+  const config = [...head, ...flash, ...options, 9, 0x21, 0x0B, 0xFF, 0, 0, 4, 0x1A, 1]
+  const strings: Record<number, string> = {
+    6: '@Internal Flash   /0x08000000/256*08Kg', 7: '@Option Bytes   /0x5200201C/01*297 e',
+  }
+  const alternates = [0, 1].map(alternateSetting => ({ alternateSetting, interfaceName: null }))
+  const unnamed = { ...device(''), configuration: { interfaces: [{ interfaceNumber: 0, alternates }] } }
+  unnamed.controlTransferIn = ({ value }) => Promise.resolve({
+    status: 'ok', data: value >= 0x0300 ? stringDescriptor(strings[value & 0xFF]!) : new DataView(Uint8Array.from(config).buffer),
+  })
+  const work = vi.fn(() => Promise.resolve())
+  expect(await withDfu({ getDevices: () => Promise.resolve([unnamed]) }, work)).toBe(true)
+  expect(work).toHaveBeenCalledWith(expect.objectContaining({ layout: strings[6], chunk: 1024 }))
+  expect(unnamed.selectAlternateInterface).toHaveBeenCalledWith(0, 0)
+})

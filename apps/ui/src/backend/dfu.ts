@@ -2,8 +2,11 @@
 // the page have for that chip alone.
 import { type DfuChip, type HexBlock, readDfu, readHex } from '@flight-deck/dfu'
 
-/** An alternate of a USB interface: the DFU's memories. */
-interface UsbAlternate { alternateSetting: number, interfaceName?: string | undefined }
+/** An alternate of a USB interface: the DFU's memories. WebUSB on macOS names none (null). */
+interface UsbAlternate { alternateSetting: number, interfaceName?: string | null | undefined }
+
+/** A memory of a device: its interface, its alternate and what it calls it. */
+interface Memory { number: number, alternate: number, layout: string }
 
 /** What is used of a WebUSB device. */
 export interface UsbDevice {
@@ -88,20 +91,90 @@ export function chunkOf(bytes: Uint8Array): number {
   return CHUNK
 }
 
+/** The language of the strings a device is asked for (English, United States). */
+const ENGLISH = 0x0409
+
+/**
+ * Asks a device, and takes its answer.
+ *
+ * @param device the device, opened
+ * @param setup what is asked
+ * @param length how many bytes at most
+ * @returns the answer; throws when there is none
+ */
+async function transferIn(device: UsbDevice, setup: UsbSetup, length: number): Promise<Uint8Array> {
+  const { data, status } = await device.controlTransferIn(setup, length)
+  if (status !== 'ok' || data === undefined) {
+    throw new Error(`USB: ${status}`)
+  }
+
+  return new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+}
+
+/**
+ * One of a device's standard descriptors.
+ *
+ * @param device the device, opened
+ * @param value its type and number
+ * @param index its language, for a string
+ * @param length how many bytes at most
+ * @returns its bytes
+ */
+function descriptor(device: UsbDevice, value: number, index: number, length: number): Promise<Uint8Array> {
+  return transferIn(device, { requestType: 'standard', recipient: 'device', request: 6, value, index }, length)
+}
+
+/**
+ * A string of a device.
+ *
+ * @param device the device, opened
+ * @param index its number; 0 for none
+ * @returns the string; empty for none
+ */
+async function stringOf(device: UsbDevice, index: number): Promise<string> {
+  if (index === 0) {
+    return ''
+  }
+  const bytes = await descriptor(device, 0x0300 | index, ENGLISH, 255)
+
+  return new TextDecoder('utf-16le').decode(bytes.subarray(2, bytes[0]))
+}
+
+/**
+ * The memories of a device, named by its descriptors: what WebUSB does not name.
+ *
+ * @param device the device, opened
+ * @returns the memories
+ */
+async function describedMemories(device: UsbDevice): Promise<Memory[]> {
+  const bytes = await descriptor(device, 0x0200, 0, 512)
+  const memories: Memory[] = []
+
+  for (let at = 0; bytes[at]! > 0; at += bytes[at]!) {
+    // An interface's, with its alternate and the number of its string.
+    if (bytes[at + 1] === 4) {
+      // eslint-disable-next-line no-await-in-loop -- one request after the other
+      memories.push({ number: bytes[at + 2]!, alternate: bytes[at + 3]!, layout: await stringOf(device, bytes[at + 8]!) })
+    }
+  }
+
+  return memories
+}
+
 /**
  * The memory of a device that is its flash.
  *
  * @param device the device, opened
  * @returns the interface, its alternate and what it calls it; undefined when there is none
  */
-function memoryOf(device: UsbDevice): { number: number, alternate: number, layout: string } | undefined {
-  const interfaces = device.configuration?.interfaces ?? []
-
-  return interfaces
-    .flatMap(({ interfaceNumber, alternates }) => alternates.map(({ alternateSetting, interfaceName = '' }) => (
-      { number: interfaceNumber, alternate: alternateSetting, layout: interfaceName }
+async function memoryOf(device: UsbDevice): Promise<Memory | undefined> {
+  const named = (device.configuration?.interfaces ?? [])
+    .flatMap(({ interfaceNumber, alternates }) => alternates.map(({ alternateSetting, interfaceName }) => (
+      { number: interfaceNumber, alternate: alternateSetting, layout: interfaceName ?? '' }
     )))
-    .find(memory => memory.layout.includes(MEMORY))
+  const memories = named.some(memory => memory.layout !== '') ? named : await describedMemories(device)
+
+  return memories.find(memory => memory.layout.includes(MEMORY))
 }
 
 /**
@@ -114,21 +187,12 @@ function memoryOf(device: UsbDevice): { number: number, alternate: number, layou
  */
 async function chipOf(device: UsbDevice, index: number, layout: string): Promise<DfuChip> {
   const setup = { requestType: 'class', recipient: 'interface', index } as const
-  const read = async (how: UsbSetup, length: number): Promise<Uint8Array> => {
-    const { data, status } = await device.controlTransferIn(how, length)
-    if (status !== 'ok' || data === undefined) {
-      throw new Error(`USB: ${status}`)
-    }
-
-    return new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
-  }
-  // (the descriptors of its configuration)
-  const descriptors = await read({ requestType: 'standard', recipient: 'device', request: 6, value: 0x0200, index: 0 }, 512)
 
   return {
-    layout, chunk: chunkOf(descriptors),
+    // (the descriptors of its configuration)
+    layout, chunk: chunkOf(await descriptor(device, 0x0200, 0, 512)),
     wire: {
-      ask: (request, value, length) => read({ ...setup, request, value }, length),
+      ask: (request, value, length) => transferIn(device, { ...setup, request, value }, length),
       send: async (request, value, data) => {
         const { status } = await device.controlTransferOut({ ...setup, request, value }, data)
         if (status !== 'ok') {
@@ -147,7 +211,7 @@ async function chipOf(device: UsbDevice, index: number, layout: string): Promise
  * @returns false when it has none
  */
 async function withMemory(device: UsbDevice, work: (chip: DfuChip) => Promise<void>): Promise<boolean> {
-  const memory = memoryOf(device)
+  const memory = await memoryOf(device)
   if (memory === undefined) {
     return false
   }
