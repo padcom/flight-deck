@@ -2,6 +2,17 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.8.1
+
+- Install Firmware finds a board that is plugged in and runs ArduPilot without a connection, and without unplugging it: the board
+  is asked to restart in its bootloader, and asked again until its bootloader answers (an armed vehicle refuses). A bootloader
+  that misses the first question on USB is asked again.
+- Install Firmware: writing a firmware over DFU found no board on macOS, whose USB names none of the chip's memories; it reads
+  their names from the chip now.
+- Connecting: when no vehicle is heard, the message says what came instead: nothing, a flight controller's text, bytes at the
+  wrong baud rate, or MAVLink from no vehicle.
+- The Actions tab's groups and buttons are chosen by the user, on Config's Actions tab page or with the gear on the tab's bar.
+
 ## 0.8.0
 
 Kept in step with Mission Planner and ArduPilot's Methodic Configurator, as they were on 2026-12-13.
