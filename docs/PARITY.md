@@ -36,7 +36,6 @@ The pages are laid out as Mission Planner's since 0.1.4 ([`SETUP.md`](SETUP.md))
 - (L) **ADSB:** the flight identification, the aircraft registration and Find
 - **RTK:** u-blox, Septentrio and Unicore bases are there, but were never tried with one
 - **DroneCAN:** a node's firmware is replaced, and SLCAN adapters are used, but that was never tried with a real one
-- **Firmware:** DFU is there, but was never tried with a board
 - **SiK Radio:** the firmware is replaced, and what each setting can be, the key and the RC failsafe are read and set, but that was
   never tried with a radio
 - **Remote ID** is there, but was never tried with a transmitter

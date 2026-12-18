@@ -69,7 +69,7 @@ Trying it doesn't commit you to anything: your settings and mission live on the 
 whenever you like.
 
 - **Help us test.** These are built, but haven't been tried with real hardware: RTK base stations, SiK radio firmware updates,
-  DroneCAN updates and SLCAN adapters, DFU flashing, Bluetooth LE, Remote ID and ADS-B transponders, antenna trackers and
+  DroneCAN updates and SLCAN adapters, Bluetooth LE, Remote ID and ADS-B transponders, antenna trackers and
   proximity sensors. [Tell us how it went](https://github.com/padcom/flight-deck/issues).
 - **Planned:** video under the HUD, several vehicles and swarms, Lua scripting of the app, signed installers, and automatic
   updates on macOS.
