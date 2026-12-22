@@ -2,7 +2,7 @@
 
 What changed for those who use Flight Deck, newest first.
 
-## Not released yet
+## 0.8.2
 
 Kept in step with Mission Planner and ArduPilot's Methodic Configurator, as they were on 2026-12-22.
 
