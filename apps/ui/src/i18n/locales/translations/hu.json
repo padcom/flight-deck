@@ -4147,7 +4147,9 @@
       "accelerometers": "két gyorsulásmérő ennyivel tért el: {value} m/s² (0,75 sok)",
       "loops": "az autopilóta ciklusainak {value} %-a tartott túl sokáig (5 sok)",
       "lean": "ennyivel dőlt a megengedetten túl: {value}° (10 sok)",
-      "thrust": "a repülés {value} %-ában kellett majdnem az összes tolóerő (2 sok: túl nehéz, vagy kevés a teljesítmény)"
+      "thrust": "a repülés {value} %-ában kellett majdnem az összes tolóerő (2 sok: túl nehéz, vagy kevés a teljesítmény)",
+      "boardVoltage": "a lap feszültsége élesített állapotban {value} V-ra esett (az ArduPilot BRD_VBUS_MIN felett élesít: ellenőrizze a tápellátást)",
+      "servoVoltage": "a szervók feszültsége élesített állapotban {value} V-ra esett (az ArduPilot BRD_VSERVO_MIN felett élesít: ellenőrizze a szervók tápját)"
     },
     "reason": {
       "none": "Nincs megnyitott napló.",

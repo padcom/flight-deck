@@ -4147,7 +4147,9 @@
       "accelerometers": "twee accelerometers verschilden {value} m/s² (0,75 is veel)",
       "loops": "{value} % van de loops van de autopilot duurde te lang (5 is veel)",
       "lean": "het helde {value}° voorbij wat mag (10 is veel)",
-      "thrust": "{value} % van de vlucht had bijna al het vermogen nodig (2 is veel: te zwaar, of te weinig vermogen)"
+      "thrust": "{value} % van de vlucht had bijna al het vermogen nodig (2 is veel: te zwaar, of te weinig vermogen)",
+      "boardVoltage": "de boardspanning zakte tot {value} V terwijl gearmd (ArduPilot armt vanaf BRD_VBUS_MIN: controleer de voeding)",
+      "servoVoltage": "de servospanning zakte tot {value} V terwijl gearmd (ArduPilot armt vanaf BRD_VSERVO_MIN: controleer de servovoeding)"
     },
     "reason": {
       "none": "Er is geen log open.",

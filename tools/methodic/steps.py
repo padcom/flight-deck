@@ -36,7 +36,7 @@ PAGES = {
     '11': ['setup.frame-type', 'setup.servo-output'], '14': ['setup.motor-test'], '16': ['setup.accel-calibration'],
     '17': ['setup.accel-calibration'], '19': ['setup.compass'], '21': ['config.onboard-osd'], '22': ['setup.flight-modes'],
     '24': ['setup.failsafe', 'config.geofence'], '27': ['config.extended-tuning'], '33': ['config.mavftp'],
-    '35': ['config.mavftp'], '67': ['setup.optical-flow'],
+    '35': ['config.mavftp'], '62': ['setup.range-finder'], '67': ['setup.optical-flow'],
 }
 # How values.ts works out a step's values.
 RULES = {
@@ -60,7 +60,7 @@ WORDS = {
 # What is not proposed: it depends on what is connected where, which Flight Deck's own pages set.
 CONNECTIONS = re.compile(
     r'SERIAL\d_PROTOCOL|RC_PROTOCOLS|FLTMODE_CH|RC5_OPTION|MOT_PWM_TYPE|BATT_MONITOR|BATT_I2C_BUS|FRAME_CLASS|ESC_HW_POLES|'
-    r'SERVO_FTW_POLES|GPS1?_TYPE|SCR_ENABLE|MOT_THST_HOVER',
+    r'SERVO_FTW_POLES|GPS1?_TYPE|SCR_ENABLE|MOT_THST_HOVER|RNGFND\d_TYPE',
 )
 
 
@@ -110,6 +110,12 @@ def link(step, kind):
     return {'text': said(step[f'{kind}_text']), 'url': step[f'{kind}_url']} if step.get(f'{kind}_url') else None
 
 
+def links(step):
+    """The step's links, each place once (a wiki link may also be its external tool)."""
+    found = [one for kind in ('blog', 'wiki', 'external_tool') if (one := link(step, kind))]
+    return [one for index, one in enumerate(found) if one['url'] not in [other['url'] for other in found[:index]]]
+
+
 def scripts(step):
     return [{
         'url': file['source_url'], 'name': file['dest_local'],
@@ -132,7 +138,7 @@ def main():
         phase['steps'].append({
             'id': ident, 'title': f'{number}. {title(ident)}', 'why': said(step['why']), 'now': said(step['why_now']),
             'need': int(step['mandatory_text'].split('%')[0]), 'note': said(note), 'before': said(before.split('. If you have not')[0]),
-            'links': [one for kind in ('blog', 'wiki', 'external_tool') if (one := link(step, kind))],
+            'links': links(step),
             'scripts': scripts(step), 'changes': changes(step), 'params': names(ident),
             'pages': PAGES.get(ident[:2], []), 'rule': RULES.get(ident, ''),
         })

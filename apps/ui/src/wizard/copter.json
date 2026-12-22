@@ -1,6 +1,6 @@
 {
  "source": "https://github.com/ArduPilot/MethodicConfigurator",
- "commit": "76883e9b696b9d6df2fffbde7e8661804c431218",
+ "commit": "c4dd693f34c39b4115c206465e73b6c46453c489",
  "phases": [
   {
    "name": "IMU temperature calibration",
@@ -1055,7 +1055,6 @@
       "INS_POS2_Y",
       "NTF_BUZZ_PIN",
       "PRX1_TYPE",
-      "RNGFND1_TYPE",
       "RTL_ALT",
       "RTL_ALT_FINAL",
       "RTL_LOIT_TIME",
@@ -2879,6 +2878,30 @@
    "optional": true,
    "steps": [
     {
+     "id": "62_range_finder",
+     "title": "62. Range finder",
+     "why": "Configure the rangefinder used to measure the distance to the ground or to obstacles.",
+     "now": "The sensor connections and core vehicle configuration are available before position tuning.",
+     "need": 0,
+     "note": "",
+     "before": "",
+     "links": [
+      {
+       "text": "Configure rangefinder parameters.",
+       "url": "https://ardupilot.org/copter/docs/common-rangefinder-landingpage.html"
+      }
+     ],
+     "scripts": [],
+     "changes": [],
+     "params": [
+      "RNGFND1_TYPE"
+     ],
+     "pages": [
+      "setup.range-finder"
+     ],
+     "rule": ""
+    },
+    {
      "id": "64_position_controller",
      "title": "64. Position controller",
      "why": "Position controller parameters are crucial for waypoint navigation and precision flying",
@@ -3097,10 +3120,6 @@
       },
       {
        "text": "optical flow sensor setup",
-       "url": "https://ardupilot.org/copter/docs/common-optical-flow-sensor-setup.html"
-      },
-      {
-       "text": "FlowCal",
        "url": "https://ardupilot.org/copter/docs/common-optical-flow-sensor-setup.html"
       }
      ],

@@ -93,7 +93,7 @@ interface Look {
   fields: [string, string][]
   all?: boolean
   /** Makes the finding of them. */
-  look: (columns: Float64Array[]) => Omit<Finding, 'id'>
+  look: (columns: Float64Array[]) => Omit<Finding, 'id'> | null
 }
 
 /** What is looked at. */
@@ -142,9 +142,11 @@ const LOOKS: readonly Look[] = [
   },
   {
     id: 'power', fields: [['POWR', 'Vcc']], look: columns => {
-      const value = quantile(columns[0]!, 0.95) - quantile(columns[0]!, 0.05)
+      // NaN or 0 where the board does not measure it (0 before ArduPilot 4.4).
+      const measured = columns[0]!.filter(volts => volts > 0)
+      const value = quantile(measured, 0.95) - quantile(measured, 0.05)
 
-      return { value, standing: small(value, 0.15, 0.4) }
+      return measured.length === 0 ? null : { value, standing: small(value, 0.15, 0.4) }
     },
   },
   {
@@ -168,14 +170,21 @@ export function findings(log: Log): Finding[] {
   const whole = Object.entries(WHOLE_LOOKS).flatMap(([id, look]): Finding[] => {
     const found = look(log)
 
+    const sign = found?.lower === true ? -1 : 1
+
     return found === null
       ? []
-      : [{ id: id as Finding['id'], value: found.value, standing: small(found.value, found.warning, found.bad) }]
+      : [{
+        id: id as Finding['id'], value: found.value,
+        standing: small(sign * found.value, sign * found.warning, sign * found.bad),
+      }]
   })
   const ofFields = LOOKS.flatMap(({ id, fields, all, look }) => {
     const columns = valuesOf(log, fields).filter(values => values.length > 0)
 
-    return columns.length < (all === true ? fields.length : 1) ? [] : [{ id, ...look(columns) }]
+    const found = columns.length < (all === true ? fields.length : 1) ? null : look(columns)
+
+    return found === null ? [] : [{ id, ...found }]
   })
 
   return [...ofFields, ...whole].sort((a, b) => order.indexOf(a.standing) - order.indexOf(b.standing))

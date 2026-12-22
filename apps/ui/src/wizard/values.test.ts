@@ -144,7 +144,7 @@ it('knows what is set already', () => {
 
 it('shows a QuadPlane\'s steps only to a plane whose Q_ENABLE is on, or that is said to take off vertically', () => {
   const vtol = (is: string[]) => phasesFor('plane', is).flatMap(({ steps }) => steps).filter(({ when }) => when).length
-  expect([vtol([]), vtol(['quadplane'])]).toEqual([0, 7])
+  expect([vtol([]), vtol(['quadplane'])]).toEqual([0, 8])
   expect([vehicleIs(1, ''), vehicleIs(0, 'yes'), vehicleIs(undefined, 'yes'), vehicleIs(0, 'no'), vehicleIs(undefined, '')])
     .toEqual([['quadplane'], ['quadplane'], ['quadplane'], [], []])
   expect(phasesFor('copter', []).flatMap(({ steps }) => steps)).toEqual(stepsOf('copter'))
@@ -155,4 +155,8 @@ it('gives a QuadPlane\'s DShot motors their range, and turns on its loop rate an
   expect(proposed('plane_01q2_vtol_motors', NO_PARTS, { Q_M_PWM_TYPE: 0 })).toEqual({})
   expect(proposed('plane_01q4_vtol_loop_rate', NO_PARTS)).toEqual({ SCHED_LOOP_RATE: 300 })
   expect(proposed('plane_15q6_vtol_quicktune_setup', NO_PARTS)).toEqual({ QWIK_ENABLE: 1 })
+  // The hover throttle controller, of 4.7 and of the firmware before it (Methodic Configurator 480161bb).
+  expect(proposed('plane_15q8_vtol_throttle', NO_PARTS, { Q_M_THST_HOVER: 0.4 })).toEqual({
+    Q_A_THR_MIX_MAN: 0.5, Q_P_D_ACC_P: 0.04, Q_P_D_ACC_I: 0.08, Q_P_ACCZ_P: 0.4, Q_P_ACCZ_I: 0.8,
+  })
 })

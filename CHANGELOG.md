@@ -2,6 +2,19 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## Not released yet
+
+Kept in step with Mission Planner and ArduPilot's Methodic Configurator, as they were on 2026-12-22.
+
+- The sensors ArduPilot added lately are named in the device ids: the ADIS16607, LSM6DSV32X, LSM6DSK320X, ICM56686 and
+  ZeroOne SCH16T IMUs, the AK09940A compass, the AUAV and scripting airspeed sensors; compass 0x13 is the MMC5983 and IMU 0x3E the
+  LSM6DSV16X (as Mission Planner names them now).
+- Logs: the board's voltage, and the servos', are checked against the least ArduPilot arms with (BRD_VBUS_MIN, BRD_VSERVO_MIN)
+  while the vehicle was armed. A board that does not measure its voltage no longer shows a spread of "NaN V", marked good.
+- The wizard: a rangefinder step for multicopters, planes and rovers; on a QuadPlane, the VTOL throttle controller from the
+  throttle it hovers at (Q8); the telemetry port's baud rate in the serial ports step; a plane's AUTOTUNE on a switch of its own
+  (RCx_OPTION 107), and Manual as a recovery mode only for a pilot who flies it.
+
 ## 0.8.1
 
 - Install Firmware finds a board that is plugged in and runs ArduPilot without a connection, and without unplugging it: the board

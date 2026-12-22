@@ -30,8 +30,8 @@ const DRONECAN = 3
 const COMPASS: Names = {
   0x01: 'HMC5883_OLD', 0x07: 'HMC5883', 0x02: 'LSM303D', 0x04: 'AK8963', 0x05: 'BMM150', 0x06: 'LSM9DS1',
   0x08: 'LIS3MDL', 0x09: 'AK09916', 0x0A: 'IST8310', 0x0B: 'ICM20948', 0x0C: 'MMC3416', 0x0D: 'QMC5883L',
-  0x0E: 'MAG3110', 0x0F: 'SITL', 0x10: 'IST8308', 0x11: 'RM3100', 0x12: 'RM3100_2', 0x13: 'MMC5883', 0x14: 'AK09918',
-  0x15: 'AK09915', 0x16: 'QMC5883P', 0x17: 'BMM350', 0x18: 'IIS2MDC', 0x19: 'LIS2MDL', 0x1A: 'AF9838',
+  0x0E: 'MAG3110', 0x0F: 'SITL', 0x10: 'IST8308', 0x11: 'RM3100', 0x12: 'RM3100_2', 0x13: 'MMC5983', 0x14: 'AK09918',
+  0x15: 'AK09915', 0x16: 'QMC5883P', 0x17: 'BMM350', 0x18: 'IIS2MDC', 0x19: 'LIS2MDL', 0x1A: 'AF9838', 0x1B: 'AK09940A',
 }
 
 /** The accelerometers and gyroscopes. */
@@ -41,7 +41,8 @@ const IMU: Names = {
   0x28: 'ICM20689', 0x29: 'BMI055', 0x2A: 'SITL', 0x2B: 'BMI088', 0x2C: 'ICM20948', 0x2D: 'ICM20648', 0x2E: 'ICM20649',
   0x2F: 'ICM20602', 0x30: 'ICM20601', 0x31: 'ADIS1647X', 0x32: 'SERIAL', 0x33: 'ICM40609', 0x34: 'ICM42688',
   0x35: 'ICM42605', 0x36: 'ICM40605', 0x37: 'IIM42652', 0x38: 'BMI270', 0x39: 'BMI085', 0x3A: 'ICM42670',
-  0x3B: 'ICM45686', 0x3C: 'SCHA63T', 0x3D: 'IIM42653', 0x3E: 'LSM6DSV', 0x3F: 'ASM330',
+  0x3B: 'ICM45686', 0x3C: 'SCHA63T', 0x3D: 'IIM42653', 0x3E: 'LSM6DSV16X', 0x3F: 'ASM330', 0x40: 'ADIS16607',
+  0x41: 'ZEROONE_FPGA_SCH16T', 0x42: 'LSM6DSV32X', 0x43: 'LSM6DSK320X', 0x44: 'ICM56686',
 }
 
 /** The barometers. */
@@ -55,7 +56,7 @@ const BARO: Names = {
 /** The airspeed sensors. */
 const AIRSPEED: Names = {
   0x01: 'SITL', 0x02: 'MS4525', 0x03: 'MS5525', 0x04: 'DLVR', 0x05: 'MSP', 0x06: 'SDP3X', 0x07: 'DRONECAN',
-  0x08: 'ANALOG', 0x09: 'NMEA', 0x0A: 'ASP5033',
+  0x08: 'ANALOG', 0x09: 'NMEA', 0x0A: 'ASP5033', 0x0B: 'AUAV', 0x0C: 'SCRIPTING',
 }
 
 /** The sensors of each library, by how its parameters begin. */

@@ -4147,7 +4147,9 @@
       "accelerometers": "两个加速度计相差 {value} m/s²（0.75 偏大）",
       "loops": "自驾仪 {value} % 的循环耗时过长（5 偏大）",
       "lean": "倾斜角超出允许值 {value}°（10 偏大）",
-      "thrust": "飞行中有 {value} % 的时间几乎用尽全部推力（2 偏大：太重，或动力不足）"
+      "thrust": "飞行中有 {value} % 的时间几乎用尽全部推力（2 偏大：太重，或动力不足）",
+      "boardVoltage": "解锁时主板电压降至 {value} V（ArduPilot 在 BRD_VBUS_MIN 以上才能解锁：请检查供电）",
+      "servoVoltage": "解锁时舵机电压降至 {value} V（ArduPilot 在 BRD_VSERVO_MIN 以上才能解锁：请检查舵机供电）"
     },
     "reason": {
       "none": "没有打开日志。",

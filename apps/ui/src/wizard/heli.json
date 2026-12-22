@@ -128,7 +128,7 @@
      "why": "Each serial port has to be told what is connected to it: a telemetry radio, a GNSS receiver, ESC telemetry.",
      "now": "The GNSS receiver is needed for every mode that holds a position, and telemetry for the ground station.",
      "need": 90,
-     "note": "",
+     "note": "Check the telemetry port's baud rate: it has to be the radio's.",
      "before": "",
      "when": "",
      "assistant": "",
@@ -145,9 +145,13 @@
      "changes": [],
      "params": [
       "GPS1_TYPE",
+      "SERIAL1_BAUD",
       "SERIAL1_PROTOCOL",
+      "SERIAL2_BAUD",
       "SERIAL2_PROTOCOL",
+      "SERIAL3_BAUD",
       "SERIAL3_PROTOCOL",
+      "SERIAL4_BAUD",
       "SERIAL4_PROTOCOL"
      ],
      "pages": [

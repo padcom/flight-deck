@@ -4147,7 +4147,9 @@
       "accelerometers": "due accelerometri discordavano di {value} m/s² (0,75 è molto)",
       "loops": "il {value} % dei cicli del pilota automatico ha richiesto troppo tempo (5 è molto)",
       "lean": "si è inclinato di {value}° oltre il consentito (10 è molto)",
-      "thrust": "il {value} % del volo ha richiesto quasi tutta la spinta (2 è molto: troppo pesante, o poca potenza)"
+      "thrust": "il {value} % del volo ha richiesto quasi tutta la spinta (2 è molto: troppo pesante, o poca potenza)",
+      "boardVoltage": "la tensione della scheda è scesa a {value} V da armato (ArduPilot arma da BRD_VBUS_MIN: controllare l'alimentazione)",
+      "servoVoltage": "la tensione dei servo è scesa a {value} V da armato (ArduPilot arma da BRD_VSERVO_MIN: controllare l'alimentazione dei servo)"
     },
     "reason": {
       "none": "Nessun log è aperto.",

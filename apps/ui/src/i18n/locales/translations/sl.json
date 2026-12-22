@@ -4147,7 +4147,9 @@
       "accelerometers": "dva pospeškomera sta se razlikovala za {value} m/s² (0,75 je veliko)",
       "loops": "{value} % zank avtopilota je trajalo predolgo (5 je veliko)",
       "lean": "nagnilo se je {value}° prek dovoljenega (10 je veliko)",
-      "thrust": "{value} % leta je potrebovalo skoraj ves potisk (2 je veliko: pretežko ali premalo moči)"
+      "thrust": "{value} % leta je potrebovalo skoraj ves potisk (2 je veliko: pretežko ali premalo moči)",
+      "boardVoltage": "napetost plošče je med oborožitvijo padla na {value} V (ArduPilot oboroži od BRD_VBUS_MIN: preverite napajanje)",
+      "servoVoltage": "napetost servov je med oborožitvijo padla na {value} V (ArduPilot oboroži od BRD_VSERVO_MIN: preverite napajanje servov)"
     },
     "reason": {
       "none": "Noben dnevnik ni odprt.",

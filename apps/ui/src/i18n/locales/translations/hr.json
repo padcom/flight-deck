@@ -4147,7 +4147,9 @@
       "accelerometers": "dva akcelerometra nisu se slagala za {value} m/s² (0,75 je mnogo)",
       "loops": "{value} % petlji autopilota trajalo je predugo (5 je mnogo)",
       "lean": "nagnulo se {value}° preko dopuštenog (10 je mnogo)",
-      "thrust": "{value} % leta trebalo je gotovo sav potisak (2 je mnogo: pretežak ili premalo snage)"
+      "thrust": "{value} % leta trebalo je gotovo sav potisak (2 je mnogo: pretežak ili premalo snage)",
+      "boardVoltage": "napon ploče pao je na {value} V dok je naoružan (ArduPilot naoružava od BRD_VBUS_MIN: provjerite napajanje)",
+      "servoVoltage": "napon servo motora pao je na {value} V dok je naoružan (ArduPilot naoružava od BRD_VSERVO_MIN: provjerite napajanje servo motora)"
     },
     "reason": {
       "none": "Nijedan zapis nije otvoren.",

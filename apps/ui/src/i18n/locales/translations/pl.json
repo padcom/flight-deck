@@ -4147,7 +4147,9 @@
       "accelerometers": "dwa akcelerometry różniły się o {value} m/s² (0,75 to dużo)",
       "loops": "{value} % pętli autopilota trwało zbyt długo (5 to dużo)",
       "lean": "przechylił się o {value}° ponad dozwolone (10 to dużo)",
-      "thrust": "{value} % lotu wymagało prawie całego ciągu (2 to dużo: za ciężki albo za mało mocy)"
+      "thrust": "{value} % lotu wymagało prawie całego ciągu (2 to dużo: za ciężki albo za mało mocy)",
+      "boardVoltage": "napięcie płytki spadło do {value} V przy uzbrojonych silnikach (ArduPilot uzbraja od BRD_VBUS_MIN: sprawdź zasilanie)",
+      "servoVoltage": "napięcie serw spadło do {value} V przy uzbrojonych silnikach (ArduPilot uzbraja od BRD_VSERVO_MIN: sprawdź zasilanie serw)"
     },
     "reason": {
       "none": "Żaden log nie jest otwarty.",

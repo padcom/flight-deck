@@ -51,7 +51,9 @@ def common(docs):
         step('ports', 'Serial ports: telemetry and GNSS',
              'Each serial port has to be told what is connected to it: a telemetry radio, a GNSS receiver, ESC telemetry.',
              'The GNSS receiver is needed for every mode that holds a position, and telemetry for the ground station.',
-             need=90, params=['SERIAL1_PROTOCOL', 'SERIAL2_PROTOCOL', 'SERIAL3_PROTOCOL', 'SERIAL4_PROTOCOL', 'GPS1_TYPE'],
+             need=90, params=['SERIAL1_PROTOCOL', 'SERIAL2_PROTOCOL', 'SERIAL3_PROTOCOL', 'SERIAL4_PROTOCOL', 'SERIAL1_BAUD',
+                               'SERIAL2_BAUD', 'SERIAL3_BAUD', 'SERIAL4_BAUD', 'GPS1_TYPE'],
+             note='Check the telemetry port\'s baud rate: it has to be the radio\'s.',
              pages=['setup.serial-ports'], links=[('Serial port options', f'{docs}common-serial-options.html'),
                                                   ('Telemetry', f'{docs}common-telemetry-landingpage.html')]),
         step('battery_monitor', 'Battery monitor',
@@ -75,6 +77,15 @@ def battery(docs, more=()):
             ('BATT_CAPACITY', None, 'The battery\'s capacity'),
             *more,
         ])
+
+
+def rangefinder(docs, more=(), note=''):
+    """The optional rangefinder step, after Methodic Configurator's 62_range_finder."""
+    return step('rangefinder', 'Rangefinder', 'A rangefinder measures the distance to the ground or to obstacles.',
+                'The sensors and the vehicle are set up; the controllers that use it come next.', need=0,
+                params=['RNGFND1_TYPE', 'RNGFND1_ORIENT', 'RNGFND1_MIN', 'RNGFND1_MAX', *more], pages=['setup.range-finder'],
+                note=note or 'Only with a rangefinder. Its type is read only as the vehicle starts: reboot after changing it.',
+                links=[('Rangefinders', f'{docs}common-rangefinder-landingpage.html')])
 
 
 QUADPLANE = 'https://ardupilot.org/plane/docs/'
@@ -149,6 +160,15 @@ VTOL_TUNING = [
          note='Hover in QLOITER or QHOVER and switch QuickTune on. It tunes roll, pitch and yaw in turn; with the switch high when '
               'it is done the gains are kept, with it low they are put back.',
          links=[('VTOL Quicktune', f'{QUADPLANE}quicktune.html')]),
+    vtol('vtol_throttle', 'VTOL throttle controller',
+         'The height a QuadPlane holds while hovering depends on its throttle controller, scaled by the throttle it hovers at.',
+         'After a hover has learned Q_M_THST_HOVER, and the attitude is tuned.', rule='quadThrottle',
+         changes=[('Q_A_THR_MIX_MAN', 0.5, 'Prioritise the attitude over the throttle in the manual VTOL modes'),
+                  ('Q_P_D_ACC_P', None, 'A tenth of Q_M_THST_HOVER'), ('Q_P_D_ACC_I', None, 'A fifth of Q_M_THST_HOVER'),
+                  ('Q_P_ACCZ_P', None, 'Q_M_THST_HOVER (before ArduPlane 4.7)'),
+                  ('Q_P_ACCZ_I', None, 'Twice Q_M_THST_HOVER (before ArduPlane 4.7)')],
+         params=['Q_M_THST_HOVER'],
+         links=[('QuadPlane tuning', f'{QUADPLANE}quadplane-vtol-tuning.html')]),
 ]
 
 PLANE_STEPS = [
@@ -169,7 +189,8 @@ PLANE_STEPS = [
         battery(PLANE),
         step('flight_modes', 'Flight modes',
              'The modes on the transmitter\'s switch are those the pilot can choose in flight.',
-             'The first flights need Manual or FBWA, and RTL; tuning needs AUTOTUNE on the switch.',
+             'The first flights need FBWA, a mode to recover in (Manual, if you can fly it) and RTL; tuning needs AUTOTUNE on the '
+             'mode switch or on a switch of its own (RCx_OPTION 107).',
              params=['FLTMODE_CH', 'FLTMODE1', 'FLTMODE2', 'FLTMODE3', 'FLTMODE4', 'FLTMODE5', 'FLTMODE6'],
              pages=['setup.flight-modes'], links=[('Flight modes', f'{PLANE}flight-modes.html'), (
                  'Transmitter flight mode setup', f'{PLANE}common-rc-transmitter-flight-mode-configuration.html')]),
@@ -232,7 +253,7 @@ PLANE_STEPS = [
              changes=[('AUTOTUNE_LEVEL', 6, 'A medium tune. 7 is sharper; gliders use 2 or 3'),
                       ('AUTOTUNE_AXES', 7, 'Roll, pitch and yaw')],
              params=['RLL_RATE_SMAX', 'PTCH_RATE_SMAX', 'FLTMODE1'], pages=['setup.flight-modes'],
-             note='Put AUTOTUNE on the mode switch. Check that every surface moves the right way, and that AIRSPEED_MIN is right: '
+             note='Put AUTOTUNE on the mode switch, or on a switch of its own (RCx_OPTION 107). Check that every surface moves the right way, and that AIRSPEED_MIN is right: '
                   'autotune does nothing below it. RLL_RATE_SMAX and PTCH_RATE_SMAX limit how fast the servos are asked to move.',
              links=[('Automatic tuning with AUTOTUNE', f'{PLANE}automatic-tuning-with-autotune.html'),
                     ('Tuning quick start', f'{PLANE}tuning-quickstart.html')]),
@@ -241,7 +262,9 @@ PLANE_STEPS = [
              params=['RLL_RATE_FF', 'RLL_RATE_P', 'RLL_RATE_I', 'RLL_RATE_D', 'PTCH_RATE_FF', 'PTCH_RATE_P', 'PTCH_RATE_I',
                      'PTCH_RATE_D', 'YAW_RATE_ENABLE'],
              note='Fly in AUTOTUNE above the minimum airspeed and make at least 20 sharp movements on each axis. The gains are '
-                  'saved as you go. If pitch oscillates slowly (1 or 2 times a second) afterwards, halve PTCH_RATE_I.',
+                  'saved as you go. You may take off in AUTOTUNE, or switch to it at a safe height in steady flight. If pitch '
+                  'oscillates slowly (1 or 2 times a second) afterwards, halve PTCH_RATE_I. Then look at the log for '
+                  'oscillation, busy surfaces and vibration.',
              links=[('Automatic tuning with AUTOTUNE', f'{PLANE}automatic-tuning-with-autotune.html'),
                     ('Roll and pitch by hand', f'{PLANE}new-roll-and-pitch-tuning.html')]),
         step('turns', 'Turns: pitch and rudder', 'In a turn the plane needs more elevator, and some rudder, to keep its height and '
@@ -279,6 +302,8 @@ PLANE_STEPS = [
              params=['NAVL1_PERIOD', 'NAVL1_DAMPING', 'WP_RADIUS', 'WP_LOITER_RAD', 'ROLL_LIMIT_DEG'],
              note='Fly a rectangle in AUTO. If the turns are slow, take 5 off NAVL1_PERIOD; if it weaves, add 1 or 2. '
                   'WP_RADIUS about the turn\'s radius.', links=[('Navigation tuning', f'{PLANE}navigation-tuning.html')]),
+        rangefinder(PLANE, ['RNGFND_LANDING'], 'Only with a rangefinder. RNGFND_LANDING 1 uses it for the landing\'s flare. '
+                    'Its type is read only as the vehicle starts: reboot after changing it.'),
     ]),
 ]
 
@@ -365,6 +390,7 @@ ROVER_STEPS = [
              changes=[('PSC_VEL_I', None, '20% of PSC_VEL_P')], params=['PSC_VEL_D'],
              note='PSC_VEL_D, if any, no more than 10% of PSC_VEL_P.',
              links=[('Navigation tuning', f'{ROVER}rover-tuning-navigation.html')]),
+        rangefinder(ROVER),
     ]),
 ]
 
@@ -507,7 +533,7 @@ def build(kind, phases):
 def check(kind, phases, definitions):
     known = set(re.findall(r'<param humanName="[^"]*" name="(?:[A-Za-z0-9]+:)?([A-Z0-9_]+)"', definitions.read_text()))
     # Named only for the older firmware (a helicopter's flybar and external gyro went in 4.7: ArduPilot e891620ec1).
-    older = {'ATC_ACCEL_P_MAX', 'ATC_ACCEL_R_MAX', 'H_FLYBAR_MODE', 'H_GYR_GAIN'}
+    older = {'ATC_ACCEL_P_MAX', 'ATC_ACCEL_R_MAX', 'H_FLYBAR_MODE', 'H_GYR_GAIN', 'Q_P_ACCZ_P', 'Q_P_ACCZ_I'}
     unknown = sorted({name for phase in phases for one in phase['steps'] for name in one['params']} - known - older)
     if unknown:
         sys.exit(f'{kind}: not parameters of ArduPilot: {", ".join(unknown)}')

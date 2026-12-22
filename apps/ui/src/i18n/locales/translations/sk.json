@@ -4147,7 +4147,9 @@
       "accelerometers": "dva akcelerometre sa líšili o {value} m/s² (0,75 je veľa)",
       "loops": "{value} % cyklov autopilota trvalo príliš dlho (5 je veľa)",
       "lean": "naklonilo sa o {value}° za povolenú hranicu (10 je veľa)",
-      "thrust": "{value} % letu vyžadovalo takmer všetku ťahovú silu (2 je veľa: príliš ťažké alebo príliš málo výkonu)"
+      "thrust": "{value} % letu vyžadovalo takmer všetku ťahovú silu (2 je veľa: príliš ťažké alebo príliš málo výkonu)",
+      "boardVoltage": "napätie dosky kleslo pri odistení na {value} V (ArduPilot odistí od BRD_VBUS_MIN: skontrolujte napájanie)",
+      "servoVoltage": "napätie serv kleslo pri odistení na {value} V (ArduPilot odistí od BRD_VSERVO_MIN: skontrolujte napájanie serv)"
     },
     "reason": {
       "none": "Nie je otvorený žiadny záznam letu.",

@@ -14,6 +14,8 @@ export interface Found { /**
                    *
                    */
   bad: number
+  /** Whether a lower number is worse (a voltage), not a greater one. */
+  lower?: boolean
 }
 
 /** The first of the functions of outputs that are motors 1 to 8, and 9 to 12. */
@@ -203,7 +205,66 @@ function ofCopter(look: (log: Log) => Found | null): (log: Log) => Found | null 
   return log => (typeOf(log) === COPTER ? look(log) : null)
 }
 
+/** How far above its minimum (V) a voltage should stay. */
+const ABOVE = 0.2
+
+/**
+ * Opens a time the vehicle was armed, or closes the one open.
+ *
+ * @param windows the times so far
+ * @param open whether the last is open
+ * @param time when it changed (µs)
+ */
+function toggle(windows: [number, number][], open: boolean, time: number): void {
+  if (open) {
+    windows.at(-1)![1] = time
+  } else {
+    windows.push([time, Infinity])
+  }
+}
+
+/**
+ * When the vehicle was armed: from each arming to the disarming after it. A log whose first ARM row is a disarming began armed;
+ * one that ends armed is armed to its end.
+ *
+ * @param log the log
+ * @returns the times (µs) each time it was armed began and ended
+ */
+function armedTimes(log: Log): (readonly [number, number])[] {
+  const [states, times] = [valuesOf(log, 'ARM', 'ArmState'), valuesOf(log, 'ARM', 'TimeUS')]
+  const windows: [number, number][] = states[0] === 0 ? [[-Infinity, Infinity]] : []
+
+  states.forEach((state, i) => {
+    const open = windows.at(-1)?.[1] === Infinity
+    if ((state !== 0) !== open) {
+      toggle(windows, open, times[i]!)
+    }
+  })
+
+  return windows
+}
+
+/**
+ * The lowest a voltage of the board fell while the vehicle was armed, against the least that ArduPilot arms with
+ * (AP_Arming's board voltage checks), as Methodic Configurator's log analysis has it (5fc178dd).
+ *
+ * @param log the log
+ * @param name the voltage's column of POWR
+ * @param least the parameter of the least
+ * @returns volts; null when it is not measured (NaN, or 0 before ArduPilot 4.4), or there is no least
+ */
+function voltage(log: Log, name: string, least: string): Found | null {
+  const [values, times] = [valuesOf(log, 'POWR', name), valuesOf(log, 'POWR', 'TimeUS')]
+  const windows = armedTimes(log)
+  const armed = values.filter((value, i) => value > 0 && windows.some(([from, to]) => times[i]! >= from && times[i]! <= to))
+  const bad = paramsOf(log).get(least) ?? 0
+
+  return armed.length === 0 || !(bad > 0) ? null : { value: Math.min(...armed), warning: bad + ABOVE, bad, lower: true }
+}
+
 /** What is looked at. */
 export const WHOLE_LOOKS = {
   ended, notNumbers, accelerometers, loops, motors: ofCopter(motors), lean: ofCopter(lean), thrust: ofCopter(thrust),
+  boardVoltage: (log: Log) => voltage(log, 'Vcc', 'BRD_VBUS_MIN'),
+  servoVoltage: (log: Log) => voltage(log, 'VServo', 'BRD_VSERVO_MIN'),
 }

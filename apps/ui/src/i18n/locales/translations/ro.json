@@ -4147,7 +4147,9 @@
       "accelerometers": "două accelerometre au diferit cu {value} m/s² (0,75 este mult)",
       "loops": "{value} % din buclele autopilotului au durat prea mult (5 este mult)",
       "lean": "s-a înclinat cu {value}° peste cât are voie (10 este mult)",
-      "thrust": "{value} % din zbor a cerut aproape toată tracțiunea (2 este mult: prea greu sau prea puțină putere)"
+      "thrust": "{value} % din zbor a cerut aproape toată tracțiunea (2 este mult: prea greu sau prea puțină putere)",
+      "boardVoltage": "tensiunea plăcii a scăzut la {value} V cu motoarele armate (ArduPilot armează de la BRD_VBUS_MIN: verificați alimentarea)",
+      "servoVoltage": "tensiunea servomotoarelor a scăzut la {value} V cu motoarele armate (ArduPilot armează de la BRD_VSERVO_MIN: verificați alimentarea servomotoarelor)"
     },
     "reason": {
       "none": "Niciun jurnal nu este deschis.",

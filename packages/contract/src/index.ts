@@ -779,7 +779,7 @@ export interface LogTableInfo {
 export interface LogFinding {
   /** What. */
   id: 'vibration' | 'clipping' | 'compass' | 'satellites' | 'hdop' | 'ekf' | 'power' | 'errors' | 'ended' | 'notNumbers'
-    | 'motors' | 'accelerometers' | 'loops' | 'lean' | 'thrust'
+    | 'motors' | 'accelerometers' | 'loops' | 'lean' | 'thrust' | 'boardVoltage' | 'servoVoltage'
   /** How it stands. */
   standing: 'good' | 'warning' | 'bad'
   /** The number it stands by. */

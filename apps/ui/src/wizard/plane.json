@@ -283,7 +283,7 @@
      "why": "Each serial port has to be told what is connected to it: a telemetry radio, a GNSS receiver, ESC telemetry.",
      "now": "The GNSS receiver is needed for every mode that holds a position, and telemetry for the ground station.",
      "need": 90,
-     "note": "",
+     "note": "Check the telemetry port's baud rate: it has to be the radio's.",
      "before": "",
      "when": "",
      "assistant": "",
@@ -300,9 +300,13 @@
      "changes": [],
      "params": [
       "GPS1_TYPE",
+      "SERIAL1_BAUD",
       "SERIAL1_PROTOCOL",
+      "SERIAL2_BAUD",
       "SERIAL2_PROTOCOL",
+      "SERIAL3_BAUD",
       "SERIAL3_PROTOCOL",
+      "SERIAL4_BAUD",
       "SERIAL4_PROTOCOL"
      ],
      "pages": [
@@ -395,7 +399,7 @@
      "id": "plane_08_flight_modes",
      "title": "8. Flight modes",
      "why": "The modes on the transmitter's switch are those the pilot can choose in flight.",
-     "now": "The first flights need Manual or FBWA, and RTL; tuning needs AUTOTUNE on the switch.",
+     "now": "The first flights need FBWA, a mode to recover in (Manual, if you can fly it) and RTL; tuning needs AUTOTUNE on the mode switch or on a switch of its own (RCx_OPTION 107).",
      "need": 100,
      "note": "",
      "before": "",
@@ -762,12 +766,67 @@
      "scripts": []
     },
     {
+     "id": "plane_15q8_vtol_throttle",
+     "title": "Q8. VTOL throttle controller",
+     "why": "The height a QuadPlane holds while hovering depends on its throttle controller, scaled by the throttle it hovers at.",
+     "now": "After a hover has learned Q_M_THST_HOVER, and the attitude is tuned.",
+     "need": 100,
+     "note": "",
+     "before": "",
+     "when": "quadplane",
+     "assistant": "",
+     "links": [
+      {
+       "text": "QuadPlane tuning",
+       "url": "https://ardupilot.org/plane/docs/quadplane-vtol-tuning.html"
+      }
+     ],
+     "changes": [
+      {
+       "name": "Q_A_THR_MIX_MAN",
+       "value": 0.5,
+       "reason": "Prioritise the attitude over the throttle in the manual VTOL modes"
+      },
+      {
+       "name": "Q_P_D_ACC_P",
+       "value": null,
+       "reason": "A tenth of Q_M_THST_HOVER"
+      },
+      {
+       "name": "Q_P_D_ACC_I",
+       "value": null,
+       "reason": "A fifth of Q_M_THST_HOVER"
+      },
+      {
+       "name": "Q_P_ACCZ_P",
+       "value": null,
+       "reason": "Q_M_THST_HOVER (before ArduPlane 4.7)"
+      },
+      {
+       "name": "Q_P_ACCZ_I",
+       "value": null,
+       "reason": "Twice Q_M_THST_HOVER (before ArduPlane 4.7)"
+      }
+     ],
+     "params": [
+      "Q_A_THR_MIX_MAN",
+      "Q_M_THST_HOVER",
+      "Q_P_ACCZ_I",
+      "Q_P_ACCZ_P",
+      "Q_P_D_ACC_I",
+      "Q_P_D_ACC_P"
+     ],
+     "pages": [],
+     "rule": "quadThrottle",
+     "scripts": []
+    },
+    {
      "id": "plane_16_autotune_setup",
      "title": "16. Autotune setup",
      "why": "Autotune finds the gains of roll and pitch (and yaw) while the plane flies.",
      "now": "Roll and pitch are tuned first: the speed, height and navigation controllers rely on them.",
      "need": 100,
-     "note": "Put AUTOTUNE on the mode switch. Check that every surface moves the right way, and that AIRSPEED_MIN is right: autotune does nothing below it. RLL_RATE_SMAX and PTCH_RATE_SMAX limit how fast the servos are asked to move.",
+     "note": "Put AUTOTUNE on the mode switch, or on a switch of its own (RCx_OPTION 107). Check that every surface moves the right way, and that AIRSPEED_MIN is right: autotune does nothing below it. RLL_RATE_SMAX and PTCH_RATE_SMAX limit how fast the servos are asked to move.",
      "before": "",
      "when": "",
      "assistant": "",
@@ -812,7 +871,7 @@
      "why": "The gains are learned from sharp movements of the sticks.",
      "now": "After the setup, on a calm day.",
      "need": 100,
-     "note": "Fly in AUTOTUNE above the minimum airspeed and make at least 20 sharp movements on each axis. The gains are saved as you go. If pitch oscillates slowly (1 or 2 times a second) afterwards, halve PTCH_RATE_I.",
+     "note": "Fly in AUTOTUNE above the minimum airspeed and make at least 20 sharp movements on each axis. The gains are saved as you go. You may take off in AUTOTUNE, or switch to it at a safe height in steady flight. If pitch oscillates slowly (1 or 2 times a second) afterwards, halve PTCH_RATE_I. Then look at the log for oscillation, busy surfaces and vibration.",
      "before": "",
      "when": "",
      "assistant": "",
@@ -1033,6 +1092,36 @@
       "WP_RADIUS"
      ],
      "pages": [],
+     "rule": "",
+     "scripts": []
+    },
+    {
+     "id": "plane_24_rangefinder",
+     "title": "24. Rangefinder",
+     "why": "A rangefinder measures the distance to the ground or to obstacles.",
+     "now": "The sensors and the vehicle are set up; the controllers that use it come next.",
+     "need": 0,
+     "note": "Only with a rangefinder. RNGFND_LANDING 1 uses it for the landing's flare. Its type is read only as the vehicle starts: reboot after changing it.",
+     "before": "",
+     "when": "",
+     "assistant": "",
+     "links": [
+      {
+       "text": "Rangefinders",
+       "url": "https://ardupilot.org/plane/docs/common-rangefinder-landingpage.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "RNGFND1_MAX",
+      "RNGFND1_MIN",
+      "RNGFND1_ORIENT",
+      "RNGFND1_TYPE",
+      "RNGFND_LANDING"
+     ],
+     "pages": [
+      "setup.range-finder"
+     ],
      "rule": "",
      "scripts": []
     }

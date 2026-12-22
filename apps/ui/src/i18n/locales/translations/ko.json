@@ -4147,7 +4147,9 @@
       "accelerometers": "가속도계 두 개의 차이 {value} m/s² (0.75는 큼)",
       "loops": "오토파일럿 루프의 {value} %가 너무 오래 걸림 (5는 큼)",
       "lean": "허용치를 {value}° 초과해 기울어짐 (10은 큼)",
-      "thrust": "비행의 {value} %에서 거의 모든 추력이 필요했음 (2는 큼: 너무 무겁거나 출력 부족)"
+      "thrust": "비행의 {value} %에서 거의 모든 추력이 필요했음 (2는 큼: 너무 무겁거나 출력 부족)",
+      "boardVoltage": "시동 중 보드 전압이 {value} V까지 떨어졌습니다 (ArduPilot은 BRD_VBUS_MIN 이상에서 시동합니다: 전원을 확인하세요)",
+      "servoVoltage": "시동 중 서보 전압이 {value} V까지 떨어졌습니다 (ArduPilot은 BRD_VSERVO_MIN 이상에서 시동합니다: 서보 전원을 확인하세요)"
     },
     "reason": {
       "none": "열린 로그가 없습니다.",

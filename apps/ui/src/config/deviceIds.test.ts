@@ -20,3 +20,10 @@ it('finds the vehicle\'s device ids, leaving out the empty ones and what is no d
     'BARO1_DEVID', 'COMPASS_DEV_ID', 'COMPASS1_DEV_ID', 'INS_ACC2_ID', 'INS4_ACC_ID',
   ])
 })
+
+it('names the sensors ArduPilot added lately (Mission Planner a2654e2c2)', () => {
+  expect(deviceOf('INS_ACC_ID', 0x40000A).device).toBe('ADIS16607')
+  expect(deviceOf('COMPASS_DEV_ID', 0x1B0E09).device).toBe('AK09940A')
+  expect(deviceOf('COMPASS_DEV_ID', 0x130E09).device).toBe('MMC5983')
+  expect(deviceOf('ARSPD_DEVID', 0x0C0000).device).toBe('SCRIPTING')
+})

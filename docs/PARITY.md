@@ -4,8 +4,12 @@ Compared on 2026-12-07: Flight Deck `c686ac9` with Mission Planner `adbcb309d`, 
 Nothing was run for it. A sample of the important gaps was checked a second time; the rest was not, so check an entry
 against the code before starting work on it.
 
-Brought up to Mission Planner `261271928` and Methodic Configurator `76883e9b` on 2026-12-13 (version 0.8.0): what changed in them
-since is either in, or not needed. Not needed: MP's signing keys lost when the network changes (Flight Deck keeps the passphrases in
+Brought up to Mission Planner `8563161a0` and Methodic Configurator `c4dd693f` on 2026-12-22 (after `261271928` and `76883e9b`
+on 2026-12-13, version 0.8.0): what changed in them since is either in, or not needed. Not needed on 2026-12-22: MP's SBS-1
+callsign kept over MSG,5 and MSG,6 (Flight Deck already keeps it); AMC's idle link drained (Flight Deck reads every packet as it
+comes); AMC's bootloader found by its USB identity (Flight Deck looks at every port that appears, and checks the board id); AMC's
+board ids (Flight Deck takes them from ArduPilot's manifest); AMC's temperature calibration fixes, MCP server and installers.
+Not needed on 2026-12-13: MP's signing keys lost when the network changes (Flight Deck keeps the passphrases in
 the system's keeper of secrets); AMC's definitions fetched again after the firmware changes (Flight Deck fetches them for each
 version); AMC's firmware upload to a board only in its bootloader (Flight Deck waits for one); AMC's moves of battery, ESC and GNSS
 parameters between steps (they are taken from the vehicle or set by Flight Deck's own pages).

@@ -4147,7 +4147,9 @@
       "accelerometers": "dos acelerómetros discreparon en {value} m/s² (0,75 es mucho)",
       "loops": "el {value} % de los ciclos del piloto automático tardó demasiado (5 es mucho)",
       "lean": "se inclinó {value}° más de lo permitido (10 es mucho)",
-      "thrust": "el {value} % del vuelo necesitó casi todo el empuje (2 es mucho: demasiado peso o poca potencia)"
+      "thrust": "el {value} % del vuelo necesitó casi todo el empuje (2 es mucho: demasiado peso o poca potencia)",
+      "boardVoltage": "la tensión de la placa bajó a {value} V estando armado (ArduPilot arma desde BRD_VBUS_MIN: revise la alimentación)",
+      "servoVoltage": "la tensión de los servos bajó a {value} V estando armado (ArduPilot arma desde BRD_VSERVO_MIN: revise la alimentación de los servos)"
     },
     "reason": {
       "none": "No hay ningún registro abierto.",

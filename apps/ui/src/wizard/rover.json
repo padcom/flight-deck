@@ -133,7 +133,7 @@
      "why": "Each serial port has to be told what is connected to it: a telemetry radio, a GNSS receiver, ESC telemetry.",
      "now": "The GNSS receiver is needed for every mode that holds a position, and telemetry for the ground station.",
      "need": 90,
-     "note": "",
+     "note": "Check the telemetry port's baud rate: it has to be the radio's.",
      "before": "",
      "when": "",
      "assistant": "",
@@ -150,9 +150,13 @@
      "changes": [],
      "params": [
       "GPS1_TYPE",
+      "SERIAL1_BAUD",
       "SERIAL1_PROTOCOL",
+      "SERIAL2_BAUD",
       "SERIAL2_PROTOCOL",
+      "SERIAL3_BAUD",
       "SERIAL3_PROTOCOL",
+      "SERIAL4_BAUD",
       "SERIAL4_PROTOCOL"
      ],
      "pages": [
@@ -710,6 +714,35 @@
      ],
      "pages": [],
      "rule": "roverNavigation",
+     "scripts": []
+    },
+    {
+     "id": "rover_21_rangefinder",
+     "title": "21. Rangefinder",
+     "why": "A rangefinder measures the distance to the ground or to obstacles.",
+     "now": "The sensors and the vehicle are set up; the controllers that use it come next.",
+     "need": 0,
+     "note": "Only with a rangefinder. Its type is read only as the vehicle starts: reboot after changing it.",
+     "before": "",
+     "when": "",
+     "assistant": "",
+     "links": [
+      {
+       "text": "Rangefinders",
+       "url": "https://ardupilot.org/rover/docs/common-rangefinder-landingpage.html"
+      }
+     ],
+     "changes": [],
+     "params": [
+      "RNGFND1_MAX",
+      "RNGFND1_MIN",
+      "RNGFND1_ORIENT",
+      "RNGFND1_TYPE"
+     ],
+     "pages": [
+      "setup.range-finder"
+     ],
+     "rule": "",
      "scripts": []
     }
    ]

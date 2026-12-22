@@ -4147,7 +4147,9 @@
       "accelerometers": "zwei Beschleunigungssensoren wichen um {value} m/s² voneinander ab (0,75 ist viel)",
       "loops": "{value} % der Schleifen des Autopiloten dauerten zu lang (5 ist viel)",
       "lean": "es neigte sich {value}° über das Zulässige hinaus (10 ist viel)",
-      "thrust": "{value} % des Fluges brauchten fast den ganzen Schub (2 ist viel: zu schwer oder zu wenig Leistung)"
+      "thrust": "{value} % des Fluges brauchten fast den ganzen Schub (2 ist viel: zu schwer oder zu wenig Leistung)",
+      "boardVoltage": "die Platinenspannung fiel im scharfen Zustand auf {value} V (ArduPilot schärft ab BRD_VBUS_MIN: Stromversorgung prüfen)",
+      "servoVoltage": "die Servospannung fiel im scharfen Zustand auf {value} V (ArduPilot schärft ab BRD_VSERVO_MIN: Servoversorgung prüfen)"
     },
     "reason": {
       "none": "Es ist kein Log geöffnet.",

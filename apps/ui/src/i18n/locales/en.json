@@ -3343,7 +3343,9 @@
       "accelerometers": "two accelerometers disagreed by {value} m/s² (0.75 is much)",
       "loops": "{value} % of the autopilot's loops took too long (5 is much)",
       "lean": "it leaned {value}° beyond what it may (10 is much)",
-      "thrust": "{value} % of the flight needed nearly all the thrust (2 is much: too heavy, or too little power)"
+      "thrust": "{value} % of the flight needed nearly all the thrust (2 is much: too heavy, or too little power)",
+      "boardVoltage": "the board voltage fell to {value} V while armed (ArduPilot arms from BRD_VBUS_MIN: look at the power supply)",
+      "servoVoltage": "the servo voltage fell to {value} V while armed (ArduPilot arms from BRD_VSERVO_MIN: look at the servos' power)"
     },
     "reason": {
       "none": "No log is open.",

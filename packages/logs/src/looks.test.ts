@@ -42,3 +42,37 @@ it('finds what is wrong with a whole flight', async () => {
     thrust: ['bad', 100],
   })
 })
+
+/**
+ * The log of a board whose voltages sag while it is armed, and once more after it is disarmed.
+ *
+ * @param vcc the board's voltage while armed (0: not measured)
+ * @returns its bytes
+ */
+function sagging(vcc: number): Uint8Array {
+  const e = new DfEncoder()
+  e.define(1, 'ARM', 'QB', 'TimeUS,ArmState')
+  e.define(2, 'POWR', 'Qff', 'TimeUS,Vcc,VServo')
+  e.define(3, 'PARM', 'QNf', 'TimeUS,Name,Value')
+  e.add(3, [0, 0, 4.3], ['', 'BRD_VBUS_MIN', ''])
+  e.add(3, [0, 0, 4.5], ['', 'BRD_VSERVO_MIN', ''])
+  e.add(2, [1, 4.0, 4.0], [])
+  e.add(1, [2, 1], [])
+  e.add(2, [3, vcc, 5.0], [])
+  e.add(2, [4, vcc === 0 ? 0 : 5.0, 4.6], [])
+  e.add(1, [5, 0], [])
+  e.add(2, [6, 3.9, 3.9], [])
+
+  return e.bytes()
+}
+
+// Methodic Configurator 5fc178dd.
+it('finds a board voltage that fell to the least ArduPilot arms with, only while armed', async () => {
+  const found = findings(await readDataFlash(sagging(4.4), () => Promise.resolve()))
+  const of = (id: string): unknown => found.filter(one => one.id === id).map(({ standing, value }) => [standing, value])
+  expect([of('boardVoltage'), of('servoVoltage')]).toEqual([
+    [['warning', expect.closeTo(4.4)]], [['warning', expect.closeTo(4.6)]],
+  ])
+  const unmeasured = findings(await readDataFlash(sagging(0), () => Promise.resolve()))
+  expect(unmeasured.filter(one => one.id === 'boardVoltage')).toEqual([])
+})

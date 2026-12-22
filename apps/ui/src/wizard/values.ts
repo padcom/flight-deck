@@ -200,6 +200,22 @@ function throttle(_: Parts, read: Read): Values {
 }
 
 /**
+ * A QuadPlane's hover throttle controller, from the throttle it hovers at (Methodic Configurator 480161bb).
+ *
+ * @param _ what the vehicle is made of (not used)
+ * @param read the vehicle's values
+ * @returns the values: those of 4.7 and those before it, of which the vehicle has one kind
+ */
+function quadThrottle(_: Parts, read: Read): Values {
+  const hover = read('Q_M_THST_HOVER')
+
+  return {
+    Q_P_ACCZ_P: from(hover, n => n), Q_P_ACCZ_I: from(hover, n => 2 * n),
+    Q_P_D_ACC_P: from(hover, n => 0.1 * n), Q_P_D_ACC_I: from(hover, n => 0.2 * n),
+  }
+}
+
+/**
  * A plane's speeds.
  *
  * @param parts the parts
@@ -334,6 +350,7 @@ const RULES: Readonly<Record<string, (parts: Parts, read: Read) => Values>> = {
   planeSpeeds,
   planeTurns,
   quadMotors,
+  quadThrottle,
   roverFrame,
   roverOutputs,
   roverSteering,
