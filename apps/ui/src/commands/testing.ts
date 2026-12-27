@@ -143,11 +143,11 @@ function testParams(calls: TestContext['calls'], drafts: string[]): ParamStore {
 
       return Promise.resolve({ kind: 'ready', count: 0, complete: true, source: 'list' })
     },
-    draft: note('draft'),
-    discard: note('discard'),
+    draft: note('draft'), discard: note('discard'),
     settle: note('settle'),
     write: () => Promise.resolve(null),
     writeAll: () => Promise.resolve(note('writeAll')()),
+    describe: () => Promise.resolve(note('describe')()),
     ...FRAMES, dispose: () => undefined,
   }
 }

@@ -31,6 +31,8 @@ const RELEASES_URL = 'https://github.com/padcom/flight-deck/releases/latest'
 const CONNECT = app.commandLine.getSwitchValue('connect')
 const START = `?${new URLSearchParams({
   ...CONNECT !== '' && { connect: CONNECT },
+  // The tests are not asked what a first start asks.
+  ...process.env.FLIGHT_DECK_FIRST_START === '0' && { first: 'no' },
   // The tests' language, whatever the computer's is.
   ...process.env.FLIGHT_DECK_LANGUAGE && { language: process.env.FLIGHT_DECK_LANGUAGE },
 }).toString()}`

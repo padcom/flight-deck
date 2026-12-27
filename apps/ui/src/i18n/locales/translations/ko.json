@@ -2328,6 +2328,13 @@
       "show": "사진을 촬영한 위치를 지도에 표시",
       "showButton": "지도에 표시"
     },
+    "definitions": {
+      "download": "오프라인 사용을 위해 파라미터 정의 다운로드",
+      "downloadButton": "다운로드",
+      "help": "정의에는 각 파라미터의 역할, 단위, 설정할 수 있는 값이 들어 있습니다. Flight Deck은 기체에 연결할 때 ArduPilot 서버에서 정의를 가져옵니다. 인터넷이 없을 때도 쓰려면 지금 다운로드하세요. 나중에 명령 팔레트에서 할 수도 있습니다.",
+      "vehicleArg": "기체",
+      "versionArg": "펌웨어 버전"
+    },
     "updates": {
       "check": "Flight Deck 새 버전 확인",
       "checkButton": "새 버전 확인",
@@ -4698,6 +4705,24 @@
     "gps": "기체 위치 기준",
     "gpsBest": "가장 좋은 것",
     "layer": "사진"
+  },
+  "definitions": {
+    "latest": "최신 (해당 버전의 정의가 없을 때 사용)",
+    "loading": "파라미터 정의를 다운로드하는 중…",
+    "done": "파라미터 정의가 이 컴퓨터에 저장되었습니다.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "ArduPilot 서버에 이 기체와 버전의 정의가 없습니다.",
+      "unreachable": "파라미터 정의를 다운로드하지 못했습니다. 인터넷 연결을 확인한 후 다시 시도하세요.",
+      "notKept": "파라미터 정의를 다운로드했지만 이 컴퓨터에 저장하지 못했습니다."
+    }
   },
   "updates": {
     "label": "업데이트",

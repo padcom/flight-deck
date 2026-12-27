@@ -720,6 +720,22 @@ async function vehicleMetadata(link: VehicleLink, source: MetadataSource, system
 }
 
 /**
+ * The handlers of the parameter definitions kept on this computer.
+ *
+ * @param source where they come from
+ * @returns the handlers
+ */
+function definitionHandlers(
+  source: MetadataSource,
+): Pick<VehicleHandlers, `definitions.${'missing' | 'versions' | 'download'}`> {
+  return {
+    'definitions.missing': () => source.missing(),
+    'definitions.versions': () => source.versions(),
+    'definitions.download': ({ vehicle, version }) => source.keep(vehicle, version),
+  }
+}
+
+/**
  * The handlers of the vehicle's requests.
  *
  * @param link the link
@@ -733,7 +749,8 @@ function vehicleHandlers(
   ports?: () => Promise<SerialPortInfo[]>,
 ): Omit<VehicleHandlers,
 keyof CalibrationHandlers | 'params.frames' | 'params.frame' | 'link.connect' | 'link.settings' | 'link.find'
-| `mission.${string}` | `firmware.${string}` | `rehearsal.${string}` | 'params.download' | ToolRequests> {
+| `mission.${string}` | `firmware.${string}` | `rehearsal.${string}`
+| `definitions.${string}` | 'params.download' | ToolRequests> {
   return {
     'link.ports': () => (ports ?? listPorts)(),
     'link.telemetry': () => link.askAgain(),
@@ -971,7 +988,7 @@ export function startBackend(port: Port, environment: BackendEnvironment, parts:
   const handlers = {
     ...firmwareHandlers(firmware, link),
     ...setupHandlers({ link, firmware, missions, plain, configure, ports: parts.listPorts, terrain: maps.terrain }),
-    ...vehicleHandlers(link, source, parts.listPorts),
+    ...vehicleHandlers(link, source, parts.listPorts), ...definitionHandlers(source),
     ...calibrationHandlers(cal.calibrations, new Motors(link), compassMotOf(link, events)),
     ...missionHandlers(missions), ...recorded, ...maps.handlers,
     ...toolHandlers(link, { firmware, missions }, parts, events), ...fileHandlers(link, events),

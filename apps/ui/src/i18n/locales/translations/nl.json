@@ -2328,6 +2328,13 @@
       "show": "Op de kaart tonen waar de foto's zijn genomen",
       "showButton": "Op de kaart tonen"
     },
+    "definitions": {
+      "download": "Parameterdefinities downloaden voor offline gebruik",
+      "downloadButton": "Downloaden",
+      "help": "De definities zeggen wat elke parameter doet, de eenheid en de mogelijke waarden. Flight Deck haalt ze van de server van ArduPilot als u verbinding maakt met een voertuig. Download ze nu om ze ook zonder internet te hebben. Het kan ook later, via het opdrachtenpalet.",
+      "vehicleArg": "Voertuig",
+      "versionArg": "Firmwareversie"
+    },
     "updates": {
       "check": "Zoeken naar een nieuwere versie van Flight Deck",
       "checkButton": "Zoeken naar een nieuwere versie",
@@ -4698,6 +4705,24 @@
     "gps": "Waar het voertuig was, volgens",
     "gpsBest": "De beste die er is",
     "layer": "Foto's"
+  },
+  "definitions": {
+    "latest": "Nieuwste (als die van een versie hier ontbreken)",
+    "loading": "De parameterdefinities worden gedownload…",
+    "done": "De parameterdefinities zijn op deze computer bewaard.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "De server van ArduPilot heeft geen definities voor dit voertuig en deze versie.",
+      "unreachable": "De parameterdefinities konden niet worden gedownload. Controleer de internetverbinding en probeer het opnieuw.",
+      "notKept": "De parameterdefinities zijn gedownload, maar konden niet op deze computer worden bewaard."
+    }
   },
   "updates": {
     "label": "Updates",

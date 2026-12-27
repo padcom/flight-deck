@@ -1524,6 +1524,13 @@
       "show": "Show where the pictures were taken on the map",
       "showButton": "Show on the map"
     },
+    "definitions": {
+      "download": "Download parameter definitions for offline use",
+      "downloadButton": "Download",
+      "help": "The definitions say what each parameter does, its unit and the values it takes. Flight Deck gets them from ArduPilot's server when you connect to a vehicle. Download them now to have them without internet too. You can also do it later, from the command palette.",
+      "vehicleArg": "Vehicle",
+      "versionArg": "Firmware version"
+    },
     "updates": {
       "check": "Look for a newer version of Flight Deck",
       "checkButton": "Look for a newer version",
@@ -3894,6 +3901,24 @@
     "gps": "Where the vehicle was, by",
     "gpsBest": "The best there is",
     "layer": "Pictures"
+  },
+  "definitions": {
+    "latest": "Latest (used when a version's own aren't here)",
+    "loading": "Downloading the parameter definitions…",
+    "done": "The parameter definitions are kept on this computer.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "ArduPilot's server has no definitions for this vehicle and version.",
+      "unreachable": "The parameter definitions could not be downloaded. Check the internet connection, then try again.",
+      "notKept": "The parameter definitions were downloaded, but could not be kept on this computer."
+    }
   },
   "updates": {
     "label": "Updates",

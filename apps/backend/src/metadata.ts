@@ -14,9 +14,9 @@
 // again after 7 days, and a stale one is given when the server cannot be reached. An entry whose size is not what its `.meta`
 // says, or that is not a whole definition file, is removed and fetched again. Writes go to a temporary file and are renamed,
 // so an entry is whole or not there.
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { MetadataResult } from '@flight-deck/contract'
+import type { ControlOutcome, DefinitionsVehicle, MetadataResult } from '@flight-deck/contract'
 import { MavAutopilot, MavType } from '@flight-deck/mavlink'
 import type { HeartbeatState } from '@flight-deck/vehicle'
 
@@ -32,8 +32,20 @@ export const MAX_BYTES = 16_777_216
 /** How long a download may take (ms), and the server to answer at all. */
 const TOTAL_MS = 300_000
 
+/** How long the server may take to list its versions (ms): a dialog waits for them. */
+const LIST_MS = 5000
+
+/** The oldest firmware whose definitions are offered: Flight Deck is for ArduPilot 4.4 and newer (R1a). */
+const OLDEST = [4, 4]
+
+/** Why a file the server does not have is not there. */
+const NO_SUCH = 'the server has no such file'
+
+/** The entries of the cache that are definitions of parameters (the logs' are kept beside them). */
+const ENTRY = /^(?:copter|plane|rover|sub|tracker|blimp)-(?:latest\.json|[\d.]+\.xml)$/u
+
 /** A kind of vehicle ArduPilot's server has definitions for. */
-export type MetadataVehicle = 'copter' | 'plane' | 'rover' | 'sub' | 'tracker' | 'blimp'
+export type MetadataVehicle = DefinitionsVehicle
 
 /** The format of a definition file. */
 export type MetadataFormat = 'xml' | 'json'
@@ -311,7 +323,7 @@ function refusal(res: Response): string | null {
     return null
   }
 
-  return res.status === 404 ? 'the server has no such file' : `the server answered ${res.status}`
+  return res.status === 404 ? NO_SUCH : `the server answered ${res.status}`
 }
 
 /**
@@ -347,6 +359,29 @@ function wholeOf(got: Download, format: MetadataFormat): Download {
  */
 function latestKept(kept: Entry): MetadataResult {
   return { kind: 'ready', source: 'cache', version: null, text: kept.text, format: 'json' }
+}
+
+/**
+ * Which of two versions is newer.
+ *
+ * @param a one
+ * @param b the other
+ * @returns below 0 when `a` is, above 0 when `b` is
+ */
+function newerFirst(a: string, b: string): number {
+  return b.localeCompare(a, 'en', { numeric: true })
+}
+
+/**
+ * The versions in the server's list of a kind's folder.
+ *
+ * @param page the list, a page of links
+ * @returns those Flight Deck is for, the newest first
+ */
+export function versionsIn(page: string): string[] {
+  const all = [...page.matchAll(/href="stable-(?<version>\d{1,3}\.\d{1,3}\.\d{1,3})\/"/gu)].map(({ groups }) => groups!.version!)
+
+  return all.filter(version => newerFirst(version, OLDEST.join('.')) <= 0).sort(newerFirst)
 }
 
 /** How the definitions are fetched and kept. */
@@ -393,6 +428,101 @@ export class MetadataSource {
     const exact = version !== null && isVersion(version) ? await this.exactFile(kind, version, why) : null
 
     return exact ?? this.latestFile(kind, why)
+  }
+
+  /**
+   * Whether no definitions at all are kept, though they could be.
+   *
+   * @returns true when there are none
+   */
+  async missing(): Promise<boolean> {
+    if (this.options.cacheDir === null) {
+      return false
+    }
+    const names = await readdir(join(this.options.cacheDir, 'metadata')).catch((): string[] => [])
+
+    return !names.some(name => ENTRY.test(name))
+  }
+
+  /**
+   * Downloads the definitions of a version to keep them. A released version's that are kept already are not asked for again;
+   * the latest are, and those kept stay when that fails.
+   *
+   * @param kind the kind of vehicle
+   * @param version the version, or null for the latest
+   * @returns whether they are kept now, or why not
+   */
+  async keep(kind: MetadataVehicle, version: string | null): Promise<ControlOutcome> {
+    if (version === null) {
+      const path = await this.entryPath(`${kind}-latest.json`)
+
+      return this.kept(await this.fetchAndKeep(urlOf(this.server, kind, null), path, 'json'), path, 'json')
+    }
+
+    return isVersion(version) && urlOf(this.server, kind, version) !== ''
+      ? this.keepExact(kind, version)
+      : { ok: false, reasonKey: 'definitions.reason.noSuch' }
+  }
+
+  /**
+   * Downloads the definitions of a released version, unless they are kept already.
+   *
+   * @param kind the kind of vehicle
+   * @param version the version, checked
+   * @returns whether they are kept now, or why not
+   */
+  private async keepExact(kind: MetadataVehicle, version: string): Promise<ControlOutcome> {
+    const path = await this.entryPath(`${kind}-${version}.xml`)
+
+    return await this.read(path, 'xml') === null
+      ? this.kept(await this.fetchAndKeep(urlOf(this.server, kind, version), path, 'xml'), path, 'xml')
+      : { ok: true }
+  }
+
+  /**
+   * How a download that was to be kept ended.
+   *
+   * @param got the download
+   * @param path the entry, or null
+   * @param format its format
+   * @returns whether it is kept, or why not
+   */
+  private async kept(got: Download, path: string | null, format: MetadataFormat): Promise<ControlOutcome> {
+    if (got.text === null) {
+      return { ok: false, reasonKey: `definitions.reason.${got.reason === NO_SUCH ? 'noSuch' : 'unreachable'}` }
+    }
+
+    return await this.read(path, format) === null ? { ok: false, reasonKey: 'definitions.reason.notKept' } : { ok: true }
+  }
+
+  /**
+   * The released versions the server has definitions of.
+   *
+   * @returns them by the kind of vehicle, the newest first; without the kinds it does not list
+   */
+  async versions(): Promise<Partial<Record<MetadataVehicle, string[]>>> {
+    const folders = Object.entries(VERSIONED_FOLDER).filter(([, folder]) => folder !== '')
+    const lists = await Promise.all(folders.map(async ([kind, folder]) => [kind, await this.versionsOf(folder)] as const))
+
+    return Object.fromEntries(lists.filter(([, versions]) => versions.length > 0))
+  }
+
+  /**
+   * The versions in one of the server's folders.
+   *
+   * @param folder the folder
+   * @returns them; none when the server does not list them in time
+   */
+  private async versionsOf(folder: string): Promise<string[]> {
+    try {
+      const res = await this.options.fetch(`${this.server}versioned/${folder}/`, {
+        headers: { 'user-agent': this.options.userAgent }, signal: AbortSignal.timeout(LIST_MS),
+      })
+
+      return res.ok ? versionsIn(await res.text()) : []
+    } catch {
+      return []
+    }
   }
 
   /**

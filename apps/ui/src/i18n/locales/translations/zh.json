@@ -2328,6 +2328,13 @@
       "show": "在地图上显示照片的拍摄位置",
       "showButton": "在地图上显示"
     },
+    "definitions": {
+      "download": "下载参数定义以供离线使用",
+      "downloadButton": "下载",
+      "help": "定义说明每个参数的作用、单位和可取的值。连接飞行器时，Flight Deck 会从 ArduPilot 的服务器获取这些定义。现在下载，没有网络时也能使用。以后也可以从命令面板下载。",
+      "vehicleArg": "飞行器",
+      "versionArg": "固件版本"
+    },
     "updates": {
       "check": "检查 Flight Deck 的新版本",
       "checkButton": "检查新版本",
@@ -4698,6 +4705,24 @@
     "gps": "载具位置来源",
     "gpsBest": "最佳可用",
     "layer": "照片"
+  },
+  "definitions": {
+    "latest": "最新（没有对应版本的定义时使用）",
+    "loading": "正在下载参数定义…",
+    "done": "参数定义已保存在此计算机上。",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "ArduPilot 的服务器没有此飞行器和版本的定义。",
+      "unreachable": "无法下载参数定义。请检查网络连接，然后重试。",
+      "notKept": "参数定义已下载，但无法保存在此计算机上。"
+    }
   },
   "updates": {
     "label": "更新",

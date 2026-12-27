@@ -2328,6 +2328,13 @@
       "show": "Zobrazit na mapě, kde byly snímky pořízeny",
       "showButton": "Zobrazit na mapě"
     },
+    "definitions": {
+      "download": "Stáhnout definice parametrů pro použití offline",
+      "downloadButton": "Stáhnout",
+      "help": "Definice říkají, co každý parametr dělá, jakou má jednotku a jaké hodnoty přijímá. Flight Deck je získává ze serveru ArduPilot při připojení k vozidlu. Stáhněte je nyní, abyste je měli i bez internetu. Můžete to udělat i později z palety příkazů.",
+      "vehicleArg": "Vozidlo",
+      "versionArg": "Verze firmwaru"
+    },
     "updates": {
       "check": "Zjistit, zda existuje novější verze Flight Deck",
       "checkButton": "Zjistit novější verzi",
@@ -4698,6 +4705,24 @@
     "gps": "Kde bylo vozidlo, podle",
     "gpsBest": "Nejlepšího dostupného",
     "layer": "Snímky"
+  },
+  "definitions": {
+    "latest": "Nejnovější (když zde chybí definice dané verze)",
+    "loading": "Stahují se definice parametrů…",
+    "done": "Definice parametrů jsou uloženy v tomto počítači.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "Server ArduPilot nemá definice pro toto vozidlo a tuto verzi.",
+      "unreachable": "Definice parametrů se nepodařilo stáhnout. Zkontrolujte připojení k internetu a zkuste to znovu.",
+      "notKept": "Definice parametrů byly staženy, ale nepodařilo se je uložit v tomto počítači."
+    }
   },
   "updates": {
     "label": "Aktualizace",

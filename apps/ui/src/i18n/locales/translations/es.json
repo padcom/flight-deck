@@ -2328,6 +2328,13 @@
       "show": "Mostrar en el mapa dónde se tomaron las fotos",
       "showButton": "Mostrar en el mapa"
     },
+    "definitions": {
+      "download": "Descargar las definiciones de los parámetros para usarlas sin conexión",
+      "downloadButton": "Descargar",
+      "help": "Las definiciones dicen qué hace cada parámetro, su unidad y los valores que admite. Flight Deck las obtiene del servidor de ArduPilot al conectarse a un vehículo. Descárguelas ahora para tenerlas también sin internet. También puede hacerlo más tarde, desde la paleta de comandos.",
+      "vehicleArg": "Vehículo",
+      "versionArg": "Versión del firmware"
+    },
     "updates": {
       "check": "Buscar una versión más reciente de Flight Deck",
       "checkButton": "Buscar una versión más reciente",
@@ -4698,6 +4705,24 @@
     "gps": "Dónde estaba el vehículo, según",
     "gpsBest": "Lo mejor que haya",
     "layer": "Fotos"
+  },
+  "definitions": {
+    "latest": "Las más recientes (si faltan aquí las de una versión)",
+    "loading": "Descargando las definiciones de los parámetros…",
+    "done": "Las definiciones de los parámetros están guardadas en este ordenador.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "El servidor de ArduPilot no tiene definiciones para este vehículo y esta versión.",
+      "unreachable": "No se pudieron descargar las definiciones de los parámetros. Compruebe la conexión a internet e inténtelo de nuevo.",
+      "notKept": "Las definiciones de los parámetros se descargaron, pero no se pudieron guardar en este ordenador."
+    }
   },
   "updates": {
     "label": "Actualizaciones",

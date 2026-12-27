@@ -5,6 +5,7 @@ import { type ShallowRef, shallowRef } from 'vue'
 import { type AroundStore, createAroundStore } from './around'
 import { type BleStore, createBleStore } from './ble'
 import { type CanStore, createCanStore } from './can'
+import { type DefinitionStore, createDefinitionStore } from './definitions'
 import { type DeviceStores, createDeviceStores } from './devices'
 import { type FtpStore, createFtpStore } from './ftp'
 import { type GroundStore, createGroundStore } from './ground'
@@ -23,6 +24,8 @@ import {
 
 /** The tools. */
 export interface ToolsStore extends DeviceStores {
+  /** The parameter definitions kept on this computer. */
+  definitions: DefinitionStore
   /** The tools of the link. */
   link: LinkToolStore
   /** What is around the vehicle, and where this computer is. */
@@ -109,6 +112,7 @@ export function createToolsStore(client: ToolClient): ToolsStore {
     around: createAroundStore(client, offs),
     ble: createBleStore(client, offs),
     ground,
+    definitions: createDefinitionStore(client),
     rehearsal: createRehearsalStore(client, ground.heights, offs),
     replay: createReplayStore(client, offs),
     can: createCanStore(client, offs),

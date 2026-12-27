@@ -2328,6 +2328,13 @@
       "show": "写真の撮影場所を地図に表示",
       "showButton": "地図に表示"
     },
+    "definitions": {
+      "download": "オフライン用にパラメーター定義をダウンロード",
+      "downloadButton": "ダウンロード",
+      "help": "定義には、各パラメーターの働き、単位、設定できる値が書かれています。Flight Deck は機体に接続したときに ArduPilot のサーバーから取得します。今ダウンロードしておくと、インターネットがなくても使えます。後でコマンドパレットから行うこともできます。",
+      "vehicleArg": "機体",
+      "versionArg": "ファームウェアのバージョン"
+    },
     "updates": {
       "check": "Flight Deck の新しいバージョンを確認",
       "checkButton": "新しいバージョンを確認",
@@ -4698,6 +4705,24 @@
     "gps": "機体の位置の取得元",
     "gpsBest": "最良のもの",
     "layer": "写真"
+  },
+  "definitions": {
+    "latest": "最新(そのバージョンの定義がないときに使用)",
+    "loading": "パラメーター定義をダウンロードしています…",
+    "done": "パラメーター定義をこのコンピューターに保存しました。",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "ArduPilot のサーバーに、この機体とバージョンの定義はありません。",
+      "unreachable": "パラメーター定義をダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。",
+      "notKept": "パラメーター定義をダウンロードしましたが、このコンピューターに保存できませんでした。"
+    }
   },
   "updates": {
     "label": "アップデート",

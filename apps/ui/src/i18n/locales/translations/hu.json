@@ -2328,6 +2328,13 @@
       "show": "A képek készítési helyének megjelenítése a térképen",
       "showButton": "Megjelenítés a térképen"
     },
+    "definitions": {
+      "download": "Paraméterdefiníciók letöltése internet nélküli használatra",
+      "downloadButton": "Letöltés",
+      "help": "A definíciók megmondják, mit csinál az egyes paraméter, mi a mértékegysége és milyen értékeket vehet fel. A Flight Deck az ArduPilot kiszolgálójáról kéri le őket, amikor járműhöz csatlakozik. Töltse le őket most, hogy internet nélkül is meglegyenek. Később is megteheti a parancspalettáról.",
+      "vehicleArg": "Jármű",
+      "versionArg": "Firmware-verzió"
+    },
     "updates": {
       "check": "Újabb Flight Deck-verzió keresése",
       "checkButton": "Újabb verzió keresése",
@@ -4698,6 +4705,24 @@
     "gps": "Hol volt a jármű, ez alapján",
     "gpsBest": "A legjobb elérhető",
     "layer": "Képek"
+  },
+  "definitions": {
+    "latest": "Legújabb (ha egy verzió saját definíciói hiányoznak)",
+    "loading": "A paraméterdefiníciók letöltése…",
+    "done": "A paraméterdefiníciók ezen a számítógépen vannak tárolva.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "Az ArduPilot kiszolgálóján nincsenek definíciók ehhez a járműhöz és verzióhoz.",
+      "unreachable": "A paraméterdefiníciókat nem sikerült letölteni. Ellenőrizze az internetkapcsolatot, majd próbálja újra.",
+      "notKept": "A paraméterdefiníciók letöltődtek, de nem sikerült őket ezen a számítógépen tárolni."
+    }
   },
   "updates": {
     "label": "Frissítések",

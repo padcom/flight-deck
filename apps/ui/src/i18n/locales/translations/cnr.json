@@ -2328,6 +2328,13 @@
       "show": "Prikaži na mapi gdje su slike snimljene",
       "showButton": "Prikaži na mapi"
     },
+    "definitions": {
+      "download": "Preuzmi definicije parametara za rad bez interneta",
+      "downloadButton": "Preuzmi",
+      "help": "Definicije govore šta svaki parametar radi, njegovu jedinicu i vrijednosti koje prima. Flight Deck ih preuzima sa servera ArduPilota kad se povežete s vozilom. Preuzmite ih sada da ih imate i bez interneta. To možete uraditi i kasnije, iz palete komandi.",
+      "vehicleArg": "Vozilo",
+      "versionArg": "Verzija firmvera"
+    },
     "updates": {
       "check": "Potraži noviju verziju Flight Deck-a",
       "checkButton": "Potraži noviju verziju",
@@ -4698,6 +4705,24 @@
     "gps": "Gdje je vozilo bilo, po",
     "gpsBest": "Najbolje što postoji",
     "layer": "Slike"
+  },
+  "definitions": {
+    "latest": "Najnovije (kad ovdje nema definicija same verzije)",
+    "loading": "Preuzimanje definicija parametara…",
+    "done": "Definicije parametara su sačuvane na ovom računaru.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "Server ArduPilota nema definicije za ovo vozilo i ovu verziju.",
+      "unreachable": "Definicije parametara nije bilo moguće preuzeti. Provjerite internet vezu i pokušajte ponovo.",
+      "notKept": "Definicije parametara su preuzete, ali ih nije bilo moguće sačuvati na ovom računaru."
+    }
   },
   "updates": {
     "label": "Ažuriranja",

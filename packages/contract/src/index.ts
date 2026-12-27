@@ -21,7 +21,7 @@ export type {
 export { type ModeFamily, type ModeOption, modeFamilyOf, modeName, modeOptions } from '@flight-deck/vehicle/modes'
 
 /** The version of this contract; the UI refuses a backend that speaks another one. */
-export const CONTRACT_VERSION = 58
+export const CONTRACT_VERSION = 59
 
 /** What the backend says about itself. */
 export interface AppInfo {
@@ -611,6 +611,9 @@ export type ParamSetOutcome
 export type MetadataResult
   = | { kind: 'ready', source: 'versioned' | 'latest' | 'cache', version: string | null, text: string, format: 'xml' | 'json' }
     | { kind: 'none', reasonKey: string }
+
+/** A kind of vehicle ArduPilot has parameter definitions for. */
+export type DefinitionsVehicle = 'copter' | 'plane' | 'rover' | 'sub' | 'tracker' | 'blimp'
 
 /** Where the accelerometer calibration is (the full one, six positions, the vehicle asking for each). */
 export interface AccelCalState {
@@ -1831,6 +1834,12 @@ export interface Requests {
   'params.read': { params: { names: readonly string[] } & VehicleTarget, result: number }
   /** ArduPilot's parameter definitions for the connected vehicle's kind and firmware version (fetched, or from the cache). */
   'params.metadata': { params: VehicleTarget | undefined, result: MetadataResult }
+  /** Whether no parameter definitions at all are kept on this computer. */
+  'definitions.missing': { params: undefined, result: boolean }
+  /** The released versions ArduPilot's server has definitions of, the newest first (none when it can't be reached). */
+  'definitions.versions': { params: undefined, result: Partial<Record<DefinitionsVehicle, string[]>> }
+  /** Downloads the definitions of a version (null: the latest), to be there without internet. */
+  'definitions.download': { params: { vehicle: DefinitionsVehicle, version: string | null }, result: ControlOutcome }
   /**
    * The firmware default of every parameter of the last download, when the vehicle sent them with the list (by file transfer,
    * ArduPilot's `param.pck?withdefaults=1`); null when they are not known.

@@ -1,5 +1,6 @@
 <template>
   <Dialog class="command-args" :title="host.say(command.labelKey)" @close="emit('answer', null)">
+    <p v-if="command.helpKey !== undefined" class="command-args-help">{{ host.say(command.helpKey) }}</p>
     <p v-if="warning !== null" class="command-args-warning" data-testid="args-warning">{{ warning }}</p>
     <form :id="formId" class="command-args-form" novalidate @submit.prevent="submit(false)">
       <ArgsFields ref="form" :schema="command.args ?? {}" :prefill="prefill" :choices="choices" :tried="tried" />

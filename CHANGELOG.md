@@ -2,6 +2,12 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.10.0 (not released yet)
+
+- ArduPilot's parameter definitions (what each parameter does, its unit and its values) can be downloaded ahead, for a vehicle and a
+  firmware version you choose, to have them without internet: "Download parameter definitions for offline use" in the palette. While
+  there are none on the computer, Flight Deck offers it as it starts, until you say no.
+
 ## 0.9.0
 
 Kept in step with Mission Planner and ArduPilot's Methodic Configurator, as they were on 2026-12-26.

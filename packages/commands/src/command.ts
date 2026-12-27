@@ -75,6 +75,8 @@ export interface Command<C> {
   readonly href?: string
   /** Messages with more words to find it by. */
   readonly keywordKeys?: readonly string[]
+  /** The message its asking dialog begins with, when the arguments alone don't say what it is for. */
+  readonly helpKey?: string
   /** Its arguments; none when it takes none. */
   readonly args?: ArgsSchema
   /** True for a command that does something that must be meant: it confirms, and is never promoted by recent use. */

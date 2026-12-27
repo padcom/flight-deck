@@ -2328,6 +2328,13 @@
       "show": "Pokaži na zemljevidu, kje so bile slike posnete",
       "showButton": "Pokaži na zemljevidu"
     },
+    "definitions": {
+      "download": "Prenesi definicije parametrov za uporabo brez povezave",
+      "downloadButton": "Prenesi",
+      "help": "Definicije povedo, kaj počne vsak parameter, njegovo enoto in dovoljene vrednosti. Flight Deck jih dobi s strežnika ArduPilot, ko se povežete z vozilom. Prenesite jih zdaj, da jih boste imeli tudi brez interneta. To lahko storite tudi pozneje v paleti ukazov.",
+      "vehicleArg": "Vozilo",
+      "versionArg": "Različica strojne programske opreme"
+    },
     "updates": {
       "check": "Poišči novejšo različico programa Flight Deck",
       "checkButton": "Poišči novejšo različico",
@@ -4698,6 +4705,24 @@
     "gps": "Kje je bilo vozilo, po",
     "gpsBest": "Najboljšem, kar obstaja",
     "layer": "Slike"
+  },
+  "definitions": {
+    "latest": "Najnovejše (če tu manjkajo definicije različice)",
+    "loading": "Prenašanje definicij parametrov…",
+    "done": "Definicije parametrov so shranjene v tem računalniku.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "Strežnik ArduPilot nima definicij za to vozilo in to različico.",
+      "unreachable": "Definicij parametrov ni bilo mogoče prenesti. Preverite internetno povezavo in poskusite znova.",
+      "notKept": "Definicije parametrov so bile prenesene, vendar jih ni bilo mogoče shraniti v tem računalniku."
+    }
   },
   "updates": {
     "label": "Posodobitve",

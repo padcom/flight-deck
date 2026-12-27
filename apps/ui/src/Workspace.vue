@@ -77,6 +77,7 @@ import { createChecks } from './plan/checks'
 import { providePatterns } from './plan/patterns'
 import { providePlan } from './plan/state'
 import { askedTarget, followConnections } from './connecting'
+import { askForDefinitions, quietStart } from './firstStart'
 import { followPreferences } from './followPreferences'
 import { followVario } from './flight/vario'
 import { provideWarnings, warner } from './flight/warnings'
@@ -194,6 +195,13 @@ const providers = [paramProvider(context)]
 provideCommands<FlightContext>({
   registry, context: () => context, say, recent, palette, bindings, mac, providers: () => providers,
 })
+
+if (!quietStart(window.location.search)) {
+  void askForDefinitions({
+    definitions: tools.definitions, storage: localStorage, free: () => dialogs.current.value === null,
+    ask: () => registry.invoke('definitions.download.ask'),
+  })
+}
 
 followWindowMenu(window.flightDeckMenu, () => dock.open.value, say, (id, args) => registry.invoke(id, args))
 

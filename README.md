@@ -106,7 +106,9 @@ vehicle for its parameter file over MAVLink FTP first (`@PARAM/param.pck`, a few
 without FTP, or one where it fails, sends them one by one as the parameter list (about 1000 parameters for a Copter:
 seconds on USB, up to a minute or more over a 57600 radio), with the count shown as they arrive. Parameters the list
 misses are asked for again. Then the parameter descriptions for the vehicle's firmware are read from ArduPilot's server
-(or the copy kept from last time).
+(or the copy kept from last time). To have them before you
+go where there is no internet, run "Download parameter definitions for offline use" from the palette (Ctrl+K); it is also offered
+when Flight Deck starts and has none.
 
 ## Development
 

@@ -27,7 +27,10 @@ const IDLE: Pick<Handlers<Requests>,
   'link.disconnect' | 'link.telemetry' | 'link.rates' | 'link.settings' | 'link.find' | 'traffic.source'
   | 'link.state' | 'link.ports' | 'vehicle.list' | 'vehicle.select' | 'vehicle.state' | 'vehicle.messages'
   | 'params.download' | 'params.state' | 'params.list' | 'params.set' | 'params.metadata' | 'params.defaults'
-  | 'params.read'> = {
+  | 'params.read' | `definitions.${'missing' | 'versions' | 'download'}`> = {
+  'definitions.missing': () => false,
+  'definitions.versions': () => ({}),
+  'definitions.download': () => ({ ok: true }),
   'link.disconnect': () => ({ kind: 'disconnected' }),
   'link.telemetry': () => ({ ok: true }),
   'link.rates': rates => rates,

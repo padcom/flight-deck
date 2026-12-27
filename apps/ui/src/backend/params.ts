@@ -73,6 +73,8 @@ export interface ParamStore {
   drafted(): string[]
   /** Downloads every parameter, then reads their definitions. */
   download(): Promise<ParamsState>
+  /** Asks for the definitions again when there were none (they may have been downloaded since). */
+  describe(): Promise<void>
   /** Reads some of them again. Answers how many the vehicle gave. */
   refresh(names: readonly string[]): Promise<number>
   /** Whether the list is a file's, without a vehicle: then changes are made at once. */
@@ -280,6 +282,19 @@ async function readMetadata(client: BackendClient, refs: Refs): Promise<void> {
 }
 
 /**
+ * Reads the definitions again, when there were none.
+ *
+ * @param client the backend client
+ * @param refs the refs
+ */
+async function describeAgain(client: BackendClient, refs: Refs): Promise<void> {
+  if (refs.metadata.value.kind === 'missing') {
+    refs.metadata.value = { kind: 'none' }
+    await readMetadata(client, refs)
+  }
+}
+
+/**
  * Keeps the firmware defaults.
  *
  * @param refs the refs
@@ -467,6 +482,22 @@ function readers(refs: Refs): Pick<ParamStore, 'has' | 'facts' | 'rejection' | '
 }
 
 /**
+ * What the store only passes on to the backend, and the definitions read again.
+ *
+ * @param client the backend client
+ * @param refs the refs
+ * @returns it
+ */
+function asks(client: BackendClient, refs: Refs): Pick<ParamStore, 'describe' | 'refresh' | 'frames' | 'frame'> {
+  return {
+    describe: () => describeAgain(client, refs),
+    refresh: names => client.request('params.read', { names }),
+    frames: () => client.request('params.frames'),
+    frame: name => client.request('params.frame', { name }),
+  }
+}
+
+/**
  * Forgets the parameters and reads those of another vehicle, when another one is selected.
  *
  * @param client the backend client
@@ -511,14 +542,12 @@ export function createParamStore(client: BackendClient, selected?: Readonly<Ref<
 
       return refs.state.value
     },
-    refresh: names => client.request('params.read', { names }),
+    ...asks(client, refs),
     draft: (name, value) => changeTo(refs, name, value),
     discard: name => editOf(refs, name, () => UNTOUCHED),
     settle: (name, choice) => editOf(refs, name, old => settledEdit(old, choice, refs.values.value.get(name)?.value)),
     write: name => writeOne(client, refs, name),
     writeAll: () => writeEach(client, refs, enablesFirst(readers(refs).drafted())),
-    frames: () => client.request('params.frames'),
-    frame: name => client.request('params.frame', { name }),
     dispose: () => off.forEach(f => f()),
   }
 }

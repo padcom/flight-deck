@@ -10,6 +10,9 @@ process.env.FLIGHT_DECK_UNSEEN ??= process.env.CI === undefined ? '1' : '0'
 // They look for English words, whatever the computer's language is.
 process.env.FLIGHT_DECK_LANGUAGE ??= 'en'
 
+// Nothing is asked as they start (but for the test of that).
+process.env.FLIGHT_DECK_FIRST_START ??= '0'
+
 // Settings and logs of their own, never the user's (the workers have the one made first).
 process.env.FLIGHT_DECK_PROFILE ??= mkdtempSync(path.join(tmpdir(), 'flight-deck-e2e-'))
 

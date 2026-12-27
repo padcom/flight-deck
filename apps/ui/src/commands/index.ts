@@ -8,6 +8,7 @@ import { appCommands } from './app'
 import { areaCommands } from './areas'
 import { calibrationCommands } from './calibration'
 import type { FlightContext } from './context'
+import { DEFINITION_DEFAULTS, DOWNLOAD_DEFINITIONS, definitionChoices } from './definitions'
 import { flyingCommands } from './flying'
 import { firmwareCommands } from './firmware'
 import { ftpCommands } from './ftp'
@@ -114,7 +115,7 @@ function moreTools(): { commands: Command<FlightContext>[], pairs: Command<Fligh
       REMOVE_WARNING,
       TOGGLE_TUNING,
     ],
-    pairs: [...link.pairs, ADD_WARNING],
+    pairs: [...link.pairs, ADD_WARNING, DOWNLOAD_DEFINITIONS],
   }
 }
 
@@ -182,6 +183,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
   ...SURVEY_DEFAULTS,
   ...ACTION_DEFAULTS,
   'link.connect': CONNECT_DEFAULTS,
+  'definitions.download': DEFINITION_DEFAULTS,
   'vehicle.qnh': { pressure: 1013.25 },
   'vehicle.baroHeight': { metres: 0 },
   'warning.add': { side: 'over', field2: 'none', side2: 'over', limit2: 0, repeat: 0, tone: 'error' },
@@ -195,6 +197,7 @@ const DEFAULTS: Readonly<Record<string, Args>> = {
 /** What an asking dialog's arguments may be chosen from, by command: known as it opens (the serial ports there are now). */
 const CHOICES: Readonly<Record<string, (ctx: FlightContext) => Promise<ArgChoices>>> = {
   'link.connect': connectChoices,
+  'definitions.download': definitionChoices,
   ...HUD_CHOICES,
   ...POINT_CHOICES,
   ...LAYER_CHOICES,

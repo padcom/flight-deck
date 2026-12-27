@@ -7,7 +7,7 @@ import { MavAutopilot, MavType } from '@flight-deck/mavlink'
 import { afterEach, expect, it } from 'vitest'
 import { startBackend } from './backend'
 import {
-  LATEST_KEEP_MS, MAX_BYTES, MetadataSource, isVersion, isWhole, kindOfHeartbeat, kindOfType, releasedVersion, urlOf,
+  LATEST_KEEP_MS, MAX_BYTES, MetadataSource, isVersion, isWhole, kindOfHeartbeat, kindOfType, releasedVersion, urlOf, versionsIn,
 } from './metadata'
 import { simOpener } from './sim'
 
@@ -182,4 +182,43 @@ it('answers params.metadata for the connected vehicle, and without one says so',
   })
   expect(asked).toEqual([SIM_XML])
   await client.request('link.disconnect')
+})
+
+it('lists the versions Flight Deck is for, the newest first', async () => {
+  const page = ['4.3.8', '4.4.0', '4.10.0', '4.6.3'].map(v => `<a href="stable-${v}/">stable-${v}/</a>`).join('\n')
+  expect(versionsIn(`<a href="/Parameters/versioned/">Parent</a>${page}`)).toEqual(['4.10.0', '4.6.3', '4.4.0'])
+  const r = await rig()
+  r.files.set(`${SERVER}versioned/Copter/`, page)
+  expect(await r.source.versions()).toEqual({ copter: ['4.10.0', '4.6.3', '4.4.0'] })
+  r.online = false
+  expect(await r.source.versions()).toEqual({})
+})
+
+it('keeps the definitions it is told to, for later without the server', async () => {
+  const r = await rig()
+  expect(await r.source.missing()).toBe(true)
+  r.files.set(COPTER_JSON, JSON_TEXT).set(COPTER_XML, XML)
+  expect(await r.source.keep('copter', null)).toEqual({ ok: true })
+  expect(await r.source.missing()).toBe(false)
+  expect(await r.source.keep('copter', '4.6.2')).toEqual({ ok: true })
+  r.online = false
+  expect(await r.source.keep('copter', '4.6.2')).toEqual({ ok: true })
+  expect(await r.source.definitions('copter', '4.6.2')).toMatchObject({ source: 'cache', version: '4.6.2' })
+  expect(await r.source.definitions('copter', '4.7.0')).toMatchObject({ source: 'cache', version: null })
+})
+
+it('says why definitions could not be kept, and leaves those there are', async () => {
+  const r = await rig()
+  const refused = (why: string) => ({ ok: false, reasonKey: `definitions.reason.${why}` })
+  r.files.set(COPTER_JSON, JSON_TEXT)
+  await r.source.keep('copter', null)
+  expect(await r.source.keep('copter', '4.6.2')).toEqual(refused('noSuch'))
+  expect(await r.source.keep('copter', '../../x')).toEqual(refused('noSuch'))
+  expect(await r.source.keep('blimp', '4.6.2')).toEqual(refused('noSuch'))
+  r.online = false
+  expect(await r.source.keep('copter', null)).toEqual(refused('unreachable'))
+  expect(await r.source.definitions('copter', null)).toMatchObject({ kind: 'ready' })
+  const fetch = () => Promise.resolve(new Response(JSON_TEXT))
+  const nowhere = new MetadataSource({ cacheDir: null, userAgent: 'x', server: SERVER, fetch })
+  expect([await nowhere.missing(), await nowhere.keep('copter', null)]).toEqual([false, refused('notKept')])
 })

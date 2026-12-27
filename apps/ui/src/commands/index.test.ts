@@ -53,6 +53,8 @@ const IDS = [
   'component.set',
   'cubeid.start',
   'cubeid.stop',
+  'definitions.download',
+  'definitions.download.ask',
   'device.read',
   'device.read.ask',
   'esp.load',

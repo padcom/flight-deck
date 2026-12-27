@@ -2328,6 +2328,13 @@
       "show": "Mostrar no mapa onde as fotografias foram tiradas",
       "showButton": "Mostrar no mapa"
     },
+    "definitions": {
+      "download": "Transferir as definições dos parâmetros para uso offline",
+      "downloadButton": "Transferir",
+      "help": "As definições dizem o que faz cada parâmetro, a sua unidade e os valores que aceita. O Flight Deck obtém-nas do servidor do ArduPilot quando se liga a um veículo. Transfira-as agora para as ter também sem internet. Também o pode fazer mais tarde, na paleta de comandos.",
+      "vehicleArg": "Veículo",
+      "versionArg": "Versão do firmware"
+    },
     "updates": {
       "check": "Procurar uma versão mais recente do Flight Deck",
       "checkButton": "Procurar versão mais recente",
@@ -4698,6 +4705,24 @@
     "gps": "Onde o veículo estava, por",
     "gpsBest": "O melhor que houver",
     "layer": "Fotografias"
+  },
+  "definitions": {
+    "latest": "Mais recentes (se faltarem aqui as de uma versão)",
+    "loading": "A transferir as definições dos parâmetros…",
+    "done": "As definições dos parâmetros estão guardadas neste computador.",
+    "vehicle": {
+      "copter": "Copter",
+      "plane": "Plane",
+      "rover": "Rover",
+      "sub": "Sub",
+      "tracker": "AntennaTracker",
+      "blimp": "Blimp"
+    },
+    "reason": {
+      "noSuch": "O servidor do ArduPilot não tem definições para este veículo e esta versão.",
+      "unreachable": "Não foi possível transferir as definições dos parâmetros. Verifique a ligação à internet e tente de novo.",
+      "notKept": "As definições dos parâmetros foram transferidas, mas não puderam ser guardadas neste computador."
+    }
   },
   "updates": {
     "label": "Atualizações",
