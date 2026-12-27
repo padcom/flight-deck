@@ -4145,11 +4145,14 @@
       "notNumbers": "{value} vrednosti nisu brojevi",
       "motors": "motori rade nejednako za {value} µs (75 je mnogo, 150 previše: pogledajte balansiranje, motore i elise)",
       "accelerometers": "dva akcelerometra se nisu slagala za {value} m/s² (0,75 je mnogo)",
-      "loops": "{value} % petlji autopilota trajalo je predugo (5 je mnogo)",
+      "loops": "u najgorih 10 s {value} % petlji autopilota trajalo je predugo (15 je mnogo)",
       "lean": "nagnulo se {value}° preko dozvoljenog (10 je mnogo)",
       "thrust": "{value} % leta je zahtevalo skoro sav potisak (2 je mnogo: preteško ili premalo snage)",
       "boardVoltage": "napon ploče je pao na {value} V dok je naoružan (ArduPilot naoružava od BRD_VBUS_MIN: proverite napajanje)",
-      "servoVoltage": "napon servo motora je pao na {value} V dok je naoružan (ArduPilot naoružava od BRD_VSERVO_MIN: proverite napajanje servo motora)"
+      "servoVoltage": "napon servo motora je pao na {value} V dok je naoružan (ArduPilot naoružava od BRD_VSERVO_MIN: proverite napajanje servo motora)",
+      "rangefinderMissing": "podešeni, ali nepronađeni daljinomeri: {value} (proverite ožičenje i podešavanja)",
+      "rangefinderSilent": "daljinomer nije dao merenje {value} s dok je naoružan (0 je dobro; inače proverite ožičenje i napajanje)",
+      "rangefinderGround": "na zemlji pre naoružavanja daljinomer je odstupao {value} m od svoje udaljenosti od zemlje (RNGFNDx_GNDCLR; više od 0,1 je mnogo)"
     },
     "reason": {
       "none": "Nijedan zapis leta nije otvoren.",

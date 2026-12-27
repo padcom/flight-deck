@@ -2,6 +2,16 @@
 
 What changed for those who use Flight Deck, newest first.
 
+## 0.8.3 (not released yet)
+
+Kept in step with Mission Planner and ArduPilot's Methodic Configurator, as they were on 2026-12-26.
+
+- Logs: the rangefinders are checked: those set up but not found by the vehicle, those that gave no reading while it was armed,
+  and those facing down that read more than 10 cm off their ground clearance before the first arming.
+- Logs: the autopilot's long loops deserve a look above 15 % in any 10 seconds, as ArduPilot's documentation has it, not above 5 %
+  of the whole log: a few are normal, as while arming.
+- Logs: a log without arming messages has the time the vehicle was armed from its power messages.
+
 ## 0.8.2
 
 Kept in step with Mission Planner and ArduPilot's Methodic Configurator, as they were on 2026-12-22.

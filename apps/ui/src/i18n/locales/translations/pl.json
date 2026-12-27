@@ -4145,11 +4145,14 @@
       "notNumbers": "wartości niebędące liczbami: {value}",
       "motors": "silniki pracują różnie o {value} µs (75 to dużo, 150 za dużo: sprawdź wyważenie, silniki i śmigła)",
       "accelerometers": "dwa akcelerometry różniły się o {value} m/s² (0,75 to dużo)",
-      "loops": "{value} % pętli autopilota trwało zbyt długo (5 to dużo)",
+      "loops": "w najgorszych 10 s {value} % pętli autopilota trwało zbyt długo (15 to dużo)",
       "lean": "przechylił się o {value}° ponad dozwolone (10 to dużo)",
       "thrust": "{value} % lotu wymagało prawie całego ciągu (2 to dużo: za ciężki albo za mało mocy)",
       "boardVoltage": "napięcie płytki spadło do {value} V przy uzbrojonych silnikach (ArduPilot uzbraja od BRD_VBUS_MIN: sprawdź zasilanie)",
-      "servoVoltage": "napięcie serw spadło do {value} V przy uzbrojonych silnikach (ArduPilot uzbraja od BRD_VSERVO_MIN: sprawdź zasilanie serw)"
+      "servoVoltage": "napięcie serw spadło do {value} V przy uzbrojonych silnikach (ArduPilot uzbraja od BRD_VSERVO_MIN: sprawdź zasilanie serw)",
+      "rangefinderMissing": "dalmierze skonfigurowane, ale niewykryte: {value} (sprawdź okablowanie i ustawienia)",
+      "rangefinderSilent": "dalmierz nie podawał odczytu przez {value} s przy uzbrojonych silnikach (0 to dobrze; w przeciwnym razie sprawdź okablowanie i zasilanie)",
+      "rangefinderGround": "na ziemi przed uzbrojeniem odczyt dalmierza różnił się o {value} m od jego prześwitu (RNGFNDx_GNDCLR; ponad 0,1 to dużo)"
     },
     "reason": {
       "none": "Żaden log nie jest otwarty.",

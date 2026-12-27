@@ -3341,11 +3341,14 @@
       "notNumbers": "{value} values are not numbers",
       "motors": "the motors work unlike by {value} µs (75 is much, 150 too much: look at the balance, the motors and the propellers)",
       "accelerometers": "two accelerometers disagreed by {value} m/s² (0.75 is much)",
-      "loops": "{value} % of the autopilot's loops took too long (5 is much)",
+      "loops": "in the worst 10 s, {value} % of the autopilot's loops took too long (15 is much)",
       "lean": "it leaned {value}° beyond what it may (10 is much)",
       "thrust": "{value} % of the flight needed nearly all the thrust (2 is much: too heavy, or too little power)",
       "boardVoltage": "the board voltage fell to {value} V while armed (ArduPilot arms from BRD_VBUS_MIN: look at the power supply)",
-      "servoVoltage": "the servo voltage fell to {value} V while armed (ArduPilot arms from BRD_VSERVO_MIN: look at the servos' power)"
+      "servoVoltage": "the servo voltage fell to {value} V while armed (ArduPilot arms from BRD_VSERVO_MIN: look at the servos' power)",
+      "rangefinderMissing": "{value} rangefinders are set up but were not found (look at their wiring and settings)",
+      "rangefinderSilent": "a rangefinder gave no reading for {value} s while armed (0 is good: otherwise look at its wiring and power)",
+      "rangefinderGround": "on the ground before arming, a rangefinder read {value} m off its ground clearance (RNGFNDx_GNDCLR; more than 0.1 is much)"
     },
     "reason": {
       "none": "No log is open.",

@@ -4145,11 +4145,14 @@
       "notNumbers": "{value} valeurs ne sont pas des nombres",
       "motors": "les moteurs ont fonctionné de façon inégale de {value} µs (75 est beaucoup, 150 trop : vérifiez l'équilibrage, les moteurs et les hélices)",
       "accelerometers": "deux accéléromètres étaient en désaccord de {value} m/s² (0,75 est beaucoup)",
-      "loops": "{value} % des boucles du pilote automatique ont pris trop de temps (5 est beaucoup)",
+      "loops": "dans les 10 pires secondes, {value} % des boucles du pilote automatique ont pris trop de temps (15 est beaucoup)",
       "lean": "il s'est incliné de {value}° au-delà de ce qui est permis (10 est beaucoup)",
       "thrust": "{value} % du vol a demandé presque toute la poussée (2 est beaucoup : trop lourd, ou pas assez de puissance)",
       "boardVoltage": "la tension de la carte est tombée à {value} V, armé (ArduPilot arme à partir de BRD_VBUS_MIN : vérifiez l'alimentation)",
-      "servoVoltage": "la tension des servos est tombée à {value} V, armé (ArduPilot arme à partir de BRD_VSERVO_MIN : vérifiez l'alimentation des servos)"
+      "servoVoltage": "la tension des servos est tombée à {value} V, armé (ArduPilot arme à partir de BRD_VSERVO_MIN : vérifiez l'alimentation des servos)",
+      "rangefinderMissing": "{value} télémètres configurés mais non détectés (vérifiez leur câblage et leurs réglages)",
+      "rangefinderSilent": "un télémètre n'a donné aucune mesure pendant {value} s, armé (0 est bon ; sinon vérifiez son câblage et son alimentation)",
+      "rangefinderGround": "au sol avant l'armement, un télémètre s'écartait de {value} m de sa garde au sol (RNGFNDx_GNDCLR ; plus de 0,1 est beaucoup)"
     },
     "reason": {
       "none": "Aucun journal n'est ouvert.",

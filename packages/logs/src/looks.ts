@@ -1,22 +1,9 @@
 // What a whole log shows that deserves a look, more than its fields by themselves: whether it ends in the air, numbers that are
 // none, motors that work more than others, accelerometers that disagree, slow loops, too much lean and too little thrust.
+import { type Found, armedTimes, valuesOf, within } from './armed'
+import { RANGEFINDER_LOOKS } from './rangefinder'
 import { paramsOf, typeOf } from './story'
-import { type Log, columnOf } from './table'
-
-/** What is found: the number, and where it is too great and much too great. */
-export interface Found { /**
-                          *
-                          */
-  value: number /**
-                 *
-                 */
-  warning: number /**
-                   *
-                   */
-  bad: number
-  /** Whether a lower number is worse (a voltage), not a greater one. */
-  lower?: boolean
-}
+import type { Log } from './table'
 
 /** The first of the functions of outputs that are motors 1 to 8, and 9 to 12. */
 const [MOTOR1, MOTOR9] = [33, 82]
@@ -29,18 +16,6 @@ const IN_AIR = 3
 
 /** The throttle (0 to 1) at which a vehicle flies. */
 const FLYING = 0.15
-
-/**
- * The values of a column.
- *
- * @param log the log
- * @param table its table
- * @param name its name
- * @returns the values; none when it isn't there
- */
-function valuesOf(log: Log, table: string, name: string): Float64Array {
-  return columnOf(log, table, name)?.column.values ?? new Float64Array(0)
-}
 
 /**
  * The middle of values.
@@ -151,16 +126,17 @@ function accelerometers(log: Log): Found | null {
 }
 
 /**
- * The share of the autopilot's loops that took too long.
+ * The greatest share of the autopilot's loops that took too long, of the times it counted them (every 10 s). A few are normal, as
+ * while arming: ArduPilot's documentation wants no more than 15 % (AMC 889b076c).
  *
  * @param log the log
  * @returns percent
  */
 function loops(log: Log): Found | null {
   const [late, all] = [valuesOf(log, 'PM', 'NLon'), valuesOf(log, 'PM', 'NL')]
-  const total = meanOf(all)
+  const value = Math.max(...late.map((count, i) => (all[i]! > 0 ? count / all[i]! * 100 : 0)))
 
-  return total > 0 ? { value: meanOf(late) / total * 100, warning: 5, bad: 10 } : null
+  return Number.isFinite(value) ? { value, warning: 15, bad: 30 } : null
 }
 
 /**
@@ -209,42 +185,6 @@ function ofCopter(look: (log: Log) => Found | null): (log: Log) => Found | null 
 const ABOVE = 0.2
 
 /**
- * Opens a time the vehicle was armed, or closes the one open.
- *
- * @param windows the times so far
- * @param open whether the last is open
- * @param time when it changed (µs)
- */
-function toggle(windows: [number, number][], open: boolean, time: number): void {
-  if (open) {
-    windows.at(-1)![1] = time
-  } else {
-    windows.push([time, Infinity])
-  }
-}
-
-/**
- * When the vehicle was armed: from each arming to the disarming after it. A log whose first ARM row is a disarming began armed;
- * one that ends armed is armed to its end.
- *
- * @param log the log
- * @returns the times (µs) each time it was armed began and ended
- */
-function armedTimes(log: Log): (readonly [number, number])[] {
-  const [states, times] = [valuesOf(log, 'ARM', 'ArmState'), valuesOf(log, 'ARM', 'TimeUS')]
-  const windows: [number, number][] = states[0] === 0 ? [[-Infinity, Infinity]] : []
-
-  states.forEach((state, i) => {
-    const open = windows.at(-1)?.[1] === Infinity
-    if ((state !== 0) !== open) {
-      toggle(windows, open, times[i]!)
-    }
-  })
-
-  return windows
-}
-
-/**
  * The lowest a voltage of the board fell while the vehicle was armed, against the least that ArduPilot arms with
  * (AP_Arming's board voltage checks), as Methodic Configurator's log analysis has it (5fc178dd).
  *
@@ -256,7 +196,7 @@ function armedTimes(log: Log): (readonly [number, number])[] {
 function voltage(log: Log, name: string, least: string): Found | null {
   const [values, times] = [valuesOf(log, 'POWR', name), valuesOf(log, 'POWR', 'TimeUS')]
   const windows = armedTimes(log)
-  const armed = values.filter((value, i) => value > 0 && windows.some(([from, to]) => times[i]! >= from && times[i]! <= to))
+  const armed = values.filter((value, i) => value > 0 && within(windows, times[i]!))
   const bad = paramsOf(log).get(least) ?? 0
 
   return armed.length === 0 || !(bad > 0) ? null : { value: Math.min(...armed), warning: bad + ABOVE, bad, lower: true }
@@ -267,4 +207,5 @@ export const WHOLE_LOOKS = {
   ended, notNumbers, accelerometers, loops, motors: ofCopter(motors), lean: ofCopter(lean), thrust: ofCopter(thrust),
   boardVoltage: (log: Log) => voltage(log, 'Vcc', 'BRD_VBUS_MIN'),
   servoVoltage: (log: Log) => voltage(log, 'VServo', 'BRD_VSERVO_MIN'),
+  ...RANGEFINDER_LOOKS,
 }

@@ -4145,11 +4145,14 @@
       "notNumbers": "{value} 個の値が数値ではありません",
       "motors": "モーターの出力差が {value} µs です(75 は大きい、150 は大きすぎる。バランス、モーター、プロペラを確認してください)",
       "accelerometers": "2 つの加速度センサーが {value} m/s² 食い違いました(0.75 は大きい)",
-      "loops": "オートパイロットのループの {value} % で処理時間が長すぎました(5 は大きい)",
+      "loops": "最悪の 10 秒間で、オートパイロットのループの {value} % の処理時間が長すぎました(15 は大きい)",
       "lean": "許容値を {value}° 超えて傾きました(10 は大きい)",
       "thrust": "飛行の {value} % でほぼ全推力が必要でした(2 は大きい。重すぎるか、出力不足)",
       "boardVoltage": "アーム中に基板電圧が {value} V まで低下しました（ArduPilot は BRD_VBUS_MIN 以上でアームします：電源を確認してください）",
-      "servoVoltage": "アーム中にサーボ電圧が {value} V まで低下しました（ArduPilot は BRD_VSERVO_MIN 以上でアームします：サーボ電源を確認してください）"
+      "servoVoltage": "アーム中にサーボ電圧が {value} V まで低下しました（ArduPilot は BRD_VSERVO_MIN 以上でアームします：サーボ電源を確認してください）",
+      "rangefinderMissing": "設定済みなのに検出されなかった距離センサー: {value} 台(配線と設定を確認してください)",
+      "rangefinderSilent": "アーム中に距離センサーの測定値が {value} 秒間ありませんでした(0 が良好。それ以外は配線と電源を確認してください)",
+      "rangefinderGround": "アーム前の地上で、距離センサーの値が地上高から {value} m ずれていました(RNGFNDx_GNDCLR。0.1 を超えると大きい)"
     },
     "reason": {
       "none": "開いているログがありません。",

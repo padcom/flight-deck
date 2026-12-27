@@ -4145,11 +4145,14 @@
       "notNumbers": "{value} waarden zijn geen getallen",
       "motors": "de motoren werken {value} µs ongelijk (75 is veel, 150 te veel: kijk naar de balans, de motoren en de propellers)",
       "accelerometers": "twee accelerometers verschilden {value} m/s² (0,75 is veel)",
-      "loops": "{value} % van de loops van de autopilot duurde te lang (5 is veel)",
+      "loops": "in de slechtste 10 s duurde {value} % van de loops van de autopilot te lang (15 is veel)",
       "lean": "het helde {value}° voorbij wat mag (10 is veel)",
       "thrust": "{value} % van de vlucht had bijna al het vermogen nodig (2 is veel: te zwaar, of te weinig vermogen)",
       "boardVoltage": "de boardspanning zakte tot {value} V terwijl gearmd (ArduPilot armt vanaf BRD_VBUS_MIN: controleer de voeding)",
-      "servoVoltage": "de servospanning zakte tot {value} V terwijl gearmd (ArduPilot armt vanaf BRD_VSERVO_MIN: controleer de servovoeding)"
+      "servoVoltage": "de servospanning zakte tot {value} V terwijl gearmd (ArduPilot armt vanaf BRD_VSERVO_MIN: controleer de servovoeding)",
+      "rangefinderMissing": "{value} afstandsmeters zijn ingesteld maar niet gevonden (controleer de bedrading en instellingen)",
+      "rangefinderSilent": "een afstandsmeter gaf {value} s lang geen meting terwijl gearmd (0 is goed; controleer anders de bedrading en voeding)",
+      "rangefinderGround": "op de grond vóór het armen week een afstandsmeter {value} m af van zijn grondspeling (RNGFNDx_GNDCLR; meer dan 0,1 is veel)"
     },
     "reason": {
       "none": "Er is geen log open.",

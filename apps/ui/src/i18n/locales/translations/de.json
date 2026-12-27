@@ -4145,11 +4145,14 @@
       "notNumbers": "{value} Werte sind keine Zahlen",
       "motors": "die Motoren arbeiten um {value} µs unterschiedlich (75 ist viel, 150 zu viel: Prüfen Sie Auswuchtung, Motoren und Propeller)",
       "accelerometers": "zwei Beschleunigungssensoren wichen um {value} m/s² voneinander ab (0,75 ist viel)",
-      "loops": "{value} % der Schleifen des Autopiloten dauerten zu lang (5 ist viel)",
+      "loops": "in den schlechtesten 10 s dauerten {value} % der Schleifen des Autopiloten zu lang (15 ist viel)",
       "lean": "es neigte sich {value}° über das Zulässige hinaus (10 ist viel)",
       "thrust": "{value} % des Fluges brauchten fast den ganzen Schub (2 ist viel: zu schwer oder zu wenig Leistung)",
       "boardVoltage": "die Platinenspannung fiel im scharfen Zustand auf {value} V (ArduPilot schärft ab BRD_VBUS_MIN: Stromversorgung prüfen)",
-      "servoVoltage": "die Servospannung fiel im scharfen Zustand auf {value} V (ArduPilot schärft ab BRD_VSERVO_MIN: Servoversorgung prüfen)"
+      "servoVoltage": "die Servospannung fiel im scharfen Zustand auf {value} V (ArduPilot schärft ab BRD_VSERVO_MIN: Servoversorgung prüfen)",
+      "rangefinderMissing": "{value} Entfernungsmesser sind eingerichtet, wurden aber nicht gefunden (Verkabelung und Einstellungen prüfen)",
+      "rangefinderSilent": "ein Entfernungsmesser lieferte im scharfen Zustand {value} s lang keinen Messwert (0 ist gut, sonst Verkabelung und Versorgung prüfen)",
+      "rangefinderGround": "am Boden vor dem Schärfen wich ein Entfernungsmesser um {value} m von seiner Bodenfreiheit ab (RNGFNDx_GNDCLR; mehr als 0,1 ist viel)"
     },
     "reason": {
       "none": "Es ist kein Log geöffnet.",

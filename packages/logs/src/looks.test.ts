@@ -28,7 +28,7 @@ function flight(): Uint8Array {
     e.add(2, [i, 50], [])
     e.add(3, [i, i === 10 ? Number.NaN : 75, 0], [])
     e.add(4, [i, 1500, 1500, 1600, 1500], [])
-    e.add(6, [i, 30, 400], [])
+    e.add(6, [i, i * 5, 400], [])
     e.add(7, [i, 1], [])
   }
 
@@ -38,7 +38,7 @@ function flight(): Uint8Array {
 it('finds what is wrong with a whole flight', async () => {
   const found = findings(await readDataFlash(flight(), () => Promise.resolve()))
   expect(Object.fromEntries(found.map(({ id, standing, value }) => [id, [standing, value]]))).toEqual({
-    ended: ['bad', 50], notNumbers: ['bad', 1], lean: ['bad', 45], motors: ['warning', 100], loops: ['warning', 7.5],
+    ended: ['bad', 50], notNumbers: ['bad', 1], lean: ['bad', 45], motors: ['warning', 100], loops: ['warning', 23.75],
     thrust: ['bad', 100],
   })
 })

@@ -780,6 +780,7 @@ export interface LogFinding {
   /** What. */
   id: 'vibration' | 'clipping' | 'compass' | 'satellites' | 'hdop' | 'ekf' | 'power' | 'errors' | 'ended' | 'notNumbers'
     | 'motors' | 'accelerometers' | 'loops' | 'lean' | 'thrust' | 'boardVoltage' | 'servoVoltage'
+    | 'rangefinderMissing' | 'rangefinderSilent' | 'rangefinderGround'
   /** How it stands. */
   standing: 'good' | 'warning' | 'bad'
   /** The number it stands by. */

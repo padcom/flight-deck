@@ -4145,11 +4145,14 @@
       "notNumbers": "숫자가 아닌 값 {value}개",
       "motors": "모터 출력 차이 {value} µs (75는 큼, 150은 너무 큼: 무게 균형, 모터, 프로펠러를 점검하세요)",
       "accelerometers": "가속도계 두 개의 차이 {value} m/s² (0.75는 큼)",
-      "loops": "오토파일럿 루프의 {value} %가 너무 오래 걸림 (5는 큼)",
+      "loops": "최악의 10초 동안 오토파일럿 루프의 {value} %가 너무 오래 걸림 (15는 큼)",
       "lean": "허용치를 {value}° 초과해 기울어짐 (10은 큼)",
       "thrust": "비행의 {value} %에서 거의 모든 추력이 필요했음 (2는 큼: 너무 무겁거나 출력 부족)",
       "boardVoltage": "시동 중 보드 전압이 {value} V까지 떨어졌습니다 (ArduPilot은 BRD_VBUS_MIN 이상에서 시동합니다: 전원을 확인하세요)",
-      "servoVoltage": "시동 중 서보 전압이 {value} V까지 떨어졌습니다 (ArduPilot은 BRD_VSERVO_MIN 이상에서 시동합니다: 서보 전원을 확인하세요)"
+      "servoVoltage": "시동 중 서보 전압이 {value} V까지 떨어졌습니다 (ArduPilot은 BRD_VSERVO_MIN 이상에서 시동합니다: 서보 전원을 확인하세요)",
+      "rangefinderMissing": "설정되었지만 감지되지 않은 거리 센서: {value}개 (배선과 설정을 확인하세요)",
+      "rangefinderSilent": "시동 중 거리 센서가 {value}초 동안 측정값을 주지 않았습니다 (0이 정상, 아니면 배선과 전원을 확인하세요)",
+      "rangefinderGround": "시동 전 지상에서 거리 센서 값이 지상고와 {value} m 차이 났습니다 (RNGFNDx_GNDCLR, 0.1 초과는 큼)"
     },
     "reason": {
       "none": "열린 로그가 없습니다.",

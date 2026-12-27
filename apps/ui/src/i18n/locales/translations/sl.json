@@ -4145,11 +4145,14 @@
       "notNumbers": "vrednosti, ki niso števila: {value}",
       "motors": "motorji delajo neenako za {value} µs (75 je veliko, 150 preveč: preglejte uravnoteženost, motorje in propelerje)",
       "accelerometers": "dva pospeškomera sta se razlikovala za {value} m/s² (0,75 je veliko)",
-      "loops": "{value} % zank avtopilota je trajalo predolgo (5 je veliko)",
+      "loops": "v najslabših 10 s je {value} % zank avtopilota trajalo predolgo (15 je veliko)",
       "lean": "nagnilo se je {value}° prek dovoljenega (10 je veliko)",
       "thrust": "{value} % leta je potrebovalo skoraj ves potisk (2 je veliko: pretežko ali premalo moči)",
       "boardVoltage": "napetost plošče je med oborožitvijo padla na {value} V (ArduPilot oboroži od BRD_VBUS_MIN: preverite napajanje)",
-      "servoVoltage": "napetost servov je med oborožitvijo padla na {value} V (ArduPilot oboroži od BRD_VSERVO_MIN: preverite napajanje servov)"
+      "servoVoltage": "napetost servov je med oborožitvijo padla na {value} V (ArduPilot oboroži od BRD_VSERVO_MIN: preverite napajanje servov)",
+      "rangefinderMissing": "nastavljeni, a nezaznani merilniki razdalje: {value} (preverite ožičenje in nastavitve)",
+      "rangefinderSilent": "merilnik razdalje med oborožitvijo {value} s ni dal meritve (0 je dobro; sicer preverite ožičenje in napajanje)",
+      "rangefinderGround": "na tleh pred oborožitvijo je merilnik razdalje odstopal za {value} m od svoje oddaljenosti od tal (RNGFNDx_GNDCLR; več kot 0,1 je veliko)"
     },
     "reason": {
       "none": "Noben dnevnik ni odprt.",

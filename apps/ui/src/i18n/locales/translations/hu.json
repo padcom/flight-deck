@@ -4145,11 +4145,14 @@
       "notNumbers": "{value} érték nem szám",
       "motors": "a motorok ennyivel dolgoznak eltérően: {value} µs (75 sok, 150 túl sok: nézze meg a kiegyensúlyozást, a motorokat és a légcsavarokat)",
       "accelerometers": "két gyorsulásmérő ennyivel tért el: {value} m/s² (0,75 sok)",
-      "loops": "az autopilóta ciklusainak {value} %-a tartott túl sokáig (5 sok)",
+      "loops": "a legrosszabb 10 másodpercben az autopilóta ciklusainak {value} %-a tartott túl sokáig (15 sok)",
       "lean": "ennyivel dőlt a megengedetten túl: {value}° (10 sok)",
       "thrust": "a repülés {value} %-ában kellett majdnem az összes tolóerő (2 sok: túl nehéz, vagy kevés a teljesítmény)",
       "boardVoltage": "a lap feszültsége élesített állapotban {value} V-ra esett (az ArduPilot BRD_VBUS_MIN felett élesít: ellenőrizze a tápellátást)",
-      "servoVoltage": "a szervók feszültsége élesített állapotban {value} V-ra esett (az ArduPilot BRD_VSERVO_MIN felett élesít: ellenőrizze a szervók tápját)"
+      "servoVoltage": "a szervók feszültsége élesített állapotban {value} V-ra esett (az ArduPilot BRD_VSERVO_MIN felett élesít: ellenőrizze a szervók tápját)",
+      "rangefinderMissing": "{value} távolságmérő be van állítva, de nem található (ellenőrizze a bekötést és a beállításokat)",
+      "rangefinderSilent": "egy távolságmérő élesített állapotban {value} s-ig nem adott mérést (0 a jó; különben ellenőrizze a bekötést és a tápot)",
+      "rangefinderGround": "a földön, élesítés előtt egy távolságmérő {value} m-rel tért el a talajtávolságától (RNGFNDx_GNDCLR; 0,1 felett sok)"
     },
     "reason": {
       "none": "Nincs megnyitott napló.",

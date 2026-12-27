@@ -4145,11 +4145,14 @@
       "notNumbers": "hodnoty, ktoré nie sú čísla: {value}",
       "motors": "motory pracujú nerovnomerne o {value} µs (75 je veľa, 150 priveľa: pozrite vyváženie, motory a vrtule)",
       "accelerometers": "dva akcelerometre sa líšili o {value} m/s² (0,75 je veľa)",
-      "loops": "{value} % cyklov autopilota trvalo príliš dlho (5 je veľa)",
+      "loops": "v najhorších 10 s trvalo {value} % cyklov autopilota príliš dlho (15 je veľa)",
       "lean": "naklonilo sa o {value}° za povolenú hranicu (10 je veľa)",
       "thrust": "{value} % letu vyžadovalo takmer všetku ťahovú silu (2 je veľa: príliš ťažké alebo príliš málo výkonu)",
       "boardVoltage": "napätie dosky kleslo pri odistení na {value} V (ArduPilot odistí od BRD_VBUS_MIN: skontrolujte napájanie)",
-      "servoVoltage": "napätie serv kleslo pri odistení na {value} V (ArduPilot odistí od BRD_VSERVO_MIN: skontrolujte napájanie serv)"
+      "servoVoltage": "napätie serv kleslo pri odistení na {value} V (ArduPilot odistí od BRD_VSERVO_MIN: skontrolujte napájanie serv)",
+      "rangefinderMissing": "nastavené, ale nenájdené diaľkomery: {value} (skontrolujte zapojenie a nastavenia)",
+      "rangefinderSilent": "diaľkomer pri odistení {value} s neposkytol žiadne meranie (0 je dobre; inak skontrolujte zapojenie a napájanie)",
+      "rangefinderGround": "na zemi pred odistením sa diaľkomer líšil o {value} m od svojej svetlej výšky (RNGFNDx_GNDCLR; viac ako 0,1 je veľa)"
     },
     "reason": {
       "none": "Nie je otvorený žiadny záznam letu.",

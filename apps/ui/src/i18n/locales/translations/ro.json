@@ -4145,11 +4145,14 @@
       "notNumbers": "valori care nu sunt numere: {value}",
       "motors": "motoarele lucrează diferit cu {value} µs (75 este mult, 150 prea mult: verifică echilibrarea, motoarele și elicele)",
       "accelerometers": "două accelerometre au diferit cu {value} m/s² (0,75 este mult)",
-      "loops": "{value} % din buclele autopilotului au durat prea mult (5 este mult)",
+      "loops": "în cele mai rele 10 s, {value} % din buclele autopilotului au durat prea mult (15 este mult)",
       "lean": "s-a înclinat cu {value}° peste cât are voie (10 este mult)",
       "thrust": "{value} % din zbor a cerut aproape toată tracțiunea (2 este mult: prea greu sau prea puțină putere)",
       "boardVoltage": "tensiunea plăcii a scăzut la {value} V cu motoarele armate (ArduPilot armează de la BRD_VBUS_MIN: verificați alimentarea)",
-      "servoVoltage": "tensiunea servomotoarelor a scăzut la {value} V cu motoarele armate (ArduPilot armează de la BRD_VSERVO_MIN: verificați alimentarea servomotoarelor)"
+      "servoVoltage": "tensiunea servomotoarelor a scăzut la {value} V cu motoarele armate (ArduPilot armează de la BRD_VSERVO_MIN: verificați alimentarea servomotoarelor)",
+      "rangefinderMissing": "{value} telemetre configurate, dar nedetectate (verificați cablajul și setările)",
+      "rangefinderSilent": "un telemetru nu a dat nicio măsurătoare timp de {value} s cu motoarele armate (0 este bine; altfel verificați cablajul și alimentarea)",
+      "rangefinderGround": "la sol, înainte de armare, un telemetru se abătea cu {value} m de la garda sa la sol (RNGFNDx_GNDCLR; peste 0,1 este mult)"
     },
     "reason": {
       "none": "Niciun jurnal nu este deschis.",

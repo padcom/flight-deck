@@ -4145,11 +4145,14 @@
       "notNumbers": "{value} valores no son números",
       "motors": "los motores trabajan con una diferencia de {value} µs (75 es mucho, 150 demasiado: revise el equilibrio, los motores y las hélices)",
       "accelerometers": "dos acelerómetros discreparon en {value} m/s² (0,75 es mucho)",
-      "loops": "el {value} % de los ciclos del piloto automático tardó demasiado (5 es mucho)",
+      "loops": "en los peores 10 s, el {value} % de los ciclos del piloto automático tardó demasiado (15 es mucho)",
       "lean": "se inclinó {value}° más de lo permitido (10 es mucho)",
       "thrust": "el {value} % del vuelo necesitó casi todo el empuje (2 es mucho: demasiado peso o poca potencia)",
       "boardVoltage": "la tensión de la placa bajó a {value} V estando armado (ArduPilot arma desde BRD_VBUS_MIN: revise la alimentación)",
-      "servoVoltage": "la tensión de los servos bajó a {value} V estando armado (ArduPilot arma desde BRD_VSERVO_MIN: revise la alimentación de los servos)"
+      "servoVoltage": "la tensión de los servos bajó a {value} V estando armado (ArduPilot arma desde BRD_VSERVO_MIN: revise la alimentación de los servos)",
+      "rangefinderMissing": "{value} telémetros configurados pero no detectados (revise su cableado y sus ajustes)",
+      "rangefinderSilent": "un telémetro no dio ninguna medida durante {value} s estando armado (0 es bueno; si no, revise su cableado y su alimentación)",
+      "rangefinderGround": "en el suelo antes de armar, un telémetro se desviaba {value} m de su distancia al suelo (RNGFNDx_GNDCLR; más de 0,1 es mucho)"
     },
     "reason": {
       "none": "No hay ningún registro abierto.",

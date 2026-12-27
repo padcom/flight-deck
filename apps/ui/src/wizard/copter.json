@@ -1,6 +1,6 @@
 {
  "source": "https://github.com/ArduPilot/MethodicConfigurator",
- "commit": "c4dd693f34c39b4115c206465e73b6c46453c489",
+ "commit": "1745b9a563cddad2d0e7597813455c239e60a586",
  "phases": [
   {
    "name": "IMU temperature calibration",

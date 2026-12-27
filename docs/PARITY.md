@@ -4,8 +4,12 @@ Compared on 2026-12-07: Flight Deck `c686ac9` with Mission Planner `adbcb309d`, 
 Nothing was run for it. A sample of the important gaps was checked a second time; the rest was not, so check an entry
 against the code before starting work on it.
 
-Brought up to Mission Planner `8563161a0` and Methodic Configurator `c4dd693f` on 2026-12-22 (after `261271928` and `76883e9b`
-on 2026-12-13, version 0.8.0): what changed in them since is either in, or not needed. Not needed on 2026-12-22: MP's SBS-1
+Brought up to Mission Planner `024f9e5db` and Methodic Configurator `1745b9a5` on 2026-12-27 (after `8563161a0` and `c4dd693f` on
+2026-12-22, version 0.8.2, and `261271928` and `76883e9b` on 2026-12-13, version 0.8.0): what changed in them since is either in, or
+not needed. Not needed on 2026-12-27: MP's third parameter of LOITER_UNLIM named a radius (Flight Deck's form has the radius and the
+direction already); AMC's 4.7 names and scale of the PSC parameters (Flight Deck does not rename the parameters of older files); AMC's
+board ids, PID adjustment script and MCP server. AMC's wizard steps did not change.
+Not needed on 2026-12-22: MP's SBS-1
 callsign kept over MSG,5 and MSG,6 (Flight Deck already keeps it); AMC's idle link drained (Flight Deck reads every packet as it
 comes); AMC's bootloader found by its USB identity (Flight Deck looks at every port that appears, and checks the board id); AMC's
 board ids (Flight Deck takes them from ArduPilot's manifest); AMC's temperature calibration fixes, MCP server and installers.

@@ -4145,11 +4145,14 @@
       "notNumbers": "{value} 个值不是数字",
       "motors": "各电机工作量相差 {value} µs（75 偏大，150 过大：请检查重心平衡、电机和螺旋桨）",
       "accelerometers": "两个加速度计相差 {value} m/s²（0.75 偏大）",
-      "loops": "自驾仪 {value} % 的循环耗时过长（5 偏大）",
+      "loops": "最差的 10 秒内，自驾仪 {value} % 的循环耗时过长（15 偏大）",
       "lean": "倾斜角超出允许值 {value}°（10 偏大）",
       "thrust": "飞行中有 {value} % 的时间几乎用尽全部推力（2 偏大：太重，或动力不足）",
       "boardVoltage": "解锁时主板电压降至 {value} V（ArduPilot 在 BRD_VBUS_MIN 以上才能解锁：请检查供电）",
-      "servoVoltage": "解锁时舵机电压降至 {value} V（ArduPilot 在 BRD_VSERVO_MIN 以上才能解锁：请检查舵机供电）"
+      "servoVoltage": "解锁时舵机电压降至 {value} V（ArduPilot 在 BRD_VSERVO_MIN 以上才能解锁：请检查舵机供电）",
+      "rangefinderMissing": "{value} 个测距仪已设置但未检测到（请检查接线和设置）",
+      "rangefinderSilent": "解锁时测距仪有 {value} 秒没有读数（0 为正常，否则请检查接线和供电）",
+      "rangefinderGround": "解锁前在地面上，测距仪读数与其离地高度相差 {value} m（RNGFNDx_GNDCLR；超过 0.1 偏大）"
     },
     "reason": {
       "none": "没有打开日志。",
