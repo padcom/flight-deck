@@ -4,6 +4,7 @@ import { type Firmware, holds } from './pages'
 
 /** The guides, by page id: paths on ArduPilot's site. */
 export const GUIDES: Readonly<Record<string, string>> = {
+  'setup.first-use': 'copter/docs/common-prearm-safety-checks',
   'setup.install-firmware': 'copter/docs/common-loading-firmware-onto-pixhawk',
   'setup.mandatory-hardware': 'copter/docs/configuring-hardware',
   'setup.heli-setup': 'copter/docs/traditional-helicopter-configuration',

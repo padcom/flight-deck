@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Prima del primo utilizzo",
       "install-firmware": "Installa firmware",
       "mandatory-hardware": "Hardware obbligatorio",
       "heli-setup": "Configurazione elicottero",
@@ -2502,6 +2503,29 @@
     "ofFile": "Questi sono i parametri di un file. Le modifiche restano qui finché non le salvi su file."
   },
   "setup": {
+    "firstUse": {
+      "help": "Ciò che serve a questo veicolo per poter essere armato. Il resto della configurazione può aspettare, ma conviene impostare i failsafe prima di allontanarsi.",
+      "vehicle": "Che cosa dice il veicolo",
+      "status": {
+        "done": "Fatto",
+        "todo": "Da fare",
+        "check": "Da controllare"
+      },
+      "step": {
+        "frame": "Scegliere il telaio: quanti motori ci sono e come sono disposti.",
+        "frameCheck": "Controllare che il telaio impostato sia il proprio.",
+        "rotor": "Impostare il piatto ciclico, gli angoli delle pale e il controllo della velocità del rotore.",
+        "interlock": "Dare a un interruttore del radiocomando l'azione Motor Interlock.",
+        "accel": "Calibrare gli accelerometri.",
+        "compass": "Calibrare la bussola.",
+        "radio": "Calibrare il radiocomando. Se si guida solo dalla stazione di terra, non serve.",
+        "motors": "Assegnare un'uscita a ogni motore.",
+        "surfaces": "Assegnare le uscite, poi controllare che ogni superficie di controllo si muova nel verso giusto.",
+        "drive": "Assegnare le uscite per lo sterzo e l'acceleratore.",
+        "disarm": "Dare a un pulsante del joystick o a un interruttore un'azione che disarma.",
+        "spin": "Senza eliche, o con le ruote sollevate, controllare che ogni motore sia al suo posto e giri nel verso giusto."
+      }
+    },
     "pagesLabel": "Pagine di {screen}",
     "downloadingLabel": "Download dei parametri",
     "on": "Attivo",

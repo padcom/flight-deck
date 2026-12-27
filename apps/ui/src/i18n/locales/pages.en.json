@@ -1,6 +1,7 @@
 {
   "page": {
     "setup": {
+      "first-use": "Before First Use",
       "install-firmware": "Install Firmware",
       "mandatory-hardware": "Mandatory Hardware",
       "heli-setup": "Heli Setup",

@@ -1,5 +1,5 @@
 // ArduPilot's own simulator (SITL), one kind of vehicle after the other: only where FLIGHT_DECK_SITL says where ArduPilot was
-// built (`./waf configure --board sitl && ./waf copter plane rover sub`).
+// built (`./waf configure --board sitl && ./waf copter heli plane rover sub`).
 import { type ChildProcess, spawn } from 'node:child_process'
 import { mkdir, mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -240,6 +240,23 @@ async function fly(window: Page, vehicle: typeof VEHICLES[number]): Promise<void
 }
 
 /**
+ * Downloads the parameters, and looks at the steps before the first use: a vehicle that ArduPilot arms has none left to do.
+ *
+ * @param window the window
+ * @param name the vehicle's name
+ */
+async function nothingToDo(window: Page, name: string): Promise<void> {
+  await window.locator('[data-command-button="nav.setup"]').click()
+  await window.locator('[data-command-button="params.download"]').click()
+  await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded/u, { timeout: 60_000 })
+  const steps = window.locator('[data-page="setup.first-use"]')
+  await expect(steps.locator('[data-step]').first()).toBeVisible()
+  await mkdir(SHOTS, { recursive: true })
+  await window.screenshot({ path: `${SHOTS}first-use-${name}.png` })
+  await expect(steps.locator('[data-status="todo"]')).toHaveCount(0)
+}
+
+/**
  * The whole of a vehicle's test.
  *
  * @param vehicle the vehicle
@@ -255,9 +272,7 @@ async function tryOut(vehicle: typeof VEHICLES[number], instance: number): Promi
     window.on('pageerror', error => errors.push(String(error)))
     await mkdir(SHOTS, { recursive: true })
     await connect(window, 5760 + instance * 10)
-    await window.locator('[data-command-button="nav.setup"]').click()
-    await window.locator('[data-command-button="params.download"]').click()
-    await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded/u, { timeout: 60_000 })
+    await nothingToDo(window, vehicle.name)
     const missing = [...await missingPages(window, 'setup'), ...await missingPages(window, 'config')]
     // (what has no parameters on a vehicle that does not fly)
     expect(missing.filter(id => !['setup.adsb', 'setup.parachute'].includes(id))).toEqual([])
@@ -344,6 +359,26 @@ VEHICLES.forEach((vehicle, i) => {
     test.setTimeout(240_000)
     await tryOut(vehicle, 20 + i)
   })
+})
+
+// Its steps before the first use are its own: the rotor, and the motor interlock.
+test('heli: has nothing left to do before its first use', async () => {
+  test.skip(ARDUPILOT === undefined, 'ArduPilot\'s simulator is not here')
+  test.setTimeout(120_000)
+  const params = 'default_params/copter-heli.parm'
+  const heli = { name: 'heli', program: 'arducopter-heli', model: 'heli', params, arm: '', home: '' }
+  const simulator = await simulate(heli, 60)
+  const profile = await mkdtemp(path.join(tmpdir(), 'flight-deck-sitl-'))
+  const app = await electron.launch({ args: [DESKTOP, `--user-data-dir=${profile}`] })
+  try {
+    const window = await app.firstWindow()
+    await connect(window, 5760 + 600)
+    await nothingToDo(window, heli.name)
+    await expect(window.locator('[data-step="interlock"]')).toHaveAttribute('data-status', 'done')
+  } finally {
+    await app.close()
+    simulator.kill()
+  }
 })
 
 /** The landings: whose, the command in the menu, and the takeoff the vehicle has. */

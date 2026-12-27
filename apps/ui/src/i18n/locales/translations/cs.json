@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Před prvním použitím",
       "install-firmware": "Instalace firmwaru",
       "mandatory-hardware": "Povinný hardware",
       "heli-setup": "Nastavení vrtulníku",
@@ -2502,6 +2503,29 @@
     "ofFile": "Toto jsou parametry ze souboru. Změny se drží zde, dokud je neuložíte do souboru."
   },
   "setup": {
+    "firstUse": {
+      "help": "Co toto vozidlo potřebuje, aby šlo vůbec odjistit. Zbytek nastavení může počkat, ale failsafe je dobré nastavit dřív, než se vzdálíte.",
+      "vehicle": "Co říká vozidlo",
+      "status": {
+        "done": "Hotovo",
+        "todo": "Zbývá udělat",
+        "check": "Zkontrolujte sami"
+      },
+      "step": {
+        "frame": "Vyberte rám: kolik je motorů a jak jsou rozmístěny.",
+        "frameCheck": "Zkontrolujte, že nastavený rám je ten váš.",
+        "rotor": "Nastavte cykliku, úhly listů a řízení otáček rotoru.",
+        "interlock": "Přiřaďte přepínači vysílače akci Motor Interlock.",
+        "accel": "Zkalibrujte akcelerometry.",
+        "compass": "Zkalibrujte kompas.",
+        "radio": "Zkalibrujte vysílač. Pokud řídíte jen z pozemní stanice, není to potřeba.",
+        "motors": "Přiřaďte každému motoru výstup.",
+        "surfaces": "Přiřaďte výstupy a pak zkontrolujte, že se každá řídicí plocha pohybuje správným směrem.",
+        "drive": "Přiřaďte výstupy pro řízení a plyn.",
+        "disarm": "Přiřaďte tlačítku joysticku nebo přepínači akci, která vozidlo zajistí.",
+        "spin": "Bez vrtulí nebo s koly ve vzduchu zkontrolujte, že je každý motor na svém místě a točí se správným směrem."
+      }
+    },
     "pagesLabel": "Stránky: {screen}",
     "downloadingLabel": "Stahují se parametry",
     "on": "Zap.",

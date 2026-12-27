@@ -60,8 +60,14 @@ const CHANNEL_ACTIONS: PageEntry = {
   id: 'setup.channel-actions', title: 'Channel Actions', screen: 'ChannelActions', parent: 'setup.mandatory-hardware',
 }
 
+/** Flight Deck's own first page of Setup: what has to be done before the vehicle can be armed at all. */
+const FIRST_USE: PageEntry = {
+  id: 'setup.first-use', title: 'Before First Use', screen: 'FirstUse', when: { firmware: ['copter', 'plane', 'rover', 'sub'] },
+}
+
 /** Every page, Setup's then Config's, in MP's order, with Flight Deck's own. */
-export const PAGES: readonly PageEntry[] = (FILE.views as { pages: PageEntry[] }[]).flatMap(view => view.pages)
+export const PAGES: readonly PageEntry[] = [FIRST_USE]
+  .concat((FILE.views as { pages: PageEntry[] }[]).flatMap(view => view.pages))
   .filter(page => !LEFT_OUT.includes(page.id))
   .flatMap(page => (page.id === 'setup.flight-modes' ? [page, CHANNEL_ACTIONS] : [page])).concat(OWN)
 

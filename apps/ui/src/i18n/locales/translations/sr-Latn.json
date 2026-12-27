@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Pre prve upotrebe",
       "install-firmware": "Instaliraj firmver",
       "mandatory-hardware": "Obavezna oprema",
       "heli-setup": "Podešavanje helikoptera",
@@ -2502,6 +2503,29 @@
     "ofFile": "Ovo su parametri iz datoteke. Izmene se čuvaju ovde dok ih ne sačuvate u datoteku."
   },
   "setup": {
+    "firstUse": {
+      "help": "Šta ovom vozilu treba da bi se uopšte moglo naoružati. Ostatak postavljanja može sačekati, ali failsafe je dobro postaviti pre nego što se udaljite.",
+      "vehicle": "Šta vozilo kaže",
+      "status": {
+        "done": "Gotovo",
+        "todo": "Treba uraditi",
+        "check": "Proverite sami"
+      },
+      "step": {
+        "frame": "Izaberite okvir: koliko ima motora i kako su raspoređeni.",
+        "frameCheck": "Proverite da li je postavljeni okvir onaj koji imate.",
+        "rotor": "Podesite nagibnu ploču, uglove lopatica i upravljanje brzinom rotora.",
+        "interlock": "Dodelite prekidaču daljinskog upravljača radnju Motor Interlock.",
+        "accel": "Kalibrišite akcelerometre.",
+        "compass": "Kalibrišite kompas.",
+        "radio": "Kalibrišite daljinski upravljač. Ako upravljate samo sa zemaljske stanice, to nije potrebno.",
+        "motors": "Dodelite izlaz svakom motoru.",
+        "surfaces": "Dodelite izlaze, a zatim proverite da li se svaka upravljačka površina pomera u pravom smeru.",
+        "drive": "Dodelite izlaze za upravljanje i gas.",
+        "disarm": "Dodelite dugmetu džojstika ili prekidaču radnju koja razoružava vozilo.",
+        "spin": "Bez propelera ili sa točkovima u vazduhu proverite da li je svaki motor na svom mestu i da li se okreće u pravom smeru."
+      }
+    },
     "pagesLabel": "Stranice: {screen}",
     "downloadingLabel": "Preuzimanje parametara",
     "on": "Uključeno",

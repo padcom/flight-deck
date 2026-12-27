@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Antes del primer uso",
       "install-firmware": "Instalar firmware",
       "mandatory-hardware": "Hardware obligatorio",
       "heli-setup": "Configuración de helicóptero",
@@ -2502,6 +2503,29 @@
     "ofFile": "Estos son los parámetros de un archivo. Los cambios se conservan aquí hasta que los guarde en un archivo."
   },
   "setup": {
+    "firstUse": {
+      "help": "Lo que necesita este vehículo para poder armarse. El resto de la configuración puede esperar, pero conviene ajustar los failsafes antes de alejarse.",
+      "vehicle": "Lo que dice el vehículo",
+      "status": {
+        "done": "Hecho",
+        "todo": "Pendiente",
+        "check": "Compruébelo usted"
+      },
+      "step": {
+        "frame": "Elija el bastidor: cuántos motores hay y cómo están colocados.",
+        "frameCheck": "Compruebe que el bastidor configurado es el suyo.",
+        "rotor": "Configure el plato cíclico, los ángulos de las palas y el control de la velocidad del rotor.",
+        "interlock": "Asigne a un interruptor de la emisora la acción Motor Interlock.",
+        "accel": "Calibre los acelerómetros.",
+        "compass": "Calibre la brújula.",
+        "radio": "Calibre la emisora. Si solo maneja el vehículo desde la estación de tierra, no hace falta.",
+        "motors": "Asigne una salida a cada motor.",
+        "surfaces": "Asigne las salidas y compruebe que cada superficie de control se mueve en el sentido correcto.",
+        "drive": "Asigne las salidas de la dirección y del acelerador.",
+        "disarm": "Asigne a un botón del joystick o a un interruptor una acción que desarme.",
+        "spin": "Sin hélices, o con las ruedas en el aire, compruebe que cada motor está en su sitio y gira en el sentido correcto."
+      }
+    },
     "pagesLabel": "Páginas de {screen}",
     "downloadingLabel": "Descargando los parámetros",
     "on": "Activado",

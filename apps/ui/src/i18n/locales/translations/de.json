@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Vor der ersten Benutzung",
       "install-firmware": "Firmware installieren",
       "mandatory-hardware": "Pflicht-Hardware",
       "heli-setup": "Heli-Einrichtung",
@@ -2502,6 +2503,29 @@
     "ofFile": "Dies sind die Parameter einer Datei. Änderungen bleiben hier, bis Sie sie in einer Datei speichern."
   },
   "setup": {
+    "firstUse": {
+      "help": "Was dieses Fahrzeug braucht, damit es überhaupt scharf geschaltet werden kann. Der Rest der Einrichtung kann warten, aber Failsafes sollten eingestellt sein, bevor Sie sich weit entfernen.",
+      "vehicle": "Was das Fahrzeug sagt",
+      "status": {
+        "done": "Erledigt",
+        "todo": "Zu tun",
+        "check": "Selbst prüfen"
+      },
+      "step": {
+        "frame": "Wählen Sie den Rahmen: wie viele Motoren es gibt und wie sie angeordnet sind.",
+        "frameCheck": "Prüfen Sie, ob der eingestellte Rahmen Ihrem entspricht.",
+        "rotor": "Richten Sie die Taumelscheibe, die Blattwinkel und die Drehzahlregelung des Rotors ein.",
+        "interlock": "Geben Sie einem Schalter der Fernsteuerung die Aktion Motor Interlock.",
+        "accel": "Kalibrieren Sie die Beschleunigungssensoren.",
+        "compass": "Kalibrieren Sie den Kompass.",
+        "radio": "Kalibrieren Sie die Fernsteuerung. Wenn Sie nur von der Bodenstation aus steuern, ist das nicht nötig.",
+        "motors": "Weisen Sie jedem Motor einen Ausgang zu.",
+        "surfaces": "Weisen Sie die Ausgänge zu und prüfen Sie dann, ob sich jede Ruderfläche in die richtige Richtung bewegt.",
+        "drive": "Weisen Sie die Ausgänge für Lenkung und Gas zu.",
+        "disarm": "Geben Sie einer Joystick-Taste oder einem Schalter eine Aktion, die das Fahrzeug entschärft.",
+        "spin": "Prüfen Sie ohne Propeller oder mit angehobenen Rädern, ob jeder Motor an seinem Platz ist und richtig herum dreht."
+      }
+    },
     "pagesLabel": "Seiten: {screen}",
     "downloadingLabel": "Parameter werden heruntergeladen",
     "on": "An",

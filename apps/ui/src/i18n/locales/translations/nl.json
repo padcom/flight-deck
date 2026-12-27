@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Voor het eerste gebruik",
       "install-firmware": "Firmware installeren",
       "mandatory-hardware": "Verplichte hardware",
       "heli-setup": "Heli-instelling",
@@ -2502,6 +2503,29 @@
     "ofFile": "Dit zijn de parameters van een bestand. Wijzigingen blijven hier bewaard tot je ze in een bestand opslaat."
   },
   "setup": {
+    "firstUse": {
+      "help": "Wat dit voertuig nodig heeft om te kunnen worden gewapend. De rest van de instellingen kan wachten, maar stel de failsafes in voordat u ver weg gaat.",
+      "vehicle": "Wat het voertuig zegt",
+      "status": {
+        "done": "Klaar",
+        "todo": "Te doen",
+        "check": "Zelf controleren"
+      },
+      "step": {
+        "frame": "Kies het frame: hoeveel motoren er zijn en hoe ze zijn geplaatst.",
+        "frameCheck": "Controleer of het ingestelde frame het uwe is.",
+        "rotor": "Stel de tuimelschijf, de bladhoeken en de regeling van het rotortoerental in.",
+        "interlock": "Geef een schakelaar van de zender de actie Motor Interlock.",
+        "accel": "Kalibreer de versnellingsmeters.",
+        "compass": "Kalibreer het kompas.",
+        "radio": "Kalibreer de zender. Als u alleen vanaf het grondstation stuurt, is dit niet nodig.",
+        "motors": "Wijs elke motor een uitgang toe.",
+        "surfaces": "Wijs de uitgangen toe en controleer daarna of elk stuurvlak de juiste kant op beweegt.",
+        "drive": "Wijs de uitgangen voor sturen en gas toe.",
+        "disarm": "Geef een joystickknop of een schakelaar een actie die ontwapent.",
+        "spin": "Controleer zonder propellers, of met de wielen van de grond, of elke motor op zijn plaats zit en de juiste kant op draait."
+      }
+    },
     "pagesLabel": "Pagina's van {screen}",
     "downloadingLabel": "De parameters downloaden",
     "on": "Aan",

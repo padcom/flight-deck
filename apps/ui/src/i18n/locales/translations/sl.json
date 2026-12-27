@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Pred prvo uporabo",
       "install-firmware": "Namesti vdelano programsko opremo",
       "mandatory-hardware": "Obvezna strojna oprema",
       "heli-setup": "Nastavitev helikopterja",
@@ -2502,6 +2503,29 @@
     "ofFile": "To so parametri iz datoteke. Spremembe so shranjene tu, dokler jih ne shranite v datoteko."
   },
   "setup": {
+    "firstUse": {
+      "help": "Kaj to vozilo potrebuje, da ga je sploh mogoče aktivirati. Preostale nastavitve lahko počakajo, varnostne ukrepe (failsafe) pa je dobro nastaviti, preden se oddaljite.",
+      "vehicle": "Kaj pravi vozilo",
+      "status": {
+        "done": "Opravljeno",
+        "todo": "Treba narediti",
+        "check": "Preverite sami"
+      },
+      "step": {
+        "frame": "Izberite okvir: koliko je motorjev in kako so razporejeni.",
+        "frameCheck": "Preverite, ali je nastavljeni okvir pravi.",
+        "rotor": "Nastavite nagibno ploščo, kote krakov in krmiljenje vrtljajev rotorja.",
+        "interlock": "Stikalu oddajnika dodelite dejanje Motor Interlock.",
+        "accel": "Umerite merilnike pospeška.",
+        "compass": "Umerite kompas.",
+        "radio": "Umerite oddajnik. Če krmilite samo z zemeljske postaje, to ni potrebno.",
+        "motors": "Vsakemu motorju dodelite izhod.",
+        "surfaces": "Dodelite izhode in nato preverite, ali se vsaka krmilna površina premika v pravo smer.",
+        "drive": "Dodelite izhoda za krmiljenje in plin.",
+        "disarm": "Gumbu igralne palice ali stikalu dodelite dejanje, ki vozilo deaktivira.",
+        "spin": "Brez propelerjev ali s kolesi v zraku preverite, ali je vsak motor na svojem mestu in se vrti v pravo smer."
+      }
+    },
     "pagesLabel": "Strani: {screen}",
     "downloadingLabel": "Prenašanje parametrov",
     "on": "Vklopljeno",

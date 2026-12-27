@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Pred prvým použitím",
       "install-firmware": "Inštalácia firmvéru",
       "mandatory-hardware": "Povinný hardvér",
       "heli-setup": "Nastavenie helikoptéry",
@@ -2502,6 +2503,29 @@
     "ofFile": "Toto sú parametre zo súboru. Zmeny sa uchovajú tu, kým ich neuložíte do súboru."
   },
   "setup": {
+    "firstUse": {
+      "help": "Čo toto vozidlo potrebuje, aby sa vôbec dalo odistiť. Zvyšok nastavení môže počkať, ale failsafe je dobré nastaviť skôr, než sa vzdialite.",
+      "vehicle": "Čo hovorí vozidlo",
+      "status": {
+        "done": "Hotovo",
+        "todo": "Treba urobiť",
+        "check": "Skontrolujte sami"
+      },
+      "step": {
+        "frame": "Vyberte rám: koľko je motorov a ako sú rozmiestnené.",
+        "frameCheck": "Skontrolujte, či je nastavený rám ten váš.",
+        "rotor": "Nastavte cykliku, uhly listov a riadenie otáčok rotora.",
+        "interlock": "Priraďte prepínaču vysielača akciu Motor Interlock.",
+        "accel": "Skalibrujte akcelerometre.",
+        "compass": "Skalibrujte kompas.",
+        "radio": "Skalibrujte vysielač. Ak riadite len z pozemnej stanice, nie je to potrebné.",
+        "motors": "Priraďte každému motoru výstup.",
+        "surfaces": "Priraďte výstupy a potom skontrolujte, či sa každá riadiaca plocha pohybuje správnym smerom.",
+        "drive": "Priraďte výstupy pre riadenie a plyn.",
+        "disarm": "Priraďte tlačidlu joysticku alebo prepínaču akciu, ktorá vozidlo zaistí.",
+        "spin": "Bez vrtúľ alebo s kolesami vo vzduchu skontrolujte, či je každý motor na svojom mieste a točí sa správnym smerom."
+      }
+    },
     "pagesLabel": "Stránky: {screen}",
     "downloadingLabel": "Sťahujú sa parametre",
     "on": "Zapnuté",

@@ -17,6 +17,7 @@ import ExtraPage from './ExtraPage.vue'
 import FailsafePage from './FailsafePage.vue'
 import FirmwarePage from './FirmwarePage.vue'
 import FlowPage from './FlowPage.vue'
+import FirstUsePage from './FirstUsePage.vue'
 import FlightModesPage from './FlightModesPage.vue'
 import FrameTypePage from './FrameTypePage.vue'
 import FtpPage from './FtpPage.vue'
@@ -79,6 +80,7 @@ function linesOf(page: string, screen: string): PageScreen {
 
 /** The pages with a screen of their own, by page id. */
 const SCREENS: Readonly<Record<string, PageScreen>> = {
+  'setup.first-use': { component: FirstUsePage },
   'setup.install-firmware': { component: FirmwarePage, always: true },
   'setup.flight-modes': { component: FlightModesPage },
   'setup.channel-actions': { component: ChannelActionsPage },

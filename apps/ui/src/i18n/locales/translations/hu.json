@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Az első használat előtt",
       "install-firmware": "Firmware telepítése",
       "mandatory-hardware": "Kötelező hardver",
       "heli-setup": "Helikopter beállítása",
@@ -2502,6 +2503,29 @@
     "ofFile": "Ezek egy fájl paraméterei. A módosítások itt maradnak, amíg fájlba nem menti őket."
   },
   "setup": {
+    "firstUse": {
+      "help": "Ami ahhoz kell, hogy ezt a járművet egyáltalán élesíteni lehessen. A többi beállítás várhat, de a failsafe-eket érdemes beállítani, mielőtt messzire megy.",
+      "vehicle": "Mit mond a jármű",
+      "status": {
+        "done": "Kész",
+        "todo": "Teendő",
+        "check": "Ellenőrizze saját maga"
+      },
+      "step": {
+        "frame": "Válassza ki a vázat: hány motor van, és hogyan helyezkednek el.",
+        "frameCheck": "Ellenőrizze, hogy a beállított váz az Öné-e.",
+        "rotor": "Állítsa be a vezérlőtárcsát, a lapátszögeket és a rotor fordulatszámának vezérlését.",
+        "interlock": "Rendelje a távirányító egyik kapcsolójához a Motor Interlock műveletet.",
+        "accel": "Kalibrálja a gyorsulásmérőket.",
+        "compass": "Kalibrálja az iránytűt.",
+        "radio": "Kalibrálja a távirányítót. Ha csak a földi állomásról irányít, erre nincs szükség.",
+        "motors": "Rendeljen kimenetet minden motorhoz.",
+        "surfaces": "Rendelje hozzá a kimeneteket, majd ellenőrizze, hogy minden kormányfelület a megfelelő irányba mozog-e.",
+        "drive": "Rendelje hozzá a kormányzás és a gáz kimenetét.",
+        "disarm": "Rendeljen egy joystickgombhoz vagy kapcsolóhoz olyan műveletet, amely hatástalanít.",
+        "spin": "Légcsavarok nélkül vagy felemelt kerekekkel ellenőrizze, hogy minden motor a helyén van-e és a megfelelő irányba forog-e."
+      }
+    },
     "pagesLabel": "{screen}: oldalak",
     "downloadingLabel": "Paraméterek letöltése",
     "on": "Be",

@@ -74,6 +74,7 @@ test('opens the Setup pages, writes a servo\'s limit, and sees the motor test', 
     await window.locator('[data-command-button="link.connect-sim"]').click()
     await linkIs(window, /^Connected to the simulator, vehicle \d+$/u)
     await window.locator('[data-command-button="nav.setup"]').click()
+    await window.locator('[data-nav-item="setup.install-firmware"]').click()
     await expect(window.locator('[data-command-button="firmware.find"]')).toBeVisible()
     await window.locator('[data-command-button="params.download"]').click()
     await expect(window.getByTestId('params-state')).toHaveText(/\d+ parameters, downloaded by file transfer \(MAVLink FTP\)\./u)

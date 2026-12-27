@@ -1698,6 +1698,29 @@
     "ofFile": "These are the parameters of a file. Changes are kept here until you save them to a file."
   },
   "setup": {
+    "firstUse": {
+      "help": "What this vehicle needs before it can arm at all. The rest of Setup can wait, but failsafes are worth setting before you go far.",
+      "vehicle": "What the vehicle says",
+      "status": {
+        "done": "Done",
+        "todo": "To do",
+        "check": "Check it yourself"
+      },
+      "step": {
+        "frame": "Choose the frame: how many motors there are, and how they are placed.",
+        "frameCheck": "Check that the frame set is the one you have.",
+        "rotor": "Set up the swashplate, the blade angles and the control of the rotor speed.",
+        "interlock": "Give a switch of the transmitter the Motor Interlock action.",
+        "accel": "Calibrate the accelerometers.",
+        "compass": "Calibrate the compass.",
+        "radio": "Calibrate the transmitter. If you only steer from the ground station, you don't need this.",
+        "motors": "Assign an output to every motor.",
+        "surfaces": "Assign the outputs, then check that every control surface moves the right way.",
+        "drive": "Assign the outputs for steering and throttle.",
+        "disarm": "Give a joystick button or a switch an action that disarms.",
+        "spin": "With the propellers off, or the wheels off the ground, check that each motor is in its place and turns the right way."
+      }
+    },
     "pagesLabel": "{screen} pages",
     "downloadingLabel": "Downloading the parameters",
     "on": "On",

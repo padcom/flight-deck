@@ -11,6 +11,8 @@ these pages but the Full Parameter List links to its guide at the top.
 - **Download the parameters first.** Most pages need them; the button is at the left, above the list of pages.
 - **Parameters Mission Planner doesn't show** on a page are under it, folded away as "All parameters".
 - **The Full Parameter List** has a design of its own.
+- **Setup begins with Before First Use**, once a vehicle is connected: what that kind of vehicle needs before it can arm, and whether it
+  is done. The pages it opens are the same ones as in the list.
 - **Motor Test** shows the motors from above, and each test asks first unless you say that the propellers are off.
 - **Advanced** opens the tools on the Tools and Logs screens.
 - **ADSB** has no fields for the flight identification and the aircraft registration.
@@ -21,6 +23,7 @@ these pages but the Full Parameter List links to its guide at the top.
 
 | Page | ArduPilot's guide |
 |---|---|
+| Before First Use (Flight Deck's own) | [Pre-arm safety checks](https://ardupilot.org/copter/docs/common-prearm-safety-checks.html) |
 | Install Firmware | [Loading the firmware](https://ardupilot.org/copter/docs/common-loading-firmware-onto-pixhawk.html) |
 | Mandatory Hardware | [Mandatory hardware configuration](https://ardupilot.org/copter/docs/configuring-hardware.html) |
 | Heli Setup | [Traditional helicopters](https://ardupilot.org/copter/docs/traditional-helicopter-configuration.html) |

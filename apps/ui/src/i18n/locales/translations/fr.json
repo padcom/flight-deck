@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Avant la première utilisation",
       "install-firmware": "Installer le firmware",
       "mandatory-hardware": "Matériel obligatoire",
       "heli-setup": "Configuration de l'hélicoptère",
@@ -2502,6 +2503,29 @@
     "ofFile": "Ce sont les paramètres d'un fichier. Les modifications sont gardées ici jusqu'à ce que vous les enregistriez dans un fichier."
   },
   "setup": {
+    "firstUse": {
+      "help": "Ce qu'il faut à ce véhicule pour pouvoir être armé. Le reste de la configuration peut attendre, mais mieux vaut régler les failsafes avant de vous éloigner.",
+      "vehicle": "Ce que dit le véhicule",
+      "status": {
+        "done": "Fait",
+        "todo": "À faire",
+        "check": "À vérifier vous-même"
+      },
+      "step": {
+        "frame": "Choisissez le châssis : combien il y a de moteurs et comment ils sont disposés.",
+        "frameCheck": "Vérifiez que le châssis réglé est bien le vôtre.",
+        "rotor": "Réglez le plateau cyclique, les angles des pales et la commande du régime du rotor.",
+        "interlock": "Donnez à un interrupteur de la radiocommande l'action Motor Interlock.",
+        "accel": "Calibrez les accéléromètres.",
+        "compass": "Calibrez le compas.",
+        "radio": "Calibrez la radiocommande. Si vous ne pilotez que depuis la station sol, ce n'est pas nécessaire.",
+        "motors": "Attribuez une sortie à chaque moteur.",
+        "surfaces": "Attribuez les sorties, puis vérifiez que chaque gouverne bouge dans le bon sens.",
+        "drive": "Attribuez les sorties de la direction et des gaz.",
+        "disarm": "Donnez à un bouton du joystick ou à un interrupteur une action qui désarme.",
+        "spin": "Hélices retirées ou roues levées, vérifiez que chaque moteur est à sa place et tourne dans le bon sens."
+      }
+    },
     "pagesLabel": "Pages de {screen}",
     "downloadingLabel": "Téléchargement des paramètres",
     "on": "Activé",

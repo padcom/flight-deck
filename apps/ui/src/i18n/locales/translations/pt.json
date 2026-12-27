@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Antes da primeira utilização",
       "install-firmware": "Instalar firmware",
       "mandatory-hardware": "Hardware obrigatório",
       "heli-setup": "Configuração de helicóptero",
@@ -2502,6 +2503,29 @@
     "ofFile": "Estes são os parâmetros de um ficheiro. As alterações ficam aqui até as guardar num ficheiro."
   },
   "setup": {
+    "firstUse": {
+      "help": "O que este veículo precisa para poder ser armado. O resto da configuração pode esperar, mas convém definir os failsafes antes de se afastar.",
+      "vehicle": "O que o veículo diz",
+      "status": {
+        "done": "Feito",
+        "todo": "Por fazer",
+        "check": "Verifique você mesmo"
+      },
+      "step": {
+        "frame": "Escolha a estrutura: quantos motores há e como estão dispostos.",
+        "frameCheck": "Verifique se a estrutura definida é a sua.",
+        "rotor": "Configure o prato cíclico, os ângulos das pás e o controlo da velocidade do rotor.",
+        "interlock": "Dê a um interruptor do rádio a ação Motor Interlock.",
+        "accel": "Calibre os acelerómetros.",
+        "compass": "Calibre a bússola.",
+        "radio": "Calibre o rádio. Se só conduz a partir da estação de solo, não é necessário.",
+        "motors": "Atribua uma saída a cada motor.",
+        "surfaces": "Atribua as saídas e verifique se cada superfície de controlo se move no sentido certo.",
+        "drive": "Atribua as saídas da direção e do acelerador.",
+        "disarm": "Dê a um botão do joystick ou a um interruptor uma ação que desarme.",
+        "spin": "Sem hélices, ou com as rodas no ar, verifique se cada motor está no seu lugar e roda no sentido certo."
+      }
+    },
     "pagesLabel": "Páginas de {screen}",
     "downloadingLabel": "A transferir os parâmetros",
     "on": "Ligado",

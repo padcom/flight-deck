@@ -66,9 +66,15 @@ it('shows the initial tune to a Copter and to a QuadPlane (Q_FRAME_CLASS: Q_ENAB
 it('makes the navigation\'s tree: the groups with their pages under them, a page without a parent at the top', () => {
   const tree = navTree(shownPages('setup', QUAD), page => page.title)
   expect(tree.map(node => node.label)).toEqual([
-    'Install Firmware', 'Mandatory Hardware', 'Optional Hardware', 'Advanced',
+    'Before First Use', 'Install Firmware', 'Mandatory Hardware', 'Optional Hardware', 'Advanced',
   ])
-  expect(tree[1]?.children?.map(node => node.label).slice(0, 3)).toEqual(['Frame Type', 'Accel Calibration', 'Compass'])
+  expect(tree[2]?.children?.map(node => node.label).slice(0, 3)).toEqual(['Frame Type', 'Accel Calibration', 'Compass'])
+})
+
+it('begins Setup with what comes before the first use, for a vehicle that can be armed', () => {
+  const first = (type: number | null) => shownPages('setup', vehicle(type))[0]?.id
+  expect([1, 2, 4, 10, 12].map(type => first(type))).toEqual(Array.from({ length: 5 }, () => 'setup.first-use'))
+  expect([first(null), first(5)]).toEqual(['setup.install-firmware', 'setup.install-firmware'])
 })
 
 it('finds the spec of a screen whatever the case of its file name', () => {

@@ -133,7 +133,7 @@ it('opens Setup with MP\'s tree, without the page that is left out, and finds a 
   await wrapper.find('[data-command-button="nav.setup"]').trigger('click')
   await flushPromises()
   const items = () => wrapper.findAll('[data-nav-item]').map(item => item.attributes('data-nav-item'))
-  expect(items().slice(0, 2)).toEqual(['setup.install-firmware', 'setup.mandatory-hardware'])
+  expect(items().slice(0, 3)).toEqual(['setup.first-use', 'setup.install-firmware', 'setup.mandatory-hardware'])
   await wrapper.find('[data-testid="setup-pages"] input').setValue('terminal')
   expect(items().at(-1)).toBe('setup.terminal')
   await wrapper.find('[data-nav-item="setup.terminal"]').trigger('click')

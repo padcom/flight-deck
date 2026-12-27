@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Przed pierwszym użyciem",
       "install-firmware": "Instalacja firmware'u",
       "mandatory-hardware": "Sprzęt obowiązkowy",
       "heli-setup": "Konfiguracja śmigłowca",
@@ -2502,6 +2503,29 @@
     "ofFile": "To są parametry z pliku. Zmiany są tu zachowywane, dopóki nie zapiszesz ich do pliku."
   },
   "setup": {
+    "firstUse": {
+      "help": "Czego ten pojazd potrzebuje, żeby w ogóle dało się go uzbroić. Reszta konfiguracji może poczekać, ale failsafe warto ustawić, zanim oddalisz się od startu.",
+      "vehicle": "Co mówi pojazd",
+      "status": {
+        "done": "Gotowe",
+        "todo": "Do zrobienia",
+        "check": "Sprawdź samodzielnie"
+      },
+      "step": {
+        "frame": "Wybierz ramę: ile jest silników i jak są rozmieszczone.",
+        "frameCheck": "Sprawdź, czy ustawiona rama jest tą, którą masz.",
+        "rotor": "Ustaw tarczę sterującą, kąty łopat i sterowanie obrotami wirnika.",
+        "interlock": "Przypisz przełącznikowi nadajnika akcję Motor Interlock.",
+        "accel": "Skalibruj akcelerometry.",
+        "compass": "Skalibruj kompas.",
+        "radio": "Skalibruj nadajnik. Jeśli sterujesz tylko ze stacji naziemnej, nie jest to potrzebne.",
+        "motors": "Przypisz wyjście każdemu silnikowi.",
+        "surfaces": "Przypisz wyjścia, a potem sprawdź, czy każda powierzchnia sterowa porusza się we właściwą stronę.",
+        "drive": "Przypisz wyjścia skrętu i gazu.",
+        "disarm": "Przypisz przyciskowi joysticka lub przełącznikowi akcję, która rozbraja.",
+        "spin": "Bez śmigieł lub z kołami w powietrzu sprawdź, czy każdy silnik jest na swoim miejscu i kręci się we właściwą stronę."
+      }
+    },
     "pagesLabel": "Strony: {screen}",
     "downloadingLabel": "Pobieranie parametrów",
     "on": "Wł.",

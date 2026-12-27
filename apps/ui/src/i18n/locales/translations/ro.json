@@ -744,6 +744,7 @@
   },
   "page": {
     "setup": {
+      "first-use": "Înainte de prima utilizare",
       "install-firmware": "Instalare firmware",
       "mandatory-hardware": "Hardware obligatoriu",
       "heli-setup": "Configurare elicopter",
@@ -2502,6 +2503,29 @@
     "ofFile": "Aceștia sunt parametrii unui fișier. Modificările sunt păstrate aici până le salvezi într-un fișier."
   },
   "setup": {
+    "firstUse": {
+      "help": "Ce îi trebuie acestui vehicul ca să poată fi armat. Restul configurării poate aștepta, dar e bine să setați failsafe-urile înainte de a vă îndepărta.",
+      "vehicle": "Ce spune vehiculul",
+      "status": {
+        "done": "Gata",
+        "todo": "De făcut",
+        "check": "Verificați singur"
+      },
+      "step": {
+        "frame": "Alegeți cadrul: câte motoare sunt și cum sunt așezate.",
+        "frameCheck": "Verificați că ați setat cadrul pe care îl aveți.",
+        "rotor": "Configurați platoul ciclic, unghiurile palelor și controlul turației rotorului.",
+        "interlock": "Dați unui comutator al telecomenzii acțiunea Motor Interlock.",
+        "accel": "Calibrați accelerometrele.",
+        "compass": "Calibrați busola.",
+        "radio": "Calibrați telecomanda. Dacă pilotați numai de la stația de la sol, nu este nevoie.",
+        "motors": "Atribuiți o ieșire fiecărui motor.",
+        "surfaces": "Atribuiți ieșirile, apoi verificați că fiecare suprafață de comandă se mișcă în sensul corect.",
+        "drive": "Atribuiți ieșirile pentru direcție și accelerație.",
+        "disarm": "Dați unui buton al joystickului sau unui comutator o acțiune care dezarmează.",
+        "spin": "Fără elice sau cu roțile ridicate, verificați că fiecare motor este la locul lui și se rotește în sensul corect."
+      }
+    },
     "pagesLabel": "Pagini {screen}",
     "downloadingLabel": "Se descarcă parametrii",
     "on": "Pornit",
