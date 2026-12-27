@@ -2,7 +2,7 @@
 
 What changed for those who use Flight Deck, newest first.
 
-## 0.10.0 (not released yet)
+## 0.9.1
 
 - Setup begins with "Before First Use": the steps this kind of vehicle needs before it can arm at all (Copter, helicopter, Plane,
   QuadPlane, Rover and Sub each have their own), whether each is done by the vehicle's own parameters, and a button to the page where
