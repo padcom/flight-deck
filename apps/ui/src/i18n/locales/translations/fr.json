@@ -2331,7 +2331,7 @@
     "definitions": {
       "download": "Télécharger les définitions des paramètres pour une utilisation hors ligne",
       "downloadButton": "Télécharger",
-      "help": "Les définitions indiquent ce que fait chaque paramètre, son unité et les valeurs possibles. Flight Deck les obtient du serveur d'ArduPilot quand vous vous connectez à un véhicule. Téléchargez-les maintenant pour les avoir aussi sans internet. Vous pouvez aussi le faire plus tard, depuis la palette de commandes.",
+      "help": "Les définitions indiquent ce que fait chaque paramètre, son unité et les valeurs possibles. Flight Deck les obtient du serveur d'ArduPilot quand vous vous connectez à un véhicule. Téléchargez-les maintenant pour les avoir aussi sans internet.",
       "vehicleArg": "Véhicule",
       "versionArg": "Version du firmware"
     },

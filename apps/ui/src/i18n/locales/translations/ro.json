@@ -2331,7 +2331,7 @@
     "definitions": {
       "download": "Descarcă definițiile parametrilor pentru utilizare offline",
       "downloadButton": "Descarcă",
-      "help": "Definițiile spun ce face fiecare parametru, unitatea lui și valorile admise. Flight Deck le ia de pe serverul ArduPilot când vă conectați la un vehicul. Descărcați-le acum pentru a le avea și fără internet. Puteți face asta și mai târziu, din paleta de comenzi.",
+      "help": "Definițiile spun ce face fiecare parametru, unitatea lui și valorile admise. Flight Deck le ia de pe serverul ArduPilot când vă conectați la un vehicul. Descărcați-le acum pentru a le avea și fără internet.",
       "vehicleArg": "Vehicul",
       "versionArg": "Versiunea firmware-ului"
     },

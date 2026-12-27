@@ -6,7 +6,8 @@ What changed for those who use Flight Deck, newest first.
 
 - ArduPilot's parameter definitions (what each parameter does, its unit and its values) can be downloaded ahead, for a vehicle and a
   firmware version you choose, to have them without internet: "Download parameter definitions for offline use" in the palette. While
-  there are none on the computer, Flight Deck offers it as it starts, until you say no.
+  there are none on the computer, Flight Deck has you download them as it starts; without internet it goes on, and asks at the next
+  start.
 
 ## 0.9.0
 

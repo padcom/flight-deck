@@ -6,6 +6,7 @@
     :command="request.command"
     :prefill="request.prefill"
     :choices="request.choices"
+    :required="request.command.id === required"
     @answer="request.answer"
   />
 </template>
@@ -21,6 +22,8 @@ import ConfirmDialog from './ConfirmDialog.vue'
 const props = defineProps<{
   /** The questions. */
   dialogs: CommandDialogState
+  /** The id of the command that must be answered now: its dialog has no Cancel. */
+  required?: string | undefined
 }>()
 
 const request = computed(() => props.dialogs.current.value)

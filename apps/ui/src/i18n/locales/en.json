@@ -1527,7 +1527,7 @@
     "definitions": {
       "download": "Download parameter definitions for offline use",
       "downloadButton": "Download",
-      "help": "The definitions say what each parameter does, its unit and the values it takes. Flight Deck gets them from ArduPilot's server when you connect to a vehicle. Download them now to have them without internet too. You can also do it later, from the command palette.",
+      "help": "The definitions say what each parameter does, its unit and the values it takes. Flight Deck gets them from ArduPilot's server when you connect to a vehicle. Download them now to have them without internet too.",
       "vehicleArg": "Vehicle",
       "versionArg": "Firmware version"
     },

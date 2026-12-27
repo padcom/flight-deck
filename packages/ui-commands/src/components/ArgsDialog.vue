@@ -6,7 +6,7 @@
       <ArgsFields ref="form" :schema="command.args ?? {}" :prefill="prefill" :choices="choices" :tried="tried" />
     </form>
     <template #actions>
-      <Button data-answer="no" @click="emit('answer', null)">{{ t('commands.dialog.cancel') }}</Button>
+      <Button v-if="!required" data-answer="no" @click="emit('answer', null)">{{ t('commands.dialog.cancel') }}</Button>
       <HoldButton v-if="command.dangerous === true" :hold-ms="HOLD_MS" :arm-ms="IGNORE_MS" data-answer="yes" @held="submit(true)">
         {{ okLabel }}
       </HoldButton>
@@ -35,7 +35,9 @@ const props = withDefaults(defineProps<{
   prefill: Args
   /** What arguments may be chosen from (none: they are typed). */
   choices?: ArgChoices
-}>(), { choices: () => ({}) })
+  /** Whether it has no Cancel: who asks opens it again when it is closed otherwise. */
+  required?: boolean
+}>(), { choices: () => ({}), required: false })
 
 const emit = defineEmits<{
   /** The arguments, or null when the user cancelled. */

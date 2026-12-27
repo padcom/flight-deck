@@ -2331,7 +2331,7 @@
     "definitions": {
       "download": "Prenesi definicije parametrov za uporabo brez povezave",
       "downloadButton": "Prenesi",
-      "help": "Definicije povedo, kaj počne vsak parameter, njegovo enoto in dovoljene vrednosti. Flight Deck jih dobi s strežnika ArduPilot, ko se povežete z vozilom. Prenesite jih zdaj, da jih boste imeli tudi brez interneta. To lahko storite tudi pozneje v paleti ukazov.",
+      "help": "Definicije povedo, kaj počne vsak parameter, njegovo enoto in dovoljene vrednosti. Flight Deck jih dobi s strežnika ArduPilot, ko se povežete z vozilom. Prenesite jih zdaj, da jih boste imeli tudi brez interneta.",
       "vehicleArg": "Vozilo",
       "versionArg": "Različica strojne programske opreme"
     },

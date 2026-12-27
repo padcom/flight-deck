@@ -2331,7 +2331,7 @@
     "definitions": {
       "download": "Transferir as definições dos parâmetros para uso offline",
       "downloadButton": "Transferir",
-      "help": "As definições dizem o que faz cada parâmetro, a sua unidade e os valores que aceita. O Flight Deck obtém-nas do servidor do ArduPilot quando se liga a um veículo. Transfira-as agora para as ter também sem internet. Também o pode fazer mais tarde, na paleta de comandos.",
+      "help": "As definições dizem o que faz cada parâmetro, a sua unidade e os valores que aceita. O Flight Deck obtém-nas do servidor do ArduPilot quando se liga a um veículo. Transfira-as agora para as ter também sem internet.",
       "vehicleArg": "Veículo",
       "versionArg": "Versão do firmware"
     },

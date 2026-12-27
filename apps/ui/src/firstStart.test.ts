@@ -3,52 +3,42 @@ import type { InvokeResult } from '@flight-deck/commands'
 import { expect, it } from 'vitest'
 import { askForDefinitions, quietStart } from './firstStart'
 
+const CLOSED: InvokeResult = { status: 'done', value: null }
+
+const ANSWERED: InvokeResult = { status: 'done', value: { status: 'done', value: { ok: false } } }
+
 /**
- * Starts the app a few times.
+ * Starts the app.
  *
- * @param answer how the dialog ends
- * @param more whether definitions are missing, and whether nothing else is asked
- * @param more.missing whether definitions are missing
- * @param more.free whether nothing else is asked
- * @returns how often it was asked in two starts
+ * @param missing whether definitions are missing
+ * @param answers how the dialog ends, each time
+ * @returns what happened, in order
  */
-async function asked(answer: InvokeResult, { missing = true, free = true } = {}): Promise<number> {
-  const kept = new Map<string, string>()
-  let count = 0
-  const start = {
+async function started(missing: boolean, answers: InvokeResult[]): Promise<string[]> {
+  const steps: string[] = []
+  await askForDefinitions({
     definitions: {
       missing: () => Promise.resolve(missing), versions: () => Promise.resolve({}),
       download: () => Promise.resolve({ ok: true } as const),
     },
-    storage: {
-      getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value),
-      removeItem: (key: string) => void kept.delete(key),
-    },
-    free: () => free,
+    free: () => Promise.resolve(steps.push('free')),
     ask: () => {
-      count += 1
+      steps.push('ask')
 
-      return Promise.resolve(answer)
+      return Promise.resolve(answers.shift()!)
     },
-  }
-  await askForDefinitions(start)
-  await new Promise(resolve => {
-    setTimeout(resolve)
   })
-  await askForDefinitions(start)
 
-  return count
+  return steps
 }
 
-const DECLINED: InvokeResult = { status: 'done', value: null }
+it('asks for the definitions when there are none, again until it is answered', async () => {
+  expect(await started(true, [CLOSED, CLOSED, ANSWERED])).toEqual(['free', 'ask', 'free', 'ask', 'free', 'ask'])
+  expect(await started(false, [])).toEqual([])
+})
 
-const FAILED: InvokeResult = { status: 'done', value: { status: 'done', value: { ok: false } } }
-
-it('asks for the definitions while there are none, until the user says no', async () => {
-  expect(await asked(DECLINED)).toBe(1)
-  expect(await asked(FAILED)).toBe(2)
-  expect(await asked(FAILED, { missing: false })).toBe(0)
-  expect(await asked(FAILED, { free: false })).toBe(0)
+it('lets the user go on when the download fails', async () => {
+  expect(await started(true, [ANSWERED])).toEqual(['free', 'ask'])
 })
 
 it('starts quietly for the tests', () => {

@@ -164,3 +164,14 @@ it('offers the app\'s choices as a list, keeps the value it starts from, and run
   await expect(result).resolves.toMatchObject({ status: 'done' })
   expect(ran).toEqual([{ altitude: 60, north: false, kind: 'a' }])
 })
+
+it('has no Cancel for the command that must be answered, and only for it', async () => {
+  const { app, wrapper } = setup()
+  await wrapper.setProps({ required: 'takeoff' })
+  void app.host.registry.invoke('takeoff.ask')
+  await flushPromises()
+  expect(wrapper.find('[data-answer="no"]').exists()).toBe(false)
+  void app.host.registry.invoke('risky.ask')
+  await flushPromises()
+  expect(wrapper.find('[data-answer="no"]').exists()).toBe(true)
+})

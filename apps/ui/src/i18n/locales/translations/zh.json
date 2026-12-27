@@ -2331,7 +2331,7 @@
     "definitions": {
       "download": "下载参数定义以供离线使用",
       "downloadButton": "下载",
-      "help": "定义说明每个参数的作用、单位和可取的值。连接飞行器时，Flight Deck 会从 ArduPilot 的服务器获取这些定义。现在下载，没有网络时也能使用。以后也可以从命令面板下载。",
+      "help": "定义说明每个参数的作用、单位和可取的值。连接飞行器时，Flight Deck 会从 ArduPilot 的服务器获取这些定义。现在下载，没有网络时也能使用。",
       "vehicleArg": "飞行器",
       "versionArg": "固件版本"
     },

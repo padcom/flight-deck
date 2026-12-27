@@ -2331,7 +2331,7 @@
     "definitions": {
       "download": "Preuzmi definicije parametara za rad bez interneta",
       "downloadButton": "Preuzmi",
-      "help": "Definicije govore što svaki parametar radi, njegovu jedinicu i vrijednosti koje prima. Flight Deck ih dohvaća s poslužitelja ArduPilota kad se povežete s vozilom. Preuzmite ih sada da ih imate i bez interneta. To možete učiniti i kasnije, iz palete naredbi.",
+      "help": "Definicije govore što svaki parametar radi, njegovu jedinicu i vrijednosti koje prima. Flight Deck ih dohvaća s poslužitelja ArduPilota kad se povežete s vozilom. Preuzmite ih sada da ih imate i bez interneta.",
       "vehicleArg": "Vozilo",
       "versionArg": "Verzija firmvera"
     },

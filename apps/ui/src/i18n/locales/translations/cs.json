@@ -2331,7 +2331,7 @@
     "definitions": {
       "download": "Stáhnout definice parametrů pro použití offline",
       "downloadButton": "Stáhnout",
-      "help": "Definice říkají, co každý parametr dělá, jakou má jednotku a jaké hodnoty přijímá. Flight Deck je získává ze serveru ArduPilot při připojení k vozidlu. Stáhněte je nyní, abyste je měli i bez internetu. Můžete to udělat i později z palety příkazů.",
+      "help": "Definice říkají, co každý parametr dělá, jakou má jednotku a jaké hodnoty přijímá. Flight Deck je získává ze serveru ArduPilot při připojení k vozidlu. Stáhněte je nyní, abyste je měli i bez internetu.",
       "vehicleArg": "Vozidlo",
       "versionArg": "Verze firmwaru"
     },

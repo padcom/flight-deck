@@ -2331,7 +2331,7 @@
     "definitions": {
       "download": "Paraméterdefiníciók letöltése internet nélküli használatra",
       "downloadButton": "Letöltés",
-      "help": "A definíciók megmondják, mit csinál az egyes paraméter, mi a mértékegysége és milyen értékeket vehet fel. A Flight Deck az ArduPilot kiszolgálójáról kéri le őket, amikor járműhöz csatlakozik. Töltse le őket most, hogy internet nélkül is meglegyenek. Később is megteheti a parancspalettáról.",
+      "help": "A definíciók megmondják, mit csinál az egyes paraméter, mi a mértékegysége és milyen értékeket vehet fel. A Flight Deck az ArduPilot kiszolgálójáról kéri le őket, amikor járműhöz csatlakozik. Töltse le őket most, hogy internet nélkül is meglegyenek.",
       "vehicleArg": "Jármű",
       "versionArg": "Firmware-verzió"
     },

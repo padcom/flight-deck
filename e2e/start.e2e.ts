@@ -63,13 +63,18 @@ function startAsked(profile: string, server: Server): Promise<ElectronApplicatio
   })
 }
 
-test('a first start offers the parameter definitions, and the next does not once they are there', async () => {
+test('a first start insists on the parameter definitions, and the next does not ask once they are there', async () => {
   const [server, profile] = [await definitionsServer(), await mkdtemp(path.join(tmpdir(), 'flight-deck-first-'))]
   const first = await startAsked(profile, server)
   try {
     const window = await first.firstWindow()
     const dialog = window.locator('dialog.command-args')
     await expect(dialog).toContainText('Download parameter definitions for offline use')
+    await expect(dialog.locator('[data-answer="no"]')).toHaveCount(0)
+    await window.keyboard.press('Escape')
+    await window.keyboard.press('Escape')
+    await window.waitForTimeout(500)
+    await expect(dialog).toBeVisible()
     await choose(dialog.locator('[data-arg="copter"]'), 1)
     await window.screenshot({ path: 'test-results/screenshots/first-start.png' })
     await dialog.locator('[data-answer="yes"]').click()
@@ -86,5 +91,22 @@ test('a first start offers the parameter definitions, and the next does not once
   } finally {
     await second.close()
     server.close()
+  }
+})
+
+test('a start without the server of parameter definitions goes on when they can\'t be downloaded', async () => {
+  const [server, profile] = [await definitionsServer(), await mkdtemp(path.join(tmpdir(), 'flight-deck-first-'))]
+  const launched = startAsked(profile, server)
+  server.close()
+  const app = await launched
+  try {
+    const window = await app.firstWindow()
+    const dialog = window.locator('dialog.command-args')
+    await dialog.locator('[data-answer="yes"]').click()
+    await expect(window.getByText('The parameter definitions could not be downloaded.')).toBeVisible()
+    await window.waitForTimeout(500)
+    await expect(dialog).toHaveCount(0)
+  } finally {
+    await app.close()
   }
 })

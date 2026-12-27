@@ -13,7 +13,7 @@
   </div>
   <CommandPalette />
   <CommandKeys :scopes="scopes" />
-  <CommandDialogs :dialogs="dialogs" />
+  <CommandDialogs :dialogs="dialogs" :required="required" />
   <BleChooser />
   <ToastHost />
 </template>
@@ -26,7 +26,7 @@
 // (kept in this window's storage), the questions the registry asks (a confirmation, an asking command's dialog), the toasts, and
 // the screen. The frames of the frame path (attitude, position, HUD) are taken off their own port for the HUD and the map to
 // draw from. The window's title says how the link is.
-import { useStorage, useTitle, watchImmediate } from '@vueuse/core'
+import { useStorage, useTitle, watchImmediate, until } from '@vueuse/core'
 import { paramProvider } from './commands/paramPalette'
 import type { AppInfo } from '@flight-deck/contract'
 import type { Port } from '@flight-deck/ipc'
@@ -35,7 +35,7 @@ import { ToastHost, useToasts } from '@flight-deck/design'
 import {
   CommandDialogs, CommandKeys, CommandPalette, createCommandDialogs, createPaletteState, createRecentList, provideCommands,
 } from '@flight-deck/ui-commands'
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, onBeforeUnmount, watch, ref } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import { provideAppInfo } from './help/appInfo'
 import { navigationOf } from './navigation'
@@ -196,11 +196,25 @@ provideCommands<FlightContext>({
   registry, context: () => context, say, recent, palette, bindings, mac, providers: () => providers,
 })
 
+/** The command that must be answered as the app starts. */
+const required = ref<string>()
+
+/** Has the user download the parameter definitions, when there are none. */
+async function askFirst(): Promise<void> {
+  required.value = 'definitions.download'
+
+  try {
+    await askForDefinitions({
+      definitions: tools.definitions, free: () => until(dialogs.current).toBeNull(),
+      ask: () => registry.invoke('definitions.download.ask'),
+    })
+  } finally {
+    required.value = undefined
+  }
+}
+
 if (!quietStart(window.location.search)) {
-  void askForDefinitions({
-    definitions: tools.definitions, storage: localStorage, free: () => dialogs.current.value === null,
-    ask: () => registry.invoke('definitions.download.ask'),
-  })
+  void askFirst()
 }
 
 followWindowMenu(window.flightDeckMenu, () => dock.open.value, say, (id, args) => registry.invoke(id, args))
